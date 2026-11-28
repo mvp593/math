@@ -4,7 +4,7 @@ The Lean theorem `Race.bound` proves the Big O Speedrun word-RAM bound
 $O(n^{1.9202794081847461})$. The exact exponent is
 `19202794081847461/10000000000000000`. This improves the November 22, 2026
 leaderboard exponent `1.920279408184921` by exactly $1.749\times10^{-13}$.
-The refinement tightens the weighted bank and query estimates and carries the
+Max Petersen tightened the weighted bank and query estimates and carried the
 new margins through the deterministic solver's running-time proof.
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
 
@@ -31,9 +31,10 @@ The entry point is [Submission.lean](Submission.lean). Lean reports that
 
 ## Source credit
 
-The solver uses Wang Jiong-han's weighted cache and floration's prior
-refinement of c0ldzy17's ternary construction, with numerical certificates
-and parameter refinements from Joshua Wharton and Hrishik Sai Bojnal.
+The solver uses the weighted cache in the pinned upstream proof and
+floration's prior refinement of c0ldzy17's ternary construction, with
+numerical certificates and parameter refinements from Joshua Wharton and
+Hrishik Sai Bojnal.
 Anthropic supplied the word-RAM formalization of the work by Josh Alman and
 Virginia Vassilevska Williams. The packaged proof is based on
 `floration/bigOspeedrunning` at `9434eabeaa4a9a598459d58dcf557ab9b39ace8c`.
