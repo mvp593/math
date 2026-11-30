@@ -1,0 +1,16 @@
+name = "IntegerFactoringPort"
+defaultTargets = ["IntegerFactoring"]
+
+[[require]]
+name = "eth"
+git = "https://github.com/anthropics/formal-math.git"
+rev = "16a5ce41304fcdaea4e0be7c132e1c361dc26da5"
+subDir = "eth"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+[[lean_lib]]
+name = "IntegerFactoring"

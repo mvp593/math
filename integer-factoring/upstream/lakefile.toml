@@ -1,0 +1,5 @@
+name = "shortGRHFactoring"
+
+[[require]]
+name = "GRH"
+path = "../grh"

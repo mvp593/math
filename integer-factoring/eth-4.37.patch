@@ -1,0 +1,232 @@
+diff --git a/eth/proof/machines/ToTuring/Closure/Cases.lean b/eth/proof/machines/ToTuring/Closure/Cases.lean
+index 826b13a..1c6dbb7 100644
+--- a/eth/proof/machines/ToTuring/Closure/Cases.lean
++++ b/eth/proof/machines/ToTuring/Closure/Cases.lean
+@@ -54,34 +54,34 @@ theorem sumCore {f : β → δ} {g : γ → δ} (hf : PolyT f) (hg : PolyT g) :
+   · exact (((PB.const 2).mul PB.id').add (PB.const 6)).add ((htp.add hqp).add (PB.const 1))
+   · cases x with
+     | inl y =>
+-      have hl : len (Sum.inl y : β ⊕ γ) = len y + 3 := by simp [len, wd, Enc.toV, code]
++      have hl : len (Sum.inl y : β ⊕ γ) = len y + 3 := by simp [len, wd, Enc.toV, TM.code]
+       have c1 := unconsF_within (.bit false) (Enc.toV y) M A B N
+       have c2 := within_branch (P := Q) (Q := P) false (tagHead_eq false (wd y ++ M) A B N) (hP y M A B N)
+       refine (c1.seq c2).mono ?_
+-      have h1 : (code (.bit false)).length = 1 := rfl
+-      have h2 : (code (Enc.toV y)).length = len y := rfl
++      have h1 : (TM.code (.bit false)).length = 1 := rfl
++      have h2 : (TM.code (Enc.toV y)).length = len y := rfl
+       have h3 : t (len y) ≤ t (len y + 3) := htm (by omega)
+       simp only [hl, h1, h2]
+       omega
+     | inr z =>
+-      have hl : len (Sum.inr z : β ⊕ γ) = len z + 3 := by simp [len, wd, Enc.toV, code]
++      have hl : len (Sum.inr z : β ⊕ γ) = len z + 3 := by simp [len, wd, Enc.toV, TM.code]
+       have c1 := unconsF_within (.bit true) (Enc.toV z) M A B N
+       have c2 := within_branch (P := Q) (Q := P) true (tagHead_eq true (wd z ++ M) A B N) (hQ z M A B N)
+       refine (c1.seq c2).mono ?_
+-      have h1 : (code (.bit true)).length = 1 := rfl
+-      have h2 : (code (Enc.toV z)).length = len z := rfl
++      have h1 : (TM.code (.bit true)).length = 1 := rfl
++      have h2 : (TM.code (Enc.toV z)).length = len z := rfl
+       have h3 : q (len z) ≤ q (len z + 3) := hqm (by omega)
+       simp only [hl, h1, h2]
+       omega
+   · cases x with
+     | inl y =>
+-      have hl : len (Sum.inl y : β ⊕ γ) = len y + 3 := by simp [len, wd, Enc.toV, code]
++      have hl : len (Sum.inl y : β ⊕ γ) = len y + 3 := by simp [len, wd, Enc.toV, TM.code]
+       have h3 : t (len y) ≤ t (len y + 3) := htm (by omega)
+       have h4 := hPl y
+       simp only [hl, Sum.elim_inl]
+       omega
+     | inr z =>
+-      have hl : len (Sum.inr z : β ⊕ γ) = len z + 3 := by simp [len, wd, Enc.toV, code]
++      have hl : len (Sum.inr z : β ⊕ γ) = len z + 3 := by simp [len, wd, Enc.toV, TM.code]
+       have h3 : q (len z) ≤ q (len z + 3) := hqm (by omega)
+       have h4 := hQl z
+       simp only [hl, Sum.elim_inr]
+@@ -104,18 +104,18 @@ theorem nilHead_nil (M A B N : List Sym) :
+   simp [nilHead, TM2.stepAux]
+ 
+ theorem nilHead_cons (x : V) (M A B N : List Sym) :
+-    TM2.stepAux nilHead none (st (.L :: (code x ++ M)) A B N) = ⟨some true, none, st (.L :: (code x ++ M)) A B N⟩ := by
+-  cases x <;> simp [nilHead, TM2.stepAux, code]
++    TM2.stepAux nilHead none (st (.L :: (TM.code x ++ M)) A B N) = ⟨some true, none, st (.L :: (TM.code x ++ M)) A B N⟩ := by
++  cases x <;> simp [nilHead, TM2.stepAux, TM.code]
+ 
+ /-- Put the tag b on the item on top of the main stack. -/
+ def tagF (b : Bool) : Fr := (pushW [.bit b]).seq consF
+ 
+ theorem tagF_within (b : Bool) (x : V) (M A B N : List Sym) :
+-    (tagF b).Within (st (code x ++ M) A B N) (2 * (code x).length + 9) (st (code (.cons (.bit b) x) ++ M) A B N) := by
+-  have c1 := pushW_within (code x ++ M) A B N [.bit b]
++    (tagF b).Within (st (TM.code x ++ M) A B N) (2 * (TM.code x).length + 9) (st (TM.code (.cons (.bit b) x) ++ M) A B N) := by
++  have c1 := pushW_within (TM.code x ++ M) A B N [.bit b]
+   have c2 := consF_within (.bit b) x M A B N
+   refine (c1.seq c2).mono ?_
+-  have h1 : (code (.bit b)).length = 1 := rfl
++  have h1 : (TM.code (.bit b)).length = 1 := rfl
+   omega
+ 
+ /-- A list is empty, or it has a first element and a rest. -/
+@@ -132,14 +132,14 @@ theorem listSplit_poly : PolyT (listSplit : List β → Unit ⊕ β × List β)
+     | nil => exact within_branch false (nilHead_nil M A B N) (tagF_within false .nil M A B N)
+     | cons e r =>
+       have h := nilHead_cons (Enc.toV e) (wd r ++ [.R] ++ M) A B N
+-      have e0 : wd (e :: r) ++ M = .L :: (code (Enc.toV e) ++ (wd r ++ [.R] ++ M)) := by
+-        simp [wd, Enc.toV, code]
++      have e0 : wd (e :: r) ++ M = .L :: (TM.code (Enc.toV e) ++ (wd r ++ [.R] ++ M)) := by
++        simp [wd, Enc.toV, TM.code]
+       have c := tagF_within true (Enc.toV (e :: r)) M A B N
+       rw [← e0] at h
+       exact within_branch true h c
+   · cases l with
+-    | nil => simp [len, wd, Enc.toV, code, listSplit]
+-    | cons e r => simp [len, wd, Enc.toV, code, listSplit]; omega
++    | nil => simp [len, wd, Enc.toV, TM.code, listSplit]
++    | cons e r => simp [len, wd, Enc.toV, TM.code, listSplit]; omega
+ 
+ /-! ### The case distinctions -/
+ 
+diff --git a/eth/proof/machines/ToTuring/Lib/List1.lean b/eth/proof/machines/ToTuring/Lib/List1.lean
+index dc1d65d..ead80bb 100644
+--- a/eth/proof/machines/ToTuring/Lib/List1.lean
++++ b/eth/proof/machines/ToTuring/Lib/List1.lean
+@@ -123,7 +123,9 @@ theorem foldr_add {l : α → List ε} {a : α → γ} {g : α → ε → γ →
+       omega
+   exact h.congr fun x => by induction l x with
+     | nil => rfl
+-    | cons e r ih => cases hfe : f x e <;> simp [ih, hfe]
++    | cons e r ih =>
++      try simp only [Bool.cond_eq_ite] at ih
++      cases hfe : f x e <;> simp [Bool.cond_eq_ite, ih, hfe]
+ 
+ @[fun_prop] theorem all {f : α → β → Bool} {l : α → List β} (hf : PolyT fun p : α × β => f p.1 p.2) (hl : PolyT l) :
+     PolyT (fun x => (l x).all (f x)) := by
+@@ -178,7 +180,9 @@ theorem foldr_add {l : α → List ε} {a : α → γ} {g : α → ε → γ →
+       omega
+   exact h.congr fun x => by induction l x with
+     | nil => rfl
+-    | cons e r ih => cases hfe : f x e <;> simp [ih, hfe]
++    | cons e r ih =>
++      try simp only [Bool.cond_eq_ite] at ih
++      cases hfe : f x e <;> simp [Bool.cond_eq_ite, ih, hfe]
+ 
+ @[fun_prop] theorem find? {f : α → β → Bool} {l : α → List β} (hf : PolyT fun p : α × β => f p.1 p.2) (hl : PolyT l) :
+     PolyT (fun x => (l x).find? (f x)) := by
+@@ -195,6 +199,8 @@ theorem foldr_add {l : α → List ε} {a : α → γ} {g : α → ε → γ →
+       omega
+   exact h.congr fun x => by induction l x with
+     | nil => rfl
+-    | cons e r ih => cases hfe : f x e <;> simp [ih, hfe]
++    | cons e r ih =>
++      simp only [Bool.cond_eq_ite] at ih
++      cases hfe : f x e <;> simp [Bool.cond_eq_ite, ih, hfe]
+ 
+ end Groundwork.PolyT
+diff --git a/eth/proof/machines/ToTuring/Lib/List1b.lean b/eth/proof/machines/ToTuring/Lib/List1b.lean
+index 555736e..23784c6 100644
+--- a/eth/proof/machines/ToTuring/Lib/List1b.lean
++++ b/eth/proof/machines/ToTuring/Lib/List1b.lean
+@@ -118,9 +118,17 @@ def eqStep [DecidableEq β] (s : Bool × List β) (e : β) : Bool × List β :=
+   | c :: r => (s.1 && decide (e = c), r)
+ 
+ /-- The step of the comparison is polynomial-time. -/
+-theorem eqStep_poly [DecidableEq β] [EqT β] : PolyT fun p : (Bool × List β) × β => eqStep p.1 p.2 :=
+-  (listCases (l := fun p : (Bool × List β) × β => p.1.2) (d := fun _ => (false, []))
+-    (f := fun p c r => (p.1.1 && decide (p.2 = c), r)) (by fun_prop) (by fun_prop) (by fun_prop)).congr
++theorem eqStep_poly [DecidableEq β] [EqT β] : PolyT fun p : (Bool × List β) × β => eqStep p.1 p.2 := by
++  let P := (Bool × List β) × β
++  let Q := P × β × List β
++  have input := PolyT.id' (α := Q)
++  have heq : PolyT (fun q : Q => decide (q.1.2 = q.2.1)) :=
++    PolyT.decide_eq (PolyT.snd (PolyT.fst input)) (PolyT.fst (PolyT.snd input))
++  have hbranch : PolyT (fun q : Q => (q.1.1.1 && decide (q.1.2 = q.2.1), q.2.2)) :=
++    PolyT.prodMk (PolyT.and' (PolyT.fst (PolyT.fst (PolyT.fst input))) heq)
++      (PolyT.snd (PolyT.snd input))
++  exact (listCases (l := fun p : P => p.1.2) (d := fun _ => (false, []))
++    (f := fun p c r => (p.1.1 && decide (p.2 = c), r)) (by fun_prop) (by fun_prop) hbranch).congr
+     fun p => by rcases p with ⟨⟨b, _ | ⟨c, r⟩⟩, e⟩ <;> rfl
+ 
+ omit [Enc β] in
+diff --git a/eth/proof/machines/ToTuring/Lib/List3.lean b/eth/proof/machines/ToTuring/Lib/List3.lean
+index d88b0f0..57913e0 100644
+--- a/eth/proof/machines/ToTuring/Lib/List3.lean
++++ b/eth/proof/machines/ToTuring/Lib/List3.lean
+@@ -23,7 +23,9 @@ it is not the one made
+ from `DecidableEq`. -/
+ @[fun_prop] theorem elem [DecidableEq β] [EqT β] [BEq β] [LawfulBEq β] {b : α → β} {l : α → List β} (hb : PolyT b)
+     (hl : PolyT l) : PolyT (fun x => (l x).elem (b x)) := by
+-  have h : PolyT (fun x => (l x).any fun e => decide (b x = e)) := by fun_prop
++  have test : PolyT (fun p : α × β => decide (b p.1 = p.2)) :=
++    PolyT.decide_eq (PolyT.comp hb (PolyT.fst PolyT.id')) (PolyT.snd PolyT.id')
++  have h : PolyT (fun x => (l x).any fun e => decide (b x = e)) := PolyT.any test hl
+   exact h.congr fun x => by rw [Bool.eq_iff_iff]; simp
+ 
+ /-- Membership in the form `contains`. -/
+@@ -79,7 +81,9 @@ it. -/
+       omega
+   exact h.congr fun x => by induction l x with
+     | nil => rfl
+-    | cons e r ih => cases hfe : f x e <;> simp [ih, hfe]
++    | cons e r ih =>
++      simp only [Bool.cond_eq_ite] at ih
++      cases hfe : f x e <;> simp [Bool.cond_eq_ite, ih, hfe]
+ 
+ /-- The list without its longest prefix whose elements pass a test. -/
+ @[fun_prop] theorem dropWhile {f : α → β → Bool} {l : α → List β} (hf : PolyT fun p : α × β => f p.1 p.2) (hl : PolyT l) :
+diff --git a/eth/proof/machines/ToTuring/Lib/Nat1.lean b/eth/proof/machines/ToTuring/Lib/Nat1.lean
+index 0394df4..455d654 100644
+--- a/eth/proof/machines/ToTuring/Lib/Nat1.lean
++++ b/eth/proof/machines/ToTuring/Lib/Nat1.lean
+@@ -316,7 +316,9 @@ theorem pred {f : α → ℕ} (hf : PolyT f) :
+   exact h.congr fun x => (Nat.max_def ..).symm
+ 
+ instance : EqT ℕ := ⟨by
+-  have h : PolyT (fun p : ℕ × ℕ => decide (Nat.bits p.1 = Nat.bits p.2)) := by fun_prop
++  have h₁ : PolyT (fun p : ℕ × ℕ => Nat.bits p.1) := by fun_prop
++  have h₂ : PolyT (fun p : ℕ × ℕ => Nat.bits p.2) := by fun_prop
++  have h : PolyT (fun p : ℕ × ℕ => decide (Nat.bits p.1 = Nat.bits p.2)) := PolyT.decide_eq h₁ h₂
+   refine h.congr fun p => ?_
+   refine decide_eq_decide.mpr ⟨fun e => ?_, fun e => by rw [e]⟩
+   rw [← bval_bits p.1, e, bval_bits]⟩
+diff --git a/eth/proof/machines/ToTuring/Lib/Nat1b.lean b/eth/proof/machines/ToTuring/Lib/Nat1b.lean
+index 7e58011..6f6a2bc 100644
+--- a/eth/proof/machines/ToTuring/Lib/Nat1b.lean
++++ b/eth/proof/machines/ToTuring/Lib/Nat1b.lean
+@@ -6,6 +6,7 @@ SPDX-License-Identifier: Apache-2.0
+ module
+ 
+ public import ToTuring.Lib.Nat1
++public import Mathlib.Data.Nat.Bitwise
+ 
+ /-! Polynomial time for binary numbers: size, log2, single bits, and numbers computed from a list
+ (length, sum, counts, index
+@@ -145,8 +146,10 @@ found so far. -/
+ /-- The number of occurrences of an element: `countP` with the test of equality (`BEq` as for
+ `PolyT.beq'`). -/
+ @[fun_prop] theorem count [DecidableEq β] [EqT β] [BEq β] [LawfulBEq β] {l : α → List β} {b : α → β} (hb : PolyT b)
+-    (hl : PolyT l) : PolyT (fun x => (l x).count (b x)) :=
+-  (countP (f := fun x e => decide (e = b x)) (by fun_prop) hl).congr fun x => by
++    (hl : PolyT l) : PolyT (fun x => (l x).count (b x)) := by
++  have test : PolyT (fun p : α × β => decide (p.2 = b p.1)) :=
++    PolyT.decide_eq (PolyT.snd PolyT.id') (PolyT.comp hb (PolyT.fst PolyT.id'))
++  exact (countP (f := fun x e => decide (e = b x)) test hl).congr fun x => by
+     rw [List.count]
+     exact congrArg (fun p => List.countP p (l x)) (funext fun e => (beq_eq_decide e (b x)).symm)
+ 
+@@ -157,7 +160,13 @@ for `PolyT.beq'`). -/
+     (hl : PolyT l) : PolyT (fun x => (l x).idxOf (b x)) := by
+   obtain ⟨_, t, ht, -, -, hlen⟩ := hl.elim
+   have h : PolyT (fun x => (l x).foldr (fun e c => if e = b x then 0 else c + 1) 0) := by
+-    refine foldr (g := fun x e c => if e = b x then 0 else c + 1) hl (by fun_prop) (by fun_prop)
++    let P := α × β × ℕ
++    have input := PolyT.id' (α := P)
++    have test : PolyT (fun p : P => decide (p.2.1 = b p.1)) :=
++      PolyT.decide_eq (PolyT.fst (PolyT.snd input)) (PolyT.comp hb (PolyT.fst input))
++    have step : PolyT (fun p : P => if p.2.1 = b p.1 then 0 else p.2.2 + 1) :=
++      PolyT.ite' test (PolyT.const 0) (PolyT.add (PolyT.snd (PolyT.snd input)) (PolyT.const 1))
++    refine foldr (g := fun x e c => if e = b x then 0 else c + 1) hl (by fun_prop) step
+       ⟨fun n => 3 * t n + 2, ((PB.const 3).mul ht).add (PB.const 2), ?_⟩
+     intro x k
+     show len (((l x).drop k).foldr (fun e c => if e = b x then 0 else c + 1) 0) ≤ 3 * t (len x) + 2

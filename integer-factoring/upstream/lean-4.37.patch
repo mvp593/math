@@ -1,0 +1,1649 @@
+--- a/Cogentic/ActualPairGamma.lean
++++ b/Cogentic/ActualPairGamma.lean
+@@ -40,5 +40,5 @@
+   have pow : 2^(200*Fixed.h b*T.card) ≤ 2^(12000*Fixed.h b) := calc
+     _ = ∏ _p∈T, 2^(200*Fixed.h b) := by simp [pow_mul]
+-    _ ≤ ∏ p∈T, p := Finset.prod_le_prod' (fun p h=>(mem_filter.mp h).2.le)
++    _ ≤ ∏ p∈T, p := Finset.prod_le_prod (fun p h=>(mem_filter.mp h).2.le)
+     _ ≤ _ := (Nat.le_of_dvd kp prod).trans cap
+   have ex := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp pow
+@@ -140,5 +140,5 @@
+   rw [gamma,←form] at res
+   have gp1 : 1≤γ := by
+-    apply Finset.one_le_prod
++    apply Finset.one_le_prod₀
+     intro p pm
+     have pos : 1<(p:ℝ) := by exact_mod_cast (mem_pairCorrectionPrimes.mp (mem_filter.mp pm).1).1.one_lt
+--- a/Cogentic/BoxWitness.lean
++++ b/Cogentic/BoxWitness.lean
+@@ -37,5 +37,5 @@
+   have sg := Summable.of_nonneg_of_le gn le sb
+   have num : (∑' k, g k)≤64*W*e := (sg.tsum_le_tsum le sb).trans
+-    ((sBad.tsum_subtype_le bad _ bn).trans tail)
++    ((sBad.tsum_subtype_le bad {k : ℤ×ℤ | R.compatible side k.1 k.2} bn).trans tail)
+   obtain ⟨zp,normal⟩ := R.weight_normalizer target side
+   change 0<Z at zp
+--- a/Cogentic/CellCountConcentration.lean
++++ b/Cogentic/CellCountConcentration.lean
+@@ -94,5 +94,5 @@
+       (div_le_div_of_nonneg_right bound pp.le).trans_eq (by ring)⟩
+   simp_rw [eq]; rw [←prod_one_add]
+-  refine (prod_le_prod (fun p h => by linarith [(eta p h).1]) (fun p h => show 1+e p/(p:ℝ) ≤ exp (8*((p:ℝ)⁻¹)^2) by
++  refine (prod_le_prod₀ (fun p h => by linarith [(eta p h).1]) (fun p h => show 1+e p/(p:ℝ) ≤ exp (8*((p:ℝ)⁻¹)^2) by
+     linarith only [(eta p h).2,add_one_le_exp (8*((p:ℝ)⁻¹)^2)])).trans ?_
+   rw [←exp_sum,←mul_sum,exp_le_exp]
+--- a/Cogentic/CleanWindows.lean
++++ b/Cogentic/CleanWindows.lean
+@@ -96,5 +96,5 @@
+   have rad : 2^v.primeFactors.card ≤ v := by
+     calc _ = ∏ _q ∈ v.primeFactors, 2 := by simp
+-         _ ≤ ∏ q ∈ v.primeFactors, q := Finset.prod_le_prod' (fun q hq => (Nat.prime_of_mem_primeFactors hq).two_le)
++         _ ≤ ∏ q ∈ v.primeFactors, q := Finset.prod_le_prod (fun q hq => (Nat.prime_of_mem_primeFactors hq).two_le)
+          _ ≤ v := Nat.le_of_dvd vp (Nat.prod_primeFactors_dvd _)
+   exact (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp (rad.trans width)
+@@ -198,5 +198,5 @@
+     have x2 : 13*x^2+3 ≤ x^3 := by
+       have an := mul_le_mul_of_nonneg_right (show 16 ≤ x by linarith) (sq_nonneg x)
+-      nlinarith [one_le_pow₀ (n := 2) x1]
++      nlinarith only [an, one_le_pow₀ (n := 2) x1]
+     have ten : x^3 ≤ x^10 := pow_le_pow_right₀ x1 (by decide)
+     nlinarith only [log3,logQ,est,x2,ten]
+--- a/Cogentic/ConstructionBrackets.lean
++++ b/Cogentic/ConstructionBrackets.lean
+@@ -59,5 +59,5 @@
+   have mag (f : ℕ → ℚ) (lower : ∀ i ∈ s, v ≤ |f i|) : v^(d-1) ≤ |∏ i ∈ s, f i| := by
+     rw [Finset.abs_prod]
+-    simpa [card] using Finset.prod_le_prod (fun _ _ => good.le) lower
++    simpa [card] using Finset.prod_le_prod₀ (fun _ _ => good.le) lower
+   change idealValue d side (c-δ)*idealValue d side (c+δ) < 0 ∧ _
+   rw [left,right]
+--- a/Cogentic/ConstructionHeight.lean
++++ b/Cogentic/ConstructionHeight.lean
+@@ -156,5 +156,5 @@
+   · have q1 : 1 < q := by omega
+     have p := Nat.clog_pos (by decide : 1 < 3) q1
+-    have h := Nat.pow_pred_clog_lt_self (by decide : 1 < 3) q1
++    have h := Nat.pow_pred_clog_lt_self 3 q1
+     rw [max_eq_right p,show Nat.clog 3 q = (Nat.clog 3 q).pred+1 from (Nat.succ_pred_eq_of_pos p).symm,
+       Nat.pow_succ]
+--- a/Cogentic/DifferencePrimes.lean
++++ b/Cogentic/DifferencePrimes.lean
+@@ -23,5 +23,5 @@
+   have count : 2^(500*h*P.card) ≤ 2^(10000*h) := calc
+     _ = ∏ _p∈P, L := by rw [pow_mul]; simp [L]
+-    _ ≤ ∏ p∈P,p := prod_le_prod' lower
++    _ ≤ ∏ p∈P,p := prod_le_prod lower
+     _ ≤ _ := (Nat.le_of_dvd (Nat.pos_of_ne_zero dn) div).trans dcap
+   have k := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp count
+--- a/Cogentic/DistinctPrimeGram.lean
++++ b/Cogentic/DistinctPrimeGram.lean
+@@ -145,4 +145,5 @@
+   gcongr
+ 
++set_option maxHeartbeats 2000000 in
+ /-- On each fixed branch of the two target parts and the two ordinary-hit
+ products, the actual saddle insertions give a polynomially bounded profile
+@@ -188,5 +189,5 @@
+     dsimp only [f];rw [Nat.add_sub_cancel_left,abs_mul,pow_two]
+     exact mul_le_mul (ab j hj) (bb j hj) (abs_nonneg _) ap
+-  have variation : meshVariation L M f ≤ A^2+2*A*J := mesh_product_variation mp _ _ A J ap ab bb av bv
++  have variation : meshVariation L M f ≤ A^2+2*A*J := mesh_product_variation (L := L) (M := M) mp (fun i => fullBandInsertion b Q₀ (α i)) (fun i => fullBandInsertion b Q₁ (β i)) A J ap ab bb av bv
+   refine ⟨sup,variation,?_⟩
+   intro R T p q r s pin qin diff O l t
+--- a/Cogentic/DivisorCovariance.lean
++++ b/Cogentic/DivisorCovariance.lean
+@@ -70,4 +70,5 @@
+   rw [div_div_div_cancel_right₀ fp,mul_div_mul_left _ _ (mul_ne_zero (by norm_num) pi_pos.ne')]
+ 
++set_option maxHeartbeats 2000000 in
+ /-- Individual one-prime frequencies and the two-prime covariance of
+     the actual squarefree smooth indicator, on its genuine full Gaussian
+@@ -154,5 +155,5 @@
+     rw [Nat.mul_one] at step
+     rw [step,mul_assoc]
+-    congr 2
++    apply congrArg (fun t : ℝ => w p * (w q * t))
+     have eq : J \ insert p (insert q D₀) = (K.erase p).erase q := by ext z; simp [K]; tauto
+     simp [divisorAtom,divisorGaussian_one,g,shiftedGaussianAtom,dhj,eq,exp_add,h,j,
+--- a/Cogentic/EmpiricalBranchObservable.lean
++++ b/Cogentic/EmpiricalBranchObservable.lean
+@@ -126,5 +126,7 @@
+   have signed : raw residueBranchMass f=δ := by
+     apply sum_congr rfl;intro c _;apply sum_congr rfl;intro h _
+-    congr 1;apply sum_congr rfl;intro j hj;simp only [f,Nat.add_sub_cancel_left,agrees c h j (mem_range.mp hj)]
++    apply congrArg (fun x : ℝ => μ residueBranchMass h * x)
++    apply sum_congr rfl; intro j hj
++    simp only [f,Nat.add_sub_cancel_left,agrees c h j (mem_range.mp hj)]
+   have unsgn : |raw residueBranchEnvelope fa|≤N*P*M := by
+     have pos : 0≤raw residueBranchEnvelope fa := sum_nonneg (fun c _=>sum_nonneg (fun h _=>mul_nonneg (obsN _) (sum_nonneg (fun j _=>abs_nonneg _))))
+--- a/Cogentic/Extraction.lean
++++ b/Cogentic/Extraction.lean
+@@ -25,5 +25,5 @@
+   intro j
+   induction j using Nat.strong_induction_on with
+-  | h j ih =>
++  | ind j ih =>
+     intro hj
+     cases j with
+--- a/Cogentic/FarPairSavings.lean
++++ b/Cogentic/FarPairSavings.lean
+@@ -14,5 +14,5 @@
+   have kp : 0 < k := by rw [eq] at qp; exact Nat.pos_of_mul_pos_left qp
+   rw [eq,coprime_factor_quotient _ _ qpos kp]
+-  apply Finset.one_le_prod
++  apply Finset.one_le_prod₀
+   intro p hp
+   have prime := Nat.prime_of_mem_primeFactors (mem_sdiff.mp hp).1
+--- a/Cogentic/FiberIntegration.lean
++++ b/Cogentic/FiberIntegration.lean
+@@ -40,5 +40,5 @@
+     change prescribedProbability R side Q=(∑' k,_)/Z at h
+     rw [h]
+-    congr 1
++    apply congrArg (fun t : ℝ => t / Z)
+     apply tsum_congr
+     intro k
+--- a/Cogentic/FixedGridSieve.lean
++++ b/Cogentic/FixedGridSieve.lean
+@@ -157,5 +157,5 @@
+     linarith [log_le_sub_one_of_pos (by norm_num : (0:ℝ)<3)]
+   have rlo : 1/4 ≤ ρ := by
+-    refine rho.trans (prod_le_prod_of_subset_of_le_one sub ?_ ?_)
++    refine rho.trans (prod_le_prod_of_subset_of_le_one₀ sub ?_ ?_)
+     · intro p h
+       have one : (1:ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors h).one_le
+--- a/Cogentic/ForcedRows.lean
++++ b/Cogentic/ForcedRows.lean
+@@ -35,5 +35,5 @@
+   have bp : 0 < Fixed.B (n.log2+1) := Nat.pow_pos (by decide)
+   refine ⟨Finset.prod_pos (fun p hp => (R.prime (sub hp)).pos),?_⟩
+-  calc prodPrimes s ≤ ∏ _p ∈ s, Fixed.B (n.log2+1) := Finset.prod_le_prod' (fun p hp =>
++  calc prodPrimes s ≤ ∏ _p ∈ s, Fixed.B (n.log2+1) := Finset.prod_le_prod (fun p hp =>
+         (mem_primeBand.mp (Finset.mem_filter.mp (R.member (sub hp))).1).2.1)
+        _ = (Fixed.B (n.log2+1))^s.card := by simp
+--- a/Cogentic/FreePrimeCongruence.lean
++++ b/Cogentic/FreePrimeCongruence.lean
+@@ -159,5 +159,5 @@
+     have upper := (extra t).2
+     have lower := (main r).1
+-    have tot : (q*p).totient=p*q.totient := by rw [Nat.mul_comm q p,Nat.totient_mul_of_prime_of_dvd pp pd]
++    have tot : (q*p).totient=p*q.totient := by rw [Nat.mul_comm q p,Nat.totient_mul_of_dvd pd]
+     rw [tot,Nat.cast_mul] at upper
+     have tp : (0:ℝ)<q.totient := by exact_mod_cast Nat.totient_pos.mpr qp
+--- a/Cogentic/GaussianErrorBudget.lean
++++ b/Cogentic/GaussianErrorBudget.lean
+@@ -1,4 +1,6 @@
+ import Cogentic.PrincipalMass
+ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
++
++set_option maxHeartbeats 8000000
+ 
+ namespace Cogentic.Window
+@@ -41,5 +43,5 @@
+       rw [sub_eq_add_neg,exp_add _ (-(x^20/(4*R))),exp_add _ (34*log x),
+         exp_add (log 32) (π/4+1),exp_log (by norm_num : (0:ℝ)<32),
+-        show exp (34*log x) = (exp (log x))^34 from exp_nat_mul _ 34,exp_log xp]
++        show exp (34*log x) = (exp (log x))^34 from Real.exp_natCast_mul 34 (log x),exp_log xp]
+       simp [neg_div]
+     rw [e,exp_le_exp]
+@@ -106,5 +108,5 @@
+ theorem character_error_at_saddle (Y α : ℝ) (J : Finset ℕ) (hY : 1 ≤ Y) (shallow : 999/1000 ≤ α) :
+     Y^(-3/1000:ℝ) ≤ (Y^(α-1)*eulerMass J α)*Y^(-1/500:ℝ) := by
+-  have one : 1 ≤ eulerMass J α := Finset.one_le_prod (fun p _ => by
++  have one : 1 ≤ eulerMass J α := Finset.one_le_prod₀ (fun p _ => by
+     change 1 ≤ 1+(p:ℝ)^(-α); linarith [rpow_nonneg (Nat.cast_nonneg p) (-α)])
+   have yp : 0 < Y := zero_lt_one.trans_le hY
+--- a/Cogentic/GaussianMeans.lean
++++ b/Cogentic/GaussianMeans.lean
+@@ -319,5 +319,5 @@
+   have errSmall : X/x^100 ≤ X/(4*x^4) := by
+     apply div_le_div_of_nonneg_left Xp (by positivity)
+-    calc 4*x^4 ≤ x^2*x^4 := mul_le_mul_of_nonneg_right (by nlinarith [pow_le_pow_left₀ (by norm_num : (0:ℝ)≤2) two 2]) (by positivity)
++    calc 4*x^4 ≤ x^2*x^4 := mul_le_mul_of_nonneg_right (by simpa only [show (2:ℝ)^2 = 4 by norm_num] using pow_le_pow_left₀ (by norm_num : (0:ℝ)≤2) two 2) (by positivity)
+          _ = x^6 := by ring
+          _ ≤ x^100 := pow_le_pow_right₀ (by linarith) (by decide)
+--- a/Cogentic/GridSieve.lean
++++ b/Cogentic/GridSieve.lean
+@@ -78,5 +78,5 @@
+         prod_nonneg (fun p hp => mul_nonneg (by norm_num) (w0 p (mem_powerset.mp h hp))))
+     _ = ∏ p ∈ P, (1+2*w p) := (prod_one_add _).symm
+-    _ ≤ ∏ p ∈ P, exp (2*w p) := prod_le_prod (fun p mem => by linarith [w0 p mem])
++    _ ≤ ∏ p ∈ P, exp (2*w p) := prod_le_prod₀ (fun p mem => by linarith [w0 p mem])
+       (fun p _ => by linarith [add_one_le_exp (2*w p)])
+     _ = _ := by rw [←exp_sum,mul_sum]
+--- a/Cogentic/InsertionVariation.lean
++++ b/Cogentic/InsertionVariation.lean
+@@ -64,5 +64,5 @@
+     let a := centeredFactor (r p) (t*ell p); let b := centeredFactor (s p) (t*ell p)
+     have yn : ‖Y‖≤1 := by
+-      dsimp only [Y,saddleCharacteristic]; rw [norm_prod]; exact prod_le_one (fun _ _=>norm_nonneg _)
++      dsimp only [Y,saddleCharacteristic]; rw [norm_prod]; exact prod_le_one₀ (fun _ _=>norm_nonneg _)
+         (fun i h=>factor_bound _ _ (st i h).1 (st i h).2)
+     have ab := factor_change (t*ell p) (r p) (s p) sp.1 sp.2
+--- a/Cogentic/MarkDensity.lean
++++ b/Cogentic/MarkDensity.lean
+@@ -62,5 +62,5 @@
+   have rad : 2^k.primeFactors.card ≤ k := by
+     calc _ = ∏ _q ∈ k.primeFactors, 2 := by simp
+-         _ ≤ ∏ q ∈ k.primeFactors, q := Finset.prod_le_prod' (fun q hq => (Nat.prime_of_mem_primeFactors hq).two_le)
++         _ ≤ ∏ q ∈ k.primeFactors, q := Finset.prod_le_prod (fun q hq => (Nat.prime_of_mem_primeFactors hq).two_le)
+          _ ≤ k := Nat.le_of_dvd pos (Nat.prod_primeFactors_dvd _)
+   have width := Nat.pow_le_pow_left (Nat.mul_le_mul_left 2 (leading_size hn)) 2
+--- a/Cogentic/NearPairVariance.lean
++++ b/Cogentic/NearPairVariance.lean
+@@ -161,4 +161,15 @@
+   simpa only [Nat.cast_one,one_mul] using h
+ 
++private theorem diagonal_normalize (M B z D v : ℝ) (hm : 0 < M) (hb : 0 < B)
++    (hz : 0 < z) (he : B^4*z = M) (hv : v ≤ M*D^2) :
++    v/(M/B^2)^2 ≤ D^2/z := by
++  apply (div_le_div_iff₀ (sq_pos_of_pos (div_pos hm (sq_pos_of_pos hb))) hz).mpr
++  refine (mul_le_mul_of_nonneg_right hv hz.le).trans_eq ?_
++  subst M
++  field_simp
++  <;> ring
++
++set_option maxRecDepth 16384 in
++set_option linter.constructorNameAsVariable false in
+ /-- Even when the reference density is as small as B⁻², the diagonal alone
+ has normalized size at most D²/X⁵⁹⁹⁷. -/
+@@ -183,5 +194,5 @@
+     push_cast
+     rw [←pow_mul,←pow_mul,←pow_add]
+-    congr 1
++    apply congrArg (fun e : Nat => (2 : ℝ) ^ e)
+     omega
+   have sz : X.card≤cellMarkCount b := by
+@@ -194,12 +205,8 @@
+   have s := (abs_sum_le_sum_abs ..).trans (sum_le_sum single)
+   rw [sum_const,nsmul_eq_mul] at s
+-  have lim := s.trans (mul_le_mul_of_nonneg_right (show (X.card:ℝ)≤M by dsimp [M]; exact_mod_cast sz) (sq_nonneg D))
+-  change _/(M/B^2)^2≤D^2/z
+-  apply (div_le_div_iff₀ (sq_pos_of_pos (div_pos mp (sq_pos_of_pos bp))) zp).mpr
+-  apply (mul_le_mul_of_nonneg_right lim zp.le).trans_eq
+-  conv_rhs => rw [←eq]
+-  field_simp
+-  rw [←eq]
+-  ring
++  have lim := s.trans (mul_le_mul_of_nonneg_right (show (X.card:ℝ)≤M from Nat.cast_le.mpr sz) (sq_nonneg D))
++  change _ / (M / B^2)^2 ≤ D^2 / z
++  clear_value M B z
++  exact diagonal_normalize M B z D _ mp bp zp eq lim
+ 
+ /-- An unconditional density-normalized contribution for pairs at distance
+@@ -252,5 +259,5 @@
+   have agg := (abs_sum_le_sum_abs ..).trans (sum_le_sum row)
+   rw [sum_const,nsmul_eq_mul] at agg
+-  have lim := agg.trans (mul_le_mul_of_nonneg_right (show (X.card:ℝ)≤M by dsimp [M]; exact_mod_cast sz)
++  have lim := agg.trans (mul_le_mul_of_nonneg_right (show (X.card:ℝ)≤M from Nat.cast_le.mpr sz)
+     (show 0≤4*(r:ℝ)*(D*D') by positivity))
+   change _/(M/B^2)^2≤4*(D*D')/z
+--- a/Cogentic/NearSmoothUpper.lean
++++ b/Cogentic/NearSmoothUpper.lean
+@@ -456,5 +456,5 @@
+     intro p hp
+     exact mem_filter.mpr ⟨(mem_filter.mp hp).1,fun dvd => (mem_filter.mp hp).2 (dvd.trans hcs)⟩
+-  have eu : eulerMass J₂ α ≤ eulerMass J₁ α := prod_le_prod_of_subset_of_one_le sub
++  have eu : eulerMass J₂ α ≤ eulerMass J₁ α := prod_le_prod_of_subset_of_one_le₀ sub
+     (fun i _ => by change 0≤1+(i:ℝ)^(-α); positivity)
+     (fun i _ _ => by change 1≤1+(i:ℝ)^(-α); linarith [rpow_nonneg (Nat.cast_nonneg i) (-α)])
+@@ -482,4 +482,5 @@
+     rw [div_eq_mul_inv]
+     apply mul_le_mul_of_nonneg_left _ (by norm_num)
++    change exp (-π * ((b : ℝ)^3)^2 * 2⁻¹) ≤ B⁻¹
+     rw [←exp_log bp,←exp_neg,exp_le_exp]
+     have hbnd : log B ≤ 1000*b := by
+@@ -548,5 +549,5 @@
+     have h := events F
+     change prescribedProbability R side F = _ at h
+-    rw [h]; congr 1; apply tsum_congr; intro k; dsimp only [V,W]
++    rw [h]; apply congrArg (fun t : ℝ => t / Z); apply tsum_congr; intro k; dsimp only [V,W]
+     split <;> first | exact (coefficient_weight_projection ..).symm | rfl
+   have obs (i j : ℤ) : (key i j).1+(a:ℤ)*(key i j).2=x i := sub_add_cancel ..
+--- a/Cogentic/PairWeights.lean
++++ b/Cogentic/PairWeights.lean
+@@ -42,5 +42,5 @@
+   have bound (p : ℕ) (h : p∈P) : e p/(p:ℝ) ≤ 8*((p:ℝ)⁻¹)^2 := by
+     exact (div_le_div_of_nonneg_right (prime_correction p (pr p h)).2 (by positivity)).trans_eq (by ring)
+-  refine le_trans (prod_le_prod (fun p h => show 0≤1+e p/(p:ℝ) by linarith [div_nonneg (prime_correction p (pr p h)).1 (Nat.cast_nonneg (α:=ℝ) p)])
++  refine le_trans (prod_le_prod₀ (fun p h => show 0≤1+e p/(p:ℝ) by linarith [div_nonneg (prime_correction p (pr p h)).1 (Nat.cast_nonneg (α:=ℝ) p)])
+     (fun p h => show 1+e p/(p:ℝ) ≤ exp (8*((p:ℝ)⁻¹)^2) by linarith [bound p h,add_one_le_exp (8*((p:ℝ)⁻¹)^2)])) ?_
+   rw [←exp_sum,←mul_sum,exp_le_exp]
+@@ -99,5 +99,5 @@
+   unfold pairDivisorWeight
+   rw [←prod_one_add]
+-  have e := prod_le_prod (s:=P) (fun p h => show 0 ≤ 1+(2*(p:ℝ)-1)/((p:ℝ)-1)^2 by linarith [(prime_correction p (primes p h).1).1])
++  have e := prod_le_prod₀ (s:=P) (fun p h => show 0 ≤ 1+(2*(p:ℝ)-1)/((p:ℝ)-1)^2 by linarith [(prime_correction p (primes p h).1).1])
+     (fun p h => show 1+(2*(p:ℝ)-1)/((p:ℝ)-1)^2 ≤ exp (8*(p:ℝ)⁻¹) by
+       have est := (prime_correction p (primes p h).1).2
+--- a/Cogentic/Pivot.lean
++++ b/Cogentic/Pivot.lean
+@@ -26,5 +26,5 @@
+       rw [abs_mul, one, one_mul, Finset.abs_prod]
+       calc
+-        _ ≤ ∏ _i : ι, (1 : ℤ) := Finset.prod_le_prod (fun i _ => abs_nonneg _)
++        _ ≤ ∏ _i : ι, (1 : ℤ) := Finset.prod_le_prod₀ (fun i _ => abs_nonneg _)
+           (fun i _ => bound _ _)
+         _ = 1 := by simp
+@@ -371,5 +371,5 @@
+   have colSpan : Submodule.span ℝ (Set.range R.col) = ⊤ := by
+     apply Submodule.eq_top_of_finrank_eq
+-    rw [← R.rank_eq_finrank_span_cols, hil.rank_matrix, Module.finrank_pi]
++    rw [R.finrank_span_range_col, hil.rank_matrix, Module.finrank_pi]
+   obtain ⟨pick, nz⟩ := incidence_pivot_of_column_span A colSpan
+   refine ⟨r, rr, keep, pick, nz, ?_⟩
+--- a/Cogentic/PolynomialEvents.lean
++++ b/Cogentic/PolynomialEvents.lean
+@@ -54,4 +54,5 @@
+     coeffGaussian (c+s*j : ℤ) Y S else 0 : ℝ)
+ 
++set_option maxHeartbeats 2000000 in
+ /-- Change a normalized Gaussian event from a coefficient coordinate to
+     its signed integer evaluation; the affine offset and the full modulus
+--- a/Cogentic/PolynomialRetained.lean
++++ b/Cogentic/PolynomialRetained.lean
+@@ -38,5 +38,5 @@
+     rw [pow_mul]
+     calc _ = ∏ _q ∈ m.primeFactors, 2^(500*h) := by simp
+-         _ ≤ ∏ q ∈ m.primeFactors, q := Finset.prod_le_prod' lower
++         _ ≤ ∏ q ∈ m.primeFactors, q := Finset.prod_le_prod lower
+          _=m := Nat.prod_primeFactors_of_squarefree smooth.2.1
+   have small := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp (pbound.trans value)
+--- a/Cogentic/PooledResidueMoment.lean
++++ b/Cogentic/PooledResidueMoment.lean
+@@ -127,5 +127,5 @@
+       have pos (p) (pm : p∈(markModulus n ell).primeFactors) : 0≤1-(p:ℝ)⁻¹ :=
+         sub_nonneg.mpr ((inv_le_one₀ (zero_lt_one.trans_le (unit p pm))).mpr (unit p pm))
+-      exact ⟨prod_nonneg (fun p ph=>pos p (mem_filter.mp ph).1),prod_le_one (fun p ph=>pos p (mem_filter.mp ph).1)
++      exact ⟨prod_nonneg (fun p ph=>pos p (mem_filter.mp ph).1),prod_le_one₀ (fun p ph=>pos p (mem_filter.mp ph).1)
+         (fun p _=>sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg _)))⟩
+     have elig (p) (pm : p∈(markModulus n ell).primeFactors) (ph : p∣h) : ¬s ≡ Fixed.rootBase n [MOD p] := by
+--- a/Cogentic/PrincipalDecay.lean
++++ b/Cogentic/PrincipalDecay.lean
+@@ -180,5 +180,5 @@
+   change ‖saddleCharacteristic (J \ D) _ _ t‖ ≤ _
+   rw [saddleCharacteristic, norm_prod]
+-  refine (Finset.prod_le_prod (fun _ _ => norm_nonneg _) indiv).trans ?_
++  refine (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) indiv).trans ?_
+   rw [← Real.exp_sum, ← Finset.sum_div, Finset.sum_neg_distrib]
+   apply Real.exp_le_exp.mpr
+--- a/Cogentic/ProgressionCorrection.lean
++++ b/Cogentic/ProgressionCorrection.lean
+@@ -67,5 +67,5 @@
+   have split : (∏ p ∈ lo, F p)*(∏ p ∈ hi, F p) = ∏ p ∈ P, F p := by
+     simpa only [lo,hi,not_le] using Finset.prod_filter_mul_prod_filter_not P (fun p : ℕ => (p:ℝ) ≤ B) F
+-  have lower : 1 ≤ ∏ p ∈ hi, F p := Finset.one_le_prod (fun p hp => ge p (Finset.mem_filter.mp hp).1)
++  have lower : 1 ≤ ∏ p ∈ hi, F p := Finset.one_le_prod₀ (fun p hp => ge p (Finset.mem_filter.mp hp).1)
+   have gp : 0 ≤ ∏ p ∈ lo, F p := Finset.prod_nonneg (fun p hp =>
+     zero_le_one.trans (ge p (Finset.mem_filter.mp hp).1))
+@@ -78,5 +78,5 @@
+       have b := one_div_le_one_div_of_le (sub_pos.mpr hB) (by linarith : B-1 ≤ (p:ℝ)-1)
+       linarith [Real.add_one_le_exp (1/(B-1))]
+-    exact (Finset.prod_le_prod (fun p hp => zero_le_one.trans (ge p (Finset.mem_filter.mp hp).1)) term).trans_eq
++    exact (Finset.prod_le_prod₀ (fun p hp => zero_le_one.trans (ge p (Finset.mem_filter.mp hp).1)) term).trans_eq
+       (by rw [Finset.prod_const,← Real.exp_nat_mul]; congr 1; ring)
+   change (∏ p ∈ lo, F p) ≤ _ ∧ _ ≤ (∏ p ∈ lo, F p)*Real.exp (hi.card/(B-1))
+--- a/Cogentic/Reconstruction.lean
++++ b/Cogentic/Reconstruction.lean
+@@ -35,5 +35,5 @@
+   have growth (v : ℕ) (hv : 0 < v) (u : ℤ) : 2^((convergents u v).length / 2) ≤ v := by
+     induction v using Nat.strong_induction_on generalizing u with
+-    | h v ih =>
++    | ind v ih =>
+       let r := (u%(v:ℤ)).toNat
+       have vp : (0:ℤ) < v := by exact_mod_cast hv
+--- a/Cogentic/RestrictedPairUpper.lean
++++ b/Cogentic/RestrictedPairUpper.lean
+@@ -48,5 +48,5 @@
+     have h := events F
+     change prescribedProbability R side F = _ at h
+-    rw [h]; congr 1; apply tsum_congr; intro k; dsimp only [V,W]
++    rw [h]; apply congrArg (fun t : ℝ => t / Z); apply tsum_congr; intro k; dsimp only [V,W]
+     split <;> first | exact (coefficient_weight_projection ..).symm | rfl
+   have obs (i j : ℤ) : (key i j).1+(a:ℤ)*(key i j).2=x i := sub_add_cancel ..
+--- a/Cogentic/SmoothBox.lean
++++ b/Cogentic/SmoothBox.lean
+@@ -92,5 +92,5 @@
+   have rc : 1 ≤ (q:ℝ)/q.totient := (one_le_div (by exact_mod_cast Nat.totient_pos.mpr qp : (0:ℝ)<q.totient)).mpr
+     (by exact_mod_cast Nat.totient_le q)
+-  have eu : 1 ≤ eulerMass band α := Finset.one_le_prod (fun p _ => by
++  have eu : 1 ≤ eulerMass band α := Finset.one_le_prod₀ (fun p _ => by
+     change 1 ≤ 1+(p:ℝ)^(-α); linarith [rpow_nonneg (Nat.cast_nonneg p) (-α)])
+   have pref := mul_le_mul rc (mul_le_mul gain eu (by norm_num) (rpow_nonneg (by linarith only [win.2.1]) _))
+--- a/Cogentic/SmoothDerivative.lean
++++ b/Cogentic/SmoothDerivative.lean
+@@ -59,5 +59,5 @@
+     change prescribedProbability R side E = _ at h
+     rw [h]
+-    congr 1
++    apply congrArg (fun t : ℝ => t / Z)
+     apply tsum_congr
+     intro k
+--- a/Cogentic/TargetResidue.lean
++++ b/Cogentic/TargetResidue.lean
+@@ -118,5 +118,5 @@
+     unfold prescribedProbability
+     dsimp only
+-    congr 1
++    apply congrArg (fun t : ℝ => t / _)
+     apply tsum_congr
+     intro k
+@@ -153,5 +153,5 @@
+     unfold prescribedProbability
+     dsimp only
+-    congr 1
++    apply congrArg (fun t : ℝ => t / _)
+     apply tsum_congr
+     intro k
+--- a/Cogentic/UnitGap.lean
++++ b/Cogentic/UnitGap.lean
+@@ -138,5 +138,5 @@
+   have dev (j : ℕ) (lt : j < d) : |x j-x 0| ≤ j*B := by
+     induction j using Nat.strong_induction_on with
+-    | h j ih =>
++    | ind j ih =>
+       by_cases j0 : j = 0
+       · simp [j0]
+@@ -338,5 +338,5 @@
+       rw [abs_mul, ← Int.cast_abs, one, Int.cast_one, one_mul, Finset.abs_prod]
+       calc
+-        _ ≤ ∏ _i : ι, T := Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => bound _ _)
++        _ ≤ ∏ _i : ι, T := Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => bound _ _)
+         _ = _ := by simp
+     _ = _ := by simp [Fintype.card_perm]
+--- a/Cogentic/Window.lean
++++ b/Cogentic/Window.lean
+@@ -728,5 +728,5 @@
+     dsimp only [F, E]
+     rw [norm_prod]
+-    apply Finset.prod_le_prod (fun _ _ => norm_nonneg _)
++    apply Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
+     intro p hp
+     have pos : (0 : ℝ) < p := by exact_mod_cast (hJ p hp).pos
+--- a/Cogentic/WindowCentral.lean
++++ b/Cogentic/WindowCentral.lean
+@@ -22,5 +22,5 @@
+     (α t : ℝ) : ‖principalEuler J (α-t*Complex.I)‖ ≤ eulerMass J α := by
+   rw [principalEuler,norm_prod,eulerMass]
+-  apply Finset.prod_le_prod (fun _ _ => norm_nonneg _)
++  apply Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
+   intro p hp
+   apply (norm_add_le ..).trans
+--- a/Cogentic/WindowPrime.lean
++++ b/Cogentic/WindowPrime.lean
+@@ -245,5 +245,5 @@
+   calc
+     _ ≤ ∏ p ∈ J, Real.exp ((w p).re + ‖w p‖^2/2) :=
+-      Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun p _ => one_add_norm_bound (w p))
++      Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun p _ => one_add_norm_bound (w p))
+     _ = _ := (Real.exp_sum _ _).symm
+     _ ≤ _ := by
+--- a/Cogentic/WindowProgression.lean
++++ b/Cogentic/WindowProgression.lean
+@@ -49,5 +49,5 @@
+   calc
+     _ ≤ ∏ p ∈ J, Real.exp ((p:ℝ)^(-σ)) := by
+-      apply Finset.prod_le_prod (fun _ _ => by positivity)
++      apply Finset.prod_le_prod₀ (fun _ _ => by positivity)
+       intro p _
+       simpa only [add_comm] using Real.add_one_le_exp ((p:ℝ)^(-σ))
+--- a/Cogentic/WindowSaddle.lean
++++ b/Cogentic/WindowSaddle.lean
+@@ -91,5 +91,5 @@
+   calc
+     _ ≤ ∏ p ∈ J, Real.exp (-(r p*(1-r p)*(ell p)^2)*t^2/3) := by
+-      apply Finset.prod_le_prod (fun _ _ => norm_nonneg _)
++      apply Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
+       intro p hp
+       apply (centeredFactor_decay _ _).trans
+@@ -559,5 +559,5 @@
+       have : 0 < x := by dsimp [a] at hx; linarith [hx.1]
+       exact this.ne'
+-    · fun_prop
++    · exact (continuous_const.sub (Real.continuous_cos.comp (continuous_const.mul continuous_id))).continuousOn
+   have lower (v : ℝ) (hv : v ∈ Set.Icc a 1) :
+       Real.exp (lam-1)*(1-Real.cos (ω*v)) ≤ Real.exp (lam*v)/v*(1-Real.cos (ω*v)) := by
+@@ -702,5 +702,5 @@
+       rw [show Y = ∏ q ∈ J, poissonFactor (r q) (t*ell q) by simp [Y,poissonFactor,poissonExponent,Complex.exp_sum]]
+       rw [norm_prod]
+-      exact Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun q hq => norm_poissonFactor _ _ (hr q (Finset.mem_insert_of_mem hq)))
++      exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun q hq => norm_poissonFactor _ _ (hr q (Finset.mem_insert_of_mem hq)))
+     have ab : ‖A-B‖ ≤ 4*(r p)^2 := poisson_factor_error _ _ hrp hhalf
+     rw [saddleCharacteristic, Finset.prod_insert hp, poissonExponent, Finset.sum_insert hp,
+@@ -1531,5 +1531,5 @@
+       dsimp only [Y,saddleCharacteristic]
+       rw [norm_prod]
+-      exact Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun q hq => norm_centeredFactor_le_one _ _
++      exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun q hq => norm_centeredFactor_le_one _ _
+         (hr q (Finset.mem_insert_of_mem hq)) (hr' q (Finset.mem_insert_of_mem hq)))
+     have ab : ‖A-B‖ ≤ 2*(if p ∈ D then r p else 0) := by
+@@ -1876,5 +1876,5 @@
+     dsimp only [F,omittedCharacteristic]
+     rw [norm_prod]
+-    apply Finset.prod_le_one (fun p hp => norm_nonneg _)
++    apply Finset.prod_le_one₀ (fun p hp => norm_nonneg _)
+     intro p hp
+     split
+--- a/Cogentic/WindowScales.lean
++++ b/Cogentic/WindowScales.lean
+@@ -96,5 +96,5 @@
+   have closest := grid_separation (Fixed.stage_guards hn big).roots.1 grid side ⟨j,Finset.mem_range.mp hj⟩
+   have others : r^(d-1) ≤ ∏ i ∈ s.erase j, |t-center d side i| := by
+-    simpa [s,Finset.card_erase_of_mem hj] using Finset.prod_le_prod (fun _ _ => rp.le) far
++    simpa [s,Finset.card_erase_of_mem hj] using Finset.prod_le_prod₀ (fun _ _ => rp.le) far
+   have gridProd : (W:ℚ)⁻¹*r^(d-1) ≤ |idealValue d side t| := by
+     rw [idealValue,Finset.abs_prod,←Finset.prod_erase_mul _ _ hj,mul_comm]
+@@ -116,5 +116,5 @@
+   have oneProd : |idealValue d side t| ≤ 1 := by
+     rw [idealValue,Finset.abs_prod]
+-    apply Finset.prod_le_one (fun _ _ => abs_nonneg _)
++    apply Finset.prod_le_one₀ (fun _ _ => abs_nonneg _)
+     intro i hi
+     have ht : 0 ≤ t := by dsimp [t]; positivity
+--- a/Development/AbelianVarietyTheory/Definitions/Foundations/RayPrimes.lean
++++ b/Development/AbelianVarietyTheory/Definitions/Foundations/RayPrimes.lean
+@@ -1,4 +1,3 @@
+ import Mathlib
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+ 
+ noncomputable section
+@@ -21,28 +20,3 @@
+   ∑ᶠ ρ ∈ zerosIn χ t T, (zmult χ ρ : ℝ) * f ρ
+ 
+-def psiChi {q : ℕ} (χ : DirichletCharacter ℂ q) (u : ℝ) : ℂ :=
+-  ∑ n ∈ Icc 1 ⌊u⌋₊, ((Λ n : ℝ) : ℂ) * χ (n : ZMod q)
+-
+-def rayI {K : Type} [Field K] [NumberField K] (𝔮 : Ideal (𝓞 K)) : Subgroup (FractionalIdeal (𝓞 K)⁰ K)ˣ :=
+-  Subgroup.closure {I | ∃ v : HeightOneSpectrum (𝓞 K), ¬ v.asIdeal ∣ 𝔮 ∧
+-    (I : FractionalIdeal (𝓞 K)⁰ K) = (v.asIdeal : FractionalIdeal (𝓞 K)⁰ K)}
+-
+-def rayP {K : Type} [Field K] [NumberField K] (𝔮 : Ideal (𝓞 K)) : Subgroup (FractionalIdeal (𝓞 K)⁰ K)ˣ :=
+-  Subgroup.closure {I | ∃ a : 𝓞 K, a - 1 ∈ 𝔮 ∧
+-    (I : FractionalIdeal (𝓞 K)⁰ K) = ((Ideal.span {a} : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K)}
+-
+-def rayNo {K : Type} [Field K] [NumberField K] (𝔮 : Ideal (𝓞 K)) : ℕ := (rayP 𝔮).relIndex (rayI 𝔮)
+-
+-def rayPrimes {K : Type} [Field K] [NumberField K] (𝔮 : Ideal (𝓞 K)) (X : ℝ) : Set (HeightOneSpectrum (𝓞 K)) :=
+-  {v | ¬ v.asIdeal ∣ 𝔮 ∧ (Ideal.absNorm v.asIdeal : ℝ) ≤ X ∧
+-    ∃ I ∈ rayP 𝔮, (I : FractionalIdeal (𝓞 K)⁰ K) = (v.asIdeal : FractionalIdeal (𝓞 K)⁰ K)}
+-
+-def NormOne (d M p : ℕ) : Prop :=
+-  ∃ A B : ℤ, A ^ 2 + (d : ℤ) * B ^ 2 = 4 * (p : ℤ) ∧ (M : ℤ) ∣ B ∧ (2 * (M : ℤ)) ∣ A - 2 - B
+-
+-open Classical in
+-
+-def normPrimes (d M : ℕ) (X Y : ℝ) : Finset ℕ :=
+-  (Ioc ⌊X⌋₊ ⌊Y⌋₊).filter (fun p => p.Prime ∧ NormOne d M p)
+-
+ end GlobalTheory.Mem.An
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/BdIntEqZeroOfPrimitive.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/BdIntEqZeroOfPrimitive.lean
+@@ -1,3 +1,4 @@
+ import Mathlib
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+@@ -42,5 +43,5 @@
+     simp only [Finset.sum_insert hi]
+     rw [bdInt_add h (hf i (Finset.mem_insert_self _ _))
+-      (continuousOn_finset_sum _ fun j hj => hf j (Finset.mem_insert_of_mem hj)),
++      (continuousOn_finsetSum _ fun j hj => hf j (Finset.mem_insert_of_mem hj)),
+       ih fun j hj => hf j (Finset.mem_insert_of_mem hj)]
+ 
+@@ -204,5 +205,5 @@
+       have ht' : s ∉ S := hs.2
+       simp only [h, if_neg ht']; ring),
+-    bdInt_add hB (hh.continuousOn.mono Set.diff_subset) (continuousOn_finset_sum _ hPc), h0,
++    bdInt_add hB (hh.continuousOn.mono Set.diff_subset) (continuousOn_finsetSum _ hPc), h0,
+     zero_add, bdInt_sum hB S hPc, Finset.mul_sum]
+   refine Finset.sum_congr rfl fun p hp => ?_
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ExistsBoundRight.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ExistsBoundRight.lean
+@@ -1,5 +1,6 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ImportsMore
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.LogDerivLFunctionStrip
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ImportsMore
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ExplicitFormulaClosed.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ExplicitFormulaClosed.lean
+@@ -1,13 +1,10 @@
+ import Mathlib
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+-import Formalism.SharpRestriction.InertJacobiLevels.AsmIface
+-import Formalism.CyclotomicNorms.StatementI
+-import Formalism.LandauZeroFreeBounds.Statement
+ import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.IsExcRat
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.FiniteBox
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.TruncatedExplicitFormula
+ import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.DirichletLZerosInWindowFiniteAndPosOrder
+-open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An Formalism.BasicNotions Formalism.MainNotions Formalism.MainNotions.Inhab
++import Formalism.SharpRestriction.GlobalSchurBounds.GeneralLinearActions.FiltrationCocycleLiftCriterion
++
++open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An  Formalism.MainNotions
+ open scoped nonZeroDivisors
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ExplicitFormulaClosedStatement.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ExplicitFormulaClosedStatement.lean
+@@ -1,11 +1,8 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ExplicitFormulaClosed
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+-import Formalism.SharpRestriction.InertJacobiLevels.AsmIface
+-import Formalism.CyclotomicNorms.StatementI
+-import Formalism.LandauZeroFreeBounds.Statement
+-import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.IsExcRat
+-open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An Formalism.BasicNotions Formalism.MainNotions Formalism.MainNotions.Inhab
++import Formalism.SharpRestriction.GlobalSchurBounds.GeneralLinearActions.FiltrationCocycleLiftCriterion
++
++open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An  Formalism.MainNotions
+ open scoped nonZeroDivisors
+ set_option maxHeartbeats 1000000 in
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/FinsumMemLeOfSubset.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/FinsumMemLeOfSubset.lean
+@@ -1,25 +1,9 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ImportsMore
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.LogDerivLFunctionStrip
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ImportsMore
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology
+ 
+ namespace GlobalTheory.ZeroWindow
+-
+-theorem finsum_mem_le_of_subset {S T : Set ℂ} (hT : T.Finite) (h : S ⊆ T) (f : ℂ → ℝ)
+-    (hf : ∀ x, 0 ≤ f x) : ∑ᶠ x ∈ S, f x ≤ ∑ᶠ x ∈ T, f x := by
+-  rw [finsum_mem_eq_finite_toFinset_sum f hT, finsum_mem_eq_finite_toFinset_sum f (hT.subset h)]
+-  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun i _ _ => hf i
+-  intro x hx
+-  simp only [Set.Finite.mem_toFinset] at hx ⊢
+-  exact h hx
+-
+-theorem norm_sub_le {ρ : ℂ} {t : ℝ} (h0 : 0 < ρ.re) (h1 : ρ.re < 1) (h2 : |ρ.im - t| ≤ 1) :
+-    ‖ρ - (2 + t * I)‖ ≤ 7 / 2 := by
+-  refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+-  have a : (ρ - (2 + t * I)).re = ρ.re - 2 := by simp
+-  have b : (ρ - (2 + t * I)).im = ρ.im - t := by simp
+-  rw [a, b]
+-  have : |ρ.re - 2| ≤ 2 := by rw [abs_le]; constructor <;> linarith
+-  linarith
+ 
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology in
+@@ -38,6 +22,4 @@
+   rw [finsum_mem_eq_finite_toFinset_sum f (hD.subset hSD), finsum_mem_eq_finite_toFinset_sum f hD]
+   exact Finset.sum_le_sum_of_subset_of_nonneg (by simpa using hSD) (fun x _ _ => hf x)
+-
+-open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology in
+ 
+ theorem _root_.GlobalTheory.ZeroWindow.count_zeros_window : ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) [NeZero N]
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ImportsMore.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ImportsMore.lean
+@@ -1,6 +1,7 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.NormOneSubConjMul
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.NormSubOneMulRiemannZetaLe
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.TsumOneDivRpowLe
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.NormOneSubConjMul
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/LogDerivEqOrderDivAddAnalytic.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/LogDerivEqOrderDivAddAnalytic.lean
+@@ -1,3 +1,4 @@
+ import Mathlib
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/LogDerivLFunctionNearZero.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/LogDerivLFunctionNearZero.lean
+@@ -1,7 +1,8 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.CompletedLFunctionNeZeroOfReNonpos
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ImportsMore
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.LogDerivEqOrderDivAddAnalytic
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.LogDerivLFunctionStrip
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ImportsMore
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.CompletedLFunctionNeZeroOfReNonpos
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/LogDerivLFunctionStrip.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/LogDerivLFunctionStrip.lean
+@@ -1,6 +1,7 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.NormOneSubConjMul
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.SummableNinePowMulInvSqSucc
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.TsumOneDivRpowLe
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.NormOneSubConjMul
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/NormOneSubConjMul.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/NormOneSubConjMul.lean
+@@ -1,4 +1,5 @@
+ import Mathlib
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ExistsFactorOrder
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+@@ -221,8 +222,13 @@
+       rw [← logDeriv_apply, ← logDeriv_apply]
+       conv_lhs => rw [e]
+-      rw [logDeriv_mul (f := fun z => ∏ w ∈ S, (z - w) ^ m w) z
++      rw [logDeriv_fun_mul (f := fun z => ∏ w ∈ S, (z - w) ^ m w) z
+         (Finset.prod_ne_zero_iff.2 fun w hw => pow_ne_zero _ (hzw w hw)) (hgne z hzb)
+         (by fun_prop) (hg z (hsub hzb)).differentiableAt]
+       congr 1
++      have ep : (∏ w ∈ S, fun z : ℂ => (z - w) ^ m w) =
++          fun z => ∏ w ∈ S, (z - w) ^ m w := by
++        ext z
++        simp
++      rw [← ep]
+       rw [logDeriv_prod (f := fun w z => (z - w) ^ m w) (fun w hw => pow_ne_zero _ (hzw w hw))
+         (fun w hw => by fun_prop)]
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/NormSubOneMulRiemannZetaLe.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/NormSubOneMulRiemannZetaLe.lean
+@@ -1,3 +1,4 @@
+ import Mathlib
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ open Filter Topology
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/PerronIntegralShiftPrimitiveLFunction.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/PerronIntegralShiftPrimitiveLFunction.lean
+@@ -1,6 +1,10 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.AnalyticAtDslope
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.CompletedLFunctionNeZeroOfReNonpos
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ExistsBoundRight
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.ImportsMore
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.LogDerivLFunctionNearZero
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.AnalyticAtDslope
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.LogDerivLFunctionStrip
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology
+ 
+@@ -125,5 +129,6 @@
+     ∫ t in -a..a, 1 / (|t| + 1 / 2) = 2 * Real.log (2 * a + 1) := by
+   have hc : Continuous fun t : ℝ => 1 / (|t| + 1 / 2) :=
+-    continuous_const.div (continuous_abs.add continuous_const) (fun t => by positivity)
++    continuous_const.div (continuous_abs.add continuous_const) (fun t =>
++      ne_of_gt (add_pos_of_nonneg_of_pos (abs_nonneg t) (half_pos (zero_lt_one : (0 : ℝ) < 1))))
+   have h0 : ∫ t in (0:ℝ)..a, 1 / (|t| + 1 / 2) = Real.log (2 * a + 1) := by
+     rw [intervalIntegral.integral_congr (g := fun t => 1 / (t + 1 / 2)) (fun t ht => by
+@@ -154,5 +159,6 @@
+   have hg : Continuous fun t : ℝ => 2 * C₀ * Real.log (N * (T' + 2)) * (1 / (|t| + 1 / 2)) :=
+     continuous_const.mul
+-      (continuous_const.div (continuous_abs.add continuous_const) (fun t => by positivity))
++      (continuous_const.div (continuous_abs.add continuous_const) (fun t =>
++        ne_of_gt (add_pos_of_nonneg_of_pos (abs_nonneg t) (half_pos (zero_lt_one : (0 : ℝ) < 1)))))
+   refine (intervalIntegral.norm_integral_le_of_norm_le (by linarith)
+     (Filter.Eventually.of_forall fun t ht => ?_) (hg.intervalIntegrable _ _)).trans ?_
+@@ -221,7 +227,4 @@
+   have := mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
+   linarith
+-
+-open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology in
+-set_option maxHeartbeats 1000000 in
+ 
+ theorem _root_.GlobalTheory.PerronShift.perron_shift : ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ u T : ℝ, 2 ≤ T → T ≤ u → ∃ T' : ℝ, T ≤ T' ∧ T' ≤ T + 1 ∧ ‖(1 / (2 * Real.pi) : ℂ) * (∫ t : ℝ in (-T')..T', (-(deriv (LFunction χ) (((1 + 1 / Real.log u : ℝ) : ℂ) + t * I) / LFunction χ (((1 + 1 / Real.log u : ℝ) : ℂ) + t * I)) * (u : ℂ) ^ (((1 + 1 / Real.log u : ℝ) : ℂ) + t * I) / (((1 + 1 / Real.log u : ℝ) : ℂ) + t * I))) - (if N = 1 then (u : ℂ) else 0) + ∑ᶠ ρ ∈ {ρ : ℂ | 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| < T' ∧ LFunction χ ρ = 0}, ((analyticOrderNatAt (LFunction χ) ρ : ℕ) : ℂ) * ((u : ℂ) ^ ρ / ρ)‖ ≤ C * (u * Real.log (N * u * T) ^ 2 / T + Real.log (N * u) + ∑ᶠ ρ ∈ {ρ : ℂ | 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im| < 1 ∧ LFunction χ ρ = 0}, ((analyticOrderNatAt (LFunction χ) ρ : ℕ) : ℝ) / ‖ρ‖) := by
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/PerronIntegralShiftPrimitiveLFunctionStatement.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/PerronIntegralShiftPrimitiveLFunctionStatement.lean
+@@ -1,5 +1,5 @@
+ import Mathlib
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.PerronIntegralShiftPrimitiveLFunction
+-import Mathlib
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology
+ set_option maxHeartbeats 1000000 in
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/SummableNinePowMulInvSqSucc.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/SummableNinePowMulInvSqSucc.lean
+@@ -1,3 +1,4 @@
+ import Mathlib
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+@@ -264,6 +265,5 @@
+ 
+ end LLeft
+-
+-open LLeft in
++open LLeft
+ 
+ theorem norm_LFunction_le_poly_left :
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedExplicitFormula.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedExplicitFormula.lean
+@@ -1,8 +1,8 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.FiniteBox
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.PerronIntegralShiftPrimitiveLFunctionStatement
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.TruncatedPerronPsi
+ import Formalism.SharpRestriction.GlobalSchurBounds.GeneralLinearActions.FiltrationCocycleLiftCriterion
+-import Formalism.LandauZeroFreeBounds.Statement
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.PerronIntegralShiftPrimitiveLFunctionStatement
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.FiniteBox
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.TruncatedPerronPsi
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory Filter Topology Formalism.MainNotions Formalism.MainNotions.GlobalTheoryTheory
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedPerronKernel.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedPerronKernel.lean
+@@ -1,3 +1,4 @@
+ import Mathlib
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedPerronPsi.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedPerronPsi.lean
+@@ -1,4 +1,5 @@
+ import Mathlib
+ import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.TruncatedPerronKernel
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TsumOneDivRpowLe.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TsumOneDivRpowLe.lean
+@@ -1,3 +1,4 @@
+ import Mathlib
++
+ open Complex DirichletCharacter ArithmeticFunction MeasureTheory
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ZeroCountHolds.lean
++++ b/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/ZeroCountHolds.lean
+@@ -1,5 +1,6 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
++import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.FinsumMemLeOfSubset
+ import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ZeroCount
+-import Development.AbelianVarietyTheory.Proofs.GlobalInterpolation.FinsumMemLeOfSubset
+ 
+ namespace GlobalTheory.Mem.An
+--- a/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/DirichletLZerosInWindowFiniteAndPosOrder.lean
++++ b/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/DirichletLZerosInWindowFiniteAndPosOrder.lean
+@@ -1,6 +1,3 @@
+ import Mathlib
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+-import Formalism.SharpRestriction.InertJacobiLevels.AsmIface
+-import Formalism.CyclotomicNorms.StatementI
+ import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+ 
+--- a/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/DirichletLZerosInWindowFiniteAndPosOrderStatement.lean
++++ b/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/DirichletLZerosInWindowFiniteAndPosOrderStatement.lean
+@@ -1,9 +1,7 @@
+ import Mathlib
++import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+ import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.DirichletLZerosInWindowFiniteAndPosOrder
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+-import Formalism.SharpRestriction.InertJacobiLevels.AsmIface
+-import Formalism.CyclotomicNorms.StatementI
+-import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+-open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An Formalism.BasicNotions Formalism.MainNotions Formalism.MainNotions.Inhab
++
++open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An
+ open scoped nonZeroDivisors
+ set_option maxHeartbeats 1000000 in
+--- a/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/LogDerivSeriesOfExplicit.lean
++++ b/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/LogDerivSeriesOfExplicit.lean
+@@ -1,12 +1,3 @@
+ import Mathlib
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+-import Formalism.SharpRestriction.InertJacobiLevels.AsmIface
+-import Formalism.CyclotomicNorms.StatementI
+-import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ExplZeta
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ExplChi
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.LogDerOne
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ZeroCount
+-import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.Psi0ZeroFreeRegionBoundStatement
+ 
+ open Finset ArithmeticFunction Filter Topology
+@@ -15,247 +6,4 @@
+ 
+ namespace GlobalTheory.MangoldtSeries
+-
+-theorem abel (a f : ℕ → ℂ) (N : ℕ) :
+-    ∑ n ∈ Icc 1 N, a n * f n = (∑ n ∈ Icc 1 N, a n) * f (N + 1) +
+-      ∑ n ∈ range N, (∑ k ∈ Icc 1 (n + 1), a k) * (f (n + 1) - f (n + 2)) := by
+-  induction N with
+-  | zero => simp
+-  | succ N ih =>
+-    rw [show N + 1 + 1 = N + 2 from rfl, Finset.sum_Icc_succ_top (Nat.le_add_left 1 N), ih,
+-      Finset.sum_range_succ, Finset.sum_Icc_succ_top (Nat.le_add_left 1 N)]
+-    ring
+-
+-theorem rpow_diff_le (x s : ℝ) (hx : 1 ≤ x) (h1 : 1 ≤ s) (h2 : s ≤ 2) :
+-    |x ^ (-s) - (x + 1) ^ (-s)| ≤ 2 / x ^ 2 := by
+-  have hx0 : 0 < x := by linarith
+-  have hx1 : 0 < x + 1 := by linarith
+-  have hsplit : (x + 1) ^ (-s) = x ^ (-s) * (x / (x + 1)) ^ s := by
+-    rw [Real.div_rpow hx0.le hx1.le, Real.rpow_neg hx0.le, Real.rpow_neg hx1.le]
+-    have : 0 < x ^ s := Real.rpow_pos_of_pos hx0 s
+-    have : 0 < (x + 1) ^ s := Real.rpow_pos_of_pos hx1 s
+-    field_simp
+-  have ht1 : (x / (x + 1)) ^ s ≤ 1 :=
+-    Real.rpow_le_one (by positivity) (by rw [div_le_one hx1]; linarith) (by linarith)
+-  have hu : -1 ≤ -1 / (x + 1) := by
+-    rw [neg_div, neg_le_neg_iff, div_le_one hx1]; linarith
+-  have hb := one_add_mul_self_le_rpow_one_add hu h1
+-  have he : 1 + -1 / (x + 1) = x / (x + 1) := by field_simp; ring
+-  rw [he] at hb
+-  have htb : 1 - s / (x + 1) ≤ (x / (x + 1)) ^ s := by
+-    have : s * (-1 / (x + 1)) = -(s / (x + 1)) := by ring
+-    linarith
+-  have ha : 0 < x ^ (-s) := Real.rpow_pos_of_pos hx0 _
+-  have ha1 : x ^ (-s) ≤ 1 / x := by
+-    rw [one_div, ← Real.rpow_neg_one]
+-    exact Real.rpow_le_rpow_of_exponent_le hx (by linarith)
+-  rw [hsplit]
+-  have hnn : 0 ≤ x ^ (-s) - x ^ (-s) * (x / (x + 1)) ^ s := by nlinarith
+-  rw [abs_of_nonneg hnn]
+-  have h3 : s / (x + 1) ≤ 2 / x := by
+-    rw [div_le_div_iff₀ hx1 hx0]; nlinarith
+-  calc x ^ (-s) - x ^ (-s) * (x / (x + 1)) ^ s = x ^ (-s) * (1 - (x / (x + 1)) ^ s) := by ring
+-    _ ≤ (1 / x) * (s / (x + 1)) :=
+-        mul_le_mul ha1 (by linarith) (by linarith) (by positivity)
+-    _ ≤ (1 / x) * (2 / x) := by gcongr
+-    _ = 2 / x ^ 2 := by ring
+-
+-private lemma sum_Ico_sub_succ_eq_telescope (n : ℕ) :
+-    1 / (((n + 3 : ℕ) : ℝ) * Real.log ((n + 3 : ℕ) : ℝ) ^ 2) ≤
+-      1 / Real.log ((n + 2 : ℕ) : ℝ) - 1 / Real.log ((n + 3 : ℕ) : ℝ) := by
+-  push_cast
+-  have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+-  have ha : 0 < Real.log ((n : ℝ) + 2) := Real.log_pos (by linarith)
+-  have hab : Real.log ((n : ℝ) + 2) ≤ Real.log ((n : ℝ) + 3) :=
+-    Real.log_le_log (by positivity) (by linarith)
+-  have hb : 0 < Real.log ((n : ℝ) + 3) := by linarith
+-  have hd : Real.log ((n : ℝ) + 2) - Real.log ((n : ℝ) + 3) ≤ -1 / ((n : ℝ) + 3) := by
+-    rw [← Real.log_div (by positivity) (by positivity)]
+-    have := Real.log_le_sub_one_of_pos (show 0 < ((n : ℝ) + 2) / ((n : ℝ) + 3) by positivity)
+-    have e : ((n : ℝ) + 2) / ((n : ℝ) + 3) - 1 = -1 / ((n : ℝ) + 3) := by field_simp; ring
+-    linarith
+-  have h : 1 ≤ (Real.log ((n : ℝ) + 3) - Real.log ((n : ℝ) + 2)) * ((n : ℝ) + 3) := by
+-    have := mul_le_mul_of_nonneg_right hd (show (0 : ℝ) ≤ (n : ℝ) + 3 by positivity)
+-    rw [div_mul_cancel₀ _ (by positivity)] at this
+-    linarith
+-  rw [div_sub_div _ _ ha.ne' hb.ne', div_le_div_iff₀ (by positivity) (by positivity)]
+-  nlinarith [mul_le_mul_of_nonneg_right h (sq_nonneg (Real.log ((n : ℝ) + 3))),
+-    mul_le_mul_of_nonneg_right hab hb.le]
+-
+-theorem summable_inv_mul_log_sq :
+-    Summable (fun n : ℕ => 1 / ((n : ℝ) * Real.log n ^ 2)) := by
+-  set f := fun n : ℕ => 1 / ((n : ℝ) * Real.log n ^ 2) with hf
+-  have hf0 : ∀ n, 0 ≤ f n := fun n => by simp only [hf]; positivity
+-  have key : ∀ n : ℕ, ∑ i ∈ Finset.range (n + 3), f i ≤
+-      f 2 + 1 / Real.log 2 - 1 / Real.log ((n + 2 : ℕ) : ℝ) := by
+-    intro n
+-    induction n with
+-    | zero => norm_num [Finset.sum_range_succ, hf]
+-    | succ n ih =>
+-      rw [show n + 1 + 3 = (n + 3) + 1 from rfl, Finset.sum_range_succ,
+-        show n + 1 + 2 = n + 3 from rfl]
+-      have ht : f (n + 3) ≤ 1 / Real.log ((n + 2 : ℕ) : ℝ) - 1 / Real.log ((n + 3 : ℕ) : ℝ) :=
+-        sum_Ico_sub_succ_eq_telescope n
+-      linarith
+-  refine summable_of_sum_range_le hf0 (c := f 2 + 1 / Real.log 2) (fun m => ?_)
+-  have hlog : 0 ≤ 1 / Real.log ((m + 2 : ℕ) : ℝ) :=
+-    div_nonneg zero_le_one (Real.log_nonneg (by norm_cast; omega))
+-  calc ∑ i ∈ Finset.range m, f i ≤ ∑ i ∈ Finset.range (m + 3), f i :=
+-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega)) (fun i _ _ => hf0 i)
+-    _ ≤ _ := key m
+-    _ ≤ _ := by linarith
+-
+-private lemma conv_eq_coeff_alg_mul (a : ℕ → ℂ) (s : ℝ) (n : ℕ) :
+-    a n / (n : ℂ) ^ (s : ℂ) = a n * ((((n : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) := by
+-  rw [Real.rpow_neg (Nat.cast_nonneg n), Complex.ofReal_inv,
+-    Complex.ofReal_cpow (Nat.cast_nonneg n), Complex.ofReal_natCast, div_eq_mul_inv]
+-
+-private lemma sum_div_cpow_eq_abel_summation (a : ℕ → ℂ) (s : ℝ) (N : ℕ) :
+-    ∑ n ∈ Icc 1 N, a n / (n : ℂ) ^ (s : ℂ) =
+-      (∑ n ∈ Icc 1 N, a n) * ((((N + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) +
+-      ∑ n ∈ range N, (∑ k ∈ Icc 1 (n + 1), a k) *
+-        (((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ)) := by
+-  rw [Finset.sum_congr rfl (fun n _ => conv_eq_coeff_alg_mul a s n)]
+-  exact abel a (fun m => ((((m : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ)) N
+-
+-private lemma sum_range_lseries_term_eq_sum_Icc_div_cpow (a : ℕ → ℂ) (s : ℂ) (N : ℕ) :
+-    ∑ n ∈ range (N + 1), LSeries.term a s n = ∑ n ∈ Icc 1 N, a n / (n : ℂ) ^ s := by
+-  induction N with
+-  | zero => simp
+-  | succ N ih =>
+-    rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (Nat.le_add_left 1 N),
+-      LSeries.term_of_ne_zero (Nat.succ_ne_zero N)]
+-
+-private lemma tendsto_sum_Icc_mul_rpow_zero_of_bound_log_sq (a : ℕ → ℂ) (K : ℝ)
+-    (hA : ∀ N : ℕ, 2 ≤ N → ‖∑ n ∈ Icc 1 N, a n‖ ≤ K * N / Real.log N ^ 2) (s : ℝ) (hs : 1 ≤ s) :
+-    Tendsto (fun N : ℕ => (∑ n ∈ Icc 1 N, a n) * ((((N + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ))
+-      atTop (𝓝 0) := by
+-  have hlim : Tendsto (fun N : ℕ => |K| / Real.log N ^ 2) atTop (𝓝 0) := by
+-    apply Tendsto.div_atTop tendsto_const_nhds
+-    exact (tendsto_pow_atTop two_ne_zero).comp
+-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+-  refine squeeze_zero_norm' ?_ hlim
+-  filter_upwards [Filter.eventually_ge_atTop 2] with N hN
+-  have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+-  have hL : 0 < Real.log N := Real.log_pos (by exact_mod_cast (by omega : 1 < N))
+-  have hNne := hN0.ne'
+-  have hLne := hL.ne'
+-  have hp : 0 < (((N + 1 : ℕ) : ℝ) ^ (-s) : ℝ) := Real.rpow_pos_of_pos (by positivity) _
+-  have hle : (((N + 1 : ℕ) : ℝ) ^ (-s) : ℝ) ≤ 1 / N := by
+-    calc (((N + 1 : ℕ) : ℝ) ^ (-s) : ℝ) ≤ ((N + 1 : ℕ) : ℝ) ^ (-1 : ℝ) :=
+-          Real.rpow_le_rpow_of_exponent_le (by norm_cast; omega) (by linarith)
+-      _ = 1 / ((N + 1 : ℕ) : ℝ) := by rw [Real.rpow_neg_one, one_div]
+-      _ ≤ 1 / N := by
+-          apply one_div_le_one_div_of_le hN0
+-          push_cast
+-          linarith
+-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp]
+-  have hAN : ‖∑ n ∈ Icc 1 N, a n‖ ≤ |K| * N / Real.log N ^ 2 :=
+-    (hA N hN).trans (div_le_div_of_nonneg_right
+-      (mul_le_mul_of_nonneg_right (le_abs_self K) hN0.le) (sq_nonneg _))
+-  calc ‖∑ n ∈ Icc 1 N, a n‖ * (((N + 1 : ℕ) : ℝ) ^ (-s)) ≤
+-        (|K| * N / Real.log N ^ 2) * (1 / N) := mul_le_mul hAN hle hp.le (by positivity)
+-    _ = |K| / Real.log N ^ 2 := by field_simp
+-
+-private lemma summable_indicator_add_inv_mul_log_sq (a : ℕ → ℂ) (K : ℝ) :
+-    Summable (fun n : ℕ => 2 * ‖a 1‖ * (if n = 0 then 1 else 0) +
+-      2 * |K| * (1 / (((n + 1 : ℕ) : ℝ) * Real.log ((n + 1 : ℕ) : ℝ) ^ 2))) := by
+-  refine Summable.add ?_ ?_
+-  · exact ((hasSum_ite_eq 0 (1 : ℝ)).summable).mul_left _
+-  · exact ((summable_nat_add_iff 1).2 summable_inv_mul_log_sq).mul_left _
+-
+-private lemma norm_sum_Icc_mul_rpow_sub_rpow_le (a : ℕ → ℂ) (K : ℝ)
+-    (hA : ∀ N : ℕ, 2 ≤ N → ‖∑ n ∈ Icc 1 N, a n‖ ≤ K * N / Real.log N ^ 2)
+-    (s : ℝ) (h1 : 1 ≤ s) (h2 : s ≤ 2) (n : ℕ) :
+-    ‖(∑ k ∈ Icc 1 (n + 1), a k) *
+-        (((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ))‖ ≤
+-      2 * ‖a 1‖ * (if n = 0 then 1 else 0) +
+-        2 * |K| * (1 / (((n + 1 : ℕ) : ℝ) * Real.log ((n + 1 : ℕ) : ℝ) ^ 2)) := by
+-  have hx1 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by norm_cast; omega
+-  have hx0 : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by linarith
+-  have hd := rpow_diff_le ((n + 1 : ℕ) : ℝ) s hx1 h1 h2
+-  have e2 : ((n + 2 : ℕ) : ℝ) = ((n + 1 : ℕ) : ℝ) + 1 := by push_cast; ring
+-  rw [← Complex.ofReal_sub, norm_mul, Complex.norm_real, Real.norm_eq_abs, e2]
+-  have hK0 : 0 ≤ 2 * |K| * (1 / (((n + 1 : ℕ) : ℝ) * Real.log ((n + 1 : ℕ) : ℝ) ^ 2)) :=
+-    mul_nonneg (by positivity) (one_div_nonneg.2 (mul_nonneg hx0.le (sq_nonneg _)))
+-  rcases Nat.eq_zero_or_pos n with rfl | hn
+-  · have hA1 : ∑ k ∈ Icc 1 (0 + 1), a k = a 1 := by simp
+-    rw [hA1, if_pos rfl]
+-    have hd' : |((0 + 1 : ℕ) : ℝ) ^ (-s) - (((0 + 1 : ℕ) : ℝ) + 1) ^ (-s)| ≤ 2 := by
+-      calc _ ≤ 2 / ((0 + 1 : ℕ) : ℝ) ^ 2 := hd
+-        _ = 2 := by norm_num
+-    calc ‖a 1‖ * |((0 + 1 : ℕ) : ℝ) ^ (-s) - (((0 + 1 : ℕ) : ℝ) + 1) ^ (-s)| ≤ ‖a 1‖ * 2 :=
+-          mul_le_mul_of_nonneg_left hd' (norm_nonneg _)
+-      _ ≤ _ := by linarith
+-  · rw [if_neg (by omega), mul_zero, zero_add]
+-    have hL : 0 < Real.log ((n + 1 : ℕ) : ℝ) := Real.log_pos (by norm_cast; omega)
+-    have hxne := hx0.ne'
+-    have hLne := hL.ne'
+-    have hAn : ‖∑ k ∈ Icc 1 (n + 1), a k‖ ≤
+-        |K| * ((n + 1 : ℕ) : ℝ) / Real.log ((n + 1 : ℕ) : ℝ) ^ 2 :=
+-      (hA (n + 1) (by omega)).trans (div_le_div_of_nonneg_right
+-        (mul_le_mul_of_nonneg_right (le_abs_self K) hx0.le) (sq_nonneg _))
+-    calc _ ≤ (|K| * ((n + 1 : ℕ) : ℝ) / Real.log ((n + 1 : ℕ) : ℝ) ^ 2) *
+-          (2 / ((n + 1 : ℕ) : ℝ) ^ 2) := mul_le_mul hAn hd (abs_nonneg _) (by positivity)
+-      _ = _ := by field_simp
+-
+-private lemma tendsto_mul_rpow_sub_rpow_nhdsGT_one (c : ℂ) (n : ℕ) :
+-    Tendsto (fun s : ℝ => c * (((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) -
+-        ((((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ))) (𝓝[>] 1)
+-      (𝓝 (c * (((((n + 1 : ℕ) : ℝ) ^ (-(1 : ℝ)) : ℝ) : ℂ) -
+-        ((((n + 2 : ℕ) : ℝ) ^ (-(1 : ℝ)) : ℝ) : ℂ)))) := by
+-  apply Tendsto.mono_left _ nhdsWithin_le_nhds
+-  have h1 : Continuous (fun s : ℝ => (((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ)) :=
+-    continuous_const.rpow continuous_neg (fun _ => Or.inl (by positivity))
+-  have h2 : Continuous (fun s : ℝ => (((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ)) :=
+-    continuous_const.rpow continuous_neg (fun _ => Or.inl (by positivity))
+-  exact (continuous_const.mul ((Complex.continuous_ofReal.comp h1).sub
+-    (Complex.continuous_ofReal.comp h2))).tendsto 1
+-
+-theorem tendsto_of_partial_sums (a : ℕ → ℂ) (K : ℝ) (G : ℝ → ℂ)
+-    (hA : ∀ N : ℕ, 2 ≤ N → ‖∑ n ∈ Icc 1 N, a n‖ ≤ K * N / Real.log N ^ 2)
+-    (hG : ContinuousAt G 1)
+-    (hL : ∀ s : ℝ, 1 < s → LSeriesHasSum a s (G s)) :
+-    Tendsto (fun N : ℕ => ∑ n ∈ Icc 1 N, a n / (n : ℂ)) atTop (𝓝 (G 1)) := by
+-  have hB := summable_indicator_add_inv_mul_log_sq a K
+-  have hg := norm_sum_Icc_mul_rpow_sub_rpow_le a K hA
+-  have hsum : ∀ s : ℝ, 1 ≤ s → s ≤ 2 →
+-      Tendsto (fun N : ℕ => ∑ n ∈ Icc 1 N, a n / (n : ℂ) ^ (s : ℂ)) atTop
+-        (𝓝 (∑' n : ℕ, (∑ k ∈ Icc 1 (n + 1), a k) *
+-          (((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ)))) := by
+-    intro s h1 h2
+-    have hS := (hB.of_norm_bounded (hg s h1 h2)).hasSum.tendsto_sum_nat
+-    have h := (tendsto_sum_Icc_mul_rpow_zero_of_bound_log_sq a K hA s h1).add hS
+-    rw [zero_add] at h
+-    refine h.congr (fun N => ?_)
+-    rw [sum_div_cpow_eq_abel_summation]
+-  have hF : Tendsto (fun s : ℝ => ∑' n : ℕ, (∑ k ∈ Icc 1 (n + 1), a k) *
+-        (((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ))) (𝓝[>] 1)
+-      (𝓝 (∑' n : ℕ, (∑ k ∈ Icc 1 (n + 1), a k) *
+-        (((((n + 1 : ℕ) : ℝ) ^ (-(1 : ℝ)) : ℝ) : ℂ) -
+-          ((((n + 2 : ℕ) : ℝ) ^ (-(1 : ℝ)) : ℝ) : ℂ)))) := by
+-    refine tendsto_tsum_of_dominated_convergence hB (fun n => tendsto_mul_rpow_sub_rpow_nhdsGT_one _ n) ?_
+-    filter_upwards [self_mem_nhdsWithin,
+-      nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (1 : ℝ) < 2))] with s hs1 hs2
+-    exact hg s (le_of_lt hs1) (le_of_lt hs2)
+-  have hGs : ∀ s : ℝ, 1 < s → s ≤ 2 → G s = ∑' n : ℕ, (∑ k ∈ Icc 1 (n + 1), a k) *
+-      (((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ)) := by
+-    intro s h1 h2
+-    have h1' : Tendsto (fun N : ℕ => ∑ n ∈ Icc 1 N, a n / (n : ℂ) ^ (s : ℂ)) atTop (𝓝 (G s)) := by
+-      have h := (HasSum.tendsto_sum_nat (hL s h1)).comp (tendsto_add_atTop_nat 1)
+-      refine h.congr (fun N => ?_)
+-      exact sum_range_lseries_term_eq_sum_Icc_div_cpow a s N
+-    exact tendsto_nhds_unique h1' (hsum s h1.le h2)
+-  have hG1 : G 1 = ∑' n : ℕ, (∑ k ∈ Icc 1 (n + 1), a k) *
+-      (((((n + 1 : ℕ) : ℝ) ^ (-(1 : ℝ)) : ℝ) : ℂ) - ((((n + 2 : ℕ) : ℝ) ^ (-(1 : ℝ)) : ℝ) : ℂ)) := by
+-    have hGt : Tendsto G (𝓝[>] 1) (𝓝 (G 1)) := hG.tendsto.mono_left nhdsWithin_le_nhds
+-    have hev : G =ᶠ[𝓝[>] 1] (fun s : ℝ => ∑' n : ℕ, (∑ k ∈ Icc 1 (n + 1), a k) *
+-        (((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 2 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ))) := by
+-      filter_upwards [self_mem_nhdsWithin,
+-        nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (1 : ℝ) < 2))] with s hs1 hs2
+-      exact hGs s hs1 (le_of_lt hs2)
+-    exact tendsto_nhds_unique (hGt.congr' hev) hF
+-  rw [hG1]
+-  refine (hsum 1 le_rfl (by norm_num)).congr (fun N => Finset.sum_congr rfl (fun n _ => ?_))
+-  rw [Complex.ofReal_one, Complex.cpow_one]
+ 
+ theorem sum_not_coprime_le (q N : ℕ) (hq : q ≠ 0) :
+@@ -350,115 +98,3 @@
+     rw [h, sub_self]
+ 
+-theorem exp_neg_sqrt_le (c L : ℝ) (hc : 0 < c) (hL : 0 < L) :
+-    Real.exp (-c * Real.sqrt L) ≤ 24 / c ^ 4 / L ^ 2 := by
+-  have hy : 0 ≤ c * Real.sqrt L := by positivity
+-  have h4 := Real.pow_div_factorial_le_exp (c * Real.sqrt L) hy 4
+-  have hs : Real.sqrt L ^ 2 = L := Real.sq_sqrt hL.le
+-  have hpow : (c * Real.sqrt L) ^ 4 = c ^ 4 * L ^ 2 := by
+-    rw [mul_pow, show (4 : ℕ) = 2 * 2 from rfl, pow_mul (Real.sqrt L), hs]
+-  have hE : c ^ 4 * L ^ 2 / 24 ≤ Real.exp (c * Real.sqrt L) := by
+-    calc c ^ 4 * L ^ 2 / 24 = (c * Real.sqrt L) ^ 4 / ((4 : ℕ).factorial : ℝ) := by
+-          rw [hpow]; norm_num [Nat.factorial]
+-      _ ≤ _ := h4
+-  rw [neg_mul, Real.exp_neg, inv_le_comm₀ (Real.exp_pos _) (by positivity)]
+-  calc (24 / c ^ 4 / L ^ 2)⁻¹ = c ^ 4 * L ^ 2 / 24 := by field_simp
+-    _ ≤ _ := hE
+-
+-theorem natLog_le (N : ℕ) (hN : 2 ≤ N) :
+-    (Nat.log 2 N : ℝ) ≤ 6 / Real.log 2 * N / Real.log N ^ 2 := by
+-  have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+-  have hlN : 0 < Real.log N := Real.log_pos (by exact_mod_cast (by omega : 1 < N))
+-  have hk : (Nat.log 2 N : ℝ) * Real.log 2 ≤ Real.log N := by
+-    have h := Nat.pow_log_le_self 2 (by omega : N ≠ 0)
+-    have h' : ((2 : ℝ) ^ Nat.log 2 N) ≤ N := by exact_mod_cast h
+-    have := Real.log_le_log (by positivity) h'
+-    rwa [Real.log_pow] at this
+-  have hc : Real.log N ^ 3 ≤ 6 * N := by
+-    have h := Real.pow_div_factorial_le_exp (Real.log N) hlN.le 3
+-    rw [Real.exp_log hN0] at h
+-    norm_num [Nat.factorial] at h
+-    linarith
+-  rw [le_div_iff₀ (by positivity), div_mul_eq_mul_div, le_div_iff₀ hl2]
+-  have := mul_le_mul_of_nonneg_right hk (sq_nonneg (Real.log N))
+-  nlinarith
+-
+-theorem logDerivSeries : GlobalTheory.Mem.An.ExplZeta → GlobalTheory.Mem.An.ExplChi → GlobalTheory.Mem.An.LogDerOne → GlobalTheory.Mem.An.ZeroCount →
+-    Formalism.ZeroFreeDirichlet.ZFRDirichlet → Formalism.HermitianLattices.GL2a2.LogDerivSeries := by
+-  intro hZ hX hD hC hZF
+-  unfold Formalism.HermitianLattices.GL2a2.LogDerivSeries
+-  intro q _ χ hχ
+-  have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+-  obtain ⟨C, c, hc, hψ⟩ :=
+-    GlobalTheory.T.exists_norm_psi0_le_exp_sqrt_log hZ hX hD hC hZF χ.conductor χ.primitiveCharacter χ.primitiveCharacter_isPrimitive
+-  have hχ1 : χ.primitiveCharacter ≠ 1 := by
+-    intro h
+-    apply hχ
+-    rw [← χ.changeLevel_primitiveCharacter, h, map_one]
+-  have hA : ∀ N : ℕ, 2 ≤ N →
+-      ‖∑ n ∈ Icc 1 N, ((Λ n : ℝ) : ℂ) * χ (n : ZMod q)‖ ≤
+-        (|C| * 24 / c ^ 4 + 6 / Real.log 2 * Real.log q) * N / Real.log N ^ 2 := by
+-    intro N hN
+-    have hN1 : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
+-    have hlog : 0 < Real.log N := Real.log_pos hN1
+-    have h1 := norm_sub_primitive_le χ N
+-    have h2 : ‖∑ n ∈ Icc 1 N, ((Λ n : ℝ) : ℂ) * χ.primitiveCharacter (n : ZMod χ.conductor)‖ ≤
+-        C * N * Real.exp (-c * Real.sqrt (Real.log N)) := by
+-      have h := hψ N (by exact_mod_cast hN)
+-      unfold Formalism.MainNotions.GlobalTheoryTheory.psi0 at h
+-      rw [if_neg hχ1, sub_zero, Nat.floor_natCast] at h
+-      exact h
+-    have h3 := exp_neg_sqrt_le c (Real.log N) hc hlog
+-    have h4 := natLog_le N hN
+-    have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
+-    have e1 : (Nat.log 2 N : ℝ) * Real.log q ≤ (6 / Real.log 2 * N / Real.log N ^ 2) * Real.log q :=
+-      mul_le_mul_of_nonneg_right h4 hlq
+-    have e2 : C * N * Real.exp (-c * Real.sqrt (Real.log N)) ≤
+-        |C| * N * (24 / c ^ 4 / Real.log N ^ 2) := by
+-      calc C * N * Real.exp (-c * Real.sqrt (Real.log N)) ≤
+-            |C| * N * Real.exp (-c * Real.sqrt (Real.log N)) :=
+-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self C) (Nat.cast_nonneg N))
+-              (Real.exp_pos _).le
+-        _ ≤ |C| * N * (24 / c ^ 4 / Real.log N ^ 2) := mul_le_mul_of_nonneg_left h3 (by positivity)
+-    have hfin : (|C| * 24 / c ^ 4 + 6 / Real.log 2 * Real.log q) * N / Real.log N ^ 2 =
+-        (6 / Real.log 2 * N / Real.log N ^ 2) * Real.log q + |C| * N * (24 / c ^ 4 / Real.log N ^ 2) := by
+-      ring
+-    have htri := norm_add_le
+-      (∑ n ∈ Icc 1 N, ((Λ n : ℝ) : ℂ) * χ (n : ZMod q) -
+-        ∑ n ∈ Icc 1 N, ((Λ n : ℝ) : ℂ) * χ.primitiveCharacter (n : ZMod χ.conductor))
+-      (∑ n ∈ Icc 1 N, ((Λ n : ℝ) : ℂ) * χ.primitiveCharacter (n : ZMod χ.conductor))
+-    rw [sub_add_cancel] at htri
+-    linarith
+-  have hdiff : Differentiable ℂ (DirichletCharacter.LFunction χ) :=
+-    DirichletCharacter.differentiable_LFunction hχ
+-  have hne : DirichletCharacter.LFunction χ 1 ≠ 0 := DirichletCharacter.LFunction_apply_one_ne_zero hχ
+-  have hG : ContinuousAt (fun s : ℝ => -(deriv (DirichletCharacter.LFunction χ) (s : ℂ) /
+-      DirichletCharacter.LFunction χ (s : ℂ))) 1 := by
+-    have hcont : ContinuousAt (fun z : ℂ => -(deriv (DirichletCharacter.LFunction χ) z /
+-        DirichletCharacter.LFunction χ z)) ((1 : ℝ) : ℂ) := by
+-      rw [Complex.ofReal_one]
+-      exact ((hdiff.deriv.continuous.continuousAt).div hdiff.continuous.continuousAt hne).neg
+-    exact hcont.comp Complex.continuous_ofReal.continuousAt
+-  have hL : ∀ s : ℝ, 1 < s → LSeriesHasSum (fun n : ℕ => ((Λ n : ℝ) : ℂ) * χ (n : ZMod q)) (s : ℂ)
+-      (-(deriv (DirichletCharacter.LFunction χ) (s : ℂ) / DirichletCharacter.LFunction χ (s : ℂ))) := by
+-    intro s hs
+-    have hre : 1 < (s : ℂ).re := by simpa using hs
+-    have hfun : (fun n : ℕ => ((Λ n : ℝ) : ℂ) * χ (n : ZMod q)) =
+-        ((fun n : ℕ => χ (n : ZMod q)) * (fun n : ℕ => ((Λ n : ℝ) : ℂ))) := by
+-      ext n
+-      simp [mul_comm]
+-    rw [hfun, LSeriesHasSum_iff]
+-    refine ⟨DirichletCharacter.LSeriesSummable_twist_vonMangoldt χ hre, ?_⟩
+-    rw [DirichletCharacter.LSeries_twist_vonMangoldt_eq χ hre]
+-    have hev : DirichletCharacter.LFunction χ =ᶠ[𝓝 (s : ℂ)] LSeries (fun n : ℕ => χ (n : ZMod q)) := by
+-      filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hre] with z hz
+-      exact DirichletCharacter.LFunction_eq_LSeries χ hz
+-    rw [hev.deriv_eq, DirichletCharacter.LFunction_eq_LSeries χ hre, neg_div]
+-  have h := tendsto_of_partial_sums (fun n : ℕ => ((Λ n : ℝ) : ℂ) * χ (n : ZMod q))
+-    (|C| * 24 / c ^ 4 + 6 / Real.log 2 * Real.log q)
+-    (fun s : ℝ => -(deriv (DirichletCharacter.LFunction χ) (s : ℂ) /
+-      DirichletCharacter.LFunction χ (s : ℂ))) hA hG hL
+-  simp only [Complex.ofReal_one] at h
+-  exact h
+-
+ end GlobalTheory.MangoldtSeries
+--- a/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/PsiChiSqrtLogBound.lean
++++ b/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/PsiChiSqrtLogBound.lean
+@@ -1,72 +1,11 @@
+ import Mathlib
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+-import Formalism.SharpRestriction.InertJacobiLevels.AsmIface
+-import Formalism.CyclotomicNorms.StatementI
+ import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ExplChi
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.LogDerOne
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ZeroCount
+-import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ExplZeta
+ import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.DirichletLZerosInWindowFiniteAndPosOrder
+-import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.DirichletLZeroSymmetry
+ import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.SumIndicatorLeZsumR
+-import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.Psi0TruncatedExplicitFormulaStatement
+-open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An Formalism.BasicNotions Formalism.MainNotions Formalism.MainNotions.Inhab
++
++open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An
+ open scoped nonZeroDivisors
+ 
+ namespace GlobalTheory.Mem.An.GoodLarge
+-
+-theorem inv_eq_self {q : ℕ} (χ : DirichletCharacter ℂ q) (h : GlobalTheoryTheory.IsRealChar χ) : χ⁻¹ = χ := by
+-  rw [← MulChar.star_eq_inv]
+-  ext a
+-  rw [MulChar.star_apply]
+-  exact Complex.conj_eq_iff_im.2 (h _)
+-
+-theorem inv_norm_le {Q : ℝ} {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hQ : 1 ≤ Q)
+-    (hg : GlobalTheoryTheory.GoodFor Q χ) {ρ : ℂ} (hρ : ρ ∈ zerosIn χ 0 1) : 1 / ‖ρ‖ ≤ 400 := by
+-  obtain ⟨h0, h1, hT, hL⟩ := hρ
+-  have h2 := ((zeros_symm_one_sub q χ hg.1 ρ h0 h1).1).1 hL
+-  rw [inv_eq_self χ hg.2.1] at h2
+-  have h3 : 1 / 400 ≤ ρ.re := by
+-    by_contra hc
+-    refine hg.2.2.2 (1 - ρ) ?_ ?_ h2
+-    · simp only [Complex.sub_re, Complex.one_re]; linarith
+-    · simp only [Complex.sub_im, Complex.one_im, zero_sub, abs_neg]
+-      rw [sub_zero] at hT; linarith
+-  have h4 : 1 / 400 ≤ ‖ρ‖ := h3.trans (Complex.re_le_norm ρ)
+-  rw [div_le_iff₀ (by linarith)]
+-  linarith
+-
+-theorem zsumR_inv_norm_one_le {Q : ℝ} {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hQ : 1 ≤ Q)
+-    (hg : GlobalTheoryTheory.GoodFor Q χ) :
+-    zsumR χ 0 1 (fun ρ => 1 / ‖ρ‖) ≤ 400 * zsumR χ 0 1 (fun _ => 1) := by
+-  have hf := (ZeroWindow.finite_and_one_le_zmult q χ 0 1).1
+-  rw [zsumR_eq_sum_toFinset χ 0 1 _ hf, zsumR_eq_sum_toFinset χ 0 1 _ hf, Finset.mul_sum]
+-  refine Finset.sum_le_sum fun ρ hρ => ?_
+-  have := mul_le_mul_of_nonneg_left (inv_norm_le hQ hg (by simpa using hρ))
+-    (Nat.cast_nonneg (α := ℝ) (zmult χ ρ))
+-  linarith
+-
+-theorem zsumR_inv_norm_le {Q : ℝ} {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hQ : 1 ≤ Q)
+-    (hg : GlobalTheoryTheory.GoodFor Q χ) (T : ℝ) :
+-    zsumR χ 0 T (fun ρ => 1 / ‖ρ‖) ≤ 400 * zsumR χ 0 1 (fun _ => 1) +
+-      zsumR χ 0 T (fun ρ => if 1 < |ρ.im| then 1 / ‖ρ‖ else 0) := by
+-  classical
+-  have hf := (ZeroWindow.finite_and_one_le_zmult q χ 0 T).1
+-  have hf1 := (ZeroWindow.finite_and_one_le_zmult q χ 0 1).1
+-  have h1 := sum_indicator_le_zsumR χ 0 1 hf.toFinset hf1
+-  rw [zsumR_eq_sum_toFinset χ 0 T _ hf, zsumR_eq_sum_toFinset χ 0 T _ hf]
+-  refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left h1 (by norm_num)) le_rfl)
+-  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+-  refine Finset.sum_le_sum fun ρ hρ => ?_
+-  have hρ' : ρ ∈ zerosIn χ 0 T := by simpa using hρ
+-  have hm : (0 : ℝ) ≤ zmult χ ρ := Nat.cast_nonneg _
+-  by_cases h : 1 < |ρ.im|
+-  · rw [if_pos h]
+-    split_ifs <;> linarith
+-  · have h2 : ρ ∈ zerosIn χ 0 1 := ⟨hρ'.1, hρ'.2.1, by rw [sub_zero]; linarith, hρ'.2.2.2⟩
+-    rw [if_neg h, if_pos h2]
+-    have := mul_le_mul_of_nonneg_left (inv_norm_le hQ hg h2) hm
+-    linarith
+ 
+ theorem norm_zsum_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (u T M : ℝ)
+@@ -80,157 +19,3 @@
+     (div_le_div_of_nonneg_right (h ρ (by simpa using hρ)) (norm_nonneg _)) (Nat.cast_nonneg _)
+ 
+-theorem re_le (hZ : Formalism.ZeroFreeDirichlet.ZFRDirichlet) : ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧
+-    ∀ (Q : ℝ) (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), 0 < Q → χ ≠ 1 → GlobalTheoryTheory.GoodFor Q χ →
+-      ∀ s : ℝ, 1 ≤ s → Real.log q ≤ s → ∀ ρ ∈ zerosIn χ 0 (Real.exp s), ρ.re ≤ 1 - c / s := by
+-  obtain ⟨c, hc, H⟩ := hZ
+-  refine ⟨min (c / 4) (1 / 400), by positivity, (min_le_right _ _).trans (by norm_num), ?_⟩
+-  intro Q q _ χ hQ hχ hg s hs hqs ρ ⟨h0, h1, hT, hL⟩
+-  rw [sub_zero] at hT
+-  have hs0 : 0 < s := by linarith
+-  have hq : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne q)
+-  by_cases hR : Formalism.ZeroFreeDirichlet.InRegion c q ρ
+-  · have him := (H q χ ρ hR ⟨Or.inl hχ, hL⟩).2.2.1
+-    have h2 : ρ.re ≤ 1 - 1 / 400 := by
+-      by_contra hn
+-      exact hg.2.2.2 ρ (not_le.1 hn) (by rw [him, abs_zero]; exact hQ.le) hL
+-    have h3 : min (c / 4) (1 / 400) / s ≤ 1 / 400 :=
+-      (div_le_self (by positivity) hs).trans (min_le_right _ _)
+-    linarith
+-  · unfold Formalism.ZeroFreeDirichlet.InRegion at hR
+-    have ha : 0 ≤ |ρ.im| := abs_nonneg _
+-    have hLpos : 0 < Real.log (q * (|ρ.im| + 2)) := Real.log_pos (by nlinarith)
+-    have hL4 : Real.log (q * (|ρ.im| + 2)) ≤ 4 * s := by
+-      rw [Real.log_mul (by positivity) (by positivity)]
+-      have h1 : Real.log (|ρ.im| + 2) ≤ s + 2 := by
+-        rw [Real.log_le_iff_le_exp (by positivity), Real.exp_add]
+-        have e1 : 1 ≤ Real.exp s := Real.one_le_exp hs0.le
+-        have e2 : 3 ≤ Real.exp 2 := by
+-          have := Real.add_one_le_exp 2
+-          linarith
+-        nlinarith
+-      linarith
+-    have h2 : c / (4 * s) ≤ c / Real.log (q * (|ρ.im| + 2)) :=
+-      div_le_div_of_nonneg_left hc.le hLpos hL4
+-    have h3 : min (c / 4) (1 / 400) / s ≤ c / (4 * s) := by
+-      rw [← div_div]
+-      exact div_le_div_of_nonneg_right (min_le_left _ _) hs0.le
+-    linarith [not_le.1 hR]
+-
+-theorem psi_le_of_large : GlobalTheory.Mem.An.ExplChi → GlobalTheory.Mem.An.LogDerOne → GlobalTheory.Mem.An.ZeroCount → Formalism.ZeroFreeDirichlet.ZFRDirichlet → GlobalTheory.Mem.An.ExplZeta → ∃ C₁ c₁ : ℝ, 0 < C₁ ∧ 0 < c₁ ∧ ∀ (Q : ℝ) (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), 3 ≤ Q → χ ≠ 1 → GlobalTheoryTheory.GoodFor Q χ → ∀ u : ℝ, Real.exp (Real.log Q ^ 2) ≤ u → ‖psiChi χ u‖ ≤ C₁ * u * Real.exp (-c₁ * Real.sqrt (Real.log u)) := by
+-  intro h1 h2 h3 h4 h5
+-  obtain ⟨A₀, hA₀⟩ := GlobalTheory.T.norm_psi0_add_zsum_le_of_isPrimitive h5 h1 h2
+-  obtain ⟨B₀, hB₀⟩ := zsumR_recip_le h3
+-  obtain ⟨c, hc, hc1, hre⟩ := re_le h4
+-  set A := max A₀ 0 with hA
+-  set B := max B₀ 0 with hB
+-  have hA0 : 0 ≤ A := le_max_right _ _
+-  have hB0 : 0 ≤ B := le_max_right _ _
+-  refine ⟨(1 + 1204 * B + A * (11 + 1200 * B)) * (24 / (c / 2) ^ 4), c / 2, by positivity, by positivity, ?_⟩
+-  intro Q q _ χ hQ hχ hg u hu
+-  have hQ0 : 0 < Q := by linarith
+-  have hq : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne q)
+-  have hlQ : 1 ≤ Real.log Q := by
+-    rw [Real.le_log_iff_exp_le hQ0]
+-    have := Real.exp_one_lt_d9
+-    linarith
+-  have hu0 : 0 < u := lt_of_lt_of_le (Real.exp_pos _) hu
+-  have hlu : Real.log Q ^ 2 ≤ Real.log u := (Real.le_log_iff_exp_le hu0).2 hu
+-  have hlu0 : 0 ≤ Real.log u := le_trans (sq_nonneg _) hlu
+-  set s := Real.sqrt (Real.log u) with hs
+-  have hss : s ^ 2 = Real.log u := Real.sq_sqrt hlu0
+-  have hQs : Real.log Q ≤ s := Real.le_sqrt_of_sq_le hlu
+-  have hs1 : 1 ≤ s := hlQ.trans hQs
+-  have hs0 : 0 < s := by linarith
+-  have hqs : Real.log q ≤ s := (Real.log_le_log (by linarith) hg.2.2.1).trans hQs
+-  have hq0 : 0 ≤ Real.log q := Real.log_nonneg hq
+-  have hT2 : 2 ≤ Real.exp s := by linarith [Real.add_one_le_exp s]
+-  have hs2 : s ≤ s ^ 2 := by nlinarith
+-  have hs4 : s ^ 2 ≤ s ^ 4 := pow_le_pow_right₀ hs1 (by norm_num)
+-  have hTu : Real.exp s ≤ u := by
+-    rw [← Real.le_log_iff_exp_le hu0, ← hss]; exact hs2
+-  set M := u * Real.exp (-c * s) with hM
+-  have hM' : u / Real.exp s ≤ M := by
+-    rw [div_eq_mul_inv, ← Real.exp_neg]
+-    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) hu0.le
+-  have hM1 : 1 ≤ M := le_trans ((one_le_div (Real.exp_pos _)).2 hTu) hM'
+-  have hMz : ∀ ρ ∈ zerosIn χ 0 (Real.exp s), ‖(u : ℂ) ^ ρ‖ ≤ M := by
+-    intro ρ hρ
+-    have hre' := hre Q q χ hQ0 hχ hg s hs1 hqs ρ hρ
+-    rw [Complex.norm_cpow_eq_rpow_re_of_pos hu0, Real.rpow_def_of_pos hu0]
+-    have e : M = Real.exp (Real.log u * (1 - c / s)) := by
+-      rw [hM]
+-      conv_lhs => rw [← Real.exp_log hu0]
+-      rw [← Real.exp_add, ← hss]
+-      congr 1
+-      field_simp
+-      ring
+-    rw [e]
+-    exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hre' hlu0)
+-  obtain ⟨hb1, hb2⟩ := hB₀ q χ hg.1 (Real.exp s) hT2
+-  have hl1 : Real.log (q * Real.exp s) ^ 2 ≤ 4 * s ^ 4 := by
+-    rw [Real.log_mul (by positivity) (by positivity), Real.log_exp]
+-    nlinarith
+-  have hl2 : Real.log (3 * q) ≤ 3 * s ^ 4 := by
+-    rw [Real.log_mul (by positivity) (by positivity)]
+-    have := Real.log_le_sub_one_of_pos (x := 3) (by norm_num)
+-    linarith
+-  have hl2' : 0 ≤ Real.log (3 * q) := Real.log_nonneg (by linarith)
+-  have hc1' : zsumR χ 0 (Real.exp s) (fun ρ => if 1 < |ρ.im| then 1 / ‖ρ‖ else 0) ≤ B * (4 * s ^ 4) :=
+-    hb1.trans (mul_le_mul (le_max_left _ _) hl1 (sq_nonneg _) hB0)
+-  have hc2 : zsumR χ 0 1 (fun _ => 1) ≤ B * (3 * s ^ 4) :=
+-    hb2.trans (mul_le_mul (le_max_left _ _) hl2 hl2' hB0)
+-  have hS1 : zsumR χ 0 1 (fun ρ => 1 / ‖ρ‖) ≤ 1200 * B * s ^ 4 := by
+-    have := zsumR_inv_norm_one_le (by linarith) hg
+-    linarith
+-  have hS0 : 0 ≤ zsumR χ 0 1 (fun ρ => 1 / ‖ρ‖) := by
+-    rw [zsumR_eq_sum_toFinset χ 0 1 _ (ZeroWindow.finite_and_one_le_zmult q χ 0 1).1]
+-    exact Finset.sum_nonneg fun ρ _ => by positivity
+-  have hST : zsumR χ 0 (Real.exp s) (fun ρ => 1 / ‖ρ‖) ≤ 1204 * B * s ^ 4 := by
+-    have := zsumR_inv_norm_le (by linarith) hg (Real.exp s)
+-    linarith
+-  have hZ : ‖zsum χ 0 (Real.exp s) (fun ρ => (u : ℂ) ^ ρ / ρ)‖ ≤ M * (1204 * B * s ^ 4) :=
+-    (norm_zsum_le χ u _ M hMz).trans (mul_le_mul_of_nonneg_left hST (by linarith))
+-  have hE := hA₀ q χ hg.1 u (Real.exp s) hT2 hTu
+-  have hp : GlobalTheoryTheory.psi0 χ u = psiChi χ u := by
+-    rw [GlobalTheoryTheory.psi0, if_neg hχ, sub_zero, psiChi]
+-  rw [hp] at hE
+-  have hl3 : Real.log (q * u * Real.exp s) ^ 2 ≤ 9 * s ^ 4 := by
+-    rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+-      Real.log_exp, ← hss]
+-    calc _ ≤ (3 * s ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
+-      _ = _ := by ring
+-  have hl4 : Real.log (q * u) ≤ 2 * s ^ 4 := by
+-    rw [Real.log_mul (by positivity) (by positivity), ← hss]
+-    linarith
+-  have hl4' : 0 ≤ Real.log (q * u) := by
+-    rw [Real.log_mul (by positivity) (by positivity)]
+-    linarith
+-  have he1 : u * Real.log (q * u * Real.exp s) ^ 2 / Real.exp s ≤ M * (9 * s ^ 4) := by
+-    rw [mul_div_right_comm]
+-    exact mul_le_mul hM' hl3 (sq_nonneg _) (by linarith)
+-  have he2 : 2 * s ^ 4 + 1200 * B * s ^ 4 ≤ M * (2 * s ^ 4 + 1200 * B * s ^ 4) :=
+-    le_mul_of_one_le_left (by positivity) hM1
+-  have hE' : ‖psiChi χ u + zsum χ 0 (Real.exp s) (fun ρ => (u : ℂ) ^ ρ / ρ)‖ ≤
+-      A * (M * (9 * s ^ 4) + M * (2 * s ^ 4 + 1200 * B * s ^ 4)) :=
+-    hE.trans (mul_le_mul (le_max_left _ _) (by linarith)
+-      (add_nonneg (add_nonneg (by positivity) hl4') hS0) hA0)
+-  have hfin : ‖psiChi χ u‖ ≤ (1 + 1204 * B + A * (11 + 1200 * B)) * (M * s ^ 4) := by
+-    have h := norm_sub_le (psiChi χ u + zsum χ 0 (Real.exp s) (fun ρ => (u : ℂ) ^ ρ / ρ))
+-      (zsum χ 0 (Real.exp s) (fun ρ => (u : ℂ) ^ ρ / ρ))
+-    rw [add_sub_cancel_right] at h
+-    have : 0 ≤ M * s ^ 4 := by positivity
+-    linarith
+-  have hsq : s ^ 4 ≤ 24 / (c / 2) ^ 4 * Real.exp (c / 2 * s) := by
+-    have h := Real.pow_div_factorial_le_exp (c / 2 * s) (by positivity) 4
+-    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+-    rw [mul_pow] at h
+-    norm_num [Nat.factorial] at h
+-    linarith
+-  refine hfin.trans ?_
+-  have e : Real.exp (-(c / 2) * s) = Real.exp (-c * s) * Real.exp (c / 2 * s) := by
+-    rw [← Real.exp_add]; congr 1; ring
+-  calc _ ≤ (1 + 1204 * B + A * (11 + 1200 * B)) * (M * (24 / (c / 2) ^ 4 * Real.exp (c / 2 * s))) := by
+-        gcongr
+-    _ = _ := by rw [e, hM]; ring
+-
+ end GlobalTheory.Mem.An.GoodLarge
+--- a/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/SumIndicatorLeZsumR.lean
++++ b/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/SumIndicatorLeZsumR.lean
+@@ -1,10 +1,9 @@
+ import Mathlib
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+-import Formalism.SharpRestriction.InertJacobiLevels.AsmIface
+-import Formalism.CyclotomicNorms.StatementI
+ import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
++import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.DirichletLZerosInWindowFiniteAndPosOrderStatement
+ import Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ZeroCount
+-import Development.AbelianVarietyTheory.Proofs.IwasawaDecomposition.DirichletLZerosInWindowFiniteAndPosOrderStatement
+-open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An Formalism.BasicNotions Formalism.MainNotions Formalism.MainNotions.Inhab
++open Classical
++
++open Finset ArithmeticFunction NumberField IsDedekindDomain Filter Topology GlobalTheory.Mem.An
+ open scoped nonZeroDivisors
+ 
+@@ -16,6 +15,4 @@
+   unfold zsumR
+   exact finsum_mem_eq_finite_toFinset_sum _ h
+-
+-open Classical in
+ 
+ theorem sum_indicator_le_zsumR {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (t T : ℝ) (S : Finset ℂ)
+@@ -31,6 +28,4 @@
+   · intro x _ _
+     exact Nat.cast_nonneg _
+-
+-open Classical in
+ 
+ theorem recip_le_sum_windows {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (T : ℝ) (ρ : ℂ)
+--- a/Development/AbelianVarietyTheory/PublishedTheorems/AutomorphicForms₂/ZeroCount.lean
++++ b/Development/AbelianVarietyTheory/PublishedTheorems/AutomorphicForms₂/ZeroCount.lean
+@@ -1,4 +1,3 @@
+ import Mathlib
+-import Formalism.GL3MeanSquares.PrimeCountAsymptoticInProgressions
+ import Development.AbelianVarietyTheory.Definitions.Foundations.RayPrimes
+ 
+--- a/Formalism/SharpRestriction/GlobalSchurBounds/GeneralLinearActions/FiltrationCocycleLiftCriterion.lean
++++ b/Formalism/SharpRestriction/GlobalSchurBounds/GeneralLinearActions/FiltrationCocycleLiftCriterion.lean
+@@ -1,4 +1,4 @@
+ import Mathlib
+-import Formalism.LocalRingCardinality.DataParams₂
++open Classical
+ 
+ noncomputable section
+@@ -6,100 +6,9 @@
+ namespace Formalism.MainNotions.GlobalTheoryTheory
+ 
+-open Formalism.BasicNotions
+-
+ abbrev abelian₂ (n : ℕ) : ℝ := (ArithmeticFunction.vonMangoldt n : ℝ)
+-
+-def logDerivativeAtOne {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : ℂ :=
+-  deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1
+-
+-def G (y : ℝ) : ℝ :=
+-  (∑ n ∈ Finset.Icc 1 ⌊y⌋₊, abelian₂ n * max (y / n - 1) 0) -
+-    y * (Real.log y - 1 - Real.eulerMascheroniConstant)
+-
+-def sumLamChi {N : ℕ} (χ : DirichletCharacter ℂ N) (y : ℝ) : ℂ :=
+-  ∑ n ∈ Finset.Icc 1 ⌊y⌋₊, (abelian₂ n : ℂ) * χ (n : ZMod N) * ((max (y / n - 1) 0 : ℝ) : ℂ)
+-
+-open Classical in
+-
+-def gChi {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (y : ℝ) : ℂ :=
+-  if χ = 1 then ((G y : ℝ) : ℂ) else sumLamChi χ y + (y : ℂ) * logDerivativeAtOne χ
+-
+-open Classical in
+ 
+ def psi0 {N : ℕ} (χ : DirichletCharacter ℂ N) (u : ℝ) : ℂ :=
+   (∑ n ∈ Finset.Icc 1 ⌊u⌋₊, (abelian₂ n : ℂ) * χ (n : ZMod N)) - (if χ = 1 then (u : ℂ) else 0)
+ 
+-def cn (x : ℝ) (n : ℕ) : ℝ := abelian₂ n * min 1 (x / n)
+-
+-def zz (x : ℝ) : ℝ := x ^ (400 : ℕ)
+-
+-def X1 (x eps : ℝ) : ℝ := Real.exp (x ^ (eps / 5))
+-
+-def X2 (x eps : ℝ) : ℝ := Real.exp (x ^ (eps / 5) * Real.log x ^ 2)
+-
+-def IsRealChar {N : ℕ} (χ : DirichletCharacter ℂ N) : Prop := ∀ a : ZMod N, (χ a).im = 0
+-
+-def GoodFor (Q : ℝ) {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : Prop :=
+-  χ.IsPrimitive ∧ IsRealChar χ ∧ (N : ℝ) ≤ Q ∧
+-    ∀ s : ℂ, 1 - 1 / 400 < s.re → |s.im| ≤ Q → DirichletCharacter.LFunction χ s ≠ 0
+-
+-def Induces {N : ℕ} (χ : DirichletCharacter ℂ N) (f : ℕ → ℂ) (M : ℕ) : Prop :=
+-  χ.IsPrimitive ∧ ∀ a : ℕ, a.Coprime M → χ (a : ZMod N) = f a
+-
+-def kron2 (D : ℤ) : ℤ := if D % 2 = 0 then 0 else if D % 8 = 1 ∨ D % 8 = 7 then 1 else -1
+-
+-def kronSym (D : ℤ) (n : ℕ) : ℤ :=
+-  jacobiSym D (n / 2 ^ n.factorization 2) * kron2 D ^ n.factorization 2
+-
+-def kron (D : ℤ) (a : ℕ) : ℂ := (kronSym D a : ℂ)
+-
+-def chDir (d : ℕ) : ℕ → ℂ := kron (-(d : ℤ))
+-
+-def psDir (q : ℕ) : ℕ → ℂ := kron (-(q : ℤ))
+-
+-def chi8 : ℕ → ℂ := kron 2
+-
+-def chi0 (q d : ℕ) : Fin 4 → ℕ → ℂ
+-  | 0 => fun _ => 1
+-  | 1 => chDir d
+-  | 2 => psDir q
+-  | 3 => fun a => chDir d a * psDir q a
+-
+-def IsCharE (n q d : ℕ) {N : ℕ} (χ : DirichletCharacter ℂ N) : Prop :=
+-  χ.IsPrimitive ∧ ∃ (i : Fin 4) (ξ : DirichletCharacter ℂ (4 * n)), ξ.Even ∧
+-    ∀ a : ℕ, a.Coprime (4 * n * q * d) → χ (a : ZMod N) = chi0 q d i a * ξ (a : ZMod (4 * n))
+-
+-def IsCharED (D : D7) {N : ℕ} (χ : DirichletCharacter ℂ N) : Prop :=
+-  χ.IsPrimitive ∧ ∃ ψ : D.R.GG →* ℂˣ, ∀ (a : ℕ) (h : a.Coprime D.host.condN),
+-    χ (a : ZMod N) = ((ψ (D.host.art (ZMod.unitOfCoprime a h)) : ℂˣ) : ℂ)
+-
+-def oddQS (D : D7) : ℕ := ordCompl[2] D.host.QS
+-
+-def BoxE (D : D7) (x eps : ℝ) : Prop :=
+-  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), IsCharED D χ → IsRealChar χ →
+-    (D.host.d ∣ N → GoodFor (8 * (oddQS D : ℝ) * X1 x eps * X2 x eps) χ) ∧
+-    (D.host.q ∣ N → ¬ D.host.d ∣ N → GoodFor (8 * (oddQS D : ℝ) * X1 x eps) χ)
+-
+-def NE (D : D7) : ℕ := D.host.QS * D.host.q * D.host.d
+-
+-def TailSum {N : ℕ} (χ : DirichletCharacter ℂ N) (z : ℝ) (S : ℂ) : Prop :=
+-  Filter.Tendsto (fun M : ℕ => ∑ n ∈ Finset.Ioc ⌊z⌋₊ M, (abelian₂ n : ℂ) * χ (n : ZMod N) / n)
+-    Filter.atTop (nhds S)
+-
+-theorem G_eq_Gfun (y : ℝ) : G y = Gfun y := by
+-  unfold G Gfun
+-  have hs : (∑ n ∈ Finset.Icc 1 ⌊y⌋₊, abelian₂ n * max (y / n - 1) 0) =
+-      ∑ n ∈ Finset.Icc 1 ⌊y⌋₊, (ArithmeticFunction.vonMangoldt n : ℝ) * (y / n - 1) := by
+-    refine Finset.sum_congr rfl fun n hn => ?_
+-    obtain ⟨hn1, hny⟩ := Finset.mem_Icc.mp hn
+-    have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
+-    have hle : (n : ℝ) ≤ y := (Nat.le_floor_iff' (by omega)).mp hny
+-    have h0 : 0 ≤ y / n - 1 := by
+-      rw [sub_nonneg, le_div_iff₀ hnpos, one_mul]
+-      exact hle
+-    rw [max_eq_left h0]
+-  rw [hs]
+-  ring
+-
+ end Formalism.MainNotions.GlobalTheoryTheory
+ 
