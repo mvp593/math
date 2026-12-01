@@ -1,6 +1,7 @@
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Measure270
+public import Submission.CatalanMeasure.GenD.Signed.Count.ContentSharper
 
 @[expose] public section
 
@@ -14,11 +15,11 @@ open Filter CatalanMeasure.GenD CatalanMeasure.GenD.D58
 
 noncomputable section
 
-def exponent : ℚ := 134890981 / 500000
+def exponent : ℚ := 5395632751 / 20000000
 
-def decay : ℝ := 136721161 / 2500000
+def decay : ℝ := 54688530101 / 1000000000
 
-theorem decay_lt_of_gain {gain : ℝ} (h : (220607 / 10000 : ℝ) ≤ gain) :
+theorem decay_lt_of_gain {gain : ℝ} (h : (22060765688 / 1000000000 : ℝ) ≤ gain) :
     decay < 58 ^ 2 * (T296 - Real.log 2 / 2) - gDg gain := by
   obtain ⟨hl, hh⟩ := D58.log2_bounds
   unfold gDg decay T296 shift296
@@ -34,7 +35,7 @@ theorem catalan_irrationalityMeasure_improved :
     ∀ᶠ b : ℕ in atTop, ∀ a : ℤ,
       (b : ℝ) ^ (-(exponent : ℝ)) <
         |(∑' j : ℕ, (-1 : ℝ) ^ j / ((2 * j + 1 : ℕ) : ℝ) ^ 2) - a / b| := by
-  obtain ⟨lbC, gain, hg, hc⟩ := Count.LedgerContent.content
+  obtain ⟨lbC, gain, hg, hc⟩ := Count.ContentSharper.content
   exact catalan_irrationalityMeasure_of_nodes_C (tauI ivlLo ivlHi) Gd tauI_injective_data tauI_mem_data
     tauI_ne_zero_data hsupport_d _ exponent decay _ alpha296 (3 / 4) 1 δc (by norm_num) zero_le_one payment
     hc (decay_lt_of_gain hg) firstData.sheet (nearData.sheet _) largeData.sheet
