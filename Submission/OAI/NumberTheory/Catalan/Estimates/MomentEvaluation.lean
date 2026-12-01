@@ -154,7 +154,7 @@ theorem mixedMoment_minus_decomposition (d : ℕ) :
     mixedMoment (X ^ d) (X ^ 0) = (boundaryMinus d : ℝ) +
       mixedMoment 1 1 * (centralCoeffKernel (d : ℤ) : ℝ) := by
   induction d using Nat.strong_induction_on with
-  | ind d ih =>
+  | h d ih =>
     cases d with
     | zero => simp
     | succ d =>
@@ -183,7 +183,7 @@ theorem mixedMoment_plus_succ_decomposition (u : ℕ) :
     mixedMoment (X ^ 0) (X ^ (u + 1)) = (boundaryPlus (u + 1) : ℝ) +
       mixedMoment 1 X * (centralCoeffKernel (u : ℤ) : ℝ) := by
   induction u using Nat.strong_induction_on with
-  | ind u ih =>
+  | h u ih =>
     cases u with
     | zero => simp
     | succ u =>

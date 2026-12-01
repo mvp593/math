@@ -101,7 +101,7 @@ theorem int_prime_valuation_nonneg (p : ℕ) (m : ℤ) :
   positivity
 
 theorem rational_prime_valuation_den_lower (p : ℕ) (z : ℚ) :
-    -(_root_.multiplicity p z.den : ℤ) ≤ padicValRat p z := by
+    -(padicValNat p z.den : ℤ) ≤ padicValRat p z := by
   rw [padicValRat_def]
   have : 0 ≤ (padicValInt p z.num : ℤ) := by unfold padicValInt; positivity
   omega
@@ -120,19 +120,19 @@ private theorem prime_add_lower {p : ℕ} [Fact p.Prime] (a b : ℚ) (B : ℤ)
 
 theorem rawEntryRat_odd_prime_log_lower {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (z : ℚ) (N r j : ℕ) (hj : j < H N) :
-    -6 * (Nat.log p (H N) : ℤ) - (_root_.multiplicity p z.den : ℤ) ≤
+    -6 * (Nat.log p (H N) : ℤ) - (padicValNat p z.den : ℤ) ≤
       padicValRat p (rawEntryRat z N r j) := by
-  let B : ℤ := -6 * (Nat.log p (H N) : ℤ) - (_root_.multiplicity p z.den : ℤ)
+  let B : ℤ := -6 * (Nat.log p (H N) : ℤ) - (padicValNat p z.den : ℤ)
   have hl : 0 ≤ (Nat.log p (H N) : ℤ) := by positivity
-  have hd : 0 ≤ (_root_.multiplicity p z.den : ℤ) := by positivity
+  have hd : 0 ≤ (padicValNat p z.den : ℤ) := by positivity
   have hB : B ≤ 0 := by dsimp [B]; omega
   have hfour : padicValRat p (4 : ℚ) = 0 := by
     rw [show (4 : ℚ) = (2 : ℚ) ^ 2 by norm_num, padicValRat.pow,
       two_odd_prime_valuation hp2]
     norm_num
-  have hfourz : -(_root_.multiplicity p z.den : ℤ) ≤ padicValRat p (4 * z) := by
+  have hfourz : -(padicValNat p z.den : ℤ) ≤ padicValRat p (4 * z) := by
     simpa using prime_mul_valuation_lower (4 : ℚ) z 0
-      (-(_root_.multiplicity p z.den : ℤ)) (by omega) (by rw [hfour])
+      (-(padicValNat p z.den : ℤ)) (by omega) (by rw [hfour])
       (rational_prime_valuation_den_lower p z)
   have h32 : 0 ≤ padicValRat p (3 / 2 : ℚ) := by
     rw [padicValRat.div (by norm_num) (by norm_num), two_odd_prime_valuation hp2]
@@ -144,7 +144,7 @@ theorem rawEntryRat_odd_prime_log_lower {p : ℕ} [Fact p.Prime]
     have hi' : i < H N := Finset.mem_range.mp hi
     have hm := momentRat_odd_prime_log_lower hp2 i j (H N) hi' hj
     have he := prime_mul_valuation_lower (4 * z)
-      (centralCoeffKernel ((i : ℤ) - j)) (-(_root_.multiplicity p z.den : ℤ)) 0
+      (centralCoeffKernel ((i : ℤ) - j)) (-(padicValNat p z.den : ℤ)) 0
       (by omega) hfourz (centralCoeffKernel_odd_prime_nonneg hp2 _)
     have hs : B ≤ padicValRat p
         (momentRat i j + 4 * z * centralCoeffKernel ((i : ℤ) - j)) :=
@@ -164,12 +164,12 @@ theorem rawEntryRat_odd_prime_log_lower {p : ℕ} [Fact p.Prime]
 
 theorem filteredEntryRat_odd_prime_log_lower {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (z : ℚ) (N r k : ℕ) (hk : k < n N) :
-    -6 * (Nat.log p (H N) : ℤ) - (_root_.multiplicity p z.den : ℤ) ≤
+    -6 * (Nat.log p (H N) : ℤ) - (padicValNat p z.den : ℤ) ≤
       padicValRat p (filteredEntryRat z N r k) := by
-  let B : ℤ := -6 * (Nat.log p (H N) : ℤ) - (_root_.multiplicity p z.den : ℤ)
+  let B : ℤ := -6 * (Nat.log p (H N) : ℤ) - (padicValNat p z.den : ℤ)
   have hB : B ≤ 0 := by
     have : 0 ≤ (Nat.log p (H N) : ℤ) := by positivity
-    have : 0 ≤ (_root_.multiplicity p z.den : ℤ) := by positivity
+    have : 0 ≤ (padicValNat p z.den : ℤ) := by positivity
     dsimp [B]
     omega
   unfold filteredEntryRat
@@ -232,11 +232,11 @@ theorem prime_det_valuation_lower {p : ℕ} [Fact p.Prime]
 
 theorem determinantRat_odd_prime_log_lower {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (z : ℚ) (N : ℕ) :
-    (n N : ℤ) * (-6 * (Nat.log p (H N) : ℤ) - (_root_.multiplicity p z.den : ℤ)) ≤
+    (n N : ℤ) * (-6 * (Nat.log p (H N) : ℤ) - (padicValNat p z.den : ℤ)) ≤
       padicValRat p (determinantRat z N) := by
-  have hB : -6 * (Nat.log p (H N) : ℤ) - (_root_.multiplicity p z.den : ℤ) ≤ 0 := by
+  have hB : -6 * (Nat.log p (H N) : ℤ) - (padicValNat p z.den : ℤ) ≤ 0 := by
     have : 0 ≤ (Nat.log p (H N) : ℤ) := by positivity
-    have : 0 ≤ (_root_.multiplicity p z.den : ℤ) := by positivity
+    have : 0 ≤ (padicValNat p z.den : ℤ) := by positivity
     omega
   simpa only [determinantRat, Fintype.card_fin] using
     prime_det_valuation_lower (fun r k : Fin (n N) => filteredEntryRat z N r.val k.val)
@@ -257,7 +257,7 @@ theorem nat_log_mul_log_prime_le {p H : ℕ} (hp : p.Prime) (hH : 0 < H) :
   simpa only [Real.log_pow] using h
 
 theorem nat_valuation_mul_log_prime_le {p H : ℕ} (hp : p.Prime) (hH : 0 < H) :
-    (_root_.multiplicity p H : ℝ) * Real.log p ≤ Real.log H := by
+    (padicValNat p H : ℝ) * Real.log p ≤ Real.log H := by
   have : Fact p.Prime := ⟨hp⟩
   have hpR : 1 ≤ (p : ℝ) := by exact_mod_cast hp.one_lt.le
   calc
@@ -277,10 +277,10 @@ theorem determinantRat_odd_prime_log_weighted_lower {p : ℕ} [hp : Fact p.Prime
   have hnat := nat_log_mul_log_prime_le hp.out hH
   have hden := nat_valuation_mul_log_prime_le hp.out z.pos
   have hv : (n N : ℝ) *
-      (-6 * (Nat.log p (H N) : ℝ) - (_root_.multiplicity p z.den : ℝ)) ≤
+      (-6 * (Nat.log p (H N) : ℝ) - (padicValNat p z.den : ℝ)) ≤
       (padicValRat p (determinantRat z N) : ℝ) := by
     have hcast : (((n N : ℤ) * (-6 * (Nat.log p (H N) : ℤ) -
-        (_root_.multiplicity p z.den : ℤ)) : ℤ) : ℝ) ≤
+        (padicValNat p z.den : ℤ)) : ℤ) : ℝ) ≤
         (padicValRat p (determinantRat z N) : ℝ) :=
       Int.cast_le.mpr (determinantRat_odd_prime_log_lower hp2 z N)
     norm_num only [Int.cast_mul, Int.cast_sub, Int.cast_neg, Int.cast_ofNat,
@@ -289,7 +289,7 @@ theorem determinantRat_odd_prime_log_weighted_lower {p : ℕ} [hp : Fact p.Prime
   have hscaled := mul_le_mul_of_nonneg_right hv hlogp
   have herr : (n N : ℝ) *
       (6 * ((Nat.log p (H N) : ℝ) * Real.log p) +
-        (_root_.multiplicity p z.den : ℝ) * Real.log p) ≤
+        (padicValNat p z.den : ℝ) * Real.log p) ≤
       (n N : ℝ) * (6 * Real.log (H N) + Real.log z.den) :=
     mul_le_mul_of_nonneg_left (by linarith) hn
   nlinarith
@@ -299,7 +299,7 @@ theorem determinantRat_odd_prime_above_degrees_integral {p : ℕ} [hp : Fact p.P
     0 ≤ padicValRat p (determinantRat z N) := by
   have hlog : Nat.log p (H N) = 0 := Nat.log_eq_zero_iff.mpr (Or.inl hH)
   have hdiv : ¬p ∣ z.den := Nat.not_dvd_of_pos_of_lt z.pos hz
-  have hden : _root_.multiplicity p z.den = 0 := padicValNat.eq_zero_of_not_dvd hdiv
+  have hden : padicValNat p z.den = 0 := padicValNat.eq_zero_of_not_dvd hdiv
   simpa [hlog, hden] using determinantRat_odd_prime_log_lower hp2 z N
 
 end InternalCatalan
@@ -384,7 +384,7 @@ theorem determinantRat_above_degrees_local_integral {p N : ℕ} [hp : Fact p.Pri
   have hlt : H N < p := lt_of_le_of_ne hH (Ne.symm (prime_ne_H hp.out hN))
   have hlog : Nat.log p (H N) = 0 := Nat.log_eq_zero_iff.mpr (Or.inl hlt)
   have hdiv : ¬ p ∣ z.den := fun hd => hz ((ZMod.natCast_eq_zero_iff z.den p).mpr hd)
-  have hden : _root_.multiplicity p z.den = 0 := padicValNat.eq_zero_of_not_dvd hdiv
+  have hden : padicValNat p z.den = 0 := padicValNat.eq_zero_of_not_dvd hdiv
   simpa [hlog, hden] using determinantRat_odd_prime_log_lower hp2 z N
 
 theorem determinantRat_odd_prime_loss_above_degrees {p N : ℕ} [Fact p.Prime]

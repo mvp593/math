@@ -28,7 +28,8 @@ theorem reversed_range_variations {R : Type} [Semiring R] [LinearOrder R]
     by_cases hp : p=0
     · subst p
       simp [rangeCoeffs,Polynomial.signVariations,List.signVariations]
-    · simp only [rangeCoeffs,Polynomial.signVariations,Polynomial.coeffList_of_ne_zero hp,List.map_reverse]
+    · simp only [rangeCoeffs,Polynomial.signVariations,Polynomial.coeffList,
+        Polynomial.withBotSucc_degree_eq_natDegree_add_one hp,List.map_reverse]
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_iff.mpr hn)
   induction k with
   | zero => simpa only [Nat.add_zero] using hbase

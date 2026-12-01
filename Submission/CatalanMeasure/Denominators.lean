@@ -76,7 +76,7 @@ theorem discrepancyNormFactor_natCast_le (i : ℕ) :
 
 /-- A valuation lower bound `-e ≤ v_ℓ(x)` bounds the `ℓ`-part of the denominator of `x`. -/
 theorem padicValNat_den_le_of_padicValRat {ℓ : ℕ} [hℓ : Fact ℓ.Prime] {x : ℚ} {e : ℕ}
-    (h : -(e : ℤ) ≤ padicValRat ℓ x) : _root_.multiplicity ℓ x.den ≤ e := by
+    (h : -(e : ℤ) ≤ padicValRat ℓ x) : padicValNat ℓ x.den ≤ e := by
   by_cases hd : ℓ ∣ x.den
   · have hnum : ¬ (ℓ : ℤ) ∣ x.num := by
       intro hn

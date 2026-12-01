@@ -100,7 +100,7 @@ theorem boundaryMinus_unique (a : ℕ → ℚ)
       (((d + 1 : ℕ) : ℚ) * a d + momentScalar d + momentScalar (d + 1)) /
         ((d + 2 : ℕ) : ℚ)) (d : ℕ) : a d = boundaryMinus d := by
   induction d using Nat.strong_induction_on with
-  | ind d ih =>
+  | h d ih =>
     cases d with
     | zero => exact hzero
     | succ d =>
@@ -115,7 +115,7 @@ theorem boundaryPlus_unique (a : ℕ → ℚ)
       ((d : ℚ) * a d + 2 / ((d + 1 : ℕ) : ℚ)) / ((d + 1 : ℕ) : ℚ))
     (d : ℕ) : a d = boundaryPlus d := by
   induction d using Nat.strong_induction_on with
-  | ind d ih =>
+  | h d ih =>
     cases d with
     | zero => exact hzero
     | succ d =>

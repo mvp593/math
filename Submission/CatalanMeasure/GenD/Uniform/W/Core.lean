@@ -32,7 +32,7 @@ theorem finrank_leftKer (M : Matrix (Fin n) (Fin n) K) :
     finrank K (LinearMap.ker M.transpose.mulVecLin) = n - M.rank := by
   have hm := M.transpose.mulVecLin.finrank_range_add_finrank_ker
   have hr : finrank K (LinearMap.range M.transpose.mulVecLin) = M.rank :=
-    (Matrix.finrank_range_mulVecLin M.transpose).trans (Matrix.rank_transpose M)
+    Matrix.rank_transpose M
   rw [hr, Module.finrank_pi, Fintype.card_fin] at hm
   omega
 
