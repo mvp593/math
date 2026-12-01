@@ -1,10 +1,10 @@
-# Lean proof of the Catalan bound 269.781962
+# Lean proof of the Catalan bound 269.78163755
 
 This package contains the complete Lean proof that the irrationality
-exponent of Catalan's constant is at most 269.781962. `Submission.lean` exports
+exponent of Catalan's constant is at most 269.78163755. `Submission.lean` exports
 `Race.bound` for the exact Big O Speedrun statement.
 
-Max Petersen prepared this Lean proof of the bound 269.781962 for the Big O
+Max Petersen prepared this Lean proof of the bound 269.78163755 for the Big O
 Speedrun verifier.
 
 The proof builds on Lean `v4.37.0-rc1` with the pinned Mathlib revision.
