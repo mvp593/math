@@ -1,0 +1,6 @@
+Blank step 15940 state 156 head -22 PC 22 registers [2, 0, 0, 0, 0, 0, 0, 0, 0]
+Padding beyond window 28 gate -89 -90 total ones 91
+Set bits of finite right tail relative to head [9, 13, 16, 17, 18, 19, 20, 21]
+Old decrement leaf, logical register, look-back bit {(86, 6, 0): 345, (38, 2, 1): 84}
+Source operations {'dec': 1303, 'jump': 342, 'halt': 1, 'inc': 1733} checked return paths 4339
+Unbounded register protocol and padding 56 identical rows
