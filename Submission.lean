@@ -3,7 +3,7 @@ import Submission.CatalanMeasure.GenD.Signed.RouteI.MeasureShifted
 
 open BigOSpeedrun.Catalan
 
-theorem Race.bound : BigOSpeedrun.Catalan.Bound ((26782628085 : ℚ) / 100000000) := by
+theorem Race.bound : BigOSpeedrun.Catalan.Bound ((5356525617 : ℚ) / 20000000) := by
   refine ⟨by norm_num, ?_⟩
   have h : Endpoint BigOSpeedrun.Catalan.constant (26782628085 / 100000000 : ℝ) := by
     simpa [Endpoint, BigOSpeedrun.Catalan.constant,
