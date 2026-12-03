@@ -2,13 +2,17 @@
 
 This package formalizes Rohan Arun’s 8×4 refinement of the final algebraic-grid step in the planar unit-distance argument. It uses 32 edges in the general case. The one-line case uses a separate 6×4 grid (24 edges), and the common-line case uses a separate 4×3 grid (12 edges). The score is the size of the general grid. [Race page](https://bigospeedrun.com/other/unit-distance-grid)
 
-## Proof entry points
+## Scored theorem
 
-- [`no_rectangles_eight_four`](lean/CurveTransfer.lean#L392) proves the obstruction with the same input type as upstream `AlgebraicObstruction.no_rectangles`. It classifies the two dense loci and dispatches the plane, curve, and line cases from the input sequences.
-- [`exists_labeled_joint_grid`](lean/UltraWitness.lean#L12) keeps the joint algebraic independence of the anchors and left points. The [plane–plane proof](lean/UltraWitness.lean#L173) extracts the 8×4 grid with that lemma and applies the [8×4 obstruction](lean/PlaneWitness.lean#L15). The [plane–curve](lean/CurveTransfer.lean#L144) and [curve–curve](lean/CurveTransfer.lean#L186) proofs likewise use the smaller grids in their line cases and 8×4 in the general cases.
-- The development uses the upstream dense-edge, growth, number-field, and labeling inputs. The [label hypotheses](lean/OAI/Geometry/UnitDistances/Obstruction.lean#L479) cover nonzero labels, the distance identity, height growth, small rectangular height, and the circle exclusion. Generic-grid extraction, private valuations, Kummer theory and derivations are supplied by the pinned Lean library and adapted to the normalized grid in the proof.
+[TrustedStatement.lean](lean/TrustedStatement.lean) proposes `GridRefinement.Bound v`. It chooses grid dimensions `n` and `m` and requires both an edge count of at most `v` and the final algebraic obstruction on those same `Fin n × Fin m` indexed edges. The obstruction says that if the positions are generic and each transcendental label satisfies its distance equation, the labels cannot satisfy all the rectangle relations. [GridObstruction.lean](lean/GridObstruction.lean) proves `Race.bound : GridRefinement.Bound 32` with an 8×4 selection.
 
-The [top-level wrapper](lean/CurveTransfer.lean#L480) returns the contradiction together with the cardinality of `Fin 8 × Fin 4`. The explicit grid sizes can be seen in the branch proofs above. The wrapper is a local statement. Big O Speedrun currently has no trusted comparator declaration for this race. This package establishes the same 32-edge numerical bound already on the leaderboard and does not change the headline planar unit-distance exponent. [Statement review discussion](https://github.com/bigospeedrun/verifier/issues/140)
+The proof uses the pinned Lean library for upstream genericity, private valuations, Kummer theory, and derivations. The [sequence-level transfer](lean/CurveTransfer.lean) classifies the loci and uses [joint grid extraction](lean/UltraWitness.lean) to connect the input sequences to the finite algebraic arguments. The verifier route is pending statement review. [Previous review](https://github.com/bigospeedrun/verifier/issues/243#issuecomment-7372426043)
+
+## Controls
+
+- [`grid_hypotheses_satisfiable`](lean/GridNonvacuity.lean) constructs a single algebraically closed field with 24 jointly independent position coordinates and 32 transcendental labels satisfying all the individual distance equations.
+- [`pointwise_residual_symmetry`](lean/GridControls.lean) classifies the universal pointwise transformations at fixed positions that multiply each residual by a common nonzero scalar. They consist of a common scale, two translations, an infinitesimal rotation, and a common log shift.
+- [`sharp_four_anchor_budget`](lean/GridMinimum.lean) exhibits generic anchor data that require seven additional field generators under those gauges, even allowing algebraic extensions. The same module proves that genericity can fail at equality in the counting argument and that the first three Cramer equations alone are always soluble when the matrix is invertible. `not_bound_thirty_one` refutes a 31-edge bound for these rank-two method conditions.
 
 ## Reproduce
 
@@ -21,7 +25,7 @@ lake exe cache get
 
 For an existing checkout with the pinned Mathlib cache, set `GRID_PACKAGES` to its `.lake/packages` directory and run `./check.sh`. If needed, set `GRID_LEAN_BIN` to the pinned toolchain’s `bin` directory.
 
-The script builds the proof closure and runs [the axiom and type audit](lean/PartialAudit.lean). The root theorem and its wrapper depend only on `propext`, `Classical.choice`, and `Quot.sound`. The audit checks that the root proof has the upstream obstruction theorem’s type.
+The script builds the proof closure and runs [the axiom and type audit](lean/PartialAudit.lean). The scored theorem and both controls depend only on `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Credits
 

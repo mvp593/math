@@ -1,5 +1,6 @@
 import CurveWitness
 import CommonLineWitness
+import TrustedStatement
 
 /-! Final algebraic step, with inputs stated at the interface of the generic
 extraction and negligible-height transfer. No planar exponent is asserted. -/
@@ -33,14 +34,6 @@ def GridBranch.selectedEdges (b : GridBranch) := Fintype.card (Fin b.rows × Fin
 @[simp] theorem selected_edges_exact : ∀ b : GridBranch, b.selectedEdges =
     match b with | .general => 32 | .lineAnchors => 24 | .commonLine => 12 := by
   intro b; cases b <;> decide
-
-abbrev PlaneParameters {n : ℕ} (a b : Fin n → F) : Fin n × Fin 2 → F :=
-  fun ij => ![a ij.1,b ij.1] ij.2
-
-abbrev CurveParameters {n : ℕ} (a : Fin n → F) : Fin n × Fin 1 → F := fun ij => a ij.1
-
-def OnCurve {n : ℕ} (B : Subfield F) (f : B[X][X]) (a b : Fin n → F) : Prop :=
-  ∀ i, f.eval₂ (aeval (a i)).toRingHom (b i) = 0
 
 def AffineAnchors {n : ℕ} (B : Subfield F) (a b : Fin n → F) : Prop :=
   ∃ e c : B, e ≠ 0 ∧ ∀ j, b j = (e : F)*a j+c

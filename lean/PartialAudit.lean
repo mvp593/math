@@ -2,9 +2,19 @@ import FinalTarget
 import UltraWitness
 import LineTransfer
 import CurveTransfer
+import GridObstruction
+import GridMinimum
 
-/-! A local dependency audit, not a verifier-profile check. The final-step
-interface remains conditional on `Extracted`; see `HANDOFF.md`. -/
+/-! Local dependency audit for the transfers and the proposed verifier statement. -/
+#print axioms Race.bound
+#print axioms GridRefinement.grid_obstruction_eight_four
+#print axioms GridRefinement.grid_hypotheses_satisfiable
+#print axioms GridRefinement.pointwise_gauge_classification
+#print axioms GridRefinement.pointwise_residual_symmetry
+#print axioms GridRefinement.sharp_four_anchor_budget
+#print axioms GridRefinement.survival_can_fail_at_equality
+#print axioms GridRefinement.three_anchor_system_soluble
+#print axioms GridRefinement.not_bound_thirty_one
 #print axioms GridRefinement.VelocityGrid.normalized
 #print axioms GridRefinement.normalized_on_line
 #print axioms GridRefinement.general_anchor_generators
