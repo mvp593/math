@@ -6,13 +6,14 @@ This package formalizes Rohan Arun’s 8×4 refinement of the final algebraic-gr
 
 [TrustedStatement.lean](lean/TrustedStatement.lean) proposes `GridRefinement.Bound v`. It chooses grid dimensions `n` and `m` and requires both an edge count of at most `v` and the final algebraic obstruction on those same `Fin n × Fin m` indexed edges. The obstruction says that if the positions are generic and each transcendental label satisfies its distance equation, the labels cannot satisfy all the rectangle relations. [GridObstruction.lean](lean/GridObstruction.lean) proves `Race.bound : GridRefinement.Bound 32` with an 8×4 selection.
 
-The proof uses the pinned Lean library for upstream genericity, private valuations, Kummer theory, and derivations. The [sequence-level transfer](lean/CurveTransfer.lean) classifies the loci and uses [joint grid extraction](lean/UltraWitness.lean) to connect the input sequences to the finite algebraic arguments. The verifier route is pending statement review. [Previous review](https://github.com/bigospeedrun/verifier/issues/243#issuecomment-7372426043)
+The score accepts any positive grid shape with a proof of the obstruction. [`no_rectangles_of_grid`](lean/CurveTransfer.lean) turns such a proof into the upstream sequence-level conclusion for arbitrary dimensions. It uses the [joint grid extraction](lean/JointExtraction.lean) in the general cases and separate transfers for one-line and common-line loci. [Current statement review](https://github.com/bigospeedrun/verifier/issues/244)
 
 ## Controls
 
-- [`grid_hypotheses_satisfiable`](lean/GridNonvacuity.lean) constructs a single algebraically closed field with 24 jointly independent position coordinates and 32 transcendental labels satisfying all the individual distance equations.
-- [`pointwise_residual_symmetry`](lean/GridControls.lean) classifies the universal pointwise transformations at fixed positions that multiply each residual by a common nonzero scalar. They consist of a common scale, two translations, an infinitesimal rotation, and a common log shift.
-- [`sharp_four_anchor_budget`](lean/GridMinimum.lean) exhibits generic anchor data that require seven additional field generators under those gauges, even allowing algebraic extensions. The same module proves that genericity can fail at equality in the counting argument and that the first three Cramer equations alone are always soluble when the matrix is invertible. `not_bound_thirty_one` refutes a 31-edge bound for these rank-two method conditions.
+- [`grid_hypotheses_satisfiable`](lean/GridNonvacuity.lean) constructs a plane-plane model for any grid shape with jointly independent position coordinates and transcendental labels satisfying every individual distance equation.
+- [`no_grid_obstruction_of_single_side`](lean/GridNonvacuity.lean) refutes the obstruction for every positive one-row or one-column grid. Every rectangle relation then holds with coefficient 1. `not_bound_three` gives the resulting lower control on the scored type.
+
+The [pointwise gauge classification](lean/GridControls.lean) and [anchor generator results](lean/GridMinimum.lean) describe the rank-two proof used at 32 edges.
 
 ## Reproduce
 

@@ -63,8 +63,9 @@ theorem curve_curve_refined (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atT
   · exact Or.inl (congrArg (·+1) h)
   · exact Or.inr ⟨congrArg (·+1) h,s,c,hs,fun j => (hline _ _).mp (hr j)⟩
 
-/-- Actual plane-left/curve-anchor transfer at the 8×4 dimensions. -/
-theorem plane_curve_from_loci_8x4 (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+/-- Extract a plane-left/curve-anchor grid of the requested size. -/
+theorem plane_curve_from_loci_of_grid (rows cols : ℕ) (general : GridRefinement.UniversalGridObstruction.{0} (rows+1) (cols+1))
+    (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
     (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop) (hJ : Tendsto J (U : Filter ℕ) atTop)
     (P A B : ℕ → Finset ℂ) (E : ℕ → ℂ → ℂ → Prop)
     (hsub : ∀ n, A n ⊆ P n ∧ B n ⊆ P n)
@@ -94,7 +95,7 @@ theorem plane_curve_from_loci_8x4 (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) �
     (by intro i; fin_cases i <;> simp) (fun _ => rfl)
     (LocusBlocks.plane_uniformBlocks U t ht A id star hplane)
     (LocusBlocks.curve_uniformBlocks (U : Filter ℕ) t ht (fun n (b : B n) => (b : ℂ))
-      (fun _ => Subtype.val_injective)) 7 3 L
+      (fun _ => Subtype.val_injective)) rows cols L
   have hr (j) : g'.eval₂ (aeval (z U (r j))).toRingHom (w U (r j)) = 0 := by
     apply locus_root_descend U g D (fun n => (hg n).2) g' hgmap (r j)
     filter_upwards [hgrid,hgroots] with n hn hroots
@@ -103,7 +104,7 @@ theorem plane_curve_from_loci_8x4 (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) �
     rw [ha,hb]
     exact hr j
   have hj0 : AlgebraicIndependent L (Sum.elim (PlaneParameters G.z G.w)
-      (fun ij : Fin 4 × Fin 1 => G.a ij.1)) := by
+      (fun ij : Fin (cols+1) × Fin 1 => G.a ij.1)) := by
     simp only [hz,hw,ha]
     convert hjoint using 1
     funext ij
@@ -135,13 +136,29 @@ theorem plane_curve_from_loci_8x4 (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) �
     apply hgI.ne_zero
     rw [hzero]
     simp
-  exact plane_curve_witness G L I hI g' hg0 hrG hj hb' (Or.inl rfl)
+  exact G.false_of_obstruction (general _ _) L I hI (.planeCurve g' hg0 hrG hj hb')
+
+theorem plane_curve_from_loci_8x4 (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+    (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop) (hJ : Tendsto J (U : Filter ℕ) atTop)
+    (P A B : ℕ → Finset ℂ) (E : ℕ → ℂ → ℂ → Prop)
+    (hsub : ∀ n, A n ⊆ P n ∧ B n ⊆ P n)
+    (hA : Upper (U : Filter ℕ) t (fun n => (A n).card) 1)
+    (hB : Upper (U : Filter ℕ) t (fun n => (B n).card) 1)
+    (he : Lower (U : Filter ℕ) t
+      (fun n => (GenericGrid.edges (fun n (a : A n) (b : B n) => E n a b) n).card) 2)
+    (K : ℕ → Type) [∀ n,Field (K n)] [∀ n,NumberField (K n)] [∀ n,IsGalois ℚ (K n)]
+    (e : ∀ n,K n →+* ℂ) (ell : ∀ n,ℂ → ℂ → K n) (H : Hypotheses U t J P E K e ell)
+    (hplane : DenseLoci.Uniform U t A id star)
+    (hcurve : DenseLoci.OnCurve U B id star) : False :=
+  plane_curve_from_loci_of_grid 7 3 (fun k F _ _ _ _ _ _ => grid_obstruction_eight_four (k := k) (F := F))
+    U hU t J ht hJ P A B E hsub hA hB he K e ell H hplane hcurve
 
 /-- Dispatch a plane/curve pair to 6×4 when the descended anchor locus is
-an affine graph line, otherwise use the general 8×4 transfer. The line case
+an affine graph line, otherwise apply the given obstruction at its own dimensions. The line case
 is detected before any generic-grid extraction, so it uses only 24 selected
 edges. -/
-theorem plane_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+theorem plane_curve_line_or_grid (rows cols : ℕ) (general : GridRefinement.UniversalGridObstruction.{0} (rows+1) (cols+1))
+    (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
     (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop) (hJ : Tendsto J (U : Filter ℕ) atTop)
     (P A B : ℕ → Finset ℂ) (E : ℕ → ℂ → ℂ → Prop)
     (hsub : ∀ n, A n ⊆ P n ∧ B n ⊆ P n)
@@ -176,14 +193,15 @@ theorem plane_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter �
       exact (hline (z U r) (w U r)).mp hroot
     exact plane_line_six_four U hU t J ht hJ P A B E hsub hA hB he K e ell H
       L s c hs hplane hright
-  · exact plane_curve_from_loci_8x4 U hU t J ht hJ P A B E hsub hA hB he K e ell H
+  · exact plane_curve_from_loci_of_grid rows cols general U hU t J ht hJ P A B E hsub hA hB he K e ell H
       hplane hcurveOriginal
 
 /-- Actual curve-locus transfer from sequence-level `OnCurve` data. It
 uses 4×3 for a shared affine graph line, 6×4 when the descended right-hand
-locus is a line, and otherwise uses 8×4. The unit-circle exclusion is derived
+locus is a line, and otherwise applies the given finite obstruction. The unit-circle exclusion is derived
 from `Hypotheses.no_circle`, not assumed ultraproduct-level. -/
-theorem curve_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+theorem curve_curve_line_or_grid (rows cols : ℕ) (general : GridRefinement.UniversalGridObstruction.{0} (rows+1) (cols+1))
+    (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
     (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop) (hJ : Tendsto J (U : Filter ℕ) atTop)
     (P A B : ℕ → Finset ℂ) (E : ℕ → ℂ → ℂ → Prop)
     (hsub : ∀ n, A n ⊆ P n ∧ B n ⊆ P n)
@@ -266,9 +284,15 @@ theorem curve_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter �
           congr 1
           funext n
           exact Complex.I_sq) s c hs hbline hwline hj'
-  have transfer (N : ℕ) (hsize : N = 7 ∨ N = 5 ∧
-      ∃ s c : L, s ≠ 0 ∧ ∀ z w : UltraCurve.CU U,
-        g'.eval₂ (aeval z).toRingHom w=0 ↔ w=(s : UltraCurve.CU U)*z+c) : False := by
+  have transfer (N j : ℕ)
+      (obstruct : ∀ (G : LabelGrid (constants (K := K) hJ) (UltraCurve.CU U) (N+1) (j+1))
+        (I : UltraCurve.CU U), I^2 = -1 →
+        OnCurve L f' G.z G.w → OnCurve L g' G.a G.b →
+        AlgebraicIndependent L (Sum.elim (CurveParameters G.z) G.a) →
+        Function.Injective G.b →
+        (g' ∣ f' → ∀ u v : L, ∃ z w : UltraCurve.CU U,
+          f'.eval₂ (aeval z).toRingHom w = 0 ∧
+          (z-(u : UltraCurve.CU U))*(w-(v : UltraCurve.CU U)) ≠ 1) → False) : False := by
     obtain ⟨p,r,G,hgrid,hz,hw,ha,hb,hjoint⟩ := exists_labeled_joint_grid U hU t J ht hJ
       P A B E hsub hA hB he K e ell (fun _ => rfl) H
       (fun p : ℂ => fun _ : Fin 1 => p) (fun r : ℂ => fun _ : Fin 1 => r)
@@ -276,7 +300,7 @@ theorem curve_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter �
       (LocusBlocks.curve_uniformBlocks (U : Filter ℕ) t ht (fun n (a : A n) => (a : ℂ))
         (fun _ => Subtype.val_injective))
       (LocusBlocks.curve_uniformBlocks (U : Filter ℕ) t ht (fun n (b : B n) => (b : ℂ))
-        (fun _ => Subtype.val_injective)) N 3 L
+        (fun _ => Subtype.val_injective)) N j L
     have hgP : ∀ᶠ n in U, ∀ i j, p i n ∈ P n ∧ r j n ∈ P n ∧ E n (p i n) (r j n) := by
       filter_upwards [hgrid] with n hn i j
       exact ⟨(hsub n).1 (hn i j).1,(hsub n).2 (hn i j).2.1,(hn i j).2.2⟩
@@ -299,7 +323,7 @@ theorem curve_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter �
       exact joint_single_anchors _ _ hjoint
     have hleft : AlgebraicIndependent L G.z := by
       have hi : Function.Injective (fun i : Fin (N+1) => Sum.inl (i,0) :
-          Fin (N+1) → (Fin (N+1) × Fin 1) ⊕ Fin 4) := by
+          Fin (N+1) → (Fin (N+1) × Fin 1) ⊕ Fin (j+1)) := by
         intro i j h
         exact congrArg Prod.fst (Sum.inl.inj h)
       have hc := hj.comp (fun i : Fin (N+1) => Sum.inl (i,0)) hi
@@ -355,23 +379,11 @@ theorem curve_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter �
       have hsc (q : L) : (q : UltraCurve.CU U) = algebraMap L (UltraCurve.CU U) q := rfl
       rw [hsc u,hsc v]
       exact hi
-    have hgs' : (Bivariate.swap g').natDegree ≠ 0 := by
-      rw [hgd.2]
-      exact hgd.1
-    have hwitnessSize : N+1=8 ∨ N+1=6 ∧ ∃ s c : L, s ≠ 0 ∧
-        ∀ j, G.b j = (s : UltraCurve.CU U)*G.a j+c := by
-      rcases hsize with h | ⟨h,s,c,hs,hline⟩
-      · exact Or.inl (congrArg (·+1) h)
-      · refine Or.inr ⟨congrArg (·+1) h,s,c,hs,?_⟩
-        intro j
-        exact (hline (G.a j) (G.b j)).mp (hrG j)
-    apply curve_curve_witness G L
-      (mk U (fun _ => ℂ) (fun _ => Complex.I)) ?_ f' g' hfI hgI
-      hfd.1 hgd.1 hfd.2 hgs' hlG hrG hj hb' hwitnessSize hunit
-    · rw [← map_pow,← map_one (mk U (fun _ => ℂ)),← map_neg]
-      congr 1
-      funext n
-      exact Complex.I_sq
+    refine obstruct G (mk U (fun _ => ℂ) (fun _ => Complex.I)) ?_ hlG hrG hj hb' hunit
+    rw [← map_pow,← map_one (mk U (fun _ => ℂ)),← map_neg]
+    congr 1
+    funext n
+    exact Complex.I_sq
 
   by_cases hcommon : ∃ s c : L, s ≠ 0 ∧
       (∀ z w : UltraCurve.CU U,
@@ -382,14 +394,22 @@ theorem curve_curve_line_or_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter �
     exact commonLineTransfer s c hs hleftLine hrightLine
   · by_cases hline : ∃ s c : L, s ≠ 0 ∧ ∀ z w : UltraCurve.CU U,
         g'.eval₂ (aeval z).toRingHom w=0 ↔ w=(s : UltraCurve.CU U)*z+c
-    · exact transfer 5 (Or.inr ⟨rfl,hline⟩)
-    · exact transfer 7 (Or.inl rfl)
+    · obtain ⟨s,c,hs,hline⟩ := hline
+      exact transfer 5 3 (fun G I hI left right joint distinct nonunit =>
+        curve_curve_witness G L I hI f' g' hfI hgI hfd.1 hgd.1 hfd.2
+          (by rw [hgd.2]; exact hgd.1) left right joint distinct
+          (Or.inr ⟨rfl,s,c,hs,fun j => (hline _ _).mp (right j)⟩) nonunit)
+    · exact transfer rows cols (fun G I hI left right joint distinct nonunit =>
+        G.false_of_obstruction (general _ _) L I hI
+          (.curveCurve f' g' hfI hgI hfd.1 hgd.1 hfd.2 (by rw [hgd.2]; exact hgd.1)
+            left right joint distinct nonunit))
 
 /-- The upstream dense-locus dichotomy dispatched on actual sequence-level
 locus data. Plane/curve and curve/curve orientations reorient the edge data as
 needed, detect affine graph-line anchor loci before extraction, and select 6×4;
-remaining branches use the general 8×4 transfer. -/
-theorem no_rectangles_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+remaining branches apply the given finite obstruction. -/
+theorem no_rectangles_of_grid_succ (rows cols : ℕ) (general : GridRefinement.UniversalGridObstruction.{0} (rows+1) (cols+1))
+    (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
     (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop)
     (hJ : Tendsto J (U : Filter ℕ) atTop) (P : ℕ → Finset ℂ)
     (hP : Upper (U : Filter ℕ) t (fun n => (P n).card) 1)
@@ -427,9 +447,9 @@ theorem no_rectangles_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) �
   rcases hca with hplaneA | hcurveA
   · rcases hcb with hplaneB | hcurveB
     · let L := CountableCoefficients.field (0 : (UltraCurve.CU U)[X][X]) 0
-      exact plane_plane_eight_four U hU t J ht hJ P A B E hsub hA hB heG K e ell H L
+      exact plane_plane_of_grid rows cols general U hU t J ht hJ P A B E hsub hA hB heG K e ell H L
         hplaneA hplaneB
-    · exact plane_curve_line_or_eight_four U hU t J ht hJ P A B E hsub hA hB heG K e ell H
+    · exact plane_curve_line_or_grid rows cols general U hU t J ht hJ P A B E hsub hA hB heG K e ell H
         hplaneA hcurveB
   · rcases hcb with hplaneB | hcurveB
     · have heGA : Lower (U : Filter ℕ) t
@@ -438,7 +458,7 @@ theorem no_rectangles_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) �
           change ((GenericGrid.edges (fun n (a : A n) (b : B n) => E n a b) n).card : ℝ) =
             ((GenericGrid.edges (fun n (b : B n) (a : A n) => E n a b) n).card : ℝ)
           exact_mod_cast (transpose_edge_count A B E n).symm)
-      exact plane_curve_line_or_eight_four U hU t J ht hJ P B A
+      exact plane_curve_line_or_grid rows cols general U hU t J ht hJ P B A
         (fun n b a => E n a b) (fun n => ⟨(hsub n).2,(hsub n).1⟩)
         hB hA heGA K e (fun n b a => ell n a b) H.transpose hplaneB hcurveA
     · have hcurveAOriginal := hcurveA
@@ -459,7 +479,7 @@ theorem no_rectangles_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) �
       let hlineB : Prop := ∃ s c : L, s ≠ 0 ∧ ∀ z w : UltraCurve.CU U,
           g'.eval₂ (aeval z).toRingHom w=0 ↔ w=(s : UltraCurve.CU U)*z+c
       by_cases hBline : hlineB
-      · exact curve_curve_line_or_eight_four U hU t J ht hJ P A B E hsub hA hB hAf hBf heG
+      · exact curve_curve_line_or_grid rows cols general U hU t J ht hJ P A B E hsub hA hB hAf hBf heG
           K e ell H hcurveAOriginal hcurveBOriginal
       · by_cases hAline : hlineA
         · have heGT : Lower (U : Filter ℕ) t
@@ -468,11 +488,59 @@ theorem no_rectangles_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) �
               change ((GenericGrid.edges (fun n (a : A n) (b : B n) => E n a b) n).card : ℝ) =
                 ((GenericGrid.edges (fun n (b : B n) (a : A n) => E n a b) n).card : ℝ)
               exact_mod_cast (transpose_edge_count A B E n).symm)
-          exact curve_curve_line_or_eight_four U hU t J ht hJ P B A
+          exact curve_curve_line_or_grid rows cols general U hU t J ht hJ P B A
             (fun n b a => E n a b) (fun n => ⟨(hsub n).2,(hsub n).1⟩)
             hB hA hBf hAf heGT K e (fun n b a => ell n a b) H.transpose hcurveBOriginal hcurveAOriginal
-        · exact curve_curve_line_or_eight_four U hU t J ht hJ P A B E hsub hA hB hAf hBf heG
+        · exact curve_curve_line_or_grid rows cols general U hU t J ht hJ P A B E hsub hA hB hAf hBf heG
             K e ell H hcurveAOriginal hcurveBOriginal
+
+/-- With the pinned upstream hypotheses, a finite obstruction of any positive
+shape proves the sequence-level theorem. The line cases use their own transfers. -/
+theorem no_rectangles_of_grid (rows cols : ℕ) [NeZero rows] [NeZero cols]
+    (general : GridRefinement.UniversalGridObstruction.{0} rows cols) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+    (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop)
+    (hJ : Tendsto J (U : Filter ℕ) atTop) (P : ℕ → Finset ℂ)
+    (hP : Upper (U : Filter ℕ) t (fun n => (P n).card) 1)
+    (E : ℕ → ℂ → ℂ → Prop)
+    (he : Lower (U : Filter ℕ) t
+      (fun n => (GenericGrid.edges (fun n (a : P n) (b : P n) => E n a b) n).card) 2)
+    (K : ℕ → Type) [∀ n,Field (K n)] [∀ n,NumberField (K n)] [∀ n,IsGalois ℚ (K n)]
+    (e : ∀ n,K n →+* ℂ) (ell : ∀ n,ℂ → ℂ → K n)
+    (H : Hypotheses U t J P E K e ell) : False := by
+  cases rows with
+  | zero => exact (NeZero.ne 0 rfl).elim
+  | succ rows =>
+    cases cols with
+    | zero => exact (NeZero.ne 0 rfl).elim
+    | succ cols =>
+      exact no_rectangles_of_grid_succ rows cols general U hU t J ht hJ P hP E he K e ell H
+
+theorem no_rectangles_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+    (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop)
+    (hJ : Tendsto J (U : Filter ℕ) atTop) (P : ℕ → Finset ℂ)
+    (hP : Upper (U : Filter ℕ) t (fun n => (P n).card) 1)
+    (E : ℕ → ℂ → ℂ → Prop)
+    (he : Lower (U : Filter ℕ) t
+      (fun n => (GenericGrid.edges (fun n (a : P n) (b : P n) => E n a b) n).card) 2)
+    (K : ℕ → Type) [∀ n,Field (K n)] [∀ n,NumberField (K n)] [∀ n,IsGalois ℚ (K n)]
+    (e : ∀ n,K n →+* ℂ) (ell : ∀ n,ℂ → ℂ → K n)
+    (H : Hypotheses U t J P E K e ell) : False :=
+  no_rectangles_of_grid 8 4 (fun k F _ _ _ _ _ _ => grid_obstruction_eight_four (k := k) (F := F))
+    U hU t J ht hJ P hP E he K e ell H
+
+/-- Interpret a scored proof in the exact upstream sequence-level setting. -/
+theorem no_rectangles_of_bound {score : ℕ} (h : Bound.{0} score) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+    (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop)
+    (hJ : Tendsto J (U : Filter ℕ) atTop) (P : ℕ → Finset ℂ)
+    (hP : Upper (U : Filter ℕ) t (fun n => (P n).card) 1)
+    (E : ℕ → ℂ → ℂ → Prop)
+    (he : Lower (U : Filter ℕ) t
+      (fun n => (GenericGrid.edges (fun n (a : P n) (b : P n) => E n a b) n).card) 2)
+    (K : ℕ → Type) [∀ n,Field (K n)] [∀ n,NumberField (K n)] [∀ n,IsGalois ℚ (K n)]
+    (e : ∀ n,K n →+* ℂ) (ell : ∀ n,ℂ → ℂ → K n)
+    (H : Hypotheses U t J P E K e ell) : False := by
+  obtain ⟨n,m,hn,hm,_,general⟩ := h
+  exact no_rectangles_of_grid n m general U hU t J ht hJ P hP E he K e ell H
 
 /-- The actual-input 8×4 final-step result. It retains the upstream source
 hypotheses and records the selected-edge count explicitly; the line branches

@@ -12,6 +12,18 @@ universe u
 variable {k F : Type u} [Field k] [CharZero k] [Field F] [CharZero F]
   [Algebra k F] [IsAlgClosed F]
 
+/-- The coordinates selected by the finite-grid transfer. -/
+def LabelGrid.positions {n m : ℕ} [NeZero n] [NeZero m] (G : LabelGrid k F n m) :
+    GridPositions F n m :=
+  ⟨G.z, G.w, G.a, G.b⟩
+
+omit [CharZero k] [CharZero F] [IsAlgClosed F] in
+/-- Apply an obstruction on the same coordinates and labels produced by extraction. -/
+theorem LabelGrid.false_of_obstruction {n m : ℕ} [NeZero n] [NeZero m]
+    (G : LabelGrid k F n m) (h : GridObstruction (k := k) (F := F) n m)
+    (B : Subfield F) (I : F) (hI : I^2 = -1) (hpos : GeneralPosition B G.positions) : False :=
+  h B I hI G.positions hpos G.l G.trans G.dist G.rect
+
 inductive GridBranch
   | general | lineAnchors | commonLine
   deriving DecidableEq

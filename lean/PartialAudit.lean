@@ -4,6 +4,7 @@ import LineTransfer
 import CurveTransfer
 import GridObstruction
 import GridMinimum
+import GridNonvacuity
 
 /-! Local dependency audit for the transfers and the proposed verifier statement. -/
 #print axioms Race.bound
@@ -14,7 +15,8 @@ import GridMinimum
 #print axioms GridRefinement.sharp_four_anchor_budget
 #print axioms GridRefinement.survival_can_fail_at_equality
 #print axioms GridRefinement.three_anchor_system_soluble
-#print axioms GridRefinement.not_bound_thirty_one
+#print axioms GridRefinement.no_grid_obstruction_of_single_side
+#print axioms GridRefinement.not_bound_three
 #print axioms GridRefinement.VelocityGrid.normalized
 #print axioms GridRefinement.normalized_on_line
 #print axioms GridRefinement.general_anchor_generators
@@ -38,22 +40,24 @@ import GridMinimum
 #print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.common_line_four_three
 #print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.plane_line_six_four
 #print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.curve_curve_refined
-#print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.curve_curve_line_or_eight_four
+#print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.curve_curve_line_or_grid
 #print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.plane_curve_from_loci_8x4
-#print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.plane_curve_line_or_eight_four
+#print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.plane_curve_line_or_grid
+#print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles_of_grid
+#print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles_of_bound
 #print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles_eight_four
 #print axioms OAI.PlanarUnitDistances.AlgebraicObstruction.unit_distance_8x4_final_step
 #check OAI.PlanarUnitDistances.AlgebraicObstruction.plane_line_six_four
 #check OAI.PlanarUnitDistances.AlgebraicObstruction.common_line_four_three
 #check GridRefinement.selected_edges_exact
-#check OAI.PlanarUnitDistances.AlgebraicObstruction.plane_curve_line_or_eight_four
+#check OAI.PlanarUnitDistances.AlgebraicObstruction.plane_curve_line_or_grid
 #check OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles_eight_four
 #check OAI.PlanarUnitDistances.AlgebraicObstruction.unit_distance_8x4_final_step
 #check OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles
 
 -- This elaborates only if the actual-input root has the exact upstream type.
 example :
-    @OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles_eight_four =
+    @OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles_of_bound 32 Race.bound =
       @OAI.PlanarUnitDistances.AlgebraicObstruction.no_rectangles := by
   funext U hU t J ht hJ P hP E he K hK hNumber hGalois e ell H
   exact Subsingleton.elim _ _

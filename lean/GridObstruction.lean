@@ -34,9 +34,9 @@ theorem grid_obstruction_eight_four : GridObstruction (k := k) (F := F) 8 4 := b
         (Or.inl rfl) nonunit
 
 theorem bound_thirty_two : Bound.{u} 32 := by
-  refine ⟨8, 4, inferInstance, inferInstance, by unfold RankTwoSelection; decide, by decide, ?_⟩
-  intros
-  exact grid_obstruction_eight_four
+  refine ⟨8, 4, inferInstance, inferInstance, by decide, ?_⟩
+  intro k F _ _ _ _ _ _
+  exact grid_obstruction_eight_four (k := k) (F := F)
 
 end GridRefinement
 

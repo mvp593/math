@@ -1,6 +1,6 @@
 import HeightLabels
 import JointExtraction
-import FinalGrid
+import GridObstruction
 
 namespace OAI.PlanarUnitDistances.AlgebraicObstruction
 open Filter Polynomial UnitDistances.UltraField
@@ -170,7 +170,8 @@ end Line
 
 open GridRefinement
 
-theorem plane_plane_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+theorem plane_plane_of_grid (rows cols : ℕ) (general : GridRefinement.UniversalGridObstruction.{0} (rows+1) (cols+1))
+    (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
     (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop) (hJ : Tendsto J (U : Filter ℕ) atTop)
     (P A B : ℕ → Finset ℂ) (E : ℕ → ℂ → ℂ → Prop)
     (hsub : ∀ n, A n ⊆ P n ∧ B n ⊆ P n)
@@ -188,7 +189,7 @@ theorem plane_plane_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ 
     (fun p : ℂ => ![p,star p]) (fun r : ℂ => ![r,star r])
     (by intro i; fin_cases i <;> simp) (by intro i; fin_cases i <;> simp)
     (LocusBlocks.plane_uniformBlocks U t ht A id star hpA)
-    (LocusBlocks.plane_uniformBlocks U t ht B id star hpB) 7 3 L
+    (LocusBlocks.plane_uniformBlocks U t ht B id star hpB) rows cols L
   obtain ⟨I,hI⟩ : ∃ I : UltraCurve.CU U, I^2 = -1 := by
     refine ⟨mk U (fun _ => ℂ) (fun _ => Complex.I), ?_⟩
     rw [← map_pow, ← map_one (mk U (fun _ => ℂ)), ← map_neg]
@@ -202,15 +203,21 @@ theorem plane_plane_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ 
     convert hjoint using 1
     funext ij
     rcases ij with ⟨i,j⟩ | ⟨i,j⟩ <;> fin_cases j <;> rfl
-  let C := (PositionField L y).toSubfield
-  have hj' : AlgebraicIndependent C x := independent_over_positions x y hj
-  have hI' : I ∈ C := position_imaginary_mem y I hI
-  have hpos (j) : G.a j ∈ C ∧ G.b j ∈ C :=
-    ⟨position_parameter_mem y (j,0),position_parameter_mem y (j,1)⟩
-  have hya : AlgebraicIndependent L y := hj.comp Sum.inr Sum.inr_injective
-  have hinj (q : Fin 2) : Function.Injective (fun j => y (j,q)) :=
-    hya.injective.comp (fun _ _ h => congrArg Prod.fst h)
-  exact eight_four_plane G C I hI hI' hpos (hinj 0) (hinj 1) hj'
+  exact G.false_of_obstruction (general _ _) L I hI (.planePlane hj)
 
+theorem plane_plane_eight_four (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
+    (t J : ℕ → ℝ) (ht : Tendsto t (U : Filter ℕ) atTop) (hJ : Tendsto J (U : Filter ℕ) atTop)
+    (P A B : ℕ → Finset ℂ) (E : ℕ → ℂ → ℂ → Prop)
+    (hsub : ∀ n, A n ⊆ P n ∧ B n ⊆ P n)
+    (hA : Upper (U : Filter ℕ) t (fun n => (A n).card) 1)
+    (hB : Upper (U : Filter ℕ) t (fun n => (B n).card) 1)
+    (he : Lower (U : Filter ℕ) t
+      (fun n => (GenericGrid.edges (fun n (a : A n) (b : B n) => E n a b) n).card) 2)
+    (K : ℕ → Type) [∀ n,Field (K n)] [∀ n,NumberField (K n)] [∀ n,IsGalois ℚ (K n)]
+    (e : ∀ n,K n →+* ℂ) (ell : ∀ n,ℂ → ℂ → K n) (H : Hypotheses U t J P E K e ell)
+    (L : Subfield (UltraCurve.CU U)) [Countable L]
+    (hpA : DenseLoci.Uniform U t A id star) (hpB : DenseLoci.Uniform U t B id star) : False :=
+  plane_plane_of_grid 7 3 (fun k F _ _ _ _ _ _ => grid_obstruction_eight_four (k := k) (F := F))
+    U hU t J ht hJ P A B E hsub hA hB he K e ell H L hpA hpB
 
 end OAI.PlanarUnitDistances.AlgebraicObstruction

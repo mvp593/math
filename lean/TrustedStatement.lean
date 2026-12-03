@@ -70,17 +70,14 @@ def GridObstruction (n m : ℕ) [NeZero n] [NeZero m] : Prop :=
 
 variable [IsAlgClosed F]
 
-/-- Grid shapes admitted by the three-equation Cramer step, an unused
-fourth radical, and the strict subadditivity argument after gauge fixing. -/
-def RankTwoSelection (n m : ℕ) : Prop :=
-  4 ≤ m ∧ 3 * m - 5 < n
+/-- The finite obstruction over every ambient field and constant field. -/
+abbrev UniversalGridObstruction (n m : ℕ) [NeZero n] [NeZero m] : Prop :=
+  ∀ (k F : Type u) [Field k] [CharZero k] [Field F] [CharZero F]
+    [Algebra k F] [IsAlgClosed F], GridObstruction (k := k) (F := F) n m
 
-/-- Proposed score for the stated rank-two method. The witness chooses a grid
-shape. Both its edge budget and its obstruction refer to that shape. -/
+/-- The score bounds the number of indexed edges on which the obstruction holds. -/
 def Bound (v : ℕ) : Prop :=
   ∃ (n m : ℕ) (_ : NeZero n) (_ : NeZero m),
-    RankTwoSelection n m ∧ Fintype.card (Fin n × Fin m) ≤ v ∧
-    ∀ (k F : Type u) [Field k] [CharZero k] [Field F] [CharZero F]
-      [Algebra k F] [IsAlgClosed F], GridObstruction (k := k) (F := F) n m
+    Fintype.card (Fin n × Fin m) ≤ v ∧ UniversalGridObstruction.{u} n m
 
 end GridRefinement

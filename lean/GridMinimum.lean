@@ -1,5 +1,4 @@
 import GridControls
-import GridNonvacuity
 
 namespace GridRefinement
 open UnitDistanceGrid
@@ -88,21 +87,5 @@ theorem three_anchor_system_soluble {F : Type*} [Field F]
   refine ⟨M⁻¹.mulVec b, ?_⟩
   rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M (isUnit_iff_ne_zero.mpr hM),
     Matrix.one_mulVec]
-
-/-- The lower control for the three-equation, then sign-change method with
-universal gauge normalization and the strict subadditivity argument. -/
-theorem bound_at_least_thirty_two {v : ℕ} (h : Bound.{u} v) : 32 ≤ v := by
-  obtain ⟨n,m,_,_,hm,hv,_⟩ := h
-  rcases hm with ⟨hj, hn⟩
-  have hn' : 8 ≤ n := by omega
-  have hcard : 32 ≤ Fintype.card (Fin n × Fin m) := by
-    simp only [Fintype.card_prod, Fintype.card_fin]
-    exact Nat.mul_le_mul hn' hj
-  exact hcard.trans hv
-
-theorem not_bound_thirty_one : ¬ Bound.{u} 31 := by
-  intro h
-  have := bound_at_least_thirty_two h
-  omega
 
 end GridRefinement
