@@ -57,6 +57,25 @@ private theorem phaseRound_eq_zpow {θ x : ℝ} (hθ : 1 < θ) (hx : 0 < x)
   change θ ^ q.val * roundedWeight (θ ^ L) (x / θ ^ q.val) = θ ^ (k - r)
   rw [roundedWeight_interval hB (div_pos hx hq) j hl hu, ← scale, ← he]
 
+theorem phaseRound_nonneg {θ : ℝ} (hθ : 0 < θ) (L q : ℕ) (x : ℝ) :
+    0 ≤ phaseRound θ L q x :=
+  mul_nonneg (pow_pos hθ q).le (roundedWeight_nonneg (pow_pos hθ L) _)
+
+theorem phaseRound_mono {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < L) (q : ℕ)
+    {x y : ℝ} (hxy : x ≤ y) : phaseRound θ L q x ≤ phaseRound θ L q y := by
+  have h0 : 0 < θ := zero_lt_one.trans hθ
+  have hq : 0 < θ ^ q := pow_pos h0 _
+  have hb : 1 < θ ^ L := one_lt_pow₀ hθ hL.ne'
+  unfold phaseRound
+  apply mul_le_mul_of_nonneg_left _ hq.le
+  have hd := div_le_div_of_nonneg_right hxy hq.le
+  by_cases hx : 0 < x / θ ^ q
+  · have hy := hx.trans_le hd
+    simp only [roundedWeight, roundedLevel, if_pos hx, if_pos hy, levelWeight]
+    exact zpow_le_zpow_right₀ hb.le (Int.floor_mono (Real.logb_le_logb_of_le hb hx hd))
+  · simpa only [roundedWeight, roundedLevel, if_neg hx, levelWeight] using
+      (roundedWeight_nonneg (pow_pos h0 L) (y / θ ^ q))
+
 private theorem phaseFactor_nonneg {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < L) :
     0 ≤ (1 - (θ ^ L)⁻¹) / (θ - 1) := by
   have hθ0 : 0 < θ := zero_lt_one.trans hθ
@@ -88,6 +107,32 @@ theorem phaseRound_sum_lower {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < L)
     _ = ∑ q : Fin L, phaseRound θ L q.val x := by
       rw [hsum, Fin.sum_univ_eq_sum_range, geom_sum_inv hθ.ne' hθ0.ne', inv_pow, div_eq_mul_inv]
       ring
+
+/-- The same geometric sum also bounds the average size of the coarse-grid
+maximum by the maximum on the fine grid. No loss on the fine grid is charged. -/
+theorem phaseRound_sum_upper_fine {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < L)
+    {x : ℝ} (hx : 0 ≤ x) :
+    (∑ q : Fin L, phaseRound θ L q.val x) ≤ θ / (θ - 1) * roundedWeight θ x := by
+  rcases hx.eq_or_lt with h | h
+  · simp [← h, phaseRound, roundedWeight, roundedLevel, levelWeight]
+  let k : ℤ := ⌊Real.logb θ x⌋
+  have hθ0 : 0 < θ := zero_lt_one.trans hθ
+  have hsum : (∑ q : Fin L, phaseRound θ L q.val x) =
+      θ ^ k * ∑ r : Fin L, θ⁻¹ ^ r.val := by
+    have hperm : Function.Involutive (phaseRem hL k) := phaseRem_involutive hL k
+    rw [Finset.mul_sum, ← hperm.bijective.sum_comp (fun r : Fin L => θ ^ k * θ⁻¹ ^ r.val)]
+    apply Finset.sum_congr rfl
+    intro q _
+    rw [phaseRound_eq_zpow hθ h hL, zpow_sub₀ hθ0.ne', zpow_natCast, inv_pow, div_eq_mul_inv]
+  calc
+    _ = θ / (θ - 1) * ((1 - (θ ^ L)⁻¹) * θ ^ k) := by
+      rw [hsum, Fin.sum_univ_eq_sum_range, geom_sum_inv hθ.ne' hθ0.ne', inv_pow, div_eq_mul_inv]
+      ring
+    _ ≤ θ / (θ - 1) * θ ^ k := by
+      apply mul_le_mul_of_nonneg_left _ (div_nonneg hθ0.le (sub_nonneg.mpr hθ.le))
+      simpa only [one_mul] using mul_le_mul_of_nonneg_right
+        (sub_le_self 1 (inv_nonneg.mpr (pow_nonneg hθ0.le L))) (zpow_pos hθ0 k).le
+    _ = _ := by simp only [roundedWeight, roundedLevel, if_pos h, levelWeight, k]
 
 /-- The summed phase estimate passes to the matroid optimum. -/
 theorem phaseOptimum_sum_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)

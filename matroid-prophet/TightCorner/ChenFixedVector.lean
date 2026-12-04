@@ -66,29 +66,79 @@ private noncomputable def mainLower {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = 
   (theta : ℝ) ^ q.val * rankPayoff M hE (fun e => level q.val (w e)) (decodeMain x)
 
 private noncomputable def maxActual {n : ℕ} (M : Matroid (Fin n))
-    (w : Weights n) (q : Fin phases) (x : Seed n) : ℝ :=
-  hiddenWorstReward (phaseMaximumRule M (B : ℝ) ((theta : ℝ) ^ q.val) seedSet) w x
+    (w : Weights n) (x : Seed n) : ℝ :=
+  hiddenWorstReward (phaseMaximumRule M (theta : ℝ) 1 seedSet) w x
 
-private theorem phaseMaximum_nonneg {n : ℕ} (M : Matroid (Fin n)) (s : ℝ) (w : Weights n) :
-    0 ≤ phaseMaximumWeight M (B : ℝ) s w := by
+private theorem phaseMaximum_nonneg {n : ℕ} (M : Matroid (Fin n)) {b : ℝ} (s : ℝ) (w : Weights n) :
+    0 ≤ phaseMaximumWeight M b s w := by
   classical
   unfold phaseMaximumWeight
   exact le_sup' (f := fun o : Option (Fin n) => match o with
     | none => 0
-    | some e => if M.Indep ({e} : Set (Fin n)) then s * roundedWeight (B : ℝ) (w e / s) else 0)
+    | some e => if M.Indep ({e} : Set (Fin n)) then s * roundedWeight b (w e / s) else 0)
     (mem_univ (none : Option (Fin n)))
 
-private theorem phaseMaximum_bounds_level {n : ℕ} (M : Matroid (Fin n)) (s : ℝ)
+private theorem phaseMaximum_bounds_level {n : ℕ} (M : Matroid (Fin n)) {b : ℝ} (s : ℝ)
     (w : Weights n) (e : Fin n) (he : M.Indep ({e} : Set (Fin n))) :
-    s * roundedWeight (B : ℝ) (w e / s) ≤ phaseMaximumWeight M (B : ℝ) s w := by
+    s * roundedWeight b (w e / s) ≤ phaseMaximumWeight M b s w := by
   classical
   unfold phaseMaximumWeight
   have hp := le_sup' (f := fun o : Option (Fin n) => match o with
     | none => 0
-    | some f => if M.Indep ({f} : Set (Fin n)) then s * roundedWeight (B : ℝ) (w f / s) else 0)
+    | some f => if M.Indep ({f} : Set (Fin n)) then s * roundedWeight b (w f / s) else 0)
     (mem_univ (some e))
-  change (if M.Indep ({e} : Set (Fin n)) then s * roundedWeight (B : ℝ) (w e / s) else 0) ≤ _ at hp
+  change (if M.Indep ({e} : Set (Fin n)) then s * roundedWeight b (w e / s) else 0) ≤ _ at hp
   rwa [if_pos he] at hp
+
+/-- Rounding is monotone, so a single raw maximum bounds every phase maximum. -/
+private theorem coarseMaximum_sum_le {n : ℕ} (M : Matroid (Fin n))
+    (w : Weights n) (hw : ∀ e, 0 ≤ w e) :
+    (∑ q : Fin phases, phaseMaximumWeight M (B : ℝ) ((theta : ℝ) ^ q.val) w) ≤
+      ((theta : ℝ) / ((theta : ℝ) - 1)) * phaseMaximumWeight M (theta : ℝ) 1 w := by
+  classical
+  let raw (o : Option (Fin n)) : ℝ := match o with
+    | none => 0
+    | some e => if M.Indep ({e} : Set (Fin n)) then w e else 0
+  obtain ⟨o, _, ho⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty raw
+  have hθ : 1 < (theta : ℝ) := by norm_num [theta]
+  have hθ0 := zero_lt_one.trans hθ
+  have hL : 0 < phases := by norm_num [phases]
+  have hraw : 0 ≤ raw o := by
+    cases o with
+    | none => exact le_rfl
+    | some e => exact ite_nonneg (hw e) le_rfl
+  have htop (e : Fin n) (he : M.Indep ({e} : Set (Fin n))) : w e ≤ raw o := by
+    have hle := Finset.le_sup' (f := raw) (Finset.mem_univ (some e))
+    rw [ho] at hle
+    simpa only [raw, if_pos he] using hle
+  have hphase (q : Fin phases) : phaseMaximumWeight M (B : ℝ) ((theta : ℝ) ^ q.val) w ≤
+      phaseRound (theta : ℝ) phases q.val (raw o) := by
+    unfold phaseMaximumWeight
+    apply Finset.sup'_le
+    intro x _
+    cases x with
+    | none => exact phaseRound_nonneg hθ0 _ _ _
+    | some e =>
+      change (if M.Indep ({e} : Set (Fin n)) then (theta : ℝ) ^ q.val *
+        roundedWeight (B : ℝ) (w e / (theta : ℝ) ^ q.val) else 0) ≤ _
+      split_ifs with he
+      · rw [show (B : ℝ) = (theta : ℝ) ^ phases by simp [B]]
+        exact phaseRound_mono hθ hL q.val (htop e he)
+      · exact phaseRound_nonneg hθ0 _ _ _
+  have hfine : roundedWeight (theta : ℝ) (raw o) ≤ phaseMaximumWeight M (theta : ℝ) 1 w := by
+    cases o with
+    | none => simpa [raw, roundedWeight, roundedLevel, levelWeight] using
+        (phaseMaximum_nonneg (b := (theta : ℝ)) M 1 w)
+    | some e =>
+      by_cases he : M.Indep ({e} : Set (Fin n))
+      · simpa only [raw, if_pos he, one_mul, div_one] using
+          (phaseMaximum_bounds_level (b := (theta : ℝ)) M 1 w e he)
+      · rw [show raw (some e) = 0 from if_neg he]
+        simpa [roundedWeight, roundedLevel, levelWeight] using
+          (phaseMaximum_nonneg (b := (theta : ℝ)) M 1 w)
+  exact (Finset.sum_le_sum (fun q _ => hphase q)).trans <|
+    (phaseRound_sum_upper_fine hθ hL hraw).trans <|
+      mul_le_mul_of_nonneg_left hfine (div_nonneg hθ0.le (sub_nonneg.mpr hθ.le))
 
 private theorem scaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n))
     (hE : M.E = Set.univ) (w : Weights n) (q : Fin phases) :
@@ -101,11 +151,11 @@ private theorem scaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid 
   have hmx (e : Fin n) (i : ℤ) (he : M.Indep ({e} : Set (Fin n)))
       (hi : roundedLevel (B : ℝ) (w e / s) = some i) : (B : ℝ)^i ≤ m / s := by
     apply (le_div_iff₀ hs).mpr
-    have hp := phaseMaximum_bounds_level M s w e he
+    have hp := phaseMaximum_bounds_level (b := (B : ℝ)) M s w e he
     rw [roundedWeight, hi] at hp
     simpa only [levelWeight, mul_comm] using hp
   have hu := unscaled_main_mean hn M hE (fun e => w e / s) (m / s)
-    (div_nonneg (phaseMaximum_nonneg M s w) hs.le) hmx
+    (div_nonneg (phaseMaximum_nonneg (b := (B : ℝ)) M s w) hs.le) hmx
   have hscaled := mul_le_mul_of_nonneg_left hu hs.le
   have hfactor : uniformAverage (mainLower M hE w q) = s * bitsExpectation
       (fun _ : Fin n => (h : ℝ)) univ (fun H => chenMainAverage H
@@ -134,7 +184,7 @@ private theorem scaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid 
 
 private theorem worst_ge_branch {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
     (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : RecordSeed n) :
-    (if improvedBranch r then maxActual M w (phaseIndex r) (recordMaxBit r)
+    (if improvedBranch r then maxActual M w (recordMaxBit r)
       else mainLower M hE w (phaseIndex r) (mainDraw r)) ≤
       hiddenWorstReward (hidden M hE) w ((recordSeedEquiv n).symm r) := by
   let z := (recordSeedEquiv n).symm r
@@ -168,15 +218,15 @@ theorem improved_fixed_vector_reward {n : ℕ} (M : Matroid (Fin n)) (hE : M.E =
     exact integral_nonneg (fun r => hiddenWorstReward_nonneg _ w hw r)
   | inr hn =>
     let m := fun q : Fin phases => phaseMaximumWeight M (B : ℝ) ((theta : ℝ) ^ q.val) w
-    have hmax (q : Fin phases) : m q / 4 ≤ uniformAverage (maxActual M w q) := by
+    let fine := phaseMaximumWeight M (theta : ℝ) 1 w
+    have hmax : fine / 4 ≤ uniformAverage (maxActual M w) := by
       rw [uniformAverage_fair]
-      exact phaseMaximumWeight_quarter M
-        (by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt))
-        (pow_pos (by norm_num [theta]) _) w hw
-    have hp := chen_improved_average_lower M w hw m (fun q => uniformAverage (mainLower M hE w q))
-      (fun q => uniformAverage (maxActual M w q)) (fun q => phaseMaximum_nonneg M _ w)
-      (scaled_main_mean hn M hE w) hmax
-    rw [← record_branch_average (mainLower M hE w) (maxActual M w)] at hp
+      exact phaseMaximumWeight_quarter M (by norm_num [theta]) zero_lt_one w hw
+    have hp := chen_improved_average_lower M w hw m fine
+      (fun q => uniformAverage (mainLower M hE w q)) (uniformAverage (maxActual M w))
+      (phaseMaximum_nonneg (b := (theta : ℝ)) M 1 w)
+      (coarseMaximum_sum_le M w hw) (scaled_main_mean hn M hE w) hmax
+    rw [← record_branch_average (mainLower M hE w) (fun _ => maxActual M w)] at hp
     refine hp.trans ?_
     let f := fun r : RecordSeed n => hiddenWorstReward (hidden M hE) w ((recordSeedEquiv n).symm r)
     have he := recordFairSeed_integral_uniform_layout n f

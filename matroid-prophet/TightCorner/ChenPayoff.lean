@@ -89,19 +89,14 @@ private theorem improvedProb_nonneg : 0 ≤ (improvedBranchProb : ℝ) := by
 private theorem improvedProb_le_one : (improvedBranchProb : ℝ) ≤ 1 := by
   norm_num [improvedBranchProb, improvedBranchCut]
 
-private theorem improved_branch_cancel {W m main maximum : ℝ} (hm : 0 ≤ m)
-    (hmain : chenMainCoeff * W - chenMaxDeficit * m ≤ main) (hmax : m / 4 ≤ maximum) :
-    ((1 - (improvedBranchProb : ℝ)) * chenMainCoeff) * W ≤
-      (1 - (improvedBranchProb : ℝ)) * main + (improvedBranchProb : ℝ) * maximum := by
-  have hq : (((1 - improvedBranchProb) * (t * (gamma * (kappa : ℚ) + a0) / K) : ℚ) : ℝ) ≤
-      ((improvedBranchProb / 4 : ℚ) : ℝ) := Rat.cast_le.mpr improved_branch_cancels_rat
-  have hc : (1 - (improvedBranchProb : ℝ)) * chenMaxDeficit ≤ (improvedBranchProb : ℝ) / 4 := by
-    simpa only [chenMaxDeficit, Rat.cast_mul, Rat.cast_div, Rat.cast_sub, Rat.cast_one,
-      Rat.cast_add, Rat.cast_natCast, Rat.cast_ofNat] using hq
-  have hd := mul_le_mul_of_nonneg_right hc hm
-  have hmain' := mul_le_mul_of_nonneg_left hmain (sub_nonneg.mpr improvedProb_le_one)
-  have hmax' := mul_le_mul_of_nonneg_left hmax improvedProb_nonneg
-  nlinarith only [hd, hmain', hmax']
+private theorem improved_average_cancels :
+    (1 - (improvedBranchProb : ℝ)) * chenMaxDeficit * ((theta : ℝ) / ((theta : ℝ) - 1)) ≤
+      (phases : ℝ) * (improvedBranchProb : ℝ) / 4 := by
+  have hq : (((1 - improvedBranchProb) * (t * (gamma * (kappa : ℚ) + a0) / K) *
+      (theta / (theta - 1)) : ℚ) : ℝ) ≤ ((((phases : ℚ) * improvedBranchProb / 4) : ℚ) : ℝ) :=
+    Rat.cast_le.mpr improved_branch_cancels_rat
+  simpa only [chenMaxDeficit, Rat.cast_mul, Rat.cast_div, Rat.cast_sub, Rat.cast_one,
+    Rat.cast_add, Rat.cast_natCast, Rat.cast_ofNat] using hq
 
 private theorem improved_phase_average_coeff_eq :
     ((1 - (improvedBranchProb : ℝ)) * chenMainCoeff) * (1 - ((theta : ℝ) ^ phases)⁻¹) /
@@ -115,27 +110,51 @@ private theorem improved_phase_average_coeff_eq :
     ring
   rw [he, mul_div_mul_right _ _ (sub_ne_zero.mpr (ne_of_gt realT_lt_one))]
 
-/-- Keeping the local masks unchanged, the lower branch probability strictly
-improves the exact coefficient after phase averaging. -/
+/-- The fine-grid maximum branch pays the coarse-grid deficit in aggregate,
+so cancellation no longer requires a large branch probability in each phase. -/
 theorem chen_improved_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
-    (hw : ∀ e, 0 ≤ w e) (m main maximum : Fin phases → ℝ)
-    (hm : ∀ q, 0 ≤ m q)
+    (hw : ∀ e, 0 ≤ w e) (m : Fin phases → ℝ) (fine : ℝ) (main : Fin phases → ℝ)
+    (maximum : ℝ) (hfine : 0 ≤ fine)
+    (hm : (∑ q, m q) ≤ ((theta : ℝ) / ((theta : ℝ) - 1)) * fine)
     (hmain : ∀ q : Fin phases,
       chenMainCoeff * optimum M (fun e => phaseRound (theta : ℝ) phases q.val (w e)) -
         chenMaxDeficit * m q ≤ main q)
-    (hmax : ∀ q, m q / 4 ≤ maximum q) :
+    (hmax : fine / 4 ≤ maximum) :
     (improvedRatio : ℝ) * optimum M w ≤
       (∑ q : Fin phases, ((1 - (improvedBranchProb : ℝ)) * main q +
-        (improvedBranchProb : ℝ) * maximum q)) / (phases : ℝ) := by
+        (improvedBranchProb : ℝ) * maximum)) / (phases : ℝ) := by
   have hθ : 1 < (theta : ℝ) := by norm_num [theta]
   have hL : 0 < phases := by norm_num [phases]
+  have hLr : 0 < (phases : ℝ) := by exact_mod_cast hL
   have hs : 0 < (slack B : ℝ) := by exact_mod_cast slack_B_pos
   have hb : 0 ≤ chenBeta := div_nonneg (sub_nonneg.mpr realB_one_lt.le) realB_pos.le
   have ha : 0 ≤ chenMainCoeff :=
     div_nonneg (mul_nonneg (mul_nonneg hb realT_pos.le) hs.le) realK_pos.le
+  have hd : 0 ≤ chenMaxDeficit := by
+    unfold chenMaxDeficit
+    have hg : 0 ≤ (gamma : ℝ) := by exact_mod_cast gamma_pos.le
+    have h0 : 0 ≤ (a0 : ℝ) := by
+      have hq : 0 ≤ a0 := one_div_nonneg.mpr decay_pos.le
+      exact_mod_cast hq
+    exact div_nonneg (mul_nonneg realT_pos.le (add_nonneg (mul_nonneg hg (Nat.cast_nonneg _)) h0))
+      realK_pos.le
+  have hp0 := sub_nonneg.mpr improvedProb_le_one
+  have hp := mul_le_mul_of_nonneg_left (phaseOptimum_sum_lower M w hw hθ hL) (mul_nonneg hp0 ha)
+  have hsum := Finset.sum_le_sum (s := Finset.univ) (fun q _ => hmain q)
+  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum] at hsum
+  have hma := mul_le_mul_of_nonneg_left hsum hp0
+  have hloss := mul_le_mul_of_nonneg_left hm (mul_nonneg hp0 hd)
+  have hcash := mul_le_mul_of_nonneg_right improved_average_cancels hfine
+  have hrecover := mul_le_mul_of_nonneg_left hmax (mul_nonneg hLr.le improvedProb_nonneg)
   rw [← improved_phase_average_coeff_eq]
-  exact phasePayoff_average_lower M w hw hθ hL
-    (mul_nonneg (sub_nonneg.mpr improvedProb_le_one) ha) _
-    (fun q => improved_branch_cancel (hm q) (hmain q) (hmax q))
+  apply (le_div_iff₀ hLr).2
+  have he : (((1 - (improvedBranchProb : ℝ)) * chenMainCoeff) *
+      (1 - ((theta : ℝ) ^ phases)⁻¹) / ((phases : ℝ) * ((theta : ℝ) - 1)) * optimum M w) *
+      (phases : ℝ) = ((1 - (improvedBranchProb : ℝ)) * chenMainCoeff) *
+        (((1 - ((theta : ℝ) ^ phases)⁻¹) / ((theta : ℝ) - 1)) * optimum M w) := by
+    field_simp [hLr.ne', sub_ne_zero.mpr hθ.ne']
+  rw [he, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  linear_combination hp + hma + hloss + hcash + hrecover
 
 end TightCorner

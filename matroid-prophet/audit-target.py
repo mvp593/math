@@ -79,7 +79,7 @@ if lean_ratio != trusted_ratio:
 improved_lines = Path("improved_fraction.txt").read_text().splitlines()
 improved_ratio = (int(improved_lines[improved_lines.index("numerator:") + 1]),
                   int(improved_lines[improved_lines.index("denominator:") + 1]))
-expected_improved = Fraction(*trusted_ratio) * Fraction(262136, 262121)
+expected_improved = Fraction(*trusted_ratio) * Fraction(262142, 262121)
 if improved_ratio != (expected_improved.numerator, expected_improved.denominator):
     raise SystemExit("improved_fraction.txt differs from the exact improvement")
 submission = Path("Submission.lean").read_text()
