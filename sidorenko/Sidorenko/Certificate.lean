@@ -14,9 +14,9 @@ theorem searchOrder_perm : searchOrder.Perm allowed := by decide
 
 def value (e : Pair) : Nat := 2 * degree e.1 + 2 * degree e.2 - 2
 
-def bestValue : List Pair → Nat
+def bestValue (edgeValue : Pair → Nat) : List Pair → Nat
   | [] => 0
-  | e :: es => max (value e) (bestValue es)
+  | e :: es => max (edgeValue e) (bestValue edgeValue es)
 
 abbrev Loads := Point → Nat
 
@@ -26,31 +26,31 @@ def bump (load : Loads) (e : Pair) (m : Nat) : Loads :=
 /-- Increase in the v6 objective when inserting `m` double-defect vectors:
 linear score minus the increments of the two vertex binomials and the pair penalty.
 For m = 2 the three triangular terms are all 1; otherwise they are 0. -/
-def gain (load : Loads) (e : Pair) (m : Nat) : Int :=
-  (m : Int) * value e - m * (load e.1 + load e.2 : Nat) - (if m = 2 then 3 else 0)
+def gain (edgeValue : Pair → Nat) (load : Loads) (e : Pair) (m : Nat) : Int :=
+  (m : Int) * edgeValue e - m * (load e.1 + load e.2 : Nat) - (if m = 2 then 3 else 0)
 
 inductive Profile : List Pair → List Nat → Prop
   | nil : Profile [] []
   | cons {e es m ms} : m ≤ 2 → Profile es ms → Profile (e :: es) (m :: ms)
 
-def score (load : Loads) : List Pair → List Nat → Int
-  | e :: es, m :: ms => gain load e m + score (bump load e m) es ms
+def score (edgeValue : Pair → Nat) (load : Loads) : List Pair → List Nat → Int
+  | e :: es, m :: ms => gain edgeValue load e m + score edgeValue (bump load e m) es ms
   | _, _ => 0
 
-theorem gain_le (load : Loads) (e : Pair) (m : Nat) :
-    gain load e m ≤ (m : Int) * value e := by
+theorem gain_le (edgeValue : Pair → Nat) (load : Loads) (e : Pair) (m : Nat) :
+    gain edgeValue load e m ≤ (m : Int) * edgeValue e := by
   unfold gain
   have h : (0 : Int) ≤ m * (load e.1 + load e.2 : Nat) := by positivity
   split <;> omega
 
 theorem gain_le_pair_penalty (load : Loads) (e : Pair) (m : Nat) :
-    gain load e m ≤ (m : Int) * value e - (if m = 2 then 3 else 0) := by
+    gain value load e m ≤ (m : Int) * value e - (if m = 2 then 3 else 0) := by
   unfold gain
   have h : (0 : Int) ≤ m * (load e.1 + load e.2 : Nat) := by positivity
   split <;> omega
 
-def profileGross : List Pair → List Nat → Int
-  | e :: es, m :: ms => (m : Int) * value e + profileGross es ms
+def profileGross (edgeValue : Pair → Nat) : List Pair → List Nat → Int
+  | e :: es, m :: ms => (m : Int) * edgeValue e + profileGross edgeValue es ms
   | _, _ => 0
 
 def doubleMultiplicityCount (ms : List Nat) : Nat :=
@@ -200,8 +200,9 @@ theorem profileEndpointLoadPenalty_searchOrder_eq_reverse_allowed
   exact Fin.ne_of_lt (allowed_member_sorted edge (searchOrder_perm.mem_iff.mp hedge))
 
 theorem score_eq_profileGross_sub_load_and_pair_penalty
+    (edgeValue : Pair → Nat)
     {es : List Pair} {ms : List Nat} (h : Profile es ms) (load : Loads) :
-    score load es ms = profileGross es ms -
+    score edgeValue load es ms = profileGross edgeValue es ms -
       (profileEndpointLoadPenalty load es ms : Int) -
       3 * (doubleMultiplicityCount ms : Int) := by
   induction h generalizing load with
@@ -223,7 +224,7 @@ theorem score_eq_profileGross_sub_load_and_pair_penalty
 
 theorem score_le_profileGross_pairPenalty {es : List Pair} {ms : List Nat}
     (h : Profile es ms) (load : Loads) :
-    score load es ms ≤ profileGross es ms - 3 * (doubleMultiplicityCount ms : Int) := by
+    score value load es ms ≤ profileGross value es ms - 3 * (doubleMultiplicityCount ms : Int) := by
   induction h generalizing load with
   | nil => simp [score, profileGross, doubleMultiplicityCount]
   | @cons e es m ms hm hp ih =>
@@ -243,37 +244,44 @@ theorem score_le_profileGross_pairPenalty {es : List Pair} {ms : List Nat}
       omega
 
 /-- A bound on every completion of the subtree, before testing any descendants. -/
-theorem score_le {es : List Pair} {ms : List Nat} (h : Profile es ms) (load : Loads) :
-    score load es ms ≤ (ms.sum : Int) * bestValue es := by
+theorem score_le (edgeValue : Pair → Nat) {es : List Pair} {ms : List Nat}
+    (h : Profile es ms) (load : Loads) :
+    score edgeValue load es ms ≤ (ms.sum : Int) * bestValue edgeValue es := by
   induction h generalizing load with
   | nil => simp [score]
   | @cons e es m ms hm hp ih =>
-    have h₁ := (gain_le load e m).trans (Int.mul_le_mul_of_nonneg_left
-      (show (value e : Int) ≤ ↑(max (value e) (bestValue es)) by exact_mod_cast le_max_left ..) (by omega))
-    have h₂ := (ih (bump load e m)).trans (Int.mul_le_mul_of_nonneg_left
-      (show (bestValue es : Int) ≤ ↑(max (value e) (bestValue es)) by exact_mod_cast le_max_right ..) (by omega))
+    let cap := max (edgeValue e) (bestValue edgeValue es)
+    have he : (edgeValue e : Int) ≤ cap := by exact_mod_cast le_max_left ..
+    have hes : (bestValue edgeValue es : Int) ≤ cap := by exact_mod_cast le_max_right ..
+    have h₁ := (gain_le edgeValue load e m).trans
+      (Int.mul_le_mul_of_nonneg_left he (by omega))
+    have h₂ := (ih (bump load e m)).trans
+      (Int.mul_le_mul_of_nonneg_left hes (by omega))
+    change _ ≤ (m : Int) * cap at h₁
+    change _ ≤ (ms.sum : Int) * cap at h₂
+    change _ ≤ ((List.sum (m :: ms) : Nat) : Int) * (cap : Int)
     simp only [score, bestValue, List.sum_cons, Nat.cast_add, add_mul]
     omega
 
 /-- All feasible completions satisfy the same remaining budget. Both score and
 budget are in doubled units, so this is an exact rational certificate. -/
-def check : List Pair → Loads → Nat → Int → Bool
+def check (edgeValue : Pair → Nat) : List Pair → Loads → Nat → Int → Bool
   | [], _, n, budget => n != 0 || decide (0 ≤ budget)
   | e :: es, load, n, budget =>
-    if 2 * (n : Int) * bestValue (e :: es) ≤ budget then true
+    if 2 * (n : Int) * bestValue edgeValue (e :: es) ≤ budget then true
     else ([0,1,2] : List Nat).all fun m => m > n ||
-        check es (bump load e m) (n - m) (budget - 2 * gain load e m)
+        check edgeValue es (bump load e m) (n - m) (budget - 2 * gain edgeValue load e m)
 
-theorem check_sound {es : List Pair} {ms : List Nat} (h : Profile es ms)
-    (load : Loads) (budget : Int) (hc : check es load ms.sum budget = true) :
-    2 * score load es ms ≤ budget := by
+theorem check_sound (edgeValue : Pair → Nat) {es : List Pair} {ms : List Nat} (h : Profile es ms)
+    (load : Loads) (budget : Int) (hc : check edgeValue es load ms.sum budget = true) :
+    2 * score edgeValue load es ms ≤ budget := by
   induction h generalizing load budget with
   | nil => simpa [check, score] using hc
   | @cons e es m ms hm hp ih =>
     simp only [check] at hc
     split at hc
     next hb =>
-      have hs := score_le (Profile.cons (e := e) hm hp) load
+      have hs := score_le edgeValue (Profile.cons (e := e) hm hp) load
       rw [mul_assoc] at hb
       omega
     next hb =>
@@ -282,7 +290,7 @@ theorem check_sound {es : List Pair} {ms : List Nat} (h : Profile es ms)
         rcases this with rfl | rfl | rfl <;> simp
       have hc' := List.all_eq_true.mp hc m hm'
       simp at hc'
-      have := ih (bump load e m) (budget - 2 * gain load e m) hc'
+      have := ih (bump load e m) (budget - 2 * gain edgeValue load e m) hc'
       simp only [score]
       omega
 
@@ -291,11 +299,11 @@ def budget (n : Nat) : Int := 131 * n + 56 - 2 * (n : Int) * (56 - (n : Int))
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 2000000 in
 theorem certificate : ((List.range 9).all fun n =>
-    check searchOrder (fun _ => 0) (n + 1) (budget (n + 1))) = true := by decide
+    check value searchOrder (fun _ => 0) (n + 1) (budget (n + 1))) = true := by decide
 
 /-- R ≤ (131/4) d when d = 2n. No partition restriction on the 28 pairs. -/
 theorem double_stratum {ms : List Nat} (h : Profile searchOrder ms) (hn : 0 < ms.sum) :
-    2 * (-28 + score (fun _ => 0) searchOrder ms + (ms.sum : Int) * (56 - (ms.sum : Int)))
+    2 * (-28 + score value (fun _ => 0) searchOrder ms + (ms.sum : Int) * (56 - (ms.sum : Int)))
       ≤ 131 * ms.sum := by
   let n := ms.sum
   change 2 * (-28 + _ + (n : Int) * (56 - (n : Int))) ≤ 131 * n
@@ -304,12 +312,12 @@ theorem double_stratum {ms : List Nat} (h : Profile searchOrder ms) (hn : 0 < ms
     have hcheck := List.all_eq_true.mp certificate (n - 1) hmem
     have heq : n - 1 + 1 = n := by omega
     rw [heq] at hcheck
-    have hbudget := check_sound h (fun _ => 0) (budget n) hcheck
+    have hbudget := check_sound value h (fun _ => 0) (budget n) hcheck
     unfold budget at hbudget
     rw [mul_assoc] at hbudget
     omega
-  · have hbest : bestValue searchOrder = 22 := by decide
-    have hscore := score_le h (fun _ => 0)
+  · have hbest : bestValue value searchOrder = 22 := by decide
+    have hscore := score_le value h (fun _ => 0)
     rw [hbest] at hscore
     change _ ≤ (n : Int) * 22 at hscore
     have hnonneg : 0 ≤ ((n : Int) - 10) * (2 * (n : Int) - 5) :=
@@ -319,14 +327,14 @@ theorem double_stratum {ms : List Nat} (h : Profile searchOrder ms) (hn : 0 < ms
 /-- The relaxation has a witness at exactly 131/4, with multiplicities
 1 on (1,3), 2 on (1,9), and 1 on (3,11). -/
 theorem double_stratum_witness : ∃ ms, Profile searchOrder ms ∧ ms.sum = 4 ∧
-    2 * (-28 + score (fun _ => 0) searchOrder ms + (ms.sum : Int) * (56 - (ms.sum : Int))) =
+    2 * (-28 + score value (fun _ => 0) searchOrder ms + (ms.sum : Int) * (56 - (ms.sum : Int))) =
       131 * ms.sum := by
   let ms := [1,2,1] ++ List.replicate 25 0
   refine ⟨ms, ?_, by decide, by decide⟩
   repeat' first | apply Profile.cons; decide | exact Profile.nil
 
-theorem score_of_sum_zero {es : List Pair} {ms : List Nat} (h : Profile es ms)
-    (hn : ms.sum = 0) (load : Loads) : score load es ms = 0 := by
+theorem score_of_sum_zero (edgeValue : Pair → Nat) {es : List Pair} {ms : List Nat}
+    (h : Profile es ms) (hn : ms.sum = 0) (load : Loads) : score edgeValue load es ms = 0 := by
   induction h generalizing load with
   | nil => rfl
   | @cons e es m ms hm h ih =>
@@ -338,11 +346,11 @@ theorem score_of_sum_zero {es : List Pair} {ms : List Nat} (h : Profile es ms)
 `hR` is the estimate that must be proved from the type sequence, not an axiom. -/
 theorem mixed_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
     (m n₁ : Nat) (hm : m ≤ 28) (R : Int)
-    (hR : R ≤ -(m : Int) + score (fun _ => 0) searchOrder ms +
+    (hR : R ≤ -(m : Int) + score value (fun _ => 0) searchOrder ms +
       (ms.sum : Int) * (2 * (m : Int) - (n₁ : Int) - (ms.sum : Int)) + 23 * n₁) :
     R ≤ 33 * ((n₁ : Int) + 2 * (ms.sum : Int)) := by
   by_cases hzero : ms.sum = 0
-  · rw [score_of_sum_zero h hzero, hzero] at hR
+  · rw [score_of_sum_zero value h hzero, hzero] at hR
     simp at hR
     omega
   · have hd := double_stratum h (by omega)
@@ -354,6 +362,116 @@ theorem mixed_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
 theorem exponent_transfer (D d R : Int) (hD : 33 ≤ D) (hd : 1 ≤ d)
     (hR : R ≤ 33 * d) : -D * d + R ≤ -D + 33 := by
   have h : 0 ≤ (D - 33) * (d - 1) := mul_nonneg (by omega) (by omega)
+  nlinarith only [h, hR]
+
+/-- The most slots that can precede a vector on this pair in placement order. -/
+def precedingSlots (e : Pair) : Nat := 2 * allowed.idxOf e + 1
+
+/-- Cap the double-defect charge by the position of the pair. The three
+ranges let the same branch-and-bound checker use a fixed score on each range. -/
+def positionalValue (q : Nat) (e : Pair) : Nat :=
+  if q < 31 then value e
+  else min (value e) (value e + precedingSlots e - (if q < 48 then 31 else 48))
+
+theorem le_positionalValue_add (usePosition : Bool) (q : Nat) (e : Pair) (charge own : Nat)
+    (hcharge : charge ≤ value e + q + own)
+    (hposition : charge ≤ value e + precedingSlots e) :
+    charge ≤ (if usePosition then positionalValue q else value) e + q + own := by
+  cases usePosition
+  · exact hcharge
+  change charge ≤ positionalValue q e + q + own
+  by_cases hlo : q < 31
+  · simpa only [positionalValue, if_pos hlo] using hcharge
+  rw [positionalValue, if_neg hlo]
+  by_cases hmid : q < 48
+  · rw [if_pos hmid]
+    omega
+  · rw [if_neg hmid]
+    omega
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 3000000 in
+private theorem positional_certificate : ((List.range 8).all fun n =>
+    check (positionalValue 48) searchOrder (fun _ => 0) (n + 1)
+      (2 * (15 * (n + 1 : Nat) + 8 : Int))) = true := by decide
+
+/-- The order-sensitive arithmetic bound for the actual number of nondefective slots. -/
+theorem positional_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
+    (m n₁ q : Nat) (hm : m ≤ 28) (hq : q + n₁ + ms.sum = 2 * m) (R : Int)
+    (hR : R ≤ -(m : Int) + score (positionalValue q) (fun _ => 0)
+        searchOrder ms + (ms.sum : Int) * q + 23 * n₁) :
+    R ≤ 31 * ((n₁ : Int) + 2 * (ms.sum : Int)) := by
+  let n := ms.sum
+  by_cases hz : n = 0
+  · rw [score_of_sum_zero (positionalValue q) h hz] at hR
+    rw [show ms.sum = 0 from hz] at hR ⊢
+    omega
+  have hm0 : (0 : Int) ≤ m := by omega
+  have hn0 : (0 : Int) ≤ n := by omega
+  have hsingle : (0 : Int) ≤ n₁ := by omega
+  have hscore := score_le (positionalValue q) h (fun _ => 0)
+  change _ ≤ (n : Int) * bestValue (positionalValue q) searchOrder at hscore
+  change R ≤ -(m : Int) + _ + (n : Int) * q + 23 * n₁ at hR
+  change R ≤ 31 * ((n₁ : Int) + 2 * (n : Int))
+  by_cases hlo : q < 31
+  · have hv : positionalValue q = value := by funext e; simp [positionalValue, hlo]
+    rw [hv] at hscore hR
+    have hb : bestValue value searchOrder = 22 := by decide
+    rw [hb] at hscore
+    norm_num at hscore
+    have hmul : (n : Int) * q ≤ n * (30 : Int) :=
+      mul_le_mul_of_nonneg_left (by omega) hn0
+    linarith
+  by_cases hmid : q < 48
+  · have hv : positionalValue q = positionalValue 31 := by
+      funext e
+      simp [positionalValue, hlo, hmid]
+    rw [hv] at hscore hR
+    have hb : bestValue (positionalValue 31) searchOrder = 18 := by decide
+    rw [hb] at hscore
+    norm_num at hscore
+    have hbudget : (n : Int) * q ≤ 44 * (n : Int) + m := by
+      by_cases hsmall : q ≤ 44
+      · have := mul_le_mul_of_nonneg_left (show (q : Int) ≤ 44 by omega) hn0
+        linarith
+      have hcases : q = 45 ∨ q = 46 ∨ q = 47 := by omega
+      rcases hcases with rfl | rfl | rfl <;> push_cast <;> omega
+    linarith
+  · have hv : positionalValue q = positionalValue 48 := by
+      funext e
+      simp [positionalValue, hlo, hmid]
+    rw [hv] at hR
+    have hmem : n - 1 ∈ List.range 8 := List.mem_range.mpr (by omega)
+    have hcheck := List.all_eq_true.mp positional_certificate (n - 1) hmem
+    rw [show n - 1 + 1 = n by omega] at hcheck
+    have hbudget := check_sound (positionalValue 48) h (fun _ => 0)
+      (2 * (15 * (n : Int) + 8)) hcheck
+    have hprod : (n : Int) * (q : Int) ≤ (n : Int) * (56 - (n : Int)) - (28 - (m : Int)) := by
+      have hp : 0 ≤ (28 - (m : Int)) * (2 * (n : Int) - 1) :=
+        mul_nonneg (by omega) (by omega)
+      have hs : (n : Int) * (q : Int) ≤ (n : Int) * (2 * (m : Int) - (n : Int)) :=
+        mul_le_mul_of_nonneg_left (by omega) hn0
+      nlinarith only [hp, hs]
+    have hpoly : 0 ≤ ((n : Int) - 4) * ((n : Int) - 5) := by
+      by_cases h : n ≤ 4
+      · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+      · exact mul_nonneg (by omega) (by omega)
+    nlinarith only [hR, hbudget, hprod, hpoly, hsingle]
+
+theorem profile_arithmetic (usePosition : Bool) {ms : List Nat} (h : Profile searchOrder ms)
+    (m n₁ q : Nat) (hm : m ≤ 28) (hq : q + n₁ + ms.sum = 2 * m) (R : Int)
+    (hR : R ≤ -(m : Int) + score (if usePosition then positionalValue q else value)
+        (fun _ => 0) searchOrder ms + (ms.sum : Int) * q + 23 * n₁) :
+    R ≤ (if usePosition then 31 else 33) * ((n₁ : Int) + 2 * (ms.sum : Int)) := by
+  cases usePosition
+  · have hqInt : (q : Int) = 2 * (m : Int) - (n₁ : Int) - (ms.sum : Int) := by omega
+    rw [hqInt] at hR
+    exact mixed_arithmetic h m n₁ hm R hR
+  · exact positional_arithmetic h m n₁ q hm hq R hR
+
+theorem exponent_transfer_31 (D d R : Int) (hD : 31 ≤ D) (hd : 1 ≤ d)
+    (hR : R ≤ 31 * d) : -D * d + R ≤ -D + 31 := by
+  have h : 0 ≤ (D - 31) * (d - 1) := mul_nonneg (by omega) (by omega)
   nlinarith only [h, hR]
 
 end Sidorenko

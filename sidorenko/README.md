@@ -1,15 +1,17 @@
-# Lean proof of the Sidorenko residual estimate at 33
+# Lean proof of the Sidorenko residual estimate at 31
 
-This package formalizes the sequential-rank estimate behind floration’s residual constant 33 for the 35-vertex, 66-edge Sidorenko counterexample. It uses the 28 admissible pairs from the original graph and cuts. The numerical constant matches the published claim. [Race page](https://bigospeedrun.com/other/sidorenko)
+This package proves a sequential-rank bound of $C=31$ for the nondirect residual in the 35-vertex, 66-edge Sidorenko counterexample. It builds on floration’s $C=33$ argument and uses the same 28 admissible pairs, cuts, and placement order. [Race page](https://bigospeedrun.com/other/sidorenko)
 
 ## What Lean proves
 
 For an ordered choice of vectors on the admissible pairs, the proof computes each term from the global and local spans of the vectors already placed. If $m$ pairs are active, the remainder $R$ is $-2m$ plus the sum of the sequential residual terms. The defect $d$ counts one unit per single defect and two per double defect.
 
-- [`placed_arun_remainder_identity`](Sidorenko/ResidualBridge.lean#L1490) splits the remainder into the nondefective intersection-rank terms and the defective terms from Arun’s formula.
-- [`placed_residual_constant_33`](Sidorenko/ResidualBridge.lean#L1510) derives $R \le 33d$ from these actual rank sequences. It uses the reverse-counting inequalities and a Lean-checked branch-and-bound certificate. The [double-defect relaxation](Sidorenko/Certificate.lean#L297) has bound $131/4$ and an explicit witness attaining it in the relaxation.
-- [`placed_nondirect_exponent_transfer_33`](Sidorenko/ResidualBridge.lean#L1580) gives $-Dd+R\le -D+33$ whenever $D\ge33$ and $d\ge1$.
-- [`placed_defect_profile_identity`](Sidorenko/ResidualBridge.lean#L1615) identifies $d$ with the sum of the local ranks minus twice the global rank.
+- [`placed_arun_remainder_identity`](Sidorenko/ResidualBridge.lean) splits the remainder into the nondefective intersection-rank terms and the defective terms from Arun’s formula.
+- [`placed_residual_constant_31`](Sidorenko/ResidualBridge.lean) gives $R \le 31d$. It combines the reverse-counting bounds with a cap on global rank from the number of slots before the defective vector. The cap reduces the score for early pairs. The [branch-and-bound checker](Sidorenko/Certificate.lean) certifies the cases with at least 48 nondefective slots, and linear bounds cover the other cases.
+- [`placed_nondirect_exponent_transfer_31`](Sidorenko/ResidualBridge.lean) gives $-Dd+R\le -D+31$ whenever $D\ge31$ and $d\ge1$. This estimate applies to even $D$ starting at 32.
+- [`placed_defect_profile_identity`](Sidorenko/ResidualBridge.lean) identifies $d$ with the sum of the local ranks minus twice the global rank.
+
+The earlier $C=33$ declarations and the witness attaining $131/4$ in the original arithmetic relaxation are included.
 
 The scope is the sequential rank and remainder calculation. Its use as an orbit-counting bound inherits the source argument’s reduction to these sequences, including the nondirectness-to-positive-defect implication, the Lagrangian and center counts, and normalization over basis choices. The package includes a separate finite-field basis-counting lemma. The count of complete orbit families and the dimension sufficient for the full counterexample remain outside this formalization. Big O Speedrun’s verifier currently has no trusted declaration for this residual-constant race. [Verifier](https://github.com/bigospeedrun/verifier)
 
@@ -29,4 +31,4 @@ If the pinned Mathlib dependency cache already exists, point `SIDORENKO_PACKAGES
 - floration’s $C=33$ argument supplies the rank, reverse-counting, and branch-and-bound refinements. [Pinned source](https://github.com/floration/bigOspeedrunning/tree/981438ee549e4568d16d54d74dbd93ab057b8207/sidorenko)
 - Rohan Arun’s $C=189$ argument supplies the type-sequence counting framework and remainder formula. [Pinned source](https://github.com/rohanarun/sidorenko-template-refinements/tree/5ca68cb81cfcd7f1b32102b93e186b2b51d5e2f8)
 - OpenAI’s original preprint supplies the counterexample graph and cuts. [Pinned paper](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026/paper.pdf)
-- The Lean formalization was prepared with Codex assistance.
+- The Lean formalization and the improvement to 31 were developed with AI assistance.

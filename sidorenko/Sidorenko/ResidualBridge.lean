@@ -764,12 +764,12 @@ theorem bothLoadAfter_reverse_identity (base pref xs : List (Entry V)) :
     omega
 
 noncomputable def bothValueAfter (K : Type*) [Field K] [Module K V]
-    (base : List (Entry V)) : List (Entry V) → Nat
+    (edgeValue : Pair → Nat) (base : List (Entry V)) : List (Entry V) → Nat
   | [] => 0
   | (e,x) :: xs =>
       let t := termOf K e x (xs ++ base)
-      (if t.step.kind.bothBit = 1 then value e else 0) +
-        bothValueAfter K base xs
+      (if t.step.kind.bothBit = 1 then edgeValue e else 0) +
+        bothValueAfter K edgeValue base xs
 
 noncomputable def bothCountAfter (K : Type*) [Field K] [Module K V]
     (base : List (Entry V)) : List (Entry V) → Nat
@@ -786,10 +786,10 @@ theorem bothCountAfter_eq_terms (base xs : List (Entry V)) :
     obtain ⟨e,x⟩ := ex
     simp [bothCountAfter, termsAfter, ih]
 
-theorem bothValueAfter_eq_terms (base xs : List (Entry V)) :
-    bothValueAfter K base xs =
+theorem bothValueAfter_eq_terms (edgeValue : Pair → Nat) (base xs : List (Entry V)) :
+    bothValueAfter K edgeValue base xs =
       ((termsAfter K base xs).map fun t =>
-        if t.step.kind.bothBit = 1 then value t.step.edge else 0).sum := by
+        if t.step.kind.bothBit = 1 then edgeValue t.step.edge else 0).sum := by
   induction xs with
   | nil => simp [bothValueAfter, termsAfter]
   | cons ex xs ih =>
@@ -973,6 +973,83 @@ theorem termOf_both_local_load_cap (basis : Pair → Option (V × V))
   unfold value
   omega
 
+/-- Count the slots before a tagged vector, including at most one at its own pair. -/
+private theorem earlier_slots_le (basis : Pair → Option (V × V)) (e : Pair) (x : V)
+    (es : List Pair) (hnodup : es.Nodup) (earlier later : List (Entry V))
+    (h : earlier ++ (e,x) :: later = es.flatMap (pairSlots basis)) :
+    earlier.length ≤ 2 * es.idxOf e + 1 := by
+  induction es generalizing earlier later with
+  | nil => simp at h
+  | cons f es ih =>
+    have hnodup' := List.nodup_cons.mp hnodup
+    have tail_bound (pre : List (Entry V))
+        (htail : pre ++ (e,x) :: later = es.flatMap (pairSlots basis)) :
+        pre.length ≤ 2 * es.idxOf e + 1 ∧ f ≠ e := by
+      refine ⟨ih hnodup'.2 pre later htail, ?_⟩
+      intro heq
+      subst f
+      apply hnodup'.1
+      have hm : (e,x) ∈ es.flatMap (pairSlots basis) := by
+        rw [← htail]
+        simp
+      obtain ⟨g, hg, hslot⟩ := List.mem_flatMap.mp hm
+      cases hb : basis g with
+      | none => simp [pairSlots, hb] at hslot
+      | some vw =>
+        obtain ⟨u,w⟩ := vw
+        simp [pairSlots, hb] at hslot
+        rcases hslot with hslot | hslot <;> exact hslot.1.symm ▸ hg
+    cases hb : basis f with
+    | none =>
+      have htail := tail_bound earlier (by simpa [pairSlots, hb] using h)
+      rw [List.idxOf_cons_ne _ htail.2]
+      omega
+    | some vw =>
+      obtain ⟨u,w⟩ := vw
+      simp only [List.flatMap_cons, pairSlots, hb, List.cons_append, List.nil_append] at h
+      cases earlier with
+      | nil => simp
+      | cons y earlier =>
+        cases earlier with
+        | nil => simp
+        | cons z pre =>
+          have htail := tail_bound pre (List.cons.inj (List.cons.inj h).2).2
+          rw [List.idxOf_cons_ne _ htail.2]
+          simp only [List.length_cons]
+          omega
+
+private theorem termOf_w_le_precedingSlots (basis : Pair → Option (V × V))
+    (e : Pair) (x : V) (base later : List (Entry V))
+    (hseq : later ++ (e,x) :: base = placed basis) :
+    (termOf K e x base).w ≤ precedingSlots e := by
+  have h := congrArg List.reverse hseq
+  simp only [placed, List.reverse_reverse, List.reverse_append, List.reverse_cons] at h
+  have hslots := earlier_slots_le basis e x allowed allowed_nodup base.reverse later.reverse
+    (by simpa only [List.append_assoc, List.singleton_append] using h)
+  unfold termOf precedingSlots
+  rw [List.length_reverse] at hslots
+  exact ((finrank_prefix_le_slots (K := K) base allPairs).trans List.countP_le_length).trans hslots
+
+/-- A later slot can contribute its endpoint weight through the outgoing sum
+or through the double-defect load. -/
+private theorem both_weight_add_endpointLoad_le (y : Step) (hy : y.kind = .both)
+    (ss : List Step) :
+    (ss.map (weight y)).sum + bothEndpointLoad y.edge ss ≤
+      (ss.map fun s => incident y.edge.1 s.edge).sum +
+        (ss.map fun s => incident y.edge.2 s.edge).sum := by
+  induction ss with
+  | nil => simp [bothEndpointLoad]
+  | cons s ss ih =>
+    have hslot : weight y s +
+        s.kind.bothBit * (incident y.edge.1 s.edge + incident y.edge.2 s.edge) ≤
+        incident y.edge.1 s.edge + incident y.edge.2 s.edge := by
+      cases hs : s.kind <;> simp [weight, hy, hs, Kind.nondef, Kind.bothBit]
+    rw [show bothEndpointLoad y.edge (s :: ss) =
+      s.kind.bothBit * (incident y.edge.1 s.edge + incident y.edge.2 s.edge) +
+        bothEndpointLoad y.edge ss by rfl]
+    simp only [List.map_cons, List.sum_cons]
+    omega
+
 theorem termOf_both_active_load_charge_exact (basis : Pair → Option (V × V))
     (e : Pair) (x : V) (base later : List (Entry V))
     (hseq : later ++ (e,x) :: base = placed basis)
@@ -1022,6 +1099,48 @@ theorem termOf_both_active_load_charge_exact (basis : Pair → Option (V × V))
     omega
   exact Nat.le_trans hcharge' htarget
 
+noncomputable def placedNondefSlots (basis : Pair → Option (V × V)) : Nat :=
+  2 * placedActiveCount basis -
+    (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+      (searchOrder.map (placedBothCount (K := K) basis)).sum)
+
+noncomputable def placedChargeValue (basis : Pair → Option (V × V))
+    (usePosition : Bool) : Pair → Nat :=
+  if usePosition then positionalValue (placedNondefSlots (K := K) basis) else value
+
+set_option maxHeartbeats 6000000 in
+private theorem termOf_both_charge_with_position (basis : Pair → Option (V × V))
+    (usePosition : Bool) (e : Pair) (x : V) (base later : List (Entry V))
+    (hseq : later ++ (e,x) :: base = placed basis)
+    (hk : (termOf K e x base).step.kind = .both) :
+    (termOf K e x base).w + (termOf K e x base).v₁ +
+      (termOf K e x base).v₂ +
+      ((stepsAfter K ((e,x) :: base) later).map
+        (weight (termOf K e x base).step)).sum +
+      bothEndpointLoad e (stepsAfter K ((e,x) :: base) later) ≤
+      placedChargeValue (K := K) basis usePosition e +
+        placedNondefSlots (K := K) basis +
+        ((stepsAfter K ((e,x) :: base) later).map
+          (eligibleOwn (termOf K e x base).step)).sum := by
+  have hold := termOf_both_active_load_charge_exact (K := K) basis e x base later hseq hk
+  change _ ≤ value e + placedNondefSlots (K := K) basis + _ at hold
+  have hlocal := termOf_local_split_caps (K := K) basis e x base later hseq
+  have hload := both_weight_add_endpointLoad_le (termOf K e x base).step hk
+    (stepsAfter K ((e,x) :: base) later)
+  change _ + bothEndpointLoad e (stepsAfter K ((e,x) :: base) later) ≤
+      ((stepsAfter K ((e,x) :: base) later).map fun s => incident e.1 s.edge).sum +
+        ((stepsAfter K ((e,x) :: base) later).map fun s => incident e.2 s.edge).sum at hload
+  have hw := termOf_w_le_precedingSlots (K := K) basis e x base later hseq
+  have hcap : (termOf K e x base).w + (termOf K e x base).v₁ +
+      (termOf K e x base).v₂ +
+      ((stepsAfter K ((e,x) :: base) later).map
+        (weight (termOf K e x base).step)).sum +
+      bothEndpointLoad e (stepsAfter K ((e,x) :: base) later) ≤
+      value e + precedingSlots e := by
+    unfold value
+    omega
+  exact le_positionalValue_add usePosition (placedNondefSlots (K := K) basis) e _ _ hold hcap
+
 theorem termOf_both_active_load_charge (basis : Pair → Option (V × V))
     (e : Pair) (x : V) (base later : List (Entry V))
     (hseq : later ++ (e,x) :: base = placed basis)
@@ -1061,7 +1180,7 @@ theorem bothChargeAfter_le (basis : Pair → Option (V × V))
     (base pref xs : List (Entry V))
     (hfull : pref ++ xs ++ base = placed basis) :
     bothChargeAfter K base pref xs ≤
-      bothValueAfter K base xs + bothCountAfter K base xs *
+      bothValueAfter K value base xs + bothCountAfter K base xs *
         (2 * placedActiveCount basis -
           (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
             (searchOrder.map (placedBothCount (K := K) basis)).sum) + 1) := by
@@ -1097,10 +1216,10 @@ theorem bothChargeAfter_le (basis : Pair → Option (V × V))
       omega
 
 theorem bothChargeAfter_load_le_exact (basis : Pair → Option (V × V))
-    (base pref xs : List (Entry V))
+    (usePosition : Bool) (base pref xs : List (Entry V))
     (hfull : pref ++ xs ++ base = placed basis) :
     bothChargeAfter K base pref xs + bothLoadAfter K base pref xs ≤
-      bothValueAfter K base xs + bothCountAfter K base xs *
+      bothValueAfter K (placedChargeValue (K := K) basis usePosition) base xs + bothCountAfter K base xs *
         (2 * placedActiveCount basis -
           (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
             (searchOrder.map (placedBothCount (K := K) basis)).sum)) +
@@ -1130,23 +1249,24 @@ theorem bothChargeAfter_load_le_exact (basis : Pair → Option (V × V))
       simpa [bothChargeAfter, bothLoadAfter, bothValueAfter, bothCountAfter,
         bothOwnChargeAfter, suffix, Kind.bothBit, hk] using hrec
     | both =>
-      have hb := termOf_both_active_load_charge_exact (K := K) basis e x suffix pref hcurr hk
-      simp only [suffix] at hb
+      have hb := termOf_both_charge_with_position (K := K) basis usePosition e x suffix pref hcurr hk
+      simp only [suffix, placedNondefSlots] at hb
       simp only [bothChargeAfter, bothLoadAfter, bothValueAfter, bothCountAfter,
         bothOwnChargeAfter, suffix, Kind.bothBit, hk, if_true]
       rw [Nat.add_mul]
       omega
 
 
-theorem placed_both_value_eq_edges (basis : Pair → Option (V × V)) :
-    bothValueAfter K [] (placed basis) =
-      ((placedBothEdges (K := K) basis).map value).sum := by
-  rw [bothValueAfter_eq_terms (K := K) [] (placed basis)]
+theorem placed_both_value_eq_edges (basis : Pair → Option (V × V))
+    (edgeValue : Pair → Nat) :
+    bothValueAfter K edgeValue [] (placed basis) =
+      ((placedBothEdges (K := K) basis).map edgeValue).sum := by
+  rw [bothValueAfter_eq_terms (K := K) edgeValue [] (placed basis)]
   unfold placedBothEdges
   have hfilter (ts : List Term) :
-      (ts.map fun t => if t.step.kind.bothBit = 1 then value t.step.edge else 0).sum =
+      (ts.map fun t => if t.step.kind.bothBit = 1 then edgeValue t.step.edge else 0).sum =
         ((ts.filter fun t => t.step.kind.bothBit == 1).map
-          (fun t => value t.step.edge)).sum := by
+          (fun t => edgeValue t.step.edge)).sum := by
     induction ts with
     | nil => simp
     | cons t ts ih =>
@@ -1154,9 +1274,10 @@ theorem placed_both_value_eq_edges (basis : Pair → Option (V × V)) :
   simpa [stepsAfter, List.map_map, Function.comp_def, List.filter_map] using
     hfilter (termsAfter K [] (placed basis))
 
-theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V)) :
-    (bothValueAfter K [] (placed basis) : Int) =
-      profileGross searchOrder (searchOrder.map (placedBothCount (K := K) basis)) := by
+theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V))
+    (edgeValue : Pair → Nat) :
+    (bothValueAfter K edgeValue [] (placed basis) : Int) =
+      profileGross edgeValue searchOrder (searchOrder.map (placedBothCount (K := K) basis)) := by
   let edges := placedBothEdges (K := K) basis
   have hcover : ∀ e ∈ edges, e ∈ searchOrder := by
     intro e he
@@ -1174,22 +1295,22 @@ theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V)) :
   have hsub : edges.toFinset ⊆ searchOrder.toFinset := by
     intro e he
     exact List.mem_toFinset.mpr (hcover e (List.mem_toFinset.mp he))
-  have hedges := Finset.sum_list_map_count edges value
+  have hedges := Finset.sum_list_map_count edges edgeValue
   have hedges' := hedges
   simp only [nsmul_eq_mul] at hedges'
   have hsearch := Finset.sum_list_map_count searchOrder
-    (fun e => edges.count e * value e)
+    (fun e => edges.count e * edgeValue e)
   have hsearch' :
-      (searchOrder.map fun e => edges.count e * value e).sum =
-        (∑ e ∈ searchOrder.toFinset, edges.count e * value e) := by
+      (searchOrder.map fun e => edges.count e * edgeValue e).sum =
+        (∑ e ∈ searchOrder.toFinset, edges.count e * edgeValue e) := by
     rw [hsearch]
     apply Finset.sum_congr rfl
     intro e he
     have hc := List.count_eq_one_of_mem hnodup (List.mem_toFinset.mp he)
     simp [hc]
   have hsum :
-      (∑ e ∈ edges.toFinset, edges.count e * value e) =
-        (∑ e ∈ searchOrder.toFinset, edges.count e * value e) := by
+      (∑ e ∈ edges.toFinset, edges.count e * edgeValue e) =
+        (∑ e ∈ searchOrder.toFinset, edges.count e * edgeValue e) := by
     apply Finset.sum_subset hsub
     intro e he hnot
     have hne : e ∉ edges := fun he => hnot (List.mem_toFinset.mpr he)
@@ -1198,23 +1319,23 @@ theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V)) :
   have hprofileCount : ∀ e, placedBothCount (K := K) basis e = edges.count e :=
     placedBothCount_eq_edge_count (K := K) basis
   have hgross :
-      profileGross searchOrder (searchOrder.map (placedBothCount (K := K) basis)) =
-        ((searchOrder.map fun e => edges.count e * value e).sum : Nat) := by
+      profileGross edgeValue searchOrder (searchOrder.map (placedBothCount (K := K) basis)) =
+        ((searchOrder.map fun e => edges.count e * edgeValue e).sum : Nat) := by
     induction searchOrder with
     | nil => rfl
     | cons e es ih =>
       simp [profileGross, hprofileCount e, ih, Nat.cast_mul, Nat.cast_ofNat]
-  rw [placed_both_value_eq_edges (K := K) basis]
-  change ((edges.map value).sum : Int) = _
+  rw [placed_both_value_eq_edges (K := K) basis edgeValue]
+  change ((edges.map edgeValue).sum : Int) = _
   calc
-    ((edges.map value).sum : Int) =
-        ((∑ e ∈ edges.toFinset, edges.count e * value e : Nat) : Int) :=
+    ((edges.map edgeValue).sum : Int) =
+        ((∑ e ∈ edges.toFinset, edges.count e * edgeValue e : Nat) : Int) :=
       congrArg Int.ofNat hedges'
-    _ = ((∑ e ∈ searchOrder.toFinset, edges.count e * value e : Nat) : Int) :=
+    _ = ((∑ e ∈ searchOrder.toFinset, edges.count e * edgeValue e : Nat) : Int) :=
       congrArg Int.ofNat hsum
-    _ = ((searchOrder.map fun e => edges.count e * value e).sum : Nat) :=
+    _ = ((searchOrder.map fun e => edges.count e * edgeValue e).sum : Nat) :=
       congrArg Int.ofNat hsearch'.symm
-    _ = profileGross searchOrder
+    _ = profileGross edgeValue searchOrder
         (searchOrder.map (placedBothCount (K := K) basis)) := hgross.symm
 
 theorem placed_both_count_after_eq_profile (basis : Pair → Option (V × V)) :
@@ -1232,7 +1353,7 @@ theorem placed_both_count_after_eq_profile (basis : Pair → Option (V × V)) :
 
 theorem placed_both_charge_profile_bound (basis : Pair → Option (V × V)) :
     bothChargeAfter K [] [] (placed basis) ≤
-      bothValueAfter K [] (placed basis) +
+      bothValueAfter K value [] (placed basis) +
         (searchOrder.map (placedBothCount (K := K) basis)).sum *
           (2 * placedActiveCount basis -
             (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
@@ -1355,22 +1476,22 @@ theorem placed_both_own_charge_and_double_budget (basis : Pair → Option (V × 
   rw [placed_both_own_charge_eq_reverse (K := K) basis]
   exact placed_both_own_pair_budget (K := K) basis
 
-theorem placed_both_charge_load_profile_bound (basis : Pair → Option (V × V)) :
+theorem placed_both_charge_load_profile_bound (basis : Pair → Option (V × V)) (usePosition : Bool) :
     bothChargeAfter K [] [] (placed basis) + bothLoadAfter K [] [] (placed basis) ≤
-      bothValueAfter K [] (placed basis) +
+      bothValueAfter K (placedChargeValue (K := K) basis usePosition) [] (placed basis) +
         (searchOrder.map (placedBothCount (K := K) basis)).sum *
           (2 * placedActiveCount basis -
             (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
               (searchOrder.map (placedBothCount (K := K) basis)).sum)) +
         bothOwnChargeAfter K [] [] (placed basis) := by
-  have h := bothChargeAfter_load_le_exact (K := K) basis [] [] (placed basis) (by simp)
+  have h := bothChargeAfter_load_le_exact (K := K) basis usePosition [] [] (placed basis) (by simp)
   rw [placed_both_count_after_eq_profile (K := K) basis] at h
   exact h
 
 theorem placed_defect_charge_bound (basis : Pair → Option (V × V)) :
     singleChargeAfter K [] [] (placed basis) +
         bothChargeAfter K [] [] (placed basis) ≤
-      bothValueAfter K [] (placed basis) +
+      bothValueAfter K value [] (placed basis) +
         23 * ((stepsAfter K [] (placed basis)).map
           fun s => s.kind.singleBit).sum +
         (searchOrder.map (placedBothCount (K := K) basis)).sum *
@@ -1381,11 +1502,11 @@ theorem placed_defect_charge_bound (basis : Pair → Option (V × V)) :
   have hb := placed_both_charge_profile_bound (K := K) basis
   omega
 
-theorem placed_defect_charge_load_bound (basis : Pair → Option (V × V)) :
+theorem placed_defect_charge_load_bound (basis : Pair → Option (V × V)) (usePosition : Bool) :
     singleChargeAfter K [] [] (placed basis) +
         bothChargeAfter K [] [] (placed basis) +
         bothLoadAfter K [] [] (placed basis) ≤
-      bothValueAfter K [] (placed basis) +
+      bothValueAfter K (placedChargeValue (K := K) basis usePosition) [] (placed basis) +
         23 * ((stepsAfter K [] (placed basis)).map
           fun s => s.kind.singleBit).sum +
         (searchOrder.map (placedBothCount (K := K) basis)).sum *
@@ -1394,15 +1515,15 @@ theorem placed_defect_charge_load_bound (basis : Pair → Option (V × V)) :
               (searchOrder.map (placedBothCount (K := K) basis)).sum)) +
         bothOwnChargeAfter K [] [] (placed basis) := by
   have hs := placed_single_charge_bound (K := K) basis
-  have hb := placed_both_charge_load_profile_bound (K := K) basis
+  have hb := placed_both_charge_load_profile_bound (K := K) basis usePosition
   omega
 
 theorem placed_centered_residual_le_double_penalized_profile
-    (basis : Pair → Option (V × V)) :
+    (basis : Pair → Option (V × V)) (usePosition : Bool) :
     -2 * (placedActiveCount basis : Int) +
         ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
       -(placedActiveCount basis : Int) +
-        (bothValueAfter K [] (placed basis) : Int) +
+        (bothValueAfter K (placedChargeValue (K := K) basis usePosition) [] (placed basis) : Int) +
         ((23 * ((stepsAfter K [] (placed basis)).map
           fun s => s.kind.singleBit).sum : Nat) : Int) +
         (((searchOrder.map (placedBothCount (K := K) basis)).sum *
@@ -1413,12 +1534,12 @@ theorem placed_centered_residual_le_double_penalized_profile
         (bothDoubleBlocks (contextualPairStepBlocks (K := K) basis
           allowed.reverse []) : Int) := by
   have hc := placed_centered_residual_le_charges (K := K) basis
-  have hcharge := placed_defect_charge_load_bound (K := K) basis
+  have hcharge := placed_defect_charge_load_bound (K := K) basis usePosition
   have hchargeInt :
       (singleChargeAfter K [] [] (placed basis) : Int) +
         (bothChargeAfter K [] [] (placed basis) : Int) +
         (bothLoadAfter K [] [] (placed basis) : Int) ≤
-      (bothValueAfter K [] (placed basis) : Int) +
+      (bothValueAfter K (placedChargeValue (K := K) basis usePosition) [] (placed basis) : Int) +
         ((23 * ((stepsAfter K [] (placed basis)).map
           fun s => s.kind.singleBit).sum : Nat) : Int) +
         (((searchOrder.map (placedBothCount (K := K) basis)).sum *
@@ -1435,14 +1556,15 @@ theorem placed_centered_residual_le_double_penalized_profile
       (placedDefectPairCount (K := K) basis : Int) := by
     exact_mod_cast hbudget
   have hparts := placed_both_value_eq_edges (K := K) basis
+    (placedChargeValue (K := K) basis usePosition)
   linarith
 
 theorem placed_centered_residual_le_mixed_profile_of_penalty_identity
-    (basis : Pair → Option (V × V)) :
+    (basis : Pair → Option (V × V)) (usePosition : Bool) :
     -2 * (placedActiveCount basis : Int) +
         ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
       -(placedActiveCount basis : Int) +
-        score (fun _ => 0) searchOrder
+        score (placedChargeValue (K := K) basis usePosition) (fun _ => 0) searchOrder
           (searchOrder.map (placedBothCount (K := K) basis)) +
         (((searchOrder.map (placedBothCount (K := K) basis)).sum *
           (2 * placedActiveCount basis -
@@ -1451,9 +1573,11 @@ theorem placed_centered_residual_le_mixed_profile_of_penalty_identity
         (23 * ((stepsAfter K [] (placed basis)).map
           fun s => s.kind.singleBit).sum : Nat) := by
   have hvalue := placed_both_value_eq_profileGross (K := K) basis
+    (placedChargeValue (K := K) basis usePosition)
   have hprofile := placed_profile (K := K) basis
-  have hscore := score_eq_profileGross_sub_load_and_pair_penalty hprofile (fun _ => 0)
-  have hbound := placed_centered_residual_le_double_penalized_profile (K := K) basis
+  have hscore := score_eq_profileGross_sub_load_and_pair_penalty
+    (placedChargeValue (K := K) basis usePosition) hprofile (fun _ => 0)
+  have hbound := placed_centered_residual_le_double_penalized_profile (K := K) basis usePosition
   have hprofilePenalty := placed_both_profile_penalty_identity (K := K) basis
   have hpenalty : profileEndpointLoadPenalty (fun _ => 0) searchOrder
         (searchOrder.map (placedBothCount (K := K) basis)) +
@@ -1473,9 +1597,9 @@ theorem placed_centered_residual_le_mixed_profile_of_penalty_identity
         (bothDoubleBlocks (contextualPairStepBlocks (K := K) basis allowed.reverse []) : Int) := by
     exact_mod_cast hpenalty
   have hscore' :
-      score (fun _ => 0) searchOrder
+      score (placedChargeValue (K := K) basis usePosition) (fun _ => 0) searchOrder
           (searchOrder.map (placedBothCount (K := K) basis)) =
-        profileGross searchOrder (searchOrder.map (placedBothCount (K := K) basis)) -
+        profileGross (placedChargeValue (K := K) basis usePosition) searchOrder (searchOrder.map (placedBothCount (K := K) basis)) -
           (bothLoadAfter K [] [] (placed basis) : Int) -
           (bothDoubleBlocks (contextualPairStepBlocks (K := K) basis allowed.reverse []) : Int) := by
     rw [hscore]
@@ -1506,11 +1630,12 @@ theorem placed_arun_remainder_identity (basis : Pair → Option (V × V)) :
   rw [hsum]
   ring
 
-set_option maxHeartbeats 2000000 in
-theorem placed_residual_constant_33 (basis : Pair → Option (V × V)) :
+set_option maxHeartbeats 6000000 in
+private theorem placed_residual_constant (basis : Pair → Option (V × V))
+    (usePosition : Bool) :
     -2 * (placedActiveCount basis : Int) +
         ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
-      33 * ((((stepsAfter K [] (placed basis)).map
+      (if usePosition then 31 else 33) * ((((stepsAfter K [] (placed basis)).map
         fun s => s.kind.singleBit).sum : Int) +
         2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) := by
   let ms := searchOrder.map (placedBothCount (K := K) basis)
@@ -1545,28 +1670,20 @@ theorem placed_residual_constant_33 (basis : Pair → Option (V × V)) :
     dsimp [n₁, m]
     omega
   have hbound := placed_centered_residual_le_mixed_profile_of_penalty_identity
-    (K := K) basis
+    (K := K) basis usePosition
   have hbound' := hbound
-  change R ≤ -(m : Int) + score (fun _ => 0) searchOrder ms +
+  change R ≤ -(m : Int) + score (placedChargeValue (K := K) basis usePosition) (fun _ => 0) searchOrder ms +
       ((ms.sum * (2 * m - (n₁ + ms.sum)) : Nat) : Int) +
       ((23 * n₁ : Nat) : Int) at hbound'
-  have hprod : ((ms.sum * (2 * m - (n₁ + ms.sum)) : Nat) : Int) =
-      (ms.sum : Int) * (2 * (m : Int) - (n₁ : Int) - (ms.sum : Int)) := by
-    rw [Nat.cast_mul, Nat.cast_sub hnat, Nat.cast_add, Nat.cast_mul]
-    ring
   have h23 : ((23 * n₁ : Nat) : Int) = 23 * (n₁ : Int) := by
     rw [Nat.cast_mul]
     norm_num
-  rw [hprod, h23] at hbound'
-  change R ≤ -(m : Int) + score (fun _ => 0) searchOrder ms +
-      (ms.sum : Int) * (2 * (m : Int) - (n₁ : Int) - (ms.sum : Int)) +
-      23 * (n₁ : Int) at hbound'
-  have hmixed := mixed_arithmetic hprof m n₁ hm R hbound'
-  have hmixed' : -2 * (placedActiveCount basis : Int) +
-      ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
-    33 * ((n₁ : Int) + 2 * (ms.sum : Int)) := by
-    change R ≤ 33 * ((n₁ : Int) + 2 * (ms.sum : Int))
-    exact hmixed
+  rw [Nat.cast_mul, h23] at hbound'
+  let q := placedNondefSlots (K := K) basis
+  have hq : q + n₁ + ms.sum = 2 * m := by
+    change 2 * m - (n₁ + ms.sum) + n₁ + ms.sum = 2 * m
+    rw [Nat.add_assoc, Nat.sub_add_cancel hnat]
+  have hmixed := profile_arithmetic usePosition hprof m n₁ q hm hq R hbound'
   have hcastn₁ : (n₁ : Int) =
       ((stepsAfter K [] (placed basis)).map
         fun s => (s.kind.singleBit : Int)).sum := by
@@ -1575,7 +1692,23 @@ theorem placed_residual_constant_33 (basis : Pair → Option (V × V)) :
     | nil => rfl
     | cons s ss ih => simp [ih]
   rw [← hcastn₁]
-  exact hmixed'
+  exact hmixed
+
+theorem placed_residual_constant_33 (basis : Pair → Option (V × V)) :
+    -2 * (placedActiveCount basis : Int) +
+        ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
+      33 * ((((stepsAfter K [] (placed basis)).map
+        fun s => s.kind.singleBit).sum : Int) +
+        2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) :=
+  placed_residual_constant (K := K) basis false
+
+theorem placed_residual_constant_31 (basis : Pair → Option (V × V)) :
+    -2 * (placedActiveCount basis : Int) +
+        ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
+      31 * ((((stepsAfter K [] (placed basis)).map
+        fun s => s.kind.singleBit).sum : Int) +
+        2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) :=
+  placed_residual_constant (K := K) basis true
 
 theorem placed_nondirect_exponent_transfer_33
     (basis : Pair → Option (V × V)) (D : Int) (hD : 33 ≤ D)
@@ -1611,6 +1744,20 @@ theorem placed_nondirect_exponent_transfer_33
           ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
       -D + 33
   simpa only [d, R, List.map_map, Function.comp_def] using h
+
+theorem placed_nondirect_exponent_transfer_31
+    (basis : Pair → Option (V × V)) (D : Int) (hD : 31 ≤ D)
+    (hd : 1 ≤
+      (((stepsAfter K [] (placed basis)).map
+        fun s => s.kind.singleBit).sum : Int) +
+        2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) :
+    -D * ((((stepsAfter K [] (placed basis)).map
+      fun s => s.kind.singleBit).sum : Int) +
+      2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) +
+        (-2 * (placedActiveCount basis : Int) +
+          ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
+      -D + 31 := by
+  exact exponent_transfer_31 D _ _ hD hd (placed_residual_constant_31 (K := K) basis)
 
 theorem placed_defect_profile_identity (basis : Pair → Option (V × V)) :
     ((stepsAfter K [] (placed basis)).map
