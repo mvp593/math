@@ -1,0 +1,273 @@
+Source-only linked check: /tmp/MatroidLinkedihqyr5zu.lean
+Using hash-pinned binary snapshot: TightCorner.RecordSeed
+Using hash-pinned binary snapshot: TightCorner.RetainedReconstruction
+Using hash-pinned binary snapshot: TightCorner.PairedPivotAffine
+Using hash-pinned binary snapshot: TightCorner.NominalGenerators
+Using hash-pinned binary snapshot: TightCorner.RecordRoleProbability
+Using hash-pinned binary snapshot: TightCorner.RoleTiltBridge
+Using hash-pinned binary snapshot: TightCorner.TargetBridge
+Using hash-pinned binary snapshot: TightCorner.RecordRoleProbability
+Using hash-pinned binary snapshot: TightCorner.RoleTilt
+Using hash-pinned binary snapshot: TightCorner.RecordSignPatterns
+Using hash-pinned binary snapshot: TightCorner.RecordSeed
+Using hash-pinned binary snapshot: TightCorner.RecordSignPatterns
+Using hash-pinned binary snapshot: TightCorner.RetainedReconstruction
+Using hash-pinned binary snapshot: TightCorner.RecordSignPatterns
+/tmp/MatroidLinkedihqyr5zu.lean:21:0: warning: 
+'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+/tmp/MatroidLinkedihqyr5zu.lean:898:37: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:915:44: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:924:19: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:947:55: warning: `if_false` has been deprecated: Use `ite_false` instead
+/tmp/MatroidLinkedihqyr5zu.lean:898:52: warning: Unused tactic linter: `rfl` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:898:52: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:1374:16: warning: Try `simp at hs` instead of `simpa using hs`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/tmp/MatroidLinkedihqyr5zu.lean:1329:21: warning: Variable name `hg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/MatroidLinkedihqyr5zu.lean:1404:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/MatroidLinkedihqyr5zu.lean:1451:50: warning: `if_true` has been deprecated: Use `ite_true` instead
+/tmp/MatroidLinkedihqyr5zu.lean:1734:17: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/tmp/MatroidLinkedihqyr5zu.lean:1734:17: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/tmp/MatroidLinkedihqyr5zu.lean:1890:62: warning: `if_false` has been deprecated: Use `ite_false` instead
+/tmp/MatroidLinkedihqyr5zu.lean:1789:51: warning: Variable name `hgap` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hgap
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/MatroidLinkedihqyr5zu.lean:1870:16: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi, show ¬a + 2 ≤ a by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:1903:23: warning: This simp argument is unused:
+  t₂
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [c₂, t₂₀, chenPhaseTime, hai]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:1863:19: warning: Unused tactic linter: `decide` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:1865:29: warning: Unused tactic linter: `decide` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:1863:19: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:1865:29: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:2274:16: warning: This simp argument is unused:
+  mem_range_self
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:2924:63: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/tmp/MatroidLinkedihqyr5zu.lean:2927:68: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/tmp/MatroidLinkedihqyr5zu.lean:3000:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/MatroidLinkedihqyr5zu.lean:3551:6: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:3561:79: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:3703:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:3710:17: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:3952:65: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/MatroidLinkedihqyr5zu.lean:4093:32: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4111:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4112:37: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4238:34: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4321:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4321:18: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4322:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4322:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:4294:56: warning: Unused tactic linter: `intro _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4294:65: warning: Unused tactic linter: `exact (hvalid r R hR).1` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4295:58: warning: Unused tactic linter: `intro _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4295:67: warning: Unused tactic linter: `exact (hvalid r R hR).2.1` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4296:58: warning: Unused tactic linter: `intro _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4296:67: warning: Unused tactic linter: `exact (hvalid r R hR).2.2` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4297:58: warning: Unused tactic linter: `intro _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4297:67: warning: Unused tactic linter: `exact ha r R hR` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4294:56: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4294:65: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4295:58: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4295:67: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4296:58: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4296:67: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4297:58: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4297:67: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4586:8: warning: This simp argument is unused:
+  Fintype.card_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:4596:24: warning: This simp argument is unused:
+  Fintype.sum_bool
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [uniformAverage, add_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:4756:10: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:4756:10: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:5191:45: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:5272:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:5277:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:5286:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:5289:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:5907:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:5909:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:5917:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/MatroidLinkedihqyr5zu.lean:6000:42: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:6080:44: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:6081:20: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/tmp/MatroidLinkedihqyr5zu.lean:6082:27: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:6104:55: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:6104:55: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/tmp/MatroidLinkedihqyr5zu.lean:6181:61: warning: This simp argument is unused:
+  Rat.cast_div
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [chenPhaseCoeff, chenMainCoeff, chenBeta, coeff, Rat.cast_mul, Rat.cast_sub, Rat.cast_one,
+    Rat.cast_pow, Rat.cast_natCast, Rat.cast_inv, div_eq_mul_inv, mul_inv_rev]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:6237:14: warning: This simp argument is unused:
+  Fintype.card_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Seed, div_eq_mul_inv, one_div, inv_pow, mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:6237:48: warning: This simp argument is unused:
+  one_div
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Seed, Fintype.card_fun, div_eq_mul_inv, inv_pow, mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/MatroidLinkedihqyr5zu.lean:6250:72: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+/tmp/MatroidLinkedihqyr5zu.lean:6253:61: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+/tmp/MatroidLinkedihqyr5zu.lean:6299:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+'OAI.MatroidProphet.oneSample_matroid_prophet_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+oneSample_matroid_prophet_record : OneSampleAt ↑TightCorner.recordRatio
+oneSampleAt_forget_seed_spec oneSample_matroid_prophet_record : OneSampleAtAnySeed ↑TightCorner.recordRatio
+oneSampleAtAnySeed_upstream : OneSampleAtAnySeed (2 ^ 310)⁻¹ = OneSampleChallenge
+TightCorner.coeff_eq_recordRatio : TightCorner.coeff TightCorner.B = TightCorner.recordRatio
+def OAI.MatroidProphet.OneSampleAt.{u} : ℝ → Prop :=
+fun c =>
+  ∀ (n : ℕ) (M : Matroid (Fin n)),
+    M.E = Set.univ →
+      ∃ bits ν,
+        bits = 47 * n + 27 ∧
+          ν = bernoulliSeedLaw (fun x => 1 / 2) ⋯ ⋯ ∧
+            MeasureTheory.IsProbabilityMeasure ν ∧
+              ∃ A,
+                Feasible M A ∧
+                  ∀ {Ω : Type u} [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+                    [MeasureTheory.IsProbabilityMeasure μ] (S V : Ω → Weights n) (R : Ω → Seed bits),
+                    Measurable S →
+                      Measurable V →
+                        Measurable R →
+                          (∀ᵐ (ω : Ω) ∂μ, ∀ (e : Fin n), 0 ≤ S ω e) →
+                            (∀ᵐ (ω : Ω) ∂μ, ∀ (e : Fin n), 0 ≤ V ω e) →
+                              ProbabilityTheory.iIndepFun (pairedCoordinates S V) μ →
+                                (∀ (e : Fin n),
+                                    MeasureTheory.Measure.map (fun ω => S ω e) μ =
+                                      MeasureTheory.Measure.map (fun ω => V ω e) μ) →
+                                  ProbabilityTheory.IndepFun (fun ω => (S ω, V ω)) R μ →
+                                    MeasureTheory.Measure.map R μ = ν →
+                                      MeasureTheory.Integrable (fun ω => optimum M (V ω)) μ →
+                                        ∀ (π : Ω → ArrivalOrder n),
+                                          Measurable π →
+                                            MeasureTheory.Integrable (fun ω => reward A (R ω) (S ω) (V ω) (π ω)) μ ∧
+                                              c * ∫ (ω : Ω), optimum M (V ω) ∂μ ≤
+                                                ∫ (ω : Ω), reward A (R ω) (S ω) (V ω) (π ω) ∂μ
+Check peak sampled RSS: 6713 MiB
