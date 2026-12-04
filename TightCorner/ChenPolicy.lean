@@ -218,16 +218,16 @@ theorem rounded_selection_le_mainReward (M : Matroid (Fin n)) (hE : M.E = Set.un
   rw [hiddenReward, mainHidden_accepted_eq_selection]
   exact Finset.sum_le_sum (fun e _ => rounded_le q (hw e))
 
-noncomputable def maxHidden (M : Matroid (Fin n)) (q : ℕ) :
-    HiddenRule n (47 * n + 27) :=
-  Maximum.maximumHidden M (fun x => Priority.asLevel (level q x))
-    ((measurable_of_countable Priority.asLevel).comp (measurable_level q))
+noncomputable def maxHidden (M : Matroid (Fin n)) : HiddenRule n (47 * n + 27) :=
+  Maximum.maximumHidden M (fun x => Priority.asLevel (roundedLevel (theta : ℝ) (x / 1)))
+    ((measurable_of_countable Priority.asLevel).comp
+      ((measurable_roundedLevel (theta : ℝ)).comp (measurable_id.div_const (1 : ℝ))))
     (fun a => a ≠ ⊥) (fun r => maxMask (recordSeedEquiv n r))
 
 noncomputable def phaseHidden (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ) :
     HiddenRule n (47 * n + 27) :=
   branchHiddenRule (fun r => improvedBranch (recordSeedEquiv n r))
-    (maxHidden M q) (mainHidden M hE q)
+    (maxHidden M) (mainHidden M hE q)
 
 theorem phaseHidden_feasible (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ)
     (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : Seed (47 * n + 27))

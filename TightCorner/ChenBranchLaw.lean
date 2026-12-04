@@ -60,12 +60,12 @@ private theorem uniformAverage_branch (a b : ℝ) :
       (1 - (improvedBranchProb : ℝ)) * b + (improvedBranchProb : ℝ) * a := by
   classical
   let P := fun v : Fin 18 → Bool => recordBitCode v < improvedBranchCut
-  have hP : (univ.filter P).card = 8 := recordBitCode_lt_card 18 improvedBranchCut (by norm_num [improvedBranchCut])
+  have hP : (univ.filter P).card = 2 := recordBitCode_lt_card 18 improvedBranchCut (by norm_num [improvedBranchCut])
   have hN := card_filter_add_card_filter_not (s := (univ : Finset (Fin 18 → Bool))) P
   rw [hP] at hN
   have hCard : Fintype.card (Fin 18 → Bool) = 2 ^ 18 := by simp
   rw [card_univ, hCard] at hN
-  have hN' : (univ.filter (fun v => ¬ P v)).card = 262136 := by omega
+  have hN' : (univ.filter (fun v => ¬ P v)).card = 262142 := by omega
   change uniformAverage (fun v => if P v then a else b) = _
   rw [uniformAverage, sum_ite, sum_const, sum_const, hP, hN', hCard]
   norm_num [nsmul_eq_mul, improvedBranchProb, improvedBranchCut] <;> ring

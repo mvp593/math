@@ -2,17 +2,21 @@
 
 For an arbitrary finite matroid, one sample per element suffices to guarantee
 the [exact fraction](improved_fraction.txt) of expected offline optimum,
-approximately 5.1152283934441144515 × 10⁻¹⁰. This is the
-[previous leaderboard fraction](reference/matroid-prophet-tight-corner-352d725190832358c125dca80350d7baa899317d/exact_fraction.txt)
-multiplied by `262136 / 262121` (a relative improvement of about 0.00572%).
+approximately 5.1153454753037623621 × 10⁻¹⁰. This is the
+[original leaderboard fraction](reference/matroid-prophet-tight-corner-352d725190832358c125dca80350d7baa899317d/exact_fraction.txt)
+multiplied by `262142 / 262121`: about 0.00801% above that fraction and
+0.00229% above the earlier eight-code bound.
 The arrival order may depend on the samples, live values, and entire random
 seed. The policy uses exactly 47n+27 independent fair bits.
 
-The proof changes only the maximum-branch threshold from 23 to 8 out of
-`2^18` codes; the main-branch mask rates are unchanged. The maximum branch
-still cancels the full maximum-label deficit, so running the main branch more
-often strictly improves the bound. Lean checks both the cancellation and the
-[strict rational comparison](TightCorner/BranchRetune.lean).
+The maximum branch uses the fine grid with ratio `261/256`, independently
+of the random phase. The sum of coarse-grid maxima across phases is at most
+`261/5` times the fine-grid maximum, by monotonicity and a geometric sum.
+The quarter guarantee on the fine grid therefore pays the main branch's
+maximum-label deficit after averaging over phases. This permits a threshold
+of just 2 out of `2^18` codes, down from 8, without changing any main-branch
+mask rates. Lean verifies the cancellation and the
+[strict rational improvement](TightCorner/BranchRetune.lean).
 
 - [Trusted definitions and rational score](TrustedStatement.lean) `Bound c`
 - [Scored theorem at the improved exact fraction](Submission.lean) `Race.bound`

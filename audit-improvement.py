@@ -23,13 +23,14 @@ def main():
     fields = RECORD.read_text().splitlines()
     record = Fraction(int(fields[fields.index('numerator:') + 1]),
                       int(fields[fields.index('denominator:') + 1]))
-    original_branch, improved_branch = Fraction(23, 2**18), Fraction(8, 2**18)
+    original_branch, previous_branch, improved_branch = (Fraction(k, 2**18) for k in (23, 8, 2))
     multiplier = (1 - improved_branch) / (1 - original_branch)
+    previous_multiplier = (1 - previous_branch) / (1 - original_branch)
     improved = record * multiplier
     if args.fraction:
         print(fraction_file(improved), end='')
         return
-    if not improved > record > 0:
+    if not improved > record * previous_multiplier > record > 0:
         raise SystemExit('coefficient did not strictly improve')
     if (ROOT / 'improved_fraction.txt').read_text() != fraction_file(improved):
         raise SystemExit('improved_fraction.txt does not reproduce the coefficient')
@@ -37,7 +38,10 @@ def main():
         ctx.prec = 30
         rate = Decimal(improved.numerator) / Decimal(improved.denominator)
         gain = 100 * (Decimal(multiplier.numerator) / Decimal(multiplier.denominator) - 1)
-        print(f'PASS: C_improved = C_record * {multiplier} = {rate:.20g}; gain {gain:.12g}%.')
+        relative = multiplier / previous_multiplier - 1
+        incremental = 100 * Decimal(relative.numerator) / Decimal(relative.denominator)
+        print(f'PASS: C_improved = C_record * {multiplier} = {rate:.20g}; '
+              f'gain {gain:.12g}% over the record and {incremental:.12g}% over the previous bound.')
 
 
 if __name__ == '__main__':
