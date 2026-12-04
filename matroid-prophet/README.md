@@ -6,26 +6,25 @@ of expected offline optimum, approximately 5.114935688794994675 × 10⁻¹⁰.
 The arrival order may depend on the samples, live values, and entire random
 seed. The policy uses exactly 47n+27 independent fair bits.
 
-- [Closed theorem](TightCorner/ChenFixedVector.lean) `OAI.MatroidProphet.oneSample_matroid_prophet_record`
-- [Exact statement and upstream comparator bridge](TightCorner/Reduction.lean)
-- [Lean audit](TightCorner/RecordAudit.lean) and [local receipt](audit/record-lean.log)
-- [Scalar and model audit](audit/record-scalar-model.log)
-
-The local source-linked audit passed with Lean 4.34.1 and Mathlib
-`d13f23b723b8a846827a245b89c10fc7d3f11612`, using pinned compiled imports.
-The theorem’s transitive axioms are `propext`, `Classical.choice`, and
-`Quot.sound`.
+- [Trusted definitions and rational score](TrustedStatement.lean) `Bound c`
+- [Scored theorem at the exact fraction](Submission.lean) `Race.bound`
+- [One-element control](SubmissionControls.lean) `¬ Bound c` for `1 < c`
+- [Stronger fair-seed theorem](TightCorner/ChenFixedVector.lean) and
+  [bridge to the published comparator](TightCorner/Reduction.lean)
 
 ## Rebuild
 
-With the toolchain in `lean-toolchain` active, run these commands from this
-directory. The first command fetches the pinned Mathlib cache.
+Run `lake build` from this directory with the toolchain in `lean-toolchain`.
+The package includes the proof sources and pins Mathlib at
+`d13f23b723b8a846827a245b89c10fc7d3f11612`. Run `lake exe cache get`
+before the build if a Mathlib cache is available. By default, Lake builds
+the submission and the [Lean audit](TightCorner/RecordAudit.lean), which
+prints the transitive axioms and checks the comparator bridge.
+`./build-milestones.sh` separately checks the scalar certificate, the
+comparator definitions, and the exact fraction.
 
-```sh
-lake exe cache get
-lake build TightCorner.RecordAudit
-./build-milestones.sh
-```
+Original contributions are available under [Apache-2.0](LICENSE). See
+[NOTICE.md](NOTICE.md) for upstream licenses.
 
 ## Attribution
 

@@ -1,5 +1,5 @@
 name = "matroidProphetRecord"
-defaultTargets = ["TightCorner.RecordAudit"]
+defaultTargets = ["Submission", "TightCorner.RecordAudit"]
 
 [[require]]
 name = "mathlib"
@@ -12,3 +12,12 @@ srcDir = "sources/bottlebrushes/lean"
 
 [[lean_lib]]
 name = "TightCorner"
+
+[[lean_lib]]
+name = "TrustedStatement"
+
+[[lean_lib]]
+name = "SubmissionControls"
+
+[[lean_lib]]
+name = "Submission"

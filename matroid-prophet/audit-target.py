@@ -4,35 +4,23 @@ from pathlib import Path
 import hashlib
 import re
 
-trusted_path = Path("reference/lean/ComparatorChallenges/MatroidProphet.lean")
-trusted_bytes = trusted_path.read_bytes()
-expected_sha256 = "2bdb8a904832c5bc8e380d85951cca6f7cf535fc0c882b2b41384c2197dcadfa"
-if hashlib.sha256(trusted_bytes).hexdigest() != expected_sha256:
-    raise SystemExit("trusted comparator file hash differs from audited upstream commit")
-trusted = trusted_bytes.decode()
+trusted = Path("TrustedStatement.lean").read_text()
+upstream_block = "abbrev Weights " + trusted.split("abbrev Weights ", 1)[1].split(
+    "def OneSampleAtAnySeed.", 1
+)[0]
+expected_sha256 = "1e1cebc26948c0d947cd13dbb29862490f68cf92c1140c052fb417a10252ea7c"
+if hashlib.sha256(upstream_block.encode()).hexdigest() != expected_sha256:
+    raise SystemExit("trusted definitions differ from the audited upstream comparator")
 bridge = Path("TightCorner/Reduction.lean").read_text()
 
 def definition(src: str, name: str) -> str:
-    m = re.search(rf"^def {re.escape(name)}(?:\.|\s)[^\n]*: Prop :=.*?(?=^(?:theorem|/--|end\b))", src, re.M | re.S)
+    m = re.search(rf"^def {re.escape(name)}(?:\.|\s)[^\n]*: Prop :=.*?(?=^(?:def|theorem|/--|end\b))", src, re.M | re.S)
     if not m:
         raise SystemExit(f"cannot locate proposition {name}")
     return m.group(0).rstrip()
 
-model_path = "lean/OAI/Probability/MatroidProphet/Model.lean"
-models = [Path(root, model_path) for root in ("reference", "sources/bottlebrushes")]
-def model_declarations(src: str) -> str:
-    if "abbrev Weights " not in src or "def OneSampleChallenge." not in src:
-        raise SystemExit("cannot find audited model declaration block")
-    return src.split("abbrev Weights ", 1)[1].split("def OneSampleChallenge.", 1)[0]
-
 upstream = definition(trusted, "OneSampleChallenge")
-for path in models:
-    model = path.read_text()
-    if model_declarations(trusted) != model_declarations(model):
-        raise SystemExit(f"model declarations differ from the trusted comparator: {path}")
-    if definition(model, "OneSampleChallenge") != upstream:
-        raise SystemExit(f"model challenge differs from the trusted comparator: {path}")
-parameterized = definition(bridge, "OneSampleAtAnySeed")
+parameterized = definition(trusted, "OneSampleAtAnySeed")
 expected = upstream.replace("OneSampleChallenge", "OneSampleAtAnySeed")
 expected = expected.replace("def OneSampleAtAnySeed.{u} :", "def OneSampleAtAnySeed.{u} (c : ℝ) :")
 expected = expected.replace("((2 : ℝ) ^ 310)⁻¹ *", "c *")
@@ -87,6 +75,10 @@ except (ValueError, IndexError):
     raise SystemExit("cannot parse the pinned exact-record exact_fraction.txt")
 if lean_ratio != trusted_ratio:
     raise SystemExit("Lean recordRatio differs from the pinned exact-record fraction")
+submission = Path("Submission.lean").read_text()
+score = re.search(r"theorem bound : Bound \(\s*([0-9]+)\s*/\s*([0-9]+)\)", submission)
+if not score or (int(score[1]), int(score[2])) != trusted_ratio:
+    raise SystemExit("Race.bound differs from the pinned exact-record fraction")
 final = Path("TightCorner/ChenFixedVector.lean").read_text()
 if not re.search(
     r"^namespace OAI\.MatroidProphet\s+.*?^theorem oneSample_matroid_prophet_record\s*:\s*"
