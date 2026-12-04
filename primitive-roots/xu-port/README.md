@@ -152,14 +152,10 @@ coefficient-family conventions must still be matched to the candidate route.
 
 ## Candidate count and progression
 
-Run `./check-bhargava.sh` for the offline cross-archive check. The script
-verifies the archive hash, applies the single Mathlib API port in
-`bhargava-4341.patch`, extracts Xu's finite CRT construction from the hashed
-archive, and compiles both on the handoff toolchain. Set `BUILD_DIR` to reuse
-an existing compatible build directory. Set `LEAN_PACKAGES` to a
-package root containing the pinned `mathlib` checkout and compatible prebuilt
-package dependencies when the default cache contains oleans from another Lean
-version; the closure builder checks the Mathlib revision and compiler version. `CandidateBridge.lean`
+The package review build checks these bridges against the checked-in
+sieve and support sources. See the [rebuild instructions](../README.md).
+
+`CandidateBridge.lean`
 identifies the manuscript count exactly with the finite count in
 `PrimitiveRootPrimes.lean`. `ProgressionBridge.lean` proves the manuscript's
 `SourceLemma2_4` without extra assumptions. `WeightIdentity.lean` checks the
@@ -185,23 +181,12 @@ bound. `RoughDiscrepancyBridge.lean` proves exact equality of the manuscript's r
 input: the logarithmic prime-moment bound from the pinned PNT archive, the
 square-factor estimate on the actual unmarked interval, and the Euler-product
 lower bound from the ordinary Mertens upper and lower bounds. The theorem is
-checked with warnings as errors and uses only standard Lean axioms. To include these
-Xu/PNT-backed targets in the offline check, set `XU_ROOT` to the
-extracted Xu source root and `OAI_ROOT`/`PNT_ROOT` to their extracted source
-roots; without the optional roots, the check still runs the Bhargava/OAI
-bridge targets. The exact target still requires the remaining analytic inputs of
-`Artin.AcceptedSieveSources` and the conditional `SplittingBridge.lean` endpoint
-against the widened splitting theorem; see the reproducible separate Batteries
-build above.
+checked with warnings as errors and uses only standard Lean axioms.
 
 `BlockBridge.lean` checks `SourceLemma11_1` with the actual archived finite
 mass and remainder definitions. `MarkedDefinitionsBridge.lean` checks exact
 agreement of the closed bands, their mass and weight, the rough cutoff, and
-the selector invariance and dyad conventions. To reproduce, include the
-extracted and patched Bhargava `artin_lean` directory and this `xu-port`
-directory as additional `--root` arguments, and `BlockBridge`,
-`MarkedDefinitionsBridge`, `ClassicalMertensBridge`, `BandMassBridge`, and
-`PrimeDistributionBridge` and `RoughDensityBridge` as targets in the import-closure command. `ClassicalMertensBridge.lean`
+the selector invariance and dyad conventions. `ClassicalMertensBridge.lean`
 proves the Euler product limit and both weak bounds, shifted prime Mertens,
 and the uniform prime-block estimate; `BandMassBridge.lean` proves both
 band-mass fields. `RoughDensityBridge.lean` identifies the exact simplex densities across the archives, and discharges density continuity, the rapid Buchstab bound, and density nonnegativity from Xu's proved rough-density lemmas.
