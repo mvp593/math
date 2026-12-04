@@ -1,16 +1,19 @@
-# Lean proof of an improved Sidorenko residual estimate
+# Lean proof of the Sidorenko residual bound at 28
 
-For the 35-vertex, 66-edge Sidorenko counterexample, the sequential remainder satisfies $2R\le57d$. When $D\ge29$ and $d\ge1$, the residual exponent satisfies $-Dd+R\le-D+22$. In particular, $C=29$ works in the form $-Dd+R\le-D+C$ for $D\ge C$. The first even $D$ for this estimate is 30. [Race page](https://bigospeedrun.com/other/sidorenko)
+For the 35-vertex, 66-edge Sidorenko counterexample, the sequential remainder satisfies $R\le28d$. For positive defect, the residual exponent satisfies $-Dd+R\le-D+27$ at $D\ge28$ and $-Dd+R\le-D+20$ at $D\ge29$. Thus the same-constant formulation $-Dd+R\le-D+C$ for $D\ge C$ improves from $C=29$ to $C=28$. The first even $D$ for this counting step is 28. [Race page](https://bigospeedrun.com/other/sidorenko)
 
 ## Proof
 
-For an ordered choice of vectors on the admissible pairs, $R$ is $-2m$ plus the sum of the sequential residual terms, where $m$ is the number of active pairs. The defect $d$ counts one unit per single defect and two units per double defect. Arun's sequential count permits a fixed order on the active pairs. The new order puts the largest endpoint degree sums first and reorders the remaining pairs to reduce the largest charges. Lean checks that this order permutes the admissible pairs derived from the original cuts. [Pair order](Sidorenko/Graph.lean)
+For an ordered choice of vectors on the admissible pairs, $R$ is $-2m$ plus the sum of the sequential residual terms, where $m$ is the number of active pairs. The defect $d$ counts one unit per single defect and two units per double defect. Arun's sequential count permits a fixed order on the active pairs. The order puts the highest-degree pairs first and arranges the later pairs to limit their placement charges. Lean checks that this order permutes the admissible pairs derived from the original cuts. [Pair order](Sidorenko/Graph.lean)
 
-For a pair $e$ at zero-based position $i$, the earlier-slot cap on global rank is $2i+1$. Writing $s$ for the number of nondefective slots and $v_e$ for the original edge score, the proof uses the exact adjusted score $\min\{v_e,\max(0,v_e+2i+1-s)\}$. The branch-and-bound certificate checks the resulting arithmetic for $s\ge45$, and linear bounds cover the smaller cases. [Certificate](Sidorenko/Certificate.lean)
+A pair at position $i$, starting from zero, has $2i$ slots on earlier pairs. A single defect sends outgoing weight through the endpoint where its local rank grows. The other endpoint has prior rank at most $2i+1$, which reduces the maximum single-defect charge to 18.
 
-- [`placed_arun_remainder_identity`](Sidorenko/ResidualBridge.lean) reassembles Arun's remainder from the sequential terms.
-- [`placed_residual_ratio_57_2`](Sidorenko/ResidualBridge.lean) gives $2R\le57d$.
-- [`placed_nondirect_exponent_transfer_22`](Sidorenko/ResidualBridge.lean) gives $-Dd+R\le-D+22$ for $D\ge29$ and $d\ge1$. The certificate also proves the inequality $R\le29d-7$ for positive defect, which gives the transfer.
+For a pair with exactly one double-defect slot, the budget allows one unit for the other slot on that pair. If both slots are double defects, the other slot adds no global rank and contributes no extra weight in the reverse count. With $q$ nondefective slots and original edge score $v_e$, the resulting adjusted edge score is $\min\{v_e,\max(0,v_e+2i-q)\}$. Branch-and-bound certifies the arithmetic for $q\ge43$. Linear bounds cover smaller $q$. [Certificate](Sidorenko/Certificate.lean)
+
+- [`placed_arun_remainder_identity`](Sidorenko/ResidualBridge.lean) expresses Arun's remainder in terms of the sequential ranks.
+- [`placed_residual_constant_28`](Sidorenko/ResidualBridge.lean) proves $R\le28d$.
+- [`placed_nondirect_exponent_transfer_27`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+27$ for $D\ge28$ and $d\ge1$.
+- [`placed_nondirect_exponent_transfer_20`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+20$ for $D\ge29$ and $d\ge1$.
 - [`placed_defect_profile_identity`](Sidorenko/ResidualBridge.lean) identifies $d$ with the sum of the local ranks minus twice the global rank.
 
 The scope is the sequential rank and remainder calculation. Its use as an orbit-counting bound inherits the source argument’s reduction to these sequences, including the nondirectness-to-positive-defect implication, the Lagrangian and center counts, and normalization over basis choices. The package includes a separate finite-field basis-counting lemma. The count of complete orbit families and the dimension sufficient for the full counterexample remain outside this formalization. Big O Speedrun’s verifier currently has no trusted declaration for this residual-constant race. [Verifier](https://github.com/bigospeedrun/verifier)
@@ -31,4 +34,4 @@ If the pinned Mathlib dependency cache already exists, point `SIDORENKO_PACKAGES
 - floration’s $C=33$ argument supplies the rank, reverse-counting, and branch-and-bound refinements. [Pinned source](https://github.com/floration/bigOspeedrunning/tree/981438ee549e4568d16d54d74dbd93ab057b8207/sidorenko)
 - Rohan Arun’s $C=189$ argument supplies the type-sequence counting framework and remainder formula. [Pinned source](https://github.com/rohanarun/sidorenko-template-refinements/tree/5ca68cb81cfcd7f1b32102b93e186b2b51d5e2f8)
 - OpenAI’s original preprint supplies the counterexample graph and cuts. [Pinned paper](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026/paper.pdf)
-- The Lean formalization and the new bounds were developed with AI assistance.
+- The Lean formalization was prepared with Codex assistance.

@@ -9,3 +9,6 @@ import Sidorenko.ResidualBridge
 #print axioms Sidorenko.placed_nondirect_exponent_transfer_33
 #print axioms Sidorenko.placed_residual_ratio_57_2
 #print axioms Sidorenko.placed_nondirect_exponent_transfer_22
+#print axioms Sidorenko.placed_residual_constant_28
+#print axioms Sidorenko.placed_nondirect_exponent_transfer_27
+#print axioms Sidorenko.placed_nondirect_exponent_transfer_20

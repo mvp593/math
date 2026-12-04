@@ -361,8 +361,22 @@ theorem exponent_transfer (D d R : Int) (hD : 33 ≤ D) (hd : 1 ≤ d)
   have h : 0 ≤ (D - 33) * (d - 1) := mul_nonneg (by omega) (by omega)
   nlinarith only [h, hR]
 
-/-- The most slots that can precede a vector on this pair in placement order. -/
-def precedingSlots (e : Pair) : Nat := 2 * allowed.idxOf e + 1
+/-- The maximum number of slots on pairs placed before this pair. -/
+def precedingSlots (e : Pair) : Nat := 2 * allowed.idxOf e
+
+private def singlePositionalValue (a b : Point) (e : Pair) : Nat :=
+  2 * degree a - 1 + min (2 * degree b - 1) (precedingSlots e + 1)
+
+private theorem single_positional_caps : (allowed.all fun e =>
+    singlePositionalValue e.1 e.2 e ≤ 18 && singlePositionalValue e.2 e.1 e ≤ 18) = true :=
+  by decide
+
+theorem single_positional_caps_of_mem {e : Pair} (he : e ∈ allowed) :
+    2 * degree e.1 - 1 + min (2 * degree e.2 - 1) (precedingSlots e + 1) ≤ 18 ∧
+    2 * degree e.2 - 1 + min (2 * degree e.1 - 1) (precedingSlots e + 1) ≤ 18 := by
+  have h := List.all_eq_true.mp single_positional_caps e he
+  rw [Bool.and_eq_true] at h
+  exact ⟨of_decide_eq_true h.1, of_decide_eq_true h.2⟩
 
 /-- Combine the charge bound from the reverse count, which uses `q`
 nondefective slots, with the rank cap from the placement order. -/
@@ -371,7 +385,7 @@ def positionalValue (q : Nat) (e : Pair) : Nat :=
 
 theorem le_positionalValue_add (usePosition : Bool) (q : Nat) (e : Pair) (charge own : Nat)
     (hcharge : charge ≤ value e + q + own)
-    (hposition : charge ≤ value e + precedingSlots e) :
+    (hposition : charge ≤ value e + precedingSlots e + own) :
     charge ≤ (if usePosition then positionalValue q else value) e + q + own := by
   cases usePosition
   · exact hcharge
@@ -380,26 +394,26 @@ theorem le_positionalValue_add (usePosition : Bool) (q : Nat) (e : Pair) (charge
   omega
 
 private def positionalBudget (q n : Nat) : Int :=
-  min (114 * (n : Int)) (116 * (n : Int) - 14) - 2 * (q : Int) * (n : Int) +
+  min (112 * (n : Int) - 2) (116 * (n : Int) - 18) - 2 * (q : Int) * (n : Int) +
     2 * (((q + n + 1) / 2 : Nat) : Int)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 6000000 in
-private theorem positional_certificate : ((List.range 11).all fun i =>
-    let q := 45 + i
+private theorem positional_certificate : ((List.range 13).all fun i =>
+    let q := 43 + i
     (List.range (56 - q)).all fun j =>
       check (positionalValue q) searchOrder (fun _ => 0) (j + 1)
         (positionalBudget q (j + 1))) = true := by decide
 
-private theorem positional_small_q : ((List.range 45).all fun q =>
-    q + bestValue (positionalValue q) searchOrder ≤ 58) = true := by decide
+private theorem positional_small_q : ((List.range 43).all fun q =>
+    q + bestValue (positionalValue q) searchOrder ≤ 56) = true := by decide
 
 theorem positional_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
     (m n₁ q : Nat) (hm : m ≤ 28) (hq : q + n₁ + ms.sum = 2 * m) (R : Int)
     (hR : R ≤ -(m : Int) + score (positionalValue q) (fun _ => 0)
-        searchOrder ms + (ms.sum : Int) * q + 23 * n₁) :
+        searchOrder ms + (ms.sum : Int) * q + 18 * n₁) :
     let d := (n₁ : Int) + 2 * (ms.sum : Int)
-    2 * R ≤ 57 * d ∧ (1 ≤ d → R ≤ 29 * d - 7) := by
+    2 * R ≤ 56 * d ∧ (1 ≤ d → R ≤ 28 * d - 1 ∧ R ≤ 29 * d - 9) := by
   let n := ms.sum
   by_cases hz : n = 0
   · rw [score_of_sum_zero (positionalValue q) h hz] at hR
@@ -409,52 +423,42 @@ theorem positional_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
   have hm0 : (0 : Int) ≤ m := by omega
   have hsingle : (0 : Int) ≤ n₁ := by omega
   let d := (n₁ : Int) + 2 * (n : Int)
-  change 2 * R ≤ 57 * d ∧ (1 ≤ d → R ≤ 29 * d - 7)
-  change R ≤ -(m : Int) + _ + (n : Int) * q + 23 * n₁ at hR
-  by_cases hlo : q < 45
+  change 2 * R ≤ 56 * d ∧ (1 ≤ d → R ≤ 28 * d - 1 ∧ R ≤ 29 * d - 9)
+  change R ≤ -(m : Int) + _ + (n : Int) * q + 18 * n₁ at hR
+  by_cases hlo : q < 43
   · have hscore := score_le (positionalValue q) h (fun _ => 0)
     let v := bestValue (positionalValue q) searchOrder
     change _ ≤ (n : Int) * (v : Int) at hscore
-    by_cases hlow : q ≤ 34
-    · have hv : v ≤ 22 := by
-        change bestValue (positionalValue q) searchOrder ≤ 22
-        have hcap : ∀ es, bestValue (positionalValue q) es ≤ bestValue value es := by
+    have hb := List.all_eq_true.mp positional_small_q q (List.mem_range.mpr hlo)
+    have hcap : q + v ≤ 56 := of_decide_eq_true hb
+    have hmul : (n : Int) * ((q : Int) + v) ≤ n * (56 : Int) :=
+      mul_le_mul_of_nonneg_left (by omega) hn0
+    have hm1 : (1 : Int) ≤ m := by omega
+    constructor
+    · dsimp [d]
+      linarith
+    · intro _
+      dsimp [d]
+      constructor
+      · linarith
+      by_cases hqsmall : q < 13
+      · have hcapValue : ∀ es, bestValue (positionalValue q) es ≤ bestValue value es := by
           intro es
           induction es with
           | nil => simp [bestValue]
           | cons e es ih =>
             exact max_le_max (min_le_left ..) ih
-        exact (hcap searchOrder).trans (by decide)
-      have hmul : (n : Int) * ((q : Int) + v) ≤ n * (56 : Int) :=
-        mul_le_mul_of_nonneg_left (by omega) hn0
-      constructor
-      · dsimp [d]
+        have hv : v ≤ 22 := (hcapValue searchOrder).trans (by decide)
+        have hstrong : (n : Int) * ((q : Int) + v) ≤ n * (34 : Int) :=
+          mul_le_mul_of_nonneg_left (by omega) hn0
+        have hn1 : (1 : Int) ≤ n := by omega
         linarith
-      · intro _
-        dsimp [d]
-        by_cases hqsmall : q < 9
-        · have hstrong : (n : Int) * ((q : Int) + v) ≤ n * (30 : Int) :=
-            mul_le_mul_of_nonneg_left (by omega) hn0
-          have hn1 : (1 : Int) ≤ n := by omega
-          linarith
-        · have hm5 : (5 : Int) ≤ m := by omega
-          have hn1 : (1 : Int) ≤ n := by omega
-          linarith
-    · have hb := List.all_eq_true.mp positional_small_q q (List.mem_range.mpr hlo)
-      have hcap : q + v ≤ 58 := of_decide_eq_true hb
-      have hmul : (n : Int) * ((q : Int) + v) ≤ n * (58 : Int) :=
-        mul_le_mul_of_nonneg_left (by omega) hn0
-      have hnm : (n : Int) ≤ m := by omega
-      constructor
-      · dsimp [d]
+      · have hm7 : (7 : Int) ≤ m := by omega
+        have hn1 : (1 : Int) ≤ n := by omega
         linarith
-      · intro _
-        dsimp [d]
-        have hm7 : (7 : Int) ≤ m := by omega
-        linarith
-  · have hi : q - 45 ∈ List.range 11 := List.mem_range.mpr (by omega)
-    have hqcheck := List.all_eq_true.mp positional_certificate (q - 45) hi
-    rw [show 45 + (q - 45) = q by omega] at hqcheck
+  · have hi : q - 43 ∈ List.range 13 := List.mem_range.mpr (by omega)
+    have hqcheck := List.all_eq_true.mp positional_certificate (q - 43) hi
+    rw [show 43 + (q - 43) = q by omega] at hqcheck
     have hj : n - 1 ∈ List.range (56 - q) := List.mem_range.mpr (by omega)
     have hcheck := List.all_eq_true.mp hqcheck (n - 1) hj
     rw [show n - 1 + 1 = n by omega] at hcheck
@@ -462,27 +466,33 @@ theorem positional_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
       (positionalBudget q n) hcheck
     have hactive : (((q + n + 1) / 2 : Nat) : Int) ≤ m := by omega
     unfold positionalBudget at hbudget
-    have hratio : min (114 * (n : Int)) (116 * (n : Int) - 14) ≤ 114 * (n : Int) :=
+    have hratio : min (112 * (n : Int) - 2) (116 * (n : Int) - 18) ≤ 112 * (n : Int) - 2 :=
       min_le_left ..
-    have hoffset : min (114 * (n : Int)) (116 * (n : Int) - 14) ≤ 116 * (n : Int) - 14 :=
+    have hoffset : min (112 * (n : Int) - 2) (116 * (n : Int) - 18) ≤ 116 * (n : Int) - 18 :=
       min_le_right ..
     dsimp [d]
     constructor
     · nlinarith only [hR, hbudget, hactive, hsingle, hratio]
     · intro _
-      nlinarith only [hR, hbudget, hactive, hsingle, hoffset]
+      constructor
+      · nlinarith only [hR, hbudget, hactive, hsingle, hratio]
+      · nlinarith only [hR, hbudget, hactive, hsingle, hoffset]
 
 theorem profile_arithmetic (usePosition : Bool) {ms : List Nat} (h : Profile searchOrder ms)
     (m n₁ q : Nat) (hm : m ≤ 28) (hq : q + n₁ + ms.sum = 2 * m) (R : Int)
     (hR : R ≤ -(m : Int) + score (if usePosition then positionalValue q else value)
-        (fun _ => 0) searchOrder ms + (ms.sum : Int) * q + 23 * n₁) :
+        (fun _ => 0) searchOrder ms + (ms.sum : Int) * q + 18 * n₁) :
     let d := (n₁ : Int) + 2 * (ms.sum : Int)
-    2 * R ≤ (if usePosition then 57 else 66) * d ∧
-      (usePosition = true → 1 ≤ d → R ≤ 29 * d - 7) := by
+    2 * R ≤ (if usePosition then 56 else 66) * d ∧
+      (usePosition = true → 1 ≤ d → R ≤ 28 * d - 1 ∧ R ≤ 29 * d - 9) := by
   cases usePosition
   · have hqInt : (q : Int) = 2 * (m : Int) - (n₁ : Int) - (ms.sum : Int) := by omega
     rw [hqInt] at hR
-    have hold := mixed_arithmetic h m n₁ hm R hR
+    have hR' : R ≤ -(m : Int) + score value (fun _ => 0) searchOrder ms +
+        (ms.sum : Int) * (2 * (m : Int) - (n₁ : Int) - (ms.sum : Int)) + 23 * n₁ := by
+      change R ≤ -(m : Int) + score value (fun _ => 0) searchOrder ms + _ + 18 * n₁ at hR
+      omega
+    have hold := mixed_arithmetic h m n₁ hm R hR'
     refine ⟨?_, fun hfalse => Bool.noConfusion hfalse⟩
     change 2 * R ≤ 66 * ((n₁ : Int) + 2 * (ms.sum : Int))
     omega
@@ -492,6 +502,16 @@ theorem profile_arithmetic (usePosition : Bool) {ms : List Nat} (h : Profile sea
 theorem exponent_transfer_22 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
     (hR : R ≤ 29 * d - 7) : -D * d + R ≤ -D + 22 := by
   have h : 0 ≤ (D - 29) * (d - 1) := mul_nonneg (by omega) (by omega)
+  nlinarith only [h, hR]
+
+theorem exponent_transfer_20 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
+    (hR : R ≤ 29 * d - 9) : -D * d + R ≤ -D + 20 := by
+  have h : 0 ≤ (D - 29) * (d - 1) := mul_nonneg (by omega) (by omega)
+  nlinarith only [h, hR]
+
+theorem exponent_transfer_27 (D d R : Int) (hD : 28 ≤ D) (hd : 1 ≤ d)
+    (hR : R ≤ 28 * d - 1) : -D * d + R ≤ -D + 27 := by
+  have h : 0 ≤ (D - 28) * (d - 1) := mul_nonneg (by omega) (by omega)
   nlinarith only [h, hR]
 
 end Sidorenko
