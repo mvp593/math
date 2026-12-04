@@ -1,0 +1,199 @@
+import TightCorner.ChenMainMean
+import TightCorner.ChenBranchLaw
+import TightCorner.ChenPayoff
+import TightCorner.TargetBridge
+
+/-! Final fixed-vector argument. Each pointwise lower bound is on the minimum
+  over permutations at the original (unprojected) seed. -/
+namespace TightCorner.ChenPolicy
+open Finset MeasureTheory OAI.MatroidProphet OAI.MatroidProphet.MainAlgorithm
+
+private theorem uniformAverage_fair (n : ℕ) (f : Seed n → ℝ) :
+    uniformAverage f = ∫ r, f r ∂bernoulliSeedLaw (fun _ => (1 / 2 : ℝ))
+      (by intro; norm_num) (by intro; norm_num) := by
+  classical
+  rw [integral_bernoulliSeedLaw]
+  have hc (S : Finset (Fin n)) : bitsWeight (fun _ => (1 / 2 : ℝ)) univ S = (1 / 2 : ℝ) ^ n := by
+    unfold bitsWeight
+    calc
+      _ = ∏ _i : Fin n, (1 / 2 : ℝ) := by
+        apply prod_congr rfl
+        intro i _
+        split_ifs <;> norm_num
+      _ = _ := by simp
+  rw [bitsExpectation, powerset_univ]
+  simp_rw [hc, ← mul_sum]
+  have he := (seedFinsetEquiv n).symm.sum_comp f
+  change (∑ S : Finset (Fin n), f (setSeed S)) = ∑ r : Seed n, f r at he
+  rw [he, uniformAverage]
+  simp [Seed, Fintype.card_fun, div_eq_mul_inv, one_div, inv_pow, mul_comm]
+
+private theorem optimum_scale {n : ℕ} (M : Matroid (Fin n)) (x : Weights n)
+    (a : ℝ) (ha : 0 ≤ a) : optimum M (fun e => a * x e) = a * optimum M x := by
+  apply le_antisymm
+  · apply optimum_le_of_independent_bound M _ _ (mul_nonneg ha (optimum_nonneg _ _))
+    intro I hI
+    rw [← mul_sum]
+    exact mul_le_mul_of_nonneg_left (sum_le_optimum M x I hI) ha
+  · classical
+    obtain ⟨I, _, hi⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty
+      (fun I : Finset (Fin n) => if M.Indep (I : Set (Fin n)) then ∑ e ∈ I, x e else 0)
+    by_cases hI : M.Indep (I : Set (Fin n))
+    · have hopt : optimum M x = ∑ e ∈ I, x e := by simpa only [optimum, if_pos hI] using hi
+      rw [hopt, mul_sum]
+      exact sum_le_optimum M _ I hI
+    · have hopt : optimum M x = 0 := by simpa only [optimum, if_neg hI] using hi
+      rw [hopt, mul_zero]
+      exact optimum_nonneg M _
+
+private theorem scaled_round_eq_phase (q : ℕ) (x : ℝ) :
+    rounded q x = phaseRound (theta : ℝ) phases q x := by
+  have he : (B : ℝ) = (theta : ℝ) ^ phases := by simp [B]
+  simp only [rounded, phaseRound, roundedWeight, level, he]
+
+private noncomputable def decodeMain {n : ℕ} (x : ChenMainDraw n) : MainMasks n :=
+  ⟨localMask (fun _ b => b 0 = false ∨ b 1 = false) x.1,
+    localMask (fun _ b => recordBitCode b < 93) x.2.1,
+    localMask (fun _ b => recordBitCode b < 23) x.2.2.1,
+    localMask (fun _ b => recordBitCode b < 23) x.2.2.2.1, x.2.2.2.2⟩
+
+private theorem masks_mainDraw {n : ℕ} (r : RecordSeed n) : masks r = decodeMain (mainDraw r) := by
+  simp only [masks, decodeMain, mainDraw, recordHMask_local, recordDMask_local,
+    recordCMask_local, recordTMask_local]
+
+private noncomputable def mainLower {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
+    (w : Weights n) (q : Fin phases) (x : ChenMainDraw n) : ℝ :=
+  (theta : ℝ) ^ q.val * rankPayoff M hE (fun e => level q.val (w e)) (decodeMain x)
+
+private noncomputable def maxActual {n : ℕ} (M : Matroid (Fin n))
+    (w : Weights n) (q : Fin phases) (x : Seed n) : ℝ :=
+  hiddenWorstReward (phaseMaximumRule M (B : ℝ) ((theta : ℝ) ^ q.val) seedSet) w x
+
+private theorem phaseMaximum_nonneg {n : ℕ} (M : Matroid (Fin n)) (s : ℝ) (w : Weights n) :
+    0 ≤ phaseMaximumWeight M (B : ℝ) s w := by
+  classical
+  unfold phaseMaximumWeight
+  exact le_sup' (f := fun o : Option (Fin n) => match o with
+    | none => 0
+    | some e => if M.Indep ({e} : Set (Fin n)) then s * roundedWeight (B : ℝ) (w e / s) else 0)
+    (mem_univ (none : Option (Fin n)))
+
+private theorem phaseMaximum_bounds_level {n : ℕ} (M : Matroid (Fin n)) (s : ℝ)
+    (w : Weights n) (e : Fin n) (he : M.Indep ({e} : Set (Fin n))) :
+    s * roundedWeight (B : ℝ) (w e / s) ≤ phaseMaximumWeight M (B : ℝ) s w := by
+  classical
+  unfold phaseMaximumWeight
+  have hp := le_sup' (f := fun o : Option (Fin n) => match o with
+    | none => 0
+    | some f => if M.Indep ({f} : Set (Fin n)) then s * roundedWeight (B : ℝ) (w f / s) else 0)
+    (mem_univ (some e))
+  change (if M.Indep ({e} : Set (Fin n)) then s * roundedWeight (B : ℝ) (w e / s) else 0) ≤ _ at hp
+  rwa [if_pos he] at hp
+
+private theorem scaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n))
+    (hE : M.E = Set.univ) (w : Weights n) (q : Fin phases) :
+    chenMainCoeff * optimum M (fun e => phaseRound (theta : ℝ) phases q.val (w e)) -
+      chenMaxDeficit * phaseMaximumWeight M (B : ℝ) ((theta : ℝ) ^ q.val) w ≤
+      uniformAverage (mainLower M hE w q) := by
+  let s := (theta : ℝ) ^ q.val
+  let m := phaseMaximumWeight M (B : ℝ) s w
+  have hs : 0 < s := pow_pos (by norm_num [theta]) _
+  have hmx (e : Fin n) (i : ℤ) (he : M.Indep ({e} : Set (Fin n)))
+      (hi : roundedLevel (B : ℝ) (w e / s) = some i) : (B : ℝ)^i ≤ m / s := by
+    apply (le_div_iff₀ hs).mpr
+    have hp := phaseMaximum_bounds_level M s w e he
+    rw [roundedWeight, hi] at hp
+    simpa only [levelWeight, mul_comm] using hp
+  have hu := unscaled_main_mean hn M hE (fun e => w e / s) (m / s)
+    (div_nonneg (phaseMaximum_nonneg M s w) hs.le) hmx
+  have hscaled := mul_le_mul_of_nonneg_left hu hs.le
+  have hfactor : uniformAverage (mainLower M hE w q) = s * bitsExpectation
+      (fun _ : Fin n => (h : ℝ)) univ (fun H => chenMainAverage H
+        (rankPayoff M hE (fun e => roundedLevel (B : ℝ) (w e / s)))) := by
+    rw [← uniformAverage_mainDraw (mainLower M hE w q)]
+    unfold mainLower
+    rw [uniformAverage_mul_left]
+    simp_rw [← masks_mainDraw]
+    have hf := record_mask_average (fun H D C T p =>
+      rankPayoff M hE (fun e => roundedLevel (B : ℝ) (w e / s)) ⟨H,D,C,T,p⟩)
+    exact congrArg (fun x => s * x) (by simpa only [level, masks, chenMainAverage,
+      fairParityExpectation, h, Rat.cast_div, Rat.cast_ofNat] using hf)
+  rw [hfactor]
+  simp_rw [← scaled_round_eq_phase]
+  change chenMainCoeff * optimum M (fun e => s * roundedWeight (B : ℝ) (w e / s)) -
+    chenMaxDeficit * m ≤ _
+  rw [optimum_scale _ _ s hs.le]
+  let W := optimum M (fun e => roundedWeight (B : ℝ) (w e / s))
+  change chenMainCoeff * (s * W) - chenMaxDeficit * m ≤ _
+  change s * (chenMainCoeff * W - chenMaxDeficit * (m / s)) ≤ _ at hscaled
+  have hmass : s * (chenMainCoeff * W) = chenMainCoeff * (s * W) := by ring
+  have hcancel : s * (chenMaxDeficit * (m / s)) = chenMaxDeficit * m := by
+    rw [mul_comm s, mul_assoc, div_mul_cancel₀ _ hs.ne']
+  rw [mul_sub, hmass, hcancel] at hscaled
+  exact hscaled
+
+private theorem worst_ge_branch {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
+    (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : RecordSeed n) :
+    (if recordBranch r then maxActual M w (phaseIndex r) (recordMaxBit r)
+      else mainLower M hE w (phaseIndex r) (mainDraw r)) ≤
+      hiddenWorstReward (hidden M hE) w ((recordSeedEquiv n).symm r) := by
+  let z := (recordSeedEquiv n).symm r
+  have hz : recordSeedEquiv n z = r := (recordSeedEquiv n).apply_symm_apply _
+  have he : hiddenWorstReward (hidden M hE) w z =
+      hiddenWorstReward (phaseHidden M hE (phaseIndex r).val) w z := by
+    rw [hidden_worstReward, hz]
+    rfl
+  rw [he, phaseHidden, branchHiddenRule_worst, hz]
+  split_ifs with hb
+  · unfold maxActual maxHidden phaseMaximumRule
+    exact le_of_eq (Maximum.maximumHidden_worst_mask_congr M _ _ _ _ _ _ _
+      (by simp only [maxMask, seedSet, hz]) w).symm
+  · have hp := weighted_trueLambda_le_mainWorstReward M hE (phaseIndex r).val z w hw
+      (chenLargeLevels (MainAlgorithm.trueLevels M (fun e => level (phaseIndex r).val (w e))
+        (masks r).H) (fun j => (MainAlgorithm.trueGroup M (masks r)
+          (fun e => level (phaseIndex r).val (w e)) j).card))
+    simpa only [mainLower, rankPayoff, hz, masks_mainDraw] using hp
+
+/-- Exact fixed-vector inequality for the concrete policy and full fair seed. -/
+theorem fixed_vector_reward {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
+    (w : Weights n) (hw : ∀ e, 0 ≤ w e) :
+    (recordRatio : ℝ) * optimum M w ≤ ∫ r, hiddenWorstReward (hidden M hE) w r ∂recordFairSeedMeasure n := by
+  cases isEmpty_or_nonempty (Fin n) with
+  | inl hi =>
+    have hzero : optimum M w = 0 := le_antisymm (optimum_le_of_independent_bound M w 0 le_rfl (by
+      intro I _
+      have he : I = ∅ := Finset.eq_empty_iff_forall_notMem.mpr (fun e _ => isEmptyElim e)
+      simp [he])) (optimum_nonneg M w)
+    rw [hzero, mul_zero]
+    exact integral_nonneg (fun r => hiddenWorstReward_nonneg _ w hw r)
+  | inr hn =>
+    let m := fun q : Fin phases => phaseMaximumWeight M (B : ℝ) ((theta : ℝ) ^ q.val) w
+    have hmax (q : Fin phases) : m q / 4 ≤ uniformAverage (maxActual M w q) := by
+      rw [uniformAverage_fair]
+      exact phaseMaximumWeight_quarter M
+        (by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt))
+        (pow_pos (by norm_num [theta]) _) w hw
+    have hp := chen_exact_average_lower M w hw m (fun q => uniformAverage (mainLower M hE w q))
+      (fun q => uniformAverage (maxActual M w q)) (fun q => phaseMaximum_nonneg M _ w)
+      (scaled_main_mean hn M hE w) hmax
+    rw [← record_branch_average (mainLower M hE w) (maxActual M w)] at hp
+    refine hp.trans ?_
+    let f := fun r : RecordSeed n => hiddenWorstReward (hidden M hE) w ((recordSeedEquiv n).symm r)
+    have he := recordFairSeed_integral_uniform_layout n f
+    simp only [f, Equiv.symm_apply_apply] at he
+    rw [he]
+    exact uniformAverage_mono (worst_ge_branch M hE w hw)
+
+end TightCorner.ChenPolicy
+
+namespace OAI.MatroidProphet
+
+/-- The exact leaderboard ratio, with one independent sample per element and
+47n+27 fair bits, all visible to the adversarial arrival-order function. -/
+theorem oneSample_matroid_prophet_record : OneSampleAt (TightCorner.recordRatio : ℝ) :=
+  exact_target_from_fixed_vector (TightCorner.ChenPolicy.fixedVectorAt_of_reward_bound
+    (fun _ M hE w hw => TightCorner.ChenPolicy.fixed_vector_reward M hE w hw))
+
+end OAI.MatroidProphet
+
+#print axioms OAI.MatroidProphet.oneSample_matroid_prophet_record
