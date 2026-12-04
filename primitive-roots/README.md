@@ -18,30 +18,39 @@ dyadic bound for the square base 4 and uses Chebyshev's upper bound to prove
 Use Lean 4.34.1 and a checkout of [Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
 at `d13f23b723b8a846827a245b89c10fc7d3f11612`. Point `LEAN_PACKAGES` to
 a directory with that checkout named `mathlib`. A compatible Mathlib
-cache can speed up the build. Download the [pinned Bhargava archive](https://raw.githubusercontent.com/bhargavamanjul/FormalizedProofs/03891aa8e37308339d3720334541cf3573162e16/artin_positive_proportion_lean_checked_core.zip)
-and set `BHARGAVA_ARCHIVE` to its absolute path.
+cache can speed up the build.
+
+If `sieve-sources/` is absent, prepare it once from the pinned Bhargava archive
+`artin_positive_proportion_lean_checked_core.zip`.
+The preparation checks the archive hash, applies the Mathlib compatibility
+patch, and extracts the candidate-sieve modules used by the dyadic proof.
+The dyadic proof uses Xu's splitting estimate.
+
+```sh
+python3 prepare-sieve-sources.py /path/to/artin_positive_proportion_lean_checked_core.zip
+```
 
 ```sh
 LEAN_BIN=/path/to/lean-4.34.1/bin \
 LEAN_PACKAGES=/path/to/packages \
-BHARGAVA_ARCHIVE=/path/to/artin_positive_proportion_lean_checked_core.zip \
 BUILD_DIR=/path/to/new-build-directory \
 ./review-build.sh --build
 ```
 
-The script checks the archive, applies its Mathlib API patch, and verifies
-the source hashes. The remaining source snapshot is under `review-sources/`.
-Omit `--build` to check source availability. Use a new build directory for
-an independent build.
+The build verifies the source hashes and reads the sieve sources directly
+from `sieve-sources/`. The remaining source snapshot is under
+`review-sources/`. Omit `--build` to check source availability. Use a new
+build directory for an independent build.
 
 The [Lean audit](xu-port/VerifyTarget.lean) prints the transitive axioms of
-the original endpoint, the scored theorem, and both controls. The endpoint
-and the scored theorem were checked locally against previously compiled
-dependencies. The complete source rebuild remains pending.
+the original endpoint, the scored theorem, and both controls. The sieve
+slice and submission were rebuilt with Lean 4.34.1 using cached artifacts
+for Mathlib and the other upstream libraries. The audit reported only
+`propext`, `Classical.choice`, and `Quot.sound` for all four results.
 
-The archive currently has no published redistribution license. Obtain it
-directly from upstream for the rebuild above. See [NOTICE.md](NOTICE.md) for
-the package license and upstream scope.
+The archive has no published redistribution license, so the extracted Lean
+files are local to each checkout. See [NOTICE.md](NOTICE.md) for licensing
+and attribution.
 
 ## Attribution
 
