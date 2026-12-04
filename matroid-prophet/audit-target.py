@@ -3,6 +3,7 @@
 from pathlib import Path
 import hashlib
 import re
+from fractions import Fraction
 
 trusted = Path("TrustedStatement.lean").read_text()
 upstream_block = "abbrev Weights " + trusted.split("abbrev Weights ", 1)[1].split(
@@ -75,20 +76,32 @@ except (ValueError, IndexError):
     raise SystemExit("cannot parse the pinned exact-record exact_fraction.txt")
 if lean_ratio != trusted_ratio:
     raise SystemExit("Lean recordRatio differs from the pinned exact-record fraction")
+improved_lines = Path("improved_fraction.txt").read_text().splitlines()
+improved_ratio = (int(improved_lines[improved_lines.index("numerator:") + 1]),
+                  int(improved_lines[improved_lines.index("denominator:") + 1]))
+expected_improved = Fraction(*trusted_ratio) * Fraction(262136, 262121)
+if improved_ratio != (expected_improved.numerator, expected_improved.denominator):
+    raise SystemExit("improved_fraction.txt differs from the exact improvement")
 submission = Path("Submission.lean").read_text()
 score = re.search(r"theorem bound : Bound \(\s*([0-9]+)\s*/\s*([0-9]+)\)", submission)
-if not score or (int(score[1]), int(score[2])) != trusted_ratio:
-    raise SystemExit("Race.bound differs from the pinned exact-record fraction")
+if not score or (int(score[1]), int(score[2])) != improved_ratio:
+    raise SystemExit("Race.bound differs from the improved exact fraction")
 final = Path("TightCorner/ChenFixedVector.lean").read_text()
 if not re.search(
     r"^namespace OAI\.MatroidProphet\s+.*?^theorem oneSample_matroid_prophet_record\s*:\s*"
     r"OneSampleAt \(TightCorner\.recordRatio : ℝ\) :=",
     final, re.M | re.S,
 ):
-    raise SystemExit("final theorem is not declared at the exact record target")
+    raise SystemExit("original theorem is not declared at the exact record target")
+if not re.search(
+    r"^theorem oneSample_matroid_prophet_improved\s*:\s*OneSampleAt \(TightCorner\.improvedRatio : ℝ\) :=",
+    final, re.M,
+):
+    raise SystemExit("final theorem is not declared at the improved exact target")
 print("PASS: Lean recordRatio numerator/denominator match the pinned exact_fraction.txt.")
+print("PASS: Race.bound targets the reduced exact fraction in improved_fraction.txt.")
 print("PASS: OneSampleAtAnySeed preserves the trusted OneSampleChallenge hypotheses and conclusion,\n"
       "      changing only the guarantee coefficient to c.")
 print("PASS: model declarations match the trusted comparator, including pairedCoordinates, Feasible, and reward.")
 print("PASS: OneSampleAt differs only in the coefficient and requiring exactly 47n+27 independent fair bits.")
-print("PASS: the final declaration and fixed-vector bridge target recordRatio (Lean check is separate).")
+print("PASS: the fair-seed theorem targets improvedRatio (Lean check is separate).")

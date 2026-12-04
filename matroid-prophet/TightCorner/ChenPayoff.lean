@@ -1,4 +1,4 @@
-import TightCorner.ExactFraction
+import TightCorner.BranchRetune
 import TightCorner.PhaseRounding
 
 /-! The scalar and phase part of Chen (29)–(30), at the exact-record parameters.
@@ -82,5 +82,60 @@ theorem chen_exact_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
   rw [← chen_phase_average_coeff_eq]
   exact phasePayoff_average_lower M w hw hθ hL chenPhaseCoeff_nonneg _
     (fun q => chen_branch_cancel (hm q) (hmain q) (hmax q))
+
+private theorem improvedProb_nonneg : 0 ≤ (improvedBranchProb : ℝ) := by
+  norm_num [improvedBranchProb, improvedBranchCut]
+
+private theorem improvedProb_le_one : (improvedBranchProb : ℝ) ≤ 1 := by
+  norm_num [improvedBranchProb, improvedBranchCut]
+
+private theorem improved_branch_cancel {W m main maximum : ℝ} (hm : 0 ≤ m)
+    (hmain : chenMainCoeff * W - chenMaxDeficit * m ≤ main) (hmax : m / 4 ≤ maximum) :
+    ((1 - (improvedBranchProb : ℝ)) * chenMainCoeff) * W ≤
+      (1 - (improvedBranchProb : ℝ)) * main + (improvedBranchProb : ℝ) * maximum := by
+  have hq : (((1 - improvedBranchProb) * (t * (gamma * (kappa : ℚ) + a0) / K) : ℚ) : ℝ) ≤
+      ((improvedBranchProb / 4 : ℚ) : ℝ) := Rat.cast_le.mpr improved_branch_cancels_rat
+  have hc : (1 - (improvedBranchProb : ℝ)) * chenMaxDeficit ≤ (improvedBranchProb : ℝ) / 4 := by
+    simpa only [chenMaxDeficit, Rat.cast_mul, Rat.cast_div, Rat.cast_sub, Rat.cast_one,
+      Rat.cast_add, Rat.cast_natCast, Rat.cast_ofNat] using hq
+  have hd := mul_le_mul_of_nonneg_right hc hm
+  have hmain' := mul_le_mul_of_nonneg_left hmain (sub_nonneg.mpr improvedProb_le_one)
+  have hmax' := mul_le_mul_of_nonneg_left hmax improvedProb_nonneg
+  nlinarith only [hd, hmain', hmax']
+
+private theorem improved_phase_average_coeff_eq :
+    ((1 - (improvedBranchProb : ℝ)) * chenMainCoeff) * (1 - ((theta : ℝ) ^ phases)⁻¹) /
+      ((phases : ℝ) * ((theta : ℝ) - 1)) = (improvedRatio : ℝ) := by
+  simp only [improvedRatio, Rat.cast_div, Rat.cast_mul, Rat.cast_sub, Rat.cast_one]
+  rw [← chen_phase_average_coeff_eq, chenPhaseCoeff, div_mul_div_comm]
+  let a := (1 - (improvedBranchProb : ℝ)) * chenMainCoeff * (1 - ((theta : ℝ) ^ phases)⁻¹)
+  have he : (1 - (t : ℝ)) * chenMainCoeff * (1 - ((theta : ℝ) ^ phases)⁻¹) *
+      (1 - (improvedBranchProb : ℝ)) = a * (1 - (t : ℝ)) := by
+    dsimp only [a]
+    ring
+  rw [he, mul_div_mul_right _ _ (sub_ne_zero.mpr (ne_of_gt realT_lt_one))]
+
+/-- Keeping the local masks unchanged, the lower branch probability strictly
+improves the exact coefficient after phase averaging. -/
+theorem chen_improved_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
+    (hw : ∀ e, 0 ≤ w e) (m main maximum : Fin phases → ℝ)
+    (hm : ∀ q, 0 ≤ m q)
+    (hmain : ∀ q : Fin phases,
+      chenMainCoeff * optimum M (fun e => phaseRound (theta : ℝ) phases q.val (w e)) -
+        chenMaxDeficit * m q ≤ main q)
+    (hmax : ∀ q, m q / 4 ≤ maximum q) :
+    (improvedRatio : ℝ) * optimum M w ≤
+      (∑ q : Fin phases, ((1 - (improvedBranchProb : ℝ)) * main q +
+        (improvedBranchProb : ℝ) * maximum q)) / (phases : ℝ) := by
+  have hθ : 1 < (theta : ℝ) := by norm_num [theta]
+  have hL : 0 < phases := by norm_num [phases]
+  have hs : 0 < (slack B : ℝ) := by exact_mod_cast slack_B_pos
+  have hb : 0 ≤ chenBeta := div_nonneg (sub_nonneg.mpr realB_one_lt.le) realB_pos.le
+  have ha : 0 ≤ chenMainCoeff :=
+    div_nonneg (mul_nonneg (mul_nonneg hb realT_pos.le) hs.le) realK_pos.le
+  rw [← improved_phase_average_coeff_eq]
+  exact phasePayoff_average_lower M w hw hθ hL
+    (mul_nonneg (sub_nonneg.mpr improvedProb_le_one) ha) _
+    (fun q => improved_branch_cancel (hm q) (hmain q) (hmax q))
 
 end TightCorner

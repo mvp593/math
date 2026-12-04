@@ -134,7 +134,7 @@ private theorem scaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid 
 
 private theorem worst_ge_branch {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
     (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : RecordSeed n) :
-    (if recordBranch r then maxActual M w (phaseIndex r) (recordMaxBit r)
+    (if improvedBranch r then maxActual M w (phaseIndex r) (recordMaxBit r)
       else mainLower M hE w (phaseIndex r) (mainDraw r)) ≤
       hiddenWorstReward (hidden M hE) w ((recordSeedEquiv n).symm r) := by
   let z := (recordSeedEquiv n).symm r
@@ -154,10 +154,10 @@ private theorem worst_ge_branch {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.
           (fun e => level (phaseIndex r).val (w e)) j).card))
     simpa only [mainLower, rankPayoff, hz, masks_mainDraw] using hp
 
-/-- Exact fixed-vector inequality for the concrete policy and full fair seed. -/
-theorem fixed_vector_reward {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
+/-- Improved fixed-vector inequality for the rebalanced policy and full fair seed. -/
+theorem improved_fixed_vector_reward {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
     (w : Weights n) (hw : ∀ e, 0 ≤ w e) :
-    (recordRatio : ℝ) * optimum M w ≤ ∫ r, hiddenWorstReward (hidden M hE) w r ∂recordFairSeedMeasure n := by
+    (improvedRatio : ℝ) * optimum M w ≤ ∫ r, hiddenWorstReward (hidden M hE) w r ∂recordFairSeedMeasure n := by
   cases isEmpty_or_nonempty (Fin n) with
   | inl hi =>
     have hzero : optimum M w = 0 := le_antisymm (optimum_le_of_independent_bound M w 0 le_rfl (by
@@ -173,7 +173,7 @@ theorem fixed_vector_reward {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ
       exact phaseMaximumWeight_quarter M
         (by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt))
         (pow_pos (by norm_num [theta]) _) w hw
-    have hp := chen_exact_average_lower M w hw m (fun q => uniformAverage (mainLower M hE w q))
+    have hp := chen_improved_average_lower M w hw m (fun q => uniformAverage (mainLower M hE w q))
       (fun q => uniformAverage (maxActual M w q)) (fun q => phaseMaximum_nonneg M _ w)
       (scaled_main_mean hn M hE w) hmax
     rw [← record_branch_average (mainLower M hE w) (maxActual M w)] at hp
@@ -188,12 +188,21 @@ end TightCorner.ChenPolicy
 
 namespace OAI.MatroidProphet
 
-/-- The exact leaderboard ratio, with one independent sample per element and
+/-- The improved exact coefficient, with one independent sample per element and
 47n+27 fair bits, all visible to the adversarial arrival-order function. -/
-theorem oneSample_matroid_prophet_record : OneSampleAt (TightCorner.recordRatio : ℝ) :=
-  exact_target_from_fixed_vector (TightCorner.ChenPolicy.fixedVectorAt_of_reward_bound
-    (fun _ M hE w hw => TightCorner.ChenPolicy.fixed_vector_reward M hE w hw))
+theorem oneSample_matroid_prophet_improved : OneSampleAt (TightCorner.improvedRatio : ℝ) :=
+  oneSampleAt_of_fixedVectorAt (TightCorner.ChenPolicy.fixedVectorAt_of_reward_bound
+    (fun _ M hE w hw => TightCorner.ChenPolicy.improved_fixed_vector_reward M hE w hw))
+
+/-- The rebalanced policy also certifies the original record for comparison. -/
+theorem oneSample_matroid_prophet_record : OneSampleAt (TightCorner.recordRatio : ℝ) := by
+  apply exact_target_from_fixed_vector (TightCorner.ChenPolicy.fixedVectorAt_of_reward_bound ?_)
+  intro n M hE w hw
+  have h : (TightCorner.recordRatio : ℝ) ≤ (TightCorner.improvedRatio : ℝ) :=
+    Rat.cast_le.mpr TightCorner.recordRatio_lt_improvedRatio.le
+  exact (mul_le_mul_of_nonneg_right h (optimum_nonneg M w)).trans
+    (TightCorner.ChenPolicy.improved_fixed_vector_reward M hE w hw)
 
 end OAI.MatroidProphet
 
-#print axioms OAI.MatroidProphet.oneSample_matroid_prophet_record
+#print axioms OAI.MatroidProphet.oneSample_matroid_prophet_improved

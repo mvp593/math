@@ -1,5 +1,4 @@
-import TightCorner.Parameters
-import TightCorner.RecordSeed
+import TightCorner.BranchRetune
 import TightCorner.Reduction
 import OAI.Probability.MatroidProphet.Algorithm.Observed
 import OAI.Probability.MatroidProphet.BranchMix
@@ -227,7 +226,7 @@ noncomputable def maxHidden (M : Matroid (Fin n)) (q : ℕ) :
 
 noncomputable def phaseHidden (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ) :
     HiddenRule n (47 * n + 27) :=
-  branchHiddenRule (fun r => recordBranch (recordSeedEquiv n r))
+  branchHiddenRule (fun r => improvedBranch (recordSeedEquiv n r))
     (maxHidden M q) (mainHidden M hE q)
 
 theorem phaseHidden_feasible (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ)
