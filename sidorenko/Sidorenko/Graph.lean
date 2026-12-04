@@ -1,7 +1,8 @@
 import Mathlib.Data.List.Basic
 
 /-! The 22 faces and the three cuts, in the manuscript's point/face numbering.
-The enumeration below is the lexicographic order of the allowed pairs. -/
+The placement order lists the largest endpoint degree sums first, with the
+remaining pairs ordered to reduce the maximum positional charge. -/
 namespace Sidorenko
 
 abbrev Point := Fin 13
@@ -37,13 +38,14 @@ def sortedPairs : List Pair := (List.finRange 13).flatMap fun a =>
 theorem separation_eq : sortedPairs.map (separationNumerator cuts) =
     sortedPairs.map (separationNumerator archiveCuts) := by decide
 
+/-- The order used in the sequential count. -/
 def allowed : List Pair := [
-  (0,1), (0,3), (0,9), (1,3), (1,7), (1,9), (1,10), (1,12), (2,3), (2,4),
-  (2,9), (3,4), (3,10), (3,11), (4,9), (4,11), (5,7), (5,11), (6,7), (6,8),
-  (6,11), (6,12), (7,10), (8,9), (8,11), (8,12), (9,12), (10,11)]
+  (1,3), (1,9), (3,11), (1,7), (1,10), (1,12), (3,4), (3,10), (4,9), (4,11), (6,11),
+  (8,9), (8,11), (9,12), (10,11), (0,9), (0,3), (5,11), (2,9), (0,1), (2,3),
+  (7,10), (2,4), (8,12), (6,12), (6,8), (5,7), (6,7)]
 
-theorem allowed_eq : allowed = sortedPairs.filter (fun e => separationNumerator cuts e == 1) :=
-  by decide
+theorem allowed_perm : allowed.Perm
+    (sortedPairs.filter (fun e => separationNumerator cuts e == 1)) := by decide
 
 theorem allowed_nodup : allowed.Nodup := by decide
 

@@ -1,15 +1,20 @@
-# Lean proof of the Sidorenko residual estimate at 33
+# Lean proof of the Sidorenko residual bound at 28
 
-This package formalizes the sequential-rank estimate behind floration’s residual constant 33 for the 35-vertex, 66-edge Sidorenko counterexample. It uses the 28 admissible pairs from the original graph and cuts. The numerical constant matches the published claim. [Race page](https://bigospeedrun.com/other/sidorenko)
+For the 35-vertex, 66-edge Sidorenko counterexample, the sequential remainder satisfies $R\le28d$. For positive defect, the residual exponent satisfies $-Dd+R\le-D+27$ at $D\ge28$ and $-Dd+R\le-D+20$ at $D\ge29$. Thus the same-constant formulation $-Dd+R\le-D+C$ for $D\ge C$ improves from $C=29$ to $C=28$. The first even $D$ for this counting step is 28. [Race page](https://bigospeedrun.com/other/sidorenko)
 
-## What Lean proves
+## Proof
 
-For an ordered choice of vectors on the admissible pairs, the proof computes each term from the global and local spans of the vectors already placed. If $m$ pairs are active, the remainder $R$ is $-2m$ plus the sum of the sequential residual terms. The defect $d$ counts one unit per single defect and two per double defect.
+For an ordered choice of vectors on the admissible pairs, $R$ is $-2m$ plus the sum of the sequential residual terms, where $m$ is the number of active pairs. The defect $d$ counts one unit per single defect and two units per double defect. Arun's sequential count permits a fixed order on the active pairs. The order puts the highest-degree pairs first and arranges the later pairs to limit their placement charges. Lean checks that this order permutes the admissible pairs derived from the original cuts. [Pair order](Sidorenko/Graph.lean)
 
-- [`placed_arun_remainder_identity`](Sidorenko/ResidualBridge.lean#L1490) splits the remainder into the nondefective intersection-rank terms and the defective terms from Arun’s formula.
-- [`placed_residual_constant_33`](Sidorenko/ResidualBridge.lean#L1510) derives $R \le 33d$ from these actual rank sequences. It uses the reverse-counting inequalities and a Lean-checked branch-and-bound certificate. The [double-defect relaxation](Sidorenko/Certificate.lean#L297) has bound $131/4$ and an explicit witness attaining it in the relaxation.
-- [`placed_nondirect_exponent_transfer_33`](Sidorenko/ResidualBridge.lean#L1580) gives $-Dd+R\le -D+33$ whenever $D\ge33$ and $d\ge1$.
-- [`placed_defect_profile_identity`](Sidorenko/ResidualBridge.lean#L1615) identifies $d$ with the sum of the local ranks minus twice the global rank.
+A pair at position $i$, starting from zero, has $2i$ slots on earlier pairs. A single defect sends outgoing weight through the endpoint where its local rank grows. The other endpoint has prior rank at most $2i+1$, which reduces the maximum single-defect charge to 18.
+
+For a pair with exactly one double-defect slot, the budget allows one unit for the other slot on that pair. If both slots are double defects, the other slot adds no global rank and contributes no extra weight in the reverse count. With $q$ nondefective slots and original edge score $v_e$, the resulting adjusted edge score is $\min\{v_e,\max(0,v_e+2i-q)\}$. Branch-and-bound certifies the arithmetic for $q\ge43$. Linear bounds cover smaller $q$. [Certificate](Sidorenko/Certificate.lean)
+
+- [`placed_arun_remainder_identity`](Sidorenko/ResidualBridge.lean) expresses Arun's remainder in terms of the sequential ranks.
+- [`placed_residual_constant_28`](Sidorenko/ResidualBridge.lean) proves $R\le28d$.
+- [`placed_nondirect_exponent_transfer_27`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+27$ for $D\ge28$ and $d\ge1$.
+- [`placed_nondirect_exponent_transfer_20`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+20$ for $D\ge29$ and $d\ge1$.
+- [`placed_defect_profile_identity`](Sidorenko/ResidualBridge.lean) identifies $d$ with the sum of the local ranks minus twice the global rank.
 
 The scope is the sequential rank and remainder calculation. Its use as an orbit-counting bound inherits the source argument’s reduction to these sequences, including the nondirectness-to-positive-defect implication, the Lagrangian and center counts, and normalization over basis choices. The package includes a separate finite-field basis-counting lemma. The count of complete orbit families and the dimension sufficient for the full counterexample remain outside this formalization. Big O Speedrun’s verifier currently has no trusted declaration for this residual-constant race. [Verifier](https://github.com/bigospeedrun/verifier)
 
