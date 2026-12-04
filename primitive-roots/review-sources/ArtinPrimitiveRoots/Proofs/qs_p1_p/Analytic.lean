@@ -1,0 +1,1 @@
+import ArtinPrimitiveRoots.Proofs.qs_p1_p.AnalyticPart019

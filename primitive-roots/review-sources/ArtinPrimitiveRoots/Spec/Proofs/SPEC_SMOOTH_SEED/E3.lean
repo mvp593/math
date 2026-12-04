@@ -1,0 +1,1 @@
+import ArtinPrimitiveRoots.Spec.Proofs.SPEC_SMOOTH_SEED.E3Part025

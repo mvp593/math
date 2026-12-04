@@ -1,0 +1,1 @@
+import ArtinPrimitiveRoots.Theta.LocalWhitPart019
