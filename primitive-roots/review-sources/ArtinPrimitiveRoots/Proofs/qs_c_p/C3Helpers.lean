@@ -1,0 +1,1 @@
+import ArtinPrimitiveRoots.Proofs.qs_c_p.C3HelpersPart011

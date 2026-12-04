@@ -1,0 +1,3 @@
+import ArtinPrimitiveRoots.A2.Reflection.MissingPart019At0022
+import ArtinPrimitiveRoots.A2.Reflection.MissingPart019At0063
+import ArtinPrimitiveRoots.A2.Reflection.MissingPart019At0158

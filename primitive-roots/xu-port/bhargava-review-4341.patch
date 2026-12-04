@@ -1,0 +1,17 @@
+--- a/Artin/ConcreteSelector.lean
++++ b/Artin/ConcreteSelector.lean
+@@ -144,9 +144,11 @@
+ theorem factorization_markedPart (P : Finset ℕ) (h : ℕ) :
+     (markedPart P h).factorization = h.factorization.filter (fun p => p ∈ P) := by
+   unfold markedPart
+-  apply Nat.factorization_prod_pow_eq_self
+-  intro p hp
+-  exact Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
++  change ((h.factorization.filter (fun p => p ∈ P)).prod (fun p k => p ^ k)).factorization = _
++  have hle : h.factorization.filter (fun p => p ∈ P) ≤ h.factorization := by
++    intro p
++    by_cases hp : p ∈ P <;> simp [Finsupp.filter_apply, hp]
++  exact Nat.factorization_prod_pow_eq_self_of_le_factorization (n := h) hle
+ 
+ theorem prime_dvd_markedPart_mem (P : Finset ℕ) {h q : ℕ}
+     (hh : h ≠ 0) (hq : q.Prime) (hqdvd : q ∣ markedPart P h) : q ∈ P := by

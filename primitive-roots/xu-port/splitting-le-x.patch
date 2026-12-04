@@ -1,0 +1,113 @@
+--- a/ArtinPrimitiveRoots/Splitting/Counting.lean
++++ b/ArtinPrimitiveRoots/Splitting/Counting.lean
+@@ -94,12 +94,12 @@
+ 
+ /-- **`sp:count-from-theta`**, `07-splitting.tex:227-246`. The smooth estimate and `spl:field-bounds`
+ bound primes that split completely in `K_q`, with constants independent of `q` in the range
+-`q ≤ exp((log x)^(3/10))`. The frozen elementary proposition follows by `alg:splitting-test` and
++`q ≤ x`. The frozen elementary proposition follows by `alg:splitting-test` and
+ the short exclusion of primes dividing `a q`. -/
+ theorem sp_count_from_theta (a : ℤ) (ha : 1 < |a|) :
+     ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ, 5 ≤ q₀ ∧ ∃ X : ℝ, 2 ≤ X ∧
+       ∀ x : ℝ, X ≤ x → ∀ (q : ℕ) [NeZero q], q.Prime → q₀ ≤ q →
+-        (q : ℝ) ≤ Real.exp (Real.log x ^ (3 / 10 : ℝ)) →
++        (q : ℝ) ≤ x →
+           (({p : ℕ | p.Prime ∧ x < (p : ℝ) ∧ (p : ℝ) ≤ 2 * x ∧
+               splitsCompletely (kummerField a q) p} : Set ℕ).ncard : ℝ) ≤
+             C * (x / ((q : ℝ) * ((q : ℝ) - 1) * Real.log x) +
+@@ -124,7 +124,7 @@
+     dsimp [Xval]
+     nlinarith [Real.exp_pos (2 : ℝ)]
+   refine ⟨C, hC, qₐ, hqₐ, Xval, hXval, ?_⟩
+-  intro x hx q _ hq hqa hqexp
++  intro x hx q _ hq hqa hqx
+   have hxpos : 0 < x := by linarith
+   have hxone : 1 ≤ x := by linarith
+   have hlogx : 2 ≤ Real.log x := by
+@@ -135,7 +135,6 @@
+     have h := Real.log_le_log (Real.exp_pos 2) hExp
+     simpa using h
+   have hlogxpos : 0 < Real.log x := by linarith
+-  have hlogxOne : 1 ≤ Real.log x := by linarith
+   have hlog2le : Real.log 2 ≤ Real.log x := by
+     exact Real.log_le_log (by norm_num) (by linarith)
+   have hq5 : 5 ≤ q := hqₐ.trans hqa
+@@ -354,15 +353,7 @@
+       _ ≤ ∑ z : Pair, thetaSummand (K := K) f x (toTheta z) := hSelectedSumLower
+       _ ≤ primeIdealTheta K f x := hSelectedLe
+ 
+-  have hqLog : Real.log (q : ℝ) ≤ Real.rpow (Real.log x) (3 / 10 : ℝ) := by
+-    have h := Real.log_le_log hqRealPos hqexp
+-    simpa using h
+-  have hlogPow : Real.rpow (Real.log x) (3 / 10 : ℝ) ≤ Real.log x := by
+-    calc
+-      _ ≤ Real.rpow (Real.log x) (1 : ℝ) :=
+-        Real.rpow_le_rpow_of_exponent_le hlogxOne (by norm_num)
+-      _ = Real.log x := by simp
+-  have hlogqLe : Real.log (q : ℝ) ≤ Real.log x := hqLog.trans hlogPow
++  have hlogqLe : Real.log (q : ℝ) ≤ Real.log x := Real.log_le_log hqRealPos hqx
+   have hlogMul : Real.log (2 * (q : ℝ)) = Real.log 2 + Real.log (q : ℝ) := by
+     rw [Real.log_mul (by norm_num) (by positivity)]
+   have hlog2q : Real.log (2 * (q : ℝ)) ≤ 2 * Real.log x := by
+--- a/ArtinPrimitiveRoots/Splitting.lean
++++ b/ArtinPrimitiveRoots/Splitting.lean
+@@ -17,11 +17,11 @@
+ 
+ /-- **Proposition `prop:splitting`**, elementary form. Fix an integer `a` with `|a| > 1` and put
+ `δ₀ = 10⁻⁶`. There are `C`, `q₀` and `X` such that for every real `x ≥ X` and every prime
+-`q ≥ q₀` with `q ≤ exp((log x)^0.3)`, the number of primes `p ∈ (x, 2x]` with `q ∣ p - 1` and
++`q ≥ q₀` with `q ≤ x`, the number of primes `p ∈ (x, 2x]` with `q ∣ p - 1` and
+ `a^{(p-1)/q} ≡ 1 (mod p)` is at most `C (x / (q (q - 1) log x) + x^{1-δ₀})`. -/
+-theorem prop_splitting (a : ℤ) (ha : 1 < |a|) :
++theorem prop_splitting_le_x (a : ℤ) (ha : 1 < |a|) :
+     ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ, ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ, q.Prime → q₀ ≤ q →
+-      (q : ℝ) ≤ Real.exp (Real.log x ^ (3 / 10 : ℝ)) →
++      (q : ℝ) ≤ x →
+         (({p : ℕ | p.Prime ∧ x < (p : ℝ) ∧ (p : ℝ) ≤ 2 * x ∧ q ∣ p - 1 ∧
+             (a : ZMod p) ^ ((p - 1) / q) = 1} : Set ℕ).ncard : ℝ) ≤
+           C * (x / ((q : ℝ) * ((q : ℝ) - 1) * Real.log x) + x ^ (1 - (1 / 1000000 : ℝ))) := by
+@@ -31,7 +31,7 @@
+   obtain ⟨C, hC, q₀, hq₀, X, hX, hbound⟩ :=
+     ArtinPrimitiveRoots.Splitting.sp_count_from_theta a ha
+   refine ⟨C, hC, q₀, X, ?_⟩
+-  intro x hx q hq hq₀ hqexp
++  intro x hx q hq hq₀ hqx
+   letI : NeZero q := ⟨hq.ne_zero⟩
+   have hPnotA : ∀ p : ℕ, p.Prime → q ∣ p - 1 →
+       (a : ZMod p) ^ ((p - 1) / q) = 1 → ¬ (p : ℤ) ∣ a := by
+@@ -89,7 +89,7 @@
+     exact_mod_cast hlt)
+   have hcard : P.ncard ≤ Q.ncard := Set.ncard_le_ncard hsubset hQfinite
+   have hcardR : (P.ncard : ℝ) ≤ (Q.ncard : ℝ) := by exact_mod_cast hcard
+-  have hQ := hbound x hx q hq hq₀ hqexp
++  have hQ := hbound x hx q hq hq₀ hqx
+   have hP : (P.ncard : ℝ) ≤
+       C * (x / ((q : ℝ) * ((q : ℝ) - 1) * Real.log x) +
+         x ^ (1 - ArtinPrimitiveRoots.HeckeBoundary.δ₀)) := hcardR.trans hQ
+@@ -99,4 +99,26 @@
+   rw [hδ] at hP
+   simpa [P] using hP
+ 
++/-- The original narrower interface, retained for the exponent-two proof. -/
++theorem prop_splitting (a : ℤ) (ha : 1 < |a|) :
++    ∃ C : ℝ, 0 < C ∧ ∃ q₀ : ℕ, ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ q : ℕ, q.Prime → q₀ ≤ q →
++      (q : ℝ) ≤ Real.exp (Real.log x ^ (3 / 10 : ℝ)) →
++        (({p : ℕ | p.Prime ∧ x < (p : ℝ) ∧ (p : ℝ) ≤ 2 * x ∧ q ∣ p - 1 ∧
++            (a : ZMod p) ^ ((p - 1) / q) = 1} : Set ℕ).ncard : ℝ) ≤
++          C * (x / ((q : ℝ) * ((q : ℝ) - 1) * Real.log x) + x ^ (1 - (1 / 1000000 : ℝ))) := by
++  obtain ⟨C, hC, q₀, X, h⟩ := prop_splitting_le_x a ha
++  refine ⟨C, hC, q₀, max X (Real.exp 1), ?_⟩
++  intro x hx q hq hq₀ hqexp
++  have hxlog : 1 ≤ Real.log x := by
++    have he := (le_max_right X (Real.exp 1)).trans hx
++    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) he
++  have hxpos : 0 < x := (Real.exp_pos 1).trans_le ((le_max_right X (Real.exp 1)).trans hx)
++  have hexp : Real.exp (Real.log x ^ (3 / 10 : ℝ)) ≤ x := by
++    calc
++      _ ≤ Real.exp (Real.log x) := Real.exp_le_exp.mpr (by
++        simpa only [Real.rpow_one] using
++          Real.rpow_le_rpow_of_exponent_le hxlog (by norm_num : (3 / 10 : ℝ) ≤ 1))
++      _ = x := Real.exp_log hxpos
++  exact h x ((le_max_left ..).trans hx) q hq hq₀ (hqexp.trans hexp)
++
+ end ArtinPrimitiveRoots

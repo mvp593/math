@@ -1,0 +1,10 @@
+--- a/ArtinPrimitiveRoots/TypeII/Rough.lean
++++ b/ArtinPrimitiveRoots/TypeII/Rough.lean
+@@ -7006,7 +7006,7 @@
+ 
+ set_option maxHeartbeats 2000000 in
+-private theorem high_frequency_upper_scale
++theorem high_frequency_upper_scale
+     (γ wMin wMax δ C A c₂ : ℝ)
+     (hγ : 0 < γ) (hγw : γ < wMin) (hw : wMin < wMax)
+     (hwMax : wMax < 1) (hδ : 0 < δ) (hC : 0 < C) (hA : 0 < A)
