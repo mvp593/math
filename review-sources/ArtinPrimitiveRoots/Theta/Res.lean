@@ -1,0 +1,1 @@
+import ArtinPrimitiveRoots.Theta.ResPart006
