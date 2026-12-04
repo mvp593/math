@@ -5,10 +5,13 @@ constant `c_b` such that every sufficiently large open interval `(x, 2x)`
 contains at least `c_b x / log x` primes for which the base is a primitive
 root. This is exponent 1 in the [Big O Speedrun challenge](https://bigospeedrun.com/other/primitive-roots).
 
-The statement is [`PrimitiveRootPrimes.Target`](PrimitiveRootPrimes.lean).
-The closed proof is [`archived_sources_prove_target`](xu-port/AcceptedSourcesBridge.lean).
-The [audit](xu-port/VerifyTarget.lean) checks its type and rejects transitive
-axioms outside `propext`, `Classical.choice` and `Quot.sound`.
+[TrustedStatement.lean](TrustedStatement.lean) defines the scored proposition
+`Bound (a : ℚ)` using the exponent `a`. [Submission.lean](Submission.lean)
+proves `Target ↔ Bound 1` and exports `Race.bound : Bound 1` from the closed
+proof in [AcceptedSourcesBridge.lean](xu-port/AcceptedSourcesBridge.lean).
+[SubmissionControls.lean](SubmissionControls.lean) rules out a positive
+dyadic bound for the square base 4 and uses Chebyshev's upper bound to prove
+`¬ Bound a` for every `a < 1`.
 
 ## Rebuild
 
@@ -31,9 +34,14 @@ the source hashes. The remaining source snapshot is under `review-sources/`.
 Omit `--build` to check source availability. Use a new build directory for
 an independent build.
 
-The final audit passed locally with the previously compiled dependencies.
-A dry run of this publication package found sources for all 4,815 uncached
-modules. A separate clean rebuild of the publication package is pending.
+The [Lean audit](xu-port/VerifyTarget.lean) prints the transitive axioms of
+the original endpoint, the scored theorem, and both controls. The endpoint
+and the scored theorem were checked locally against previously compiled
+dependencies. The complete source rebuild remains pending.
+
+The archive currently has no published redistribution license. Obtain it
+directly from upstream for the rebuild above. See [NOTICE.md](NOTICE.md) for
+the package license and upstream scope.
 
 ## Attribution
 
