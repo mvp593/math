@@ -9,16 +9,32 @@ set_option maxHeartbeats 1500000
 
 open Heilbronn.Interpolation OAI.Problem355 BigOSpeedrun.HeilbronnTriangle
 
-/-- The exact Giraudin construction, cardinality estimates, and interpolation
-prove the leaderboard target without auxiliary assumptions. -/
-theorem giraudin_bound :
-    Bound ((1 : ℚ) / 177022) := by
+/-- Any nonnegative rational saving strictly below the limiting exponent
+is attained by Giraudin's construction. -/
+theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 354043) :
+    Bound η := by
+  have hηR : 0 ≤ (η : ℝ) := by exact_mod_cast hη
+  have hlim : (η : ℝ) < 2 / 354043 := by
+    have hh := (Rat.cast_lt (K := ℝ)).mpr hηlim
+    simpa using hh
+  have hmul : (η : ℝ) * 354043 < 2 := (lt_div_iff₀ (by norm_num)).mp hlim
+  let γ : ℝ := 354042 * (η : ℝ) / (2 - (η : ℝ))
+  have hden : 0 < 2 - (η : ℝ) := by linarith
+  have hγ : 0 ≤ γ := by dsimp [γ]; positivity
+  have hγ₁ : γ < 1 := by
+    dsimp [γ]
+    apply (div_lt_iff₀ hden).2
+    linarith
+  have hprod : giraudinAlpha γ * (η : ℝ) = 2 * γ := by
+    rw [giraudinAlpha_eq]
+    dsimp [γ]
+    field_simp
+    ring
   have hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2) := by
     have hn := slabCountConstant_nonneg
     positivity
-  obtain ⟨Rc, hconfig⟩ := exists_giraudin_configuration_for_large_prime hC
+  obtain ⟨Rc, hconfig⟩ := exists_giraudin_configuration_for_large_prime hγ hγ₁ hC
   let R := max 5 Rc
-  have hα : 0 < giraudinAlpha := by norm_num [giraudinAlpha]
   have hpc : (0 : ℝ) < giraudinPrimeConstant := by
     norm_num [giraudinPrimeConstant]
   have ha : 0 < (giraudinPrimeConstant : ℝ)^59000 / 2 := by positivity
@@ -27,20 +43,23 @@ theorem giraudin_bound :
     positivity
   apply bound_of_giraudin_prime_configurations R
     ((giraudinPrimeConstant : ℝ)^59000 / 2)
-    (Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^118000)) ha hb
+    (Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^118000)) ha hb hγ η hηR hprod
   intro r hr hprime
   have hrc : Rc ≤ r := le_trans (Nat.le_max_right 5 Rc) hr
   obtain ⟨b, q, hbprime, hqprime, hbl, hbu, hqlo, hqhi,
       P, hcard, hsquare, harea⟩ := hconfig r hrc hprime
   have hsize := sampleCount_fixed_factor_bounds (by omega) (by omega)
     hbl hbu (Nat.le_of_lt hqlo) hqhi
-    (realSampleSize_ge_two (by omega) (by omega) hbl hbu
+    (realSampleSize_ge_two hγ (by omega) (by omega) hbl hbu
       (Nat.le_of_lt hqlo) hqhi)
   refine ⟨P, ?_, ?_, hsquare, ?_⟩
   · simpa [hcard] using hsize.1
   · simpa [hcard] using hsize.2
   · simpa [hcard] using harea
 
-#print axioms giraudin_bound
+theorem giraudin_bound : Bound ((1 : ℚ) / 177022) :=
+  giraudin_bound_of_lt _ (by norm_num) (by norm_num)
+
+#print axioms giraudin_bound_of_lt
 
 end Heilbronn.Giraudin

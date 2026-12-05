@@ -5,6 +5,8 @@ namespace Heilbronn.Giraudin
 
 open Heilbronn.Interpolation
 
+variable {γ : ℝ}
+
 noncomputable section
 set_option exponentiation.threshold 1000000
 set_option maxRecDepth 100000
@@ -172,15 +174,15 @@ theorem realSampleSize_fixed_factor_bounds {r b q : ℕ}
     (hbu : b ≤ 2 * giraudinPrimeSearchBound r)
     (hqlo : giraudinMainModulus r b ^ 6 ≤ q)
     (hqhi : q ≤ 2 * giraudinMainModulus r b ^ 6) :
-    (giraudinPrimeConstant : ℝ)^59000 * (r : ℝ)^giraudinAlpha ≤
-        realSampleSize r b q ∧
-      realSampleSize r b q ≤
+    (giraudinPrimeConstant : ℝ)^59000 * (r : ℝ)^(giraudinAlpha γ) ≤
+        realSampleSize γ r b q ∧
+      realSampleSize γ r b q ≤
         Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^118000) *
-          (r : ℝ)^giraudinAlpha := by
+          (r : ℝ)^(giraudinAlpha γ) := by
   have hX := giraudin_volume_cutoff_prime_power_bounds (by omega) hb hbl hbu hqlo hqhi
   have hrpos : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
-  have halpha : (r : ℝ)^giraudinAlpha =
-      (r : ℝ)^giraudinGamma * (r : ℝ)^354042 := by
+  have halpha : (r : ℝ)^(giraudinAlpha γ) =
+      (r : ℝ)^γ * (r : ℝ)^354042 := by
     rw [giraudinAlpha_eq, Real.rpow_add hrpos]
     norm_num
   have hpow : (r : ℝ)^708084 = ((r : ℝ)^354042)^2 := by
@@ -210,22 +212,22 @@ theorem realSampleSize_fixed_factor_bounds {r b q : ℕ}
   · rw [halpha]
     calc
       (giraudinPrimeConstant : ℝ)^59000 *
-          ((r : ℝ)^giraudinGamma * (r : ℝ)^354042) =
-          (r : ℝ)^giraudinGamma *
+          ((r : ℝ)^γ * (r : ℝ)^354042) =
+          (r : ℝ)^γ *
             ((giraudinPrimeConstant : ℝ)^59000 * (r : ℝ)^354042) := by ring
-      _ ≤ (r : ℝ)^giraudinGamma *
+      _ ≤ (r : ℝ)^γ *
           Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) :=
         mul_le_mul_of_nonneg_left hlowroot
-          (Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ r) giraudinGamma)
+          (Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ r) γ)
   · calc
-      (r : ℝ)^giraudinGamma *
+      (r : ℝ)^γ *
           Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) ≤
-          (r : ℝ)^giraudinGamma * (Real.sqrt K * (r : ℝ)^354042) :=
+          (r : ℝ)^γ * (Real.sqrt K * (r : ℝ)^354042) :=
         mul_le_mul_of_nonneg_left hupproot
-          (Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ r) giraudinGamma)
+          (Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ r) γ)
       _ = Real.sqrt K *
-          ((r : ℝ)^giraudinGamma * (r : ℝ)^354042) := by ring
-      _ = Real.sqrt K * (r : ℝ)^giraudinAlpha := by rw [← halpha]
+          ((r : ℝ)^γ * (r : ℝ)^354042) := by ring
+      _ = Real.sqrt K * (r : ℝ)^(giraudinAlpha γ) := by rw [← halpha]
 
 /-- Flooring preserves fixed-factor growth once the real scale exceeds two. -/
 theorem sampleCount_fixed_factor_bounds {r b q : ℕ}
@@ -234,31 +236,31 @@ theorem sampleCount_fixed_factor_bounds {r b q : ℕ}
     (hbu : b ≤ 2 * giraudinPrimeSearchBound r)
     (hqlo : giraudinMainModulus r b ^ 6 ≤ q)
     (hqhi : q ≤ 2 * giraudinMainModulus r b ^ 6)
-    (hlarge : 2 ≤ realSampleSize r b q) :
-    ((giraudinPrimeConstant : ℝ)^59000 / 2) * (r : ℝ)^giraudinAlpha ≤
-        (sampleCount r b q : ℝ) ∧
-      (sampleCount r b q : ℝ) ≤
+    (hlarge : 2 ≤ realSampleSize γ r b q) :
+    ((giraudinPrimeConstant : ℝ)^59000 / 2) * (r : ℝ)^(giraudinAlpha γ) ≤
+        (sampleCount γ r b q : ℝ) ∧
+      (sampleCount γ r b q : ℝ) ≤
         Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^118000) *
-          (r : ℝ)^giraudinAlpha := by
-  have hreal := realSampleSize_fixed_factor_bounds hr hb hbl hbu hqlo hqhi
-  have hfloor := sampleCount_floor_bounds (r := r) (b := b) (q := q) (by omega) hb
+          (r : ℝ)^(giraudinAlpha γ) := by
+  have hreal := realSampleSize_fixed_factor_bounds (γ := γ) hr hb hbl hbu hqlo hqhi
+  have hfloor := sampleCount_floor_bounds (γ := γ) (r := r) (b := b) (q := q) (by omega) hb
   have hhalf := sampleCount_half_lower (r := r) (b := b) (by omega) hb hlarge
   constructor
   · calc
-      ((giraudinPrimeConstant : ℝ)^59000 / 2) * (r : ℝ)^giraudinAlpha ≤
-          realSampleSize r b q / 2 := by nlinarith [hreal.1]
-      _ ≤ (sampleCount r b q : ℝ) := hhalf
+      ((giraudinPrimeConstant : ℝ)^59000 / 2) * (r : ℝ)^(giraudinAlpha γ) ≤
+          realSampleSize γ r b q / 2 := by nlinarith [hreal.1]
+      _ ≤ (sampleCount γ r b q : ℝ) := hhalf
   · exact le_trans hfloor.1 hreal.2
 
 /-- The constant in the exact volume lower bound is already enough to make
 the real sample scale at least two throughout the admissible parameter range. -/
-theorem realSampleSize_ge_two {r b q : ℕ}
+theorem realSampleSize_ge_two {r b q : ℕ} (hγ : 0 ≤ γ)
     (hr : 5 ≤ r) (hb : 1 ≤ b)
     (hbl : giraudinPrimeSearchBound r < b)
     (hbu : b ≤ 2 * giraudinPrimeSearchBound r)
     (hqlo : giraudinMainModulus r b ^ 6 ≤ q)
     (hqhi : q ≤ 2 * giraudinMainModulus r b ^ 6) :
-    2 ≤ realSampleSize r b q := by
+    2 ≤ realSampleSize γ r b q := by
   have hX := giraudin_volume_cutoff_prime_power_bounds (by omega) hb hbl hbu hqlo hqhi
   have hpc : (4 : ℝ) ≤ giraudinPrimeConstant := by
     norm_num [giraudinPrimeConstant]
@@ -272,19 +274,19 @@ theorem realSampleSize_ge_two {r b q : ℕ}
   have hvol : 4 ≤ (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by
     have hmul := mul_le_mul hCpow hr708 (by norm_num : (0 : ℝ) ≤ 1) (by positivity)
     nlinarith [hX.1]
-  have hgamma : 0 ≤ 2 * giraudinGamma := by norm_num [giraudinGamma]
-  have hrpow : (1 : ℝ) ≤ (r : ℝ)^(2 * giraudinGamma) := Real.one_le_rpow hrR hgamma
-  have hsq := realSampleSize_sq_rpow (r := r) (b := b) (q := q) (by omega) hb
-  have hsq4 : 4 ≤ realSampleSize r b q ^ 2 := by
+  have hgamma : 0 ≤ 2 * γ := by positivity
+  have hrpow : (1 : ℝ) ≤ (r : ℝ)^(2 * γ) := Real.one_le_rpow hrR hgamma
+  have hsq := realSampleSize_sq_rpow (γ := γ) (r := r) (b := b) (q := q) (by omega) hb
+  have hsq4 : 4 ≤ realSampleSize γ r b q ^ 2 := by
     rw [hsq]
     calc
       4 = 1 * 4 := by ring
-      _ ≤ (r : ℝ)^(2 * giraudinGamma) *
+      _ ≤ (r : ℝ)^(2 * γ) *
           ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) :=
         mul_le_mul hrpow hvol (by norm_num) (by positivity)
-      _ = (r : ℝ)^(2 * giraudinGamma) *
+      _ = (r : ℝ)^(2 * γ) *
           (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by ring
-  have hnonneg : 0 ≤ realSampleSize r b q := by
+  have hnonneg : 0 ≤ realSampleSize γ r b q := by
     unfold realSampleSize
     positivity
   nlinarith
