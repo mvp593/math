@@ -1,0 +1,26 @@
+Heilbronn triangle Lean submission for Big O Speedrun
+https://bigospeedrun.com/other/heilbronn-triangle
+
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+Submission/HeilbronnStatement.lean is copied byte for byte from
+bigospeedrun/verifier, challenges/heilbronn-triangle/VerifierStatement.lean
+(blob bff8ba7bc805b881893123eb9b26e348b2bb6ee8). Its OAI.Problem355
+definitions are Copyright OpenAI and come from openai/math commit
+1581d4cbdd69a0faf34b2089614fe2a814316a6a, at
+lean/OAI/Geometry/HeilbronnTriangle/Definitions.lean. The verifier's
+parameterized Bound adapter was prepared with assistance from Claude
+(Anthropic) as agent for @joshuacortez, and is not authored by OpenAI.
+
+Files with OpenAI copyright or adaptation notices reuse portions of
+https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae/lean/OAI/Geometry/HeilbronnTriangle
+under Apache-2.0. Changes include namespacing, import adjustments,
+and integration with Giraudin's composite-modulus construction.
+
+Submission/RowCoefficientBounds.lean includes material from Ivan Blinov's
+lean/FiveCoefficientBounds.lean in littleBro/heilbronn-triangle-bounds,
+commit 45738785a8877fddf268a36ac7f3703d510be55e; see Blinov-LICENSE and
+Blinov-NOTICE.
+
+The mathematical construction and exponent are due to David Niedbala
+Giraudin, https://hexagonmath.org/pdf/2611.00095v1.
