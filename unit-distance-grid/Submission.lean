@@ -1,9 +1,7 @@
 import Submission.UnitDistanceStatement
-import Submission.GridObstruction
-import Submission.Axioms
-import Submission.PartialAudit
+import Submission.JointThirtyBound
 
-/-- The 32-edge grid: the 8 x 4 selection of `Submission.GridObstruction`, at universe 0 as the target says. -/
-theorem Race.bound : GridRefinement.Bound.{0} 32 := GridRefinement.bound_thirty_two
+/-- The `6 × 5` grid gives a bound of 30 indexed edges. -/
+theorem Race.bound : GridRefinement.Bound.{0} 30 := GridRefinement.bound_thirty
 
 #print axioms Race.bound
