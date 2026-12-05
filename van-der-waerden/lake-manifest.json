@@ -111,7 +111,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "Verifier",
+  "name": "VanDerWaerden",
   "lakeDir": ".lake",
   "fixedToolchain": true
 }
