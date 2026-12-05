@@ -83,17 +83,13 @@ theorem from_prime_family (η : ℚ) (hη : (η : ℝ) ≤ 2)
         unfold C
         ring
 
-/-- The prime-size exponent prescribed by Giraudin's parameter choice. -/
-def giraudinAlpha : ℝ :=
-  (354042 : ℝ) / 354043 + 42 + 249 * (1440 - 1) - 9 * 479
-
-def giraudinGamma : ℝ := (354042 : ℝ) / 354043
-
-def giraudinEta : ℝ := ((1 : ℚ) / 177022 : ℝ)
+/-- The size exponent for a sample-scale multiplier `r ^ γ`. -/
+def giraudinAlpha (γ : ℝ) : ℝ := γ + 42 + 249 * (1440 - 1) - 9 * 479
 
 /-- The parameter exponents simplify to the exact sample-size growth exponent. -/
-theorem giraudinAlpha_eq : giraudinAlpha = giraudinGamma + 354042 := by
-  norm_num [giraudinAlpha, giraudinGamma]
+theorem giraudinAlpha_eq (γ : ℝ) : giraudinAlpha γ = γ + 354042 := by
+  unfold giraudinAlpha
+  ring
 
 #print axioms giraudinAlpha_eq
 
@@ -130,23 +126,23 @@ its squared-area estimate in terms of the prime parameter, the exact target
 follows. -/
 theorem bound_of_giraudin_prime_configurations
     (R : ℕ) (a b : ℝ) (ha : 0 < a) (hb : 0 < b)
+    {γ : ℝ} (hγ : 0 ≤ γ) (η : ℚ) (hη : 0 ≤ (η : ℝ))
+    (hprod : giraudinAlpha γ * (η : ℝ) = 2 * γ)
     (family : ∀ r : ℕ, R ≤ r → Nat.Prime r →
       ∃ P : Finset Point,
-        a * (r : ℝ) ^ giraudinAlpha ≤ P.card ∧
-        (P.card : ℝ) ≤ b * (r : ℝ) ^ giraudinAlpha ∧
+        a * (r : ℝ) ^ giraudinAlpha γ ≤ P.card ∧
+        (P.card : ℝ) ≤ b * (r : ℝ) ^ giraudinAlpha γ ∧
         pointsInUnitSquare P ∧
         triangleAreasAtLeast P
-          ((r : ℝ) ^ (2 * giraudinGamma) /
-            (64 * (P.card : ℝ) ^ 2))) :
-    Bound ((1 : ℚ) / 177022) := by
-  have hα : 0 < giraudinAlpha := by norm_num [giraudinAlpha]
-  have hη : 0 ≤ giraudinEta := by norm_num [giraudinEta]
-  have hprod : giraudinAlpha * giraudinEta = 2 * giraudinGamma := by
-    norm_num [giraudinAlpha, giraudinEta, giraudinGamma]
-  let d : ℝ := (1 / b) ^ giraudinEta / 64
+          ((r : ℝ) ^ (2 * γ) / (64 * (P.card : ℝ) ^ 2))) : Bound η := by
+  have hα : 0 < giraudinAlpha γ := by rw [giraudinAlpha_eq]; linarith
+  have hη₂ : (η : ℝ) ≤ 2 := by
+    have hlt : 2 * γ < giraudinAlpha γ * 2 := by rw [giraudinAlpha_eq]; linarith
+    by_contra! h
+    exact (not_lt_of_ge (mul_le_mul_of_nonneg_left h.le hα.le)) (hprod.trans_lt hlt)
+  let d : ℝ := (1 / b) ^ (η : ℝ) / 64
   have hd : 0 < d := by dsimp [d]; positivity
-  apply from_prime_family ((1 : ℚ) / 177022) (by norm_num)
-    giraudinAlpha a b d hα ha hb hd R
+  apply from_prime_family η hη₂ (giraudinAlpha γ) a b d hα ha hb hd R
   intro r hr hp
   obtain ⟨P, hlow, hupp, hsq, harea⟩ := family r hr hp
   refine ⟨P, hlow, hupp, hsq, ?_⟩
@@ -156,33 +152,14 @@ theorem bound_of_giraudin_prime_configurations
   have hmpos : (0 : ℝ) < P.card := by
     exact lt_of_lt_of_le (mul_pos ha (Real.rpow_pos_of_pos hrpos _)) hlow
   have hconvert := giraudin_area_conversion (r : ℝ) (P.card : ℝ) b
-    giraudinAlpha giraudinGamma giraudinEta hrpos hmpos hb hη hprod hupp
-  have hconvert' : d * (P.card : ℝ) ^ (-2 + ((1 / 177022 : ℚ) : ℝ)) ≤
-      (r : ℝ) ^ (2 * giraudinGamma) / (64 * (P.card : ℝ) ^ 2) := by
-    simpa [d, giraudinEta] using hconvert
+    (giraudinAlpha γ) γ (η : ℝ) hrpos hmpos hb hη hprod hupp
+  have hconvert' : d * (P.card : ℝ) ^ (-2 + (η : ℝ)) ≤
+      (r : ℝ) ^ (2 * γ) / (64 * (P.card : ℝ) ^ 2) := hconvert
   intro p hp' q hq r' hr' hpq hpr hqr
   exact (hconvert'.trans (harea p hp' q hq r' hr' hpq hpr hqr))
 
-/-- If the construction supplies the uniformly sized prime-field family from
-Giraudin's parameters, Bertrand interpolation gives the exact leaderboard
-saving. This isolates the remaining construction theorem as the missing input. -/
-theorem bound_of_giraudin_prime_family
-    (R : ℕ) (a b d : ℝ) (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
-    (family : ∀ r : ℕ, R ≤ r → Nat.Prime r →
-      ∃ P : Finset Point,
-        a * (r : ℝ) ^ giraudinAlpha ≤ P.card ∧
-        (P.card : ℝ) ≤ b * (r : ℝ) ^ giraudinAlpha ∧
-        pointsInUnitSquare P ∧
-        triangleAreasAtLeast P
-          (d * (P.card : ℝ) ^ (-2 + ((1 / 177022 : ℚ) : ℝ)))) :
-    Bound ((1 : ℚ) / 177022) := by
-  have hα : 0 < giraudinAlpha := by norm_num [giraudinAlpha]
-  exact from_prime_family ((1 : ℚ) / 177022) (by norm_num) giraudinAlpha
-    a b d hα ha hb hd R family
-
 #print axioms Heilbronn.Interpolation.giraudin_area_conversion
 #print axioms Heilbronn.Interpolation.bound_of_giraudin_prime_configurations
-#print axioms Heilbronn.Interpolation.bound_of_giraudin_prime_family
 
 /-- Exact arithmetic for §6.3 of the composite-modulus preprint. -/
 theorem giraudin_exponent :

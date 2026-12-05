@@ -7,6 +7,8 @@ namespace Heilbronn.Giraudin
 
 open OAI.Problem355 Heilbronn.Interpolation
 
+variable {γ : ℝ}
+
 noncomputable section
 set_option exponentiation.threshold 1000000
 set_option maxRecDepth 6000
@@ -18,7 +20,7 @@ so the combinatorial bridge is independently checkable. -/
 theorem exists_giraudin_configuration_of_small_budget
     {r b q : ℕ} [Fact r.Prime] [Fact b.Prime] [Fact q.Prime]
     [NeZero (giraudinMainModulus r b)]
-    (hr : 5 ≤ r) (hrb : r < b)
+    (hγ : 0 ≤ γ) (hr : 5 ≤ r) (hrb : r < b)
     (hlo : giraudinPrimeSearchBound r < b)
     (hhi : b ≤ 2 * giraudinPrimeSearchBound r)
     (hparam : giraudinMainModulus r b ^ 6 < q)
@@ -28,19 +30,19 @@ theorem exists_giraudin_configuration_of_small_budget
     (aux : AuxiliarySampling.Law q (2 * giraudinMainModulus r b))
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2))
     (hsmall :
-      16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) +
+      16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) +
         4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
           (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
-          ((r : ℝ)^(2 * giraudinGamma) / (r : ℝ)^2) < 1) :
+          ((r : ℝ)^(2 * γ) / (r : ℝ)^2) < 1) :
     ∃ P : Finset Point,
-      P.card = sampleCount r b q ∧ pointsInUnitSquare P ∧
+      P.card = sampleCount γ r b q ∧ pointsInUnitSquare P ∧
       triangleAreasAtLeast P
         ((cutoff r b : ℝ) / (16 * (liftBoxSize r b q : ℝ)^3)) := by
-  let m := sampleCount r b q
+  let m := sampleCount γ r b q
   have hm : 0 < m := sampleCount_pos
-    (realSampleSize_ge_one (by omega) (by omega) (by omega))
+    (realSampleSize_ge_one (by omega) (by omega) (by omega) hγ)
   have htotal := giraudin_floor_total_deletion_scale (r := r) (b := b) (q := q)
-    hr (by omega) (by omega) hC
+    hr (by omega) (by omega) hγ hC
   let pairTerm : ℝ :=
     (Nat.choose (2 * m) 2 : ℝ) / m *
       (8 * ((giraudinMainModulus r b : ℝ) * q)^6 /
@@ -116,17 +118,17 @@ end
 /-- For every sufficiently large prime source parameter, Bertrand primes for
 both stages and the uniform budget theorem instantiate the conditional
 alteration bridge. -/
-theorem exists_giraudin_configuration_for_large_prime
+theorem exists_giraudin_configuration_for_large_prime (hγ : 0 ≤ γ) (hγ₁ : γ < 1)
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2)) :
     ∃ R : ℕ, ∀ r : ℕ, R ≤ r → Nat.Prime r →
       ∃ b q : ℕ, Nat.Prime b ∧ Nat.Prime q ∧
         giraudinPrimeSearchBound r < b ∧ b ≤ 2 * giraudinPrimeSearchBound r ∧
         giraudinMainModulus r b ^ 6 < q ∧ q ≤ 2 * giraudinMainModulus r b ^ 6 ∧
         ∃ P : Finset Point,
-          P.card = sampleCount r b q ∧ pointsInUnitSquare P ∧
+          P.card = sampleCount γ r b q ∧ pointsInUnitSquare P ∧
           triangleAreasAtLeast P
-            ((r : ℝ)^(2 * giraudinGamma) / (64 * (P.card : ℝ)^2)) := by
-  obtain ⟨R, hR5, hthreshold⟩ := exists_uniform_giraudin_budget_threshold hC
+            ((r : ℝ)^(2 * γ) / (64 * (P.card : ℝ)^2)) := by
+  obtain ⟨R, hR5, hthreshold⟩ := exists_uniform_giraudin_budget_threshold hγ₁ hC
   refine ⟨R, ?_⟩
   intro r hr hprime
   have hr5 : 5 ≤ r := le_trans hR5 hr
@@ -167,18 +169,18 @@ theorem exists_giraudin_configuration_for_large_prime
     (by omega) (by omega) (by omega)
   obtain ⟨P, hcard, hsquare, harea⟩ :=
     exists_giraudin_configuration_of_small_budget
-      (r := r) (b := b) (q := q) hr5 hrb hblo hbhi (by omega)
+      (r := r) (b := b) (q := q) hγ hr5 hrb hblo hbhi (by omega)
       hwindow.2.1 hwindow.2.2 hcop aux hC hsmall
-  have hmpos : 0 < sampleCount r b q := sampleCount_pos
-    (realSampleSize_ge_one (by omega) (by omega) (by omega))
+  have hmpos : 0 < sampleCount γ r b q := sampleCount_pos
+    (realSampleSize_ge_one (by omega) (by omega) (by omega) hγ)
   have hfloor := giraudin_floor_area_bound (r := r) (b := b) (q := q)
     hr5 (by omega) (by omega) hmpos
-  have hfloor' : (r : ℝ)^(2 * giraudinGamma) /
+  have hfloor' : (r : ℝ)^(2 * γ) /
       (64 * (P.card : ℝ)^2) ≤
         (cutoff r b : ℝ) / (16 * (liftBoxSize r b q : ℝ)^3) := by
     simpa [hcard] using hfloor
   have harea' : triangleAreasAtLeast P
-      ((r : ℝ)^(2 * giraudinGamma) / (64 * (P.card : ℝ)^2)) := by
+      ((r : ℝ)^(2 * γ) / (64 * (P.card : ℝ)^2)) := by
     unfold triangleAreasAtLeast at harea ⊢
     intro p hp q' hq' s hs hpq hps hqs
     exact le_trans hfloor' (harea p hp q' hq' s hs hpq hps hqs)

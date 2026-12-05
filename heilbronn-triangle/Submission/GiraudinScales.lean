@@ -1,5 +1,6 @@
 import Submission.GiraudinPrimeParameters
 import Submission.GiraudinBadLifts
+import Submission.GiraudinFiveOne
 import Submission.Interpolation
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -21,10 +22,12 @@ def liftBoxSize (r b q : ℕ) : ℕ := liftMultiplicity r b q * (giraudinMainMod
 
 def cutoff (r b : ℕ) : ℤ := ((r : ℤ) * b)^1439 / 2
 
-def realSampleSize (r b q : ℕ) : ℝ :=
-  (r : ℝ)^giraudinGamma * Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ))
+def realSampleSize (γ : ℝ) (r b q : ℕ) : ℝ :=
+  (r : ℝ)^γ * Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ))
 
-def sampleCount (r b q : ℕ) : ℕ := Nat.floor (realSampleSize r b q)
+def sampleCount (γ : ℝ) (r b q : ℕ) : ℕ := Nat.floor (realSampleSize γ r b q)
+
+variable {γ : ℝ}
 
 /-- Expanded lift volume: the fixed powers expose the degree used in the
 prime-parameter cardinality exponent calculation. -/
@@ -114,8 +117,8 @@ theorem cutoff_bounds {r b : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
 Giraudin's deletion argument. Keeping this identity explicit avoids silently
 replacing the rounded cutoff by its unrounded proxy. -/
 theorem realSampleSize_sq {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
-    realSampleSize r b q ^ 2 =
-      ((r : ℝ)^giraudinGamma)^2 *
+    realSampleSize γ r b q ^ 2 =
+      ((r : ℝ)^γ)^2 *
         (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by
   have hcutlb := (cutoff_bounds hr hb).1
   have hcut : 0 < (cutoff r b : ℝ) :=
@@ -128,12 +131,12 @@ theorem realSampleSize_sq {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
 /-- Rewrite the square of the sample scale in the exponent form used by the
 triple-deletion estimate. -/
 theorem realSampleSize_sq_rpow {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
-    realSampleSize r b q ^ 2 =
-      (r : ℝ)^(2 * giraudinGamma) *
+    realSampleSize γ r b q ^ 2 =
+      (r : ℝ)^(2 * γ) *
         (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by
   rw [realSampleSize_sq hr hb]
   have hrpos : (0 : ℝ) < r := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 2) hr)
-  have hpow : ((r : ℝ)^giraudinGamma)^2 = (r : ℝ)^(2 * giraudinGamma) := by
+  have hpow : ((r : ℝ)^γ)^2 = (r : ℝ)^(2 * γ) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hrpos.le]
     congr 1
     ring
@@ -144,10 +147,10 @@ theorem realSampleSize_sq_rpow {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
 triple; this discharges the floor-positivity side condition in the deletion
 bounds. -/
 theorem realSampleSize_ge_one {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
-    (hq : 1 ≤ q) : 1 ≤ realSampleSize r b q := by
+    (hq : 1 ≤ q) (hγ : 0 ≤ γ) : 1 ≤ realSampleSize γ r b q := by
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast (by omega : 1 ≤ r)
-  have hgamma : 0 ≤ 2 * giraudinGamma := by norm_num [giraudinGamma]
-  have hrpow : 1 ≤ (r : ℝ)^(2 * giraudinGamma) :=
+  have hgamma : 0 ≤ 2 * γ := by positivity
+  have hrpow : 1 ≤ (r : ℝ)^(2 * γ) :=
     Real.one_le_rpow hrR hgamma
   have hmod : (giraudinMainModulus r b : ℝ) =
       (r : ℝ) * ((r : ℝ) * b)^1439 := by simp [giraudinMainModulus]
@@ -188,20 +191,20 @@ theorem realSampleSize_ge_one {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
     rw [le_div_iff₀ hτ]
     rw [one_mul]
     exact hcutbox.trans hbox3
-  have hsq : 1 ≤ realSampleSize r b q ^ 2 := by
+  have hsq : 1 ≤ realSampleSize γ r b q ^ 2 := by
     rw [realSampleSize_sq_rpow hr hb]
     calc
       1 = 1 * 1 := by ring
-      _ ≤ (r : ℝ)^(2 * giraudinGamma) *
+      _ ≤ (r : ℝ)^(2 * γ) *
           ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) :=
         mul_le_mul hrpow hratio (by positivity) (by positivity)
-      _ = (r : ℝ)^(2 * giraudinGamma) *
+      _ = (r : ℝ)^(2 * γ) *
           (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by ring
-  have hsq' : 1 ≤ (r : ℝ)^(2 * giraudinGamma) *
+  have hsq' : 1 ≤ (r : ℝ)^(2 * γ) *
       (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by
     simpa only [realSampleSize_sq_rpow hr hb] using hsq
-  have hrpow0 : 0 ≤ (r : ℝ)^giraudinGamma := Real.rpow_nonneg (by positivity) _
-  have hnonneg : 0 ≤ realSampleSize r b q := by
+  have hrpow0 : 0 ≤ (r : ℝ)^γ := Real.rpow_nonneg (by positivity) _
+  have hnonneg : 0 ≤ realSampleSize γ r b q := by
     unfold realSampleSize
     exact mul_nonneg hrpow0 (Real.sqrt_nonneg _)
   nlinarith
@@ -209,18 +212,18 @@ theorem realSampleSize_ge_one {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
 /-- Any nonnegative retained count no larger than the real sample scale
 inherits the exact quadratic bound needed by the triple-loss estimate. -/
 theorem retained_count_sq_le_scale {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
-    {m : ℝ} (hm0 : 0 ≤ m) (hm : m ≤ realSampleSize r b q) :
-    m^2 ≤ (r : ℝ)^(2 * giraudinGamma) *
+    {m : ℝ} (hm0 : 0 ≤ m) (hm : m ≤ realSampleSize γ r b q) :
+    m^2 ≤ (r : ℝ)^(2 * γ) *
       (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by
   calc
-    m^2 ≤ realSampleSize r b q ^ 2 := by nlinarith
+    m^2 ≤ realSampleSize γ r b q ^ 2 := by nlinarith
     _ = _ := realSampleSize_sq_rpow hr hb
 
 /-- The chosen integer sample count is the exact floor of the real scale. -/
 theorem sampleCount_floor_bounds {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
-    (sampleCount r b q : ℝ) ≤ realSampleSize r b q ∧
-      realSampleSize r b q < (sampleCount r b q : ℝ) + 1 := by
-  have hS : 0 ≤ realSampleSize r b q := by
+    (sampleCount γ r b q : ℝ) ≤ realSampleSize γ r b q ∧
+      realSampleSize γ r b q < (sampleCount γ r b q : ℝ) + 1 := by
+  have hS : 0 ≤ realSampleSize γ r b q := by
     unfold realSampleSize
     have hτ : 0 < (cutoff r b : ℝ) :=
       lt_of_lt_of_le (by positivity) (cutoff_bounds hr hb).1
@@ -229,28 +232,28 @@ theorem sampleCount_floor_bounds {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
 
 /-- If the real sample scale is at least one, its floor is positive. -/
 theorem sampleCount_pos {r b q : ℕ}
-    (hlarge : 1 ≤ realSampleSize r b q) : 0 < sampleCount r b q := by
-  apply (Nat.le_floor_iff (by positivity : 0 ≤ realSampleSize r b q)).2
+    (hlarge : 1 ≤ realSampleSize γ r b q) : 0 < sampleCount γ r b q := by
+  apply (Nat.le_floor_iff (by positivity : 0 ≤ realSampleSize γ r b q)).2
   exact_mod_cast hlarge
 
 /-- Once the real sample scale is at least two, flooring loses at most a
 factor of two. This gives a convenient lower bound for the configuration size. -/
 theorem sampleCount_half_lower {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
-    (hlarge : 2 ≤ realSampleSize r b q) :
-    realSampleSize r b q / 2 ≤ (sampleCount r b q : ℝ) := by
-  have hf := sampleCount_floor_bounds (r := r) (b := b) (q := q) hr hb
-  have hmpos : 0 < sampleCount r b q :=
+    (hlarge : 2 ≤ realSampleSize γ r b q) :
+    realSampleSize γ r b q / 2 ≤ (sampleCount γ r b q : ℝ) := by
+  have hf := sampleCount_floor_bounds (γ := γ) (r := r) (b := b) (q := q) hr hb
+  have hmpos : 0 < sampleCount γ r b q :=
     sampleCount_pos (by linarith [hf.1])
-  have hmcast : (1 : ℝ) ≤ (sampleCount r b q : ℝ) := by exact_mod_cast hmpos
+  have hmcast : (1 : ℝ) ≤ (sampleCount γ r b q : ℝ) := by exact_mod_cast hmpos
   linarith [hf.2]
 
 /-- A sample count at least half the real scale is large enough for the
 reciprocal-square area conversion, with the rounded cutoff retained exactly. -/
 theorem sample_count_scale_bound {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
-    {n : ℝ} (hn : realSampleSize r b q ≤ 2 * n) :
-    ((r : ℝ)^giraudinGamma)^2 * (liftBoxSize r b q : ℝ)^3 /
+    {n : ℝ} (hn : realSampleSize γ r b q ≤ 2 * n) :
+    ((r : ℝ)^γ)^2 * (liftBoxSize r b q : ℝ)^3 /
         (cutoff r b : ℝ) ≤ 4 * n^2 := by
-  have hs : 0 ≤ realSampleSize r b q := by
+  have hs : 0 ≤ realSampleSize γ r b q := by
     unfold realSampleSize
     positivity
   have hn' : 0 ≤ n := by nlinarith
@@ -262,15 +265,15 @@ theorem sample_count_scale_bound {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
 area conversion: its attained area bound dominates the prime-parameter form
 required by interpolation. -/
 theorem giraudin_floor_area_bound {r b q : ℕ} (hr : 5 ≤ r) (hb : 1 ≤ b)
-    (hq : 1 ≤ q) (hmpos : 0 < sampleCount r b q) :
-    (r : ℝ)^(2 * giraudinGamma) /
-        (64 * (sampleCount r b q : ℝ)^2) ≤
+    (hq : 1 ≤ q) (hmpos : 0 < sampleCount γ r b q) :
+    (r : ℝ)^(2 * γ) /
+        (64 * (sampleCount γ r b q : ℝ)^2) ≤
       (cutoff r b : ℝ) /
         (16 * (liftBoxSize r b q : ℝ)^3) := by
   have hr2 : 2 ≤ r := by omega
-  have hf := sampleCount_floor_bounds (r := r) (b := b) (q := q) hr2 hb
-  have hmcast : (1 : ℝ) ≤ (sampleCount r b q : ℝ) := by exact_mod_cast hmpos
-  have hscale := sample_count_scale_bound hr2 hb (n := (sampleCount r b q : ℝ))
+  have hf := sampleCount_floor_bounds (γ := γ) (r := r) (b := b) (q := q) hr2 hb
+  have hmcast : (1 : ℝ) ≤ (sampleCount γ r b q : ℝ) := by exact_mod_cast hmpos
+  have hscale := sample_count_scale_bound hr2 hb (n := (sampleCount γ r b q : ℝ))
     (by linarith [hf.2])
   have hτ : 0 < (cutoff r b : ℝ) :=
     lt_of_lt_of_le (by positivity) (cutoff_bounds hr2 hb).1
@@ -278,14 +281,14 @@ theorem giraudin_floor_area_bound {r b q : ℕ} (hr : 5 ≤ r) (hb : 1 ≤ b)
     unfold liftBoxSize liftMultiplicity giraudinMainModulus
     positivity
   have hrpos : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
-  have hpow : ((r : ℝ)^giraudinGamma)^2 = (r : ℝ)^(2 * giraudinGamma) := by
+  have hpow : ((r : ℝ)^γ)^2 = (r : ℝ)^(2 * γ) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hrpos.le]
     congr 1
     ring
   rw [hpow] at hscale
-  have hmposR : (0 : ℝ) < (sampleCount r b q : ℝ) := by
+  have hmposR : (0 : ℝ) < (sampleCount γ r b q : ℝ) := by
     exact_mod_cast hmpos
-  rw [div_le_div_iff₀ (by positivity : 0 < 64 * (sampleCount r b q : ℝ)^2)
+  rw [div_le_div_iff₀ (by positivity : 0 < 64 * (sampleCount γ r b q : ℝ)^2)
     (by positivity : 0 < 16 * (liftBoxSize r b q : ℝ)^3)]
   rw [div_le_iff₀ hτ] at hscale
   nlinarith [hscale]
@@ -398,11 +401,11 @@ controlled by the reciprocal base scale. This is the first deletion term in
 Giraudin's asymptotic estimate. -/
 theorem sample_pair_loss_square_le {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
     (hq : 0 < q) :
-    (realSampleSize r b q *
+    (realSampleSize γ r b q *
       ((giraudinMainModulus r b : ℝ) * q)^6 /
         (liftBoxSize r b q : ℝ)^3)^2 ≤
-      3 * ((r : ℝ)^giraudinGamma)^2 / ((r : ℝ) * b)^2 := by
-  let R : ℝ := (r : ℝ)^giraudinGamma
+      3 * ((r : ℝ)^γ)^2 / ((r : ℝ) * b)^2 := by
+  let R : ℝ := (r : ℝ)^γ
   let X : ℝ := ((giraudinMainModulus r b : ℝ) * q)^6
   let Y : ℝ := (liftBoxSize r b q : ℝ)^3
   let B : ℝ := (r : ℝ) * b
@@ -419,15 +422,15 @@ theorem sample_pair_loss_square_le {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
   have hB : 0 < B := by dsimp [B]; exact mul_pos hrpos hbpos
   have hpair := pair_collision_scale_square_le (q := q) hr hb
   have hcross :
-      (realSampleSize r b q * X)^2 * B^2 ≤ 3 * R^2 * Y^2 := by
+      (realSampleSize γ r b q * X)^2 * B^2 ≤ 3 * R^2 * Y^2 := by
     have hpair' : X^2 * B^2 ≤ 3 * Y * (cutoff r b : ℝ) := by
       dsimp [X, B, Y]
       convert hpair using 1; ring_nf
     have hfactor : 0 ≤ R^2 * Y / (cutoff r b : ℝ) := by positivity
     have hmul := mul_le_mul_of_nonneg_left hpair' hfactor
     calc
-      (realSampleSize r b q * X)^2 * B^2 =
-          (realSampleSize r b q)^2 * (X^2 * B^2) := by ring
+      (realSampleSize γ r b q * X)^2 * B^2 =
+          (realSampleSize γ r b q)^2 * (X^2 * B^2) := by ring
       _ = (R^2 * Y / (cutoff r b : ℝ)) * (X^2 * B^2) := by
         rw [realSampleSize_sq hr hb]
       _ ≤ (R^2 * Y / (cutoff r b : ℝ)) *
@@ -443,16 +446,16 @@ sample scale. This turns the squared pair-collision scale estimate into the
 first term of the asymptotic alteration budget. -/
 theorem pair_loss_per_point_bound {r b q : ℕ} {m : ℝ}
     (hr : 2 ≤ r) (hb : 1 ≤ b) (hq : 0 < q)
-    (hm : m ≤ realSampleSize r b q) :
+    (hm : m ≤ realSampleSize γ r b q) :
     16 * m * (((giraudinMainModulus r b : ℝ) * q)^6 /
       (liftBoxSize r b q : ℝ)^3) ≤
-      16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) := by
-  let S := realSampleSize r b q
+      16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) := by
+  let S := realSampleSize γ r b q
   let X := ((giraudinMainModulus r b : ℝ) * q)^6 /
     (liftBoxSize r b q : ℝ)^3
-  let R := (r : ℝ)^giraudinGamma
+  let R := (r : ℝ)^γ
   let B := (r : ℝ) * b
-  have hpair := sample_pair_loss_square_le hr hb hq
+  have hpair := sample_pair_loss_square_le (γ := γ) hr hb hq
   have hX : 0 ≤ X := by dsimp [X]; positivity
   have hS : 0 ≤ S := by
     dsimp [S, realSampleSize]
@@ -483,9 +486,9 @@ theorem pair_loss_per_point_bound {r b q : ℕ} {m : ℝ}
     16 * m * (((giraudinMainModulus r b : ℝ) * q)^6 /
         (liftBoxSize r b q : ℝ)^3) = 16 * (m * X) := by ring
     _ ≤ 16 * (S * X) := mul_le_mul_of_nonneg_left hmul (by norm_num)
-    _ ≤ 16 * (Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b)) := by
+    _ ≤ 16 * (Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b)) := by
       exact mul_le_mul_of_nonneg_left hupper (by norm_num)
-    _ = 16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) := by ring
+    _ = 16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) := by ring
 
 /-- The number of pairs among `2m` sampled indices, normalized by `m`,
 is at most `2m`. -/
@@ -516,11 +519,11 @@ theorem choose_two_mul_three_div_le (m : ℕ) (hm : 0 < m) :
 pairs, divided by the retained size, is controlled by the scale estimate. -/
 theorem pair_deletion_budget_per_point_bound {r b q m : ℕ}
     (hr : 2 ≤ r) (hb : 1 ≤ b) (hq : 0 < q) (hm : 0 < m)
-    (hsize : (m : ℝ) ≤ realSampleSize r b q) :
+    (hsize : (m : ℝ) ≤ realSampleSize γ r b q) :
     (Nat.choose (2 * m) 2 : ℝ) / m *
         (8 * ((giraudinMainModulus r b : ℝ) * q)^6 /
           (liftBoxSize r b q : ℝ)^3) ≤
-      16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) := by
+      16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) := by
   have hc := choose_two_mul_two_div_le m hm
   have hX : 0 ≤ 8 * ((giraudinMainModulus r b : ℝ) * q)^6 /
       (liftBoxSize r b q : ℝ)^3 := by positivity
@@ -541,23 +544,23 @@ is kept as an explicit hypothesis so the integer rounding step can be supplied
 separately at the family-construction site. -/
 theorem normalized_triple_loss_bound {r : ℝ} {m N τ h C : ℝ}
     (hr : 0 < r) (hm : 0 < m) (hN : 0 < N) (hτ : 0 < τ)
-    (hscale : m^2 ≤ r^(2 * giraudinGamma) * N^3 / τ)
+    (hscale : m^2 ≤ r^(2 * γ) * N^3 / τ)
     (hh : 0 ≤ h) (hcut : h / τ ≤ 3 * r)
     (hC : 0 ≤ C) :
     ((4 / 3 : ℝ) * m^2) *
         (C * Real.log (2 * N)^2 * h / (N^3 * r^3)) ≤
-      4 * C * Real.log (2 * N)^2 * (r^(2 * giraudinGamma) / r^2) := by
+      4 * C * Real.log (2 * N)^2 * (r^(2 * γ) / r^2) := by
   have hlog : 0 ≤ Real.log (2 * N)^2 := sq_nonneg _
   have hfac : 0 ≤ (4 / 3 : ℝ) * C * Real.log (2 * N)^2 := by positivity
   have hscale' : m^2 / (N^3 * r^3) ≤
-      r^(2 * giraudinGamma) / (τ * r^3) := by
+      r^(2 * γ) / (τ * r^3) := by
     rw [div_le_div_iff₀ (mul_pos (by positivity : 0 < N^3) (pow_pos hr 3))
       (mul_pos hτ (pow_pos hr 3))]
-    have hs : m^2 * τ ≤ r^(2 * giraudinGamma) * N^3 := by
+    have hs : m^2 * τ ≤ r^(2 * γ) * N^3 := by
       calc
-        m^2 * τ ≤ (r^(2 * giraudinGamma) * N^3 / τ) * τ :=
+        m^2 * τ ≤ (r^(2 * γ) * N^3 / τ) * τ :=
           mul_le_mul_of_nonneg_right hscale (le_of_lt hτ)
-        _ = r^(2 * giraudinGamma) * N^3 := by field_simp
+        _ = r^(2 * γ) * N^3 := by field_simp
     nlinarith [mul_le_mul_of_nonneg_right hs (show 0 ≤ r^3 by positivity)]
   have hcut' : h / τ ≤ 3 * r := hcut
   calc
@@ -566,14 +569,14 @@ theorem normalized_triple_loss_bound {r : ℝ} {m N τ h C : ℝ}
       = ((4 / 3 : ℝ) * C * Real.log (2 * N)^2) *
           (m^2 / (N^3 * r^3)) * h := by field_simp
     _ ≤ ((4 / 3 : ℝ) * C * Real.log (2 * N)^2) *
-          (r^(2 * giraudinGamma) / (τ * r^3)) * h := by
+          (r^(2 * γ) / (τ * r^3)) * h := by
         gcongr
     _ ≤ ((4 / 3 : ℝ) * C * Real.log (2 * N)^2) *
-          (r^(2 * giraudinGamma) / (τ * r^3)) * (3 * r * τ) := by
+          (r^(2 * γ) / (τ * r^3)) * (3 * r * τ) := by
         have hmul : h ≤ 3 * r * τ := (div_le_iff₀ hτ).mp hcut'
         exact mul_le_mul_of_nonneg_left hmul (by positivity)
     _ = 4 * C * Real.log (2 * N)^2 *
-          (r^(2 * giraudinGamma) / r^2) := by
+          (r^(2 * γ) / r^2) := by
         field_simp
 
 /-- Combine the exact triple count with the scale cancellation. Under the
@@ -581,11 +584,11 @@ scale and cutoff inequalities, the full triple contribution per retained
 point is bounded by the asymptotically vanishing analytic term. -/
 theorem triple_deletion_budget_per_point_bound {r : ℝ} {m : ℕ} {N τ h C : ℝ}
     (hr : 0 < r) (hm : 0 < m) (hN : 0 < N) (hτ : 0 < τ)
-    (hscale : (m : ℝ)^2 ≤ r^(2 * giraudinGamma) * N^3 / τ)
+    (hscale : (m : ℝ)^2 ≤ r^(2 * γ) * N^3 / τ)
     (hh : 0 ≤ h) (hcut : h / τ ≤ 3 * r) (hC : 0 ≤ C) :
     (Nat.choose (2 * m) 3 : ℝ) / m *
         (C * Real.log (2 * N)^2 * h / (N^3 * r^3)) ≤
-      4 * C * Real.log (2 * N)^2 * (r^(2 * giraudinGamma) / r^2) := by
+      4 * C * Real.log (2 * N)^2 * (r^(2 * γ) / r^2) := by
   have hc := choose_two_mul_three_div_le m hm
   have hterm : 0 ≤ C * Real.log (2 * N)^2 * h / (N^3 * r^3) := by positivity
   calc
@@ -599,7 +602,7 @@ theorem triple_deletion_budget_per_point_bound {r : ℝ} {m : ℕ} {N τ h C : �
 cutoff, modulus, and lift size. -/
 theorem giraudin_triple_deletion_scale {r b q m : ℕ}
     (hr : 5 ≤ r) (hb : 1 ≤ b) (hq : 0 < q) (hm : 0 < m)
-    (hsize : (m : ℝ) ≤ realSampleSize r b q)
+    (hsize : (m : ℝ) ≤ realSampleSize γ r b q)
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2)) :
     (Nat.choose (2 * m) 3 : ℝ) / m *
         ((33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
@@ -608,7 +611,7 @@ theorem giraudin_triple_deletion_scale {r b q m : ℕ}
           ((liftBoxSize r b q : ℝ)^3 * (r : ℝ)^3)) ≤
       4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
         (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
-        ((r : ℝ)^(2 * giraudinGamma) / (r : ℝ)^2) := by
+        ((r : ℝ)^(2 * γ) / (r : ℝ)^2) := by
   have hr2 : 2 ≤ r := by omega
   have hr' : 0 < (r : ℝ) := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 2) hr2)
   have hN : 0 < (liftBoxSize r b q : ℝ) := by
@@ -626,11 +629,11 @@ theorem giraudin_triple_deletion_scale {r b q m : ℕ}
 /-- Apply the pair budget estimate to the actual floor sample count. -/
 theorem giraudin_floor_pair_deletion_scale {r b q : ℕ}
     (hr : 5 ≤ r) (hb : 1 ≤ b) (hq : 0 < q)
-    (hlarge : 1 ≤ realSampleSize r b q) :
-    (Nat.choose (2 * sampleCount r b q) 2 : ℝ) / sampleCount r b q *
+    (hlarge : 1 ≤ realSampleSize γ r b q) :
+    (Nat.choose (2 * sampleCount γ r b q) 2 : ℝ) / sampleCount γ r b q *
         (8 * ((giraudinMainModulus r b : ℝ) * q)^6 /
           (liftBoxSize r b q : ℝ)^3) ≤
-      16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) := by
+      16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) := by
   have hr2 : 2 ≤ r := by omega
   exact pair_deletion_budget_per_point_bound hr2 hb hq
     (sampleCount_pos hlarge) (sampleCount_floor_bounds hr2 hb).1
@@ -638,16 +641,16 @@ theorem giraudin_floor_pair_deletion_scale {r b q : ℕ}
 /-- Apply the triple budget estimate to the actual floor sample count. -/
 theorem giraudin_floor_triple_deletion_scale {r b q : ℕ}
     (hr : 5 ≤ r) (hb : 1 ≤ b) (hq : 0 < q)
-    (hlarge : 1 ≤ realSampleSize r b q)
+    (hlarge : 1 ≤ realSampleSize γ r b q)
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2)) :
-    (Nat.choose (2 * sampleCount r b q) 3 : ℝ) / sampleCount r b q *
+    (Nat.choose (2 * sampleCount γ r b q) 3 : ℝ) / sampleCount γ r b q *
         ((33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
           (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
           (giraudinMainModulus r b : ℝ) /
           ((liftBoxSize r b q : ℝ)^3 * (r : ℝ)^3)) ≤
       4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
         (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
-        ((r : ℝ)^(2 * giraudinGamma) / (r : ℝ)^2) := by
+        ((r : ℝ)^(2 * γ) / (r : ℝ)^2) := by
   have hr2 : 2 ≤ r := by omega
   exact giraudin_triple_deletion_scale hr hb hq (sampleCount_pos hlarge)
     (sampleCount_floor_bounds hr2 hb).1 hC
@@ -656,22 +659,22 @@ theorem giraudin_floor_triple_deletion_scale {r b q : ℕ}
 alteration estimate. This is the single estimate whose right-hand side must
 later be shown strictly below the available deletion budget. -/
 theorem giraudin_floor_total_deletion_scale {r b q : ℕ}
-    (hr : 5 ≤ r) (hb : 1 ≤ b) (hq : 0 < q)
+    (hr : 5 ≤ r) (hb : 1 ≤ b) (hq : 0 < q) (hγ : 0 ≤ γ)
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2)) :
-    (Nat.choose (2 * sampleCount r b q) 2 : ℝ) / sampleCount r b q *
+    (Nat.choose (2 * sampleCount γ r b q) 2 : ℝ) / sampleCount γ r b q *
         (8 * ((giraudinMainModulus r b : ℝ) * q)^6 /
           (liftBoxSize r b q : ℝ)^3) +
-      (Nat.choose (2 * sampleCount r b q) 3 : ℝ) / sampleCount r b q *
+      (Nat.choose (2 * sampleCount γ r b q) 3 : ℝ) / sampleCount γ r b q *
         ((33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
           (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
           (giraudinMainModulus r b : ℝ) /
           ((liftBoxSize r b q : ℝ)^3 * (r : ℝ)^3)) ≤
-      16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) +
+      16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) +
       4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
         (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
-        ((r : ℝ)^(2 * giraudinGamma) / (r : ℝ)^2) := by
-  have hlarge : 1 ≤ realSampleSize r b q := realSampleSize_ge_one
-    (by omega) hb (by omega)
+        ((r : ℝ)^(2 * γ) / (r : ℝ)^2) := by
+  have hlarge : 1 ≤ realSampleSize γ r b q := realSampleSize_ge_one
+    (by omega) hb (by omega) hγ
   have hp := giraudin_floor_pair_deletion_scale hr hb hq hlarge
   have ht := giraudin_floor_triple_deletion_scale hr hb hq hlarge hC
   linarith
@@ -720,18 +723,18 @@ throughout the chosen Bertrand interval for `b`. -/
 theorem pair_budget_polynomial_bound {r b : ℕ}
     (hr : 5 ≤ r) (hlo : giraudinPrimeSearchBound r < b)
     (hhi : b ≤ 2 * giraudinPrimeSearchBound r) :
-    16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) ≤
-      16 * Real.sqrt 3 * (r : ℝ)^(giraudinGamma - 6) := by
+    16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) ≤
+      16 * Real.sqrt 3 * (r : ℝ)^(γ - 6) := by
   have hbounds := base_bounds hlo hhi
   have hrpos : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
   have hden : (r : ℝ)^6 ≤ (r : ℝ) * b := hbounds.1
   have hdenpos : 0 < (r : ℝ)^6 := pow_pos hrpos _
-  have hnum : 0 ≤ 16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma := by positivity
+  have hnum : 0 ≤ 16 * Real.sqrt 3 * (r : ℝ)^γ := by positivity
   calc
-    16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) ≤
-      16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / (r : ℝ)^6 :=
+    16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) ≤
+      16 * Real.sqrt 3 * (r : ℝ)^γ / (r : ℝ)^6 :=
         div_le_div_of_nonneg_left hnum hdenpos hden
-    _ = 16 * Real.sqrt 3 * (r : ℝ)^(giraudinGamma - 6) := by
+    _ = 16 * Real.sqrt 3 * (r : ℝ)^(γ - 6) := by
       rw [Real.rpow_sub hrpos]
       field_simp
       norm_num [Real.rpow_natCast]
@@ -773,17 +776,17 @@ theorem triple_budget_polynomial_bound {r b q : ℕ}
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2)) :
     4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
       (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
-      ((r : ℝ)^(2 * giraudinGamma) / (r : ℝ)^2) ≤
+      ((r : ℝ)^(2 * γ) / (r : ℝ)^2) ≤
     4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
       (Real.log (2 * (r : ℝ)^3200000))^2 *
-      (r : ℝ)^(2 * giraudinGamma - 2) := by
+      (r : ℝ)^(2 * γ - 2) := by
   have hlog := lift_log_sq_le_polynomial_log hr hb hlo hhi hqi hq
   have hrpos : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
-  have hrpow : 0 ≤ (r : ℝ)^(2 * giraudinGamma) := by positivity
+  have hrpow : 0 ≤ (r : ℝ)^(2 * γ) := by positivity
   have hC' : 0 ≤ 4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) := by positivity
   have hlog0 : 0 ≤ Real.log (2 * (r : ℝ)^3200000)^2 := sq_nonneg _
-  have hratio : (r : ℝ)^(2 * giraudinGamma) / (r : ℝ)^2 =
-      (r : ℝ)^(2 * giraudinGamma - 2) := by
+  have hratio : (r : ℝ)^(2 * γ) / (r : ℝ)^2 =
+      (r : ℝ)^(2 * γ - 2) := by
     rw [Real.rpow_sub hrpos]
     simp
   rw [hratio]
@@ -794,18 +797,17 @@ theorem triple_budget_polynomial_bound {r b q : ℕ}
 /-- The explicit sum of the two uniform alteration majorants is eventually
 strictly below one; this supplies a parameter-free threshold for the later
 prime-family construction. -/
-theorem eventually_giraudin_budget_majorant_lt_one :
+theorem eventually_giraudin_budget_majorant_lt_one (hγ : γ < 1) :
     ∃ R : ℝ, ∀ x : ℝ, R ≤ x →
-      16 * Real.sqrt 3 * x^(giraudinGamma - 6) +
+      16 * Real.sqrt 3 * x^(γ - 6) +
         4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
-          Real.log (2 * x^3200000)^2 * x^(2 * giraudinGamma - 2) < 1 := by
-  have hγ : giraudinGamma < 1 := by norm_num [giraudinGamma]
-  have hε : 0 < 6 - giraudinGamma := by linarith
+          Real.log (2 * x^3200000)^2 * x^(2 * γ - 2) < 1 := by
+  have hε : 0 < 6 - γ := by linarith
   have hK : 0 < (3200000 : ℝ) := by norm_num
-  have hpair0 : Tendsto (fun x : ℝ => x^(-(6 - giraudinGamma))) atTop (𝓝 0) :=
+  have hpair0 : Tendsto (fun x : ℝ => x^(-(6 - γ))) atTop (𝓝 0) :=
     tendsto_rpow_neg_atTop hε
-  have hexp : giraudinGamma - 6 = -(6 - giraudinGamma) := by ring
-  have hpair' : Tendsto (fun x : ℝ => x^(giraudinGamma - 6)) atTop (𝓝 0) := by
+  have hexp : γ - 6 = -(6 - γ) := by ring
+  have hpair' : Tendsto (fun x : ℝ => x^(γ - 6)) atTop (𝓝 0) := by
     convert hpair0 using 1
     funext x
     rw [hexp]
@@ -819,14 +821,14 @@ theorem eventually_giraudin_budget_majorant_lt_one :
   have htriple := hconst.mul htriple0
   have hsum := hpair.add htriple
   have hsum' : Tendsto (fun x : ℝ =>
-      16 * Real.sqrt 3 * x^(giraudinGamma - 6) +
+      16 * Real.sqrt 3 * x^(γ - 6) +
         4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
-          Real.log (2 * x^3200000)^2 * x^(2 * giraudinGamma - 2)) atTop (𝓝 0) := by
+          Real.log (2 * x^3200000)^2 * x^(2 * γ - 2)) atTop (𝓝 0) := by
     simpa [mul_assoc] using hsum
   have hevent : ∀ᶠ x : ℝ in atTop,
-      16 * Real.sqrt 3 * x^(giraudinGamma - 6) +
+      16 * Real.sqrt 3 * x^(γ - 6) +
         4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
-          Real.log (2 * x^3200000)^2 * x^(2 * giraudinGamma - 2) < 1 :=
+          Real.log (2 * x^3200000)^2 * x^(2 * γ - 2) < 1 :=
     hsum'.eventually (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1))
   obtain ⟨R, hR⟩ := (eventually_atTop.1 hevent)
   exact ⟨R, hR⟩
@@ -834,16 +836,16 @@ theorem eventually_giraudin_budget_majorant_lt_one :
 
 /-- The strict majorant threshold is uniform over all admissible integer
 prime parameters and all auxiliary-prime choices in the proved interval. -/
-theorem exists_uniform_giraudin_budget_threshold
+theorem exists_uniform_giraudin_budget_threshold (hγ : γ < 1)
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2)) :
     ∃ R : ℕ, 5 ≤ R ∧ ∀ r b q : ℕ, R ≤ r →
       giraudinPrimeSearchBound r < b → b ≤ 2 * giraudinPrimeSearchBound r →
       0 < q → q ≤ 2 * giraudinMainModulus r b ^ 6 →
-      16 * Real.sqrt 3 * (r : ℝ)^giraudinGamma / ((r : ℝ) * b) +
+      16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) +
         4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
           (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
-          ((r : ℝ)^(2 * giraudinGamma) / (r : ℝ)^2) < 1 := by
-  obtain ⟨R₀, hR₀⟩ := eventually_giraudin_budget_majorant_lt_one
+          ((r : ℝ)^(2 * γ) / (r : ℝ)^2) < 1 := by
+  obtain ⟨R₀, hR₀⟩ := eventually_giraudin_budget_majorant_lt_one hγ
   let R : ℕ := max 5 ⌈R₀⌉₊
   refine ⟨R, le_max_left _ _, ?_⟩
   intro r b q hR hlo hhi hq hqi
@@ -854,8 +856,8 @@ theorem exists_uniform_giraudin_budget_threshold
       _ ≤ r := by exact_mod_cast hR
   have hmajor := hR₀ (r : ℝ) hreal
   have hr5 : 5 ≤ r := by omega
-  have hpair := pair_budget_polynomial_bound hr5 hlo hhi
-  have htriple := triple_budget_polynomial_bound (by omega) (by omega)
+  have hpair := pair_budget_polynomial_bound (γ := γ) hr5 hlo hhi
+  have htriple := triple_budget_polynomial_bound (γ := γ) (by omega) (by omega)
     hlo hhi hqi hq hC
   exact (add_le_add hpair htriple).trans_lt (by simpa using hmajor)
 
