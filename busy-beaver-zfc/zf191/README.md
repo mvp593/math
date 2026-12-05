@@ -6,7 +6,7 @@ ZF192. Chang's separate ZF186 construction gives a stronger published bound
 of 186. [ZF186 paper](https://github.com/jamesyc/BusyBeaver/blob/cad4a97993a9fdcb1ea5d3bd7aaaa2cdf472367f/ZF186/paper/zf186.pdf)
 
 This construction uses the ZF192 source program and table from Chang's
-[upstream repository](https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/ZF192). Max Petersen prepared this reduction with Codex. The upstream inputs
+[upstream repository](https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/ZF192). Max Petersen prepared this reduction. The upstream inputs
 are vendored under [James Chang’s MIT license](../upstream/LICENSE).
 [Machine](zf191.tm) · [Independent auditor](verify.py) ·
 [Audit output](verification.txt)
