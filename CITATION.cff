@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Mathematical Discoveries, New Records & Lean 4 Proofs"
+message: "If you use or build upon any proofs, lemmas, constructions, or bounds from this repository, please cite it using these metadata."
+type: software
+authors:
+  - given-names: Max
+    family-names: Petersen
+    alias: mvp593
+repository-code: "https://github.com/mvp593/math"
+license: Apache-2.0
+year: 2026
