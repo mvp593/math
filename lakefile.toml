@@ -1,8 +1,9 @@
-name = "unitDistanceGrid"
+name = "unit_distance_grid"
+defaultTargets = ["Submission"]
 
 [[require]]
 name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4.git"
+git = "https://github.com/leanprover-community/mathlib4"
 rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
 
 [[lean_lib]]
