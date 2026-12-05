@@ -1,5 +1,5 @@
-import TightCorner.ChenFixedVector
-import SubmissionControls
+import Submission.TightCorner.ChenFixedVector
+import Submission.Controls
 
 open OAI.MatroidProphet
 
