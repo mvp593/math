@@ -1,0 +1,46 @@
+name = "CriticalLineZeros"
+version = "0.1.0"
+defaultTargets = ["Submission"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "51e6992efd06126df61a496bebf8f49482a4e129"
+
+[[lean_lib]]
+name = "ChallengeDeps"
+roots = ["ChallengeDeps"]
+
+[[lean_lib]]
+name = "Zeta23"
+roots = ["Zeta23"]
+globs = ["Zeta23.+"]
+
+[[lean_lib]]
+name = "BHBFull"
+roots = ["BHBFull"]
+
+[[lean_lib]]
+name = "BHBLeaderboard"
+roots = ["BHBLeaderboard"]
+
+[[lean_lib]]
+name = "GRHCompact"
+srcDir = "grh"
+roots = ["Main", "Statements", "Lib", "New"]
+globs = ["Main", "Statements", "Lib.+", "New.+"]
+moreLeanArgs = ["--tstack=400000"]
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+pp.unicode.fun = true
+maxHeartbeats = 16000000
+
+[[lean_lib]]
+name = "Submission"
+roots = ["Submission"]
