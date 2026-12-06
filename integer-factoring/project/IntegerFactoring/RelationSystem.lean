@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RelationColumns
 import IntegerFactoring.AffineRelationFamily
 
@@ -100,3 +101,4 @@ theorem solveAffineMarkedRelation_complete {columns : List RelationColumn} {left
   exact ⟨out, by simp [solveAffineMarkedRelation, buildMarkedAffineFamily, hf, hs]⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

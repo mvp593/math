@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Sidorenko.Certificate
 import Sidorenko.Sequence
 
@@ -2059,3 +2060,4 @@ theorem placed_defect_profile_identity (basis : Pair → Option (V × V)) :
 end
 
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

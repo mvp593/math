@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RelationElimination
 
 namespace IntegerFactoring
@@ -684,3 +685,4 @@ theorem buildAffineRelationFamilySlots_eq (slots : List Bool) (rows : List Relat
   simp only [buildAffineRelationFamilySlots, buildAffineRelationFamily, forwardEliminateSlots_rectangular slots rows h]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

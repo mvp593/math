@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import UpstreamCoverage
 import IntegerFactoring.FactoringDriver
 import Cogentic.MissRank
@@ -44,3 +45,4 @@ theorem scheduledFactoringMinimum_of_critical_line (line : DirichletLZerosOnLine
   exact ⟨threshold, k, minimumFromDivisor_correct _ hdivisor⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinTripleCount
 import Submission.GiraudinProductMarginals
 import Submission.GiraudinMomentApplication
@@ -1027,3 +1028,4 @@ theorem exists_giraudin_sampling_law {r b : ℕ} (hr : 5 ≤ r) (hrb : r < b) :
 #print axioms exists_giraudin_sampling_law
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

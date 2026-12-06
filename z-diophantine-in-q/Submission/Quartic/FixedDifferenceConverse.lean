@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.FixedDifferenceAlgebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -65,3 +66,4 @@ theorem quadrics_of_slope {a b d x X y Y m : K}
         linear_combination (-a*m^2+2*b*m+d)*hs+3*m^2*hb
 
 end Quartic.FixedDifference
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

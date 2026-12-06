@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorHeight
 
 /-!
@@ -662,3 +662,4 @@ theorem sourceDetectorBlockBound_of_sourceContactBound_sharp (t : ℚ)
   rwa [heq] at hmain
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

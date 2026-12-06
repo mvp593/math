@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.CompositeDeterminant
 import Submission.GiraudinRows
 import Mathlib.LinearAlgebra.Matrix.Rank
@@ -6060,3 +6061,4 @@ end Heilbronn.Giraudin
 #print axioms Heilbronn.Giraudin.sourceThirdDigit_adaptive_two_fiber_card_le_one
 #print axioms Heilbronn.Giraudin.sourceThirdDigit_scaled_fiber_card_le_one
 #print axioms Heilbronn.Giraudin.sourceThirdDigit_two_scaled_fiber_card_le_one
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

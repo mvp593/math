@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyBasis
 
 namespace GridRefinement.JointThirty.Linear
@@ -93,3 +94,4 @@ theorem joint_solution_constants (f : K →+* F)
   exact (sub_eq_zero.mp hi).trans (sub_eq_zero.mp hj).symm
 
 end GridRefinement.JointThirty.Linear
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

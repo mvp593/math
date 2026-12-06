@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorPowers
 import Quartic.SourceDetectorPole
 import Quartic.SourceLocalPlaces
@@ -134,3 +135,4 @@ theorem sourceContactPrime_c0_order_ge_two_of_oldRows {c : ℚ} {x : Fin 258 →
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

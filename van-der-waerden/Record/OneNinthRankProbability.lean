@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.NoRepeatAsymptotics
 import Record.RankedRichBound
 
@@ -684,3 +685,4 @@ theorem eventually_exists_oneNinth_rich_avoider_with_extra_event (a b c m : ℕ)
   · exact Finset.mem_union_right _ h
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

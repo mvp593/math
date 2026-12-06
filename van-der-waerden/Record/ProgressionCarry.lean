@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Combinatorics.ProgressionColoring.CyclicModel
 import Mathlib.Tactic
 
@@ -141,3 +142,4 @@ theorem progression_carry_of_rational_path {h j : ℕ} (hh : 0 < h) (hj : j < h)
   exact ⟨t, m, ht0, hth, rfl, hmbounds.1, hmbounds.2, hcarry⟩
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceGapDivisibility
 import Quartic.SourceScalarContact
 
@@ -620,3 +621,4 @@ theorem sourceRat_positive_shift_can_change_odd_order :
   norm_num
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

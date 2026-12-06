@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateLocalCoefficients
 import Mathlib.Algebra.Polynomial.OfFn
 import Mathlib.Data.Nat.Bitwise
@@ -196,3 +197,4 @@ theorem candidateBinaryMask_exists_irreducible {degree : Nat} (hd : 0 < degree) 
   exact ⟨a, ha, hb, (candidateBinaryFactor_free_iff hd).mp hc⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

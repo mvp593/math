@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CofactorTraversalMachine
 import ToTuring.Lib.Nat2
 
@@ -73,3 +74,4 @@ theorem minimumFromDivisor_polyT {α : Type} [Enc α]
   exact cofactorMinimum_polyT cut hchildren hwidth
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

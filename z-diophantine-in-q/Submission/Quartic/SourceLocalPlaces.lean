@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCurveTransport
 import Quartic.SourceDetectorProduct
 import Quartic.SourceLocalFactor
@@ -181,3 +182,4 @@ theorem sourceContactPrime_physical_orders_of_scaledFactors {c : ℚ} {x : Fin 2
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateLogSystem
 import IntegerFactoring.FactoringScheduleMachine
 import IntegerFactoring.ProjectedLogRowsMachine
@@ -113,3 +114,4 @@ theorem candidateLogSystemFromFamily_polyT :
             Option.map_none, Option.map_some, Pure.pure])
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

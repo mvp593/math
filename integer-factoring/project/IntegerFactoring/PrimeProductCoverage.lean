@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.SplitterCoverage
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Sym.Card
@@ -116,3 +117,4 @@ theorem listedPrime_index_le {n p bits β : Nat} [Fact p.Prime]
     _ = _ := (Nat.mul_assoc ..).symm
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

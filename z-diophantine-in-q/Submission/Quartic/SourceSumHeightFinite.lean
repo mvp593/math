@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import ZInQKernel.Multiplication.Local.ValHelpers
 
 /-! Valuation and finite-set arithmetic for the loss estimate in the
@@ -112,3 +113,4 @@ lemma sourceFiniteHeightOrder_sum_le {ι K : Type*} [DecidableEq ι]
     (by simpa only [neg_mul] using hx) (val_div_coe hc ht) hc₀ (by omega) herr
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

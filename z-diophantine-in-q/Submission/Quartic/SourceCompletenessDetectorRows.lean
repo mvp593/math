@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorPoleRealization
 import Mathlib.Tactic
 
@@ -585,3 +585,4 @@ theorem exists_oldRows_iff_detectorPreparationRest' {c : ℚ} {x : Fin 258 → �
 
 end
 end Quartic.Detector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

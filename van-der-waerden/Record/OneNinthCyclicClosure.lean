@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthJointChoice
 import Record.OneNinthAssembly
 
@@ -240,3 +241,4 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer
 end
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

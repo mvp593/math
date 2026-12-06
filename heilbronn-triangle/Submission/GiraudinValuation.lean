@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinGlobalProbability
 import Submission.GiraudinMoment
 
@@ -977,3 +978,4 @@ theorem giraudin_sample_depth_moment_le_of_joint_probabilities
 #print axioms Heilbronn.Giraudin.giraudin_sample_depth_moment_le_of_joint_probabilities
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

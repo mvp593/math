@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthCarry
 import Record.RankedBandCounting
 
@@ -732,3 +733,4 @@ theorem OneNinthPrimeScale.exists_repeatedKey_certificateKeyset_rank_families
     (by omega) s.two_le s.q_odd hD hlabel hsmall halpha
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

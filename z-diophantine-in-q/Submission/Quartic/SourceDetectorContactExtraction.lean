@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorContactValuation
 import Quartic.SourceContactExceptions
 import Quartic.SourceDetectorContactBridge
@@ -772,3 +773,4 @@ theorem sourceContactOddRadical_oldRows_divisibilities_of_affine_contacts
       (sourceLucasDelta (sourceGapIndex h 1) (sourceGapIndex h 2) (sourceGapIndex h 3)) hdelta
 
 end Quartic.Detector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

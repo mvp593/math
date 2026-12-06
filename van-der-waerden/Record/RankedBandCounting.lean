@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.AffineFloorCounting
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -424,3 +425,4 @@ theorem card_fixedCell_literalKeyset_family_le
   exact (Finset.card_le_card hsubset).trans hWcard
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

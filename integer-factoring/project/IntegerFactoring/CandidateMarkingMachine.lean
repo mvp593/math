@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateMarking
 import IntegerFactoring.AffineRelationMachine
 import IntegerFactoring.DyadicRoundingMachine
@@ -221,3 +222,4 @@ theorem candidateFiniteFamilyWithFuel_polyT :
         rfl)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

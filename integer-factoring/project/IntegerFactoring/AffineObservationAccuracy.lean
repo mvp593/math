@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.AffineRelationFamily
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.List.Forall2
@@ -115,3 +116,4 @@ theorem restrictZeroRelationEquation_error {scale eps : ℝ} (heps : 0 ≤ eps)
     exact relationDot_error_of_observations heps _ hclose
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

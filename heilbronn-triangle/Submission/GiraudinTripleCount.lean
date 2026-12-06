@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinFiveOne
 import Submission.GiraudinPairCount
 
@@ -188,3 +189,4 @@ theorem conditional_sample_triple {r B₂ q L M : ℕ} [Fact r.Prime] [Fact B₂
 
 end
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

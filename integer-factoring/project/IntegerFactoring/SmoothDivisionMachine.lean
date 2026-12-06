@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.SmoothDivision
 import ToTuring.Lib.Nat2
 
@@ -148,3 +149,4 @@ theorem binarySmoothDivision_exhausted (n : ℕ) (bases : List ℕ) (hn : 0 < n)
   smoothDivision_exhausted _ bases n hn (by simpa [Nat.size_eq_bits_len] using Nat.lt_size_self n) hb
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

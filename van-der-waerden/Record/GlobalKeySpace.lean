@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.ShortPeriodEvents
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -169,3 +170,4 @@ theorem globalKeyWord_fiber_card_le_two {X Raw : Type*} [Fintype X]
   exact hmult a.val
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

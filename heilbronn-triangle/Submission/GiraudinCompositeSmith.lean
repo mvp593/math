@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinBadLifts
 import Submission.GiraudinCompositeOrbit
 import Submission.GiraudinPrimeSmith
@@ -193,3 +194,4 @@ end Heilbronn.Giraudin
 #print axioms Heilbronn.Giraudin.smith_b_le_integer_minor_depth
 #print axioms Heilbronn.Giraudin.giraudin_sample_orbit_lower_bound
 #print axioms Heilbronn.Giraudin.giraudin_smith_divisor_le_moment_weight
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

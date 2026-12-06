@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateGeometry
 import IntegerFactoring.FactoringSchedule
 import Mathlib.Tactic.FieldSimp
@@ -126,3 +127,4 @@ theorem candidateInverseGridWidth_room (bits : Nat) (hd : 2 ≤ factoringDegree 
     _ ≤ 2 ^ (3 * h) := Nat.pow_le_pow_right (by decide) (by omega)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

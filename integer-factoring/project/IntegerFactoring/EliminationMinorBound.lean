@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.EliminationProvenance
 import IntegerFactoring.BackSubstitutionBounds
 import Mathlib.Data.Nat.Size
@@ -489,3 +490,4 @@ theorem buildAffineRelationFamily_height {width inputBits : Nat} {rows : List Re
   · cases h
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

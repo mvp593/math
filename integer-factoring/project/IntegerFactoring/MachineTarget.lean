@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Computability.TuringMachine.Computable
 import Mathlib.Data.Finset.Lattice.Fold
@@ -99,3 +100,4 @@ theorem twoThirds_of_pointwise_steps (M : TM2Computable encodeNat encodeNat Nat.
   exact lengthClock_eventually_le steps _ (fun _ => Real.rpow_nonneg (by norm_num) _) (htime ε hε)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

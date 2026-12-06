@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSoundnessArithmetic
 import Quartic.Prime149
 
@@ -430,3 +431,4 @@ theorem sourceScalar_fixed_divisor_of_padicVal_ge (X : ℚ) (c : ℕ)
     hc (h p hp)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

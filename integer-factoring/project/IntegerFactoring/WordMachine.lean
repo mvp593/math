@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import ToTuring.Machine.Host
 import ToTuring.Lib.List1b
 import IntegerFactoring.LogarithmicRate
@@ -290,3 +291,4 @@ theorem exists_wordStepped_machine (M : Stepped (List Bool) (List Bool)) [IsPoly
 end WordStepper
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicLogs
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
@@ -259,3 +260,4 @@ theorem dyadicLogObservation_error (num den terms bits : ℕ) (hn : num ≠ 0) (
       (roundDyadic_error q.1 q.2 bits (logRatio_den_pos num den terms))
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

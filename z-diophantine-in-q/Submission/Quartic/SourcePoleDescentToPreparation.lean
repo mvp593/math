@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePoleRestrictedConverse
 
 /-!
@@ -505,3 +505,4 @@ theorem sourcePoleTheta_local_square {b θ c : ℚ} (hAdm : SourcePoleAdmissible
       ⟨_, by rw [pow_two]⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

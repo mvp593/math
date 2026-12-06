@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 
 namespace Quartic
@@ -245,3 +246,4 @@ def sourceContactHeightPremise : Prop := by
         (1 + Real.log (sourceContactOddRadical q : ℝ)) ^ 2
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

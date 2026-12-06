@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.EliminationRowContent
 
 namespace IntegerFactoring
@@ -315,3 +316,4 @@ theorem forwardEliminate_pivot_mem_prefix {steps : Nat} {rows : List RelationEqu
       exact ⟨k + 1, Nat.succ_lt_succ hk, hm⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

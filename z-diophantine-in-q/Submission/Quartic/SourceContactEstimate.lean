@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceContactHeight
 
 namespace Quartic
@@ -93,3 +94,4 @@ theorem sourceContactHeight_le_of_radical_le
   exact hq.trans (mul_le_mul_of_nonneg_left hpow hK)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

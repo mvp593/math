@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicBisectionMachine
 import IntegerFactoring.DyadicLogsMachine
 
@@ -42,3 +43,4 @@ theorem rootLogColumn_polyT :
     observe (PolyT.fst (PolyT.snd (PolyT.id' (α := P))))
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

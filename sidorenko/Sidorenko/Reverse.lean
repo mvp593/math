@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Sidorenko.Graph
 
 namespace Sidorenko
@@ -286,3 +287,4 @@ theorem single_budget {y : Step} (he : y.edge ∈ allowed)
   rcases hab with ⟨_,rfl,rfl⟩ | ⟨_,rfl,rfl⟩ <;> omega
 
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightResidue
 import Mathlib.Algebra.QuadraticAlgebra.Int
 
@@ -67,3 +68,4 @@ theorem sourceExists_primeSpec_valuation_eq (v : HeightOneSpectrum (𝓞 K0)) :
   simp only [map_div₀, hv]
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateBinaryIrreducible
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.ZMod.Basic
@@ -71,3 +72,4 @@ theorem constructCandidatePolynomials_exists {degree target : Nat} (hd : 0 < deg
   simp [constructCandidatePolynomials, hm, candidateLocalPolynomials, hs, Bind.bind, Option.bind, Pure.pure]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

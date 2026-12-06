@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.ReconstructedOrder
 import IntegerFactoring.ExponentSaturationMachine
 import IntegerFactoring.RationalReconstructionMachine
@@ -87,3 +88,4 @@ theorem solveRoundedUnitOrderSlots_polyT : PolyT (fun p : RoundedUnitOrderInput 
       p.2.2.1 p.2.2.2.1 p.2.2.2.2) hs (PolyT.const none) hv
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

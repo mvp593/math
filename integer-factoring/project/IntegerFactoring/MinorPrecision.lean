@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Nat.Size
 
 namespace IntegerFactoring
@@ -13,3 +14,4 @@ def minorObservationPrecision (inverseBits coordinateBits dimensionBits toleranc
   inverseBits + (dimensionBits + coordinateBits) + 2 + toleranceBits
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

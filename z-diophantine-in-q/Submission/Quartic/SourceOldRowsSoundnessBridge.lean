@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSoundnessAssembly
 import Quartic.SourceDetectorQuadraticHeight
 import Quartic.SourceDetectorRadical
@@ -297,3 +297,4 @@ theorem sourceRowsSound_of_subtraction (hprem : sourceContactHeightPremise)
   exact (rationalIsInteger_iff_den_eq_one q).mpr hden
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

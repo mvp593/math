@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.PreliminaryCoefficients
 
 namespace IntegerFactoring
@@ -136,3 +137,4 @@ theorem constructCandidatePolynomials_root {n base degree gridScale primorial ta
       exact candidatePolynomialsFromResidues_root hn hb hco slots hslots hfit pair.1 pair.2 p
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeContactValuation
 import Quartic.SourceDetectorPoleInputPreparation
 import Quartic.SourcePadic
@@ -551,3 +551,4 @@ theorem sourceDetectorPerturbation_depth_seventeen {D : ℕ} (hD : D ≠ 0) {a u
   sourceDetectorPerturbation_depth hD hw hnum hdepth
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

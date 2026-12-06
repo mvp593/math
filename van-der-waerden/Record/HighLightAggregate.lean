@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Record.ShortPeriodEvents
 import Record.QuadraticBandCounting
@@ -911,3 +912,4 @@ theorem oneNinth_rich_entropy_budget
         _ = 1 / 4 := by rw [Real.exp_log (by norm_num : (0 : ℝ) < 4)]; norm_num
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

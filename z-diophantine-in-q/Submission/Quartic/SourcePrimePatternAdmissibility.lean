@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeSelectionAvoidance
 import Quartic.SourcePrimeFixedData
 import Quartic.SourcePrimeSieveBridge
@@ -601,3 +601,4 @@ theorem sourceDetectorUnion_manuscriptScales {S₀ S₁ : ℚ} (S : Finset ℕ) 
   sourceDetectorUnion_admissible S D₀ (sourceManuscriptScales S₀ S₁) m hprime
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

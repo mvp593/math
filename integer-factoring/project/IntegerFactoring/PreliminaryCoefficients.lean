@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateConstruction
 import IntegerFactoring.DyadicLogs
 
@@ -377,3 +378,4 @@ theorem candidatePolynomialsFromResidues_coefficient_classes
     dvd_sub_trans (Int.dvd_trans hdivTarget hdiff) hclass.2.2⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

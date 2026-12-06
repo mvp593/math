@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicLogAccuracy
 import IntegerFactoring.HelmertProjection
 import Mathlib.Analysis.Real.Sqrt
@@ -291,3 +292,4 @@ theorem helmertProjection_dyadic_budget (p degreeBits heightBits k : Nat) (hk : 
   linarith only [hround, hlog, hweight, hδ]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

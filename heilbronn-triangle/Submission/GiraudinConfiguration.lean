@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinSampleLaw
 import Submission.GiraudinScales
 
@@ -191,3 +192,4 @@ theorem exists_giraudin_configuration_for_large_prime (hγ : 0 ≤ γ) (hγ₁ :
 #print axioms exists_giraudin_configuration_for_large_prime
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

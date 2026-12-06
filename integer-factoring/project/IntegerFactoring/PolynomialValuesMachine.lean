@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.PolynomialValues
 import ToTuring.Lib.Int
 
@@ -52,3 +53,4 @@ theorem polynomialValue_polyT : PolyT (fun p : Int × List Int => polynomialValu
   (PolyT.fst polynomialValueDerivative_polyT).congr (fun p => polynomialValueDerivative_value p.1 p.2)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

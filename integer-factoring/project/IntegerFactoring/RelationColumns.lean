@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.MarkEvaluation
 
 namespace IntegerFactoring
@@ -153,3 +154,4 @@ theorem finiteIncidenceColumns_width (leftRows rightRows : List IncidenceKey) (c
   simp
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

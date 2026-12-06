@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import ConstructionBridge
 import MarkingBridge
 
@@ -112,3 +113,4 @@ theorem upstreamCandidatePositions_eq {n target : Nat} {p : Perturbation} {field
     (upstreamFactorBase_mem_iff n target p) (upstreamEligibleMarks_mem_iff n target p) rfl hstage
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

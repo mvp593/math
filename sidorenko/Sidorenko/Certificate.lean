@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Sidorenko.Graph
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -515,3 +516,4 @@ theorem exponent_transfer_27 (D d R : Int) (hD : 28 ≤ D) (hd : 1 ≤ d)
   nlinarith only [h, hR]
 
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.LinearAlgebra.Dimension.Free
 import Record.DigitRank
@@ -839,3 +840,4 @@ theorem integer_half_window_projection_unique
   omega
 
 end OAI.QuantitativeVanDerWaerden.DigitRank
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

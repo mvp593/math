@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceDecoded
 import Quartic.FixedDifferenceRecovery
 
@@ -85,3 +86,4 @@ theorem sourceReferenceRows_coordinates (c : ℚ) (x : Fin 258 → ℚ) (h : Old
   exact ⟨refPoint_on_curve hc₁, refPoint_on_curve hc₂, hw, hLine, hX⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthPrimeScale
 import Record.Transfer
 
@@ -39,3 +40,4 @@ theorem uniformTarget_fortySevenOverFourHundred_of_finite_blocks
   uniformTarget_of_cyclic (cyclicLowerBound_fortySevenOverFourHundred_of_finite_blocks hblocks)
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceHeightTransfer
 import Quartic.SourceSoundnessThresholds
 
@@ -136,3 +137,4 @@ theorem sourceLucasComparison_of_heightTransfer {B J : ℝ} (hB : 1 ≤ B) (hJ :
   exact lt_of_mul_lt_mul_left hs hBp.le
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

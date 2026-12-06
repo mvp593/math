@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.HelmertProjection
 import IntegerFactoring.RootLogObservations
 import IntegerFactoring.RelationSystem
@@ -177,3 +178,4 @@ theorem candidateLogEquations_shape {marks : List RelationColumn} {left right : 
     exact ⟨hrhs, fun r hr => (hwidth r hr).trans (projectedLogColumns_shape hc).1⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

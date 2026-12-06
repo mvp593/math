@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthRankedFlipCover
 import Record.OneNinthWordFamily
 import Record.GlobalKeySpace
@@ -252,3 +253,4 @@ theorem oneNinth_noRepeat_rich_signature_probability_le_q_pow_twoD
       exact_mod_cast congrArg (fun n : ℕ => s.q ^ n) (Nat.mul_comm s.D 2)
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

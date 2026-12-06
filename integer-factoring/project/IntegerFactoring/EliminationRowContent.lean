@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RelationElimination
 
 namespace IntegerFactoring
@@ -277,3 +278,4 @@ theorem crossEquation_height (pivot row : RelationEquation) (height : Nat)
   · exact crossCoefficients_height _ _ _ _ height (lead pivot hp) (lead row hr) (tail row hr) (tail pivot hp) c ht
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

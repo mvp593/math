@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCompletenessDetectorTraceCircuit
 import Quartic.SourcePrimeContactValuation
 import Quartic.SourceDetectorPoleInputPreparation
@@ -79,3 +79,4 @@ theorem tracePole_admissible_of_primeWeight {D : ℕ} (hD : D ≠ 0) {a u w : �
     hR0 hR16 hT1 hpos
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeDetectorRealization
 import Quartic.SourcePrimeThinStrip
 import Quartic.SourcePrimeDenominatorPreparation
@@ -417,3 +417,4 @@ theorem sourceThinStrip_selection_detectorUnits
     exact padicValRat_nat_zero_of_not_dvd p w h
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

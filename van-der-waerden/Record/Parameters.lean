@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -870,3 +871,4 @@ theorem eventually_oneNinth_source_runCode_entropy (C η : ℝ) (hC : 0 ≤ C)
   exact htotal N h M hh hM (hNbound N D hD hN)
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

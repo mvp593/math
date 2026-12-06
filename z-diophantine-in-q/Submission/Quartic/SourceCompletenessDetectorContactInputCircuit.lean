@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCompletenessAllCircuits
 import Quartic.ContactCircuit
 import Mathlib.Tactic.LinearCombination
@@ -1532,3 +1532,4 @@ theorem P_defines_integers_of_allContactInputs_and_belyi
     (sourceRowsCompleteBeforeAllCircuits_of_contactInput hrest) hpoles hunit q
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

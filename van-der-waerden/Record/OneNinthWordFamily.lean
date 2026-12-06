@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthAdaptiveMesh
 import OAI.Combinatorics.ProgressionColoring.GlobalLabelWords
 import OAI.Combinatorics.ProgressionColoring.MeshPartitions
@@ -89,3 +90,4 @@ theorem exists_oneNinth_source_fullLabelWord_family {k : ℕ}
     (exists_oneNinth_fullLabelWord_family s s.mesh lam (k ^ 2 * lam) hn)
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

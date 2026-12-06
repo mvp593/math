@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.NormalizedGrid
 
 /-! The coefficient field starts with the anchor **positions** already adjoined.
@@ -114,3 +115,4 @@ theorem line_anchor_generators_three (G : VelocityGrid F n 3) (v : F × F)
   exact fun i => ⟨(parallel_mem (hS i) hV (hs i)).1, (parallel_mem (hS i) hV (hs i)).2, ht i⟩
 
 end GridRefinement
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

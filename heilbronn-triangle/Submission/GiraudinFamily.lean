@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinConfiguration
 import Submission.GiraudinCardinality
 import Submission.Interpolation
@@ -63,3 +64,4 @@ theorem giraudin_bound : Bound ((1 : ℚ) / 177022) :=
 #print axioms giraudin_bound_of_lt
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

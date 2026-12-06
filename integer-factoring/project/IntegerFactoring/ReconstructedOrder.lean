@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RationalReconstruction
 import IntegerFactoring.ReconstructionAccuracy
 import IntegerFactoring.RelationSystem
@@ -239,3 +240,4 @@ theorem solveAffineRoundedOrder_pow {n target : ℕ} {fam : AffineRelationFamily
   | some point => exact reconstructVerifiedOrder_pow hn (by simpa [solveAffineRoundedOrder, hs] using h)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

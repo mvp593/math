@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.NumberTheory.Bertrand
 import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Tactic
@@ -655,3 +656,4 @@ end Heilbronn.Giraudin
 #print axioms Heilbronn.Giraudin.exists_giraudin_composite_excluding_samples
 #print axioms Heilbronn.Giraudin.exists_large_giraudin_prime_pair
 #print axioms Heilbronn.Giraudin.exists_large_giraudin_pair_with_moment_bound
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

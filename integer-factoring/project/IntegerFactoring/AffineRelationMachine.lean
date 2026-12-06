@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.AffineRelationFamily
 import IntegerFactoring.RelationEliminationMachine
 
@@ -179,3 +180,4 @@ theorem buildAffineRelationFamilySlots_polyT :
     simp only [affineFamilyFromElimination, buildAffineRelationFamilySlots, affineDirections])
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

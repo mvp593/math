@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.UnitDistanceStatement
 
 namespace GridRefinement.JointThirty
@@ -43,3 +44,4 @@ def eqOnComplement {F : Type*} [Field F] (p : Fin 6 → F × F) (q : Fin 5 → F
     ∀ i j, bar (p i) (q j) (H i) (U j) = 0
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

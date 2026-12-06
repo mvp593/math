@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceScalarRowData
 import Quartic.SourceDetectorPowerData
 import Quartic.SourceReferenceCoordinates
@@ -278,3 +278,4 @@ theorem sourceScalarNorm_bounds_at_consumed_prime {x : Fin 258 → ℚ}
   exact sourceScalarNorm_bounds_of_oldRows h p hlocal.1 _ hlocal.2.1 hlocal.2.2 rfl
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

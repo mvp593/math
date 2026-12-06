@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicRoundingMachine
 import IntegerFactoring.HelmertProjection
 import IntegerFactoring.RelationArithmeticMachine
@@ -182,3 +183,4 @@ theorem projectHelmert_polyT :
     | cons w ws => simp only [List.zip_cons_cons, List.map_cons, List.zipWith_cons_cons, ih]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

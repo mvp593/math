@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateMarking
 import Mathlib.Data.Int.ModEq
 import Mathlib.Data.List.Nodup
@@ -350,3 +351,4 @@ theorem candidateRelationColumn_matches_clean_rows {n sieve : Nat} {fields : Lis
     exact cleanIncidenceEntry_iff_residue hDistinct hPrime hr hk
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

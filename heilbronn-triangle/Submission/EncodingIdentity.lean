@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.FiniteFieldNorm
 import Mathlib.LinearAlgebra.Basis.Defs
 import Mathlib.FieldTheory.PrimitiveElement
@@ -540,3 +541,4 @@ end Heilbronn.Encoding
 #print axioms Heilbronn.Encoding.giraudin_trace_vandermonde_identity
 #print axioms Heilbronn.Encoding.vandermonde_frobenius_product
 #print axioms Heilbronn.Encoding.eta_arithmetic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

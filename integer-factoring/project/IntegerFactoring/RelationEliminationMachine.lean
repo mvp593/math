@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RelationArithmeticMachine
 import IntegerFactoring.EliminationMinorBound
 import IntegerFactoring.DyadicRoundingMachine
@@ -419,3 +420,4 @@ theorem solveRelationSystemSlots_polyT :
     simp [solveRelationSystemSlots, hf]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

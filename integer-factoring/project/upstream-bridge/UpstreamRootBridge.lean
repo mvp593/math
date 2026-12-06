@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import RankTransfer
 import IntegerFactoring.HelmertAccuracy
 import IntegerFactoring.RootAlignment
@@ -205,3 +206,4 @@ theorem candidateLogEntries_eq_upstream {s : Marking.Input} {rel : Marking.Relat
   exact exactCandidateLogEntry_eq_upstream s rel x hA hd (Fin.cast hdim i) (Fin.cast hw j) (hne _)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RationalReconstruction
 import IntegerFactoring.RelationElimination
 import Mathlib.Algebra.GCDMonoid.Finset
@@ -257,3 +258,4 @@ theorem commonDenominator_ofFn_eq_lcm {n : Nat} (x : Fin n → ℚ) :
   · exact Finset.lcm_dvd fun i _ => commonDenominator_dvd (List.mem_ofFn.mpr ⟨i, rfl⟩)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

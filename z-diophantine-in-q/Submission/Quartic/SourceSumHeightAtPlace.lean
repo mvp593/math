@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightLocal
 import Quartic.SourceSumHeightFinite
 
@@ -48,3 +49,4 @@ theorem sourceElliptic_sum_height_at_place {ι : Type*} [DecidableEq ι] [Decida
   exact sourceFiniteHeightOrder_sum_le hJ hL (fun j hj => hn j (hJ hj)) habs hint hiJ hxm hlm
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

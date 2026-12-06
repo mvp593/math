@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyGeneric
 import Submission.JointThirtyRadicals
 
@@ -438,3 +439,4 @@ theorem cc_quadClosure (P : GridPositions F 6 5) (f g : B[X][X])
 end Geometry
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.KeyWordEntropy
 import Record.GlobalKeySpace
 import Record.OneNinthPrimeScale
@@ -77,3 +78,4 @@ theorem log_affineProgression_globalKeyWords_le (mesh : AdaptiveMesh)
     hlabel hNpos hqLog
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePadic
 
 /-!
@@ -479,3 +479,4 @@ theorem sourceZeroPrepAux_local_data (b : ℚ) (hb0 : 0 < b) (hb17 : b < 17)
     exact ⟨k, by omega⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

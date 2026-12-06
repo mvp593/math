@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePadic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
@@ -437,3 +437,4 @@ theorem sourceZeroPreparationEquations_at_204_over_53_sq :
     ∃ e p₀ q s : ℚ, sourceZeroPreparationEquations (((204 : ℚ) / 53) ^ 2) e p₀ q s :=
   sourceZeroPreparationEquations_of_seventeen_sub_square _
     ⟨323 / 53, by norm_num⟩
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

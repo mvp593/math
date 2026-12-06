@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSoundnessFromModular
 import Quartic.SourceDetectorContactProductCertificate
 import Quartic.SourceContactModularArithmetic
@@ -27,3 +27,4 @@ theorem P_defines_integers_of_complete_and_modular_certified
   P_defines_integers_of_complete_and_modular hc hm sourceContactProduct_certificate q
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

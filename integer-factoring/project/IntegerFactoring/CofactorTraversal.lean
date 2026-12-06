@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.FactorOutput
 import Mathlib.Data.Nat.Size
 
@@ -177,3 +178,4 @@ theorem cofactorMinimum_correct (cut : ℕ → Option (ℕ × ℕ))
   cofactorMinimum_correct_on cut n (fun m hm _ => hcut m hm)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

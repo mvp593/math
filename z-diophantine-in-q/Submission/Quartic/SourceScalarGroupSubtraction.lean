@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceScalarSubtractionGeometry
 
 /-!
@@ -253,3 +253,4 @@ theorem sourceSubtraction_zCoord_of_oldRows {c : ℚ} {x : Fin 258 → ℚ} (h :
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

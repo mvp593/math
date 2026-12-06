@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthLongReturn
 import Record.OneNinthCyclicClosure
 
@@ -296,3 +297,4 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
 end
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

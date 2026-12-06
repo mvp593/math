@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePreparedSquarefreeData
 
 /-!
@@ -468,3 +468,4 @@ theorem sourceGlobalTauCondition_e_ne_zero (b τ : ℚ)
   div_ne_zero (sub_ne_zero.mpr (sourceGlobalTau_sq_ne_of_not_isSquare b τ hB)) hD
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

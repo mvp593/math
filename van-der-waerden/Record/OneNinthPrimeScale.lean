@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Combinatorics.ProgressionColoring.PrimeScale
 import OAI.Combinatorics.ProgressionColoring.GenericAsymptotics
 
@@ -175,3 +176,4 @@ theorem eventually_log_upper {η : ℝ} (hη : 0 < η) :
 end OneNinthPrimeScale
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.QuadraticBandCounting
 import Record.Parameters
 
@@ -27,3 +28,4 @@ theorem log_affineProgressionPerturbationKeyWords_le
     mesh hq (q := q) (D := D) (dilation := dilation) (k := k) hk hDk hlabel
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

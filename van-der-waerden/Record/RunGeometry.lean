@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.RunCoding
 import OAI.Combinatorics.ProgressionColoring.HeavyReturnSeparation
 import OAI.Combinatorics.ProgressionColoring.ShortPeriodPath
@@ -280,3 +281,4 @@ theorem shortPeriod_heavyColorCode (hq : 0 < q)
 
 end IsHeavyLabelReturn
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

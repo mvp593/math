@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceCertificateData
 
 /-! Kept separate from the chart semantics so edits to those proofs do not
@@ -25,3 +26,4 @@ theorem check_weight : checkIdeal refCertWeightTarget refCertQ1 refCertQ3
     refCertWeightU refCertWeightV = true := by decide +kernel
 
 end Quartic.SourceReferenceReflection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

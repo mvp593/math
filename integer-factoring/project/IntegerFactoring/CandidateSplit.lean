@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateCertificates
 import IntegerFactoring.FactoringParameters
 import IntegerFactoring.PrimeProductCoverage
@@ -287,3 +288,4 @@ theorem tryFactoringDivisor_spec {n : Nat}
   | some d => exact tryFactoringDivisor_sound h
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

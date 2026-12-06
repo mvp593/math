@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicLogs
 
 namespace IntegerFactoring
@@ -256,3 +257,4 @@ theorem projectHelmert_translate (weights : List Nat) (cts : List Int) (coeffici
   simp only [projectHelmert, helmertContrasts_translate]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

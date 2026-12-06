@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.FortySevenOverFourHundred
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -10,3 +11,4 @@ theorem uniform_lower_bound_one_ninth :
   uniformTarget_mono (by norm_num) uniform_lower_bound_forty_seven_over_four_hundred
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

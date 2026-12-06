@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.ExponentSaturation
 import IntegerFactoring.ModularArithmeticMachine
 import ToTuring.Lib.List1b
@@ -67,3 +68,4 @@ theorem foldLcm_polyT : PolyT (fun p : ℕ × List ℕ => foldLcm p.1 p.2) := by
     exact Nat.add_le_add_right (Nat.mul_le_mul_left 3 ht) 2
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

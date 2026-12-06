@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyDefs
 
 /-! From propagation of collinearity to the geometric cases of the fixed core. -/
@@ -76,3 +77,4 @@ theorem coreData_of_propagates (p : Fin 6 → F × F) (q : Fin 5 → F × F)
       fun h => hr (hqLine h), hquad harea⟩))
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

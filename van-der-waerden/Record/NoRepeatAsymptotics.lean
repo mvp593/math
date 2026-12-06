@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthNoRepeat
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -563,4 +564,4 @@ theorem oneNinth_actual_rank_strata_exponential_sum_lt_eighth
   exact hcast
 
 end OAI.QuantitativeVanDerWaerden
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

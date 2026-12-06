@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Sidorenko.Reverse
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -69,3 +70,4 @@ theorem markedRankSum_upper {α : Type*} (inc mark : α → Bool) (xs : List α)
       · exact ih htail (c+1) (by omega)
 
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

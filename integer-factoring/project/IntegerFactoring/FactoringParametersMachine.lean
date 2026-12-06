@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.FactoringParameters
 import IntegerFactoring.FactoringScheduleMachine
 import Mathlib.Algebra.Order.BigOperators.Group.List
@@ -169,3 +170,4 @@ theorem factoringCandidateSlots_polyT :
   exact boolSlots_polyT (Unary.of_le (hb.add (hsize.add ht)) hcount (by intro p; omega))
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

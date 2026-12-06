@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthAdaptiveMesh
 import Record.ShortPeriodEvents
 
@@ -106,3 +107,4 @@ theorem eventually_oneNinth_mesh_third_family_avoids :
     (1 / 200) (1 / 2) (by norm_num) hT hA hneighbor
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

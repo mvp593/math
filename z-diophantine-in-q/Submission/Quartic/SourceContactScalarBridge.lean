@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceHeightTransfer
 import Quartic.SourceScalarContact
 import Quartic.SourceContactEstimate
@@ -73,3 +74,4 @@ theorem sourceScalar_height_lt_of_padicVal_ge
       (Nat.prime_of_mem_primeFactors hp) hc (hprime p hp))
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

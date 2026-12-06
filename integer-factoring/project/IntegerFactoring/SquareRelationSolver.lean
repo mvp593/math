@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.ReconstructionAccuracy
 import IntegerFactoring.EliminationMinorBound
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -136,3 +137,4 @@ theorem solveRelationSystem_square_solution {rows : List RelationEquation} {free
   exact rationalizeRelationPoint_satisfies hscale hs
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

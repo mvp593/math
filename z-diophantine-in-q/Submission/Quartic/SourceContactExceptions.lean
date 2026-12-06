@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorContactValuation
 
 namespace Quartic.Detector
@@ -212,3 +213,4 @@ theorem tenContact_order_sum_of_near_root {p : ℕ} [Fact p.Prime]
     simp [hi]
 
 end Quartic.Detector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

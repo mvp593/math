@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import ZInQKernel.Multiplication.Local.Ratio
 
 /-! The v21 contact argument uses a ratio of plain formal parameters.
@@ -273,3 +274,4 @@ theorem sourceRelativeError_descends_of_order
 end Gap
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.ShortPeriodEvents
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -273,3 +274,4 @@ theorem runCodePositionFlip_keyWords_union_exp_bound {Key : Type*} [Fintype Key]
       exact runCode_total_entropy_absorb keyWords.card h k M p hN hmargin
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

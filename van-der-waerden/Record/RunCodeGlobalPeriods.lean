@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.RunCodeKeyEvents
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -135,3 +136,4 @@ theorem runCodePositionFlipPeriodFamily_probability_exp_bound
       exact runCode_total_entropy_absorb (keyWords.card * (H + 1)) H k M p hN' hmargin
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

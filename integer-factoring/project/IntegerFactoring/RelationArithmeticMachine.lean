@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RelationElimination
 import Mathlib.Data.Nat.Size
 import ToTuring.Lib.Int
@@ -54,3 +55,4 @@ theorem relationDot_polyT : PolyT (fun p : List Int × List Int => relationDot p
   exact (PolyT.comp signedSum_polyT h).congr (fun p => (relationDot_eq_zip_foldr p.1 p.2).symm)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

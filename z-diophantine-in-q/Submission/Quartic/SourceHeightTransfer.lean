@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceContactHeight
 
 namespace Quartic
@@ -114,3 +115,4 @@ theorem sourceScalar_height_lt {β : ℚ} {L M c : ℕ} (hc : 0 < c)
   linarith only [hh.trans h, hstrict, hd']
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

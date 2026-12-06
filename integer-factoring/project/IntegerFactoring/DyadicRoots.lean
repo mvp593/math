@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Lean
 
 namespace IntegerFactoring
@@ -398,3 +399,4 @@ theorem markRootDistance_pos (x : Int) (q : DyadicBracket) (hd : 0 < q.2.2)
   exact ⟨Int.natAbs_pos.mpr (fun h => hx (Int.sub_eq_zero.mp h)), Nat.mul_pos (by decide) hd⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

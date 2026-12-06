@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceContactModularArithmetic
 
 /-!
@@ -713,3 +713,4 @@ theorem sourceModularContactInput_of_unitFiberInput {C₀ : ℝ} (hC₀ : 0 < C�
            shape := r.shape.toShape hC₀ hC₀2 }⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

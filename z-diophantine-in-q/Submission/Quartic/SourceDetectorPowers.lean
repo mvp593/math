@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorFactors
 import Quartic.SourceComparisonAlgebra
 import Quartic.SourceCurveTransport
@@ -313,3 +314,4 @@ theorem testPowers_of_oldRows {c : ℚ} {x : Fin 258 → ℚ} {g : SourceField} 
 
 end
 end Quartic.Detector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

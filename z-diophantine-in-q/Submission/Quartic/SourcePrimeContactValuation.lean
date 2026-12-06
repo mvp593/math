@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeContactOffsets
 import Quartic.SourceDetectorPoleInputPreparation
 import Quartic.SourceDetectorContactExtraction
@@ -546,3 +546,4 @@ theorem sourcePrimeContact_collision_exception {p : ℕ} [Fact p.Prime]
     norm_num
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

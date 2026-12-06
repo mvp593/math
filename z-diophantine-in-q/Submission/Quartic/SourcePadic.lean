@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.PadicPole
 import Quartic.SourceField
 import Quartic.Prime149
@@ -3496,3 +3497,4 @@ theorem sourceTraceSystem_padic_b_valuation_at_contact_prime
     hW htrace hsecond hν hq (sourceGamma_unit_at_contact_prime p hp) (by norm_num)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

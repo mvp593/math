@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.FactoringSchedule
 
 namespace IntegerFactoring
@@ -64,3 +65,4 @@ theorem perfectPowerDivisor_of_power {n r k : Nat} (hr : 2 ≤ r) (hk : 2 ≤ k)
   simp [powerDivisorAt, hroot, hr, hlt, hn] at he
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

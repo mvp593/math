@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.FieldTheory.Finite.Trace
 import Submission.DigitDesign
 
@@ -219,3 +220,4 @@ end Heilbronn.Encoding
 #print axioms Heilbronn.Encoding.norm_eq_three_frobenius_factors
 #print axioms Heilbronn.Encoding.trace_base_scalar
 #print axioms Heilbronn.Encoding.trace_eq_three_frobenius_terms
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

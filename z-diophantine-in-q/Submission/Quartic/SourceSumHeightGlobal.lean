@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.NumberTheory.Height.NumberField
 
 /-! Collection of nonarchimedean losses for the number-field height. -/
@@ -41,3 +42,4 @@ theorem sourceLogHeight_le_of_local_losses {K : Type*} [Field K] [NumberField K]
   linarith only [hfs, ha', hC]
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyDefs
 
 namespace GridRefinement.JointThirty
@@ -30,3 +31,4 @@ theorem exists_det_row_minor {K m n : Type*} [Field K]
   exact hrow.comp e e.injective
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

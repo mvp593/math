@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinPrimeParameters
 import Submission.GiraudinBadLifts
 import Submission.GiraudinFiveOne
@@ -897,3 +898,4 @@ end Heilbronn.Giraudin
 #print axioms Heilbronn.Giraudin.triple_budget_polynomial_bound
 #print axioms Heilbronn.Giraudin.eventually_giraudin_budget_majorant_lt_one
 #print axioms Heilbronn.Giraudin.exists_uniform_giraudin_budget_threshold
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

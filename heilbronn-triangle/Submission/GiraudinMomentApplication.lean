@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinPrimeParameters
 import Submission.GiraudinTailTransfer
 
@@ -342,3 +343,4 @@ theorem giraudin_actual_short_det_divisor_moment_le {r q : ℕ}
 #print axioms Heilbronn.Giraudin.giraudin_actual_short_det_divisor_moment_le
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

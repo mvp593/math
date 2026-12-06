@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCompletenessScalarPrepRows
 import Quartic.SourceDetectorPowers
 
@@ -806,3 +806,4 @@ theorem P_defines_integers_of_preparationCircuitRest_and_unitFiber
     (sourceRowsCompleteBeforePreparation_of_circuitRest hrest) hpoles hunit q
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinValuation
 
 /-!
@@ -856,3 +857,4 @@ theorem giraudin_sample_depth_moment_le_actual_joint_tails
 #print axioms Heilbronn.Giraudin.giraudin_sample_depth_moment_le_actual_joint_tails
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

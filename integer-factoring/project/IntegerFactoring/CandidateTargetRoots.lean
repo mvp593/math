@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateLocalCoefficientAccuracy
 import IntegerFactoring.CandidateReduction
 import Mathlib.Algebra.Polynomial.Derivative
@@ -208,3 +209,4 @@ theorem constructCandidatePolynomials_left_targetRoots
     exact mul_ne_zero hlead (linearRoots_derivative_ne_zero hnd hmem)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

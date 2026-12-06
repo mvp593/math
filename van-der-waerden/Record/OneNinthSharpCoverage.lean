@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthSharpGeometry
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -223,3 +224,4 @@ theorem oneNinth_sharp_outer_of_tests {k : ℕ} (s : OneNinthPrimeScale k) (o : 
 end
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

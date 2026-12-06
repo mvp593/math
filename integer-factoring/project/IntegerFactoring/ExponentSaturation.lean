@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.ModularArithmetic
 
 namespace IntegerFactoring
@@ -88,3 +89,4 @@ theorem verifyOrder_pow {n : ℕ} {q : ℕ × ℕ} (hn : n ≠ 0)
   simpa only [modularPower_spec hn] using hc.2
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

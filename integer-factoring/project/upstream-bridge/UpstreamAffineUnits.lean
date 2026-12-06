@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import FiniteMatrixBridge
 import Cogentic.TargetUnits
 
@@ -324,3 +325,4 @@ theorem orientedUnitWord_observation {width degree dim : Nat} {rel : Marking.Rel
   exact (congrFun he i).trans (orientedMarkCoefficients_observe hw scale v hlen M i)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

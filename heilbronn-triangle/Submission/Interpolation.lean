@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.HeilbronnStatement
 
 namespace Heilbronn.Interpolation
@@ -181,3 +182,4 @@ end Heilbronn.Interpolation
 
 #print axioms Heilbronn.Interpolation.from_comparable_sizes
 #print axioms Heilbronn.Interpolation.from_prime_family
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.BinaryEncoding
 import IntegerFactoring.FactorOutput
 import ToTuring.Lib.Nat1
@@ -37,3 +38,4 @@ theorem leastPrimeWord_correct {n : ℕ} {words : List (List Bool)} (hn : 2 ≤ 
     encodeNat_eq_bits n.minFac]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

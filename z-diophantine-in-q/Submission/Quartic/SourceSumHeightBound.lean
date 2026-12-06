@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightK0
 import ZInQKernel.Model.Heights.Formula
 import Mathlib.Analysis.Complex.Exponential
@@ -79,3 +80,4 @@ theorem sourceElliptic_sum_height_fin4 {a : Zs} {P : (shortCurve (Zs.toK0 a)).to
   linarith only [hheight, hl, hha, hquad, source_log864_lt, source_log24_lt]
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.MinorPrecision
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Basic.Real.Basic
@@ -258,3 +259,4 @@ theorem roundedMinor_dyadic_certificate (B C : Matrix ι ι ℝ) (x b c : ι →
     hEq hy hcoord hRhs i).trans herror
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

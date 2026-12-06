@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Combinatorics.ProgressionColoring.SignatureCounting
 import OAI.Combinatorics.ProgressionColoring.GlobalLabelWords
 import OAI.Combinatorics.ProgressionColoring.MeshPartitions
@@ -473,3 +474,4 @@ theorem card_affineProgressionPerturbationKeyWords_le_qpow_eight
       ring
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

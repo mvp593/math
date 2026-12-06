@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCompletenessCombined
 import Quartic.SourceCompletenessOtherDetectorCircuits
 import Quartic.SourceModularDegreeGenus
@@ -177,3 +177,4 @@ theorem P_defines_integers_of_allCircuits_and_belyi
       sourceContactQuadraticConstant_lt_sourceContactDyadic) q
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceFixedSoundness
 import Quartic.SourceLucasCutoff
 
@@ -76,3 +77,4 @@ theorem sourceFixedSoundness_den_one (X : ℚ) (n a t b : ℤ) (c M₀ : ℕ)
   exact sourceInput_den_one_of_beta_int X n heq
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyRadicals
 
 /-! Square independence when both families lie on the same line or circle. -/
@@ -223,3 +224,4 @@ theorem squareIndependent_of_generalPosition (hp : GeneralPosition B P)
         (fun j => Or.inl (CurveSeparation.eval_ne_zero g f hg' gd hgf _ _ (hAI.transcendental j) (hr j))) hne
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

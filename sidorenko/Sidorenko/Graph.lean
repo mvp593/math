@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.List.Basic
 
 /-! The 22 faces and the three cuts, in the manuscript's point/face numbering.
@@ -65,3 +66,4 @@ theorem edge_caps : (allowed.all fun (a,b) =>
     a < b && 2 * degree a + 2 * degree b - 1 ≤ 23) = true := by decide
 
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

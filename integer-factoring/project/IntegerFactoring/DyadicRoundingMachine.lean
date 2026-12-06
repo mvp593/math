@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicLogs
 import ToTuring.Lib.Int
 import ToTuring.Lib.Unary
@@ -55,3 +56,4 @@ theorem roundDyadic_polyT : PolyT (fun p : RoundingInput => roundDyadic p.1 p.2.
     dyadicRoundArgs_spec
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

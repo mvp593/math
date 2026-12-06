@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightAbsoluteValue
 import ZInQKernel.Model.Heights.Formula
 import Mathlib.Analysis.Complex.Exponential
@@ -126,3 +127,4 @@ lemma sourceAggregate_log_seven_lt_two : log 7 < 2 := by
   linarith only [h]
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

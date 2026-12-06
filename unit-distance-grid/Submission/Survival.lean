@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GeneratorBudget
 import Submission.OAI.Geometry.UnitDistances.Derivations
 
@@ -31,3 +32,4 @@ theorem survives_anchor_data {N q : ℕ} [Fintype δ]
   simpa only [Fintype.card_fin] using hq
 
 end GridRefinement
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

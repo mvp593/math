@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyDefs
 import Submission.AnchorPositions
 
@@ -1031,3 +1032,4 @@ theorem cp_hV (P : GridPositions F 6 5)
 end CurvePlaneInput
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

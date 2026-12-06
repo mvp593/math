@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceContactHeight
 import Quartic.SourceGapDivisibility
 import Quartic.SourceLucas
@@ -152,3 +153,4 @@ theorem sourceInput_num_bound (n : ℤ) (β : ℚ) {B : ℝ} (hB : 1 ≤ B)
     _ = _ := by ring
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

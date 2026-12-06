@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 
 namespace Quartic
@@ -625,3 +626,4 @@ theorem sourcePrimePattern_no_prime_divides_signed_quadratic_gaussian_order
   exact hresult i j
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

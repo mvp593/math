@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceAggregateCharts
 import Quartic.SourceAggregateShift
 import Quartic.SourceHeightTransfer
@@ -32,3 +33,4 @@ theorem sourceAggregate_common_bound_oldRows {c : ℚ} {x : Fin 258 → ℚ} (h 
     exact sourceAggregate_height_oldRows h hi'
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

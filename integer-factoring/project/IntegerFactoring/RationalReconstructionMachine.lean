@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RationalReconstruction
 import IntegerFactoring.LcmMachine
 import ToTuring.Lib.List1b
@@ -208,3 +209,4 @@ theorem reconstructedExponent_polyT :
   exact PolyT.optionMap (f := fun _ => commonDenominator) hden reconstructVector_polyT
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

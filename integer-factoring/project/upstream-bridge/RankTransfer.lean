@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import FiniteMatrixBridge
 import MarkingConstructionBridge
 import IntegerFactoring.CandidateTargetMarking
@@ -53,3 +54,4 @@ theorem candidateFiniteSpan_of_upstreamCore {n target : Nat} {p : Perturbation}
     upstreamObservationSpan_to_local hlocal ht.symm hr hposition hw hbase _ hspan⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

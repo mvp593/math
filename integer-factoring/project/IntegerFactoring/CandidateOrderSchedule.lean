@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateMinorSearch
 import IntegerFactoring.MinorPrecision
 import Mathlib.Tactic.Ring
@@ -261,3 +262,4 @@ theorem candidateOrderToleranceDenominator_spec (bits marks : Nat) :
   exact Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_right (by decide : 2 < 4) hp) hp
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

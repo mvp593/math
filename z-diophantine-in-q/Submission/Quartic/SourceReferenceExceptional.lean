@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceCertificate
 import Quartic.SourceReferenceExpr
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
@@ -130,3 +131,4 @@ theorem refCert_M_ne_zero {T S f w : SourceField}
   exact fieldPair_ne _ _ (by norm_num) h₁
 
 end Quartic.SourceReferenceReflection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

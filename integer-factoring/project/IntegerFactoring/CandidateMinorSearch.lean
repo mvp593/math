@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateLogSystem
 import IntegerFactoring.ReconstructedOrder
 import IntegerFactoring.SquareRelationSolver
@@ -256,3 +257,4 @@ theorem recoverCandidateOrderAtPrecision_of_minor {n precision target cap Q T : 
   exact recoverCandidateOrder_of_minor h (candidateFiniteFamily_free_lt hf (hpositive.trans_le hw)) hindices hhit
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

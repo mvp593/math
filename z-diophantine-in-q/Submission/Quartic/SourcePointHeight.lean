@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceHeightTransport
 import Quartic.SourceArithmetic
 import ZInQKernel.Model.Heights.SmallPoints
@@ -74,3 +75,4 @@ theorem sourcePointHeightPremise_proved : sourcePointHeightPremise := by
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import UpstreamDriverWithGRH
 
 open Filter
@@ -12,3 +13,4 @@ theorem factoring_bound :
   IntegerFactoring.factoring_twoThirds
 
 #print axioms factoring_bound
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

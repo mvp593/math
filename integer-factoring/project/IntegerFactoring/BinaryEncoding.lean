@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Computability.Encoding
 import Mathlib.Data.Nat.Size
 
@@ -28,3 +29,4 @@ theorem encodeNat_length (n : ℕ) : (encodeNat n).length = n.size := by
   rw [encodeNat_eq_bits, Nat.size_eq_bits_len]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

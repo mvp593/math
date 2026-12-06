@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceExpr
 import Quartic.SourceReferenceCertificateData
 
@@ -69,3 +70,4 @@ theorem weight_matches_formula (T S f : SourceField) :
   eval_eq_of_checkExpr _ _ (by decide +kernel) T S f
 
 end Quartic.SourceReferenceReflection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePointHeight
 import ZInQKernel.Model.Generator.Certificate
 
@@ -43,3 +44,4 @@ theorem sourcePoint_existsUnique_index (Q : sourceCurve.toAffine.Point) :
   exact ⟨n, hn, fun m hm => sourcePoint_zsmul_injective (hm.symm.trans hn)⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

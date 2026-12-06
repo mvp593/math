@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceContactJacobianEstimate
 
 /-!
@@ -487,3 +487,4 @@ theorem sourceRawContactBound_of_unitFiberInput {C₀ : ℝ} (hC₀ : 10000 ≤ 
     (sourceModularUnitFiberManuscriptInput_of_sharpInput h)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

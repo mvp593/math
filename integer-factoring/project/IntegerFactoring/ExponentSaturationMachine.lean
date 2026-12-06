@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.LcmMachine
 import IntegerFactoring.ExponentSplitter
 import ToTuring.Lib.Unary
@@ -112,3 +113,4 @@ theorem splitFromVerifiedOrders_polyT :
     splitFromExponent_polyT (PolyT.prodMk number (PolyT.prodMk exponent (PolyT.snd lengths)))).congr (fun _ => rfl)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

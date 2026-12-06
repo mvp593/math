@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateGeometry
 import IntegerFactoring.CandidateReduction
 import Mathlib.Data.Fintype.EquivFin
@@ -106,3 +107,4 @@ theorem candidateMissingShift_eq_int_image (degree target : Nat) (ht : 0 < targe
   exact congrArg (fun b : Bool => !b) (hcontains c)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

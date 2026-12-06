@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RootLogObservations
 import IntegerFactoring.HelmertAccuracy
 import IntegerFactoring.ProjectedLogRows
@@ -465,3 +466,4 @@ theorem projectedLogColumns_dyadic_budget (marks : List RelationColumn) (left ri
   simpa only [entry, hmark i hi] using hentries i hi
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

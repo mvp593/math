@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.MinorSweep
 import ToTuring.Lib.List1b
 import ToTuring.Lib.Nat2
@@ -205,3 +206,4 @@ theorem minorSweep_polyT {α : Type} [Enc α] (visit : α → List Nat → Optio
     hfold (PolyT.const (none : Option Nat)) hhit
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

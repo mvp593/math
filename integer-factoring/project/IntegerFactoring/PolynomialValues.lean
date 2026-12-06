@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Lean
 
 namespace IntegerFactoring
@@ -118,3 +119,4 @@ theorem polynomialValueDerivative_bitBound (x : Int) (coeffs : List Int) (b m : 
   exact ⟨Nat.lt_of_le_of_lt hv hbound, Nat.lt_of_le_of_lt hd hbound⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

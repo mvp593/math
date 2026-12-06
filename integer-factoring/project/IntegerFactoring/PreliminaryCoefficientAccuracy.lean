@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.PreliminaryCoefficients
 import Mathlib.Data.Rat.Floor
 import Mathlib.Tactic
@@ -41,3 +42,4 @@ theorem nearestResidue_error {step den : Nat} (hs : 0 < step) (hd : 0 < den)
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.FixedDifferenceAlgebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -165,3 +166,4 @@ theorem coordinates (ha : a ≠ 0) (hb0 : b ≠ 0) (hd : d ≠ 0)
     linear_combination h
 
 end Quartic.FixedDifference
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

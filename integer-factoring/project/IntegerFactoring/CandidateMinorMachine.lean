@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateMinorSearch
 import IntegerFactoring.MinorSweepMachine
 import IntegerFactoring.FactoringScheduleMachine
@@ -150,3 +151,4 @@ theorem searchCandidateMinorOrdersWithFuel_polyT :
     (PolyT.decide_lt directions width)) hrun (PolyT.const none)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

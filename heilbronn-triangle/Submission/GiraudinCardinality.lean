@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinScales
 import Submission.Interpolation
 
@@ -298,3 +299,4 @@ theorem realSampleSize_ge_two {r b q : ℕ} (hγ : 0 ≤ γ)
 
 end
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

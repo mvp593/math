@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeContactOffsets
 import Quartic.SourcePreparedLocalClasses
 
@@ -495,3 +495,4 @@ theorem sourceDetectorPreparation_two_three_seventeen {D : ℕ} (hD : D ≠ 0) {
     sourceContactWeight_valuation_zero_seventeen hD ha hw hδ17⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

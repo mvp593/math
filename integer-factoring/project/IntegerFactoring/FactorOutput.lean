@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.Prime.Defs
@@ -71,3 +72,4 @@ theorem factor_count_le_log2 {n : ℕ} {factors : List ℕ} (hn : n ≠ 0)
   exact pow_length_le_prod factors hprime
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthSharpCoverage
 import Record.OneNinthSharpScales
 
@@ -314,3 +315,4 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
 end
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

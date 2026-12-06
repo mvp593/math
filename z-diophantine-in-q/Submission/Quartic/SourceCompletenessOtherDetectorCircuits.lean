@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCompletenessCombined
 
 /-!
@@ -1713,3 +1713,4 @@ theorem P_defines_integers_of_otherDetectorCircuitRest_and_unitFiber
     (sourceRowsCompleteBeforePreparationAndCircuit_of_otherDetectorCircuits hrest) hpoles hunit q
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

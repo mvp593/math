@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceComparisonAlgebra
 
 /-! Group-law interpretation of the identity-inclusive comparison charts. -/
@@ -153,3 +154,4 @@ theorem translate_of_oldRows (c : ℚ) (x : Fin 258 → ℚ) (h : OldRows c x) (
 
 end
 end Quartic.SourceComparison
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorWitnessPreparation
 import Quartic.SourcePreparedSquarefreeData
 
@@ -723,3 +723,4 @@ theorem sourceDetectorPoleInput_den_isSquare {D : ℕ} (hD : D ≠ 0) {a u w : �
       hδ2 hδ3 hδ17 hT2 hT3 hT17 p)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceScalarTorsionTranslation
 import Quartic.SourceScalarTwistedIndex
 import Quartic.SourceOldRowsSoundnessBridge
@@ -85,3 +85,4 @@ theorem P_defines_integers_of_complete_and_height (hc : SourceRowsComplete)
   P_defines_integers_of_sourceRows hc (sourceRowsSound_of_height hh) q
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

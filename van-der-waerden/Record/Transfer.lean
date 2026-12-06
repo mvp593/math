@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.Target
 import OAI.Combinatorics.ProgressionColoring.UniformTransfer
 
@@ -47,3 +48,4 @@ theorem trustedUniformLowerBound_of_cyclicOneNinth
   exact trustedUniformLowerBound_of_oneNinth (uniformTarget_of_cyclic h)
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

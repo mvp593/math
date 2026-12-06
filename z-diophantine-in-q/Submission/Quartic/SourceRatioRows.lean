@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceRows
 
 /-! The eight direct ratios of the four translated numerator charts. -/
@@ -116,3 +117,4 @@ theorem ratio_rows_iff (c : ℚ) (x : Fin 258 → ℚ) (k : Fin 4)
 end SourceComparison
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

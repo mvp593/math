@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeDetectorRealization
 import Quartic.SourceDetectorContacts
 import Quartic.SourceDetectorPoleInputPreparation
@@ -755,3 +755,4 @@ theorem sourceDetectorPoleInput_admissible_of_preparedScales (S : Finset ℕ) (a
     (by exact_mod_cast hw.ne') hd.1 hd.2.1 hd.2.2 hT0 hT2 hT3 hT17 hbridge hR0 hR16 hT1 hpos
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

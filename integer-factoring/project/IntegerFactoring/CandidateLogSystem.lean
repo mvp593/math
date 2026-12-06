@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateMarking
 import IntegerFactoring.ProjectedLogRows
 import IntegerFactoring.AffineObservationAccuracy
@@ -150,3 +151,4 @@ theorem candidateLogSystem_row_error {n target : Nat} {fields : List Int × List
     List.getElem?_eq_getElem hj, Option.getD_some] using hclose ⟨j, hm⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

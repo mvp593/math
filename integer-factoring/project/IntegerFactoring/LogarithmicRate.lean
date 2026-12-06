@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.MachineTarget
 import IntegerFactoring.FactoringSchedule
 import Mathlib.Tactic.Linarith
@@ -185,3 +186,4 @@ theorem twoThirds_of_schedule_steps (M : TM2Computable encodeNat encodeNat Nat.m
   simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hs hC
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

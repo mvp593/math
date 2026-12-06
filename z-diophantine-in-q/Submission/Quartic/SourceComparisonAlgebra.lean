@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceComparisonRows
 
 /-! The scaled comparison rows yield the reciprocal conics and regular
@@ -222,3 +223,4 @@ theorem reciprocal_of_oldRows (c : ℚ) (x : Fin 258 → ℚ) (hs : OldRows c x)
 
 end
 end Quartic.SourceComparison
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

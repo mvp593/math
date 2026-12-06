@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.FactoringSchedule
 import IntegerFactoring.CandidateLocalCoefficients
 import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
@@ -596,3 +597,4 @@ theorem factoringCandidateFields_root {n target : Nat} {p : Perturbation} {out :
     (factoringCandidateSlots_bounds n target).1 (factoringRootBase_spec n hn).2.1 h
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

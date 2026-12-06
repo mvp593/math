@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCurveTransport
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
 import ZInQKernel.Model.Heights.Formula
@@ -123,3 +124,4 @@ theorem sourcePointEquiv_naiveHeight (Q : ZInQ.curveC.toAffine.Point) :
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

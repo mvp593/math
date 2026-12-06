@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 
 namespace Frozen
@@ -28,3 +29,4 @@ def uniformTarget (c : ℝ) : Prop :=
 
 end QuantitativeVanDerWaerden
 end Frozen
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

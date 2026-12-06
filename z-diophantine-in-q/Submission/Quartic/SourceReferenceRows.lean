@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceData
 
 /-! Exact binding of the corrected compressed reference chart to the source rows. -/
@@ -104,3 +105,4 @@ theorem sourceReferenceRows_iff (c : ℚ) (x : Fin 258 → ℚ) :
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

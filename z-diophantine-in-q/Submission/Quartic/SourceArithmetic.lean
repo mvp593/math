@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCurve
 import Mathlib.NumberTheory.Height.EllipticCurve
 import Mathlib.NumberTheory.Height.NumberField
@@ -672,3 +673,4 @@ theorem sourcePointIndexHom_surjective_ker
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

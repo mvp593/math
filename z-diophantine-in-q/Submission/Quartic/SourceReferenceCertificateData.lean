@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceReflection
 
 namespace Quartic.SourceReferenceReflection
@@ -313,3 +314,4 @@ def refCertWeightV : Terms :=
    ((0, 0, 0), ⟨31457692715834560590658897359920995151936010240 / 6495267389801633361490282283653119231069724298641, 21861885966230177296078573330572575177571724416 / 6495267389801633361490282283653119231069724298641⟩)]
 
 end Quartic.SourceReferenceReflection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

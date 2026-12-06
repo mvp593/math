@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceAggregateSoundness
 import Quartic.SourceDetectorContactData
 import Quartic.SourceDetectorTraceRows
@@ -157,3 +158,4 @@ theorem contactArgument_height_scales {c : ℚ} {x : Fin 258 → ℚ} (h : OldRo
   exact ⟨H _ _ (contactArgument_scale h).1, H _ _ (contactArgument_scale h).2⟩
 
 end Quartic.Detector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

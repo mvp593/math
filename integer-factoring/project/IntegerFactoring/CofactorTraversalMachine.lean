@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CofactorTraversal
 import IntegerFactoring.FactorOutputMachine
 
@@ -153,3 +154,4 @@ theorem cofactorMinimum_polyT {α : Type} [Enc α]
   exact PolyT.ite' (PolyT.decide_le (PolyT.const 2) (PolyT.snd PolyT.id')) hpost hsmall
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

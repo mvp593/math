@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Tactic
 
 namespace Quartic
@@ -163,3 +164,4 @@ theorem sourceLucas_signed_growth {a t b : ℤ} (ha : 5 ≤ |a|) (hb : b ≠ 0)
     exact htbound k ht (by omega)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

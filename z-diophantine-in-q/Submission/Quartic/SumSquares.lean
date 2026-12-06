@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Linarith
@@ -30,3 +31,4 @@ theorem rational_sum_squares_eq_zero {α : Type*} (f : α → ℚ) (l : List α)
       exact ⟨h a (Or.inl rfl), fun b hb => h b (Or.inr hb)⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

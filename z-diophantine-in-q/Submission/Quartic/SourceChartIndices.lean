@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceBasicCharts
 import Quartic.SourceEllipticGroup
 
@@ -133,3 +134,4 @@ theorem SourceBasicChart.Valid.point_existsUnique_index {a : SourceBasicChart} (
   exact ⟨n, ⟨hn', hn0⟩, fun m hm => sourcePoint_zsmul_injective (hm.1.symm.trans hn')⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import LeanChecker
 
 unsafe def directReplay : IO Unit := do
@@ -8,3 +9,4 @@ unsafe def directReplay : IO Unit := do
 
 set_option maxHeartbeats 0 in
 #eval directReplay
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

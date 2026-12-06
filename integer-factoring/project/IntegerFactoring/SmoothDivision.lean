@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Lean
 
 namespace IntegerFactoring
@@ -171,3 +172,4 @@ theorem smoothFold_eq (ticks : List Bool) (bases : List Nat) (n : Nat)
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append, out]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightPlaces
 import Quartic.SourceSumHeightAbsoluteValue
 import Quartic.SourceSumHeightProduct
@@ -89,3 +90,4 @@ theorem sourceElliptic_sum_height_K0 {ι : Type*} [DecidableEq ι]
     (Real.log_natCast_nonneg _)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

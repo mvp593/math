@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -1644,3 +1645,4 @@ theorem oneNinth_rank_margin_with_tail_loss {κ : ℚ}
   constructor <;> nlinarith
 
 end OAI.QuantitativeVanDerWaerden.DigitRank
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Lean
 import Mathlib.Data.Nat.Bits
 
@@ -322,3 +323,4 @@ theorem modularPower_spec {n : Nat} (hn : n ≠ 0) (a e : Nat) :
   rw [littleEndianValue_bits]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

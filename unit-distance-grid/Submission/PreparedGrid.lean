@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Survival
 import Submission.DifferentialGrid
 
@@ -170,3 +171,4 @@ theorem exists_row_anchors {n m : ℕ} [NeZero n] [NeZero m]
     simpa only [hT] using V.nz i j
 
 end GridRefinement
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

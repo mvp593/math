@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinCompositeMoment
 import Submission.GiraudinFixedDet
 import Submission.GiraudinZeroCount
@@ -212,3 +213,4 @@ theorem slab_fixed_det_count {r B₂ q N : ℕ} (hr : r.Prime) (hB : B₂.Prime)
 
 end
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

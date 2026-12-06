@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinCompositeSmith
 
 /-! Chinese-remainder row lattice, index, and exponent for the composite Smith data. -/
@@ -122,3 +123,4 @@ end Heilbronn.Giraudin
 #print axioms Heilbronn.Giraudin.giraudin_rowLattice_index
 #print axioms Heilbronn.Giraudin.giraudin_rowLattice_multiple
 #print axioms Heilbronn.Giraudin.giraudin_lift_rows_mem
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

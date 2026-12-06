@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorPowers
 import Quartic.SourceComparisonIndices
 import Quartic.SourceReferenceGroup
@@ -78,3 +79,4 @@ theorem source_index_relation {H U : Point sourceCurve} {m u : ℤ}
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

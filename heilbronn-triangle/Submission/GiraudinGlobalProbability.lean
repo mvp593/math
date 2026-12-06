@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinLift
 import Submission.GiraudinLabelProbability
 
@@ -456,3 +457,4 @@ theorem giraudin_integer_mixed_event_aux_rank_one_mod_prime
 #print axioms Heilbronn.Giraudin.giraudin_integer_mixed_event_aux_rank_one_mod_prime
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

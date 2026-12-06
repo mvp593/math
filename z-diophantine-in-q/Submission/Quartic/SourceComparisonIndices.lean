@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceComparisonGroup
 import Quartic.SourceChartIndices
 
@@ -89,3 +90,4 @@ theorem indices_of_oldRows (c : ℚ) (x : Fin 258 → ℚ) (h : OldRows c x) (k 
   exact sub_eq_add_neg _ _
 
 end Quartic.SourceComparison
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

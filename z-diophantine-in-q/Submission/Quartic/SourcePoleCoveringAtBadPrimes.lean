@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePoleLocalSufficiency
 import Quartic.SourcePreparedLocalClasses
 import Quartic.SourcePadic
@@ -634,3 +634,4 @@ theorem sourcePoleTwoCovering_seventeen_mul_dvd_l_iff (hp2 : p â‰  2) (hp3 : p â
   simpa using h
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

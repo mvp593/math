@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateMarkCorrespondence
 import Cogentic.Marking
 import Mathlib.Data.List.Sort
@@ -223,3 +224,4 @@ theorem upstreamIncidenceEntry_eq {n sieve a : Nat} {s : Marking.Input}
   · exact (he.2 q r hk).trans hres
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

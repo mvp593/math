@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceCurve
 import ZInQKernel.Model.Field.CurveC
 
@@ -82,3 +83,4 @@ theorem sourcePointEquiv_some {a b : ZInQ.K0} (h : ZInQ.curveC.toAffine.Nonsingu
 end
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

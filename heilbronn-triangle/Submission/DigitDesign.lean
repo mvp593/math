@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Fin.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fintype.Basic
@@ -672,3 +673,4 @@ end Heilbronn.FrobeniusDigits
 #print axioms Heilbronn.FrobeniusDigits.row2_zero_position_impossible
 #print axioms Heilbronn.FrobeniusDigits.row3_zero_position_labels
 #print axioms Heilbronn.FrobeniusDigits.row3_zero_position_sign
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

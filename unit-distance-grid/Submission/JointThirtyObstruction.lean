@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyCore
 import Submission.JointThirtyGeneric
 import Submission.JointThirtyLabels
@@ -127,3 +128,4 @@ theorem grid_obstruction_of_generic_core [IsAlgClosed F]
       (gridRad_ne_zero B (fun i j => ht (σ i) (τ j)) (fun i j => hd (σ i) (τ j)))) l ht hd
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

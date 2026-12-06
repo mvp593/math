@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicRoots
 import IntegerFactoring.DyadicLogs
 import IntegerFactoring.FactoringSchedule
@@ -107,3 +108,4 @@ theorem rootLogColumn_of_entries (x : Int) (roots : List DyadicBracket) (terms b
   optionMapM_of_entries (fun q => rootLogObservation x q terms bits) roots P h
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

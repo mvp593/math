@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.AffineObservationAccuracy
 import IntegerFactoring.CandidateMarking
 import IntegerFactoring.ReconstructionAccuracy
@@ -178,3 +179,4 @@ theorem affineDirectionObservations_span {ι : Type*} {width : Nat} {rows : List
       S.smul_mem (family.1 : ℝ)⁻¹ hmem
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

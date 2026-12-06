@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.RingTheory.Valuation.Basic
 import Mathlib.Algebra.Order.Monoid.WithTop
 import Mathlib.Data.Fin.VecNotation
@@ -509,3 +510,4 @@ theorem sourceTestProduct_input_order_ge_two {F : Type*} [Field F]
     exact_mod_cast hj2
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

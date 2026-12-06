@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 import Submission.FiniteFieldNorm
 import Submission.GiraudinControlColumn
@@ -681,3 +682,4 @@ theorem nonzero_galoisField3_same_phi_function_triple_probability_le (r : ℕ)
 #print axioms Heilbronn.Giraudin.nonzero_galoisField3_same_phi_function_triple_probability_le
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

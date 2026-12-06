@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.NormalizedGrid
 import Submission.OAI.Geometry.UnitDistances.Derivations
 
@@ -139,3 +140,4 @@ def LabelGrid.velocityGrid (G : LabelGrid k F n m) (I : F) (hI : I^2 = -1)
 
 end Coordinates
 end GridRefinement
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

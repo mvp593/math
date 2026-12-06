@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceReflection
 
 namespace Quartic.SourceReferenceReflection
@@ -99,3 +100,4 @@ theorem eval_eq_of_checkExpr (p : Terms) (q : Expr)
   exact Sparse.eval_eq_of_check toField.toRingHom (monoEval T S F) monoLE monoHash 5 _ _ h
 
 end Quartic.SourceReferenceReflection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

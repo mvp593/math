@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.Polynomial
 import Quartic.Sparse
 
@@ -125,3 +126,4 @@ theorem P_eval_eq_sum_squares (x : Fin 257 → ℚ) :
       tableEval_v45 (parameter : ℚ) x
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

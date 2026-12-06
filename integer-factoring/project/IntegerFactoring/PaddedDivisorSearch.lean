@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.FactoringDriver
 import IntegerFactoring.FactoringParametersMachine
 import IntegerFactoring.CandidateLocalMachine
@@ -426,3 +427,4 @@ theorem twoThirds_of_paddedCandidates (A threshold k : Nat) (hA : 480000 ≤ A)
   exact hdivisor m hm
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

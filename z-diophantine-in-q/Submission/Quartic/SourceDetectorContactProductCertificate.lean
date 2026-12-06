@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorContactProduct
 
 /-! The cutoff product is certified in 19 blocks. Binary shifts keep the
@@ -255,3 +255,4 @@ theorem sourceContactQuadraticConstant_lt_sourceContactDyadic :
   sourceContactConstant_lt_of_product_certificate sourceContactProduct_certificate
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

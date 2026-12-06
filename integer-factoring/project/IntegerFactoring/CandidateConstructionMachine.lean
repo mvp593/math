@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateConstruction
 import IntegerFactoring.ModularArithmeticMachine
 import IntegerFactoring.PolynomialValuesMachine
@@ -279,3 +280,4 @@ theorem correctedCandidatePair_polyT : PolyT (fun p : CandidatePairInput =>
     (perturb (PolyT.snd perturbation) (correct right))).congr (fun _ => rfl)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

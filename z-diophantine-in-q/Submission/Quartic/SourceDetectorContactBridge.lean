@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceContactBridge
 import Quartic.SourceDetectorContacts
 
@@ -172,3 +173,4 @@ theorem sourceContactPrime_divisibilities_of_detector_contact
 
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

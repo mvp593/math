@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Combinatorics.ProgressionColoring.KeyMultiplicity
 
 /-! Tighten the pinned literal-key packing result from four to two.
@@ -128,3 +129,4 @@ theorem perturbationKey_fin_fiber_card_le_two (mesh : AdaptiveMesh)
 
 end
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyDefs
 import Submission.JointThirtyMinor
 import Submission.OAI.Geometry.UnitDistances.Radicals
@@ -756,3 +757,4 @@ end Joint
 
 end Linear
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

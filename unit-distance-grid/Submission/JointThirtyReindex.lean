@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyDifferential
 
 namespace GridRefinement.JointThirty
@@ -40,3 +41,4 @@ lemma generalPosition_reindex {B : Subfield F} {P : GridPositions F n m}
     cases x <;> rfl
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

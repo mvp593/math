@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.Polynomial
 import Quartic.Expansion
 import Quartic.SumSquares
@@ -32,3 +33,4 @@ theorem P_witness_iff_oldRows (q : ℚ) :
     exact (P_zero_iff_rows (project parameter x)).mpr hrows'
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

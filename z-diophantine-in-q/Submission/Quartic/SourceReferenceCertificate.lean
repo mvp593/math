@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceCertificateChecks
 import Quartic.SourceReferenceRows
 
@@ -81,3 +82,4 @@ theorem sourceReferenceRows_on_curve (c : ℚ) (x : Fin 258 → ℚ) (h : OldRow
   linear_combination he
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

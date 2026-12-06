@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.ZeroSet
 
 namespace Quartic
@@ -91,3 +92,4 @@ theorem P_defines_integers_iff_sourceRows :
     exact P_defines_integers_of_sourceRows hcomplete hsound
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

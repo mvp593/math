@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceLocalRatio
 
 /-! Stronger transfer of the elliptic-log ratio estimate when the exact
@@ -157,3 +158,4 @@ theorem sourcePlainRatio_of_relation_error_order {p : ℕ} [Fact p.Prime]
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

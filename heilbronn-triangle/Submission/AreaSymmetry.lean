@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.HeilbronnStatement
 import Submission.GiraudinAlteration
 
@@ -202,3 +203,4 @@ theorem badTriple_edge_probability_le_distinct {Ω ι : Type*} [DecidableEq ι]
 #print axioms Heilbronn.Giraudin.badTriple_edge_probability_le_distinct
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

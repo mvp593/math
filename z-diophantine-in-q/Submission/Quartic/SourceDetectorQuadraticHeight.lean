@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorHeight
 import Quartic.SourceDetectorMobiusRadical
 
@@ -674,3 +674,4 @@ theorem detectorContact_height_le_of_quadratic_log (C : ℝ) (hC0 : 0 ≤ C)
   exact hmain
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

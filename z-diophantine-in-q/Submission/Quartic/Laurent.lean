@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.Expansion
 
 namespace Quartic
@@ -642,3 +643,4 @@ theorem exists_oldRows_iff_exists_newRows (c : ℚ) (hc : c ≠ 0) :
     exact ⟨reconstruct c y, newRows_reconstruct c hc y hy⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

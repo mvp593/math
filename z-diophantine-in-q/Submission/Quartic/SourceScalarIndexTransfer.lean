@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceScalarRows
 import Quartic.SourceLocalRatioOrder
 
@@ -449,3 +449,4 @@ theorem sourceGapIndex_one_pow_dvd_of_subtraction {x : Fin 258 → ℚ}
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

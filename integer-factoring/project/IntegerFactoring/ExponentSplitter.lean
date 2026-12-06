@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.ModularArithmeticMachine
 import ToTuring.Lib.List3
 
@@ -107,3 +108,4 @@ theorem splitFromExponent_polyT : PolyT (fun p : ℕ × ℕ × List ℕ =>
   exact PolyT.head? (PolyT.filterMap (f := fun p a => splitAtBase p.1 p.2.1 a) target bases)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

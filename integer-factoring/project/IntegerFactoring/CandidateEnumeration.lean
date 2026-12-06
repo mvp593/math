@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Lean
 
 namespace IntegerFactoring
@@ -239,3 +240,4 @@ theorem collectTargets_eq_collectReplies (visit : Nat → Option CandidateAnswer
         cases ((rest.map fun b => (b, visit b)).filterMap replyDivisor).head? <;> rfl
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

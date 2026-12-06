@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightFinite
 import Quartic.SourceSumHeightGlobal
 import ZInQKernel.Multiplication.Local.Valuations
@@ -25,3 +26,4 @@ theorem sourcePosLog_finitePlace_eq {K : Type*} [Field K] [NumberField K]
   rw [mul_max_of_nonneg _ _ (Real.log_nonneg hb.le), mul_zero]
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

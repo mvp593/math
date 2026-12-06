@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import OAI.Combinatorics.ProgressionColoring.Perturbation
 
@@ -869,3 +870,4 @@ theorem rich_signature_union_bound_from_split
     certificates hcertificateSize hcert hfb
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

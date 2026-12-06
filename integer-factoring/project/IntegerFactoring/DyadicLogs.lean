@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Lean
 
 namespace IntegerFactoring
@@ -158,3 +159,4 @@ def dyadicLogObservation (num den terms bits : Nat) : Int :=
   roundDyadic q.1 q.2 bits
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

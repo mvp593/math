@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicRoots
 import IntegerFactoring.FactoringScheduleMachine
 import IntegerFactoring.RootLogObservations
@@ -288,3 +289,4 @@ theorem factoringRefinedBrackets_polyT :
     (fun _ => rfl)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

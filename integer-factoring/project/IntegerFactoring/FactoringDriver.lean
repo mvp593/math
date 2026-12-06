@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateSplit
 import IntegerFactoring.CandidateOrderSchedule
 import IntegerFactoring.DivisorAdapter
@@ -95,3 +96,4 @@ theorem scheduledFactoringMinimum_correct (threshold k : Nat)
   minimumFromScheduledDivisor_correct threshold k recoverFactoringOrder hgen hcover n
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

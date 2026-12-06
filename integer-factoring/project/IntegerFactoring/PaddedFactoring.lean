@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.WordMachine
 import IntegerFactoring.FactoringScheduleMachine
 import IntegerFactoring.DivisorAdapter
@@ -227,3 +228,4 @@ theorem twoThirds_of_paddedDivisor (A : Nat) (divisor : List Unit → Nat → Op
   exact twoThirds_of_paddedFactoring A work hw (fun n => minimumFromDivisor_correct_on _ n (hcorrect n))
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyDifferential
 import Submission.JointThirtyRadicals
 
@@ -30,3 +31,4 @@ lemma gridRad_ne_zero (B : Subfield F)
   exact pow_ne_zero _ (root_ne_zero (ht e.1 e.2))
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

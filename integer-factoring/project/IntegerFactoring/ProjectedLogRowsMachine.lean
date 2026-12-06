@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.DyadicRootsMachine
 import IntegerFactoring.HelmertProjectionMachine
 import IntegerFactoring.ProjectedLogRows
@@ -121,3 +122,4 @@ theorem projectedLogEquations_polyT :
     rw [projectedLogEquations, logEquationRows_eq_map]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

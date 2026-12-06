@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceFormalLog
 
 namespace Quartic
@@ -148,3 +149,4 @@ theorem sourceEllLog_common_scale [DecidableEq K] [CharZero K]
   exact (eq_div_iff hd').mpr ((mul_comm _ _).trans h₂.symm)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

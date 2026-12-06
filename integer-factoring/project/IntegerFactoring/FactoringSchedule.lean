@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Lean
 
 namespace IntegerFactoring
@@ -319,3 +320,4 @@ theorem factoringWidth_four_le_rootBase {n : Nat} (hn : 0 < n)
     _ ≤ factoringRootBase n ^ d := (factoringRootBase_spec n hn).2.1
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

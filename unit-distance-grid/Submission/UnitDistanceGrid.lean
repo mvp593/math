@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 
 /-!
@@ -304,3 +305,4 @@ theorem general_grid_survives (d : ℕ) (f : Fin 8 → ℕ) (hle : ∀ i, f i �
 end Counting
 
 end UnitDistanceGrid
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

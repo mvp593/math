@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeContactCircuitBridge
 import Quartic.SourceScalarCircuitAdmissibility
 import Quartic.SourcePrimePatternAdmissibility
@@ -17,3 +17,4 @@ import Quartic.SourceDetectorRealPreparation
 #print axioms Quartic.sourcePoleTwoCovering_seventeen_mul_dvd_l_iff
 #print axioms Quartic.sourceLevelArithmetic_of_primitive
 #print axioms Quartic.sourceScalarCircuit_clauses_parameter
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

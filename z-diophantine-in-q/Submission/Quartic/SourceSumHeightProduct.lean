@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightFinite
 
 /-! One integer absorbs the local loss factors at every finite place. -/
@@ -84,3 +85,4 @@ theorem sourceSumHeightLoss_fin4_le (n : Fin 4 → ℤ) (i : Fin 4) {B : ℤ}
       rfl
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyLinear
 
 namespace GridRefinement.JointThirty.Linear
@@ -98,3 +99,4 @@ theorem exists_mulVec_submatrix_eq_map (f : K â†’+* F) (M : Matrix m n K) (c : Î
 end BaseChange
 
 end GridRefinement.JointThirty.Linear
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

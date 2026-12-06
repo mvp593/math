@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateGrid
 import IntegerFactoring.FactoringParameters
 import IntegerFactoring.Presieve
@@ -425,3 +426,4 @@ theorem candidateFiniteFamilyWithFuel_eq {fuel : List Unit} {n target : Nat} {fi
     simp only [Bind.bind, Option.bind, buildAffineRelationFamilySlots_eq _ _ hrows, List.length_map]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

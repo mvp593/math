@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Combinatorics.ProgressionColoring.UniformMesh
 import OAI.Combinatorics.ProgressionColoring.ComparisonOutputs
 import OAI.Combinatorics.ProgressionColoring.HeavyLabelReturn
@@ -468,3 +469,4 @@ theorem short_word_incidence {I : Type*} [Fintype I] [DecidableEq I]
 
 end
 end OAI.QuantitativeVanDerWaerden.ShortPeriodIncidence
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceBasicCharts
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 
@@ -57,3 +58,4 @@ theorem eval_of_checkIdeal (P Q Q' U V : Terms) (h : checkIdeal P Q Q' U V = tru
     Sparse.eval_mul _ _ _ (monoEval_mul T S f)]
 
 end Quartic.SourceReferenceReflection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

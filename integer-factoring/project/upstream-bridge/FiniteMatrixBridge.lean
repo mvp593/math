@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateAffineWitness
 import IntegerFactoring.SquareRelationSolver
 import MarkingBridge
@@ -215,3 +216,4 @@ theorem upstreamObservationSpan_to_local {n target dimension : Nat} {s : Marking
   simpa only [Function.comp_apply, mul_comm] using (e.sum_comp fun j => M i j * (z j : ℝ)).symm
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

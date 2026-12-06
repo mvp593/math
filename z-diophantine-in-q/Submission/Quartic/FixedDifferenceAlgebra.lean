@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Tactic.LinearCombination
 
 /-! Polynomial identities for the v18 fixed-difference chart. We keep all
@@ -91,3 +92,4 @@ theorem master (hb : b^2 = a^3-a*d) (f g : K) :
   linear_combination elim a b d S T hb
 
 end Quartic.FixedDifference
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

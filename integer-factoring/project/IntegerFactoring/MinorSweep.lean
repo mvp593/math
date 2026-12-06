@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.List.Sublists
 
 namespace IntegerFactoring
@@ -125,3 +126,4 @@ theorem minorSweep_eq_findSome (visit : List Nat → Option Nat) (dimension : Na
   · rfl
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

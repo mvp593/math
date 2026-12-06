@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.QuadraticBandCounting
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -723,3 +724,4 @@ theorem product_residue_occupancy_choice_factors_le {k h : ℕ}
   exact residue_class_occupancy_le a.val
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.CompositeWindow
 import Submission.DeterminantCoefficients
 import Submission.RowCoefficientBounds
@@ -203,3 +204,4 @@ end Heilbronn.CompositeWindow
 #print axioms Heilbronn.CompositeWindow.det_updateRow_finset_sum
 #print axioms Heilbronn.CompositeWindow.det_threeRow_finset_sum
 #print axioms Heilbronn.CompositeWindow.exclude_det
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

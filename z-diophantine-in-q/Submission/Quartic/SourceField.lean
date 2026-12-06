@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.FieldTheory.KummerPolynomial
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Algebra.CharP.Algebra
@@ -476,3 +477,4 @@ theorem sourceRho_ne_zero : sourceRho ≠ 0 := by
 
 end
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

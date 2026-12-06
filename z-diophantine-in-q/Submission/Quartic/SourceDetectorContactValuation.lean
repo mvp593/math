@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorContacts
 import Quartic.SourcePadic
 
@@ -117,3 +118,4 @@ theorem input_valuation_of_single_contact (p : ℕ) [Fact p.Prime]
   exact input_valuation_of_contact_polynomial p ((t-1)^2) q ν hr0 hr hν hP hrel
 
 end Quartic.Detector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

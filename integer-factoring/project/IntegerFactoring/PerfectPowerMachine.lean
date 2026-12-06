@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.PerfectPower
 import IntegerFactoring.PresieveMachine
 import IntegerFactoring.FactoringScheduleMachine
@@ -59,3 +60,4 @@ theorem perfectPowerDivisor_polyT : PolyT perfectPowerDivisor := by
   exact (PolyT.comp scan (PolyT.prodMk PolyT.id' slots)).congr (fun n => by simp [perfectPowerDivisor])
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorContactConstant
 
 /-!
@@ -172,3 +172,4 @@ theorem sourceBlocksProd_spec (lo k : ℕ) :
     rw [h, sourceChunkProd_split, ih (lo + 4096), sourceBlocksProd]
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

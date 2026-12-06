@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.UnitDistanceGrid
 
 /-! Normalize the entire differential grid simultaneously, before adjoining any
@@ -107,3 +108,4 @@ theorem normalized_on_line (D : Derivation k F F) (G : VelocityGrid F n m)
 
 end Derivation
 end GridRefinement
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

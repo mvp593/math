@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Sidorenko.Rank
 import Sidorenko.Reverse
 
@@ -1703,3 +1704,4 @@ theorem Term.cancel_sum (D : Int) (ts : List Term) :
 
 end
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

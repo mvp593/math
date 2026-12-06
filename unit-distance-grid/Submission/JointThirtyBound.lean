@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyObstruction
 import Submission.JointThirtyClassification
 
@@ -31,3 +32,4 @@ theorem bound_thirty : Bound.{u} 30 := by
   exact JointThirty.grid_obstruction_of_generic_core JointThirty.exists_coreData_of_generalPosition
 
 end GridRefinement
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

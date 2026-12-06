@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyDefs
 import Submission.DifferentialGrid
 
@@ -40,3 +41,4 @@ lemma LabelGrid.exists_joint_system (G : LabelGrid k F 6 5) :
     exact div_ne_zero (hD i j) (G.label_ne_zero i j)
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

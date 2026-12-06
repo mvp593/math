@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.RelationColumns
 import IntegerFactoring.MarkEvaluationMachine
 import IntegerFactoring.DyadicRoundingMachine
@@ -169,3 +170,4 @@ theorem solveCheckedMarkedRelation_polyT :
   exact PolyT.comp (g := fun p : MarkedRelationInput => ((p.1.map fun _ => false, finiteRelationEquations p.1 p.2.1 p.2.2.1 ++ p.2.2.2.1), p.2.2.2.2)) solveRelationSystemSlots_polyT (by fun_prop)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

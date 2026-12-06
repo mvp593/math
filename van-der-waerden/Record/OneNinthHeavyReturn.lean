@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthOuterChoice
 import OAI.Combinatorics.ProgressionColoring.HeavyLabelReturn
 import OAI.Combinatorics.ProgressionColoring.LabelFiber
@@ -1051,3 +1052,4 @@ theorem eventually_oneNinth_rich_or_affine_actual_progressions :
 end
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

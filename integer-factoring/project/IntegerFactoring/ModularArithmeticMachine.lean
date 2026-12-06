@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.ModularArithmetic
 import ToTuring.Lib.Nat2
 
@@ -156,3 +157,4 @@ theorem squareFactor_polyT : PolyT (fun p : ℕ × ℕ × List Bool => squareFac
   exact PolyT.snd hfold
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

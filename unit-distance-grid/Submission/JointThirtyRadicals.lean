@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.AnchorPositions
 import Submission.JointThirtyDefs
 
@@ -1492,3 +1493,4 @@ theorem squareIndependent_of_curveCurve [IsAlgClosed F]
 
 end CurveCurveAssembly
 end RowFields
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

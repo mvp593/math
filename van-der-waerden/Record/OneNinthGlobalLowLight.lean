@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthAdaptiveMesh
 import Record.HighLightAggregate
 import Record.OneNinthHeavyReturn
@@ -911,3 +912,4 @@ theorem exists_ambient_assignment_avoiding_low_high_rich_signatures
     by simpa [richEvents] using hrichξ, hextraξ⟩
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

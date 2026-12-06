@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.AffineRelationFamily
 
 namespace IntegerFactoring
@@ -121,3 +122,4 @@ theorem backSubstitute_power_bound (free : List Int) (pivots : RelationPivots)
   exact ⟨Nat.le_trans hscale hpower, fun a ha => Nat.le_trans (hcoeff a ha) hpower⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

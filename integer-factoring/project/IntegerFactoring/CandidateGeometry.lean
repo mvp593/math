@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.PreliminaryCoefficientAccuracy
 
 namespace IntegerFactoring
@@ -311,3 +312,4 @@ theorem perturbedCandidatePolynomial_eval_error
   exact (abs_add_le _ _).trans (add_le_add hcorr hpert)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

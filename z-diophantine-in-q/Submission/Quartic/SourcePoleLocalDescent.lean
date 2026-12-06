@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePoleDescentToPreparation
 
 /-!
@@ -470,3 +470,4 @@ theorem sourcePoleTwoCovering_seventeen_one_not [Fact (Nat.Prime 17)] :
 end Padic
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.Laurent
 
 namespace Quartic
@@ -23,3 +24,4 @@ theorem oldRows_iff_indexed (c : ℚ) (x : Fin 258 → ℚ) :
     exact h ⟨i, by simpa only [v38Rows_length] using hi⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePrimeContactOffsets
 
 /-!
@@ -441,3 +441,4 @@ theorem sourceContactOffset_gap {D : ℕ} (hD : 0 < D) {a : ℚ} (ha : 0 < a)
   exact mul_le_mul_of_nonneg_left (sourcePrimeFixedTarget_gap i j hij) (le_of_lt hk)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

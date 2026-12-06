@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Algebra.Ring.Hom.Defs
 import Mathlib.Data.List.Sort
@@ -121,3 +122,4 @@ theorem eval_eq_of_check (f : A →+* R) (v : K → R) (le : K → K → Bool) (
 
 end Collect
 end Quartic.Sparse
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

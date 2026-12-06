@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.PreliminaryCoefficients
 import IntegerFactoring.CandidateConstructionMachine
 import IntegerFactoring.FactoringScheduleMachine
@@ -283,3 +284,4 @@ theorem candidatePolynomialsFromResidues_polyT :
   exact (PolyT.comp correctedCandidatePair_polyT hfinal).congr (fun _ => rfl)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

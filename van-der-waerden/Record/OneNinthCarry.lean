@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.ProgressionCarry
 import Record.OneNinthHeavyReturn
 import Record.CoordinatePivot
@@ -9553,3 +9554,4 @@ theorem all_repeated_key_progressions_rank_probability_bound_of_descriptor
   exact hevent r ad had C hrank hrealizes
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

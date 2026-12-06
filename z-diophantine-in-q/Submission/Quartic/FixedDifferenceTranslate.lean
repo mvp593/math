@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.FixedDifferenceRecovery
 
 /-! Chord and tangent computations for the fixed-difference chart on
@@ -104,3 +105,4 @@ theorem tangent_coordinates (hb0 : b ≠ 0) (hd : d ≠ 0)
       _ = _ := by dsimp [m]; field_simp; ring
 
 end Quartic.FixedDifference
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

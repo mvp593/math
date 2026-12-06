@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateAffineWitness
 import IntegerFactoring.CandidateMinorSearch
 import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -131,3 +132,4 @@ theorem exactCandidateMinorMatrix_det_cast {a b : Nat} (h : a = b)
   rfl
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

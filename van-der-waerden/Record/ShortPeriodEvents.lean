@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.WeightedTail
 import Record.RunCoding
 import Record.FlipCover
@@ -2091,3 +2092,4 @@ theorem eventually_selected_third_family_avoids_all_return_words :
     hh₀' hh₀k hD
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

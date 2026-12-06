@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthPrimeScale
 import Record.Parameters
 import Record.OneNinthKeyWordEntropy
@@ -596,3 +597,4 @@ theorem eventually_runCode_dilation_global_key_fiber_card_le_two :
 end OneNinthPrimeScale
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

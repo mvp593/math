@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateEnumeration
 import IntegerFactoring.ModularArithmetic
 import IntegerFactoring.PolynomialValues
@@ -311,3 +312,4 @@ theorem correctedCandidatePair_root {n base step leading : Nat} (hn : 0 < n) (hb
     correctedCandidatePolynomial_root hn hb hcoprime slots hslots right hright⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

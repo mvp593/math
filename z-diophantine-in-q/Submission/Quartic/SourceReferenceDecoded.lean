@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceExceptional
 import Quartic.SourceReferenceTargetFormulas
 import Quartic.FixedDifferenceAlgebra
@@ -102,3 +103,4 @@ theorem refCert_fixed_difference {T S f w : SourceField}
     linear_combination f^2*hW - hweight'
 
 end Quartic.SourceReferenceReflection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

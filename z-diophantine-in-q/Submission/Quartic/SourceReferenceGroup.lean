@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceReferenceCoordinates
 import Quartic.FixedDifferenceTranslate
 import Quartic.FixedDifferenceConverse
@@ -160,3 +161,4 @@ theorem sourceReference_quadrics_of_sub {x y X Y : SourceField}
       (by rwa [← hX] at hY)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

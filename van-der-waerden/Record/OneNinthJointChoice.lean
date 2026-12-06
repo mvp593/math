@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthGlobalLowLight
 import Record.NoRepeatAsymptotics
 
@@ -739,3 +740,4 @@ theorem oneNinth_joint_noRepeat_assignment_mismatch
         s o hU ξ true htrue a d hmult (hrich true)
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

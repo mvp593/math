@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorPoleInputPreparation
 
 /-!
@@ -694,3 +694,4 @@ theorem tendsto_reciprocalTrace {M : ℝ} (c₂ c₁ d b₄ : Fin 4 → Quadrati
   have := abs_reciprocalTrace_sub_two_le (w := packedProduct q c₂ c₁ d b₄)
     (δ := supNorm (packedProduct q c₂ c₁ d b₄ - 1)) hq le_rfl
   rwa [Real.norm_eq_abs]
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

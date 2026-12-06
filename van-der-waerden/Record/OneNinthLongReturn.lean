@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthHeavyReturn
 import OAI.Combinatorics.ProgressionColoring.LongPeriodColoring
 import OAI.Combinatorics.ProgressionColoring.HeavyReturnFinPath
@@ -523,3 +524,4 @@ theorem eventually_oneNinth_nondividing_returns_rich :
   exact o.nondividing_return_rich_of_short_avoid s R hk5 hbounds.1 hbounds.2.2 hnd havoid
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePreparedLocalClasses
 import Quartic.SourcePreparedRealization
 import Mathlib.NumberTheory.Padics.RingHoms
@@ -1033,3 +1033,4 @@ theorem sourcePolePreparedRealizationPremise_of_sourceSquarefreePoleRealizationR
   intro b hb0 hb17 hden h2 h3 h17 hv2 hv3 hv17
   exact sourceZeroPreparationEquations_of_sourceSquarefreePoleRealizationResidual h
     (sourcePoleAdmissible_of_hypotheses hb0 hb17 hden h2 h3 h17 hv2 hv3 hv17)
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

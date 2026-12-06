@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateTemplateCorrespondence
 import IntegerFactoring.FactoringParameters
 import IntegerFactoring.CandidateLocalCoefficientAccuracy
@@ -251,3 +252,4 @@ theorem factoringCandidateFields_eq_upstream {n target : Nat} {p : Perturbation}
   simp only [upstreamDegree_eq, factoringLog]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

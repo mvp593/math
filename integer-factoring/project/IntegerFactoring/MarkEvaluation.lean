@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.PolynomialValues
 import IntegerFactoring.SmoothDivision
 import Mathlib.Data.Nat.Bits
@@ -79,3 +80,4 @@ def evaluateBinaryMark (x : Int) (left right : List Int) (leftBase rightBase : L
   pairedSmoothMark l r leftBase rightBase l.1.natAbs.bits r.1.natAbs.bits
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

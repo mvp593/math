@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceRatioRows
 
 /-! Exact biquadratic rows for the four scaled translated numerator charts,
@@ -169,3 +170,4 @@ theorem fSquare_rows_iff (c : ℚ) (x : Fin 258 → ℚ) (k : Fin 4) :
 
 end
 end Quartic.SourceComparison
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

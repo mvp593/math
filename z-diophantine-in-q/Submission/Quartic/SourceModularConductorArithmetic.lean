@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceModularDegreeGenus
 import Mathlib.NumberTheory.DirichletCharacter.Basic
 
@@ -464,3 +464,4 @@ theorem sourceLevelArithmetic_of_primitive {A : Type*} [CommMonoidWithZero A] {N
   exact ⟨sourceOddLevel_squarefree hN hsq, hlev, sourceEulerFactor_level_le hN hlev⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

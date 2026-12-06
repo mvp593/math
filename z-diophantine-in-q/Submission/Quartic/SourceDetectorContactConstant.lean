@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorContactEstimate
 import Mathlib.Analysis.Complex.ExponentialBounds
 namespace Quartic
@@ -79,3 +79,4 @@ theorem sourceContactConstant_lt_of_product_certificate
   · simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using contactCast_aux hcert
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

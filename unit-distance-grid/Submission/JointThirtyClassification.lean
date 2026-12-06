@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.JointThirtyCoreClassify
 import Submission.JointThirtyQuad
 
@@ -198,3 +199,4 @@ theorem cc_coreData_of_propagates (P : GridPositions F 6 5) {f g : B[X][X]}
     hL hR (cc_quadClosure B P f g hf hg fd gd hl hr hj)
 
 end GridRefinement.JointThirty
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

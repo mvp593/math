@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceDetectorContactEstimate
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -588,3 +588,4 @@ theorem sourceContactHeightPremise_of_modularContactInput'
     (sourceRawContactBound_of_modularContactInput tenThousand_le_210_pow_300 hmod) hcert
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

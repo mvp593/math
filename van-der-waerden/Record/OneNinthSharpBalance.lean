@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Record.OneNinthSharpEvents
 
 namespace OAI.QuantitativeVanDerWaerden
@@ -29,3 +30,4 @@ theorem eventually_oneNinth_sharp_outer :
   exact ⟨o, hs, oneNinth_sharp_outer_of_tests s o (by omega) (hDk s) (hcut s) hMk hp ho⟩
 
 end OAI.QuantitativeVanDerWaerden
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

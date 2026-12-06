@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.SaturationCoverage
 import Mathlib.Algebra.Ring.Units
 import Mathlib.Algebra.Group.Subgroup.Map
@@ -281,3 +282,4 @@ theorem splitFromVerifiedOrders_of_unit_generation {p q n : ℕ} [Fact p.Prime] 
     (basePairs_generate_of_units_generate hpn hqn hc bases hgen)
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

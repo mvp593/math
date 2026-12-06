@@ -1,4 +1,4 @@
-/- Copyright (c) 2026 Max Petersen (@mvp593). Released under Apache 2.0 license. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourcePoleLocalDescent
 import Quartic.SourcePadic
 import Quartic.SourcePreparedSquarefreeData
@@ -413,3 +413,4 @@ theorem sourcePoleTwoCovering_seventeen_not' {b l : Padic 17}
   fun h => hl (sourcePoleTwoCovering_seventeen_square_form hb hb0 h)
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

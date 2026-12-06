@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSumHeightAtPlace
 import ZInQKernel.Model.Heights.CommonDivisor
 import Mathlib.Algebra.BigOperators.Associated
@@ -61,3 +62,4 @@ lemma sourceExists_residueChar_completion {π : Zs} (hπ : Prime π) :
     exact ⟨p, 1, hp, Or.inr rfl, residueChar_completion h hπ hdiv⟩
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

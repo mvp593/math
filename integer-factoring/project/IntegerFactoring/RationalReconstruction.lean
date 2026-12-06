@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.ModularArithmetic
 
 namespace IntegerFactoring
@@ -685,3 +686,4 @@ theorem reconstructedExponent_sound {scale : Int} {nums : List Int} {maxDen tole
     exact ⟨commonDenominator_pos out (reconstructVector_sound he).2.1, out, rfl, fun _ hr => commonDenominator_dvd hr⟩
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

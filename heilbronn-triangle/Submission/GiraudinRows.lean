@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.DigitDesign
 import Submission.GiraudinControlColumn
 
@@ -1367,3 +1368,4 @@ end Heilbronn.Giraudin
 #print axioms Heilbronn.Giraudin.row_triple_target_select
 #print axioms Heilbronn.Giraudin.row_triple_target_select_iff
 #print axioms Heilbronn.Giraudin.row1_row3_control_target_impossible
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

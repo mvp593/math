@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Quartic.SourceSoundnessArithmetic
 import Quartic.SourceHeightTransfer
 import Quartic.SourceSoundnessThresholds
@@ -79,3 +80,4 @@ theorem sourceLucas_delta_bound {a t b : ℤ} {B : ℝ} (hB : 2 ≤ B)
     _ ≤ _ := by linarith only [h₄, h₅, (show 0 ≤ B^4 by positivity)]
 
 end Quartic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

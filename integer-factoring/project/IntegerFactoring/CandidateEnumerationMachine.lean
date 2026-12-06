@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import IntegerFactoring.CandidateEnumeration
 import ToTuring.Lib.List3
 
@@ -18,3 +19,4 @@ theorem cartesian_polyT {α β γ : Type} [Enc α] [Enc β] [Enc γ]
     rw [ih]
 
 end IntegerFactoring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
