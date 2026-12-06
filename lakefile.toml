@@ -1,6 +1,7 @@
 name = "QuarticZInQ"
 version = "0.1.0"
 defaultTargets = ["Submission"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
