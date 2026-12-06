@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Main
-import BHBLeaderboard
+import Submission.GRH.Main
+import Submission.BHBLeaderboard
 
 /-! Unconditional Bui–Heath-Brown 19/27 cumulative bound on simple critical-line zeros
 of the Riemann zeta function, discharging the RH premise from the ported compact GRH proof. -/

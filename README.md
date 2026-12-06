@@ -12,9 +12,17 @@ theorem simple_zeta_zeros_19_27_cumulative :
 
 The proof combines two verified components on the pinned Lean `4.33.0-rc2` / Mathlib `51e6992efd06126df61a496bebf8f49482a4e129` environment:
 
-1. **Conditional 19/27 bound (`BHBFull.lean`, `BHBLeaderboard.lean`)**: Formalizes the Bui–Heath-Brown (2013) conditional result (`RH → liminf N₀ˢ(T)/N(T) ≥ 19/27`) and adapts its counting functions to the exact `ChallengeDeps` definitions (`Ncount`, `N0simple`).
-2. **Riemann Hypothesis (`grh/Main.lean`)**: A source backport to Lean `4.33.0-rc2` / Mathlib `51e6992efd06126df61a496bebf8f49482a4e129` of the compact edition of Levent Alpöge's Lean formalization of GRH (`riemannHypothesis : RiemannHypothesis`).
+1. **Conditional 19/27 bound (`Submission/BHBFull.lean`, `Submission/BHBLeaderboard.lean`)**: Formalizes the Bui–Heath-Brown (2013) conditional result (`RH → liminf N₀ˢ(T)/N(T) ≥ 19/27`) and adapts its counting functions to the exact `ChallengeDeps` definitions (`Ncount`, `N0simple`).
+2. **Riemann Hypothesis (`Submission/GRH/Main.lean`)**: A source backport to Lean `4.33.0-rc2` / Mathlib `51e6992efd06126df61a496bebf8f49482a4e129` of the compact edition of Levent Alpöge's Lean formalization of GRH (`riemannHypothesis : RiemannHypothesis`).
 3. **Final unconditional theorem (`Submission.lean`)**: Discharges the `RiemannHypothesis` hypothesis in `simple_zeta_zeros_19_27_cumulative_of_RH` using `riemannHypothesis` and prints the kernel axioms for both `riemannHypothesis` and `simple_zeta_zeros_19_27_cumulative`.
+
+## Package layout
+
+- `ChallengeDeps.lean` — trusted challenge definitions, kept unchanged at the package root and built as a separate library.
+- `Submission.lean` — the final unconditional theorem; this is the default build target.
+- `Submission/BHBFull.lean`, `Submission/BHBLeaderboard.lean` — the Bui–Heath-Brown development and its adapter to the challenge definitions.
+- `Submission/Zeta23/` — the vendored `zeta23` development providing the analytic and counting infrastructure.
+- `Submission/GRH/` — the compact GRH proof, built as its own library with the larger stack and heartbeat budget it requires.
 
 ## Verification
 
@@ -24,7 +32,7 @@ Pins:
 
 ```sh
 lake exe cache get
-lake build
+lake build Submission
 ```
 
 Both `riemannHypothesis` and `simple_zeta_zeros_19_27_cumulative` depend only on the standard Lean axioms:
@@ -35,7 +43,7 @@ Both `riemannHypothesis` and `simple_zeta_zeros_19_27_cumulative` depend only on
 
 ## Attribution
 
-- `ChallengeDeps.lean` and the `Zeta23/` library modules are taken from the pinned `formal-math` (`zeta23`) formalization (Apache-2.0).
-- `BHBFull.lean` is adapted from `josusanmartin/riemann` (Bui–Heath-Brown 19/27 conditional proof under RH).
-- `grh/` is a Lean `4.33.0-rc2` compatibility port of the compact edition of Levent Alpöge's Lean proof of GRH (Apache-2.0).
-- See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE) for full license and attribution notices.
+- `ChallengeDeps.lean` and the `Submission/Zeta23/` library modules are taken from the pinned `formal-math` (`zeta23`) formalization (Apache-2.0).
+- `Submission/BHBFull.lean` is adapted from `josusanmartin/riemann`, the Riemann.fail Bui–Heath-Brown 19/27 conditional proof under RH (MIT).
+- `Submission/GRH/` is a Lean `4.33.0-rc2` compatibility port of the compact edition of Levent Alpöge's Lean proof of GRH (Apache-2.0).
+- See [NOTICE](NOTICE) for the complete per-part copyright, authorship, and license notices, and [LICENSE](LICENSE) for the Apache-2.0 text.
