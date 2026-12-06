@@ -20,9 +20,9 @@ Applies to:
   `51e6992efd06126df61a496bebf8f49482a4e129` compatibility port edits made
   to the vendored sources in this package
 
-## 2. Anthrop​ic PBC — `ChallengeDeps.lean` and `Submission/Zeta23/`
+## 2. Anthropic PBC — `ChallengeDeps.lean` and `Submission/Zeta23/`
 
-Copyright (c) 2026 Anthrop​ic, PBC.
+Copyright (c) 2026 Anthropic, PBC.
 
 Taken from the `zeta23` development in `anthropics/formal-math` at commit
 `16a5ce41304fcdaea4e0be7c132e1c361dc26da5`:
