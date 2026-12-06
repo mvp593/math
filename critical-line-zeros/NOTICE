@@ -1,0 +1,105 @@
+# NOTICE
+
+This package (`CriticalLineZeros`) is distributed under the Apache License,
+Version 2.0. See [`LICENSE`](LICENSE) for the full text.
+
+It contains material from several upstream developments, attributed below.
+Each part remains available under the license stated for it.
+
+## 1. Max Petersen (@mvp593)
+
+Copyright (c) 2026 Max Petersen (@mvp593).
+
+Licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)).
+
+Applies to:
+
+- `Submission.lean`
+- `Submission/BHBLeaderboard.lean`
+- the Lean `v4.33.0-rc2` / Mathlib
+  `51e6992efd06126df61a496bebf8f49482a4e129` compatibility port edits made
+  to the vendored sources in this package
+
+## 2. Anthrop​ic PBC — `ChallengeDeps.lean` and `Submission/Zeta23/`
+
+Copyright (c) 2026 Anthrop​ic, PBC.
+
+Taken from the `zeta23` development in `anthropics/formal-math` at commit
+`16a5ce41304fcdaea4e0be7c132e1c361dc26da5`:
+
+- <https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/zeta23>
+
+Licensed under the Apache License, Version 2.0:
+
+- <https://github.com/anthropics/formal-math/blob/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/zeta23/LICENSE>
+
+This includes `Submission/Zeta23/FromPNTPlus/`, which is derived from:
+
+- `PrimeNumberTheoremAnd` by Alex Kontorovich and contributors,
+  <https://github.com/AlexKontorovich/PrimeNumberTheoremAnd>, licensed under
+  the Apache License, Version 2.0; and
+- `mathlib4`, <https://github.com/leanprover-community/mathlib4>, licensed
+  under the Apache License, Version 2.0.
+
+## 3. Riemann.fail contributors — `Submission/BHBFull.lean`
+
+Copyright (c) 2026 Riemann.fail contributors.
+
+Taken from the `josusanmartin/riemann` development:
+
+- <https://github.com/josusanmartin/riemann>
+
+Licensed under the MIT License:
+
+- <https://github.com/josusanmartin/riemann/blob/main/LICENSE>
+
+MIT License permission notice, as required for redistribution:
+
+```text
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 4. `Submission/GRH/`
+
+`Submission/GRH/` is the compact edition of Levent Alpöge's Lean 4 proof of
+the Generalized Riemann Hypothesis, taken from `lsernau/grh-lean` at commit
+`72fead102f663d5c7a407964a13dc0cf9d977207`:
+
+- <https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207>
+
+Licensed under the Apache License, Version 2.0:
+
+- <https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/LICENSE>
+
+Ported to Lean `v4.33.0-rc2` and Mathlib
+`51e6992efd06126df61a496bebf8f49482a4e129` by Max Petersen (@mvp593).
+Those port edits are licensed under the Apache License, Version 2.0 (see
+[`LICENSE`](LICENSE)).
+
+## 5. Lean 4 and Mathlib
+
+This package depends on:
+
+- Lean 4, version `v4.33.0-rc2`, <https://github.com/leanprover/lean4>,
+  licensed under the Apache License, Version 2.0;
+- Mathlib, commit `51e6992efd06126df61a496bebf8f49482a4e129`,
+  <https://github.com/leanprover-community/mathlib4>, licensed under the
+  Apache License, Version 2.0; and
+- their transitive dependencies as pinned in `lake-manifest.json`
+  (Apache-2.0, except `Cli`, which is licensed under the MIT License).
