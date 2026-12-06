@@ -1,0 +1,22 @@
+The explicit v45 quartic for integers in the rationals — partial formalization
+Copyright (c) 2026 Max Petersen (@mvp593)
+
+Original Lean formalization: Apache License 2.0; see LICENSE. Retain this
+notice and existing source attributions when redistributing it.
+
+Polynomial and row-system data: José Brox, diophantine-z-q_improvements,
+commit 4cf8ffa2cd63bbd5e6a43ab93822bf3e1db6fb1a:
+https://github.com/JoseBrox/diophantine-z-q_improvements/tree/4cf8ffa2cd63bbd5e6a43ab93822bf3e1db6fb1a
+The data in the Lean tables are re-encoded from the original JSON tables,
+not a new quartic construction. The upstream CC BY 4.0 terms are retained
+in LICENSE-Brox-CC-BY-4.0.
+
+Elliptic-curve proof inputs: Elliot Glazer and contributors,
+diophantine-z-q, commit ebc772961adcfd9f0df0dbc5af719f7d3fa4860a:
+https://github.com/elliotglazer/diophantine-z-q/tree/ebc772961adcfd9f0df0dbc5af719f7d3fa4860a
+Fetched separately by prepare-upstream.sh. The included patches adapt the
+source to the pinned Lean/Mathlib toolchain. Upstream sources retain their
+own terms and are not covered by this package's Apache license.
+
+Lean 4 and Mathlib contributors are credited for the proof assistant,
+standard library, and mathematical library imported by the formalization.

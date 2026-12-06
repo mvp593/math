@@ -1,0 +1,235 @@
+diff --git a/ZInQKernel/Hypotheses/MordellWeil.lean b/ZInQKernel/Hypotheses/MordellWeil.lean
+index abe3223..2e657cd 100644
+--- a/ZInQKernel/Hypotheses/MordellWeil.lean
++++ b/ZInQKernel/Hypotheses/MordellWeil.lean
+@@ -1,4 +1,7 @@
+-import Mathlib
++import Mathlib.Algebra.QuadraticAlgebra.Basic
++import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
++import Mathlib.GroupTheory.Finiteness
++import Mathlib.NumberTheory.Real.Irrational
+ 
+ /-!
+ # Mordell–Weil for the generator curve
+diff --git a/ZInQKernel/Hypotheses/PrimePattern.lean b/ZInQKernel/Hypotheses/PrimePattern.lean
+index a0e4b50..2870ee2 100644
+--- a/ZInQKernel/Hypotheses/PrimePattern.lean
++++ b/ZInQKernel/Hypotheses/PrimePattern.lean
+@@ -1,4 +1,8 @@
+-import Mathlib
++import Mathlib.NumberTheory.LSeries.PrimesInAP
++import Mathlib.Data.Nat.Nth
++import Mathlib.NumberTheory.Primorial
++import Mathlib.Data.ZMod.Basic
++import Mathlib.Tactic.NormNum.Prime
+ 
+ /-!
+ # Hypotheses 22P and CAT: prime patterns and the catalogue
+diff --git a/ZInQKernel/Model/Descent/Factor.lean b/ZInQKernel/Model/Descent/Factor.lean
+index f75ce4d..83252fa 100644
+--- a/ZInQKernel/Model/Descent/Factor.lean
++++ b/ZInQKernel/Model/Descent/Factor.lean
+@@ -153,7 +153,6 @@ theorem even_vp_or_of_curve {π : Zs} (hπ : Prime π) {x y B : K0} (hx : x ≠
+   by_contra hcon
+   push Not at hcon
+   obtain ⟨hodd, hne⟩ := hcon
+-  rw [Int.not_even_iff_odd] at hodd
+   have hx3 : x ^ 3 ≠ 0 := pow_ne_zero 3 hx
+   have hBx : B * x ≠ 0 := mul_ne_zero hB hx
+   have hv3 : vp π (x ^ 3) = 3 * vp π x := by rw [vp_pow hπ]; norm_num
+diff --git a/ZInQKernel/Model/Descent/MordellWeil.lean b/ZInQKernel/Model/Descent/MordellWeil.lean
+index 7db9f7e..512d39d 100644
+--- a/ZInQKernel/Model/Descent/MordellWeil.lean
++++ b/ZInQKernel/Model/Descent/MordellWeil.lean
+@@ -1,4 +1,7 @@
+ import ZInQKernel.Model.Descent.Index
++import Mathlib.GroupTheory.Descent
++import Mathlib.NumberTheory.Height.EllipticCurve
++import Mathlib.NumberTheory.Height.NumberField
+ 
+ /-!
+ # Mordell–Weil for `E/K₀` from the descent
+diff --git a/ZInQKernel/Model/Descent/Residue.lean b/ZInQKernel/Model/Descent/Residue.lean
+index c46dba4..bbc2b46 100644
+--- a/ZInQKernel/Model/Descent/Residue.lean
++++ b/ZInQKernel/Model/Descent/Residue.lean
+@@ -1,4 +1,5 @@
+ import ZInQKernel.Model.Descent.Factor
++import Mathlib.Algebra.Field.ZMod
+ 
+ /-!
+ # Valuation bounds and residue maps at a prime of `ℤ[√2]`
+diff --git a/ZInQKernel/Model/Field/Basic.lean b/ZInQKernel/Model/Field/Basic.lean
+index 623f68d..0601d23 100644
+--- a/ZInQKernel/Model/Field/Basic.lean
++++ b/ZInQKernel/Model/Field/Basic.lean
+@@ -1,4 +1,7 @@
+ import ZInQKernel.Hypotheses.MordellWeil
++import Mathlib.Algebra.QuadraticAlgebra.Int
++import Mathlib.Basic.Sign.Defs
++import Mathlib.NumberTheory.NumberField.Basic
+ 
+ /-!
+ # The field `K₀ = ℚ(√2)` and the ring `ℤ[√2]`
+diff --git a/ZInQKernel/Model/Field/Dyadic.lean b/ZInQKernel/Model/Field/Dyadic.lean
+index 17c1456..0aca6ea 100644
+--- a/ZInQKernel/Model/Field/Dyadic.lean
++++ b/ZInQKernel/Model/Field/Dyadic.lean
+@@ -152,21 +152,18 @@ theorem padicValRat_nonneg_iff {q : ℚ} (hq : q ≠ 0) :
+       have := Nat.dvd_gcd h2' hden
+       rw [hcop.gcd_eq_one] at this; omega
+     have h1 : padicValInt 2 q.num = 0 := padicValInt.eq_zero_of_not_dvd (by exact_mod_cast h2num)
+-    have h2 : 0 < padicValNat 2 q.den := by
+-      have : padicValNat 2 q.den ≠ 0 := by
+-        rw [Ne, padicValNat.eq_zero_iff, not_or, not_or, not_not]
+-        exact ⟨by norm_num, q.den_nz, hden⟩
+-      omega
++    have h2 : 0 < multiplicity (2 : ℕ) q.den :=
++      multiplicity_pos_of_dvd hden (Nat.finiteMultiplicity_iff.mpr ⟨by decide, q.den_pos⟩)
+     omega
+   · intro hden
+-    rw [padicValNat.eq_zero_of_not_dvd hden]; simp
++    rw [multiplicity_eq_zero_of_not_dvd hden]; simp
+ 
+ /-- For `q ≠ 0` with odd denominator: `v₂(q) ≥ 1` iff the numerator is even, and `v₂(q) = 0`
+ iff the numerator is odd. -/
+ theorem padicValRat_eq_zero_iff_of_den {q : ℚ} (hq : q ≠ 0) (hden : ¬ 2 ∣ q.den) :
+     padicValRat 2 q = 0 ↔ ¬ (2 : ℤ) ∣ q.num := by
+   have hnum : q.num ≠ 0 := Rat.num_ne_zero.mpr hq
+-  rw [padicValRat_def, padicValNat.eq_zero_of_not_dvd hden, Nat.cast_zero, sub_zero,
++  rw [padicValRat_def, multiplicity_eq_zero_of_not_dvd hden, Nat.cast_zero, sub_zero,
+     Nat.cast_eq_zero, padicValInt.eq_zero_iff]
+   simp [hnum]
+ 
+diff --git a/ZInQKernel/Model/Field/Residues.lean b/ZInQKernel/Model/Field/Residues.lean
+index fa58303..6ec0f22 100644
+--- a/ZInQKernel/Model/Field/Residues.lean
++++ b/ZInQKernel/Model/Field/Residues.lean
+@@ -1,4 +1,4 @@
+-import Mathlib
++import Mathlib.Data.ZMod.Basic
+ 
+ /-!
+ # Residue computations modulo seven
+diff --git a/ZInQKernel/Model/Field/ShortWeierstrass.lean b/ZInQKernel/Model/Field/ShortWeierstrass.lean
+index 33489a5..faede2e 100644
+--- a/ZInQKernel/Model/Field/ShortWeierstrass.lean
++++ b/ZInQKernel/Model/Field/ShortWeierstrass.lean
+@@ -1,4 +1,6 @@
+-import Mathlib
++import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
++import Mathlib.Tactic.LinearCombination
++import Mathlib.Tactic.FieldSimp
+ 
+ /-!
+ # Short Weierstrass curves `y² = x³ + A x`
+diff --git a/ZInQKernel/Model/Field/SpecialPrimes.lean b/ZInQKernel/Model/Field/SpecialPrimes.lean
+index 4ff2755..058275d 100644
+--- a/ZInQKernel/Model/Field/SpecialPrimes.lean
++++ b/ZInQKernel/Model/Field/SpecialPrimes.lean
+@@ -1,6 +1,7 @@
+ import ZInQKernel.Model.Field.Valuation
+ import ZInQKernel.Model.Field.Units
+ import ZInQKernel.Model.Field.Residues
++import Mathlib.NumberTheory.Padics.PadicVal.Basic
+ 
+ /-!
+ # The primes `(s)` and `(d)` of `ℤ[√2]`
+@@ -40,7 +41,7 @@ theorem norm_sqrt2Z : QuadraticAlgebra.norm sqrt2Z = -2 := by
+   rw [Zs.norm_eq]; simp [sqrt2Z]
+ 
+ theorem prime_sqrt2Z : Prime sqrt2Z :=
+-  Zs.prime_of_natAbs_norm_prime (by rw [norm_sqrt2Z]; norm_num)
++  Zs.prime_of_natAbs_norm_prime (by rw [norm_sqrt2Z]; exact Nat.prime_two)
+ 
+ /-- `2 = s²` in `ℤ[s]`. -/
+ theorem two_eq_sqrt2Z_sq : (2 : Zs) = sqrt2Z ^ 2 := by
+@@ -96,14 +97,14 @@ theorem vS_odd_nat {m : ℕ} (hm : Odd m) : vp sqrt2Z (m : K0) = 0 := by
+   simp only [QuadraticAlgebra.re_natCast]
+   exact_mod_cast hm.not_two_dvd_nat
+ 
+-theorem vS_nat {n : ℕ} (hn : n ≠ 0) : vp sqrt2Z (n : K0) = 2 * padicValNat 2 n := by
++theorem vS_nat {n : ℕ} (hn : n ≠ 0) : vp sqrt2Z (n : K0) = 2 * multiplicity (2 : ℕ) n := by
+   obtain ⟨k, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hn
+   have hm0 : m ≠ 0 := by rintro rfl; simp at hm
+   have h2 : (2 : K0) ^ k ≠ 0 := pow_ne_zero _ two_ne_zero
+   have hmK : (m : K0) ≠ 0 := Nat.cast_ne_zero.mpr hm0
+   rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, vp_mul prime_sqrt2Z h2 hmK,
+-    vp_pow prime_sqrt2Z, vS_two, vS_odd_nat hm, padicValNat.mul (pow_ne_zero _ two_ne_zero) hm0,
+-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm.not_two_dvd_nat]
++    vp_pow prime_sqrt2Z, vS_two, vS_odd_nat hm, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hm0,
++    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm.not_two_dvd_nat]
+   push_cast; ring
+ 
+ theorem vS_int {n : ℤ} (hn : n ≠ 0) : vp sqrt2Z (n : K0) = 2 * padicValInt 2 n := by
+@@ -169,7 +170,7 @@ theorem norm_genDZ : QuadraticAlgebra.norm genDZ = 7 := by
+   rw [Zs.norm_eq]; simp [genDZ]
+ 
+ theorem prime_genDZ : Prime genDZ :=
+-  Zs.prime_of_natAbs_norm_prime (by rw [norm_genDZ]; norm_num)
++  Zs.prime_of_natAbs_norm_prime (by rw [norm_genDZ]; decide)
+ 
+ theorem three_mul_three_ZMod7 : (3 : ZMod 7) * 3 = (2 : ℤ) • 1 + (0 : ℤ) • 3 := by decide
+ 
+diff --git a/ZInQKernel/Model/Field/Units.lean b/ZInQKernel/Model/Field/Units.lean
+index 6d14228..26e4271 100644
+--- a/ZInQKernel/Model/Field/Units.lean
++++ b/ZInQKernel/Model/Field/Units.lean
+@@ -1,4 +1,5 @@
+ import ZInQKernel.Model.Field.Euclidean
++import Mathlib.Basic.Sign.Basic
+ 
+ /-!
+ # Units of `ℤ[√2]`
+diff --git a/ZInQKernel/Model/Field/Valuation.lean b/ZInQKernel/Model/Field/Valuation.lean
+index 696621d..8e1a34a 100644
+--- a/ZInQKernel/Model/Field/Valuation.lean
++++ b/ZInQKernel/Model/Field/Valuation.lean
+@@ -1,4 +1,5 @@
+ import ZInQKernel.Model.Field.Euclidean
++import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
+ 
+ /-!
+ # Valuations at the primes of `ℤ[√2]`
+diff --git a/ZInQKernel/Model/Heights/Comparisons.lean b/ZInQKernel/Model/Heights/Comparisons.lean
+index fc4a28e..782a9c0 100644
+--- a/ZInQKernel/Model/Heights/Comparisons.lean
++++ b/ZInQKernel/Model/Heights/Comparisons.lean
+@@ -1,4 +1,7 @@
+-import Mathlib
++import Mathlib.Analysis.SpecialFunctions.Log.Basic
++import Mathlib.Tactic.Linarith
++import Mathlib.Tactic.NormNum
++import Mathlib.Tactic.Positivity
+ 
+ /-!
+ # Two explicit integer comparisons
+@@ -15,6 +18,7 @@ namespace ZInQ
+ theorem height_comparisons : 41 ^ 3 * 676 * 392 ^ 36 < 9 ^ 108 ∧ 392 < 41 ^ 3 := by
+   constructor <;> norm_num
+ 
++set_option maxRecDepth 2048 in
+ /-- `log(41³·676)/108 + log 392/3 < log 9`. -/
+ theorem log_height_comparison_one :
+     Real.log (41 ^ 3 * 676) / 108 + Real.log 392 / 3 < Real.log 9 := by
+diff --git a/ZInQKernel/Model/Heights/SearchCheck.lean b/ZInQKernel/Model/Heights/SearchCheck.lean
+index edf9197..21ee083 100644
+--- a/ZInQKernel/Model/Heights/SearchCheck.lean
++++ b/ZInQKernel/Model/Heights/SearchCheck.lean
+@@ -1,4 +1,4 @@
+-import Mathlib
++import Mathlib.Data.Nat.Sqrt
+ 
+ /-!
+ # A kernel-friendly checker for the small-height search
+diff --git a/ZInQKernel/Model/Heights/XHeight.lean b/ZInQKernel/Model/Heights/XHeight.lean
+index 83df23c..6dff6b9 100644
+--- a/ZInQKernel/Model/Heights/XHeight.lean
++++ b/ZInQKernel/Model/Heights/XHeight.lean
+@@ -1,4 +1,6 @@
+ import ZInQKernel.Model.Field
++import Mathlib.NumberTheory.Height.EllipticCurve
++import Mathlib.NumberTheory.Height.NumberField
+ 
+ /-!
+ # The `x`-height on `C(K₀)`
