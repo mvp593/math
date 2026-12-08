@@ -1,0 +1,35 @@
+Copyright and source notices
+============================
+
+Copyright holder for the contributor-written coefficient-improvement proof:
+Max Petersen (@mvp593), 2026. The proof files under Submission/Record/ and the
+entry point Submission.lean are released under Apache-2.0; the applicable
+license is in LICENSE.
+
+OpenAI files
+------------
+
+The files under Submission/OAI/ are adapted only in their Lake import paths
+from openai/math, commit 1581d4cbdd69a0faf34b2089614fe2a814316a6a. They are
+licensed under Apache-2.0. OpenAI wrote the original formalization and proof
+development. The statement's definitions of MonoAP, HasMonoAP, IsRamsey, and W
+are copied byte for byte from the same OpenAI source.
+
+Verifier statement
+------------------
+
+Submission/VanDerWaerdenStatement.lean is copied byte for byte from
+bigospeedrun/verifier, challenges/other-van-der-waerden/Statement.lean. Its
+OpenAI definitions retain their original attribution and Apache-2.0 license.
+The parameterized Bound target was written for Big O Speedrun and is distributed
+under Apache-2.0 as provided by the verifier repository.
+
+Prior mathematical work
+-----------------------
+
+The coefficient-improvement argument formalized in Submission/Record/ builds
+on mathematical ideas from the DaysSky van-der-Waerden-refinement repository
+and Rohan Arun's van-der-waerden-refinement repository. Those works and their
+authors retain attribution for those ideas. No source files from either
+repository are included in this package; the files in Submission/Record/ are
+Max Petersen's formalization and are released under Apache-2.0 as stated above.
