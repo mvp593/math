@@ -1583,20 +1583,20 @@ theorem leading_form_unique (q x : ℝ) (u v : ℤ) (hq : 0 < q)
   have := abs_lt.mp hz
   omega
 
-/-- The exact 47/400 split used by the rich digit-rank estimate works
+/-- The exact 1881/16000 split used by the rich digit-rank estimate works
 uniformly for every integral rank `R` between zero and the ambient dimension.
 The two rank costs sum to `2c`, leaving the same positive slack in both
 certificate and progression-count cases. -/
 theorem oneNinth_rich_rank_margin {D R : ℕ} (hD : 0 < D) (hR : R ≤ D) :
     let κ : ℚ := (R : ℚ) / (D : ℚ)
     let ν : ℚ := 2 - κ
-    let μ : ℚ := ((97 / 200 : ℚ) * (97 / 200) - 2 * (47 / 400 : ℚ)) / 2
-    let θ : ℚ := (κ * (47 / 400 : ℚ) + (97 / 200 : ℚ) * (97 / 200) - ν * (47 / 400 : ℚ)) /
+    let μ : ℚ := ((97 / 200 : ℚ) * (97 / 200) - 2 * (1881 / 16000 : ℚ)) / 2
+    let θ : ℚ := (κ * (1881 / 16000 : ℚ) + (97 / 200 : ℚ) * (97 / 200) - ν * (1881 / 16000 : ℚ)) /
       (2 * (97 / 200 : ℚ))
     0 < μ ∧ 0 < θ ∧ θ < 97 / 200 ∧
-      (97 / 200 : ℚ) * θ - κ * (47 / 400 : ℚ) = μ ∧
-      (97 / 200 : ℚ) * (97 / 200 - θ) - ν * (47 / 400 : ℚ) = μ ∧
-      μ = 9 / 80000 := by
+      (97 / 200 : ℚ) * θ - κ * (1881 / 16000 : ℚ) = μ ∧
+      (97 / 200 : ℚ) * (97 / 200 - θ) - ν * (1881 / 16000 : ℚ) = μ ∧
+      μ = 1 / 20000 := by
   dsimp
   have hDc : (0 : ℚ) < (D : ℚ) := by exact_mod_cast hD
   have hRc : (R : ℚ) ≤ (D : ℚ) := by exact_mod_cast hR
@@ -1605,25 +1605,25 @@ theorem oneNinth_rich_rank_margin {D R : ℕ} (hD : 0 < D) (hR : R ≤ D) :
   have hκ' : (R : ℚ) / (D : ℚ) ≤ 1 := by
     rw [div_le_iff₀ hDc]
     simpa using hRc
-  have hmargin : 2 * (47 / 400 : ℚ) < (97 / 200 : ℚ) * (97 / 200) := by norm_num
-  have hsplit := rank_split_margin (97 / 200 : ℚ) (97 / 200) (47 / 400 : ℚ)
+  have hmargin : 2 * (1881 / 16000 : ℚ) < (97 / 200 : ℚ) * (97 / 200) := by norm_num
+  have hsplit := rank_split_margin (97 / 200 : ℚ) (97 / 200) (1881 / 16000 : ℚ)
     ((R : ℚ) / (D : ℚ)) (by norm_num) (by norm_num) hmargin hκ hκ'
   rcases hsplit with ⟨hμ, hθ, hθγ, hcert, hcount⟩
   exact ⟨hμ, hθ, hθγ, hcert, hcount, by norm_num⟩
 
-/-- The 47/400 rank split retains a strict margin even after paying the
+/-- The 1881/16000 rank split retains a strict margin even after paying the
 actual scale slack `β α` in the certificate and progression counts, where
-`α = 47/400 + 1/100000` bounds `log q` and `β = 100001/100000` bounds the dimension.
+`α = 1881/16000 + 1/100000` bounds `log q` and `β = 100001/100000` bounds the dimension.
 This is the scalar inequality needed before summing rank strata. -/
 theorem oneNinth_rank_margin_after_scale_slack {κ : ℚ}
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
     let γ : ℚ := 97 / 200
-    let α : ℚ := 47 / 400 + 1 / 100000
-    let β : ℚ := 100001 / 100000
-    let θ : ℚ := (κ * (47 / 400 : ℚ) + γ * γ - (2 - κ) * (47 / 400 : ℚ)) /
+    let α : ℚ := 1881 / 16000 + 1 / 1000000
+    let β : ℚ := 1000001 / 1000000
+    let θ : ℚ := (κ * (1881 / 16000 : ℚ) + γ * γ - (2 - κ) * (1881 / 16000 : ℚ)) /
       (2 * γ)
-    γ * θ - β * α * κ > 3 / 100000 ∧
-      γ * (γ - θ) - β * α * (2 - κ) > 3 / 100000 := by
+    γ * θ - β * α * κ > 3 / 1000000 ∧
+      γ * (γ - θ) - β * α * (2 - κ) > 3 / 1000000 := by
   dsimp
   norm_num [div_eq_mul_inv]
   constructor <;> nlinarith
@@ -1633,13 +1633,13 @@ logarithmic loss in the Bernoulli-tail estimate. -/
 theorem oneNinth_rank_margin_with_tail_loss {κ : ℚ}
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
     let γ : ℚ := 97 / 200
-    let δ : ℚ := 1 / 100000
-    let α : ℚ := 47 / 400 + 1 / 100000
-    let β : ℚ := 100001 / 100000
-    let θ : ℚ := (κ * (47 / 400 : ℚ) + γ * γ - (2 - κ) * (47 / 400 : ℚ)) /
+    let δ : ℚ := 1 / 1000000
+    let α : ℚ := 1881 / 16000 + 1 / 1000000
+    let β : ℚ := 1000001 / 1000000
+    let θ : ℚ := (κ * (1881 / 16000 : ℚ) + γ * γ - (2 - κ) * (1881 / 16000 : ℚ)) /
       (2 * γ)
-    (γ - δ) * θ - β * α * κ > 3 / 100000 ∧
-      (γ - δ) * (γ - θ) - β * α * (2 - κ) > 3 / 100000 := by
+    (γ - δ) * θ - β * α * κ > 3 / 1000000 ∧
+      (γ - δ) * (γ - θ) - β * α * (2 - κ) > 3 / 1000000 := by
   dsimp
   norm_num [div_eq_mul_inv]
   constructor <;> nlinarith

@@ -171,14 +171,14 @@ theorem oneNinth_repeatedRichBudget : OneNinthRepeatedRichBudget := by
   linarith [h false, h true]
 
 /-- After discharging the rank budget, only the outer-coloring condition
-is required to construct the uniform `47/400` witness. -/
+is required to construct the uniform `1881/16000` witness. -/
 theorem uniformTarget_fortySevenOverFourHundred_of_sharp_outer
     (houter : ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ∃ o : OneNinthOuterChoice s, OneNinthShortAvoids s o ∧
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (47 / 400 : ℝ) :=
+    UniformTarget (1881 / 16000 : ℝ) :=
   uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer oneNinth_repeatedRichBudget houter
 
 end OAI.QuantitativeVanDerWaerden
