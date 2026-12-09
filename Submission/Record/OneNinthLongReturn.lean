@@ -463,7 +463,7 @@ theorem OneNinthOuterChoice.nondividing_return_rich_of_short_avoid {k j h : ℕ}
       IsEligibleActualShortWord s.mesh (n := oneNinthSourceUniformCount s)
         (M := k / 2) (Ms := shortRunCodeScale k) (D := s.D) (k := k)
         (h₀ := 2 * k) (hn := hU) (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 200 : ℝ)) :
+      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 400 : ℝ)) :
     ∀ c : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
       o.color (literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU (a + z.val • d)) = c).card := by
@@ -484,7 +484,7 @@ theorem OneNinthOuterChoice.rich_or_affine_by_return_gap {k : ℕ}
       IsEligibleActualShortWord s.mesh (n := oneNinthSourceUniformCount s)
         (M := k / 2) (Ms := shortRunCodeScale k) (D := s.D) (k := k)
         (h₀ := 2 * k) (hn := hU) (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 200 : ℝ)) :
+      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 400 : ℝ)) :
     (∀ c : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
       o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU a d z) = c).card) ∨
