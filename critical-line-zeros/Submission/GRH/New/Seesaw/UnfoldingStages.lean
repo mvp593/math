@@ -5,6 +5,8 @@ import Submission.GRH.New.Trace.LabelRigidity
 import Submission.GRH.New.Filling.FillingAdmissible
 import Submission.GRH.New.Seesaw.LinesStep
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Function left after k unfoldings: coefficient of the definite chain; its support. -/

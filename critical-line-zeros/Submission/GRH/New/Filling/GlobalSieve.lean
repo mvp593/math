@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Adelic.Adeles.FinitePlaceDensity
 import Submission.GRH.New.Filling.NearTerms
 import Submission.GRH.Lib.Adelic.CuspForms.RealConvolution
 
+set_option maxHeartbeats 16000000
+
 /-! Positive kernels and a sieve losing almost nothing. Systems of positive kernels, of one kind at
 real and finite places and with each kernel the integral of the next over a common last entry,
 multiply over places, and one-sided Poisson summation, entry by entry, bounds the sum over rational

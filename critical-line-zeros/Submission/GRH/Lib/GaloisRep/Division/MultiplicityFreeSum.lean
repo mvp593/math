@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.GaloisRep.Main.HeckeOperatorOfFunction
 import Submission.GRH.Lib.PadicHodge.Characters.LocalCharacters
 
+set_option maxHeartbeats 16000000
+
 /-! In one step of a known theorem
 (Galois representations for definite unitary groups),
 degree-n polynomials kill most Frobenius elements and a cocharacter with very different exponents

@@ -4,6 +4,8 @@ import Submission.GRH.Lib.Cohomology.ProjectiveLine.NormalizationPullback
 import Submission.GRH.Lib.General.Geometry.ChartedSchemes
 import Submission.GRH.Lib.PadicComparison.Primitive.PrimitivePeriods
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Smooth base change, stating that restriction to the generic fibre is bijective on
 cohomology. Here it is proved for schemes covered by finitely many pieces étale over tori, not
 assumed proper, over the valuation ring of a place above p of an algebraic closure of Q, with

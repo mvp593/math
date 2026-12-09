@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.PadicHodge.Limit.HodgeTateProjectors
 
+set_option maxHeartbeats 16000000
+
 /-! Limits of crystalline representations with bounded weights are crystalline. The hypothesis here
 is a uniform limit of traces with unbounded coefficients and ranks, and crystallinity is Liu's
 theorem for the image of the group ring. Limit formulas for weight multiplicities and killing

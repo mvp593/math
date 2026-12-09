@@ -5,6 +5,8 @@ import Submission.GRH.Lib.Cohomology.PointClass.GaloisRep
 import Submission.GRH.Lib.Shimura.IntegralModel.ModelExistence
 import Submission.GRH.Lib.GaloisRep.HodgeTateCocharacter.HodgeTateCocharacter
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Galois representations attached to forms on definite unitary groups (known result; see
 Lib.GaloisRep.Main.AvatarCompatibility).
 

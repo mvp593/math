@@ -3,6 +3,8 @@ import Submission.GRH.Lib.General.NumberTheory.FundamentalDomains
 import Submission.GRH.New.RealPlace.BesselOrthonormal
 import Submission.GRH.New.Filling.BoxPartition
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Explicit covolume of the level-g arithmetic unipotent group in scaled real

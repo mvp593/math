@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Exchange.TriangleArrows
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Injectivity and norm of a chain of theta lifts (see New.Exchange.TriangleArrows).
 
 This file: Chain of theta lifts is injective; its inner product and level index count. -/

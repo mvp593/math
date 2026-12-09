@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Cohomology.Hodge.Kunneth
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols) (known result; see Lib.Cohomology.Hodge.FixedPointFormula).
 

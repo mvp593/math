@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Exchange.TriangleLevelExponent
 
+set_option maxHeartbeats 16000000
+
 /-! This file: Galois conjugate of the lift is the lift for the conjugate Hecke character. Galois
 conjugates of the lift's squared norm: factorials over periods, error bounded below. -/
 

@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Cyclotomic.Kolyvagin.ComponentBound
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Bound for the odd part of a twisted Tate–Shafarevich group of an abelian CM field.
 Only an upper bound is proved here, without the main conjecture, and small primes are handled by a
 crude count of ray class group generators. One non-zero integer, at most an explicit quantity times

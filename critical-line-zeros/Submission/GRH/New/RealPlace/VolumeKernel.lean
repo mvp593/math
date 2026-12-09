@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Filling.LinkPairing
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Frames with equal Gram block and congruent middle parts are lattice translates. Volume

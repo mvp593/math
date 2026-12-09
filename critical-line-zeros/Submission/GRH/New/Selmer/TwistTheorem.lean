@@ -3,6 +3,8 @@ import Submission.GRH.New.Selmer.RootsOfUnityPoints
 import Submission.GRH.Lib.GaloisRep.WeightCongruence.WeightCongruence
 import Submission.GRH.New.Selmer.TiltingLemma
 
+set_option maxHeartbeats 16000000
+
 /-! Tied conditions at new primes shrink Selmer groups. At new split primes a slope ties a cocycle's
 value on tame inertia to its value at Frobenius, as the twist chosen later nearly imposes, and by
 reciprocity a good prime and a generic slope shorten a long tied Selmer group, so boundedly many

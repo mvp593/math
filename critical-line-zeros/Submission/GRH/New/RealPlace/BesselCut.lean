@@ -2,6 +2,8 @@
 import Submission.GRH.New.DiscreteSeries.BesselExistence
 import Submission.GRH.New.RealPlace.OpenCellBound
 
+set_option maxHeartbeats 16000000
+
 /-! Normalise a real-place Bessel function and cut it off. A Bessel function at a real place, an
 average of a discrete series coefficient that is large at one point, inherits the coefficient's
 decay, and normalising it and multiplying by a scalar cut-off gives a continuous approximant, close

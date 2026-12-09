@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Cohomology.Duality.Contraction
 import Submission.GRH.Lib.Cohomology.Hodge.DepthVanishing
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols) (known result; see Lib.Cohomology.Hodge.FixedPointFormula).
 

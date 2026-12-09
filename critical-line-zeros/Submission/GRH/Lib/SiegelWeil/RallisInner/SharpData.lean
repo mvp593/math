@@ -4,6 +4,8 @@ import Submission.GRH.Lib.Weil.DualPair.Flip
 import Submission.GRH.Lib.Weil.Lift.Staircase
 import Submission.GRH.Lib.SiegelWeil.Formula.SiegelWeilFormula
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Rallis inner product formula by doubling. Only Weil's range is treated here, and
 the forms are rapidly decreasing, not cuspidal. The boundary orbits are removed by the test datum,
 and the unramified integrals are left as a convergent sum over cosets. Source: S. Rallis,

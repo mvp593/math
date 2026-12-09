@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Weil.Lift.Staircase
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
 Part of: Trading denominators at the level prime for a column operator (see

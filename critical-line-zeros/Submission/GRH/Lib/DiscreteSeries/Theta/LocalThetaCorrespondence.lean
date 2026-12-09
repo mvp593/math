@@ -3,6 +3,8 @@ import Submission.GRH.Lib.DiscreteSeries.Theta.HoweArgument
 import Submission.GRH.Lib.Weil.Fock.OscillatorPair
 import Submission.GRH.Lib.DiscreteSeries.Rigidity.KernelFixes
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Theta correspondence of discrete series for real unitary dual pairs, and joint
 harmonics. Only matched parameters with large gaps are treated, on Fock space. The joint harmonic
 exists and is unique up to scalar, its projection is fixed by the partner's projector, and the

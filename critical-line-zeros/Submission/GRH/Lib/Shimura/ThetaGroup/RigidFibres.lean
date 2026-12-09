@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Shimura.Uniformisation.LiftedIsogenies
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: the theta group of an ample line bundle, with the span of sections, K(L) and
 symmetric theta structures. Here it is stated for a given system of coordinates with a Heisenberg
 law of odd order over a local ring. Spanning of the sections is proved by reduction from the complex

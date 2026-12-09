@@ -2,6 +2,8 @@
 import Submission.GRH.New.Filling.GlobalToLocal
 import Submission.GRH.New.Filling.DegreeBounds
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
 
 This file: Index and class counts of columns; the filling data are admissible. -/

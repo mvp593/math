@@ -2,6 +2,8 @@
 import Submission.GRH.New.DiscreteSeries.RestrictionLemma
 import Submission.GRH.New.Trace.GoodIdempotent
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: The chosen parameters satisfy the steepness hypothesis of the Laplace-method lemma. -/

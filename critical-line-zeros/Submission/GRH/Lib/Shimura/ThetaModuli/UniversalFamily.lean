@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Shimura.IntegralModel.UniversalPoints
 import Submission.GRH.Lib.Shimura.GoodReduction.ArcReduction
 import Submission.GRH.Lib.Shimura.Deformation.TangentBound
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Moduli of abelian varieties by theta values (theta-null embedding, universal
 family). Here the base is the closure of theta values at level points of PEL tori rather than being
 cut out by quartic relations, the theta group is odd, and residue characteristic 2 is allowed.

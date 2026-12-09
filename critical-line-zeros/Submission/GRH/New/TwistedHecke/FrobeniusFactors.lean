@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.TwistedHecke.RootLemma
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: An approximate projector from averages over generic matrices (see
 New.TwistedHecke.ElementaryDivisors).
 

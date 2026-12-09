@@ -6,6 +6,8 @@ import Submission.GRH.Lib.Cohomology.Kunneth.LerayHirschBasis
 import Submission.GRH.Lib.Cohomology.PointClass.LocusEquations
 import Submission.GRH.Lib.Cohomology.PointClass.HomogeneousCoords
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: The Kummer sequence, the Chern class of O(1) and the projective line formula
 (tilted O/p coefficients). Here the formula H(P¹×S) = H(S) ⊕ H(S)·η is given in Leray–Hirsch form
 for a coefficient theory on test rings. For tilted O/p coefficients it comes from the perfected

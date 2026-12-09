@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Filling.SchurTest
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Schur-test bound for total amplitude of a thin double-coset class of terms. -/

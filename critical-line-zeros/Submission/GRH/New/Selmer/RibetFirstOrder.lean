@@ -3,6 +3,8 @@ import Submission.GRH.New.Selmer.RibetCramer
 import Submission.GRH.New.Selmer.BlocksAndCocycles
 import Submission.GRH.Lib.General.Algebra.BlockFittingBound
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Ribet's method with congruent blocks and tied auxiliary primes (see
 New.Selmer.RibetElement).
 

@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Weil.DualPair.TwoEdgesOnePair
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Finite part of the zero term; its frequency lies in the dual period lattice. Two lifts as

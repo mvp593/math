@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Shimura.HeckeTower.WildType
 import Submission.GRH.Lib.Shimura.Transfer.MarkedPairs
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: the simple trace formula, with the Hecke trace on a definite group and the
 vanishing of non-elliptic terms. Here the group is a definite unitary similitude group, the level is
 neat, and finite sums over cosets replace Haar integrals. Non-elliptic terms cancel for a regular

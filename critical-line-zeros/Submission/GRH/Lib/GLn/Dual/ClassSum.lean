@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.GLn.Dual.MixedCartan
 import Submission.GRH.Lib.General.LinearAlgebra.BlockMatrices
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Dual of a Weyl module by Jacobi's complementary minors; Cartan component (known result;
 see Lib.GLn.Branching.Branching).
 

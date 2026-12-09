@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Adelic.Witt.SpaceOperations
 import Submission.GRH.Lib.LocalGL.Green.LabelDegree
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Shintani descent for GL_n(F_q), with the lift named (known result; see
 Lib.LocalGL.Shintani.ShintaniLifting).
 

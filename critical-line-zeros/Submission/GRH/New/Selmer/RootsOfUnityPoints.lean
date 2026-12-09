@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.General.NumberTheory.Valuation
 
+set_option maxHeartbeats 16000000
+
 /-! Roots of unity keeping polynomial valuations low, in any degree. One polynomial in the values of
 a twist on tame inertia bounds the twisted Selmer length at all points and is sharp at a chosen one,
 and finitely many integral polynomials of any degree that are little divisible at points near 1 stay

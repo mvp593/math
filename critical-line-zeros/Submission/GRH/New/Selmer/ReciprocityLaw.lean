@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Cyclotomic.OddSha.OddShaBound
 import Submission.GRH.New.Selmer.TiltingLemma
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Triangular Taylor–Wiles primes controlling the even classes (see
 New.Selmer.TrianglePrimes).
 

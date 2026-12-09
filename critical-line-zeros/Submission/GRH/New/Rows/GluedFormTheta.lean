@@ -3,6 +3,8 @@ import Submission.GRH.New.Curve.KatzDivisibility
 import Submission.GRH.New.Columns.SizeEstimates
 import Submission.GRH.New.Rows.MemberKernels
 
+set_option maxHeartbeats 16000000
+
 /-! Some jet is no more divisible than predicted. For orders near the weights w, every prime p and
 every p-adic embedding, some jet on a fixed number of copies, divided by one non-zero number with
 small conjugates that serves all p, is no more divisible by p than the prime weight predicts, and

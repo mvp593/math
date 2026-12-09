@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Curve.PeriodDefs
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Tight frames and an integral standard theta function (see New.Curve.FrameSections).
 
 This file: For each prime p, tight frames of every large length with a vector v such that every

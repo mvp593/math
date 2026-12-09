@@ -15,7 +15,7 @@ Licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)).
 Applies to:
 
 - `Submission.lean`
-- `Submission/Improved/PublicWire.lean` and the `Submission/Improved/` proofs
+- `Submission/BHBLeaderboard.lean`
 - the Lean `v4.33.0-rc2` / Mathlib
   `51e6992efd06126df61a496bebf8f49482a4e129` compatibility port edits made
   to the vendored sources in this package
@@ -44,12 +44,11 @@ This includes `Submission/Zeta23/FromPNTPlus/`, which is derived from:
 - `mathlib4`, <https://github.com/leanprover-community/mathlib4>, licensed
   under the Apache License, Version 2.0.
 
-## 3. Kristian Muri Knausgård — upstream proof attribution
+## 3. Kristian Muri Knausgård — `Submission/BHBFull.lean`
 
 Copyright (c) Kristian Muri Knausgård (@kristianmk).
 
-The Bui–Heath-Brown proof was present in the source package before this
-repackaging. Its source is the Riemann.fail submission
+This is the Bui–Heath-Brown proof from the Riemann.fail submission
 [`knausgard-rh-bui-heath-brown`](https://github.com/josusanmartin/riemann/tree/main/submissions/knausgard-rh-bui-heath-brown).
 The submission metadata identifies this file as Apache-2.0. The repository-level
 [`LICENSE`](https://github.com/josusanmartin/riemann/blob/main/LICENSE) is MIT;

@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Weil.Lift.Staircase
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: A cusp form is large only away from the cusps (Siegel's argument). The statement
 here is for unitary groups over a CM field, highest components of vector weights and forms of rapid
 decay, with half the supremum in place of an attained maximum. The depth is the first minimum of the

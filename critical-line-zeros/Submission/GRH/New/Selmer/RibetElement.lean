@@ -5,6 +5,8 @@ import Submission.GRH.New.Selmer.RowBalanced
 import Submission.GRH.New.Selmer.TateTwistSteps
 import Submission.GRH.Lib.Cyclotomic.OddSha.OddShaBound
 
+set_option maxHeartbeats 16000000
+
 /-! Ribet's method with congruent blocks and tied auxiliary primes. In any rank the method gives a
 Hecke element, polynomial in the tie parameters, that kills a determinant vanishing on lifts modulo
 the ties, and on lifts it has no term below the product of all parameters, whose coefficient has

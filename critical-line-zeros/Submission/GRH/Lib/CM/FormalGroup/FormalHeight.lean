@@ -3,6 +3,8 @@ import Submission.GRH.Lib.CM.Genus.QuadraticZeta
 import Submission.GRH.Lib.CM.MainTheorem.ConjugateCurve
 import Submission.GRH.Lib.CM.KroneckerLimit.LogTheta
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Height of the formal group of a CM curve. Only upper bounds are given here, over
 the integers of the p-adic complex numbers. An endomorphism of odd degree q has a unit coefficient
 in degree at most q, and a vanishing Hasse invariant forces a non-split prime. Source: M. Deuring,

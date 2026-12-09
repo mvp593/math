@@ -3,6 +3,8 @@ import Submission.GRH.New.DiscreteSeries.BesselExistence
 import Submission.GRH.New.Filling.AmplitudeSums
 import Submission.GRH.New.Seesaw.GradingsOfY
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
 Also holds known results stated on this proof's data: Poincaré series along a Bessel subgroup,

@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.DiscreteSeries.FlenstedJensen.PsiBasic
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Flensted-Jensen's function, the coefficient of the lowest K-type of a discrete
 series. It is treated for U(p,q) and parameters with a gap, with the integrand written by principal
 minors and a decay bound whose constant does not depend on the parameter. Existence of the discrete

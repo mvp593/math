@@ -3,6 +3,8 @@ import Submission.GRH.Lib.SiegelWeil.Tower.LargeSideConstantTerm
 import Submission.GRH.New.Exchange.StandardCoefficients
 import Submission.GRH.New.Exchange.NonnegativeVanishing
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
 

@@ -3,6 +3,8 @@ import Submission.GRH.New.Seesaw.EdgePair
 import Submission.GRH.Lib.Weil.Periods.UnfoldingStep
 import Submission.GRH.New.Seesaw.EqualLinesOrbit
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Support of unfolded periods: lattice lines move at most one step per lift. -/

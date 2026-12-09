@@ -3,6 +3,8 @@ import Submission.GRH.Lib.PadicHodge.BlochKato.BlochKato
 import Submission.GRH.Lib.CM.FormalGroup.FormalHeight
 import Submission.GRH.Lib.Weil.Construction.FockThetaFunctions
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Local Tate duality in degree 1, as an upper bound for orthogonal groups of
 cocycles. Only the inequality is proved, not perfectness or the Euler characteristic formula. It is
 proved outright when Galois acts through a p-group (Kummer theory, dévissage), and otherwise it

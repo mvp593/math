@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.PadicComparison.ToricTower.CrystallineLines
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Crystalline comparison, which says that p-adic étale cohomology with good
 reduction is crystalline. Only crystallinity is proved here, with no filtration and no
 identification with crystalline cohomology. The invariants come from p-complete torsion-free rings

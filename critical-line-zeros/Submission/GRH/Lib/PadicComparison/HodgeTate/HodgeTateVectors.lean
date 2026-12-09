@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: The Hodge–Tate map from Hodge cohomology to p-adic étale cohomology. Only the
 natural multiplicative map into the part of weight h is built here, from the torsor of lifts modulo
 the square of the kernel of Fontaine's map. Bijectivity is not proved. Source: Scholze, p-adic Hodge

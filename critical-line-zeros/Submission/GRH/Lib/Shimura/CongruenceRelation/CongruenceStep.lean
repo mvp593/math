@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Shimura.IntegralModel.UniversalPoints
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: the pointwise step of the Eichler–Shimura congruence relation for GU(1,n−1) at a
 split place. Only the geometric step is treated, namely that at each geometric point of the special
 fibre the Frobenius-twisted Hecke neighbour of a subspace depends only on its sum with one fixed

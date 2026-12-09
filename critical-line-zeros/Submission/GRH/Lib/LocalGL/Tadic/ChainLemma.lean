@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.LocalGL.Iwahori.HeckeOnLineStabiliser
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Satake parameters of unitary unramified representations of GL_n come in strings.
 There is no classification here, and for a spherical Hecke eigenvector in a smooth unitary
 representation, a root c with cq not a root has |c|² ≥ q^(N-2), so |c|² q^k = q^N forces c, …,

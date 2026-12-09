@@ -3,6 +3,8 @@ import Submission.GRH.New.Seesaw.MovedVacuumComb
 import Submission.GRH.New.Seesaw.EdgePair
 import Submission.GRH.New.Seesaw.NamesAtSplitLevel
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Denominator control under adjoints and conjugation; membership in the glued lattice.

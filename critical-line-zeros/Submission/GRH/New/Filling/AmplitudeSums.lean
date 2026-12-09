@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Filling.UnipotentCovolume
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Second moment of the Poincaré series with constant one (see New.Filling.Moments).
 
 Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).

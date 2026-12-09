@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Selmer.CrystallineBound
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Crystalline losses above ℓ are affordable (see New.Selmer.RibetElement).
 
 This file: Crystalline defect of the dual of a block at one place, by cases. -/

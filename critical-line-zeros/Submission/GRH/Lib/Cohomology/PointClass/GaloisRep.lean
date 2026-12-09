@@ -4,6 +4,8 @@ import Submission.GRH.Lib.PadicComparison.HodgeTate.HodgeTateVectors
 import Submission.GRH.Lib.General.Geometry.Lefschetz
 import Submission.GRH.Lib.Cohomology.PointClass.ProjectivePointClass
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles.
 Only non-vanishing and linear independence of the distinct point classes are proved, without duality
 or a trace map. The proof treats first P¹, then projective space by products, then a smooth

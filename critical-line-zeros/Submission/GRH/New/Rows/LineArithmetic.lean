@@ -3,6 +3,8 @@ import Submission.GRH.New.Columns.SizeEstimates
 import Submission.GRH.New.Selmer.FitTwists
 import Submission.GRH.New.Rows.LineCoordinates
 
+set_option maxHeartbeats 16000000
+
 /-! Twisted theta forms lie on one line. Explicit theta forms on U(W_j), whose coefficient vectors
 are integral off the conductor and small when untwisted, are for every twist multiples of one
 twist-free form, with squared ratio a product of Hecke L-value ratios and a power of the conductor's

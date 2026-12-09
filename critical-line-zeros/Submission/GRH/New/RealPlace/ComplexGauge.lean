@@ -4,6 +4,8 @@ import Submission.GRH.Lib.DiscreteSeries.Bruhat.ComplexFloorMeasure
 import Submission.GRH.New.Filling.StableCells
 import Submission.GRH.New.RealPlace.SobolevCell
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Tower method: pairings of kernels bounded floor by floor (see
 New.RealPlace.LocalTheorem).
 

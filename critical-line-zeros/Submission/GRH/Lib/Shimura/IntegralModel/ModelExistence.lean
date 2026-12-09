@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Shimura.CongruenceRelation.CongruenceStep
 import Submission.GRH.Lib.Shimura.ThetaModuli.UniversalFamily
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: integral Kuga–Sato models for GU(1,n−1) with level covers and congruence relation.
 Here the smooth proper base is a closure of theta values with no moduli property, and the congruence
 relation at good split places is part of the statement. The covers are reduced projective closures

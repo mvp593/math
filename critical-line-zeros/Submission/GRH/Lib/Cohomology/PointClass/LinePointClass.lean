@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Cohomology.ProjectiveLine.NormalizationPullback
 import Submission.GRH.Lib.PadicComparison.HodgeTate.GaloisTwist
 import Submission.GRH.Lib.Cohomology.Hodge.PointClass
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Hodge–Tate images of point classes are non-zero and detect degrees of zero-cycles
 (known result; see Lib.Cohomology.PointClass.GaloisRep).
 

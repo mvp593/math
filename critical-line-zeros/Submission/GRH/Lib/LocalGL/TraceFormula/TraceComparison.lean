@@ -4,6 +4,8 @@ import Submission.GRH.Lib.Weil.Periods.FiniteBesselGroup
 import Submission.GRH.Lib.DiscreteSeries.Character.FormalDegree
 import Submission.GRH.Lib.Adelic.CuspForms.ReproducingKernel
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Comparison of simple trace formulas for unitary groups that differ only at real
 places. The form here uses integrable idempotent kernels of very regular discrete series in place of
 pseudo-coefficients, elliptic test functions, and a CM field containing the 5040th roots of unity
