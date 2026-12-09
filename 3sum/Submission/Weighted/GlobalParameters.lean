@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.9202794081847448 bound. See the third-party attribution in README.md.
+-- Modified for the 1.9202794081847438 bound. See the third-party attribution in README.md.
 import Submission.Weighted.Parameters
 import Submission.ThreeSum.BinomialEntropy
 noncomputable section
@@ -29,7 +29,7 @@ def Halpha : ℝ := WeightedCacheParameters.An/Real.log 2
 def partitionEntropy : ℝ := WeightedCacheParameters.Gn/Real.log 2
 def bankEntropy : ℝ := WeightedCacheParameters.Bn/Real.log 2
 def queryEntropy : ℝ := WeightedCacheParameters.Qn/Real.log 2
-def certificateExponent : ℝ := 1920279408184744796/1000000000000000000
+def certificateExponent : ℝ := 1920279408184743796/1000000000000000000
 def targetExponent : ℝ := 1920279408184921/1000000000000000
 theorem log_two_pos : 0<Real.log 2 := Real.log_pos (by norm_num)
 
@@ -251,7 +251,7 @@ theorem all_costs_lt_certificate : ∀ t ∈ costLedger, t < certificateExponent
   · exact h5
   · norm_num [certificateExponent]
 
-theorem certificate_margin : targetExponent - certificateExponent = (176204/1000000000000000000 : ℝ) := by
+theorem certificate_margin : targetExponent - certificateExponent = (177204/1000000000000000000 : ℝ) := by
   norm_num [targetExponent, certificateExponent]
 theorem certificate_lt_target : certificateExponent < targetExponent := by
   norm_num [targetExponent, certificateExponent]
