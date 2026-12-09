@@ -14,9 +14,9 @@ open IntervalNodesData HCirc
 the cosine of the argument. All quantities in the finite certificate are dyadic. -/
 def q (t x : ℚ) : ℚ := (7/8)^2 + t^2 - (7/4)*t*x
 
-def columnCap : ℚ := 2900000
+def columnCap : ℚ := 2780000
 
-def left (i : ℕ) : ℚ := (i : ℚ)/256-1
+def left (i : ℕ) : ℚ := (i : ℚ)/1024-1
 
 def box (i : ℕ) (t : ℚ) : ℚ := max (q t (left i)) (q t (left (i+1)))
 
@@ -37,14 +37,177 @@ def checkCell (i : ℕ) : Bool := decide (
   (box i 1)^12 * (∏ n ∈ range 106, pairBound (box i) n) * max 1 ((box i (1/4))^116)
     ≤ columnCap^4 * (7/8 : ℚ)^192)
 
+-- Integer-clearing for the circle certificate (kernel-checked; avoids native_decide).
+-- q(a/2^40, (i-1024)/1024) = Qnum(a,i)/2^80 with Qnum as below.
+private def distNum (a : ℤ) (i : ℕ) : ℤ :=
+  49 * 2^74 + a^2 - 7 * a * ((i : ℤ) - 1024) * 2^28
+
+private def boxNum (i : ℕ) (a : ℤ) : ℤ :=
+  max (distNum a i) (distNum a (i+1))
+
+private def pairNum (i n : ℕ) : ℤ :=
+  boxNum i (unitAN.getD n 0) + boxNum i (unitBN.getD n 0)
+
+private def checkCellInt (i : ℕ) : Bool :=
+  let d := boxNum i (2^40)
+  let dq := boxNum i (2^38)
+  let factors := (List.range 106).map (pairNum i)
+  decide (d^12 * factors.prod * (max (2^80) dq)^116 ≤
+    (2780000 : ℤ)^4 * 7^192 * 2^18250)
+
+private theorem box_eq_num (a : ℤ) (i : ℕ) :
+    box i ((a : ℚ) / 2^40) = (boxNum i a : ℚ) / 2^80 := by
+  have h (j : ℕ) : q ((a : ℚ) / 2^40) (left j) =
+      (distNum a j : ℚ) / 2^80 := by
+    simp only [q, left, distNum, Int.cast_sub, Int.cast_add, Int.cast_mul,
+      Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
+    ring
+  rw [box, h, h, max_div_div_right (by positivity), boxNum, Int.cast_max]
+
+private theorem pair_eq_num (i n : ℕ) :
+    pairBound (box i) n = (pairNum i n : ℚ) / 2^81 := by
+  have hA : unitAN = ivlAN := by rfl
+  have hB : unitBN = ivlBN := by rfl
+  change (box i ((ivlAN.getD n 0 : ℤ) / (2^40 : ℚ)) +
+    box i ((ivlBN.getD n 0 : ℤ) / (2^40 : ℚ))) / 2 = _
+  rw [← hA, ← hB, box_eq_num, box_eq_num, pairNum, Int.cast_add]
+  ring
+
+private theorem list_prod_range_eq' {R : Type*} [CommMonoid R] (f : ℕ → R) (n : ℕ) :
+    ((List.range n).map f).prod = ∏ j ∈ range n, f j := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [List.range_succ, List.map_append, List.prod_append, ih,
+      List.map_singleton, List.prod_singleton, Finset.prod_range_succ]
+
+set_option maxHeartbeats 1500000 in
+private theorem frac_bound' {x y z a b c M : ℚ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (h : x^12 * y * z^116 ≤ M * a^12 * b^106 * c^116) :
+    (x/a)^12 * (y/b^106) * (z/c)^116 ≤ M := by
+  have hfrac : (x/a)^12 * (y/b^106) * (z/c)^116 =
+      (x^12 * y * z^116) / (a^12 * b^106 * c^116) := by
+    field_simp
+  rw [hfrac]
+  apply (div_le_iff₀ (mul_pos (mul_pos (pow_pos ha 12) (pow_pos hb 106))
+    (pow_pos hc 116))).2
+  simpa [mul_assoc] using h
+
+private theorem cellInt_sound (i : ℕ) (hi : i < 2048) (h : checkCellInt i = true) :
+    checkCell i = true := by
+  let d := boxNum i (2^40)
+  let dq := boxNum i (2^38)
+  have hd : box i 1 = (d : ℚ) / 2^80 := by
+    have h₁ : (((2 : ℤ)^40 : ℤ) : ℚ) / (2:ℚ)^40 = 1 := by
+      rw [Int.cast_pow, Int.cast_ofNat, div_self (pow_ne_zero _ (by norm_num))]
+    rw [← h₁]
+    exact box_eq_num ((2:ℤ)^40) i
+  have hdq : box i (1/4) = (dq : ℚ) / 2^80 := by
+    have h₂ : (1/4 : ℚ) = ((2:ℤ)^38 : ℚ) / (2:ℚ)^40 := by
+      push_cast
+      field_simp
+      ring
+    rw [h₂]
+    exact box_eq_num ((2:ℤ)^38) i
+  have hqnn (j : ℕ) (hj : j ≤ 2048) : (0:ℚ) ≤ q (1/4) (left j) := by
+    dsimp only [q, left]
+    have hj1 : (j:ℚ) ≤ 2048 := by exact_mod_cast hj
+    have hj0 : (0:ℚ) ≤ (j:ℚ) := by positivity
+    nlinarith [sq_nonneg ((1/4 : ℚ))]
+  have hdqnn : (0:ℚ) ≤ dq := by
+    have hnonneg : (0:ℚ) ≤ box i (1/4) := by
+      unfold box
+      exact le_max_of_le_left (hqnn i (by omega))
+    rw [hdq] at hnonneg
+    exact (div_nonneg_iff).mp hnonneg |>.elim (fun h => h.1) (fun h => absurd h.2 (by norm_num))
+  have hm : max 1 ((box i (1/4))^116) =
+      (max ((2:ℤ)^80) dq : ℤ)^116 / ((2:ℚ)^80)^116 := by
+    rw [hdq]
+    have hZ : (max (1:ℚ) ((dq : ℚ) / 2^80))^116 =
+        ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116 / ((2:ℚ)^80)^116 := by
+      have hmaxeq : max (1:ℚ) ((dq : ℚ) / 2^80) =
+          ((max ((2:ℤ)^80) dq : ℤ) : ℚ) / (2:ℚ)^80 := by
+        have habs : (0:ℚ) ≤ (2:ℚ)^80 := by positivity
+        have hcast : ((max ((2:ℤ)^80) dq : ℤ) : ℚ) =
+            max ((2:ℚ)^80) (dq : ℚ) := by
+          rw [Int.cast_max]
+          push_cast
+          ring_nf
+        rw [hcast, ← max_div_div_right habs]
+        congr 1
+        field_simp
+      rw [hmaxeq, div_pow]
+    have hmaxpow : max 1 (((dq : ℚ) / 2^80)^116) =
+        (max 1 ((dq : ℚ) / 2^80))^116 := by
+      have hu : (0:ℚ) ≤ (dq : ℚ) / 2^80 := by positivity
+      by_cases hu1 : (dq : ℚ) / 2^80 ≤ 1
+      · rw [max_eq_left hu1, max_eq_left (pow_le_one₀ hu hu1)]
+        norm_num
+      · have hu1' : (1:ℚ) ≤ (dq : ℚ) / 2^80 := le_of_not_ge hu1
+        rw [max_eq_right hu1', max_eq_right (one_le_pow₀ hu1')]
+    rw [hmaxpow, hZ]
+  have hp : (∏ n ∈ range 106, pairBound (box i) n) =
+      (((List.range 106).map (pairNum i)).prod : ℚ) / ((2:ℚ)^81)^106 := by
+    have step1 : (∏ n ∈ range 106, pairBound (box i) n) =
+        ∏ n ∈ range 106, (pairNum i n : ℚ) / (2:ℚ)^81 :=
+      Finset.prod_congr rfl fun n _ => pair_eq_num i n
+    rw [step1, Finset.prod_div_distrib]
+    congr 1
+    · rw [← list_prod_range_eq']
+      have hcast : ∀ l : List ℕ, ((l.map fun x => (pairNum i x : ℚ)).prod) =
+          (((l.map (pairNum i)).prod : ℤ) : ℚ) := by
+        intro l
+        induction l with
+        | nil => simp
+        | cons a l ih => simp [ih]
+      exact hcast (List.range 106)
+    · rw [Finset.prod_const, Finset.card_range]
+  have hh : d^12 * ((List.range 106).map (pairNum i)).prod *
+      (max (2^80) dq)^116 ≤ (2780000 : ℤ)^4 * 7^192 * 2^18250 := by
+    exact of_decide_eq_true h
+  have hq : (d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
+      ((max (2^80) dq : ℤ) : ℚ)^116 ≤
+      (2780000 : ℚ)^4 * 7^192 * 2^18250 := by
+    exact_mod_cast hh
+  rw [checkCell, decide_eq_true_eq, hd, hp, hm]
+  have heq1 : ((d : ℚ) / (2:ℚ)^80)^12 *
+        ((((List.range 106).map (pairNum i)).prod : ℚ) / ((2:ℚ)^81)^106) *
+        (((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116 / ((2:ℚ)^80)^116)
+      = ((d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
+          ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116) / (2:ℚ)^18826 := by
+    simp only [div_pow]
+    field_simp
+  rw [heq1]
+  simp only [columnCap]
+  have heq2 : ((2780000 : ℚ))^4 * (7/8 : ℚ)^192 =
+      ((2780000 : ℚ)^4 * 7^192) / (2:ℚ)^576 := by
+    have h8 : (8:ℚ)^192 = (2:ℚ)^576 := by
+      rw [show (576:ℕ) = 3 * 192 by norm_num, pow_mul]
+      norm_num
+    rw [div_pow, h8]
+    field_simp
+  rw [heq2]
+  rw [div_le_iff₀ (by positivity : (0:ℚ) < (2:ℚ)^18826),
+    div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0:ℚ) < (2:ℚ)^576)]
+  have hpow : (2:ℚ)^18826 = (2:ℚ)^576 * (2:ℚ)^18250 := by
+    rw [← pow_add]
+  rw [hpow]
+  have := mul_le_mul_of_nonneg_right hq (show (0:ℚ) ≤ (2:ℚ)^576 by positivity)
+  calc ((d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
+          ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116) * (2:ℚ)^576
+      ≤ ((2780000 : ℚ)^4 * 7^192 * 2^18250) * (2:ℚ)^576 := this
+    _ = ((2780000 : ℚ)^4 * 7^192) * ((2:ℚ)^576 * (2:ℚ)^18250) := by ring
+
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 0 in
-theorem cells : (List.range 512).all checkCell = true := by
-  have heq : tableCheckCell = checkCell := by
-    funext i
-    rfl
-  rw [← heq]
-  native_decide
+private theorem cellIntCells : (List.range 2048).all checkCellInt = true := by
+  decide +kernel
+
+theorem cells : (List.range 2048).all checkCell = true := by
+  apply List.all_eq_true.mpr
+  intro i hi
+  apply cellInt_sound i (List.mem_range.mp hi)
+  exact List.all_eq_true.mp cellIntCells i hi
 
 private theorem interval_factor {a b : ℝ} (hab : a < b) (z : ℂ) :
     Real.exp (2*(ivlGreen a b z + Real.log ((b-a)/4))) ≤
@@ -134,16 +297,16 @@ theorem circle {z : ℂ} (hz : ‖z‖ = 7/8) :
       (columnCap : ℝ)^4 * (7/8 : ℝ)^192 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
-  let x := (z.re*(8/7)+1)*256
+  let x := (z.re*(8/7)+1)*1024
   have hx0 : 0 ≤ x := by dsimp [x]; linarith [hRe.1]
-  have hx128 : x ≤ 512 := by dsimp [x]; linarith [hRe.2]
-  let i := min (Nat.floor x) 511
-  have hi : i < 512 := by dsimp [i]; omega
+  have hx128 : x ≤ 2048 := by dsimp [x]; linarith [hRe.2]
+  let i := min (Nat.floor x) 2047
+  have hi : i < 2048 := by dsimp [i]; omega
   have hil : (i : ℝ) ≤ x := le_trans (Nat.cast_le.mpr (min_le_left _ _)) (Nat.floor_le hx0)
   have hir : x ≤ (i : ℝ)+1 := by
-    by_cases hh : Nat.floor x ≤ 511
+    by_cases hh : Nat.floor x ≤ 2047
     · simpa [i, min_eq_left hh] using (Nat.lt_floor_add_one x).le
-    · norm_num [i, min_eq_right (by omega : 511 ≤ Nat.floor x)]
+    · norm_num [i, min_eq_right (by omega : 2047 ≤ Nat.floor x)]
       exact hx128
   have boxbound := circle_box hz i (by dsimp [left]; push_cast; dsimp [x] at hil; linarith)
     (by dsimp [left]; push_cast; dsimp [x] at hir; linarith)
@@ -250,7 +413,7 @@ private theorem unitInt_sound (i : ℕ) (h : checkUnitInt i = true) : checkUnitC
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 0 in
-private theorem unitIntCells : (List.range 512).all checkUnitInt = true := by native_decide
+private theorem unitIntCells : (List.range 512).all checkUnitInt = true := by decide +kernel
 
 theorem unitCells : (List.range 512).all checkUnitCell = true := by
   apply List.all_eq_true.mpr
