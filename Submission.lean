@@ -11,11 +11,11 @@ private theorem bound_at_improved (c : ℚ) (hc : c = TightCorner.improvedRatio)
   exact oneSampleAt_forget_seed_spec oneSample_matroid_prophet_improved.{0}
 
 /-- The claimed bound at the short internal ratio
-`TightCorner.improvedRatio = 516344597157/1000000000000000000000 = 5.16344597157e-10`.
+`TightCorner.improvedRatio = 516346928037/1000000000000000000000 = 5.16346928037e-10`.
 The main theorem proves the guarantee at exactly this constant (it is
-≤ the exact weighted 262144-phase coefficient, by `improvedRatio_le_exactImprovedRatio`
+≤ the exact weighted 524288-phase coefficient, by `improvedRatio_le_exactImprovedRatio`
 inside the proof), so the exported number and the proved number coincide. -/
-theorem bound : Bound (516344597157 / 1000000000000000000000 : ℚ) :=
+theorem bound : Bound (516346928037 / 1000000000000000000000 : ℚ) :=
   bound_at_improved _ (by decide +kernel)
 
 end Race
