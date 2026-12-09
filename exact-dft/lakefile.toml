@@ -1,0 +1,15 @@
+name = "fourier"
+defaultTargets = ["Submission"]
+
+[leanOptions]
+autoImplicit = false
+
+# Mathlib pin must match the verifier's DFT profile
+# (reference/verifier/lake-manifest.json). Do not bump without checking.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "Submission"
