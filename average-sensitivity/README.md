@@ -1,10 +1,10 @@
-# Average sensitivity: a Lean proof with coefficient 3.762
+# Average sensitivity: a Lean proof with coefficient 2.3937 (6/√(2π))
 
 For every real polynomial `p` in `n ≥ 1` variables of total degree at most
 `d ≥ 1`, its threshold function on the uniform sign cube satisfies
 
 \[
-\operatorname{AS}(\operatorname{sign}p)\le\frac{1881}{500}\,d\sqrt n.
+\operatorname{AS}(\operatorname{sign}p)\le\frac{2992067103010745084549595449507864013569}{1250000000000000000000000000000000000000}\,d\sqrt n.
 \]
 
 The convention is `sign(0) = 1`. The final theorem covers arbitrary real
@@ -80,7 +80,7 @@ passed, including the exact `Race.bound` permitted-axiom guard, at proof revisio
 
 [`Submission.lean`](Submission.lean) is a complete standalone candidate for the
 proposed average-sensitivity target, exporting
-`Race.bound : BigOSpeedrun.AverageSensitivity.Bound (1881 / 500 : ℚ)`.
+`Race.bound : BigOSpeedrun.AverageSensitivity.Bound (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000 : ℚ)`.
 It imports only Mathlib, includes all required proof sources, and checks the
 final permitted-axiom list. The CI runs it with `autoImplicit=false`.
 Regenerate it with `python prepare_bigo.py`; the source order and output hash

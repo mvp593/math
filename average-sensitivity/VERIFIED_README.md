@@ -1,8 +1,6 @@
-# Average sensitivity (max gamified): AS(f) ≤ (353514424368353/110766156451452)·d·√n
+# Average sensitivity (max gamified): AS(f) ≤ (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000)·d·√n
 
-- **C** = 353514424368353/110766156451452 ≈ 3.19153824321146142352. That is 1.34e-21 above the proof's floor 8/√(2π), and as close as Mathlib's `Real.pi_gt_d20` can certify.
-- **Upstream:** https://github.com/darkhipo/average-sensitivity-lean, base 78fe0e6. Only the rational constant and its π certificate changed (same four text replacements as the 476765550/149384251 entry).
-- **Build** (user's PC, 2026-11-21, local commit 9d3e5fa on branch sharpen-353514424368353-110766156451452): `lake build` printed "Build completed successfully (3432 jobs)". `lake env lean Submission.lean` and `lake env lean AxiomAudit.lean` both exited 0. There were no errors and no `sorry`.
-- **Axioms:** `Race.bound` and `AverageSensitivity.AS_bound_353514424368353_110766156451452` depend on [propext, Classical.choice, Quot.sound].
-- **Submission.lean sha256:** 2f9e373b65a258525fd1b50d27982a2a801b2b250a0ebec6b59c356de20d3dac (matches the PC build).
-- This is decimal-tuning only. The honest value of this method is 8/√(2π).
+- **C** = 2992067103010745084549595449507864013569/1250000000000000000000000000000000000000 ≈ 2.39365368240859606764. That is ≈4.8e-41 above the analytic floor 6/√(2π), certified via the 60-digit π lower bound `pi_gt_60d`.
+- **Route:** Giraudin's Lemma 3 (Hexagon preprint 2611.00439) improves the edge-comparison factor from 2 to 3/2 using `(Z_iMZ_i−M)² = I−A_i²`; combined with the existing factor-4 block coupling bound this gives `AS ≤ 6·d·√n/√(2π)`. The previous best (factor 2, constant 8/√(2π)) is retained in the package as `polynomial_bound_sqrt_two_pi_general` / `AS_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000`.
+- **Build:** `lake build` (Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474) prints "Build completed successfully (3433 jobs)"; `lake env lean Submission.lean` exits 0. No `sorry`/`admit`/`native_decide`.
+- **Axioms:** `Race.bound` and `AverageSensitivity.AS_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000` depend on [propext, Classical.choice, Quot.sound].

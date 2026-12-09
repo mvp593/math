@@ -1,6 +1,7 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import AverageSensitivity.Multilinearization
 import AverageSensitivity.WallisMAD
+import AverageSensitivity.EdgeComparison32
 
 /-!
 # R7 assembly: `AS(f) ≤ (8/√(2π))·d·√n`, closed at the rational `353514424368353/110766156451452`, tightened herein to `79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000` (see end of file)
@@ -351,6 +352,135 @@ theorem polynomial_bound_79788456080286535587989211986876373695171726232987_2500
     (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
     averageSensitivity (polynomialThreshold p) ≤ (79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) :=
   AS_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000 hn hd p hdegree
+
+
+/-! ## The 3/2 edge comparison (Giraudin): `AS(f) ≤ 6·d·mad n·(n+d)/(n+2d)` -/
+
+/-- Grading-level finite-range bound with the improved edge factor `3/2`
+(`edge_recovery_three_half`, EdgeComparison32.lean) in place of `2`. -/
+theorem sensitivity_finite_range_of_grading_three_half {n d : ℕ} (hn : 1 ≤ n)
+    (f : Cube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1)
+    (P : Fin (n + 1) → Matrix (Cube n) (Cube n) ℂ)
+    (hP : OrthogonalProjectionFamily P)
+    (htrace : ∀ k, (Matrix.trace (P k)).re = (n.choose k.val : ℝ))
+    (htri : ∀ i : Fin n, BlockTridiagonal P (coordinateSignMatrix i))
+    (hvanish : ∀ r s : Fin (n + 1), r.val + s.val < n - d →
+      P s * signMatrix (fun x => fullParity x * f x) * P r = 0) :
+    averageSensitivity f ≤
+      6*(d:ℝ)*mad n*((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ)) := by
+  classical
+  let h : Cube n → ℝ := fun x => fullParity x * f x
+  let H : Matrix (Cube n) (Cube n) ℂ := signMatrix h
+  let M : Matrix (Cube n) (Cube n) ℂ := centeredGrading P
+  have hh (x : Cube n) : h x = 1 ∨ h x = -1 := parity_twist_cases hf x
+  have htotal : hsNormSq M = (n : ℝ) * (2 : ℝ) ^ n / 4 := by
+    change hsNormSq (centeredGrading P) = _
+    rw [hsNormSq_centeredGrading_trace hP]
+    simp_rw [htrace]
+    simpa only [mul_comm] using sum_choose_centered_sq n
+  have hedge : ((orderedConstantEdges h).card : ℝ) ≤
+      (3 / 2) * hsNormSq (M * H + H * M) := edge_recovery_three_half hP htri htotal h hh
+  have henergy : hsNormSq (M * H + H * M) ≤
+      (4*(d:ℝ)*mad n*((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ)))*(2:ℝ)^n :=
+    hsNormSq_centeredGrading_anticommutator_le_of_trace_finite_range n d hn P hP H
+      (signMatrix_conjTranspose_mul h hh) (signMatrix_mul_conjTranspose h hh) htrace hvanish
+  rw [averageSensitivity_eq_parity_edges hf]
+  apply (div_le_iff₀ (pow_pos (by norm_num : (0:ℝ)<2) n)).mpr
+  calc
+    _ ≤ (3 / 2)*hsNormSq (M*H+H*M) := hedge
+    _ ≤ (3 / 2)*((4*(d:ℝ)*mad n*((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ)))*(2:ℝ)^n) :=
+      mul_le_mul_of_nonneg_left henergy (by norm_num)
+    _ = _ := by ring
+
+theorem polynomial_refined_of_nonzero_finite_range_three_half {n d : ℕ} (hn : 1 ≤ n)
+    (p : MvPolynomial (Fin n) ℝ) (hp : IsMultilinear p) (hd : p.totalDegree ≤ d)
+    (hnz : ∀ x : Cube n, polynomialValue p x ≠ 0) :
+    averageSensitivity (polynomialThreshold p) ≤
+      6*(d:ℝ)*mad n*((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ)) := by
+  let w : Cube n → ℝ := fun x => |polynomialValue p x|
+  have hw (x : Cube n) : 0 < w x := abs_pos.mpr (hnz x)
+  apply sensitivity_finite_range_of_grading_three_half hn (polynomialThreshold p)
+    (fun x => thresholdSign_cases (polynomialValue p x))
+    (weightedProjectionMatrix w hw)
+    (weightedProjectionMatrix_family w hw)
+    (weightedProjectionMatrix_trace_re w hw)
+  · intro i
+    exact weightedProjectionMatrix_tridiagonal w hw i
+  · intro r s hrs
+    exact weightedProjectionMatrix_block_eq_zero_of_polynomial_degree p hp hd hnz r s hrs
+
+/-- Finite-range bound with factor 6 for arbitrary multilinear `p`. -/
+theorem polynomial_refined_finite_range_three_half {n d : ℕ} (hn : 1 ≤ n)
+    (p : MvPolynomial (Fin n) ℝ) (hp : IsMultilinear p) (hd : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤
+      6*(d:ℝ)*mad n*((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ)) := by
+  obtain ⟨q,hq,hqd,hqnz,hqf⟩ := exists_nonzero_polynomial_same_threshold hp hd
+  rw [←hqf]
+  exact polynomial_refined_of_nonzero_finite_range_three_half hn q hq hqd hqnz
+
+/-- The improved analytic bound: `AS(f) ≤ (6/√(2π))·d·√n`. -/
+theorem polynomial_bound_sqrt_two_pi_three_half {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hp : IsMultilinear p) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤
+      ((6:ℝ)/Real.sqrt (2*Real.pi))*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have hfin := polynomial_refined_finite_range_three_half hn p hp hdegree
+  have hdp : 0 < d := by omega
+  have habs := mad_block_le_sqrt n d hdp
+  have hsqrt_ne : Real.sqrt (2*Real.pi) ≠ 0 :=
+    (Real.sqrt_pos.mpr (by positivity : (0:ℝ) < 2*Real.pi)).ne'
+  have hre : 6*(d:ℝ)*mad n*((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ))
+      = (6*(d:ℝ)) * (mad n * ((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ))) := by
+    rw [← mul_div_assoc, mul_assoc]
+  calc
+    averageSensitivity (polynomialThreshold p) ≤
+        6*(d:ℝ)*mad n*((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ)) := hfin
+    _ = (6*(d:ℝ)) * (mad n * ((n:ℝ)+(d:ℝ))/((n:ℝ)+2*(d:ℝ))) := hre
+    _ ≤ (6*(d:ℝ)) * (Real.sqrt (n:ℝ)/Real.sqrt (2*Real.pi)) :=
+      mul_le_mul_of_nonneg_left habs (by positivity)
+    _ = ((6:ℝ)/Real.sqrt (2*Real.pi))*(d:ℝ)*Real.sqrt (n:ℝ) := by
+      field_simp [hsqrt_ne] <;> ring
+
+/-- Uniform improved bound for arbitrary `p` (no multilinearity hypothesis). -/
+theorem polynomial_bound_sqrt_two_pi_three_half_general {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤
+      ((6:ℝ)/Real.sqrt (2*Real.pi))*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have hsame : polynomialThreshold (multilinearize p) = polynomialThreshold p := by
+    funext x
+    unfold polynomialThreshold
+    rw [multilinearize_value]
+  rw [←hsame]
+  exact polynomial_bound_sqrt_two_pi_three_half hn hd _ (multilinearize_isMultilinear p)
+    ((multilinearize_degree_le p).trans hdegree)
+
+/-- The rational bound at the 40-digit ceiling of `6/√(2π)` (multilinear `p`). -/
+theorem polynomial_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000 {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hp : IsMultilinear p) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have h := polynomial_bound_sqrt_two_pi_three_half hn hd p hp hdegree
+  have hd0 : 0 ≤ (d:ℝ) := Nat.cast_nonneg d
+  have hdn : 0 ≤ (d:ℝ)*Real.sqrt (n:ℝ) := mul_nonneg hd0 (Real.sqrt_nonneg _)
+  have hstep := mul_le_mul_of_nonneg_right (le_of_lt cert_6_div_sqrt_two_pi_lt) hdn
+  rw [← mul_assoc, ← mul_assoc] at hstep
+  exact h.trans hstep
+
+/-- **Submission-grade 40-digit bound at `6/√(2π)`** (edge factor 3/2). -/
+theorem AS_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000 {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have hsame : polynomialThreshold (multilinearize p) = polynomialThreshold p := by
+    funext x
+    unfold polynomialThreshold
+    rw [multilinearize_value]
+  rw [←hsame]
+  exact polynomial_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000 hn hd _ (multilinearize_isMultilinear p)
+    ((multilinearize_degree_le p).trans hdegree)
+
+/-- General alias. -/
+theorem polynomial_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000_general {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) :=
+  AS_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000 hn hd p hdegree
 
 end AverageSensitivity
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
