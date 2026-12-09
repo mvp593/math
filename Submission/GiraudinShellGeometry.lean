@@ -318,6 +318,107 @@ theorem modular_equation_index (q : ℕ) [Fact q.Prime]
     AddSubgroup.card_top]
   simpa only [Nat.card_eq_fintype_card] using ZMod.card q
 
+/-- If a functional vanishes on the kernel of a nonzero functional `x`, it is a
+multiple of `x`.  Elementary coordinate proof. -/
+theorem eq_smul_of_forall_kernel_dot_eq_zero {K : Type*} [Field K] {ι : Type*}
+    [Fintype ι] [DecidableEq ι] {x f : ι → K} (hx : x ≠ 0)
+    (hf : ∀ v : ι → K, dotProduct x v = 0 → dotProduct f v = 0) :
+    ∃ a : K, f = a • x := by
+  classical
+  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
+    by_contra! h
+    exact hx (funext h)
+  refine ⟨f i / x i, ?_⟩
+  funext j
+  have hker : dotProduct x (Pi.single j (1 : K) - (x j / x i) • Pi.single i (1 : K)) = 0 := by
+    simp [dotProduct_sub, dotProduct_smul, dotProduct_single, hi]
+  have hf0 := hf _ hker
+  simp only [dotProduct_sub, dotProduct_smul, dotProduct_single, smul_eq_mul, mul_one] at hf0
+  -- hf0 : f j - (x j / x i) * f i = 0
+  have hfj : f j = x j / x i * f i := by linear_combination hf0
+  rw [Pi.smul_apply, smul_eq_mul, hfj]
+  field_simp
+
+/-- Joint surjectivity of two modular dot functionals on the kernel plane of
+`x`: the pair `(d₁ · -, d₂ · -)` hits every value when `d₁` is not a multiple of
+`x` and no combination `d₂ - λ • d₁` is a multiple of `x`. -/
+theorem modularDot_pair_surjective (q : ℕ) [Fact q.Prime]
+    (x d₁ d₂ : ι → ZMod q) (hx : x ≠ 0)
+    (hd₁ : ¬ ∃ a : ZMod q, d₁ = a • x)
+    (hd₂ : ∀ lam : ZMod q, ¬ ∃ a : ZMod q, d₂ - lam • d₁ = a • x)
+    (L : AddSubgroup (ι → ℤ))
+    (hL : ∀ v : ι → ZMod q, dotProduct x v = 0 →
+      ∃ w : L, ∀ i, ((w : ι → ℤ) i : ZMod q) = v i) :
+    Function.Surjective (fun w : L =>
+      (dotProduct d₁ (fun i => ((w : ι → ℤ) i : ZMod q)),
+       dotProduct d₂ (fun i => ((w : ι → ℤ) i : ZMod q)))) := by
+  classical
+  obtain ⟨v₁, hv₁x, hv₁₁⟩ := exists_kernel_dot_eq_one x d₁ hx hd₁
+  set m : ZMod q := dotProduct d₂ v₁ with hm
+  have hex : ∃ v₂ : ι → ZMod q, dotProduct x v₂ = 0 ∧
+      dotProduct d₁ v₂ = 0 ∧ dotProduct d₂ v₂ = 1 := by
+    by_contra! hnone
+    -- `d₂ - m • d₁` vanishes on `ker x`
+    have hvan : ∀ v : ι → ZMod q, dotProduct x v = 0 →
+        dotProduct (d₂ - m • d₁) v = 0 := by
+      intro v hvx
+      set v' : ι → ZMod q := v - (dotProduct d₁ v) • v₁ with hv'
+      have hv'x : dotProduct x v' = 0 := by
+        simp [hv', dotProduct_sub, dotProduct_smul, hvx, hv₁x]
+      have hv'₁ : dotProduct d₁ v' = 0 := by
+        simp [hv', dotProduct_sub, dotProduct_smul, hv₁₁]
+      have hv'₂ : dotProduct d₂ v' = 0 := by
+        by_contra hne
+        have h1 := hnone ((dotProduct d₂ v')⁻¹ • v') (by
+          simp [dotProduct_smul, hv'x]) (by simp [dotProduct_smul, hv'₁])
+        simp [dotProduct_smul, hne] at h1
+      have h1 : dotProduct d₂ v' = dotProduct d₂ v - dotProduct d₁ v * m := by
+        simp [hv', dotProduct_sub, dotProduct_smul, hm, mul_comm]
+      rw [hv'₂] at h1
+      have h2 : dotProduct d₂ v - m * dotProduct d₁ v = 0 := by
+        linear_combination h1.symm
+      rw [sub_dotProduct, smul_dotProduct, smul_eq_mul]
+      exact h2
+    obtain ⟨a, ha⟩ := eq_smul_of_forall_kernel_dot_eq_zero (K := ZMod q) hx hvan
+    exact hd₂ m ⟨a, ha⟩
+  obtain ⟨v₂, hv₂x, hv₂₁, hv₂₂⟩ := hex
+  rintro ⟨a₁, a₂⟩
+  set v : ι → ZMod q := a₁ • v₁ + (a₂ - a₁ * m) • v₂ with hv
+  have hvx : dotProduct x v = 0 := by
+    simp [hv, dotProduct_add, dotProduct_smul, hv₁x, hv₂x]
+  obtain ⟨w, hw⟩ := hL v hvx
+  refine ⟨w, ?_⟩
+  have e1 : dotProduct d₁ v = a₁ := by
+    simp [hv, dotProduct_add, dotProduct_smul, hv₁₁, hv₂₁]
+  have e2 : dotProduct d₂ v = a₂ := by
+    simp [hv, dotProduct_add, dotProduct_smul, hm, hv₂₂]
+  simp only [hw, Prod.mk.injEq]
+  exact ⟨e1, e2⟩
+
+/-- The joint kernel of two modular dot functionals inside a lifted plane has
+index `q ^ 2`. -/
+theorem modular_two_equation_index (q : ℕ) [Fact q.Prime]
+    (x d₁ d₂ : ι → ZMod q) (hx : x ≠ 0)
+    (hd₁ : ¬ ∃ a : ZMod q, d₁ = a • x)
+    (hd₂ : ∀ lam : ZMod q, ¬ ∃ a : ZMod q, d₂ - lam • d₁ = a • x)
+    (L : AddSubgroup (ι → ℤ))
+    (hL : ∀ v : ι → ZMod q, dotProduct x v = 0 →
+      ∃ w : L, ∀ i, ((w : ι → ℤ) i : ZMod q) = v i) :
+    (((modularDotHom q d₁).comp L.subtype).ker ⊓
+      ((modularDotHom q d₂).comp L.subtype).ker).index = q ^ 2 := by
+  classical
+  let Φ : L →+ (ZMod q × ZMod q) :=
+    ((modularDotHom q d₁).comp L.subtype).prod ((modularDotHom q d₂).comp L.subtype)
+  have hsurj : Function.Surjective Φ := modularDot_pair_surjective q x d₁ d₂ hx hd₁ hd₂ L hL
+  have hker : Φ.ker =
+      (((modularDotHom q d₁).comp L.subtype).ker ⊓
+        ((modularDotHom q d₂).comp L.subtype).ker) := by
+    ext w
+    simp [Φ, modularDotHom, AddMonoidHom.mem_ker, Prod.ext_iff]
+  rw [← hker, AddSubgroup.index_ker,
+    AddMonoidHom.range_eq_top.mpr hsurj, AddSubgroup.card_top]
+  simp [Nat.card_eq_fintype_card, Fintype.card_prod, ZMod.card, pow_two]
+
 end Problem355.PlaneFunctional
 
 end
@@ -618,6 +719,80 @@ theorem card_lines (q : ℕ) [Fact q.Prime] (x z : Vector) (hz : dotProduct x z 
   simpa [Nat.card_eq_fintype_card, ZMod.card] using
     PlaneLines.card_normal_plane_lines (reducedNormal q x) (reducedNormal_ne_zero q x z hz)
 
+
+/-- The integral plane `Λ ⊓ ker (x ·)` equals `integerPlaneIn x Λ`. -/
+theorem integralPlane_eq_IntegralPlaneLattice.integerPlaneIn (Λ : Submodule ℤ Vector) (x : Vector) :
+    integralPlane Λ x = IntegralPlaneLattice.integerPlaneIn x Λ := by
+  ext v
+  simp only [mem_integralPlane, IntegralPlaneLattice.integerPlaneIn, Submodule.mem_inf]
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨h1, ?_⟩
+    exact h2
+  · rintro ⟨h1, h2⟩
+    refine ⟨h1, ?_⟩
+    exact h2
+
+/-- The subgroup of the integral plane where two coordinates agree with a third
+(pair `(i,j)` and pair `(i,k)` simultaneously). -/
+def doubleEqualCoordinateSubgroup (q : ℕ) [Fact q.Prime] (Λ : Submodule ℤ Vector)
+    (x : Vector) (i j k : Fin 3) : AddSubgroup (IntegralPlaneLattice.integerPlaneIn x Λ) :=
+  PlaneFunctional.equalCoordinateSubgroup q (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup i j ⊓
+    PlaneFunctional.equalCoordinateSubgroup q (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup i k
+
+@[simp] theorem mem_doubleEqualCoordinateSubgroup (q : ℕ) [Fact q.Prime]
+    (Λ : Submodule ℤ Vector) (x : Vector) (i j k : Fin 3)
+    (v : IntegralPlaneLattice.integerPlaneIn x Λ) :
+    v ∈ doubleEqualCoordinateSubgroup q Λ x i j k ↔
+      (((v : Vector) i : ℤ) : ZMod q) = (((v : Vector) j : ℤ) : ZMod q) ∧
+        (((v : Vector) i : ℤ) : ZMod q) = (((v : Vector) k : ℤ) : ZMod q) := by
+  rw [doubleEqualCoordinateSubgroup, AddSubgroup.mem_inf]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨(PlaneFunctional.mem_equalCoordinateSubgroup q (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup i j v).mp h1,
+      (PlaneFunctional.mem_equalCoordinateSubgroup q (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup i k v).mp h2⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨(PlaneFunctional.mem_equalCoordinateSubgroup q (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup i j v).mpr h1,
+      (PlaneFunctional.mem_equalCoordinateSubgroup q (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup i k v).mpr h2⟩
+
+/-- Index `q ^ 2` for the double-equal-coordinate subgroup of the integral
+plane, under the non-degeneracy hypotheses that neither pair difference, nor
+any combination `d₂ - λ • d₁`, is a multiple of the reduced normal. -/
+theorem doubleEqualCoordinate_index (q : ℕ) [Fact q.Prime] (Λ : Submodule ℤ Vector)
+    (x z : Vector) (hz : dotProduct x z = 1) (E : ℤ) (hE : IsUnit (E : ZMod q))
+    (hΛ : ∀ w : Vector, E • w ∈ Λ) (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k)
+    (hspan₁ : ¬ ∃ a : ZMod q,
+      reducedNormal q x = a • PlaneFunctional.coordinateDifference i j)
+    (hspan₂ : ∀ lam : ZMod q, ¬ ∃ a : ZMod q,
+      PlaneFunctional.coordinateDifference i k -
+        lam • PlaneFunctional.coordinateDifference i j =
+          a • reducedNormal q x) :
+    (doubleEqualCoordinateSubgroup q Λ x i j k).index = q ^ 2 := by
+  have hmain := PlaneFunctional.modular_two_equation_index q (reducedNormal q x)
+    (PlaneFunctional.coordinateDifference i j)
+    (PlaneFunctional.coordinateDifference i k)
+    (reducedNormal_ne_zero q x z hz)
+    (PlaneFunctional.not_exists_smul_swap _ _ (PlaneFunctional.coordinateDifference_ne_zero hij) hspan₁)
+    hspan₂ (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup
+    (by
+      intro v hv
+      obtain ⟨w, hwΛ, hwx, hwred⟩ :=
+        PlaneReduction.lift_orthogonal_mem q x z hz E hE Λ hΛ v hv
+      refine ⟨⟨w, ?_⟩, hwred⟩
+      rw [IntegralPlaneLattice.integerPlaneIn]
+      exact ⟨hwΛ, by
+        change (IntegralPlaneLattice.integerDot x) w = 0
+        · simpa [IntegralPlaneLattice.integerDot, dotProduct] using hwx⟩)
+  have hEq : (doubleEqualCoordinateSubgroup q Λ x i j k) =
+      (((PlaneFunctional.modularDotHom q (PlaneFunctional.coordinateDifference i j)).comp
+          (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup.subtype).ker ⊓
+        ((PlaneFunctional.modularDotHom q (PlaneFunctional.coordinateDifference i k)).comp
+          (IntegralPlaneLattice.integerPlaneIn x Λ).toAddSubgroup.subtype).ker) := by
+    ext v
+    simp [doubleEqualCoordinateSubgroup, PlaneFunctional.equalCoordinateSubgroup]
+  rw [hEq]
+  exact hmain
+
 theorem equalCoordinate_index (q : ℕ) [Fact q.Prime] (Λ : Submodule ℤ Vector)
     (x z : Vector) (hz : dotProduct x z = 1) (E : ℤ) (hE : IsUnit (E : ZMod q))
     (hΛ : ∀ w : Vector, E • w ∈ Λ) (i j : Fin 3) (hij : i ≠ j)
@@ -769,6 +944,56 @@ theorem equalLattice_relIndex (q : ℕ) [Fact q.Prime]
     AddSubgroup.relIndex_top_right]
   exact IntegralPlaneReduction.equalCoordinate_index q L x z hz E hE hL i j hij hspan
 
+def doubleEqualLattice (q : ℕ) [Fact q.Prime] (x : Vector)
+    (L : Submodule ℤ Vector) (i j k : Fin 3) : Submodule ℤ (plane x) :=
+  ((IntegralPlaneReduction.doubleEqualCoordinateSubgroup q L x i j k).map
+    (embedding x L).toAddMonoidHom).toIntSubmodule
+
+theorem doubleEqualLattice_le (q : ℕ) [Fact q.Prime] (x : Vector)
+    (L : Submodule ℤ Vector) (i j k : Fin 3) :
+    doubleEqualLattice q x L i j k ≤ latticeIn x L := by
+  rintro v ⟨w, hw, rfl⟩
+  exact (kernelEquivIn x L w).property
+
+theorem doubleEqualLattice_relIndex (q : ℕ) [Fact q.Prime]
+    (x z : Vector) (hz : dotProduct x z = 1)
+    (L : Submodule ℤ Vector) (E : ℤ) (hE : IsUnit (E : ZMod q))
+    (hL : ∀ v : Vector, E • v ∈ L) (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k)
+    (hspan₁ : ¬ ∃ a : ZMod q, (fun t => (x t : ZMod q)) =
+      a • PlaneFunctional.coordinateDifference i j)
+    (hspan₂ : ∀ lam : ZMod q, ¬ ∃ a : ZMod q,
+      PlaneFunctional.coordinateDifference i k -
+        lam • PlaneFunctional.coordinateDifference i j =
+          a • (fun t => (x t : ZMod q))) :
+    (doubleEqualLattice q x L i j k).toAddSubgroup.relIndex
+      (latticeIn x L).toAddSubgroup = q ^ 2 := by
+  have htop : (⊤ : AddSubgroup (integerPlaneIn x L)).map
+      (embedding x L).toAddMonoidHom = (latticeIn x L).toAddSubgroup := by
+    ext v
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      exact (kernelEquivIn x L w).property
+    · intro hv
+      refine ⟨(kernelEquivIn x L).symm ⟨v, hv⟩, trivial, ?_⟩
+      exact congrArg (fun w : latticeIn x L => (w : plane x))
+        ((kernelEquivIn x L).apply_symm_apply ⟨v, hv⟩)
+  change ((IntegralPlaneReduction.doubleEqualCoordinateSubgroup q L x i j k).map
+    (embedding x L).toAddMonoidHom).relIndex
+      (latticeIn x L).toAddSubgroup = q ^ 2
+  rw [← htop, AddSubgroup.relIndex_map_map_of_injective _ _ (embedding_injective x L),
+    AddSubgroup.relIndex_top_right]
+  exact IntegralPlaneReduction.doubleEqualCoordinate_index q L x z hz E hE hL i j k
+    hij hik hspan₁ hspan₂
+
+def row₂ (q : ℕ) [Fact q.Prime] (x : Vector) (L : Submodule ℤ Vector)
+    (i j k : Fin 3) (v : integerPlaneIn x L)
+    (hv₁ : ((v : Vector) i : ZMod q) = ((v : Vector) j : ZMod q))
+    (hv₂ : ((v : Vector) i : ZMod q) = ((v : Vector) k : ZMod q)) :
+    doubleEqualLattice q x L i j k :=
+  ⟨embedding x L v, ⟨v,
+    (IntegralPlaneReduction.mem_doubleEqualCoordinateSubgroup q L x i j k v).mpr
+      ⟨hv₁, hv₂⟩, rfl⟩⟩
+
 def row (q : ℕ) [Fact q.Prime] (x : Vector) (L : Submodule ℤ Vector)
     (i j : Fin 3) (v : integerPlaneIn x L)
     (hv : ((v : Vector) i : ZMod q) = ((v : Vector) j : ZMod q)) :
@@ -776,6 +1001,67 @@ def row (q : ℕ) [Fact q.Prime] (x : Vector) (L : Submodule ℤ Vector)
   ⟨embedding x L v, ⟨v,
     (PlaneFunctional.mem_equalCoordinateSubgroup q
       (integerPlaneIn x L).toAddSubgroup i j v).mpr hv, rfl⟩⟩
+
+theorem matrices_card_le_allEqual (q : ℕ) [Fact q.Prime]
+    (x z : Vector) (hz : dotProduct x z = 1)
+    (L : Submodule ℤ Vector) (E : ℤ) (hE : IsUnit (E : ZMod q))
+    (hL : ∀ v : Vector, E • v ∈ L) (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k)
+    (hspan₁ : ¬ ∃ a : ZMod q, (fun t => (x t : ZMod q)) =
+      a • PlaneFunctional.coordinateDifference i j)
+    (hspan₂ : ∀ lam : ZMod q, ¬ ∃ a : ZMod q,
+      PlaneFunctional.coordinateDifference i k -
+        lam • PlaneFunctional.coordinateDifference i j =
+          a • (fun t => (x t : ZMod q)))
+    (A : Finset (Fin 3 → Vector)) (R : ℝ) (hR : 0 ≤ R)
+    (hrow : ∀ a ∈ A, ∀ t, a t ∈ integerPlaneIn x L)
+    (hcoord₁ : ∀ a ∈ A, ∀ t, (a t i : ZMod q) = (a t j : ZMod q))
+    (hcoord₂ : ∀ a ∈ A, ∀ t, (a t i : ZMod q) = (a t k : ZMod q))
+    (hnorm : ∀ a ∈ A, ∀ t, ‖castVec (a t)‖ ≤ R)
+    (hpair : ∀ a ∈ A, ∃ t l : Fin 3,
+      LinearIndependent ℝ ![castVec (a t), castVec (a l)]) :
+    (A.card : ℝ) ≤
+      (9 * Real.pi * R ^ 2 / (((q : ℝ) ^ 2) * ZLattice.covolume (latticeIn x L))) ^ 3 := by
+  classical
+  have hEne : E ≠ 0 := by
+    intro he
+    have hu := hE.ne_zero
+    simp [he] at hu
+  let : IsZLattice ℝ (latticeIn x L) := latticeIn_isZLattice x z hz L E hEne hL
+  let T : {a // a ∈ A} → Fin 3 → doubleEqualLattice q x L i j k := fun a t =>
+    row₂ q x L i j k ⟨a.val t, hrow a.val a.property t⟩
+      (hcoord₁ a.val a.property t) (hcoord₂ a.val a.property t)
+  have hTinj : Function.Injective T := by
+    intro a b hab
+    apply Subtype.ext
+    funext t s
+    have he := congrArg
+      (fun v : doubleEqualLattice q x L i j k => ((v : plane x) : Ambient) s)
+      (congrFun hab t)
+    change (a.val t s : ℝ) = (b.val t s : ℝ) at he
+    exact_mod_cast he
+  have hcard : (A.attach.image T).card = A.card := by
+    rw [Finset.card_image_of_injective _ hTinj, Finset.card_attach]
+  have hbound := FiniteIndexPlane.spanning_triples_card_le
+    (plane_finrank x z hz) (doubleEqualLattice q x L i j k) (latticeIn x L)
+    (doubleEqualLattice_le q x L i j k) (q ^ 2) (pow_pos (Fact.out : q.Prime).pos 2)
+    (doubleEqualLattice_relIndex q x z hz L E hE hL i j k hij hik hspan₁ hspan₂)
+    (A.attach.image T) R hR
+    (by
+      intro b hb t
+      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
+      exact hnorm a.val a.property t)
+    (by
+      intro b hb
+      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
+      obtain ⟨t, l, hkl⟩ := hpair a.val a.property
+      refine ⟨t, l, LinearIndependent.of_comp (plane x).subtype ?_⟩
+      convert hkl using 1
+      ext t
+      fin_cases t <;> rfl)
+  rw [hcard] at hbound
+  refine hbound.trans_eq ?_
+  push_cast
+  ring_nf
 
 theorem matrices_card_le (q : ℕ) [Fact q.Prime]
     (x z : Vector) (hz : dotProduct x z = 1)
@@ -885,6 +1171,134 @@ theorem weighted_matrix_shell_bound
     _ = W * ((A x).card : ℝ) := by simp [mul_comm]
     _ ≤ W * (9 * Real.pi * X ^ 2 /
         ((q : ℝ) * (I * ‖LatticeBox.realVector x‖ / g x))) ^ 3 :=
+      mul_le_mul_of_nonneg_left hc hW
+
+/-- Thin-shell variant of `sum_shell_bound`: if the shell normals lie in few
+residue classes mod `q` (cardinality `≤ C₀ * R^3 / q`), the total improves by
+the corresponding factor.  Here the bound is stated with an abstract constant
+`c₀` absorbing the class count. -/
+theorem sum_shell_bound_thin (S : Finset (Fin 3 → ℤ)) (R X I h q W c₀ : ℝ)
+    (hR : 1 ≤ R) (hI : 0 < I) (hq : 0 < q) (hW : 0 ≤ W) (hc₀ : 0 ≤ c₀)
+    (g F : (Fin 3 → ℤ) → ℝ)
+    (hshell : ∀ x ∈ S, R ≤ ‖LatticeBox.realVector x‖ ∧
+      ‖LatticeBox.realVector x‖ ≤ 2 * R)
+    (hg : ∀ x ∈ S, 0 < g x)
+    (hpairing : ∀ x ∈ S, g x ^ 3 ≤ I * h ^ 2)
+    (hcard : (S.card : ℝ) ≤ c₀ * R ^ 3 / q)
+    (hF : ∀ x ∈ S, F x ≤
+      W * (9 * Real.pi * X ^ 2 /
+        (q * (I * ‖LatticeBox.realVector x‖ / g x))) ^ 3) :
+    ∑ x ∈ S, F x ≤
+      c₀ * W * (9 * Real.pi) ^ 3 * X ^ 6 * h ^ 2 / ((q ^ 2) * (q ^ 2) * I ^ 2) := by
+  have hRp : 0 < R := by linarith
+  let C := W * (9 * Real.pi) ^ 3 * X ^ 6 * h ^ 2 /
+    (q ^ 3 * I ^ 2 * R ^ 3)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have hbound (x : Fin 3 → ℤ) (hx : x ∈ S) : F x ≤ C := by
+    have hr : 0 < ‖LatticeBox.realVector x‖ := hRp.trans_le (hshell x hx).1
+    refine (hF x hx).trans ((fiber_bound hI hq hr (hg x hx) hW (hpairing x hx)).trans ?_)
+    dsimp [C]
+    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+    gcongr
+    exact (hshell x hx).1
+  calc
+    ∑ x ∈ S, F x ≤ ∑ _x ∈ S, C := Finset.sum_le_sum hbound
+    _ = (S.card : ℝ) * C := by simp
+    _ ≤ (c₀ * R ^ 3 / q) * C := mul_le_mul_of_nonneg_right hcard hC
+    _ = c₀ * W * (9 * Real.pi) ^ 3 * X ^ 6 * h ^ 2 / ((q ^ 2) * (q ^ 2) * I ^ 2) := by
+      dsimp [C]
+      field_simp
+
+/-- All-equal weighted shell bound along thin (zero-sum residue) normals: the
+fibre bound uses the plain equal-coordinate relIndex `q`, but the normals lie
+in `q ^ 2` residue classes, giving the extra saving. -/
+theorem weighted_matrix_shell_bound_allEqual_thin
+    (q : ℕ) [Fact q.Prime] (L : Submodule ℤ (Fin 3 → ℤ))
+    (E : ℤ) (hE : IsUnit (E : ZMod q)) (hL : ∀ v, E • v ∈ L)
+    (i j : Fin 3) (hij : i ≠ j)
+    (S : Finset (Fin 3 → ℤ)) (z : (Fin 3 → ℤ) → (Fin 3 → ℤ))
+    (hz : ∀ x ∈ S, dotProduct x (z x) = 1)
+    (hspan : ∀ x ∈ S, ¬ ∃ a : ZMod q, (fun t => (x t : ZMod q)) =
+      a • PlaneFunctional.coordinateDifference i j)
+    (A : (Fin 3 → ℤ) → Finset (Fin 3 → Fin 3 → ℤ))
+    (weight : (Fin 3 → Fin 3 → ℤ) → ℝ)
+    (R X I h W c₀ : ℝ) (hR : 1 ≤ R) (hX : 0 ≤ X) (hI : 0 < I) (hW : 0 ≤ W)
+    (hc₀ : 0 ≤ c₀)
+    (g : (Fin 3 → ℤ) → ℝ)
+    (hshell : ∀ x ∈ S, R ≤ ‖LatticeBox.realVector x‖ ∧
+      ‖LatticeBox.realVector x‖ ≤ 2 * R)
+    (hg : ∀ x ∈ S, 0 < g x)
+    (hpairing : ∀ x ∈ S, g x ^ 3 ≤ I * h ^ 2)
+    (hcard : (S.card : ℝ) ≤ c₀ * R ^ 3 / q)
+    (hcovol : ∀ x ∈ S, ZLattice.covolume (latticeIn x L) =
+      I * ‖LatticeBox.realVector x‖ / g x)
+    (hrow : ∀ x ∈ S, ∀ a ∈ A x, ∀ t, a t ∈ integerPlaneIn x L)
+    (hcoord : ∀ x ∈ S, ∀ a ∈ A x, ∀ t, (a t i : ZMod q) = (a t j : ZMod q))
+    (hnorm : ∀ x ∈ S, ∀ a ∈ A x, ∀ t, ‖castVec (a t)‖ ≤ X)
+    (hpair : ∀ x ∈ S, ∀ a ∈ A x, ∃ t l : Fin 3,
+      LinearIndependent ℝ ![castVec (a t), castVec (a l)])
+    (hweight : ∀ x ∈ S, ∀ a ∈ A x, weight a ≤ W) :
+    ∑ x ∈ S, ∑ a ∈ A x, weight a ≤
+      c₀ * W * (9 * Real.pi) ^ 3 * X ^ 6 * h ^ 2 / ((q ^ 2) * (q ^ 2) * I ^ 2) := by
+  have hq : (0 : ℝ) < q := by exact_mod_cast (Fact.out : q.Prime).pos
+  apply sum_shell_bound_thin S R X I h q W c₀ hR hI hq hW hc₀ g
+    (fun x => ∑ a ∈ A x, weight a) hshell hg hpairing hcard
+  intro x hx
+  have hc := EqualCoordinatePacking.matrices_card_le q x (z x) (hz x hx)
+    L E hE hL i j hij (hspan x hx) (A x) X hX
+    (hrow x hx) (hcoord x hx) (hnorm x hx) (hpair x hx)
+  rw [hcovol x hx] at hc
+  calc
+    ∑ a ∈ A x, weight a ≤ ∑ _a ∈ A x, W := Finset.sum_le_sum (hweight x hx)
+    _ = W * ((A x).card : ℝ) := by simp [mul_comm]
+    _ ≤ W * (9 * Real.pi * X ^ 2 /
+        ((q : ℝ) * (I * ‖LatticeBox.realVector x‖ / g x))) ^ 3 :=
+      mul_le_mul_of_nonneg_left hc hW
+
+theorem weighted_matrix_shell_bound_allEqual
+    (q : ℕ) [Fact q.Prime] (L : Submodule ℤ (Fin 3 → ℤ))
+    (E : ℤ) (hE : IsUnit (E : ZMod q)) (hL : ∀ v, E • v ∈ L)
+    (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k)
+    (S : Finset (Fin 3 → ℤ)) (z : (Fin 3 → ℤ) → (Fin 3 → ℤ))
+    (hz : ∀ x ∈ S, dotProduct x (z x) = 1)
+    (hspan₁ : ∀ x ∈ S, ¬ ∃ a : ZMod q, (fun t => (x t : ZMod q)) =
+      a • PlaneFunctional.coordinateDifference i j)
+    (hspan₂ : ∀ x ∈ S, ∀ lam : ZMod q, ¬ ∃ a : ZMod q,
+      PlaneFunctional.coordinateDifference i k -
+        lam • PlaneFunctional.coordinateDifference i j =
+          a • (fun t => (x t : ZMod q)))
+    (A : (Fin 3 → ℤ) → Finset (Fin 3 → Fin 3 → ℤ))
+    (weight : (Fin 3 → Fin 3 → ℤ) → ℝ)
+    (R X I h W : ℝ) (hR : 1 ≤ R) (hX : 0 ≤ X) (hI : 0 < I) (hW : 0 ≤ W)
+    (g : (Fin 3 → ℤ) → ℝ)
+    (hshell : ∀ x ∈ S, R ≤ ‖LatticeBox.realVector x‖ ∧
+      ‖LatticeBox.realVector x‖ ≤ 2 * R)
+    (hg : ∀ x ∈ S, 0 < g x)
+    (hpairing : ∀ x ∈ S, g x ^ 3 ≤ I * h ^ 2)
+    (hcovol : ∀ x ∈ S, ZLattice.covolume (latticeIn x L) =
+      I * ‖LatticeBox.realVector x‖ / g x)
+    (hrow : ∀ x ∈ S, ∀ a ∈ A x, ∀ t, a t ∈ integerPlaneIn x L)
+    (hcoord₁ : ∀ x ∈ S, ∀ a ∈ A x, ∀ t, (a t i : ZMod q) = (a t j : ZMod q))
+    (hcoord₂ : ∀ x ∈ S, ∀ a ∈ A x, ∀ t, (a t i : ZMod q) = (a t k : ZMod q))
+    (hnorm : ∀ x ∈ S, ∀ a ∈ A x, ∀ t, ‖castVec (a t)‖ ≤ X)
+    (hpair : ∀ x ∈ S, ∀ a ∈ A x, ∃ t l : Fin 3,
+      LinearIndependent ℝ ![castVec (a t), castVec (a l)])
+    (hweight : ∀ x ∈ S, ∀ a ∈ A x, weight a ≤ W) :
+    ∑ x ∈ S, ∑ a ∈ A x, weight a ≤
+      125 * W * (9 * Real.pi) ^ 3 * X ^ 6 * h ^ 2 / (((q : ℝ) ^ 2) ^ 3 * I ^ 2) := by
+  have hq : (0 : ℝ) < q := by exact_mod_cast (Fact.out : q.Prime).pos
+  apply sum_shell_bound S R X I h ((q : ℝ) ^ 2) W hR hI (by positivity) hW g
+    (fun x => ∑ a ∈ A x, weight a) hshell hg hpairing
+  intro x hx
+  have hc := EqualCoordinatePacking.matrices_card_le_allEqual q x (z x) (hz x hx)
+    L E hE hL i j k hij hik (hspan₁ x hx) (hspan₂ x hx) (A x) X hX
+    (hrow x hx) (hcoord₁ x hx) (hcoord₂ x hx) (hnorm x hx) (hpair x hx)
+  rw [hcovol x hx] at hc
+  calc
+    ∑ a ∈ A x, weight a ≤ ∑ _a ∈ A x, W := Finset.sum_le_sum (hweight x hx)
+    _ = W * ((A x).card : ℝ) := by simp [mul_comm]
+    _ ≤ W * (9 * Real.pi * X ^ 2 /
+        (((q : ℝ) ^ 2) * (I * ‖LatticeBox.realVector x‖ / g x))) ^ 3 :=
       mul_le_mul_of_nonneg_left hc hW
 
 end Problem355.ZeroEqualAdditional
@@ -1464,6 +1878,191 @@ theorem weighted_matrix_shell_bound
   calc
     _ ≤ 125 * W₀ * (9 * Real.pi) ^ 3 * (4 * N) ^ 6 * h ^ 2 /
         ((q : ℝ) ^ 3 * I ^ 2) := hb
+    _ = _ := by ring
+
+
+/-- Row-lattice wrapper for the all-equal (double equal-coordinate) shell bound
+with relIndex `q ^ 2`. -/
+theorem weighted_matrix_shell_bound_allEqual
+    (q : ℕ) [Fact q.Prime] (L : Submodule ℤ (Fin 3 → ℤ))
+    (E : ℕ) (hE : 0 < E) (hEq : IsUnit (E : ZMod q))
+    (hcontain : ∀ v : Fin 3 → ℤ, E • v ∈ L)
+    (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k)
+    (S : Finset (Fin 3 → ℤ))
+    (hprimitive : ∀ x ∈ S, IsPrimitive x)
+    (hspan₁ : ∀ x ∈ S, ¬ ∃ a : ZMod q, (fun t => (x t : ZMod q)) =
+      a • PlaneFunctional.coordinateDifference i j)
+    (hspan₂ : ∀ x ∈ S, ∀ lam : ZMod q, ¬ ∃ a : ZMod q,
+      PlaneFunctional.coordinateDifference i k -
+        lam • PlaneFunctional.coordinateDifference i j =
+          a • (fun t => (x t : ZMod q)))
+    (F : (Fin 3 → ℤ) → Finset (Matrix (Fin 3) (Fin 3) ℤ))
+    (hF : ∀ x ∈ S, ∀ A ∈ F x, A *ᵥ x = 0 ∧ ∀ t, A t ∈ L)
+    (W : Matrix (Fin 3) (Fin 3) ℤ → ℝ)
+    (R N I h W₀ : ℝ) (hR : 1 ≤ R) (hN : 0 ≤ N)
+    (hI : 0 < I) (hW₀ : 0 ≤ W₀)
+    (hindex : (L.toAddSubgroup.index : ℝ) = I)
+    (hEbound : (E : ℝ) ^ 3 ≤ I * h ^ 2)
+    (hshell : ∀ x ∈ S, R ≤ ‖toEuclidean x‖ ∧ ‖toEuclidean x‖ ≤ 2 * R)
+    (hequal₁ : ∀ x ∈ S, ∀ A ∈ F x, ∀ t, (A t i : ZMod q) = (A t j : ZMod q))
+    (hequal₂ : ∀ x ∈ S, ∀ A ∈ F x, ∀ t, (A t i : ZMod q) = (A t k : ZMod q))
+    (hcoord : ∀ x ∈ S, ∀ A ∈ F x, ∀ t l, |(A t l : ℝ)| ≤ 2 * N)
+    (hproj : ∀ x ∈ S, ∀ A ∈ F x, ∃ s t : Fin 3,
+      A 2 s ≠ 0 ∧ A 2 t ≠ 0 ∧
+      PlaneRowTransport.projectedColumn A s ≠ PlaneRowTransport.projectedColumn A t)
+    (hW : ∀ x ∈ S, ∀ A ∈ F x, W A ≤ W₀) :
+    (∑ x ∈ S, ∑ A ∈ F x, W A) ≤
+      125 * (144 * Real.pi) ^ 3 * W₀ * N ^ 6 * h ^ 2 /
+        (((q : ℝ) ^ 2) ^ 3 * I ^ 2) := by
+  classical
+  let z : (Fin 3 → ℤ) → Fin 3 → ℤ := fun x =>
+    if hx : IsPrimitive x then
+      Classical.choose ((isPrimitive_iff_exists_dot_eq_one x).mp hx)
+    else 0
+  have hz : ∀ x ∈ S, dotProduct x (z x) = 1 := by
+    intro x hx
+    dsimp [z]
+    rw [dite_eq_left (hprimitive x hx)]
+    exact Classical.choose_spec ((isPrimitive_iff_exists_dot_eq_one x).mp
+      (hprimitive x hx))
+  let g : (Fin 3 → ℤ) → ℝ := fun x => (pairingDivisor L.toAddSubgroup x : ℝ)
+  have hgdata (x : Fin 3 → ℤ) (hx : x ∈ S) :
+      0 < pairingDivisor L.toAddSubgroup x ∧ pairingDivisor L.toAddSubgroup x ∣ E :=
+    pairingDivisor_pos_and_dvd L.toAddSubgroup x (z x) (hz x hx) E hE hcontain
+  have hg : ∀ x ∈ S, 0 < g x := by
+    intro x hx
+    dsimp [g]
+    exact_mod_cast (hgdata x hx).1
+  have hg3 : ∀ x ∈ S, g x ^ 3 ≤ I * h ^ 2 := by
+    intro x hx
+    have hle : g x ≤ (E : ℝ) := by
+      dsimp [g]
+      exact_mod_cast Nat.le_of_dvd hE (hgdata x hx).2
+    exact (pow_le_pow_left₀ (hg x hx).le hle 3).trans hEbound
+  have hcov : ∀ x ∈ S, ZLattice.covolume (latticeIn x L) =
+      I * ‖LatticeBox.realVector x‖ / g x := by
+    intro x hx
+    have hc := ZeroAffineShell.canonical_pairing_covolume x (hprimitive x hx)
+      L E hE hcontain
+    rw [hindex] at hc
+    exact hc
+  have hrow : ∀ x ∈ S, ∀ A ∈ F x, ∀ t, A t ∈ integerPlaneIn x L := by
+    intro x hx A hA t
+    refine ⟨(hF x hx A hA).2 t, ?_⟩
+    change x ⬝ᵥ A t = 0
+    rw [dotProduct_comm]
+    exact congrFun (hF x hx A hA).1 t
+  have hnorm : ∀ x ∈ S, ∀ A ∈ F x, ∀ t, ‖castVec (A t)‖ ≤ 4 * N := by
+    intro x hx A hA t
+    exact PlaneRowTransport.norm_rows_le_four_mul x
+      ⟨A, (hF x hx A hA).1⟩ t hN (hcoord x hx A hA t)
+  have hpair : ∀ x ∈ S, ∀ A ∈ F x, ∃ t l : Fin 3,
+      LinearIndependent ℝ ![castVec (A t), castVec (A l)] := by
+    intro x hx A hA
+    obtain ⟨s, t, hs, ht, hne⟩ := hproj x hx A hA
+    obtain ⟨t', _, hk⟩ := PlaneRowTransport.exists_minor_of_projected_columns_ne
+      A s t hs ht hne
+    refine ⟨t', 2, PlaneRowTransport.linearIndependent_of_minor_ne_zero
+      (castVec (A t')) (castVec (A 2)) s t ?_⟩
+    simp only [castVec_apply]
+    exact_mod_cast hk
+  have hb := ZeroEqualAdditional.weighted_matrix_shell_bound_allEqual q L (E : ℤ)
+    (by simpa using hEq) (by simpa only [Nat.cast_smul_eq_nsmul] using hcontain)
+    i j k hij hik S z hz hspan₁ hspan₂ F W R (4 * N) I h W₀ hR (by positivity) hI hW₀
+    g hshell hg hg3 hcov hrow hequal₁ hequal₂ hnorm hpair hW
+  calc
+    _ ≤ 125 * W₀ * (9 * Real.pi) ^ 3 * (4 * N) ^ 6 * h ^ 2 /
+        (((q : ℝ) ^ 2) ^ 3 * I ^ 2) := hb
+    _ = _ := by ring
+
+/-- Row-lattice wrapper for the all-equal shell bound along thin normals. -/
+theorem weighted_matrix_shell_bound_allEqual_thin
+    (q : ℕ) [Fact q.Prime] (L : Submodule ℤ (Fin 3 → ℤ))
+    (E : ℕ) (hE : 0 < E) (hEq : IsUnit (E : ZMod q))
+    (hcontain : ∀ v : Fin 3 → ℤ, E • v ∈ L)
+    (i j : Fin 3) (hij : i ≠ j)
+    (S : Finset (Fin 3 → ℤ))
+    (hprimitive : ∀ x ∈ S, IsPrimitive x)
+    (hspan : ∀ x ∈ S, ¬ ∃ a : ZMod q, (fun t => (x t : ZMod q)) =
+      a • PlaneFunctional.coordinateDifference i j)
+    (F : (Fin 3 → ℤ) → Finset (Matrix (Fin 3) (Fin 3) ℤ))
+    (hF : ∀ x ∈ S, ∀ A ∈ F x, A *ᵥ x = 0 ∧ ∀ t, A t ∈ L)
+    (W : Matrix (Fin 3) (Fin 3) ℤ → ℝ)
+    (R N I h W₀ : ℝ) (hR : 1 ≤ R) (hN : 0 ≤ N)
+    (hI : 0 < I) (hW₀ : 0 ≤ W₀)
+    (hcard : (S.card : ℝ) ≤ 64 * R ^ 3 / q)
+    (hindex : (L.toAddSubgroup.index : ℝ) = I)
+    (hEbound : (E : ℝ) ^ 3 ≤ I * h ^ 2)
+    (hshell : ∀ x ∈ S, R ≤ ‖toEuclidean x‖ ∧ ‖toEuclidean x‖ ≤ 2 * R)
+    (hequal : ∀ x ∈ S, ∀ A ∈ F x, ∀ t, (A t i : ZMod q) = (A t j : ZMod q))
+    (hcoord : ∀ x ∈ S, ∀ A ∈ F x, ∀ t l, |(A t l : ℝ)| ≤ 2 * N)
+    (hproj : ∀ x ∈ S, ∀ A ∈ F x, ∃ s t : Fin 3,
+      A 2 s ≠ 0 ∧ A 2 t ≠ 0 ∧
+      PlaneRowTransport.projectedColumn A s ≠ PlaneRowTransport.projectedColumn A t)
+    (hW : ∀ x ∈ S, ∀ A ∈ F x, W A ≤ W₀) :
+    (∑ x ∈ S, ∑ A ∈ F x, W A) ≤
+      64 * W₀ * (144 * Real.pi) ^ 3 * N ^ 6 * h ^ 2 /
+        ((q : ℝ) ^ 4 * I ^ 2) := by
+  classical
+  let z : (Fin 3 → ℤ) → Fin 3 → ℤ := fun x =>
+    if hx : IsPrimitive x then
+      Classical.choose ((isPrimitive_iff_exists_dot_eq_one x).mp hx)
+    else 0
+  have hz : ∀ x ∈ S, dotProduct x (z x) = 1 := by
+    intro x hx
+    dsimp [z]
+    rw [dite_eq_left (hprimitive x hx)]
+    exact Classical.choose_spec ((isPrimitive_iff_exists_dot_eq_one x).mp
+      (hprimitive x hx))
+  let g : (Fin 3 → ℤ) → ℝ := fun x => (pairingDivisor L.toAddSubgroup x : ℝ)
+  have hgdata (x : Fin 3 → ℤ) (hx : x ∈ S) :
+      0 < pairingDivisor L.toAddSubgroup x ∧ pairingDivisor L.toAddSubgroup x ∣ E :=
+    pairingDivisor_pos_and_dvd L.toAddSubgroup x (z x) (hz x hx) E hE hcontain
+  have hg : ∀ x ∈ S, 0 < g x := by
+    intro x hx
+    dsimp [g]
+    exact_mod_cast (hgdata x hx).1
+  have hg3 : ∀ x ∈ S, g x ^ 3 ≤ I * h ^ 2 := by
+    intro x hx
+    have hle : g x ≤ (E : ℝ) := by
+      dsimp [g]
+      exact_mod_cast Nat.le_of_dvd hE (hgdata x hx).2
+    exact (pow_le_pow_left₀ (hg x hx).le hle 3).trans hEbound
+  have hcov : ∀ x ∈ S, ZLattice.covolume (latticeIn x L) =
+      I * ‖LatticeBox.realVector x‖ / g x := by
+    intro x hx
+    have hc := ZeroAffineShell.canonical_pairing_covolume x (hprimitive x hx)
+      L E hE hcontain
+    rw [hindex] at hc
+    exact hc
+  have hrow : ∀ x ∈ S, ∀ A ∈ F x, ∀ t, A t ∈ integerPlaneIn x L := by
+    intro x hx A hA t
+    refine ⟨(hF x hx A hA).2 t, ?_⟩
+    change x ⬝ᵥ A t = 0
+    rw [dotProduct_comm]
+    exact congrFun (hF x hx A hA).1 t
+  have hnorm : ∀ x ∈ S, ∀ A ∈ F x, ∀ t, ‖castVec (A t)‖ ≤ 4 * N := by
+    intro x hx A hA t
+    exact PlaneRowTransport.norm_rows_le_four_mul x
+      ⟨A, (hF x hx A hA).1⟩ t hN (hcoord x hx A hA t)
+  have hpair : ∀ x ∈ S, ∀ A ∈ F x, ∃ t l : Fin 3,
+      LinearIndependent ℝ ![castVec (A t), castVec (A l)] := by
+    intro x hx A hA
+    obtain ⟨s, t, hs, ht, hne⟩ := hproj x hx A hA
+    obtain ⟨t', _, hk⟩ := PlaneRowTransport.exists_minor_of_projected_columns_ne
+      A s t hs ht hne
+    refine ⟨t', 2, PlaneRowTransport.linearIndependent_of_minor_ne_zero
+      (castVec (A t')) (castVec (A 2)) s t ?_⟩
+    simp only [castVec_apply]
+    exact_mod_cast hk
+  have hcard' : (S.card : ℝ) ≤ 64 * R ^ 3 / q := hcard
+  have hb := ZeroEqualAdditional.weighted_matrix_shell_bound_allEqual_thin q L (E : ℤ)
+    (by simpa using hEq) (by simpa only [Nat.cast_smul_eq_nsmul] using hcontain)
+    i j hij S z hz hspan F W R (4 * N) I h W₀ 64 hR (by positivity) hI hW₀
+    (by norm_num) g hshell hg hg3 hcard' hcov hrow hequal hnorm hpair hW
+  calc
+    _ ≤ 64 * W₀ * (9 * Real.pi) ^ 3 * (4 * N) ^ 6 * h ^ 2 /
+        ((q : ℝ) ^ 2 * (q : ℝ) ^ 2 * I ^ 2) := hb
     _ = _ := by ring
 
 end Problem355.RowLatticeEqualShell
