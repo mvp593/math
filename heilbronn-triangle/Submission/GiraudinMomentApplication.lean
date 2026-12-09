@@ -7,18 +7,19 @@ namespace Heilbronn.Giraudin
 /-- The event `J` in Corollary 3.4: the sampled determinant has a
 representative in the short window *modulo the composite modulus*. -/
 def giraudinShortDetEvent {r M : ℕ} [Fact r.Prime] (B₂ : ℕ)
-    (x : Fin 3 → GaloisField r 3) (u : Fin 3 → Fin 1440 → Fin M) : Prop :=
-  ∃ t : ℤ, 2 * |t| ≤ ((r : ℤ) * B₂)^1439 ∧
+    (x : Fin 3 → GaloisField r 3) (u : Fin 3 → Fin 1260 → Fin M) : Prop :=
+  ∃ t : ℤ, 2 * |t| ≤ ((r : ℤ) * B₂)^1259 ∧
     t ≡ (giraudinSampleIntegerMatrix x ((r : ℤ) * B₂) u).det
-      [ZMOD (r : ℤ) * ((r : ℤ) * B₂)^1439]
+      [ZMOD (r : ℤ) * ((r : ℤ) * B₂)^1259]
 
 set_option maxRecDepth 20000 in
+set_option maxHeartbeats 1000000 in
 /-- Unlike an absolute bound on the sampled determinant itself, this
 obstruction also excludes a small determinant of any lift of its SL orbit. -/
 theorem giraudin_short_det_event_repeated_labels
     {r M : ℕ} [Fact r.Prime] (hr : 5 ≤ r) (B₂ : ℕ)
-    (hQ : 600 * (1440 : ℤ)^2 * (r : ℤ)^2 * M < (B₂ : ℤ))
-    (x : Fin 3 → GaloisField r 3) (u : Fin 3 → Fin 1440 → Fin M)
+    (hQ : 600 * (1260 : ℤ)^2 * (r : ℤ)^2 * M < (B₂ : ℤ))
+    (x : Fin 3 → GaloisField r 3) (u : Fin 3 → Fin 1260 → Fin M)
     (hJ : giraudinShortDetEvent B₂ x u) :
     x 0 = x 1 ∨ x 0 = x 2 ∨ x 1 = x 2 := by
   by_contra! hdistinct
@@ -26,9 +27,9 @@ theorem giraudin_short_det_event_repeated_labels
   obtain ⟨t, ht, hmod⟩ := hJ
   let B : ℤ := (r : ℤ) * B₂
   let d := giraudinSampleDigits x (giraudinJoinFirst (u 0) (fun i v => u i.succ v))
-  let P := integerDigitMatrix 1440 d
+  let P := integerDigitMatrix 1260 d
   let L : Fin 3 → ℤ := fun i => if i = 2 then (r : ℤ) * M else (r : ℤ)
-  let A : ℤ := 6 * (1440 : ℤ)^2 * L 0 * L 1 * L 2
+  let A : ℤ := 6 * (1260 : ℤ)^2 * L 0 * L 1 * L 2
   have hrz : (0 : ℤ) < r := by exact_mod_cast (Fact.out : Nat.Prime r).pos
   have hB₂ : (0 : ℤ) < B₂ := lt_of_le_of_lt (by positivity) hQ
   have hB : 0 < B := mul_pos hrz hB₂
@@ -37,16 +38,16 @@ theorem giraudin_short_det_event_repeated_labels
   have hA : 0 ≤ A := by unfold A; exact mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (hL 0)) (hL 1)) (hL 2)
   have hbase : 2 * A ≤ B - 1 := by
     have h := Heilbronn.CompositeWindow.giraudin_base_bound
-      (k := 1440) hrz hQ (show (r : ℤ) * B₂ = B from rfl)
-    have hAeq : A = 6 * (1440 : ℤ)^2 * (r : ℤ)^3 * M := by simp [A, L]; ring
+      (k := 1260) hrz hQ (show (r : ℤ) * B₂ = B from rfl)
+    have hAeq : A = 6 * (1260 : ℤ)^2 * (r : ℤ)^3 * M := by simp [A, L]; ring
     linarith only [h, hAeq, hA]
-  have hc : ∀ j < 1439, |P.det.coeff j| ≤ A := by
+  have hc : ∀ j < 1259, |P.det.coeff j| ≤ A := by
     intro j hj
-    apply HeilbronnFive.determinant_coefficient_bound P L hL 1440 j (by omega)
+    apply HeilbronnFive.determinant_coefficient_bound P L hL 1260 j (by omega)
     intro i a v hv
-    exact integerDigitMatrix_coeff_bound 1440 d L hL
+    exact integerDigitMatrix_coeff_bound 1260 d L hL
       (giraudinSampleDigits_abs_bound x _) i a v
-  have hn : ¬ (r : ℤ) ∣ P.det.coeff 1439 := by
+  have hn : ¬ (r : ℤ) ∣ P.det.coeff 1259 := by
     intro h
     have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ r).2 h
     rw [Heilbronn.CompositeWindow.cast_det_coeff,
@@ -54,11 +55,11 @@ theorem giraudin_short_det_event_repeated_labels
     exact source_position_det_coeff_ne_zero_of_five_le r hr x h01 h02 h12 hz
   have heval : P.det.eval B = (giraudinSampleIntegerMatrix x B u).det :=
     (Polynomial.evalRingHom B).map_det P
-  change t ≡ (giraudinSampleIntegerMatrix x B u).det [ZMOD (r : ℤ) * B^1439] at hmod
-  rw [← heval, P.det.eval_eq_sum_range' (n := 1439 + (P.det.natDegree + 1))
+  change t ≡ (giraudinSampleIntegerMatrix x B u).det [ZMOD (r : ℤ) * B^1259] at hmod
+  rw [← heval, P.det.eval_eq_sum_range' (n := 1259 + (P.det.natDegree + 1))
     (by omega)] at hmod
   exact (not_lt_of_ge ht) (Heilbronn.CompositeWindow.exclude_of_coefficients B r A
-    1439 P.det.natDegree P.det.coeff hB hrB hbase hc hn t hmod)
+    1259 P.det.natDegree P.det.coeff hB hrB hbase hc hn t hmod)
 
 #print axioms Heilbronn.Giraudin.giraudin_short_det_event_repeated_labels
 
@@ -70,21 +71,21 @@ theorem giraudin_actual_sampled_moment_le_two_plus_six
     (x : Fin 3 → GaloisField r 3) (B₂ : ℕ)
     (hM : 0 < M) (hx : x 0 ≠ 0) (hwidth : r * M < q)
     (hdiv : r ∣ M) (hB : ¬ r ∣ B₂)
-    (hgeom : ∑ j ∈ Finset.range 1440,
+    (hgeom : ∑ j ∈ Finset.range 1260,
       (((r : ℝ) * q) / (M : ℝ)^2)^j ≤ 2) :
-    (∑ u ∈ (Finset.univ : Finset (Fin 3 → Fin 1440 → Fin M)),
-      (1 / (M : ℝ)^4320) *
-        ((∑ i ∈ Finset.range 1441,
-          if i ≤ integerMatrixMinorDepth r 1440
+    (∑ u ∈ (Finset.univ : Finset (Fin 3 → Fin 1260 → Fin M)),
+      (1 / (M : ℝ)^3780) *
+        ((∑ i ∈ Finset.range 1261,
+          if i ≤ integerMatrixMinorDepth r 1260
             (giraudinSampleIntegerMatrix x ((r : ℤ) * B₂) u) then
             (r : ℝ)^i else 0) *
-         (∑ j ∈ Finset.range 1440,
-          if j ≤ integerMatrixMinorDepth q 1440
+         (∑ j ∈ Finset.range 1260,
+          if j ≤ integerMatrixMinorDepth q 1260
             (giraudinSampleIntegerMatrix x ((r : ℤ) * q) u) then
             (q : ℝ)^j else 0))) ≤ 2 + 6 * (r : ℝ) := by
   have hmoment := giraudin_sample_depth_moment_le_actual_joint_tails
-    (p := r) (q := q) (M := M) (capP := 1440) (capQ := 1440)
-    x B₂ hM hx hwidth hdiv hB 1441 1440 r q (by omega) (by omega)
+    (p := r) (q := q) (M := M) (capP := 1260) (capQ := 1260)
+    x B₂ hM hx hwidth hdiv hB 1261 1260 r q (by omega) (by omega)
     (by omega) (by omega)
   have hcast : ∀ i j,
       (r : ℝ)^i * (q : ℝ)^j *
@@ -100,11 +101,11 @@ theorem giraudin_actual_sampled_moment_le_two_plus_six
     field_simp
     ring
   have hsum_eq :
-      (∑ i ∈ Finset.range 1441, ∑ j ∈ Finset.range 1440,
+      (∑ i ∈ Finset.range 1261, ∑ j ∈ Finset.range 1260,
         ((r : ℝ)^i * (q : ℝ)^j) *
           ((((1 / (M : ℚ))^(2 * j) *
             (1 / (r : ℚ))^(2 * (i - j - 1))) : ℚ) : ℝ)) =
-      ∑ j ∈ Finset.range 1440, ∑ i ∈ Finset.range 1441,
+      ∑ j ∈ Finset.range 1260, ∑ i ∈ Finset.range 1261,
         (r : ℝ)^i * ((q : ℝ) / (M : ℝ)^2)^j *
           (1 / (r : ℝ))^(2 * (i - j - 1)) := by
     rw [Finset.sum_comm]
@@ -116,7 +117,7 @@ theorem giraudin_actual_sampled_moment_le_two_plus_six
   have harith := giraudin_actual_tail_double_sum_bound r q M
     (Fact.out : Nat.Prime r).two_le hM hgeom
   calc
-    _ ≤ ∑ i ∈ Finset.range 1441, ∑ j ∈ Finset.range 1440,
+    _ ≤ ∑ i ∈ Finset.range 1261, ∑ j ∈ Finset.range 1260,
         ((r : ℝ)^i * (q : ℝ)^j) *
           ((((1 / (M : ℚ))^(2 * j) *
             (1 / (r : ℚ))^(2 * (i - j - 1))) : ℚ) : ℝ) := hmoment
@@ -132,7 +133,7 @@ minor tail vanishes, for every choice of the sampled digits. -/
 theorem giraudin_source_minor_depth_eq_zero_of_phi_ne
     {r M cap : ℕ} [Fact r.Prime]
     (x : Fin 3 → GaloisField r 3) (hx : ∀ a, x a ≠ 0) (B₂ : ℕ)
-    (u : Fin 3 → Fin 1440 → Fin M) (a b : Fin 3)
+    (u : Fin 3 → Fin 1260 → Fin M) (a b : Fin 3)
     (hne : Heilbronn.Encoding.galoisField3Phi r (x a) ≠
       Heilbronn.Encoding.galoisField3Phi r (x b)) :
     integerMatrixMinorDepth r cap
@@ -159,27 +160,27 @@ theorem giraudin_actual_sampled_moment_le_two_of_phi_ne
     (x : Fin 3 → GaloisField r 3) (B₂ : ℕ)
     (hM : 0 < M) (hx : ∀ a, x a ≠ 0) (hwidth : r * M < q)
     (hdiv : r ∣ M) (hB : ¬ r ∣ B₂)
-    (hgeom : ∑ j ∈ Finset.range 1440,
+    (hgeom : ∑ j ∈ Finset.range 1260,
       (((r : ℝ) * q) / (M : ℝ)^2)^j ≤ 2)
     (a b : Fin 3) (hne : Heilbronn.Encoding.galoisField3Phi r (x a) ≠
       Heilbronn.Encoding.galoisField3Phi r (x b)) :
-    (∑ u ∈ (Finset.univ : Finset (Fin 3 → Fin 1440 → Fin M)),
-      (1 / (M : ℝ)^4320) *
-        ((∑ i ∈ Finset.range 1441,
-          if i ≤ integerMatrixMinorDepth r 1440
+    (∑ u ∈ (Finset.univ : Finset (Fin 3 → Fin 1260 → Fin M)),
+      (1 / (M : ℝ)^3780) *
+        ((∑ i ∈ Finset.range 1261,
+          if i ≤ integerMatrixMinorDepth r 1260
             (giraudinSampleIntegerMatrix x ((r : ℤ) * B₂) u) then
             (r : ℝ)^i else 0) *
-         (∑ j ∈ Finset.range 1440,
-          if j ≤ integerMatrixMinorDepth q 1440
+         (∑ j ∈ Finset.range 1260,
+          if j ≤ integerMatrixMinorDepth q 1260
             (giraudinSampleIntegerMatrix x ((r : ℤ) * q) u) then
             (q : ℝ)^j else 0))) ≤ 2 := by
   have hmoment := giraudin_sample_depth_moment_le_actual_joint_tails
-    (p := r) (q := q) (M := M) (capP := 1440) (capQ := 1440)
-    x B₂ hM (hx 0) hwidth hdiv hB 1 1440 r q (by omega) (by omega)
+    (p := r) (q := q) (M := M) (capP := 1260) (capQ := 1260)
+    x B₂ hM (hx 0) hwidth hdiv hB 1 1260 r q (by omega) (by omega)
     (by omega) (by omega)
-  have hsum (u : Fin 3 → Fin 1440 → Fin M) :
-      (∑ i ∈ Finset.range 1441,
-        if i ≤ integerMatrixMinorDepth r 1440
+  have hsum (u : Fin 3 → Fin 1260 → Fin M) :
+      (∑ i ∈ Finset.range 1261,
+        if i ≤ integerMatrixMinorDepth r 1260
           (giraudinSampleIntegerMatrix x ((r : ℤ) * B₂) u) then (r : ℝ)^i else 0) = 1 := by
     rw [giraudin_source_minor_depth_eq_zero_of_phi_ne x hx B₂ u a b hne,
       Finset.sum_eq_single 0]
@@ -189,7 +190,7 @@ theorem giraudin_actual_sampled_moment_le_two_of_phi_ne
     · simp
   simp only [hsum, Finset.sum_range_one, Nat.zero_le, ite_true, pow_zero, one_mul,
     Nat.zero_sub, Nat.mul_zero, mul_one] at hmoment ⊢
-  have hseries := giraudin_moment_initial_series_bound r q M 1440
+  have hseries := giraudin_moment_initial_series_bound r q M 1260
     (Fact.out : Nat.Prime r).two_le hM hgeom
   refine hmoment.trans (le_trans (le_of_eq ?_) hseries)
   apply Finset.sum_congr rfl
@@ -207,14 +208,14 @@ short determinant residue event, for three fixed nonzero labels. -/
 noncomputable def giraudinShortDetMoment {r q M : ℕ} [Fact r.Prime] [Fact q.Prime]
     (B₂ : ℕ) (x : Fin 3 → GaloisField r 3) : ℝ := by
   classical
-  exact ∑ u : Fin 3 → Fin 1440 → Fin M,
+  exact ∑ u : Fin 3 → Fin 1260 → Fin M,
     if giraudinShortDetEvent B₂ x u then
-      (1 / (M : ℝ)^4320) *
-        ((∑ i ∈ Finset.range 1441,
-          if i ≤ integerMatrixMinorDepth r 1440
+      (1 / (M : ℝ)^3780) *
+        ((∑ i ∈ Finset.range 1261,
+          if i ≤ integerMatrixMinorDepth r 1260
             (giraudinSampleIntegerMatrix x ((r : ℤ) * B₂) u) then (r : ℝ)^i else 0) *
-         (∑ j ∈ Finset.range 1440,
-          if j ≤ integerMatrixMinorDepth q 1440
+         (∑ j ∈ Finset.range 1260,
+          if j ≤ integerMatrixMinorDepth q 1260
             (giraudinSampleIntegerMatrix x ((r : ℤ) * q) u) then (q : ℝ)^j else 0))
     else 0
 
@@ -223,9 +224,9 @@ set_option maxRecDepth 5000 in
 The average includes both independent label choices and independent digits. -/
 theorem giraudin_short_det_divisor_moment_le {r q M : ℕ} [Fact r.Prime] [Fact q.Prime]
     (hr : 5 ≤ r) (hM : 0 < M) (hwidth : r * M < q)
-    (hQ : 600 * (1440 : ℤ)^2 * (r : ℤ)^2 * M < (q : ℤ))
+    (hQ : 600 * (1260 : ℤ)^2 * (r : ℤ)^2 * M < (q : ℤ))
     (hdiv : r ∣ M) (hB : ¬ r ∣ q)
-    (hgeom : ∑ j ∈ Finset.range 1440,
+    (hgeom : ∑ j ∈ Finset.range 1260,
       (((r : ℝ) * q) / (M : ℝ)^2)^j ≤ 2) :
     (∑ a : NonzeroGaloisField3 r, ∑ b : NonzeroGaloisField3 r,
       ∑ c : NonzeroGaloisField3 r,
@@ -255,12 +256,12 @@ theorem giraudin_short_det_divisor_moment_le {r q M : ℕ} [Fact r.Prime] [Fact 
       · exact hbc (Subtype.ext h)
     simp only [ite_eq_right hn]
   have hdrop (a b c : Λ) : f a b c ≤
-      ∑ u : Fin 3 → Fin 1440 → Fin M, (1 / (M : ℝ)^4320) *
-        ((∑ i ∈ Finset.range 1441,
-          if i ≤ integerMatrixMinorDepth r 1440
+      ∑ u : Fin 3 → Fin 1260 → Fin M, (1 / (M : ℝ)^3780) *
+        ((∑ i ∈ Finset.range 1261,
+          if i ≤ integerMatrixMinorDepth r 1260
             (giraudinSampleIntegerMatrix (x a b c) ((r : ℤ) * q) u) then (r : ℝ)^i else 0) *
-         (∑ j ∈ Finset.range 1440,
-          if j ≤ integerMatrixMinorDepth q 1440
+         (∑ j ∈ Finset.range 1260,
+          if j ≤ integerMatrixMinorDepth q 1260
             (giraudinSampleIntegerMatrix (x a b c) ((r : ℤ) * q) u) then (q : ℝ)^j else 0)) := by
     unfold f giraudinShortDetMoment
     apply Finset.sum_le_sum
@@ -323,13 +324,13 @@ theorem giraudin_actual_short_det_divisor_moment_le {r q : ℕ}
   have hrpos : 0 < r := (Fact.out : Nat.Prime r).pos
   have hM : 0 < giraudinRowWidth r := by unfold giraudinRowWidth; positivity
   have hwidth : r * giraudinRowWidth r < q := by
-    have hfactor : r ≤ 600 * 1440^2 * r^2 := by
+    have hfactor : r ≤ 600 * 1260^2 * r^2 := by
       calc
         r ≤ r^2 := by exact Nat.le_self_pow (by decide) r
         _ ≤ _ := by omega
     exact (Nat.mul_le_mul_right _ hfactor).trans_lt hlo
-  have hQ : 600 * (1440 : ℤ)^2 * (r : ℤ)^2 * giraudinRowWidth r < (q : ℤ) := by
-    exact_mod_cast (show 600 * 1440^2 * r^2 * giraudinRowWidth r < q from hlo)
+  have hQ : 600 * (1260 : ℤ)^2 * (r : ℤ)^2 * giraudinRowWidth r < (q : ℤ) := by
+    exact_mod_cast (show 600 * 1260^2 * r^2 * giraudinRowWidth r < q from hlo)
   have hdiv : r ∣ giraudinRowWidth r := by
     unfold giraudinRowWidth
     exact dvd_mul_of_dvd_right (dvd_pow_self r (by decide : 3 ≠ 0)) _
@@ -338,7 +339,7 @@ theorem giraudin_actual_short_det_divisor_moment_le {r q : ℕ}
     have hrq : r < q := (by simpa using Nat.mul_le_mul_left r hM : r ≤ r * giraudinRowWidth r).trans_lt hwidth
     exact ((Nat.dvd_prime (Fact.out : Nat.Prime q)).1 hd).elim (by omega) (by omega)
   exact giraudin_short_det_divisor_moment_le hr hM hwidth hQ hdiv hB
-    (giraudin_theta_geometric_sum r q 1440 hrpos hlo hhi)
+    (giraudin_theta_geometric_sum r q 1260 hrpos hlo hhi)
 
 #print axioms Heilbronn.Giraudin.giraudin_actual_short_det_divisor_moment_le
 

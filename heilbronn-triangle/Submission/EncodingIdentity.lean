@@ -500,11 +500,11 @@ theorem alternating_trace_digit_identity {F K : Type*} [Field F] [Field K]
 
 /-- The parameter arithmetic agrees with the claimed rational exponent. -/
 theorem eta_arithmetic :
-    (let k : ℚ := 1440
-     let s : ℚ := 479
-     let γ : ℚ := 354042 / 354043
+    (let k : ℚ := 1260
+     let s : ℚ := 419
+     let γ : ℚ := 309762 / 309763
      let α : ℚ := γ + 42 + 249 * (k - 1) - 9 * s
-     2 * γ / α = 1 / 177022) := by norm_num
+     2 * γ / α = 1 / 154882) := by norm_num
 
 end Heilbronn.Encoding
 

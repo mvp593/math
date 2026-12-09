@@ -17,11 +17,11 @@ set_option exponentiation.threshold 1000000
 set_option maxRecDepth 6000
 set_option maxHeartbeats 1000000
 
-def liftMultiplicity (r b q : ℕ) : ℕ := r ^ 3841 * b ^ 3838 * q^3
+def liftMultiplicity (r b q : ℕ) : ℕ := r ^ 3361 * b ^ 3358 * q^3
 
 def liftBoxSize (r b q : ℕ) : ℕ := liftMultiplicity r b q * (giraudinMainModulus r b * q)
 
-def cutoff (r b : ℕ) : ℤ := ((r : ℤ) * b)^1439 / 2
+def cutoff (r b : ℕ) : ℤ := ((r : ℤ) * b)^1259 / 2
 
 def realSampleSize (γ : ℝ) (r b q : ℕ) : ℝ :=
   (r : ℝ)^γ * Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ))
@@ -33,7 +33,7 @@ variable {γ : ℝ}
 /-- Expanded lift volume: the fixed powers expose the degree used in the
 prime-parameter cardinality exponent calculation. -/
 theorem liftBoxSize_expanded (r b q : ℕ) :
-    liftBoxSize r b q = r^5281 * b^5277 * q^4 := by
+    liftBoxSize r b q = r^4621 * b^4617 * q^4 := by
   simp [liftBoxSize, liftMultiplicity, giraudinMainModulus]
   ring
 
@@ -98,20 +98,20 @@ theorem log_poly_sq_times_gamma_loss_tendsto_zero {K γ : ℝ}
 
 /-- Lower and upper bounds for the rounded determinant threshold. -/
 theorem cutoff_bounds {r b : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
-    ((r : ℝ) * b)^1439 / 3 ≤ (cutoff r b : ℝ) ∧
-    (cutoff r b : ℝ) ≤ ((r : ℝ) * b)^1439 / 2 := by
+    ((r : ℝ) * b)^1259 / 3 ≤ (cutoff r b : ℝ) ∧
+    (cutoff r b : ℝ) ≤ ((r : ℝ) * b)^1259 / 2 := by
   have hr' : (2 : ℤ) ≤ r := by exact_mod_cast hr
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-  have hz : (2 : ℤ) ≤ (r * (b : ℤ))^1439 := by
+  have hz : (2 : ℤ) ≤ (r * (b : ℤ))^1259 := by
     calc
       (2 : ℤ) ≤ (r : ℤ) * b := by nlinarith [mul_nonneg (sub_nonneg.mpr hr') (sub_nonneg.mpr hb')]
       _ ≤ _ := by
         nth_rw 1 [← pow_one ((r : ℤ) * b)]
         exact pow_le_pow_right₀ (by nlinarith [mul_nonneg (sub_nonneg.mpr hr') (sub_nonneg.mpr hb')]) (by decide)
-  have hu : 2 * cutoff r b ≤ ((r : ℤ) * b)^1439 := by unfold cutoff; omega
-  have hl : ((r : ℤ) * b)^1439 ≤ 3 * cutoff r b := by unfold cutoff; omega
-  have hu' : 2 * (cutoff r b : ℝ) ≤ ((r : ℝ) * b)^1439 := by exact_mod_cast hu
-  have hl' : ((r : ℝ) * b)^1439 ≤ 3 * (cutoff r b : ℝ) := by exact_mod_cast hl
+  have hu : 2 * cutoff r b ≤ ((r : ℤ) * b)^1259 := by unfold cutoff; omega
+  have hl : ((r : ℤ) * b)^1259 ≤ 3 * cutoff r b := by unfold cutoff; omega
+  have hu' : 2 * (cutoff r b : ℝ) ≤ ((r : ℝ) * b)^1259 := by exact_mod_cast hu
+  have hl' : ((r : ℝ) * b)^1259 ≤ 3 * (cutoff r b : ℝ) := by exact_mod_cast hl
   constructor <;> linarith
 
 /-- The square of the real sample scale is exactly the exponent scale used in
@@ -123,7 +123,7 @@ theorem realSampleSize_sq {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b) :
         (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by
   have hcutlb := (cutoff_bounds hr hb).1
   have hcut : 0 < (cutoff r b : ℝ) :=
-    lt_of_lt_of_le (by positivity : (0 : ℝ) < ((r : ℝ) * b)^1439 / 3) hcutlb
+    lt_of_lt_of_le (by positivity : (0 : ℝ) < ((r : ℝ) * b)^1259 / 3) hcutlb
   have hN : 0 ≤ (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by positivity
   unfold realSampleSize
   rw [mul_pow, Real.sq_sqrt hN]
@@ -154,7 +154,7 @@ theorem realSampleSize_ge_one {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
   have hrpow : 1 ≤ (r : ℝ)^(2 * γ) :=
     Real.one_le_rpow hrR hgamma
   have hmod : (giraudinMainModulus r b : ℝ) =
-      (r : ℝ) * ((r : ℝ) * b)^1439 := by simp [giraudinMainModulus]
+      (r : ℝ) * ((r : ℝ) * b)^1259 := by simp [giraudinMainModulus]
   have hmodpos : 0 < giraudinMainModulus r b := by
     unfold giraudinMainModulus
     positivity
@@ -304,7 +304,7 @@ theorem modulus_div_cutoff_le_three_mul_r {r b : ℕ}
   rw [div_le_iff₀ hcutpos]
   have hlow := (cutoff_bounds hr hb).1
   have hm : (giraudinMainModulus r b : ℝ) =
-      (r : ℝ) * ((r : ℝ) * b) ^ 1439 := by
+      (r : ℝ) * ((r : ℝ) * b) ^ 1259 := by
     simp [giraudinMainModulus]
   rw [hm]
   have hmul := mul_le_mul_of_nonneg_left hlow
@@ -323,8 +323,8 @@ theorem cutoff_window {r b q : ℕ} (hr : 2 ≤ r) (hb : 0 < b)
     have ht' : (0 : ℝ) < (cutoff r b : ℝ) := lt_of_lt_of_le (by positivity) hh
     exact_mod_cast ht'
   have hh : 2 * cutoff r b < (giraudinMainModulus r b : ℤ) := by
-    have hle : 2 * cutoff r b ≤ B^1439 := by dsimp [B, cutoff]; omega
-    have hstrict : B^1439 < (r : ℤ) * B^1439 := by nlinarith [pow_pos hB 1439]
+    have hle : 2 * cutoff r b ≤ B^1259 := by dsimp [B, cutoff]; omega
+    have hstrict : B^1259 < (r : ℤ) * B^1259 := by nlinarith [pow_pos hB 1259]
     simpa only [giraudinMainModulus, Nat.cast_mul, Nat.cast_pow, B] using hle.trans_lt hstrict
   have hq' : giraudinMainModulus r b < q := by
     have hm : 0 < giraudinMainModulus r b := by unfold giraudinMainModulus; positivity
@@ -332,7 +332,7 @@ theorem cutoff_window {r b q : ℕ} (hr : 2 ≤ r) (hb : 0 < b)
   have hqz : (giraudinMainModulus r b : ℤ) < q := by exact_mod_cast hq'
   exact ⟨ht, hh, by omega⟩
 
-def baseConstant : ℝ := 600 * 1440^2 * (4800 * 1440^2)
+def baseConstant : ℝ := 600 * 1260^2 * (4800 * 1260^2)
 
 theorem base_bounds {r b : ℕ} (hlo : giraudinPrimeSearchBound r < b)
     (hhi : b ≤ 2 * giraudinPrimeSearchBound r) :
@@ -358,7 +358,7 @@ theorem base_bounds {r b : ℕ} (hlo : giraudinPrimeSearchBound r < b)
 
 /-- The lift-size identity avoids division in `ℕ`. -/
 theorem scale_identity (r b q : ℕ) :
-    (liftBoxSize r b q : ℝ) * ((r : ℝ) * b)^479 =
+    (liftBoxSize r b q : ℝ) * ((r : ℝ) * b)^419 =
       ((giraudinMainModulus r b : ℝ) * q)^4 := by
   simp only [liftBoxSize, liftMultiplicity, giraudinMainModulus, Nat.cast_mul, Nat.cast_pow]
   ring
@@ -366,11 +366,11 @@ theorem scale_identity (r b q : ℕ) :
 /-- Cubing the exact lift-size identity gives the exponent combination
 that cancels the pair-collision denominator. -/
 theorem scale_identity_cube (r b q : ℕ) :
-    (liftBoxSize r b q : ℝ)^3 * ((r : ℝ) * b)^1437 =
+    (liftBoxSize r b q : ℝ)^3 * ((r : ℝ) * b)^1257 =
       ((giraudinMainModulus r b : ℝ) * q)^12 := by
   have h := scale_identity r b q
   calc
-    _ = ((liftBoxSize r b q : ℝ) * ((r : ℝ) * b)^479)^3 := by ring
+    _ = ((liftBoxSize r b q : ℝ) * ((r : ℝ) * b)^419)^3 := by ring
     _ = (((giraudinMainModulus r b : ℝ) * q)^4)^3 := by rw [h]
     _ = _ := by rw [← pow_mul]
 
@@ -385,11 +385,11 @@ theorem pair_collision_scale_square_le {r b q : ℕ}
   have hcut := (cutoff_bounds hr hb).1
   have hnonneg : 0 ≤ 3 * (liftBoxSize r b q : ℝ)^3 := by positivity
   calc
-    _ = ((liftBoxSize r b q : ℝ)^3 * ((r : ℝ) * b)^1437) *
+    _ = ((liftBoxSize r b q : ℝ)^3 * ((r : ℝ) * b)^1257) *
         ((r : ℝ) * b)^2 := by rw [hscale]
-    _ = (liftBoxSize r b q : ℝ)^3 * (((r : ℝ) * b)^1437 *
+    _ = (liftBoxSize r b q : ℝ)^3 * (((r : ℝ) * b)^1257 *
         ((r : ℝ) * b)^2) := by ring
-    _ = (liftBoxSize r b q : ℝ)^3 * ((r : ℝ) * b)^1439 := by
+    _ = (liftBoxSize r b q : ℝ)^3 * ((r : ℝ) * b)^1259 := by
       rw [← pow_add]
     _ ≤ (3 * (liftBoxSize r b q : ℝ)^3) * (cutoff r b : ℝ) := by
       have hmul := mul_le_mul_of_nonneg_left hcut
@@ -416,7 +416,7 @@ theorem sample_pair_loss_square_le {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
   have hbase : 0 < (r : ℝ) * b := mul_pos hrpos hbpos
   have hqR : (0 : ℝ) < q := by exact_mod_cast hq
   have hτ : 0 < (cutoff r b : ℝ) :=
-    lt_of_lt_of_le (by positivity : (0 : ℝ) < ((r : ℝ) * b)^1439 / 3) hcutlb
+    lt_of_lt_of_le (by positivity : (0 : ℝ) < ((r : ℝ) * b)^1259 / 3) hcutlb
   have hY : 0 < Y := by
     dsimp [Y, liftBoxSize, liftMultiplicity, giraudinMainModulus]
     positivity
@@ -697,26 +697,26 @@ theorem box_polynomial_bound {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
     B ≤ (2 * baseConstant) * (r : ℝ)^6 := (base_bounds hlo hhi).2
     _ ≤ (r : ℝ)^70 * (r : ℝ)^6 := by gcongr
     _ = _ := by ring
-  have hrel : h = (r : ℝ) * B^1439 := by simp [h, B]
-  have hlarge : h ≤ (r : ℝ)^109365 := calc
-    _ = (r : ℝ) * B^1439 := hrel
-    _ ≤ (r : ℝ) * ((r : ℝ)^76)^1439 := by gcongr
+  have hrel : h = (r : ℝ) * B^1259 := by simp [h, B]
+  have hlarge : h ≤ (r : ℝ)^95685 := calc
+    _ = (r : ℝ) * B^1259 := hrel
+    _ ≤ (r : ℝ) * ((r : ℝ)^76)^1259 := by gcongr
     _ = _ := by ring
   have hq' : (q : ℝ) ≤ 2 * h^6 := by
     have hhq : (q : ℝ) ≤ ((2 * giraudinMainModulus r b ^ 6 : ℕ) : ℝ) := Nat.cast_le.mpr hqi
     simpa only [h, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using hhq
   have hNN : N ≤ (h * (q : ℝ))^4 := calc
     N = N * 1 := by ring
-    _ ≤ N * B^479 := by gcongr; exact one_le_pow₀ hB
+    _ ≤ N * B^419 := by gcongr; exact one_le_pow₀ hB
     _ = _ := scale_identity r b q
   calc
     _ ≤ (h * (q : ℝ))^4 := hNN
     _ ≤ (h * (2 * h^6))^4 := by gcongr
     _ = 16 * h^28 := by ring
-    _ ≤ (r : ℝ)^4 * ((r : ℝ)^109365)^28 := by
+    _ ≤ (r : ℝ)^4 * ((r : ℝ)^95685)^28 := by
       gcongr
       exact (show (2 : ℝ)^4 = 16 by norm_num) ▸ (pow_le_pow_left₀ (by norm_num) hr' 4)
-    _ = (r : ℝ)^3062224 := by ring
+    _ = (r : ℝ)^2679184 := by ring
     _ ≤ _ := pow_le_pow_right₀ (by linarith) (by decide)
 
 /-- The pair-deletion contribution has a uniform polynomial-decay majorant

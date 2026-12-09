@@ -22,17 +22,17 @@ def D6₁ : List OptionData := [⟨0,1,1⟩, ⟨0,3,1⟩, ⟨1,4,-1⟩, ⟨2,0,1
 def D6₂ : List OptionData := [⟨0,1,1⟩, ⟨1,2,1⟩, ⟨2,0,-1⟩]
 def D6₃ : List OptionData := [⟨0,3,-1⟩, ⟨0,1,1⟩, ⟨1,4,1⟩, ⟨2,0,1⟩]
 
-def T7₁ : List OptionData := [⟨0,4,1⟩, ⟨1,1,-1⟩, ⟨2,0,1⟩]
-def T7₂ : List OptionData := [⟨0,5,-1⟩, ⟨0,6,-1⟩, ⟨1,3,-1⟩, ⟨2,1,1⟩]
-def T7₃ : List OptionData := [⟨0,5,-1⟩, ⟨0,4,1⟩, ⟨1,2,-1⟩, ⟨2,0,-1⟩]
+def T6₁ : List OptionData := [⟨0,1,1⟩, ⟨0,4,1⟩, ⟨2,0,1⟩, ⟨1,1,1⟩, ⟨2,1,-1⟩, ⟨2,4,-1⟩]
+def T6₂ : List OptionData := [⟨0,2,-1⟩, ⟨0,3,1⟩, ⟨0,4,-1⟩, ⟨0,5,1⟩, ⟨1,2,-1⟩, ⟨1,3,-1⟩, ⟨1,4,-1⟩, ⟨2,1,1⟩, ⟨2,2,1⟩, ⟨2,3,-1⟩, ⟨2,5,-1⟩]
+def T6₃ : List OptionData := [⟨0,1,-1⟩, ⟨0,3,1⟩, ⟨1,1,-1⟩, ⟨2,0,-1⟩, ⟨1,3,1⟩, ⟨1,4,-1⟩, ⟨2,1,1⟩, ⟨2,3,-1⟩]
 
 theorem option_values_lt_three :
     (∀ i : Fin D6₁.length, D6₁[i].value < 3) ∧
     (∀ i : Fin D6₂.length, D6₂[i].value < 3) ∧
     (∀ i : Fin D6₃.length, D6₃[i].value < 3) ∧
-    (∀ i : Fin T7₁.length, T7₁[i].value < 3) ∧
-    (∀ i : Fin T7₂.length, T7₂[i].value < 3) ∧
-    (∀ i : Fin T7₃.length, T7₃[i].value < 3) := by
+    (∀ i : Fin T6₁.length, T6₁[i].value < 3) ∧
+    (∀ i : Fin T6₂.length, T6₂[i].value < 3) ∧
+    (∀ i : Fin T6₃.length, T6₃[i].value < 3) := by
   decide
 
 def D6₁_label (i : Fin D6₁.length) : Fin 3 :=
@@ -41,19 +41,19 @@ def D6₂_label (i : Fin D6₂.length) : Fin 3 :=
   ⟨D6₂[i].value, option_values_lt_three.2.1 i⟩
 def D6₃_label (i : Fin D6₃.length) : Fin 3 :=
   ⟨D6₃[i].value, option_values_lt_three.2.2.1 i⟩
-def T7₁_label (i : Fin T7₁.length) : Fin 3 :=
-  ⟨T7₁[i].value, option_values_lt_three.2.2.2.1 i⟩
-def T7₂_label (i : Fin T7₂.length) : Fin 3 :=
-  ⟨T7₂[i].value, option_values_lt_three.2.2.2.2.1 i⟩
-def T7₃_label (i : Fin T7₃.length) : Fin 3 :=
-  ⟨T7₃[i].value, option_values_lt_three.2.2.2.2.2 i⟩
+def T6₁_label (i : Fin T6₁.length) : Fin 3 :=
+  ⟨T6₁[i].value, option_values_lt_three.2.2.2.1 i⟩
+def T6₂_label (i : Fin T6₂.length) : Fin 3 :=
+  ⟨T6₂[i].value, option_values_lt_three.2.2.2.2.1 i⟩
+def T6₃_label (i : Fin T6₃.length) : Fin 3 :=
+  ⟨T6₃[i].value, option_values_lt_three.2.2.2.2.2 i⟩
 
 @[simp] theorem D6₁_label_val (i : Fin D6₁.length) : (D6₁_label i).val = D6₁[i].value := rfl
 @[simp] theorem D6₂_label_val (i : Fin D6₂.length) : (D6₂_label i).val = D6₂[i].value := rfl
 @[simp] theorem D6₃_label_val (i : Fin D6₃.length) : (D6₃_label i).val = D6₃[i].value := rfl
-@[simp] theorem T7₁_label_val (i : Fin T7₁.length) : (T7₁_label i).val = T7₁[i].value := rfl
-@[simp] theorem T7₂_label_val (i : Fin T7₂.length) : (T7₂_label i).val = T7₂[i].value := rfl
-@[simp] theorem T7₃_label_val (i : Fin T7₃.length) : (T7₃_label i).val = T7₃[i].value := rfl
+@[simp] theorem T6₁_label_val (i : Fin T6₁.length) : (T6₁_label i).val = T6₁[i].value := rfl
+@[simp] theorem T6₂_label_val (i : Fin T6₂.length) : (T6₂_label i).val = T6₂[i].value := rfl
+@[simp] theorem T6₃_label_val (i : Fin T6₃.length) : (T6₃_label i).val = T6₃[i].value := rfl
 
 theorem sum_subtype_eq_sum_ite {A R : Type*} [Fintype A] [DecidableEq A]
     [AddCommMonoid R] (p : A → Prop) [DecidablePred p] (f : A → R) :
@@ -191,8 +191,9 @@ def coeff (as bs cs : List OptionData) (target x y z : Nat) : Int :=
 theorem D6_coeff : ∀ x y z : Fin 3,
     coeff D6₁ D6₂ D6₃ 5 x y z = vandermondeSign x y z := by decide
 
-theorem T7_coeff : ∀ x y z : Fin 3,
-    coeff T7₁ T7₂ T7₃ 7 x y z = vandermondeSign x y z := by decide
+set_option maxRecDepth 10000 in
+theorem T6_coeff : ∀ x y z : Fin 3,
+    coeff T6₁ T6₂ T6₃ 6 x y z = vandermondeSign x y z := by decide
 
 /-- The same design identity with the option lists indexed by `Fin`, as in the
 actual row-word encoding. -/
@@ -244,43 +245,43 @@ theorem D6_option_polynomial_eq_vandermonde {R : Type*} [CommRing R]
   simp_rw [D6_fiber_coefficient_eq_vandermonde]
   simp [vandermondeEval, Fintype.sum_prod_type, mul_assoc]
 
-abbrev T7OptionTriple := Fin T7₁.length × Fin T7₂.length × Fin T7₃.length
-abbrev T7LabelTriple := Fin 3 × Fin 3 × Fin 3
+abbrev T6OptionTriple := Fin T6₁.length × Fin T6₂.length × Fin T6₃.length
+abbrev T6LabelTriple := Fin 3 × Fin 3 × Fin 3
 
-def T7_option_label (t : T7OptionTriple) : T7LabelTriple :=
-  (T7₁_label t.1, T7₂_label t.2.1, T7₃_label t.2.2)
+def T6_option_label (t : T6OptionTriple) : T6LabelTriple :=
+  (T6₁_label t.1, T6₂_label t.2.1, T6₃_label t.2.2)
 
-def T7_option_weight (t : T7OptionTriple) : ℤ :=
-  if T7₁[t.1].height + T7₂[t.2.1].height + T7₃[t.2.2].height = 7 then
-    (T7₁[t.1].sign : ℤ) * T7₂[t.2.1].sign * T7₃[t.2.2].sign
+def T6_option_weight (t : T6OptionTriple) : ℤ :=
+  if T6₁[t.1].height + T6₂[t.2.1].height + T6₃[t.2.2].height = 6 then
+    (T6₁[t.1].sign : ℤ) * T6₂[t.2.1].sign * T6₃[t.2.2].sign
   else 0
 
-def T7_fiber_coefficient {R : Type*} [CommRing R] (q : T7LabelTriple) : R :=
-  ∑ t : {t : T7OptionTriple // T7_option_label t = q},
-    Int.cast (T7_option_weight t.1)
+def T6_fiber_coefficient {R : Type*} [CommRing R] (q : T6LabelTriple) : R :=
+  ∑ t : {t : T6OptionTriple // T6_option_label t = q},
+    Int.cast (T6_option_weight t.1)
 
 theorem T7_option_polynomial_grouped {R : Type*} [CommRing R]
     (X Y Z : R) :
-    ∑ t : T7OptionTriple,
-        Int.cast (T7_option_weight t) * X ^ (T7_option_label t).1.val *
-          Y ^ (T7_option_label t).2.1.val * Z ^ (T7_option_label t).2.2.val =
-      ∑ q : T7LabelTriple,
-        T7_fiber_coefficient q * X ^ q.1.val * Y ^ q.2.1.val * Z ^ q.2.2.val := by
-  simpa [T7_fiber_coefficient, mul_assoc] using
-    (sum_mul_grouped_by_label T7_option_label
-      (fun t => Int.cast (T7_option_weight t))
-      (fun q : T7LabelTriple => X ^ q.1.val * Y ^ q.2.1.val * Z ^ q.2.2.val))
+    ∑ t : T6OptionTriple,
+        Int.cast (T6_option_weight t) * X ^ (T6_option_label t).1.val *
+          Y ^ (T6_option_label t).2.1.val * Z ^ (T6_option_label t).2.2.val =
+      ∑ q : T6LabelTriple,
+        T6_fiber_coefficient q * X ^ q.1.val * Y ^ q.2.1.val * Z ^ q.2.2.val := by
+  simpa [T6_fiber_coefficient, mul_assoc] using
+    (sum_mul_grouped_by_label T6_option_label
+      (fun t => Int.cast (T6_option_weight t))
+      (fun q : T6LabelTriple => X ^ q.1.val * Y ^ q.2.1.val * Z ^ q.2.2.val))
 
-theorem T7_fiber_coefficient_eq_indexedCoeff {R : Type*} [CommRing R]
-    (q : T7LabelTriple) :
-    T7_fiber_coefficient q =
-      (indexedCoeff T7₁ T7₂ T7₃ 7 q.1.val q.2.1.val q.2.2.val : R) := by
+theorem T6_fiber_coefficient_eq_indexedCoeff {R : Type*} [CommRing R]
+    (q : T6LabelTriple) :
+    T6_fiber_coefficient q =
+      (indexedCoeff T6₁ T6₂ T6₃ 6 q.1.val q.2.1.val q.2.2.val : R) := by
   classical
-  unfold T7_fiber_coefficient
-  rw [sum_subtype_eq_sum_ite (p := fun t : T7OptionTriple => T7_option_label t = q)
-    (f := fun t => Int.cast (T7_option_weight t))]
-  simp only [indexedCoeff, T7_option_label, T7_option_weight, T7₁_label,
-    T7₂_label, T7₃_label, Fin.ext_iff, Prod.ext_iff,
+  unfold T6_fiber_coefficient
+  rw [sum_subtype_eq_sum_ite (p := fun t : T6OptionTriple => T6_option_label t = q)
+    (f := fun t => Int.cast (T6_option_weight t))]
+  simp only [indexedCoeff, T6_option_label, T6_option_weight, T6₁_label,
+    T6₂_label, T6₃_label, Fin.ext_iff, Prod.ext_iff,
     Fintype.sum_prod_type, Int.cast_ite, Int.cast_mul]
   push_cast
   apply Finset.sum_congr rfl
@@ -291,26 +292,26 @@ theorem T7_fiber_coefficient_eq_indexedCoeff {R : Type*} [CommRing R]
   intro k hk
   split_ifs <;> simp_all
 
-theorem T7_indexed_coeff (x y z : Fin 3) :
-    indexedCoeff T7₁ T7₂ T7₃ 7 x.val y.val z.val = vandermondeSign x y z := by
+theorem T6_indexed_coeff (x y z : Fin 3) :
+    indexedCoeff T6₁ T6₂ T6₃ 6 x.val y.val z.val = vandermondeSign x y z := by
   fin_cases x <;> fin_cases y <;> fin_cases z <;> decide
 
-theorem T7_fiber_coefficient_eq_vandermonde {R : Type*} [CommRing R]
-    (q : T7LabelTriple) :
-    T7_fiber_coefficient q =
+theorem T6_fiber_coefficient_eq_vandermonde {R : Type*} [CommRing R]
+    (q : T6LabelTriple) :
+    T6_fiber_coefficient q =
       (vandermondeSign q.1.val q.2.1.val q.2.2.val : R) := by
-  rw [T7_fiber_coefficient_eq_indexedCoeff]
+  rw [T6_fiber_coefficient_eq_indexedCoeff]
   exact congrArg (fun n : ℤ => (n : R))
-    (T7_indexed_coeff q.1 q.2.1 q.2.2)
+    (T6_indexed_coeff q.1 q.2.1 q.2.2)
 
 theorem T7_option_polynomial_eq_vandermonde {R : Type*} [CommRing R]
     (X Y Z : R) :
-    ∑ t : T7OptionTriple,
-        Int.cast (T7_option_weight t) * X ^ (T7_option_label t).1.val *
-          Y ^ (T7_option_label t).2.1.val * Z ^ (T7_option_label t).2.2.val =
+    ∑ t : T6OptionTriple,
+        Int.cast (T6_option_weight t) * X ^ (T6_option_label t).1.val *
+          Y ^ (T6_option_label t).2.1.val * Z ^ (T6_option_label t).2.2.val =
       vandermondeEval X Y Z := by
   rw [T7_option_polynomial_grouped]
-  simp_rw [T7_fiber_coefficient_eq_vandermonde]
+  simp_rw [T6_fiber_coefficient_eq_vandermonde]
   simp [vandermondeEval, Fintype.sum_prod_type, mul_assoc]
 
 /-- The three source digit option polynomials (two D6 digits and one T7
@@ -324,9 +325,9 @@ theorem source_three_digit_option_polynomial_product {R : Type*} [CommRing R]
       (∑ t : D6OptionTriple,
         (D6_option_weight t : R) * (X 1) ^ (D6_option_label t).1.val *
           (Y 1) ^ (D6_option_label t).2.1.val * (Z 1) ^ (D6_option_label t).2.2.val) *
-      (∑ t : T7OptionTriple,
-        (T7_option_weight t : R) * (X 2) ^ (T7_option_label t).1.val *
-          (Y 2) ^ (T7_option_label t).2.1.val * (Z 2) ^ (T7_option_label t).2.2.val) =
+      (∑ t : T6OptionTriple,
+        (T6_option_weight t : R) * (X 2) ^ (T6_option_label t).1.val *
+          (Y 2) ^ (T6_option_label t).2.1.val * (Z 2) ^ (T6_option_label t).2.2.val) =
       vandermondeEval (X 0) (Y 0) (Z 0) *
         vandermondeEval (X 1) (Y 1) (Z 1) *
         vandermondeEval (X 2) (Y 2) (Z 2) := by
@@ -336,15 +337,15 @@ theorem source_three_digit_option_polynomial_product {R : Type*} [CommRing R]
 theorem indexed_digit_factor_product (x y z : Fin 3) :
     indexedCoeff D6₁ D6₂ D6₃ 5 x.val y.val z.val *
       indexedCoeff D6₁ D6₂ D6₃ 5 x.val y.val z.val *
-      indexedCoeff T7₁ T7₂ T7₃ 7 x.val y.val z.val =
+      indexedCoeff T6₁ T6₂ T6₃ 6 x.val y.val z.val =
         vandermondeSign x y z := by
-  rw [D6_indexed_coeff, T7_indexed_coeff]
+  rw [D6_indexed_coeff, T6_indexed_coeff]
   fin_cases x <;> fin_cases y <;> fin_cases z <;> decide
 
 theorem indexed_digit_factor_product_zmod (p : ℕ) (x y z : Fin 3) :
     ((indexedCoeff D6₁ D6₂ D6₃ 5 x.val y.val z.val : ℤ) : ZMod p) *
       ((indexedCoeff D6₁ D6₂ D6₃ 5 x.val y.val z.val : ℤ) : ZMod p) *
-      ((indexedCoeff T7₁ T7₂ T7₃ 7 x.val y.val z.val : ℤ) : ZMod p) =
+      ((indexedCoeff T6₁ T6₂ T6₃ 6 x.val y.val z.val : ℤ) : ZMod p) =
         (vandermondeSign x y z : ZMod p) := by
   simpa using congrArg (fun n : ℤ => (n : ZMod p))
     (indexed_digit_factor_product x y z)
@@ -370,8 +371,8 @@ theorem vandermondeSign_cube (x y z : Fin 3) :
 sign, exactly the digitwise coefficient product used in Lemma 3.1. -/
 theorem digit_factor_product (x y z : Fin 3) :
     coeff D6₁ D6₂ D6₃ 5 x y z * coeff D6₁ D6₂ D6₃ 5 x y z *
-      coeff T7₁ T7₂ T7₃ 7 x y z = vandermondeSign x y z := by
-  simp only [D6_coeff, T7_coeff]
+      coeff T6₁ T6₂ T6₃ 6 x y z = vandermondeSign x y z := by
+  simp only [D6_coeff, T6_coeff]
   simpa [pow_succ, pow_two, mul_assoc] using vandermondeSign_cube x y z
 
 /-- The coefficient is nonzero exactly on the six permutations of the
@@ -385,9 +386,9 @@ theorem D6_coeff_ne_zero_iff (x y z : Fin 3) :
     coeff D6₁ D6₂ D6₃ 5 x y z ≠ 0 ↔ x ≠ y ∧ x ≠ z ∧ y ≠ z := by
   rw [D6_coeff, vandermondeSign_ne_zero_iff]
 
-theorem T7_coeff_ne_zero_iff (x y z : Fin 3) :
-    coeff T7₁ T7₂ T7₃ 7 x y z ≠ 0 ↔ x ≠ y ∧ x ≠ z ∧ y ≠ z := by
-  rw [T7_coeff, vandermondeSign_ne_zero_iff]
+theorem T6_coeff_ne_zero_iff (x y z : Fin 3) :
+    coeff T6₁ T6₂ T6₃ 6 x y z ≠ 0 ↔ x ≠ y ∧ x ≠ z ∧ y ≠ z := by
+  rw [T6_coeff, vandermondeSign_ne_zero_iff]
 
 theorem D6_height : ∀ (i : Fin D6₁.length) (j : Fin D6₂.length) (l : Fin D6₃.length),
     D6₁[i].height + D6₂[j].height + D6₃[l].height ≤ 10 := by decide
@@ -411,122 +412,122 @@ theorem D6_zero_height_label :
     (∀ i : Fin D6₃.length, D6₃[i].height = 0 → D6₃[i].value = 2) := by decide
 
 /-- The T7 design's special control-column conditions (T2). -/
-theorem T7_control_conditions :
-    (∀ i : Fin T7₁.length, T7₁[i].height = 0 → T7₁[i].value = 2) ∧
-    (∀ i : Fin T7₂.length, 0 < T7₂[i].height) ∧
-    (∀ i : Fin T7₃.length, T7₃[i].height = 0 → T7₃[i].value = 2) := by decide
+theorem T6_control_conditions :
+    (∀ i : Fin T6₁.length, T6₁[i].height = 0 → T6₁[i].value = 2) ∧
+    (∀ i : Fin T6₂.length, 0 < T6₂[i].height) ∧
+    (∀ i : Fin T6₃.length, T6₃[i].height = 0 → T6₃[i].value = 2) := by decide
 
 /-- Exact upper bounds on positions in the encoded rows, as in the source. -/
 theorem row1_position_bound (μ : Fin 3)
-    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T7₁.length) :
+    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T6₁.length) :
     μ.val + 5 * D6₁[i₀].height + 30 * D6₁[i₁].height +
-      180 * T7₁[i₂].height ≤ 862 := by
+      180 * T6₁[i₂].height ≤ 862 := by
   fin_cases μ <;> fin_cases i₀ <;> fin_cases i₁ <;> fin_cases i₂ <;> decide
 
 theorem row2_position_bound (ν : Fin 3)
-    (i₀ i₁ : Fin D6₂.length) (i₂ : Fin T7₂.length) :
+    (i₀ i₁ : Fin D6₂.length) (i₂ : Fin T6₂.length) :
     ν.val + 5 * D6₂[i₀].height + 30 * D6₂[i₁].height +
-      180 * T7₂[i₂].height ≤ 1152 := by
+      180 * T6₂[i₂].height ≤ 972 := by
   fin_cases ν <;> fin_cases i₀ <;> fin_cases i₁ <;> fin_cases i₂ <;> decide
 
 theorem row3_position_bound (s : Fin 5)
-    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T7₃.length) :
+    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T6₃.length) :
     (4 - s.val) + 5 * D6₃[i₀].height + 30 * D6₃[i₁].height +
-      180 * T7₃[i₂].height ≤ 1044 := by
+      180 * T6₃[i₂].height ≤ 864 := by
   fin_cases s <;> fin_cases i₀ <;> fin_cases i₁ <;> fin_cases i₂ <;> decide
 
 /-- At row-one position zero, every nonnegative mixed-radix contribution
 vanishes; the corresponding three digit labels are therefore all 2. -/
 theorem row1_zero_position (μ : Fin 3)
-    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T7₁.length)
+    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T6₁.length)
     (hpos : μ.val + 5*D6₁[i₀].height + 30*D6₁[i₁].height +
-      180*T7₁[i₂].height = 0) :
+      180*T6₁[i₂].height = 0) :
     μ.val = 0 ∧ D6₁[i₀].height = 0 ∧ D6₁[i₁].height = 0 ∧
-      T7₁[i₂].height = 0 := by
+      T6₁[i₂].height = 0 := by
   omega
 
 theorem D6₁_height_zero_index (i : Fin D6₁.length)
     (h : D6₁[i].height = 0) : i.val = 3 := by
   fin_cases i <;> simp [D6₁] at h ⊢
 
-theorem T7₁_height_zero_index (i : Fin T7₁.length)
-    (h : T7₁[i].height = 0) : i.val = 2 := by
-  fin_cases i <;> simp [T7₁] at h ⊢
+theorem T6₁_height_zero_index (i : Fin T6₁.length)
+    (h : T6₁[i].height = 0) : i.val = 2 := by
+  fin_cases i <;> simp [T6₁] at h ⊢
 
 theorem row1_zero_position_labels (μ : Fin 3)
-    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T7₁.length)
+    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T6₁.length)
     (hpos : μ.val + 5*D6₁[i₀].height + 30*D6₁[i₁].height +
-      180*T7₁[i₂].height = 0) :
+      180*T6₁[i₂].height = 0) :
     μ.val = 0 ∧ i₀.val = 3 ∧ i₁.val = 3 ∧ i₂.val = 2 := by
   obtain ⟨hμ, h₀, h₁, h₂⟩ := row1_zero_position μ i₀ i₁ i₂ hpos
   exact ⟨hμ, D6₁_height_zero_index i₀ h₀,
-    D6₁_height_zero_index i₁ h₁, T7₁_height_zero_index i₂ h₂⟩
+    D6₁_height_zero_index i₁ h₁, T6₁_height_zero_index i₂ h₂⟩
 
 theorem row1_zero_position_sign (μ : Fin 3)
-    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T7₁.length)
+    (i₀ i₁ : Fin D6₁.length) (i₂ : Fin T6₁.length)
     (hpos : μ.val + 5*D6₁[i₀].height + 30*D6₁[i₁].height +
-      180*T7₁[i₂].height = 0) :
-    D6₁[i₀].sign * D6₁[i₁].sign * T7₁[i₂].sign = 1 := by
+      180*T6₁[i₂].height = 0) :
+    D6₁[i₀].sign * D6₁[i₁].sign * T6₁[i₂].sign = 1 := by
   obtain ⟨_, h₀, h₁, h₂⟩ := row1_zero_position μ i₀ i₁ i₂ hpos
   have h₀' : i₀ = ⟨3, by decide⟩ := Fin.ext (D6₁_height_zero_index i₀ h₀)
   have h₁' : i₁ = ⟨3, by decide⟩ := Fin.ext (D6₁_height_zero_index i₁ h₁)
-  have h₂' : i₂ = ⟨2, by decide⟩ := Fin.ext (T7₁_height_zero_index i₂ h₂)
+  have h₂' : i₂ = ⟨2, by decide⟩ := Fin.ext (T6₁_height_zero_index i₂ h₂)
   subst i₀
   subst i₁
   subst i₂
-  norm_num [D6₁, T7₁]
+  norm_num [D6₁, T6₁]
 
 theorem row2_zero_position_impossible (ν : Fin 3)
-    (i₀ i₁ : Fin D6₂.length) (i₂ : Fin T7₂.length)
+    (i₀ i₁ : Fin D6₂.length) (i₂ : Fin T6₂.length)
     (hpos : ν.val + 5*D6₂[i₀].height + 30*D6₂[i₁].height +
-      180*T7₂[i₂].height = 0) : False := by
-  have htop := T7_control_conditions.2.1 i₂
+      180*T6₂[i₂].height = 0) : False := by
+  have htop := T6_control_conditions.2.1 i₂
   omega
 
 theorem row3_zero_position (s : Fin 5)
-    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T7₃.length)
+    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T6₃.length)
     (hpos : (4-s.val) + 5*D6₃[i₀].height + 30*D6₃[i₁].height +
-      180*T7₃[i₂].height = 0) :
+      180*T6₃[i₂].height = 0) :
     s.val = 4 ∧ D6₃[i₀].height = 0 ∧ D6₃[i₁].height = 0 ∧
-      T7₃[i₂].height = 0 := by
+      T6₃[i₂].height = 0 := by
   omega
 
 theorem D6₃_height_zero_index (i : Fin D6₃.length)
     (h : D6₃[i].height = 0) : i.val = 3 := by
   fin_cases i <;> simp [D6₃] at h ⊢
 
-theorem T7₃_height_zero_index (i : Fin T7₃.length)
-    (h : T7₃[i].height = 0) : i.val = 3 := by
-  fin_cases i <;> simp [T7₃] at h ⊢
+theorem T6₃_height_zero_index (i : Fin T6₃.length)
+    (h : T6₃[i].height = 0) : i.val = 3 := by
+  fin_cases i <;> simp [T6₃] at h ⊢
 
 theorem row3_zero_position_labels (s : Fin 5)
-    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T7₃.length)
+    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T6₃.length)
     (hpos : (4-s.val) + 5*D6₃[i₀].height + 30*D6₃[i₁].height +
-      180*T7₃[i₂].height = 0) :
+      180*T6₃[i₂].height = 0) :
     s.val = 4 ∧ i₀.val = 3 ∧ i₁.val = 3 ∧ i₂.val = 3 := by
   obtain ⟨hs, h₀, h₁, h₂⟩ := row3_zero_position s i₀ i₁ i₂ hpos
   exact ⟨hs, D6₃_height_zero_index i₀ h₀,
-    D6₃_height_zero_index i₁ h₁, T7₃_height_zero_index i₂ h₂⟩
+    D6₃_height_zero_index i₁ h₁, T6₃_height_zero_index i₂ h₂⟩
 
 theorem row3_zero_position_sign (s : Fin 5)
-    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T7₃.length)
+    (i₀ i₁ : Fin D6₃.length) (i₂ : Fin T6₃.length)
     (hpos : (4-s.val) + 5*D6₃[i₀].height + 30*D6₃[i₁].height +
-      180*T7₃[i₂].height = 0) :
-    D6₃[i₀].sign * D6₃[i₁].sign * T7₃[i₂].sign = -1 := by
+      180*T6₃[i₂].height = 0) :
+    D6₃[i₀].sign * D6₃[i₁].sign * T6₃[i₂].sign = -1 := by
   obtain ⟨_, h₀, h₁, h₂⟩ := row3_zero_position s i₀ i₁ i₂ hpos
   have h₀' : i₀ = ⟨3, by decide⟩ := Fin.ext (D6₃_height_zero_index i₀ h₀)
   have h₁' : i₁ = ⟨3, by decide⟩ := Fin.ext (D6₃_height_zero_index i₁ h₁)
-  have h₂' : i₂ = ⟨3, by decide⟩ := Fin.ext (T7₃_height_zero_index i₂ h₂)
+  have h₂' : i₂ = ⟨3, by decide⟩ := Fin.ext (T6₃_height_zero_index i₂ h₂)
   subst i₀
   subst i₁
   subst i₂
-  norm_num [D6₃, T7₃]
+  norm_num [D6₃, T6₃]
 
 theorem D6_pair_height : ∀ (i : Fin D6₁.length) (j : Fin D6₃.length),
     D6₁[i].height + D6₃[j].height ≤ 8 := by decide
 
-theorem T7_no_control : ∀ (i : Fin T7₁.length) (j : Fin T7₃.length),
-    T7₁[i].height + T7₃[j].height ≠ 7 := by decide
+theorem T6_no_control : ∀ (i : Fin T6₁.length) (j : Fin T6₃.length),
+    T6₁[i].height + T6₃[j].height ≠ 6 := by decide
 
 /-- Mixed-radix extraction, including signed deviations and with no bound on the
 most significant digit. -/
@@ -542,20 +543,20 @@ theorem select_digits {t a b c : ℤ} (ht₁ : -4 ≤ t) (ht₂ : t ≤ 4)
   · rintro ⟨rfl, rfl, rfl, rfl⟩
     decide
 
-theorem target_position : 4 + 5 * 5 + 30 * 5 + 180 * 7 = (1440 : ℕ) - 1 := by decide
+theorem target_position : 4 + 5 * 5 + 30 * 5 + 180 * 6 = (1260 : ℕ) - 1 := by decide
 
 /-- Exact mixed-radix selection for three row terms: at total position
-1439, the trace digits must sum to four, the two D6 height sums to five,
+1259, the trace digits must sum to four, the two D6 height sums to five,
 and the T7 height sum to seven. -/
 theorem select_design_positions (μ ν s h₀ h₁ h₂ : ℕ)
     (hμ : μ ≤ 2) (hν : ν ≤ 2) (hs : s ≤ 4)
     (hh₀ : |(h₀ : ℤ) - 5| ≤ 5) (hh₁ : |(h₁ : ℤ) - 5| ≤ 5)
-    (hpos : μ + ν + (4 - s) + 5*h₀ + 30*h₁ + 180*h₂ = 1439) :
-    μ + ν = s ∧ h₀ = 5 ∧ h₁ = 5 ∧ h₂ = 7 := by
+    (hpos : μ + ν + (4 - s) + 5*h₀ + 30*h₁ + 180*h₂ = 1259) :
+    μ + ν = s ∧ h₀ = 5 ∧ h₁ = 5 ∧ h₂ = 6 := by
   let t : ℤ := (μ : ℤ) + ν - s
   let a : ℤ := (h₀ : ℤ) - 5
   let b : ℤ := (h₁ : ℤ) - 5
-  let c : ℤ := (h₂ : ℤ) - 7
+  let c : ℤ := (h₂ : ℤ) - 6
   have ht₁ : -4 ≤ t := by dsimp [t]; omega
   have ht₂ : t ≤ 4 := by dsimp [t]; omega
   have hha : -5 ≤ (h₀ : ℤ) - 5 ∧ (h₀ : ℤ) - 5 ≤ 5 := by
@@ -587,8 +588,8 @@ make the mixed-radix representation unique. -/
 theorem design_position_eq_iff (μ ν s h₀ h₁ h₂ : ℕ)
     (hμ : μ ≤ 2) (hν : ν ≤ 2) (hs : s ≤ 4)
     (hh₀ : |(h₀ : ℤ) - 5| ≤ 5) (hh₁ : |(h₁ : ℤ) - 5| ≤ 5) :
-    (μ + ν + (4 - s) + 5*h₀ + 30*h₁ + 180*h₂ = 1439) ↔
-      μ + ν = s ∧ h₀ = 5 ∧ h₁ = 5 ∧ h₂ = 7 := by
+    (μ + ν + (4 - s) + 5*h₀ + 30*h₁ + 180*h₂ = 1259) ↔
+      μ + ν = s ∧ h₀ = 5 ∧ h₁ = 5 ∧ h₂ = 6 := by
   constructor
   · intro hpos
     exact select_design_positions μ ν s h₀ h₁ h₂ hμ hν hs hh₀ hh₁ hpos
@@ -608,37 +609,37 @@ theorem select_control_digits (t a b c : ℤ)
 The trace heights here are the actual positions `μ` and `4-s`. -/
 theorem control_not_selected (μ t : ℕ) (hμ : μ ≤ 2) (ht : t ≤ 4)
     (i₀ i₁ : Fin D6₁.length) (j₀ j₁ : Fin D6₃.length)
-    (i₂ : Fin T7₁.length) (j₂ : Fin T7₃.length) :
+    (i₂ : Fin T6₁.length) (j₂ : Fin T6₃.length) :
     μ + t + 5*(D6₁[i₀].height + D6₃[j₀].height) +
       30*(D6₁[i₁].height + D6₃[j₁].height) +
-      180*(T7₁[i₂].height + T7₃[j₂].height) ≠ 1439 := by
+      180*(T6₁[i₂].height + T6₃[j₂].height) ≠ 1259 := by
   generalize ha : D6₁[i₀].height + D6₃[j₀].height = a
   generalize hb : D6₁[i₁].height + D6₃[j₁].height = b
-  generalize hc : T7₁[i₂].height + T7₃[j₂].height = c
+  generalize hc : T6₁[i₂].height + T6₃[j₂].height = c
   have ha' := D6_pair_height i₀ j₀
   have hb' := D6_pair_height i₁ j₁
-  have hc' := T7_no_control i₂ j₂
+  have hc' := T6_no_control i₂ j₂
   rw [ha] at ha'
   rw [hb] at hb'
   rw [hc] at hc'
   by_contra hne
-  have heq : μ + t + 5*a + 30*b + 180*c = 1439 := by omega
+  have heq : μ + t + 5*a + 30*b + 180*c = 1259 := by omega
   have htrace : -4 ≤ (μ : ℤ) + t - 4 ∧ (μ : ℤ) + t - 4 ≤ 2 := by omega
   have haBound : -5 ≤ (a : ℤ) - 5 ∧ (a : ℤ) - 5 ≤ 3 := by omega
   have hbBound : -5 ≤ (b : ℤ) - 5 ∧ (b : ℤ) - 5 ≤ 3 := by omega
   have hdigits : (μ : ℤ) + t - 4 + 5*((a : ℤ)-5) +
-      30*((b : ℤ)-5) + 180*((c : ℤ)-7) = 0 := by omega
+      30*((b : ℤ)-5) + 180*((c : ℤ)-6) = 0 := by omega
   have hselected := select_control_digits ((μ : ℤ) + t - 4)
-    ((a : ℤ)-5) ((b : ℤ)-5) ((c : ℤ)-7)
+    ((a : ℤ)-5) ((b : ℤ)-5) ((c : ℤ)-6)
     htrace.1 htrace.2 haBound.1 haBound.2 hbBound.1 hbBound.2 hdigits
   omega
 
 end Heilbronn.FrobeniusDigits
 
 #print axioms Heilbronn.FrobeniusDigits.D6_coeff
-#print axioms Heilbronn.FrobeniusDigits.T7_coeff
+#print axioms Heilbronn.FrobeniusDigits.T6_coeff
 #print axioms Heilbronn.FrobeniusDigits.D6_indexed_coeff
-#print axioms Heilbronn.FrobeniusDigits.T7_indexed_coeff
+#print axioms Heilbronn.FrobeniusDigits.T6_indexed_coeff
 #print axioms Heilbronn.FrobeniusDigits.indexed_digit_factor_product
 #print axioms Heilbronn.FrobeniusDigits.vandermondeSign_cube
 #print axioms Heilbronn.FrobeniusDigits.digit_factor_product
@@ -656,11 +657,11 @@ end Heilbronn.FrobeniusDigits
 #print axioms Heilbronn.FrobeniusDigits.digitwise_vandermonde_factorization
 #print axioms Heilbronn.FrobeniusDigits.vandermondeSign_ne_zero_iff
 #print axioms Heilbronn.FrobeniusDigits.D6_coeff_ne_zero_iff
-#print axioms Heilbronn.FrobeniusDigits.T7_coeff_ne_zero_iff
+#print axioms Heilbronn.FrobeniusDigits.T6_coeff_ne_zero_iff
 #print axioms Heilbronn.FrobeniusDigits.D6_height_deviation
 #print axioms Heilbronn.FrobeniusDigits.D6_option_height_le_four
 #print axioms Heilbronn.FrobeniusDigits.D6_zero_height_label
-#print axioms Heilbronn.FrobeniusDigits.T7_control_conditions
+#print axioms Heilbronn.FrobeniusDigits.T6_control_conditions
 #print axioms Heilbronn.FrobeniusDigits.select_design_positions
 #print axioms Heilbronn.FrobeniusDigits.design_position_eq_iff
 #print axioms Heilbronn.FrobeniusDigits.select_control_digits
