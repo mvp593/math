@@ -138,7 +138,7 @@ theorem oneNinth_repeatedRichBudget : OneNinthRepeatedRichBudget := by
     eventually_oneNinth_rank_tails, eventually_ge_atTop (5 : ℕ)]
       with k htail hlabel hD h32D hscale hp hk
   intro s o _
-  let p := 2 * (k : ℝ) ^ (-997 / 2000 : ℝ)
+  let p := 2 * (k : ℝ) ^ (-1997 / 4000 : ℝ)
   let hU := oneNinthSourceUniformCount_pos s
   obtain ⟨⟨hp0, hp1⟩, _⟩ := hp s (0 : Fin (s.D + 1))
   have hw := bernoulliWeight_nonneg (Key := OneNinthRankKey s) hp0 hp1
@@ -178,7 +178,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_sharp_outer
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (495499 / 4000000 : ℝ) :=
+    UniformTarget (992489 / 8000000 : ℝ) :=
   uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer oneNinth_repeatedRichBudget houter
 
 end OAI.QuantitativeVanDerWaerden
