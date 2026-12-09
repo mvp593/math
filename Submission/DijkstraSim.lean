@@ -736,22 +736,19 @@ theorem sq_log_lt_cap {st : State ℝ≥0} (hF : F0 G s st) :
   -- cap ≥ n+m+2 suffices for L² here because L² ≤ 2^L + 1 ≤ n + 1 < n+m+2 ≤ cap
   omega
 
-/-- `(⌊log₂ n⌋)³ < cap` at wordExp = 1: `L³ ≤ (2^L+1)² ≤ (n+m+2)² = cap` (strict via +1 slack handled by ≤ then <). -/
 theorem cube_log_lt_cap {st : State ℝ≥0} (hF : F0 G s st)
     (hcapEq : st.cap = (G.n + G.m + 2) ^ 2) :
-    (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) < st.cap := by
+    (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) < st.cap := by
   have hn0 : 0 < G.n := lt_of_le_of_lt (Nat.zero_le _) s.isLt
   have hpow : 2 ^ Nat.log 2 G.n ≤ G.n := Nat.pow_log_le_self 2 (by omega)
   have hsq := sq_le_pow_add_one (Nat.log 2 G.n)
-  have hbase : Nat.log 2 G.n ≤ G.n := Nat.log_le_self 2 G.n
   rw [hcapEq]
-  -- L³ ≤ (n+1)² < (n+m+2)² since L² ≤ n+1 and L ≤ n+1
-  have h1 : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) ≤
+  have h1 : (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) ≤
       (G.n + 1) * (G.n + 1) := by
-    have hh : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) =
-        ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * (Nat.log 2 G.n) := by ring
+    have hh : (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) =
+        ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) := by ring
     rw [hh]
-    apply Nat.mul_le_mul _ (by omega : Nat.log 2 G.n ≤ G.n + 1)
+    apply Nat.mul_le_mul _ (by omega)
     omega
   have h2 : (G.n + 1) * (G.n + 1) < (G.n + G.m + 2) ^ 2 := by
     have e : (G.n + G.m + 2) ^ 2 = (G.n + G.m + 2) * (G.n + G.m + 2) := by ring
@@ -769,7 +766,7 @@ theorem cube_log_lt_cap {st : State ℝ≥0} (hF : F0 G s st)
 theorem sqPa_runs (st : State ℝ≥0) (hF : F0 G s st) (hpa : st.w "pa" = Nat.log 2 G.n)
     (hcapEq : st.cap = (G.n + G.m + 2) ^ 2) :
     Runs realOps sqPa st (fun st' =>
-      F0 G s st' ∧ st'.w "pa" = (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) ∧
+      F0 G s st' ∧ st'.w "pa" = (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) ∧
       st'.cost ≤ st.cost + 2) := by
   have hmul1 : evalW st (mul (var "pa") (var "pa")) =
       some ((Nat.log 2 G.n) * (Nat.log 2 G.n)) := by
@@ -782,16 +779,14 @@ theorem sqPa_runs (st : State ℝ≥0) (hF : F0 G s st) (hpa : st.w "pa" = Nat.l
     rw [hst1]; simp [hpa]
   have ht21 : st1.w "t2" = (Nat.log 2 G.n) * (Nat.log 2 G.n) := by
     rw [hst1]; simp
-  have hmul2 : evalW st1 (mul (var "t2") (var "pa")) =
-      some ((Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n)) := by
+  have hmul2 : evalW st1 (mul (var "t2") (var "t2")) =
+      some ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n))) := by
     have ha : evalW st1 (var "t2") = some ((Nat.log 2 G.n) * (Nat.log 2 G.n)) := by rw [evalW_var, ht21]
-    have hb : evalW st1 (var "pa") = some (Nat.log 2 G.n) := by rw [evalW_var, hpa1]
-    have hlt : ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * (Nat.log 2 G.n) < st1.cap := by
+    have hb : evalW st1 (var "t2") = some ((Nat.log 2 G.n) * (Nat.log 2 G.n)) := by rw [evalW_var, ht21]
+    have hlt : ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) < st1.cap := by
       have hc : st1.cap = st.cap := rfl
       rw [hc]
       have hcc := cube_log_lt_cap hF hcapEq
-      have he : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) =
-          ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * (Nat.log 2 G.n) := by ring
       omega
     have := evalW_mul_of ha hb hlt
     simpa [Nat.mul_assoc] using this

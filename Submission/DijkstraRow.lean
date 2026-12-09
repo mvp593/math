@@ -52,11 +52,11 @@ theorem bf_branch_from (st : State ℝ≥0) (hF : F0 G s st) :
 
 /-- The dispatch test evaluated at the post-`calcPa` state. -/
 theorem test_eval {st1 : State ℝ≥0} (hF1 : F0 G s st1)
-    (hpa1 : st1.w "pa" = (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n)) :
+    (hpa1 : st1.w "pa" = (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n))) :
     evalW st1 (lt (var "pa") (div (var "m") (var "n")))
-      = some (if (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) < G.m / G.n then 1 else 0) := by
+      = some (if (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) < G.m / G.n then 1 else 0) := by
   have hcap1 : 1 < st1.cap := by have := hF1.hcap; omega
-  have hpaE : evalW st1 (var "pa") = some ((Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n)) := by rw [evalW_var, hpa1]
+  have hpaE : evalW st1 (var "pa") = some ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n))) := by rw [evalW_var, hpa1]
   have hmE : evalW st1 (var "m") = some G.m := by rw [evalW_var, hF1.hm]
   have hnE : evalW st1 (var "n") = some G.n := by rw [evalW_var, hF1.hn]
   have hnne : G.n ≠ 0 := by have := s.isLt; omega
@@ -66,7 +66,7 @@ theorem test_eval {st1 : State ℝ≥0} (hF1 : F0 G s st1)
 
 /-- `calcPa` then the dispatch test, in one step: the branch bodies both start at the state
 `st1.charge 1`. -/
-theorem prog_runs_dij (hdiv : G.m / G.n ≤ (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n)) :
+theorem prog_runs_dij (hdiv : G.m / G.n ≤ (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n))) :
     Runs realOps prog (initState p1 G s) (fun r => r.Solves G s ∧
       r.cost ≤ 4 * Nat.log 2 G.n + 8 + 1 + (4 * G.n + 3 * G.m + 9) + (6 * G.m + 2) + 4
         + (12 * rk 0 + 13) + (Kc G * (2 * G.m + 3) + 1)) := by
@@ -87,7 +87,7 @@ theorem prog_runs_dij (hdiv : G.m / G.n ≤ (Nat.log 2 G.n) * (Nat.log 2 G.n) * 
   omega
 
 /-- The same run on the Bellman–Ford side of the dispatch. -/
-theorem prog_runs_bf (hdiv : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) < G.m / G.n) :
+theorem prog_runs_bf (hdiv : (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) < G.m / G.n) :
     Runs realOps prog (initState p1 G s) (fun r => r.Solves G s ∧
       r.cost ≤ 4 * Nat.log 2 G.n + 8 + 1 + 2 * G.n + 4 + (9 * G.m + 4) * G.n + 1) := by
   refine runs_seq ((calcPa_runs (G := G) (s := s) (initState p1 G s)
@@ -141,21 +141,21 @@ theorem three_mul_lt_pow (hn : G.n < 2 ^ (L + 1)) : 3 * G.n * (L + 1) < 2 ^ (2 *
     _ < 4 * (2 ^ (L + 1) * 2 ^ (L + 1)) := h4
     _ = 2 ^ (2 * L + 4) := h5
 
-theorem mul_cube_lt_pow (hn : G.n < 2 ^ (L + 1)) :
-    G.n * (L + 1) * (L + 1) * (L + 1) < 2 ^ (4 * L + 6) := by
+theorem mul_quartic_lt_pow (hn : G.n < 2 ^ (L + 1)) :
+    G.n * (L + 1) * (L + 1) * (L + 1) * (L + 1) < 2 ^ (5 * L + 8) := by
   have hA : G.n ≤ 2 ^ (L + 1) := Nat.le_of_lt hn
-  have hC : (L + 1) * (L + 1) * (L + 1) ≤ (2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1) := by
-    have hsq := sq_le_pow_add_one (L + 1)
-    have hle : L + 1 ≤ 2 ^ (L + 1) + 1 := by
-      have := le_two_pow L; omega
-    nlinarith [hsq, hle, Nat.zero_le (L+1)]
-  have step1 : G.n * (L + 1) * (L + 1) * (L + 1) ≤
+  have hsq := sq_le_pow_add_one (L + 1)
+  have h2 : (L + 1) * (L + 1) ≤ 2 ^ (L + 1) + 1 := hsq
+  have h4 : (L + 1) * (L + 1) * (L + 1) * (L + 1) ≤ (2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1) := by
+    have hh : (L + 1) * (L + 1) * (L + 1) * (L + 1) = ((L + 1) * (L + 1)) * ((L + 1) * (L + 1)) := by ring
+    rw [hh]
+    exact Nat.mul_le_mul h2 h2
+  have step1 : G.n * (L + 1) * (L + 1) * (L + 1) * (L + 1) ≤
       2 ^ (L + 1) * ((2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1)) := by
-    calc G.n * (L + 1) * (L + 1) * (L + 1) = G.n * ((L + 1) * (L + 1) * (L + 1)) := by ring
-      _ ≤ 2 ^ (L + 1) * ((2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1)) := Nat.mul_le_mul hA hC
-  have step2 : 2 ^ (L + 1) * ((2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1)) < 2 ^ (4 * L + 6) := by
-    have e1 : 2 ^ (L + 1) * 2 ^ (L + 1) * 2 ^ (L + 1) = 2 ^ (3 * L + 3) := by
-      rw [← pow_add, ← pow_add]; congr 1; omega
+    calc G.n * (L + 1) * (L + 1) * (L + 1) * (L + 1) =
+        G.n * ((L + 1) * (L + 1) * (L + 1) * (L + 1)) := by ring
+      _ ≤ 2 ^ (L + 1) * ((2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1)) := Nat.mul_le_mul hA h4
+  have step2 : 2 ^ (L + 1) * ((2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1)) < 2 ^ (5 * L + 8) := by
     have hexpand : (2 ^ (L + 1) + 1) * (2 ^ (L + 1) + 1) ≤ 4 * (2 ^ (L + 1) * 2 ^ (L + 1)) := by
       have hp : 1 ≤ 2 ^ (L + 1) := Nat.one_le_two_pow
       nlinarith [hp, Nat.mul_le_mul_right (2 ^ (L + 1)) hp]
@@ -165,47 +165,46 @@ theorem mul_cube_lt_pow (hn : G.n < 2 ^ (L + 1)) :
     have heq : 2 ^ (L + 1) * (4 * (2 ^ (L + 1) * 2 ^ (L + 1))) = 2 ^ (3 * L + 5) := by
       have hring : 2 ^ (L + 1) * (4 * (2 ^ (L + 1) * 2 ^ (L + 1))) =
           (2 ^ (L + 1) * 2 ^ (L + 1) * 2 ^ (L + 1)) * 4 := by ring
-      rw [hring, e1]
-      rw [show (3 * L + 5) = (3 * L + 3) + 2 by omega, pow_add]
+      have e1 : 2 ^ (L + 1) * 2 ^ (L + 1) * 2 ^ (L + 1) = 2 ^ (3 * L + 3) := by
+        rw [← pow_add, ← pow_add]; congr 1; omega
+      rw [hring, e1, show (3 * L + 5) = (3 * L + 3) + 2 by omega, pow_add]
       norm_num; ring
-    have hlt : 2 ^ (3 * L + 5) < 2 ^ (4 * L + 6) := by
+    have hlt : 2 ^ (3 * L + 5) < 2 ^ (5 * L + 8) := by
       apply Nat.pow_lt_pow_right (by norm_num); omega
     exact lt_of_le_of_lt hle1 (by rw [heq]; exact hlt)
   exact lt_of_le_of_lt step1 step2
 
-/-- The Nat log cap: `log₂(m+2) ≤ 4·log₂n + 5` when `m + 2 ≤ 3n(⌊log₂n⌋+1)³`. -/
-theorem log_m_add_two (h : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) :
-    Nat.log 2 (G.m + 2) ≤ 4 * Nat.log 2 G.n + 7 := by
+/-- The Nat log cap: `log₂(m+2) ≤ 5·log₂n + 9` when `m + 2 ≤ 3n(⌊log₂n⌋+1)⁴`. -/
+theorem log_m_add_two (h : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) :
+    Nat.log 2 (G.m + 2) ≤ 5 * Nat.log 2 G.n + 9 := by
   have hnlt : G.n < 2 ^ (Nat.log 2 G.n + 1) := by
     have := Nat.lt_pow_succ_log_self (b := 2) (by norm_num) G.n
     simpa [Nat.succ_eq_add_one] using this
-  have hlt1 : G.m + 2 < 2 ^ (4 * Nat.log 2 G.n + 8) := by
-    have hle := mul_cube_lt_pow (G := G) (L := Nat.log 2 G.n) hnlt
-    have h3eq : 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) =
-        3 * (G.n * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by ring
-    have h4 : 3 * (G.n * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) <
-        3 * 2 ^ (4 * Nat.log 2 G.n + 6) := by
-      exact Nat.mul_lt_mul_of_pos_left hle (by norm_num)
-    -- 3x overshoots target exponent by one more: use +7 target instead in statement? Adjust: prove <2^(4L+7) and conclude ≤4L+6 via log_lt
-    have h5 : 3 * 2 ^ (4 * Nat.log 2 G.n + 6) ≤ 2 ^ (4 * Nat.log 2 G.n + 8) := by
-      have e : 2 ^ (4 * Nat.log 2 G.n + 8) = 4 * 2 ^ (4 * Nat.log 2 G.n + 6) := by
-        rw [show 4 * Nat.log 2 G.n + 8 = (4 * Nat.log 2 G.n + 6) + 2 by omega, pow_add]
+  have hlt1 : G.m + 2 < 2 ^ (5 * Nat.log 2 G.n + 10) := by
+    have hle := mul_quartic_lt_pow (G := G) (L := Nat.log 2 G.n) hnlt
+    have h4 : 3 * (G.n * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) <
+        3 * 2 ^ (5 * Nat.log 2 G.n + 8) :=
+      Nat.mul_lt_mul_of_pos_left hle (by norm_num)
+    have h5 : 3 * 2 ^ (5 * Nat.log 2 G.n + 8) ≤ 2 ^ (5 * Nat.log 2 G.n + 10) := by
+      have e : 2 ^ (5 * Nat.log 2 G.n + 10) = 4 * 2 ^ (5 * Nat.log 2 G.n + 8) := by
+        rw [show 5 * Nat.log 2 G.n + 10 = (5 * Nat.log 2 G.n + 8) + 2 by omega, pow_add]
         norm_num; ring
       rw [e]
-      have hpos : 0 < 2 ^ (4 * Nat.log 2 G.n + 6) := by positivity
+      have hpos : 0 < 2 ^ (5 * Nat.log 2 G.n + 8) := by positivity
       omega
+    have h3eq : 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) =
+        3 * (G.n * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by ring
     rw [h3eq] at h
     omega
   have hpos : G.m + 2 ≠ 0 := by omega
-  have hlog := Nat.log_lt_of_lt_pow (b := 2) (x := 4 * Nat.log 2 G.n + 8)
-    hpos (lt_of_lt_of_le hlt1 (by apply Nat.pow_le_pow_right (by norm_num); omega))
+  have hlog := Nat.log_lt_of_lt_pow (b := 2) (x := 5 * Nat.log 2 G.n + 10) hpos hlt1
   omega
 
-/-- `Kc G ≤ 120·⌊log₂ n⌋ + 243` on the dispatch's Dijkstra side (log₂(m+2) ≤ 4L+7). -/
-theorem Kc_le (h : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) :
-    Kc G ≤ 120 * Nat.log 2 G.n + 243 := by
-  have h3 : Nat.log 2 (G.m + 2) ≤ 4 * Nat.log 2 G.n + 7 := le_trans (log_m_add_two (G := G) h) (by omega)
-  have h2 : Nat.log 2 (G.m + 1) ≤ 4 * Nat.log 2 G.n + 7 :=
+/-- `Kc G ≤ 150·⌊log₂ n⌋ + 273` (log₂(m+2) ≤ 5L+9). -/
+theorem Kc_le (h : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) :
+    Kc G ≤ 150 * Nat.log 2 G.n + 303 := by
+  have h3 : Nat.log 2 (G.m + 2) ≤ 5 * Nat.log 2 G.n + 9 := log_m_add_two (G := G) h
+  have h2 : Nat.log 2 (G.m + 1) ≤ 5 * Nat.log 2 G.n + 9 :=
     le_trans (Nat.log_mono_right (by omega)) h3
   have h4 : rkD (G.m + 1) 0 = Nat.log 2 (G.m + 1) := rkD_zero _
   have h5 : rk (G.m + 1) = Nat.log 2 (G.m + 2) := rfl
@@ -238,53 +237,67 @@ theorem L_le_one_five (hn : 16 ≤ G.n) :
 /-! ## The real-arithmetic cores (pure `ℝ`) -/
 
 theorem arith_clause1 {n m L ℓ : ℝ} (hn : 16 ≤ n) (hl : 2.7 ≤ ℓ) (hL0 : 0 ≤ L)
-    (hLb : L ≤ 1.5 * ℓ) (hm0 : 0 ≤ m) (hm : m ≤ n * (L * L * L)) :
-    4 * L + 9 * m + 4 * n + 38 + (120 * L + 243) * (2 * m + 3) ≤ 4000 * (n * ℓ ^ 4) := by
+    (hLb : L ≤ 1.5 * ℓ) (hm0 : 0 ≤ m) (hm : m ≤ n * (L * L * L * L)) :
+    4 * L + 9 * m + 4 * n + 38 + (150 * L + 303) * (2 * m + 3) ≤ 20000 * (n * ℓ ^ 5) := by
   have hn0 : 0 ≤ n := by linarith
   have hl0 : 0 ≤ ℓ := by linarith
   have hl1 : 1 ≤ ℓ := by linarith
   have hn1 : 1 ≤ n := by linarith
   have hℓ2 : (1 : ℝ) ≤ ℓ * ℓ := by nlinarith
-  have hℓ4 : (1 : ℝ) ≤ ℓ * ℓ * ℓ * ℓ := by
-    have h := mul_le_mul hℓ2 hℓ2 (by norm_num : (0:ℝ) ≤ (1:ℝ)) (le_trans (by norm_num : (0:ℝ) ≤ 1) hℓ2)
-    nlinarith [h]
-  have h1 : (1 : ℝ) ≤ n * (ℓ * ℓ * ℓ * ℓ) := by
-    have h := mul_le_mul hn1 hℓ4 (by norm_num : (0:ℝ) ≤ 1) hn0
+  have hℓ5 : (1 : ℝ) ≤ ℓ * ℓ * ℓ * ℓ * ℓ := by
+    have h2 : (1:ℝ) ≤ (ℓ*ℓ) * (ℓ*ℓ) := by
+      have h := mul_le_mul hℓ2 hℓ2 (by norm_num : (0:ℝ) ≤ 1) (le_trans (by norm_num) hℓ2)
+      simpa using h
+    have h3 : (1:ℝ) ≤ ℓ * ((ℓ*ℓ) * (ℓ*ℓ)) := by
+      have h := mul_le_mul hl1 h2 (by norm_num : (0:ℝ) ≤ 1) hl0
+      simpa using h
+    have he : ℓ * ((ℓ*ℓ) * (ℓ*ℓ)) = ℓ * ℓ * ℓ * ℓ * ℓ := by ring
+    rw [← he]; exact h3
+  have h1 : (1 : ℝ) ≤ n * (ℓ * ℓ * ℓ * ℓ * ℓ) := by
+    have h := mul_le_mul hn1 hℓ5 (by norm_num : (0:ℝ) ≤ 1) hn0
     simpa [mul_assoc] using h
-  have hnn : n ≤ n * (ℓ * ℓ * ℓ * ℓ) := by
-    have h := mul_le_mul_of_nonneg_left hℓ4 hn0
+  have hnn : n ≤ n * (ℓ * ℓ * ℓ * ℓ * ℓ) := by
+    have h := mul_le_mul_of_nonneg_left hℓ5 hn0
     simpa using h
-  have hLs : L * L ≤ 2.25 * (ℓ * ℓ) := by
-    have h := mul_self_le_mul_self hL0 hLb
-    nlinarith [h]
-  have hL3 : L * L * L ≤ 3.375 * (ℓ * ℓ * ℓ) := by
-    have h1 : L * L * L ≤ (1.5 * ℓ) * (1.5 * ℓ) * (1.5 * ℓ) := by
-      apply mul_le_mul (mul_le_mul hLb hLb hL0 (by linarith)) hLb (by positivity) (by positivity)
+  have hL4 : L * L * L * L ≤ 5.0625 * (ℓ * ℓ * ℓ * ℓ) := by
+    have h1 : L * L * L * L ≤ (1.5 * ℓ) * (1.5 * ℓ) * (1.5 * ℓ) * (1.5 * ℓ) := by
+      apply mul_le_mul (mul_le_mul (mul_le_mul hLb hLb hL0 (by linarith)) hLb (by positivity) (by positivity)) hLb (by positivity) (by positivity)
     nlinarith [h1]
-  have hm_le : m ≤ 4 * (n * (ℓ * ℓ * ℓ * ℓ)) := by
-    have hle : n * (ℓ * ℓ * ℓ) ≤ n * (ℓ * ℓ * ℓ * ℓ) := by
-      have hh : ℓ * ℓ * ℓ ≤ ℓ * ℓ * ℓ * ℓ := by nlinarith [hℓ2, hl1]
+  have hm_le : m ≤ 6 * (n * (ℓ * ℓ * ℓ * ℓ * ℓ)) := by
+    have hle : n * (ℓ * ℓ * ℓ * ℓ) ≤ n * (ℓ * ℓ * ℓ * ℓ * ℓ) := by
+      have hh : ℓ * ℓ * ℓ * ℓ ≤ ℓ * ℓ * ℓ * ℓ * ℓ := by nlinarith [hℓ2, hl1]
       exact mul_le_mul_of_nonneg_left hh hn0
-    calc m ≤ n * (L * L * L) := hm
-      _ ≤ n * (3.375 * (ℓ * ℓ * ℓ)) := mul_le_mul_of_nonneg_left hL3 hn0
-      _ ≤ 4 * (n * (ℓ * ℓ * ℓ * ℓ)) := by nlinarith [hle, hn0, h1]
-  have hLm : L * m ≤ 6 * (n * (ℓ * ℓ * ℓ * ℓ)) := by
-    have h1 : L * m ≤ 1.5 * ℓ * (n * (L * L * L)) := mul_le_mul hLb hm (by positivity) (by linarith : (0:ℝ) ≤ 1.5 * ℓ)
-    have hstep : (1.5 : ℝ) * ℓ * (n * (L * L * L)) ≤ 1.5 * ℓ * (n * (3.375 * (ℓ * ℓ * ℓ))) := by
+    calc m ≤ n * (L * L * L * L) := hm
+      _ ≤ n * (5.0625 * (ℓ * ℓ * ℓ * ℓ)) := mul_le_mul_of_nonneg_left hL4 hn0
+      _ ≤ 6 * (n * (ℓ * ℓ * ℓ * ℓ * ℓ)) := by nlinarith [hle, hn0, h1]
+  have hLm : L * m ≤ 9 * (n * (ℓ * ℓ * ℓ * ℓ * ℓ)) := by
+    have h1 : L * m ≤ 1.5 * ℓ * (n * (L * L * L * L)) := mul_le_mul hLb hm (by positivity) (by linarith : (0:ℝ) ≤ 1.5 * ℓ)
+    have hstep : (1.5 : ℝ) * ℓ * (n * (L * L * L * L)) ≤ 1.5 * ℓ * (n * (5.0625 * (ℓ * ℓ * ℓ * ℓ))) := by
       apply mul_le_mul_of_nonneg_left _ (by linarith : (0:ℝ) ≤ 1.5 * ℓ)
-      exact mul_le_mul_of_nonneg_left hL3 hn0
-    nlinarith [hstep, h1, hn0, hl0, hℓ2, hℓ4]
-  have hLle : L ≤ 4 * (n * (ℓ * ℓ * ℓ * ℓ)) := by
+      exact mul_le_mul_of_nonneg_left hL4 hn0
+    have heq : (1.5 : ℝ) * ℓ * (n * (5.0625 * (ℓ * ℓ * ℓ * ℓ))) = 7.59375 * (n * (ℓ * ℓ * ℓ * ℓ * ℓ)) := by ring
+    nlinarith [hstep, h1, heq, h1]
+  have hLle : L ≤ 6 * (n * (ℓ * ℓ * ℓ * ℓ * ℓ)) := by
     have hh : (1 : ℝ) ≤ n * ℓ := by
       have := mul_le_mul hn1 hl1 (by norm_num : (0:ℝ) ≤ 1) hn0
       simpa using this
-    nlinarith [hLb, hh, hn0, hl0, hℓ2, hℓ4, h1]
+    have hprod : (1:ℝ) ≤ (n * ℓ) * (ℓ * ℓ * ℓ * ℓ) := by
+      have h4 : (1:ℝ) ≤ ℓ * ℓ * ℓ * ℓ := by nlinarith [hℓ2, hl1]
+      have h := mul_le_mul hh h4 (by norm_num : (0:ℝ) ≤ 1) (le_trans (by norm_num : (0:ℝ) ≤ 1) hh)
+      simpa using h
+    have heq : (n * ℓ) * (ℓ * ℓ * ℓ * ℓ) = n * (ℓ * ℓ * ℓ * ℓ * ℓ) := by ring
+    have hle : ℓ ≤ n * (ℓ * ℓ * ℓ * ℓ * ℓ) := by
+      have hge : (1:ℝ) ≤ n * (ℓ * ℓ * ℓ * ℓ) := by
+        have h := mul_le_mul hn1 (show (1:ℝ) ≤ ℓ * ℓ * ℓ * ℓ by nlinarith [hℓ2, hl1]) (by norm_num : (0:ℝ) ≤ 1) hn0
+        simpa [mul_assoc] using h
+      nlinarith [hge, hl0, hn0, hℓ2]
+    linarith [hLb, hle]
   nlinarith [hm_le, hLm, h1, hnn, hn0, hl1, hLle]
 
 /-- The polynomial fallback on the Dijkstra side: `Kc ≤ 60n+123` gives `≤ 968·(n+1)(m+1)`. -/
 theorem arith_clause2_dij {n m L : ℝ} (hn : 0 ≤ n) (hm0 : 0 ≤ m) (hL0 : 0 ≤ L) (hL : L ≤ n) :
-    4 * L + 9 * m + 4 * n + 38 + (120 * n + 243) * (2 * m + 3)
-      ≤ 4000 * (n + 1) * (m + 1) := by
+    4 * L + 9 * m + 4 * n + 38 + (150 * n + 303) * (2 * m + 3)
+      ≤ 20000 * (n + 1) * (m + 1) := by
   have h1 : (1 : ℝ) ≤ (n + 1) * (m + 1) := by nlinarith
   have hn1 : n ≤ (n + 1) * (m + 1) := by nlinarith
   have hm1 : m ≤ (n + 1) * (m + 1) := by nlinarith
@@ -293,7 +306,7 @@ theorem arith_clause2_dij {n m L : ℝ} (hn : 0 ≤ n) (hm0 : 0 ≤ m) (hL0 : 0 
 
 /-- The polynomial fallback on the Bellman–Ford side. -/
 theorem arith_clause2_bf {n m L : ℝ} (hn : 0 ≤ n) (hm0 : 0 ≤ m) (hL0 : 0 ≤ L) (hL : L ≤ n) :
-    4 * L + 9 * m * n + 6 * n + 14 ≤ 4000 * (n + 1) * (m + 1) := by
+    4 * L + 9 * m * n + 6 * n + 14 ≤ 20000 * (n + 1) * (m + 1) := by
   have h1 : (1 : ℝ) ≤ (n + 1) * (m + 1) := by nlinarith
   have hn1 : n ≤ (n + 1) * (m + 1) := by nlinarith
   have hnm : n * m ≤ (n + 1) * (m + 1) := by nlinarith
@@ -302,13 +315,13 @@ theorem arith_clause2_bf {n m L : ℝ} (hn : 0 ≤ n) (hm0 : 0 ≤ m) (hL0 : 0 �
 /-! ## The row's cap and time at the row exponents -/
 
 theorem cap_one_one (n : ℕ) :
-    Cap ((1 : ℚ) / 1) ((3 : ℚ) / 1) n = (n : ℝ) * ((Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ)) := by
-  have hfloor : ⌊((Nat.log 2 n : ℕ) : ℝ) ^ (((3 : ℚ) / 1 : ℚ) : ℝ)⌋₊ =
-      (Nat.log 2 n) * (Nat.log 2 n) * (Nat.log 2 n) := by
-    have h3 : (((3 : ℚ) / 1 : ℚ) : ℝ) = (3 : ℝ) := by norm_num
-    rw [h3, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    have hcast : ((Nat.log 2 n : ℕ) : ℝ) ^ 3 =
-        (((Nat.log 2 n) * (Nat.log 2 n) * (Nat.log 2 n) : ℕ) : ℝ) := by push_cast; ring
+    Cap ((1 : ℚ) / 1) ((4 : ℚ) / 1) n = (n : ℝ) * ((Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ) * ((Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ))) := by
+  have hfloor : ⌊((Nat.log 2 n : ℕ) : ℝ) ^ (((4 : ℚ) / 1 : ℚ) : ℝ)⌋₊ =
+      (Nat.log 2 n) * (Nat.log 2 n) * ((Nat.log 2 n) * (Nat.log 2 n)) := by
+    have h4 : (((4 : ℚ) / 1 : ℚ) : ℝ) = (4 : ℝ) := by norm_num
+    rw [h4, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    have hcast : ((Nat.log 2 n : ℕ) : ℝ) ^ 4 =
+        (((Nat.log 2 n) * (Nat.log 2 n) * ((Nat.log 2 n) * (Nat.log 2 n)) : ℕ) : ℝ) := by push_cast; ring
     rw [hcast]
     exact Nat.floor_natCast _
   unfold Cap
@@ -319,17 +332,17 @@ theorem cap_one_one (n : ℕ) :
   ring
 
 theorem time_one_two_zero (n : ℕ) :
-    Time ((1 : ℚ) / 1) ((4 : ℚ) / 1) ((0 : ℚ) / 1) n
-      = (n : ℝ) * (Real.log (n : ℝ)) ^ 4 := by
+    Time ((1 : ℚ) / 1) ((5 : ℚ) / 1) ((0 : ℚ) / 1) n
+      = (n : ℝ) * (Real.log (n : ℝ)) ^ 5 := by
   have h1 : (((1 : ℚ) / 1 : ℚ) : ℝ) = (1 : ℝ) := by norm_num
-  have h4 : (((4 : ℚ) / 1 : ℚ) : ℝ) = (4 : ℝ) := by norm_num
+  have h5 : (((5 : ℚ) / 1 : ℚ) : ℝ) = (5 : ℝ) := by norm_num
   have h0 : (((0 : ℚ) / 1 : ℚ) : ℝ) = (0 : ℝ) := by norm_num
   unfold Time
-  rw [h1, h4, h0, Real.rpow_one, Real.rpow_zero, mul_one]
-  rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  rw [h1, h5, h0, Real.rpow_one, Real.rpow_zero, mul_one]
+  rw [show (5 : ℝ) = ((5 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
 
 theorem sparse_one_one {n m : ℕ} :
-    Sparse ((1 : ℚ) / 1) ((3 : ℚ) / 1) n m ↔ (m : ℝ) ≤ (n : ℝ) * ((Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ)) := by
+    Sparse ((1 : ℚ) / 1) ((4 : ℚ) / 1) n m ↔ (m : ℝ) ≤ (n : ℝ) * ((Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ) * ((Nat.log 2 n : ℝ) * (Nat.log 2 n : ℝ))) := by
   rw [Sparse, cap_one_one]
 
 /-! ## The two `Bound` clauses -/
@@ -346,49 +359,63 @@ theorem log_ge (hn : 16 ≤ G.n) : (2.7 : ℝ) ≤ Real.log (G.n : ℝ) := by
 
 /-- Clause 1: the row bound `2000·n·(log n)³` at `m ≤ n·⌊log₂ n⌋²`, `n ≥ 16`. -/
 theorem clause1 : ∀ (G : Graph) (s : Fin G.n), 16 ≤ G.n →
-    Sparse ((1 : ℚ) / 1) ((3 : ℚ) / 1) G.n G.m →
-    CorrectWithin p1 G s (4000 * Time ((1 : ℚ) / 1) ((4 : ℚ) / 1) ((0 : ℚ) / 1) G.n) := by
+    Sparse ((1 : ℚ) / 1) ((4 : ℚ) / 1) G.n G.m →
+    CorrectWithin p1 G s (20000 * Time ((1 : ℚ) / 1) ((5 : ℚ) / 1) ((0 : ℚ) / 1) G.n) := by
   intro G s hn hsp
-  have htime : Time ((1 : ℚ) / 1) ((4 : ℚ) / 1) ((0 : ℚ) / 1) G.n
-      = (G.n : ℝ) * (Real.log (G.n : ℝ)) ^ 4 := time_one_two_zero G.n
-  have hsp' : (G.m : ℝ) ≤ (G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ)) := sparse_one_one.mp hsp
-  have hmN : G.m ≤ G.n * ((Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n)) := by
-    have h2 : ((G.m : ℝ) ≤ (G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ))) := hsp'
-    have hcast : ((G.n * ((Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n)) : ℕ) : ℝ) =
-        (G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ)) := by push_cast; ring
+  have htime : Time ((1 : ℚ) / 1) ((5 : ℚ) / 1) ((0 : ℚ) / 1) G.n
+      = (G.n : ℝ) * (Real.log (G.n : ℝ)) ^ 5 := time_one_two_zero G.n
+  have hsp' : (G.m : ℝ) ≤ (G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ))) := sparse_one_one.mp hsp
+  have hmN : G.m ≤ G.n * ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n))) := by
+    have h2 : ((G.m : ℝ) ≤ (G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ)))) := hsp'
+    have hcast : ((G.n * ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n))) : ℕ) : ℝ) =
+        (G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ))) := by push_cast; ring
     rw [← hcast] at h2
     exact_mod_cast h2
   have hnR : (16 : ℝ) ≤ (G.n : ℝ) := by exact_mod_cast hn
-  have hm3 : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by
+  have hm3 : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by
     have hn1 : 1 ≤ G.n := by omega
-    have hL1 : 1 ≤ Nat.log 2 G.n + 1 := by omega
-    nlinarith [hmN]
-  have hKc : Kc G ≤ 120 * Nat.log 2 G.n + 243 := Kc_le (G := G) hm3
-  have hdiv : G.m / G.n ≤ (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) := Nat.div_le_of_le_mul hmN
+    have hpow : (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) ≤
+        (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by
+      have h2 : (Nat.log 2 G.n) * (Nat.log 2 G.n) ≤ (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) :=
+        Nat.mul_le_mul (by omega) (by omega)
+      exact Nat.mul_le_mul h2 h2
+    have hmul : G.n * ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n))) ≤
+        G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) :=
+      Nat.mul_le_mul_left _ hpow
+    have he1 : 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) =
+        3 * (G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)))) := by ring
+    rw [he1]
+    nlinarith [hmN, hmul, hn1, Nat.mul_le_mul_left 3 hmul]
+  have hKc : Kc G ≤ 150 * Nat.log 2 G.n + 303 := Kc_le (G := G) hm3
+  have hdiv : G.m / G.n ≤ (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) := Nat.div_le_of_le_mul hmN
   obtain ⟨fuel, r, hr, hsv, hc⟩ := prog_runs_dij (G := G) (s := s) hdiv
   refine ⟨fuel, r, hr, hsv, ?_⟩
   rw [htime]
   have hrk0 : rk 0 = 0 := rfl
   have hmul := Nat.mul_le_mul_right (2 * G.m + 3) hKc
   have hcostN : r.cost ≤ 4 * Nat.log 2 G.n + 9 * G.m + 4 * G.n + 38
-      + (120 * Nat.log 2 G.n + 243) * (2 * G.m + 3) := by omega
+      + (150 * Nat.log 2 G.n + 303) * (2 * G.m + 3) := by omega
   have hcostR : (r.cost : ℝ) ≤ ((4 * Nat.log 2 G.n + 9 * G.m + 4 * G.n + 38
-      + (120 * Nat.log 2 G.n + 243) * (2 * G.m + 3) : ℕ) : ℝ) := by exact_mod_cast hcostN
+      + (150 * Nat.log 2 G.n + 303) * (2 * G.m + 3) : ℕ) : ℝ) := by exact_mod_cast hcostN
   push_cast at hcostR
-  have hspR : (G.m : ℝ) ≤ (G.n : ℝ) * (((Nat.log 2 G.n : ℝ)) * ((Nat.log 2 G.n : ℝ)) * ((Nat.log 2 G.n : ℝ))) := hsp'
+  have hspR : (G.m : ℝ) ≤ (G.n : ℝ) * (((Nat.log 2 G.n : ℝ)) * ((Nat.log 2 G.n : ℝ)) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ))) := hsp'
+  have hspR2 : (G.m : ℝ) ≤ (G.n : ℝ) * (((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ)) * (Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ)) := by
+    have he : (G.n : ℝ) * (((Nat.log 2 G.n : ℝ)) * ((Nat.log 2 G.n : ℝ)) * ((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ))) =
+        (G.n : ℝ) * (((Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ)) * (Nat.log 2 G.n : ℝ) * (Nat.log 2 G.n : ℝ)) := by ring
+    rw [← he]; exact hsp'
   exact le_trans hcostR (arith_clause1 hnR (log_ge (G := G) hn) (by positivity)
-    (L_le_one_five hn) (by positivity) hspR)
+    (L_le_one_five hn) (by positivity) hspR2)
 
 /-- Clause 2: the polynomial fallback `2000·(n+1)(m+1)` on every graph. -/
 theorem clause2 : ∀ (G : Graph) (s : Fin G.n),
-    CorrectWithin p1 G s (4000 * ((G.n : ℝ) + 1) * ((G.m : ℝ) + 1)) := by
+    CorrectWithin p1 G s (20000 * ((G.n : ℝ) + 1) * ((G.m : ℝ) + 1)) := by
   intro G s
   have hnR : (0 : ℝ) ≤ (G.n : ℝ) := Nat.cast_nonneg _
   have hmR : (0 : ℝ) ≤ (G.m : ℝ) := Nat.cast_nonneg _
   have hL0 : (0 : ℝ) ≤ (Nat.log 2 G.n : ℝ) := by positivity
   have hLle : (Nat.log 2 G.n : ℝ) ≤ (G.n : ℝ) := Nat.cast_le.mpr (Nat.log_le_self 2 G.n)
   have hnpos : 0 < G.n := by have := s.isLt; omega
-  by_cases hdiv : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) < G.m / G.n
+  by_cases hdiv : (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) < G.m / G.n
   · -- Bellman–Ford
     obtain ⟨fuel, r, hr, hsv, hc⟩ := prog_runs_bf (G := G) (s := s) hdiv
     refine ⟨fuel, r, hr, hsv, ?_⟩
@@ -401,31 +428,52 @@ theorem clause2 : ∀ (G : Graph) (s : Fin G.n),
     exact le_trans hcostR (arith_clause2_bf hnR hmR hL0 hLle)
   · -- Dijkstra
     push_neg at hdiv
-    have hmN : G.m < ((Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) + 1) * G.n := by
+    have hmN : G.m < ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) + 1) * G.n := by
       have h := Nat.div_lt_iff_lt_mul hnpos |>.mp (Nat.lt_succ_of_le hdiv)
       simpa [Nat.add_comm] using h
-    have hm3 : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by
-      nlinarith [hmN, hnpos, Nat.zero_le (Nat.log 2 G.n)]
-    have hKc : Kc G ≤ 120 * Nat.log 2 G.n + 243 := Kc_le (G := G) hm3
-    have hKcn : Kc G ≤ 120 * G.n + 243 := by
+    have hm3 : G.m + 2 ≤ 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by
+      have hpow : (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) ≤
+          (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by
+        have h2 : (Nat.log 2 G.n) * (Nat.log 2 G.n) ≤ (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) :=
+          Nat.mul_le_mul (by omega) (by omega)
+        exact Nat.mul_le_mul h2 h2
+      have hge1 : (Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) + 1 ≤
+          (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) := by
+        have h2 : (Nat.log 2 G.n) * (Nat.log 2 G.n) + 1 ≤ (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) := by
+          nlinarith [Nat.zero_le (Nat.log 2 G.n)]
+        have h3 : (Nat.log 2 G.n) * (Nat.log 2 G.n) ≤ (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) :=
+          Nat.mul_le_mul (by omega) (by omega)
+        nlinarith [h2, h3, Nat.zero_le ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)))]
+      have hmul : G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) ≥
+          ((Nat.log 2 G.n) * (Nat.log 2 G.n) * ((Nat.log 2 G.n) * (Nat.log 2 G.n)) + 1) * G.n := by
+        have he : G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) =
+            ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1))) * G.n := by ring
+        rw [he]
+        exact Nat.mul_le_mul_right _ hge1
+      have he1 : 3 * G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)) =
+          3 * (G.n * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1) * ((Nat.log 2 G.n + 1) * (Nat.log 2 G.n + 1)))) := by ring
+      rw [he1]
+      nlinarith [hmN, hmul, hnpos]
+    have hKc : Kc G ≤ 150 * Nat.log 2 G.n + 303 := Kc_le (G := G) hm3
+    have hKcn : Kc G ≤ 150 * G.n + 303 := by
       have hLn : Nat.log 2 G.n ≤ G.n := Nat.log_le_self 2 G.n
-      have := Nat.mul_le_mul_left 120 hLn
+      have := Nat.mul_le_mul_left 150 hLn
       omega
     obtain ⟨fuel, r, hr, hsv, hc⟩ := prog_runs_dij (G := G) (s := s) hdiv
     refine ⟨fuel, r, hr, hsv, ?_⟩
     have hrk0 : rk 0 = 0 := rfl
     have hmul := Nat.mul_le_mul_right (2 * G.m + 3) hKcn
     have hcostN : r.cost ≤ 4 * Nat.log 2 G.n + 9 * G.m + 4 * G.n + 38
-        + (120 * G.n + 243) * (2 * G.m + 3) := by omega
+        + (150 * G.n + 303) * (2 * G.m + 3) := by omega
     have hcostR : (r.cost : ℝ) ≤ ((4 * Nat.log 2 G.n + 9 * G.m + 4 * G.n + 38
-        + (120 * G.n + 243) * (2 * G.m + 3) : ℕ) : ℝ) := by exact_mod_cast hcostN
+        + (150 * G.n + 303) * (2 * G.m + 3) : ℕ) : ℝ) := by exact_mod_cast hcostN
     push_cast at hcostR
     exact le_trans hcostR (arith_clause2_dij hnR hmR hL0 hLle)
 
 /-- **The row**: `Bound 1 3 1 4 0`. -/
 theorem dijkstra_bound :
-    Bound ((1 : ℚ) / 1) ((3 : ℚ) / 1) ((1 : ℚ) / 1) ((4 : ℚ) / 1) ((0 : ℚ) / 1) := by
-  refine ⟨p1, ?_, 4000, by norm_num, 16, by norm_num, clause1, clause2⟩
+    Bound ((1 : ℚ) / 1) ((4 : ℚ) / 1) ((1 : ℚ) / 1) ((5 : ℚ) / 1) ((0 : ℚ) / 1) := by
+  refine ⟨p1, ?_, 20000, by norm_num, 16, by norm_num, clause1, clause2⟩
   intro G s
   obtain ⟨f, r, hr, hs, _⟩ := clause2 G s
   exact ⟨f, r, hr, hs⟩
