@@ -12,9 +12,9 @@ noncomputable section
 entropy little-o of the new heavy threshold. -/
 theorem eventually_oneNinth_sharp_word_log_small :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ s : OneNinthPrimeScale k,
-      Real.log (oneNinthSourceWordBoundReal s) ≤ (k : ℝ) ^ (99 / 100 : ℝ) / 16000000 := by
+      Real.log (oneNinthSourceWordBoundReal s) ≤ (k : ℝ) ^ (99 / 100 : ℝ) / 128000000 := by
   have hsmall := Scaling.eventually_rpow_log_le
-    (a := 197 / 200) (b := 99 / 100) (C := 280) (eps := 1 / 16000000)
+    (a := 197 / 200) (b := 99 / 100) (C := 280) (eps := 1 / 128000000)
     (by norm_num) (by norm_num) (by norm_num)
   filter_upwards [hsmall,
       OneNinthPrimeScale.eventually_mesh_label_card_le,
@@ -173,7 +173,7 @@ theorem eventually_oneNinth_sharp_word_log_small :
       _ ≤ 70 * (4 * (k : ℝ) ^ (197 / 200 : ℝ) * Real.log k) := by
             gcongr
       _ = 280 * (k : ℝ) ^ (197 / 200 : ℝ) * Real.log k := by ring
-  have hsmall' : 280 * (k : ℝ) ^ (197 / 200 : ℝ) * Real.log k ≤ (k : ℝ) ^ (99 / 100 : ℝ) / 16000000 := by
+  have hsmall' : 280 * (k : ℝ) ^ (197 / 200 : ℝ) * Real.log k ≤ (k : ℝ) ^ (99 / 100 : ℝ) / 128000000 := by
     simpa [div_eq_mul_inv, mul_comm] using hsmall
   exact hwordlog.trans (hprod.trans hsmall')
 
@@ -182,18 +182,18 @@ theorem eventually_oneNinth_sharp_local_budget :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ s : OneNinthPrimeScale k,
       (∑ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
         (((16005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
-          Real.exp (-(h : ℝ) / 80000)) ≤ 1 / (8 * k) := by
+          Real.exp (-(h : ℝ) / 320000)) ≤ 1 / (8 * k) := by
   have hdecay := Scaling.tendsto_rpow_mul_exp_neg_rpow
-    (a := 2) (b := 1 / 160000) (t := 49 / 100) (by norm_num) (by norm_num)
+    (a := 2) (b := 1 / 640000) (t := 49 / 100) (by norm_num) (by norm_num)
   have htail : ∀ᶠ k : ℕ in Filter.atTop,
-      16 * (k : ℝ) ^ 2 * Real.exp (-(k : ℝ) ^ (49 / 100 : ℝ) / 160000) < 1 := by
+      16 * (k : ℝ) ^ 2 * Real.exp (-(k : ℝ) ^ (49 / 100 : ℝ) / 640000) < 1 := by
     have h := (hdecay.const_mul (16 : ℝ)).eventually
       (Iio_mem_nhds (by norm_num : (16 : ℝ) * 0 < 1))
     filter_upwards [h] with k hk
     simpa [Real.rpow_one, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using hk
   have hlog := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
-      (eventually_ge_atTop (6720000 : ℝ))
+      (eventually_ge_atTop (26880000 : ℝ))
   have hlog1 := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
       (eventually_ge_atTop (1 : ℝ))
@@ -202,7 +202,7 @@ theorem eventually_oneNinth_sharp_local_budget :
   intro s
   have hkR : (64020 : ℝ) ≤ k := by exact_mod_cast hk
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
-  have hlogk : 6720000 ≤ Real.log (k : ℝ) := by simpa using hlog
+  have hlogk : 26880000 ≤ Real.log (k : ℝ) := by simpa using hlog
   have hlogk1 : 1 ≤ Real.log (k : ℝ) := by simpa using hlog1
   have hDreal : (s.D : ℝ) ≤ k := by exact_mod_cast hD s
   have hscaleEq : (shortRunCodeScale k : ℝ) = (s.D : ℝ) *
@@ -225,7 +225,7 @@ theorem eventually_oneNinth_sharp_local_budget :
     lt_of_lt_of_le (Real.rpow_pos_of_pos (by exact_mod_cast (by omega : 0 < k)) _) hscalePow
   have hlocalTerm : ∀ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
       (((16005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
-        Real.exp (-(h : ℝ) / 80000) ≤ Real.exp (-(h : ℝ) / 160000) := by
+        Real.exp (-(h : ℝ) / 320000) ≤ Real.exp (-(h : ℝ) / 640000) := by
     intro h hh
     have hh' := Finset.mem_Ioc.mp hh
     have hDpos : (0 : ℝ) < s.D := by
@@ -260,11 +260,11 @@ theorem eventually_oneNinth_sharp_local_budget :
       exact_mod_cast hh'.1.le
     have hhh : (s.D : ℝ) * (Real.log k) ^ 2 ≤ (h : ℝ) :=
       hscaleFloor.trans hscaleLeh
-    have hlogFactor : 42 * Real.log k ≤ (Real.log k) ^ 2 / 160000 := by
+    have hlogFactor : 42 * Real.log k ≤ (Real.log k) ^ 2 / 640000 := by
       have h := hlogk
       nlinarith
     have hcount : (14 * (s.D : ℝ)) * Real.log (16005 * (s.D : ℝ) * h) ≤
-        (h : ℝ) / 160000 := by
+        (h : ℝ) / 640000 := by
       calc
         _ ≤ 42 * (s.D : ℝ) * Real.log k := by
           have hc : 0 ≤ (14 : ℝ) * (s.D : ℝ) := by positivity
@@ -273,15 +273,15 @@ theorem eventually_oneNinth_sharp_local_budget :
             _ ≤ (14 * (s.D : ℝ)) * (3 * Real.log k) :=
               mul_le_mul_of_nonneg_left hlogBase hc
             _ = _ := by ring
-        _ ≤ (s.D : ℝ) * ((Real.log k) ^ 2 / 160000) := by
+        _ ≤ (s.D : ℝ) * ((Real.log k) ^ 2 / 640000) := by
           calc
             _ = (s.D : ℝ) * (42 * Real.log k) := by ring
             _ ≤ _ := mul_le_mul_of_nonneg_left hlogFactor (by positivity)
-        _ ≤ (h : ℝ) / 160000 := by
+        _ ≤ (h : ℝ) / 640000 := by
           calc
-            _ = ((s.D : ℝ) * (Real.log k) ^ 2) / 160000 := by ring
-            _ ≤ (h : ℝ) / 160000 :=
-              (div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 160000)).2 hhh
+            _ = ((s.D : ℝ) * (Real.log k) ^ 2) / 640000 := by ring
+            _ ≤ (h : ℝ) / 640000 :=
+              (div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 640000)).2 hhh
     have hpowcast : (((16005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) =
         (16005 * (s.D : ℝ) * h) ^ ((14 * s.D : ℕ) : ℝ) := by
       rw [Nat.cast_pow, ← Real.rpow_natCast]
@@ -290,8 +290,8 @@ theorem eventually_oneNinth_sharp_local_budget :
     apply Real.exp_le_exp.mpr
     calc
       _ = (14 * (s.D : ℝ)) * Real.log (16005 * (s.D : ℝ) * h) -
-          (h : ℝ) / 80000 := by norm_num [Nat.cast_mul]; ring
-      _ ≤ -(h : ℝ) / 160000 := by nlinarith [hcount]
+          (h : ℝ) / 320000 := by norm_num [Nat.cast_mul]; ring
+      _ ≤ -(h : ℝ) / 640000 := by nlinarith [hcount]
   have hcard : (Finset.Ioc (shortRunCodeScale k) (2 * k)).card ≤ 2 * k := by
     have hsub : Finset.Ioc (shortRunCodeScale k) (2 * k) ⊆ Finset.Icc 1 (2 * k) := by
       intro h hh
@@ -306,19 +306,19 @@ theorem eventually_oneNinth_sharp_local_budget :
     exact_mod_cast hcard
   calc
     _ ≤ ∑ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
-        Real.exp (-(h : ℝ) / 160000) := Finset.sum_le_sum hlocalTerm
+        Real.exp (-(h : ℝ) / 640000) := Finset.sum_le_sum hlocalTerm
     _ ≤ ∑ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
-        Real.exp (-(shortRunCodeScale k : ℝ) / 160000) := by
+        Real.exp (-(shortRunCodeScale k : ℝ) / 640000) := by
       apply Finset.sum_le_sum
       intro h hh
       apply Real.exp_le_exp.mpr
       have hle : (shortRunCodeScale k : ℝ) ≤ h := by exact_mod_cast (Finset.mem_Ioc.mp hh).1.le
       nlinarith
     _ = ((Finset.Ioc (shortRunCodeScale k) (2 * k)).card : ℝ) *
-        Real.exp (-(shortRunCodeScale k : ℝ) / 160000) := by simp
-    _ ≤ 2 * (k : ℝ) * Real.exp (-(k : ℝ) ^ (49 / 100 : ℝ) / 160000) := by
-      have hexp : Real.exp (-(shortRunCodeScale k : ℝ) / 160000) ≤
-          Real.exp (-(k : ℝ) ^ (49 / 100 : ℝ) / 160000) := by
+        Real.exp (-(shortRunCodeScale k : ℝ) / 640000) := by simp
+    _ ≤ 2 * (k : ℝ) * Real.exp (-(k : ℝ) ^ (49 / 100 : ℝ) / 640000) := by
+      have hexp : Real.exp (-(shortRunCodeScale k : ℝ) / 640000) ≤
+          Real.exp (-(k : ℝ) ^ (49 / 100 : ℝ) / 640000) := by
         apply Real.exp_le_exp.mpr
         nlinarith
       gcongr
@@ -328,9 +328,9 @@ theorem eventually_oneNinth_sharp_local_budget :
 
 /-- The sharp threshold grows while leaving a remainder of at most `k/200`. -/
 theorem eventually_oneNinth_sharp_threshold_bound :
-    ∀ᶠ k : ℕ in atTop, 400 * oneNinthSharpThreshold k ≤ k := by
+    ∀ᶠ k : ℕ in atTop, 1600 * oneNinthSharpThreshold k ≤ k := by
   filter_upwards [Scaling.eventually_rpow_le (a := 99 / 100) (b := 1)
-    (C := 800) (eps := 1) (by norm_num) (by norm_num) (by norm_num),
+    (C := 3200) (eps := 1) (by norm_num) (by norm_num) (by norm_num),
     eventually_ge_atTop (1 : ℕ)] with k hpow hk
   have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hl := Nat.ceil_lt_add_one (Real.rpow_nonneg (Nat.cast_nonneg k) (99 / 100 : ℝ))
@@ -338,24 +338,24 @@ theorem eventually_oneNinth_sharp_threshold_bound :
   have hc : (oneNinthSharpThreshold k : ℝ) ≤ 2 * (k : ℝ) ^ (99 / 100 : ℝ) := by
     unfold oneNinthSharpThreshold
     linarith
-  have hpow' : 800 * (k : ℝ) ^ (99 / 100 : ℝ) ≤ k := by simpa using hpow
-  have hfinal := (mul_le_mul_of_nonneg_left hc (by norm_num : (0 : ℝ) ≤ 400)).trans
-    (show 400 * (2 * (k : ℝ) ^ (99 / 100 : ℝ)) ≤ k by simpa only [← mul_assoc, show (400 : ℝ) * 2 = 800 by norm_num] using hpow')
+  have hpow' : 3200 * (k : ℝ) ^ (99 / 100 : ℝ) ≤ k := by simpa using hpow
+  have hfinal := (mul_le_mul_of_nonneg_left hc (by norm_num : (0 : ℝ) ≤ 1600)).trans
+    (show 1600 * (2 * (k : ℝ) ^ (99 / 100 : ℝ)) ≤ k by simpa only [← mul_assoc, show (1600 : ℝ) * 2 = 3200 by norm_num] using hpow')
   exact_mod_cast hfinal
 
 /-- Scalar margins for the smaller sharp-event weights; the short-event
 margin uses the same weight as the inherited three-family proof. -/
 theorem eventually_oneNinth_sharp_scalar_margins :
     ∀ᶠ k : ℕ in atTop,
-      (2 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 80000) ∧
-      (2 + Real.log 2 ≤ (oneNinthSharpThreshold k : ℝ) / 8000000) := by
+      (2 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 320000) ∧
+      (2 + Real.log 2 ≤ (oneNinthSharpThreshold k : ℝ) / 64000000) := by
   have hlog := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually_ge_atTop 1
   filter_upwards [hlog,
     Scaling.eventually_le_nat_rpow (by norm_num : (0 : ℝ) < 49 / 100)
-      (80000 * (2 + Real.log 2)),
+      (320000 * (2 + Real.log 2)),
     Scaling.eventually_le_nat_rpow (by norm_num : (0 : ℝ) < 99 / 100)
-      (8000000 * (2 + Real.log 2))] with k hk ha hb
+      (64000000 * (2 + Real.log 2))] with k hk ha hb
   have hshort := shortRunCodeScale_ge_dimension k hk
   have hthreshold : (k : ℝ) ^ (99 / 100 : ℝ) ≤ (oneNinthSharpThreshold k : ℝ) := Nat.le_ceil _
   constructor <;> linarith
@@ -366,17 +366,17 @@ theorem eventually_oneNinth_sharp_outside_budget :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k, ∀ T : ℕ,
       (T : ℝ) ≤ oneNinthSourceWordBoundReal s →
       ((2 * (k : ℝ) + 1) * (T : ℝ)) *
-        Real.exp (-(oneNinthSharpThreshold k : ℝ) / 8000000) ≤ 1 / (8 * k) := by
+        Real.exp (-(oneNinthSharpThreshold k : ℝ) / 64000000) ≤ 1 / (8 * k) := by
   have hdecay := Scaling.tendsto_rpow_mul_exp_neg_rpow
-    (a := 2) (b := 1 / 16000000) (t := 99 / 100) (by norm_num) (by norm_num)
+    (a := 2) (b := 1 / 128000000) (t := 99 / 100) (by norm_num) (by norm_num)
   have htail := (hdecay.const_mul (24 : ℝ)).eventually
     (Iio_mem_nhds (by norm_num : (24 : ℝ) * 0 < 1))
   filter_upwards [eventually_oneNinth_sharp_word_log_small, htail, eventually_ge_atTop (1 : ℕ)]
     with k hword htail hk
   intro s T hT
-  let x : ℝ := (k : ℝ) ^ (99 / 100 : ℝ) / 16000000
+  let x : ℝ := (k : ℝ) ^ (99 / 100 : ℝ) / 128000000
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hthreshold : 2 * x ≤ (oneNinthSharpThreshold k : ℝ) / 8000000 := by
+  have hthreshold : 2 * x ≤ (oneNinthSharpThreshold k : ℝ) / 64000000 := by
     have hceil : (k : ℝ) ^ (99 / 100 : ℝ) ≤ (oneNinthSharpThreshold k : ℝ) := Nat.le_ceil _
     dsimp [x]
     linarith
@@ -387,7 +387,7 @@ theorem eventually_oneNinth_sharp_outside_budget :
     exact Real.exp_le_exp.mpr (hword s))
   have hf : (2 * (k : ℝ) + 1) ≤ 3 * k := by linarith
   have htail' : 24 * ((k : ℝ) ^ (2 : ℕ) * Real.exp (-x)) < 1 := by
-    have he : -(1 / 16000000 : ℝ) * (k : ℝ) ^ (99 / 100 : ℝ) = -x := by dsimp [x]; ring
+    have he : -(1 / 128000000 : ℝ) * (k : ℝ) ^ (99 / 100 : ℝ) = -x := by dsimp [x]; ring
     have hp : (k : ℝ) ^ (2 : ℝ) = (k : ℝ) ^ (2 : ℕ) := by
       exact Real.rpow_natCast _ 2
     simpa only [hp, he] using htail
