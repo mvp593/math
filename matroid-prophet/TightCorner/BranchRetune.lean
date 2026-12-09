@@ -3,7 +3,7 @@ import TightCorner.ExactFraction
 import TightCorner.RecordSeed
 
 /-! The T and C masks keep the record rate `t`. Only the independent shared
-branch coin changes: one code out of its 17-bit block select the
+branch coin changes: one code out of its 16-bit block selects the
 fine-grid maximum branch, which pays the maximum-label deficit after phase averaging. -/
 
 namespace TightCorner
@@ -11,27 +11,46 @@ namespace TightCorner
 /-- The number of codes that select the maximum branch. -/
 def improvedBranchCut : ℕ := 1
 
-def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 17
+def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 16
 
 noncomputable def improvedBranch {n : ℕ} (r : RecordSeed n) : Bool :=
   decide (recordBitCode (recordBranchBits r) < improvedBranchCut)
 
 /-- The original exact coefficient, times the increased main-branch probability ratio. -/
-def improvedRatio : ℚ := recordRatio * ((1 - improvedBranchProb) / (1 - t))
+def exactImprovedRatio : ℚ := recordRatio * ((1 - improvedBranchProb) / (1 - t))
 
-theorem improvedRatio_eq : improvedRatio = recordRatio * (262142 / 262121) := by
-  unfold improvedRatio
+theorem exactImprovedRatio_eq : exactImprovedRatio = recordRatio * (262140 / 262121) := by
+  unfold exactImprovedRatio
   congr 1
   norm_num [improvedBranchProb, improvedBranchCut, t]
 
+/-- The claimed ratio: the 12-significant-digit decimal 5.15160165981e-10,
+in particular a short rational (12-digit numerator). It is ≤ the exact
+1024-phase coefficient `exactImprovedRatio` (proved below by kernel
+computation on the defining expression, never by expansion), and > the
+previously published ratios. This short constant — not an expansion — is
+what the main theorem and `Race.bound` state, so editing it breaks the proof. -/
+def improvedRatio : ℚ := 515160165981 / 10 ^ 21
+
+theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRatio := by
+  unfold improvedRatio exactImprovedRatio recordRatio
+  rw [show (1 - improvedBranchProb) / (1 - t) = 262140 / 262121 by
+    norm_num [improvedBranchProb, improvedBranchCut, t]]
+  unfold coeff B slack loss gamma epsilon bY
+  norm_num [h, phases, K, nu]
+  decide +kernel
+
 theorem recordRatio_lt_improvedRatio : recordRatio < improvedRatio := by
-  rw [improvedRatio_eq]
-  have hp : 0 < recordRatio := lt_trans (by positivity) recordRatio_gt_legacySharp
-  simpa only [mul_one] using mul_lt_mul_of_pos_left (by norm_num : (1 : ℚ) < 262142 / 262121) hp
+  unfold improvedRatio recordRatio
+  unfold coeff B slack loss gamma epsilon bY
+  norm_num [h, phases, K, nu]
+  decide +kernel
 
 theorem previousRatio_lt_improvedRatio : recordRatio * (262136 / 262121) < improvedRatio := by
-  rw [improvedRatio_eq]
-  exact mul_lt_mul_of_pos_left (by norm_num) (lt_trans (by positivity) recordRatio_gt_legacySharp)
+  unfold improvedRatio recordRatio
+  unfold coeff B slack loss gamma epsilon bY
+  norm_num [h, phases, K, nu]
+  decide +kernel
 
 theorem improved_branch_cancels_rat :
     (1 - improvedBranchProb) * (t * (gamma * (kappa : ℚ) + a0) / K) *

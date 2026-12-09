@@ -101,8 +101,8 @@ private theorem improved_average_cancels :
 
 private theorem improved_phase_average_coeff_eq :
     ((1 - (improvedBranchProb : ℝ)) * chenMainCoeff) * (1 - ((theta : ℝ) ^ phases)⁻¹) /
-      ((phases : ℝ) * ((theta : ℝ) - 1)) = (improvedRatio : ℝ) := by
-  simp only [improvedRatio, Rat.cast_div, Rat.cast_mul, Rat.cast_sub, Rat.cast_one]
+      ((phases : ℝ) * ((theta : ℝ) - 1)) = (exactImprovedRatio : ℝ) := by
+  simp only [exactImprovedRatio, Rat.cast_div, Rat.cast_mul, Rat.cast_sub, Rat.cast_one]
   rw [← chen_phase_average_coeff_eq, chenPhaseCoeff, div_mul_div_comm]
   let a := (1 - (improvedBranchProb : ℝ)) * chenMainCoeff * (1 - ((theta : ℝ) ^ phases)⁻¹)
   have he : (1 - (t : ℝ)) * chenMainCoeff * (1 - ((theta : ℝ) ^ phases)⁻¹) *
@@ -113,7 +113,7 @@ private theorem improved_phase_average_coeff_eq :
 
 /-- The fine-grid maximum branch pays the coarse-grid deficit in aggregate,
 so cancellation no longer requires a large branch probability in each phase. -/
-theorem chen_improved_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
+private theorem chen_improved_average_lower_exact {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
     (hw : ∀ e, 0 ≤ w e) (m : Fin phases → ℝ) (fine : ℝ) (main : Fin phases → ℝ)
     (maximum : ℝ) (hfine : 0 ≤ fine)
     (hm : (∑ q, m q) ≤ ((theta : ℝ) / ((theta : ℝ) - 1)) * fine)
@@ -121,7 +121,7 @@ theorem chen_improved_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights
       chenMainCoeff * optimum M (fun e => phaseRound (theta : ℝ) phases q.val (w e)) -
         chenMaxDeficit * m q ≤ main q)
     (hmax : fine / 4 ≤ maximum) :
-    (improvedRatio : ℝ) * optimum M w ≤
+    (exactImprovedRatio : ℝ) * optimum M w ≤
       (∑ q : Fin phases, ((1 - (improvedBranchProb : ℝ)) * main q +
         (improvedBranchProb : ℝ) * maximum)) / (phases : ℝ) := by
   have hθ : 1 < (theta : ℝ) := by norm_num [theta]
@@ -157,6 +157,24 @@ theorem chen_improved_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights
   rw [he, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
   linear_combination hp + hma + hloss + hcash + hrecover
+
+/-- The stated bound at the short coefficient, by monotonicity from the exact coefficient. -/
+theorem chen_improved_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
+    (hw : ∀ e, 0 ≤ w e) (m : Fin phases → ℝ) (fine : ℝ) (main : Fin phases → ℝ)
+    (maximum : ℝ) (hfine : 0 ≤ fine)
+    (hm : (∑ q, m q) ≤ ((theta : ℝ) / ((theta : ℝ) - 1)) * fine)
+    (hmain : ∀ q : Fin phases,
+      chenMainCoeff * optimum M (fun e => phaseRound (theta : ℝ) phases q.val (w e)) -
+        chenMaxDeficit * m q ≤ main q)
+    (hmax : fine / 4 ≤ maximum) :
+    (improvedRatio : ℝ) * optimum M w ≤
+      (∑ q : Fin phases, ((1 - (improvedBranchProb : ℝ)) * main q +
+        (improvedBranchProb : ℝ) * maximum)) / (phases : ℝ) := by
+  have hexact := chen_improved_average_lower_exact M w hw m fine main maximum hfine hm hmain hmax
+  have hle : (improvedRatio : ℝ) ≤ (exactImprovedRatio : ℝ) :=
+    Rat.cast_le.mpr improvedRatio_le_exactImprovedRatio
+  have hnn : 0 ≤ optimum M w := optimum_nonneg M w
+  exact (mul_le_mul_of_nonneg_right hle hnn).trans hexact
 
 end TightCorner
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

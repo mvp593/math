@@ -10,28 +10,28 @@ open Finset OAI.MatroidProphet
 abbrev ChenMainDraw (n : ℕ) := (Fin n → Fin 2 → Bool) × ((Fin n → Fin 8 → Bool) ×
   ((Fin n → Fin 18 → Bool) × ((Fin n → Fin 18 → Bool) × Bool)))
 
-abbrev ChenPhaseLayout (n : ℕ) := Fin phases × ((Fin 17 → Bool) × (ChenMainDraw n × (Fin n → Bool)))
+abbrev ChenPhaseLayout (n : ℕ) := Fin phases × ((Fin 16 → Bool) × (ChenMainDraw n × (Fin n → Bool)))
 
 noncomputable def chenPhaseLayout (n : ℕ) : ChenPhaseLayout n ≃ RecordSeed n where
   toFun x := chenBlockEquiv n (x.2.2.1.1, x.2.2.1.2.1, x.2.2.1.2.2.1,
     x.2.2.1.2.2.2.1, x.2.2.1.2.2.2.2, x.2.2.2,
-    (recordBitCodeEquiv 9).symm x.1, x.2.1)
-  invFun r := (recordBitCodeEquiv 9 r.2.1, r.2.2.1,
+    (recordBitCodeEquiv 10).symm x.1, x.2.1)
+  invFun r := (recordBitCodeEquiv 10 r.2.1, r.2.2.1,
     (recordHBits r, recordDBits r, recordCBits r, recordTBits r, recordParityBit r), recordMaxBit r)
   left_inv := by
     rintro ⟨q, v, ⟨H, D, C, T, p⟩, m⟩
-    change Fin (2 ^ 9) at q
-    change (recordBitCodeEquiv 9 ((recordBitCodeEquiv 9).symm q), v, (H, D, C, T, p), m) = _
+    change Fin (2 ^ 10) at q
+    change (recordBitCodeEquiv 10 ((recordBitCodeEquiv 10).symm q), v, (H, D, C, T, p), m) = _
     rw [Equiv.apply_symm_apply]
     rfl
   right_inv := by
     intro r
     change chenBlockEquiv n (recordHBits r, recordDBits r, recordCBits r, recordTBits r,
-      recordParityBit r, recordMaxBit r, (recordBitCodeEquiv 9).symm (recordBitCodeEquiv 9 r.2.1), r.2.2.1) = r
+      recordParityBit r, recordMaxBit r, (recordBitCodeEquiv 10).symm (recordBitCodeEquiv 10 r.2.1), r.2.2.1) = r
     rw [Equiv.symm_apply_apply]
     exact (chenBlockEquiv n).apply_symm_apply r
 
-noncomputable def phaseIndex {n : ℕ} (r : RecordSeed n) : Fin phases := recordBitCodeEquiv 9 r.2.1
+noncomputable def phaseIndex {n : ℕ} (r : RecordSeed n) : Fin phases := recordBitCodeEquiv 10 r.2.1
 
 def mainDraw {n : ℕ} (r : RecordSeed n) : ChenMainDraw n :=
   (recordHBits r, recordDBits r, recordCBits r, recordTBits r, recordParityBit r)
@@ -57,16 +57,16 @@ theorem recordTMask_local {n : ℕ} (r : RecordSeed n) :
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
 private theorem uniformAverage_branch (a b : ℝ) :
-    uniformAverage (fun v : Fin 17 → Bool => if recordBitCode v < improvedBranchCut then a else b) =
+    uniformAverage (fun v : Fin 16 → Bool => if recordBitCode v < improvedBranchCut then a else b) =
       (1 - (improvedBranchProb : ℝ)) * b + (improvedBranchProb : ℝ) * a := by
   classical
-  let P := fun v : Fin 17 → Bool => recordBitCode v < improvedBranchCut
-  have hP : (univ.filter P).card = 1 := recordBitCode_lt_card 17 improvedBranchCut (by norm_num [improvedBranchCut])
-  have hN := card_filter_add_card_filter_not (s := (univ : Finset (Fin 17 → Bool))) P
+  let P := fun v : Fin 16 → Bool => recordBitCode v < improvedBranchCut
+  have hP : (univ.filter P).card = 1 := recordBitCode_lt_card 16 improvedBranchCut (by norm_num [improvedBranchCut])
+  have hN := card_filter_add_card_filter_not (s := (univ : Finset (Fin 16 → Bool))) P
   rw [hP] at hN
-  have hCard : Fintype.card (Fin 17 → Bool) = 2 ^ 17 := by simp
+  have hCard : Fintype.card (Fin 16 → Bool) = 2 ^ 16 := by simp
   rw [card_univ, hCard] at hN
-  have hN' : (univ.filter (fun v => ¬ P v)).card = 131071 := by omega
+  have hN' : (univ.filter (fun v => ¬ P v)).card = 65535 := by omega
   change uniformAverage (fun v => if P v then a else b) = _
   rw [uniformAverage, sum_ite, sum_const, sum_const, hP, hN', hCard]
   norm_num [nsmul_eq_mul, improvedBranchProb, improvedBranchCut] <;> ring
@@ -84,7 +84,7 @@ theorem record_branch_average {n : ℕ}
   have hbranch (x : ChenPhaseLayout n) : improvedBranch (chenPhaseLayout n x) =
       decide (recordBitCode x.2.1 < improvedBranchCut) := rfl
   have hphase (x : ChenPhaseLayout n) : phaseIndex (chenPhaseLayout n x) = x.1 :=
-    (recordBitCodeEquiv 9).apply_symm_apply _
+    (recordBitCodeEquiv 10).apply_symm_apply _
   change uniformAverage (fun x : ChenPhaseLayout n =>
     if improvedBranch (chenPhaseLayout n x) then maximum (phaseIndex (chenPhaseLayout n x)) x.2.2.2
       else main (phaseIndex (chenPhaseLayout n x)) x.2.2.1) = _
@@ -98,7 +98,7 @@ theorem record_branch_average {n : ℕ}
   funext q
   rw [uniformAverage_prod_left']
   calc
-    _ = uniformAverage (fun v : Fin 17 → Bool => if recordBitCode v < improvedBranchCut then
+    _ = uniformAverage (fun v : Fin 16 → Bool => if recordBitCode v < improvedBranchCut then
         uniformAverage (maximum q) else uniformAverage (main q)) := by
       apply congrArg (fun f => uniformAverage f)
       funext v
@@ -117,14 +117,14 @@ theorem uniformAverage_mainDraw {n : ℕ} (f : ChenMainDraw n → ℝ) :
   rw [← uniformAverage_congr_equiv (chenPhaseLayout n)]
   change uniformAverage (fun x : ChenPhaseLayout n => f x.2.2.1) = _
   rw [uniformAverage_prod_left']
-  have he (q : Fin phases) : uniformAverage (fun x : (Fin 17 → Bool) × (ChenMainDraw n × (Fin n → Bool)) =>
+  have he (q : Fin phases) : uniformAverage (fun x : (Fin 16 → Bool) × (ChenMainDraw n × (Fin n → Bool)) =>
       f x.2.1) = uniformAverage f := by
-    rw [uniformAverage_prod_left (fun _ : Fin 17 → Bool =>
+    rw [uniformAverage_prod_left (fun _ : Fin 16 → Bool =>
       fun x : ChenMainDraw n × (Fin n → Bool) => f x.1), uniformAverage_const]
     rw [uniformAverage_prod_left (fun x : ChenMainDraw n => fun _ : Fin n → Bool => f x)]
     simp only [uniformAverage_const]
   change uniformAverage (fun q : Fin phases => _) = _
-  rw [show (fun _ : Fin phases => uniformAverage (fun x : (Fin 17 → Bool) × (ChenMainDraw n × (Fin n → Bool)) =>
+  rw [show (fun _ : Fin phases => uniformAverage (fun x : (Fin 16 → Bool) × (ChenMainDraw n × (Fin n → Bool)) =>
     f x.2.1)) = (fun _ => uniformAverage f) from funext he, uniformAverage_const]
 
 end TightCorner
