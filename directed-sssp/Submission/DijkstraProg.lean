@@ -166,9 +166,9 @@ def dijkstraBody : Stmt :=
             (seq (wset "pv" (var "s"))
               (seq pushBody mainLoop))))))
 
-/-- Fifth-power the threshold: `t2 := pa*pa; t3 := t2*t2; pa := t3*pa` (three multiplies, wordExp = 2). -/
+/-- Sixth-power the threshold: `t2 := pa*pa; t3 := t2*t2; pa := t3*t2` (three multiplies, wordExp = 2). -/
 def sqPa : Stmt :=
-  seq (wset "t2" (mul (var "pa") (var "pa"))) (seq (wset "t3" (mul (var "t2") (var "t2"))) (wset "pa" (mul (var "t3") (var "pa"))))
+  seq (wset "t2" (mul (var "pa") (var "pa"))) (seq (wset "t3" (mul (var "t2") (var "t2"))) (wset "pa" (mul (var "t3") (var "t2"))))
 
 /-- The dispatch wrapper: `if m / n ≤ pa then dijkstra else Bellman–Ford`
 (`¬ (pa < m / n)` as the test; `WExpr` has no `le`). -/
