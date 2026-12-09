@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.EventualBounds
@@ -66,3 +67,4 @@ theorem nullity_ge_scaled (I : CountHost S m e width B lam a r)
 end
 end CatalanMeasure.GenD.Signed.Count.SourceTemplate
 #print axioms CatalanMeasure.GenD.Signed.Count.SourceTemplate.nullity_ge_scaled
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

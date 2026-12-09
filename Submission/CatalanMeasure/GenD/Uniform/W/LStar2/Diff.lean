@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar.Theorem
 public import Mathlib.Algebra.Polynomial.Coeff
@@ -66,3 +67,4 @@ theorem intrinsicCoeff_xsub_pow_mul {R : Type*} [CommRing R] (m : ℕ) (Q : R[X]
 #print axioms intrinsicCoeff_xsub_pow_mul
 end
 end CatalanMeasure.GenD.Uniform.W.LStar2
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

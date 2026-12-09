@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.PStarP
 @[expose] public section
@@ -107,3 +108,4 @@ end L
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -475,3 +476,4 @@ end CatalanMeasure.GenD.Signed.Count.Relations
 #print axioms CatalanMeasure.GenD.Signed.Count.Relations.exists_euler_pair
 #print axioms CatalanMeasure.GenD.Signed.Count.Relations.euler_compress
 #print axioms CatalanMeasure.GenD.Signed.Count.Relations.exists_euler_multi
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.RadOKP
@@ -213,3 +214,4 @@ theorem hRadP : ∀ t ∈ Ioo (0 : ℝ) 1, capSource.radialA (Trunc.finite 384) 
     smallP (fun t ht => cvP t (by simpa using ht)) (fun t ht => ⟨ht.1, ht.2.le⟩)
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

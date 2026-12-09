@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.AQ
 public import Submission.CatalanMeasure.FirstStrongTrial.First
@@ -16,3 +17,4 @@ theorem hchainX : rowCheck P V AX planX=true := by decide +kernel
 theorem hchainY : colCheck V AY planY=true := by decide +kernel
 theorem hendX : shiftedRowEndOK R Pc Vc P V MX=true := by decide +kernel
 end CatalanMeasure.GenD.D58.FirstCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Literals
 public import Submission.CatalanMeasure.GenD.Signed.Data.S1.TrialEnd
@@ -183,3 +184,4 @@ end CatalanMeasure.GenD.Signed.RouteI
 #print axioms CatalanMeasure.GenD.Signed.RouteI.free_of_selected
 #print axioms CatalanMeasure.GenD.Signed.RouteI.hnear296
 #print axioms CatalanMeasure.GenD.Signed.RouteI.hlarge296
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

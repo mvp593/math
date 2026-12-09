@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.FreeRowCap0
@@ -669,3 +670,4 @@ theorem movedRowCap_of_checks (h : ℝ → ℝ) {cap : ℝ}
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.FreeRowCap0
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

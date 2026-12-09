@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.ResidueRank
 @[expose] public section
@@ -43,3 +44,4 @@ theorem matrix_rank_le_of_kernel_embedding {K : Type*} [Field K] {n g r : ℕ}
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Complex.Norm
@@ -517,3 +518,4 @@ end CatalanMeasure.GenD.Signed.Davis.CircleCheb
 #print axioms CatalanMeasure.GenD.Signed.Davis.CircleCheb.aeval_fPoly
 #print axioms CatalanMeasure.GenD.Signed.Davis.CircleCheb.re_pos_of_margin
 #print axioms CatalanMeasure.GenD.Signed.Davis.CircleCheb.circle_normSq_lt
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

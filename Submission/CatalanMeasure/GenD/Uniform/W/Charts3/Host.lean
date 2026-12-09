@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Prof.OfWindow
 public import Submission.CatalanMeasure.GenD.Uniform.W.Lucas.PStep
@@ -141,3 +142,4 @@ theorem hostApp_of_large (pk : Packet) (hD : pk.D ≠ 0) {Win : ℕ → ℕ → 
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

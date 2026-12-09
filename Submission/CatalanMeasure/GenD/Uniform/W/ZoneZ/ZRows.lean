@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.Add
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.TpPlain
@@ -109,3 +110,4 @@ theorem sum_zRows {K D : ℕ} (k0 : ℤ) (S A : Fin D → Fin K → ZMod p) (hc 
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

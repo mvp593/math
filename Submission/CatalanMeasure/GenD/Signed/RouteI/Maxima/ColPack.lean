@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColData
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Light
@@ -13,3 +14,4 @@ open CatalanMeasure.GenD.Signed.RouteI.Maxima.Derivative CatalanMeasure.GenD.Sig
 theorem y_hpack : PackOK zY (buildPT 8 (leavesY.map PoleTree.leaf)) csY scaleY fsY := by decide +kernel -- kcost: 1.6 s (standalone 6 Nov)
 #print axioms y_hpack
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.ColPack
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.Bank535.Ledger10.CWin
@@ -133,3 +134,4 @@ theorem p3b_cell {N p : ℕ} (hp : p.Prime) (h1 : 23 * N < 10 * p) (h2 : 23 * p 
 
 end
 end CatalanMeasure.GenD.Uniform.Bank535.Ledger10
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

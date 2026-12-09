@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.GapsX0
 public import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.GapsX2
@@ -65,3 +66,4 @@ theorem column_sup : ∀ s ∈ Set.Ioo (0:ℝ) 1,
   shiftedColumnCheck_spec (by norm_num [C]) (by norm_num [C]) hAQY hchainY
     hGapsY hBracketsY
 end CatalanMeasure.GenD.D58.FirstCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

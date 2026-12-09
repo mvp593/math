@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Data.Nat.Prime.Basic
@@ -134,3 +135,4 @@ theorem one_le_prime_square_prod_recycled_pow_mul_abs_aeval (Q : â„¤[X]) {D : â„
     (prime_square_prod_pow_dvd_coeff Q S hprime hcoeff) hne
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

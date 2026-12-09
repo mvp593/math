@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalCoordinates
 @[expose] public section
@@ -68,3 +69,4 @@ theorem tiling_sum {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module K 
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

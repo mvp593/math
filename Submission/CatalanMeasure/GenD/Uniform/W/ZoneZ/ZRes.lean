@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZResp
 @[expose] public section
@@ -70,3 +71,4 @@ theorem sum_two_coeffs {p : ℕ} (hp : 0 < p) (T : ℤ) (emax : ℕ) (hemax : em
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

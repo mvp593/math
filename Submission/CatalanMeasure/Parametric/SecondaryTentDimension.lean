@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.KernelEmbeddingRank
 @[expose] public section
@@ -141,3 +142,4 @@ theorem secondaryTent_negative_rank {K : Type*} [Field K]
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.ExactHP.CellsHP
@@ -615,3 +616,4 @@ theorem partial_growth2 {ε : ℝ} (hε : 0 < ε) :
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger2
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

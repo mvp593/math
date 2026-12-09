@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.Foundations
 public meta import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.FieldsData
@@ -15,3 +16,4 @@ theorem gapX_17 : PieceNoRoot AX ((391 / 500 : ℚ),(1 : ℚ),false) := by
     (a := 391) (b := 500) (d := 500)
     (by norm_num) (by norm_num) checkX_17
 end CatalanMeasure.GenD.D58.FirstCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

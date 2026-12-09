@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.FrobeniusSplit
 public import Mathlib.Algebra.Polynomial.Div
@@ -76,3 +77,4 @@ theorem prefix_iff_divisibility (a : K) (r : Nat) (F : Polynomial K) :
 #print axioms slot_order_neg_one
 #print axioms prefix_iff_divisibility
 end CatalanMeasure.GenD.Uniform.Prefix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

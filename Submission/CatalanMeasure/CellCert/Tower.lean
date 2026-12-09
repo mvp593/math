@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -640,3 +641,4 @@ def rowPoles (R : RowWeights) (P V : List TailQ) : List PoleR :=
   [⟨R.alpha, 0, 0, 0⟩, ⟨R.beta, 0, 1, 0⟩, ⟨-2 * R.gamma, 0, 0, 1⟩] ++ P.map poleP ++ V.map poleOfTailS
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

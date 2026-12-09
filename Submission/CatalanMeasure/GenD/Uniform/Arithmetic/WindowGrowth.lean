@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.PrimeGrowth
 @[expose] public section
@@ -117,3 +118,4 @@ theorem segs_growth_eventually (e : ℕ → ℕ → ℕ) (T : ℕ → Finset ℕ
 
 end
 end CatalanMeasure.GenD.Uniform.Arithmetic.WindowGrowth
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

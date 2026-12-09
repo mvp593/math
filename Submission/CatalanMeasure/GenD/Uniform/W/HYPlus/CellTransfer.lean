@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HmProf
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.CellQ
@@ -192,3 +193,4 @@ theorem psiHm_eq (hm : MU p) (K : ℕ) (k0 : ℤ) (z : ℕ → ℤ) {J σ H : �
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

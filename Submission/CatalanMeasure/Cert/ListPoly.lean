@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -286,3 +287,4 @@ theorem lpRatioBound_spec {A Q : List ℚ} {l w B : ℚ} (hw : 0 < w)
           mul_le_mul_of_nonneg_left hlow (by exact_mod_cast lpAbsSum_nonneg _)
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

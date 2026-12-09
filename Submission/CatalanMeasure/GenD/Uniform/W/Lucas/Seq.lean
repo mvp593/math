@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Algebra.Group.ForwardDiff
 public import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -161,3 +162,4 @@ theorem lucas_filter_zero (hp2 : p ≠ 2) {q : ℕ} (hpq : p ≤ q) (A : ZMod p 
 
 end
 end CatalanMeasure.GenD.Uniform.W.Lucas
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

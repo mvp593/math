@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.VandermondeScaling
@@ -135,3 +136,4 @@ theorem shifted_minor_le {p n : ℕ} (s : Fin p → ℝ) (d : ℝ)
 
 end
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

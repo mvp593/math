@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.Polynomial
 public import Mathlib.Data.List.GetD
@@ -160,3 +161,4 @@ theorem rowD_coeff_algorithm (P : Parameters) (N r i : ℕ) :
   rw [← intRowD_spec, intPolynomial_coeff]
 
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

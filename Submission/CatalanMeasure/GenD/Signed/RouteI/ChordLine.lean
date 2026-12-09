@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ChordTableData
@@ -276,3 +277,4 @@ theorem yChk_sound {ylo yhi A B : ℚ} {c : ChordCell} (h : yChk ylo yhi A B c =
         exact h865'.trans (rc hq)
 
 end CatalanMeasure.GenD.Signed.RouteI.ChordLine
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

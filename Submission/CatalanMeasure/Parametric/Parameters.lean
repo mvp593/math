@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Lean.Elab.Tactic.Omega
 @[expose] public section
@@ -91,3 +92,4 @@ theorem proposed_degree (N : Nat) : proposed.n N - proposed.g N = 89 * N := by
   omega
 
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Derivative
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Light
@@ -84,3 +85,4 @@ theorem derivative_root_iff_packed {S : Spec} {D : PolyData} {F : Real → Real}
 #print axioms full_identity_of_packed
 #print axioms derivative_root_iff_packed
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.DerivativeExpr
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

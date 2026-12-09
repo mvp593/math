@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.MTGlue.Transfer
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.GlueLB
@@ -172,3 +173,4 @@ theorem glueCell_ok {P : Parameters} {N : ℕ} (c : GlueCell) (hp3 : p ≠ 2)
 
 end CatalanMeasure.GenD.Uniform.W.MTGlue
 end
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

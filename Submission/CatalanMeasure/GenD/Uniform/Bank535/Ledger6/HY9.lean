@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.Bank535.Ledger6.HY11
@@ -183,3 +184,4 @@ theorem hy9_core {N p : ℕ} [Fact p.Prime] (hZ : ZHY9 ≤ N) (hN : 1000 ≤ N) 
 
 end
 end CatalanMeasure.GenD.Uniform.Bank535.Ledger6
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

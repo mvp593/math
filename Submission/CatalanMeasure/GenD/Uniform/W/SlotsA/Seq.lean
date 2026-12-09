@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankSeq
 @[expose] public section
@@ -234,3 +235,4 @@ theorem digitSeq_neg (hp2 : p ≠ 2) (hgn : 2 * P.g N < P.n N)
 end
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

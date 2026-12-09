@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ExplicitIntegerGap
 public meta import Lean.Meta.Eval
@@ -98,3 +99,4 @@ elab "certify_hom_gap" : tactic => withMainContext do
   evalTactic (← `(tactic| all_goals decide +kernel))
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

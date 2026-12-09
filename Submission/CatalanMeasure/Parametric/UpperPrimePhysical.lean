@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.UpperPrimePoolSets
 @[expose] public section
@@ -178,3 +179,4 @@ theorem paramUpperExceptionalVector_combination (P : Parameters) {p N : ℕ} [Fa
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

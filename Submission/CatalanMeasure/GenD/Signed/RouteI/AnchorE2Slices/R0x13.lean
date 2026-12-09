@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.AnchorE2Core
@@ -73,3 +74,4 @@ theorem sumL : rowSumL zR0 Lc (BR0 : ℚ) 80 8 (CapSourceData.sumP CapSourceData
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.AnchorE2Slices.R0x13
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

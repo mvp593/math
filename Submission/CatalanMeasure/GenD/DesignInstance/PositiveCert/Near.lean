@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveControl.Near
@@ -31,3 +32,4 @@ end CatalanMeasure.GenD.D58.Cert590
 
 #print axioms CatalanMeasure.GenD.D58.Cert590.firstQ_data
 #print axioms CatalanMeasure.GenD.D58.Cert590.first_lower
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenVandermonde
@@ -283,3 +284,4 @@ theorem genVandermonde_abs_le_two {p n : ℕ} (s : Fin p → ℝ)
   exact mul_le_mul_of_nonneg_right hQb (abs_nonneg _)
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

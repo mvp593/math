@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -116,4 +117,4 @@ theorem sigP2_ok : PolyNonneg (sigP2 lC) aeQ a1Q := by
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.T4LeafSheets
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
@@ -274,3 +275,4 @@ end CatalanMeasure.GenD.Signed
 #print axioms CatalanMeasure.GenD.Signed.bsPoly_natDegree_and_lc
 #print axioms CatalanMeasure.GenD.Signed.bsPoly_eval_laurent
 #print axioms CatalanMeasure.GenD.Signed.bsPoly_orthogonal
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

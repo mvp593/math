@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Light
 public import Submission.CatalanMeasure.CellCert.RawInts
@@ -588,3 +589,4 @@ def KeepC9 : List ℤ := raw_ints% [0xead88ed213404d1322b8, 0xee6d01b675f9ea9222
 def LsX : List ℤ := LsC0 ++ LsC1 ++ LsC2 ++ LsC3 ++ LsC4 ++ LsC5 ++ LsC6 ++ LsC7 ++ LsC8 ++ LsC9
 def keepLsX : List ℤ := KeepC0 ++ KeepC1 ++ KeepC2 ++ KeepC3 ++ KeepC4 ++ KeepC5 ++ KeepC6 ++ KeepC7 ++ KeepC8 ++ KeepC9
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.RowInst
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

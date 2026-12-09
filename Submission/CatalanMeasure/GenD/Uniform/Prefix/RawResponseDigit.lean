@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseReflect
 @[expose] public section
@@ -116,7 +117,4 @@ theorem digitPhi_neighbor_difference (H : ℕ) (S : ℤ) (M Z : ℕ→R)
   ring
 #print axioms digit_response_contraction
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

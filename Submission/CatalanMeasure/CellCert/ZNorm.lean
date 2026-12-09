@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.CellCert.Cell
 public import Submission.CatalanMeasure.CellCert.PolyZ
@@ -122,3 +123,4 @@ theorem shl_two_eq_mapIdx (l : List ℤ) :
     shl 2 l = l.mapIdx (fun k b => ((2 ^ k : ℕ) : ℤ) * b) := shl_eq_mapIdx 2 l
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

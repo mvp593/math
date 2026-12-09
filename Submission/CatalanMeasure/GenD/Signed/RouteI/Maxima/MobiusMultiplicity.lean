@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.MobiusReal
 public import Mathlib.Algebra.Polynomial.Homogenize
@@ -194,3 +195,4 @@ theorem rootMultiplicity_H (a b d : Real) (hab : a<b) (hd : 0<d)
 #print axioms rootMultiplicity_H
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.MobiusMultiplicity
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

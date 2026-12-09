@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Interface
 @[expose] public section
@@ -75,3 +76,4 @@ def ofLe (A : NullityLB P) (kap : ℕ → ℕ → ℕ) (h : ∀ N p, kap N p ≤
 
 end
 end CatalanMeasure.GenD.NullityLB
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ChebCoeff
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.TpSystem
@@ -144,3 +145,4 @@ theorem tpGy_coeff (K : ℕ) (k0 : ℤ) (z : ℕ → ℤ) (n : ℕ) :
 
 end CatalanMeasure.GenD.Uniform.W.MTGlue
 end
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

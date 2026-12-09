@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.PL
@@ -230,3 +231,4 @@ theorem log_prod_pow (T : Finset ℕ) (hT : ∀ p ∈ T, p.Prime) (e : ℕ → �
 end
 end PrimeGrowth
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

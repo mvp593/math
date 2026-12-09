@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Prof.Check
 @[expose] public section
@@ -106,3 +107,4 @@ theorem Packet.check_sound {pk : Packet} (h : pk.check = true) : pk.Sound := by
 
 end
 end CatalanMeasure.GenD.Uniform.W.Prof
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -311,3 +312,4 @@ end CatalanMeasure.GenD.Signed.RouteI.T4LeafAll
 #print axioms CatalanMeasure.GenD.Signed.RouteI.T4LeafAll.first_hPoly
 #print axioms CatalanMeasure.GenD.Signed.RouteI.T4LeafAll.sig_hP1
 #print axioms CatalanMeasure.GenD.Signed.RouteI.T4LeafAll.sig_hP2
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

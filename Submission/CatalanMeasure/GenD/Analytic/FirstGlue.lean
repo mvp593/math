@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.First
@@ -177,3 +178,4 @@ def firstTrial_of_fields {P : Parameters} (hP : Admissible P)
 end
 end Analytic
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

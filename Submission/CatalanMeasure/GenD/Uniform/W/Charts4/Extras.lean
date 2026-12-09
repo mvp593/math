@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.ThetaInj
 @[expose] public section
@@ -51,3 +52,4 @@ theorem projExtras_eq_self {b ex K : â„•} (hK : K = b * 4 + 2 + ex) (y : Fin K â
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

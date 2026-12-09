@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HSystem
 @[expose] public section
@@ -118,3 +119,4 @@ theorem hSystem_psi (hp2 : p ≠ 2) {K D : ℕ} (k0 : ℤ) (hD : D ≤ (p - 1) /
 
 end
 end CatalanMeasure.GenD.Uniform.W.Slots
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

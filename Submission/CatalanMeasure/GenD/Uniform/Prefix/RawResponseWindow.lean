@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseIndices
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponsePhi
@@ -119,6 +120,4 @@ theorem sourceMoment_units (J K : ℕ) (hpD : ¬p∣sourceMomentException J K) :
 #print axioms sourceMoment_units
 end
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.ChebyshevAdd
 @[expose] public section
@@ -37,4 +38,4 @@ theorem chebyshev_U_mul (m n : Int) :
 
 #print axioms chebyshev_U_mul
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

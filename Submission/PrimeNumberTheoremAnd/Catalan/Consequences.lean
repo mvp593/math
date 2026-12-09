@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
@@ -70,3 +71,4 @@ theorem chebyshev_asymptotic : θ ~[atTop] id := by
   · convert isLittleO_sqrt_mul_log.const_mul_left 2 using 1 <;> first | rfl | (funext x; ring)
 
 end CatalanPNT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

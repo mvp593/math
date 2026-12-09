@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.RestrictedQuadrature
 public import Submission.CatalanMeasure.QuadCircle
@@ -70,3 +71,4 @@ theorem filteredCatalanCoeff_restricted_quadrature {P : Parameters} (hP : Admiss
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

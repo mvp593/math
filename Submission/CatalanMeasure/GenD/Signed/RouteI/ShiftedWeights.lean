@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ShiftedContour
@@ -14,11 +15,11 @@ open ShiftedContour IntervalNodesData TerminalC
 
 noncomputable section
 
-def psi : ℝ := 48094 / 1000
+def psi : ℝ := 47934 / 1000
 
 private theorem log_cap : Real.log (columnCap : ℝ) + 8263/250 < psi := by
   let chk : Bool := match LogEval.logQ 14 columnCap with
-    | some (v,e) => decide (v+e+8263/250 < 48094/1000)
+    | some (v,e) => decide (v+e+8263/250 < 47934/1000)
     | none => false
   have h : chk = true := by decide +kernel
   unfold chk at h
@@ -31,6 +32,47 @@ private theorem log_cap : Real.log (columnCap : ℝ) + 8263/250 < psi := by
     unfold psi
     linarith
   · contradiction
+
+private theorem unit_log_cap_26630 : Real.log (unitCap : ℝ) < 1346 / 100 := by
+  let chk : Bool := match LogEval.logQ 14 unitCap with
+    | some (v,e) => decide (v+e < 1346/100)
+    | none => false
+  have h : chk = true := by decide +kernel
+  unfold chk at h
+  split at h
+  · rename_i v e he
+    have hu := (LogEval.logQ_spec he).2.le_upper
+    have hn := (Rat.cast_lt (K := ℝ)).mpr (of_decide_eq_true h)
+    change Real.log (unitCap : ℝ) ≤ ((v+e : ℚ) : ℝ) at hu
+    push_cast at hn hu
+    linarith
+  · contradiction
+
+theorem unit_effective_log_cap_upper :
+    Real.log (unitCap : ℝ) - 5 / 4 < 12692 / 1000 := by
+  let chk : Bool := match LogEval.logQ 14 unitCap with
+    | some (v,e) => decide (v+e-5/4 < 12692/1000)
+    | none => false
+  have h : chk = true := by decide +kernel
+  unfold chk at h
+  split at h
+  · rename_i v e he
+    have hu := (LogEval.logQ_spec he).2.le_upper
+    have hn := (Rat.cast_lt (K := ℝ)).mpr (of_decide_eq_true h)
+    change Real.log (unitCap : ℝ) ≤ ((v+e : ℚ) : ℝ) at hu
+    push_cast at hn hu
+    linarith
+  · contradiction
+
+theorem unit_rho_upper :
+    58 * costC + 8263 / 250 + Real.log (unitCap : ℝ) < 137388487 / 500000 := by
+  calc
+    _ < 58 * costC + 8263 / 250 + 1346 / 100 := by linarith [unit_log_cap_26630]
+    _ = 137388487 / 500000 := by norm_num [costC, sigmaC]
+
+theorem stepped_rho_eq :
+    58 * costC + 8263 / 250 + 12692 / 1000 = 137004487 / 500000 := by
+  norm_num [costC, sigmaC]
 
 private abbrev pot := ivlL ivlLo ivlHi
 abbrev nodes := tauI ivlLo ivlHi
@@ -161,3 +203,4 @@ theorem weights : ∀ᶠ N : ℕ in atTop, ∀ k : ℕ, k < P.n N → ∀ a : Fi
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.ShiftedWeights
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

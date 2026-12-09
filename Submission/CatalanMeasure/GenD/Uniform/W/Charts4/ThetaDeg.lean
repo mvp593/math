@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.Theta
 @[expose] public section
@@ -96,3 +97,4 @@ theorem kindPoly_degree (hp2 : p ≠ 2) (hn : 1 ≤ P.n N) {ex : ℕ} (i : CK (b
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

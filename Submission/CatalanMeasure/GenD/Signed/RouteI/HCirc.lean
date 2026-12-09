@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -893,3 +894,4 @@ theorem hcirc_d : ∀ z : ℂ, ‖z‖ = 3 / 4 →
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.HCirc
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalIndex
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.TilingCoefficients
@@ -58,4 +59,4 @@ theorem physicalTiling_injective (b h p : Nat) (hp : p=2*h+1) (h2 : (2 : K)≠0)
 #print axioms physicalTilingEquiv
 end
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

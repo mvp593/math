@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.PrimeDigitSampling
 @[expose] public section
@@ -54,3 +55,4 @@ theorem sparseRowPDelta_zero_mod {P : Parameters} {p N d : ℕ} [hp : Fact p.Pri
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

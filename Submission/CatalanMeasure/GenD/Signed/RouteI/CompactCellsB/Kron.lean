@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.CompactCells
@@ -372,3 +373,4 @@ end CatalanMeasure.GenD.Signed.RouteI.CompactCellsB
 
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CompactCellsB.cellChkK_sound
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CompactCellsB.all_cons_K
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

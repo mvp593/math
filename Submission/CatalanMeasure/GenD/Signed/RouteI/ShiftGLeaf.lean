@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.UnsignedInstance
@@ -349,3 +350,4 @@ theorem leafX1 {Λ : ℤ} (hΛ : 0 < Λ) (du dv : List ℤ)
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.ShiftGLeaf
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

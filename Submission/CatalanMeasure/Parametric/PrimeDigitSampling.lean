@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.SparseRowIdentities
 public import Submission.CatalanMeasure.Parametric.SparseDigitResidues
@@ -83,3 +84,4 @@ theorem primeDigitPair_sub (H p j : ℕ) [Fact p.Prime] (F G F' G' : (ZMod p)[X]
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

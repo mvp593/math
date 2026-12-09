@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.TheoremC.Cell
 public import Submission.CatalanMeasure.GenD.Uniform.W.TheoremC.Transfer2
@@ -256,3 +257,4 @@ theorem cellCp_le_nullity (hP : Admissible P) (hN : 0 < N) (hH : P.H N < p ^ 2)
 #print axioms cellCp_le_nullity
 end
 end CatalanMeasure.GenD.Uniform.W.TheoremC
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

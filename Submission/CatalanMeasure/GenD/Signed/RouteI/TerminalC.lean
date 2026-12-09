@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.LogEval
@@ -1187,3 +1188,4 @@ end CatalanMeasure.GenD.Signed.RouteI.TerminalC
 #print axioms CatalanMeasure.GenD.Signed.RouteI.TerminalC.hG_d
 #print axioms CatalanMeasure.GenD.Signed.RouteI.TerminalC.hweights_d
 #print axioms CatalanMeasure.GenD.Signed.RouteI.TerminalC.cmp_on_cell
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

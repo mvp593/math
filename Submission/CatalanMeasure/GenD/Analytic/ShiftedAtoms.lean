@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.AtomBase
@@ -11,6 +12,51 @@ open Matrix Finset Polynomial Set MeasureTheory
 open CatalanMeasure.Parametric OAI.InternalCatalan
 
 noncomputable section
+
+/-- Replacing selected rows by atom combinations commutes with a right column transform.
+This lets a grouped selected-row determinant be moved to the unshifted coefficient basis. -/
+theorem rowSelectedAtomMatrix_mul_right
+    {n J : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
+    (U : Fin n → Fin J → ℝ) (W : Fin J → Fin n → ℝ) (S : Finset (Fin n)) :
+    rowSelectedAtomMatrix (A * B) U (fun a k => ∑ l, W a l * B l k) S =
+      rowSelectedAtomMatrix A U W S * B := by
+  classical
+  ext r k
+  by_cases hr : r ∈ S
+  · simp only [rowSelectedAtomMatrix, Matrix.of_apply, Matrix.mul_apply, if_pos hr]
+    calc
+      (∑ a, U r a * ∑ l, W a l * B l k) =
+          ∑ a, ∑ l, U r a * W a l * B l k := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro l hl
+            ring
+      _ = ∑ l, ∑ a, U r a * W a l * B l k := Finset.sum_comm
+      _ = ∑ l, (∑ a, U r a * W a l) * B l k := by
+            apply Finset.sum_congr rfl
+            intro l hl
+            rw [Finset.sum_mul]
+  · simp only [rowSelectedAtomMatrix, Matrix.of_apply, Matrix.mul_apply, if_neg hr]
+
+theorem det_rowSelectedAtomMatrix_mul_right_of_det_eq_one
+    {n J : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
+    (U : Fin n → Fin J → ℝ) (W : Fin J → Fin n → ℝ) (S : Finset (Fin n))
+    (hB : B.det = 1) :
+    (rowSelectedAtomMatrix (A * B) U (fun a k => ∑ l, W a l * B l k) S).det =
+      (rowSelectedAtomMatrix A U W S).det := by
+  rw [rowSelectedAtomMatrix_mul_right, Matrix.det_mul, hB, mul_one]
+
+theorem det_rowSelectedAtomMatrix_shiftedColumnBasis
+    {n J : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (U : Fin n → Fin J → ℝ) (W : Fin J → Fin n → ℝ) (S : Finset (Fin n))
+    (d : ℝ) :
+    (rowSelectedAtomMatrix (A * shiftedColumnBasis n d) U
+      (fun a k => ∑ l, W a l * shiftedColumnBasis n d l k) S).det =
+      (rowSelectedAtomMatrix A U W S).det := by
+  apply det_rowSelectedAtomMatrix_mul_right_of_det_eq_one
+  exact det_shiftedColumnBasis n d
 
 theorem shifted_perturbation {n j : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin j) ℝ) (W : Matrix (Fin j) (Fin n) ℝ) (x d : ℝ) :
@@ -66,5 +112,37 @@ theorem shifted_base_entry (P : Parameters) (N : ℕ) (r k : Fin (P.n N)) (d : �
   congr 1
   exact realEntry_eq_realPlace_product P N r j
 
+/-- The shifted base entry in the variable order used by the mixed-majorant adapter:
+the coefficient-column function is the first product coordinate and the physical row
+amplitude is the second. This is just product-measure swap plus symmetry of the Cauchy kernel. -/
+theorem shifted_base_entry_swapped (P : Parameters) (N : ℕ)
+    (r k : Fin (P.n N)) (d : ℝ) :
+    (realBaseMatrix P N * shiftedColumnBasis (P.n N) d) r k =
+      ∫ z : ℝ × ℝ,
+        (shiftedFilter P N k.val d).eval z.1 *
+          (realRowAmplitude P N r.val z.2 * paramPinKernel z.1 z.2)
+        ∂((volume.restrict (Ioo (0 : ℝ) 1)).prod realPlaceMeasure) := by
+  rw [shifted_base_entry]
+  let f : ℝ × ℝ → ℝ := fun z =>
+    realRowAmplitude P N r.val z.1 *
+      ((shiftedFilter P N k.val d).eval z.2 / (1-z.1*z.2))
+  have hswap := MeasureTheory.integral_prod_swap
+    (μ := realPlaceMeasure) (ν := volume.restrict (Ioo (0 : ℝ) 1)) f
+  have hfun (z : ℝ × ℝ) : f z.swap =
+      (shiftedFilter P N k.val d).eval z.1 *
+        (realRowAmplitude P N r.val z.2 * paramPinKernel z.1 z.2) := by
+    simp only [f, Prod.swap, paramPinKernel]
+    ring
+  calc
+    _ = ∫ z : ℝ × ℝ, f z ∂(realPlaceMeasure.prod (volume.restrict (Ioo (0 : ℝ) 1))) := by
+      apply MeasureTheory.integral_congr_ae
+      exact Filter.Eventually.of_forall fun z => by dsimp [f]; ring
+    _ = ∫ z : ℝ × ℝ, f z.swap ∂((volume.restrict (Ioo (0 : ℝ) 1)).prod realPlaceMeasure) :=
+          hswap.symm
+    _ = _ := by
+      apply MeasureTheory.integral_congr_ae
+      exact Filter.Eventually.of_forall hfun
+
 end
 end CatalanMeasure.GenD.Analytic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ2.ZLLB5
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.MT.Fam
@@ -63,3 +64,4 @@ theorem not_dvd_ZcL6 {p : ℕ} (hp : ZcL6 < p) : ¬ p ∣ ZcL6 := fun h =>
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

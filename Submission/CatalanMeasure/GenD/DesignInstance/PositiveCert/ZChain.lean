@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.ZDefs
@@ -19,3 +20,4 @@ theorem uClenN_Pc : uClenN Pc.reverse ([], []) = uPcN4 :=
 theorem uSum_Pc : uSum Pc = shl 2 uPcN4.1 := uSum_of_N Pc uClenN_Pc
 theorem uVcN_end : uClenN (((((Vc.reverse).drop 40).drop 40).drop 40).drop 40) uVcN4 = uVcN4 := by decide +kernel
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Data.Real.Basic
@@ -27,3 +28,4 @@ def PayW' (w d0 ρ η κ δ B : ℝ) : Prop :=
     1 < 2 * (w - δ * (2 * κ - w)) ∧ η < 2 * d0 ∧ d0 + 4 * d0 * δ * κ < η * κ
 
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.DataP
@@ -52,3 +53,4 @@ theorem chkCP : colB GcP (qC0P :: qCTP) = true := by
   decide +kernel -- kcost: 1507 node checks at about 25 ms measured on the unit
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

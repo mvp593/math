@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.CellCert.Cover
 public import Submission.CatalanMeasure.CellCert.PolyZ
@@ -299,3 +300,4 @@ theorem source_root_binding_safe {S : Spec} {D : PolyData} {F : Real → Real}
 #print axioms source_root_binding
 #print axioms source_root_binding_safe
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.Derivative
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

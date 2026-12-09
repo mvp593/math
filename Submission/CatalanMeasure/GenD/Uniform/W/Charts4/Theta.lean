@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.Slots
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.TilingUT
@@ -89,3 +90,4 @@ def kindPoly (hp2 : p ≠ 2) (hn : 1 ≤ P.n N) {ex : ℕ} :
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Parametric.PolynomialFunctional
@@ -322,6 +323,96 @@ theorem polyPart_natDegree_lt (P : ℝ[X]) (I : ℕ) : (polyPart P I).natDegree 
     exact coeff_eq_zero_of_natDegree_lt (by omega)
   omega
 
+/-- Exact finite Chebyshev-average representation of the signed keyhole functional.
+Unlike `keyhole_bound`, this identity retains signs and can be applied columnwise inside a
+selected-row determinant before any absolute values are taken. -/
+theorem keyholeFunctional_eq_chebyshev_average_of_degree_le (P : ℝ[X]) (I M : ℕ)
+    (hM : P.natDegree + 1 ≤ M) :
+    keyholeFunctional I P =
+      4 * (1 / (M : ℝ)) *
+        ∑ j ∈ range M, (polyPart P I).eval (Real.cos (gcAngle M j)) := by
+  have hMpos : 0 < M := lt_of_lt_of_le (Nat.succ_pos _) hM
+  have hdeg : (polyPart P I).natDegree < 2 * M := by
+    have h := polyPart_natDegree_lt P I
+    omega
+  have hgc := gc_average (polyPart P I) hMpos hdeg
+  have hcoeff : ∑ l ∈ range M, centralR l * (polyPart P I).coeff (2 * l) =
+      ∑ l ∈ range M, centralR l * P.coeff (I + 2 * l) := by
+    apply sum_congr rfl
+    intro l hl
+    rw [polyPart_coeff]
+  have htail : ∑ l ∈ range M, centralR l * P.coeff (I + 2 * l) =
+      ∑ l ∈ range (P.natDegree + 1), centralR l * P.coeff (I + 2 * l) := by
+    symm
+    apply sum_subset
+    · intro l hl
+      rw [mem_range] at *
+      omega
+    · intro l _ hl
+      rw [mem_range] at hl
+      rw [coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
+  unfold keyholeFunctional
+  rw [← htail, ← hcoeff, hgc]
+  ring
+
+/-- Exact finite Chebyshev-average representation of the signed keyhole functional.
+Unlike `keyhole_bound`, this identity retains signs and can be applied columnwise inside a
+selected-row determinant before any absolute values are taken. -/
+theorem keyholeFunctional_eq_chebyshev_average (P : ℝ[X]) (I : ℕ) :
+    keyholeFunctional I P =
+      4 * (1 / (P.natDegree + 1 : ℝ)) *
+        ∑ j ∈ range (P.natDegree + 1),
+          (polyPart P I).eval (Real.cos (gcAngle (P.natDegree + 1) j)) := by
+  simpa only [Nat.cast_add, Nat.cast_one] using
+    keyholeFunctional_eq_chebyshev_average_of_degree_le P I (P.natDegree + 1) le_rfl
+
+/-- Multilinearity expands a determinant whose columns are finite signed averages into the
+corresponding finite average of mixed evaluation determinants. -/
+theorem det_finite_column_sum {m α : Type*} [Fintype m] [DecidableEq m]
+    [Fintype α] [DecidableEq α] (A : α → Matrix m m ℝ) :
+    (Matrix.of fun r i => ∑ a, A a r i).det =
+      ∑ choice : m → α, (Matrix.of fun r i => A (choice i) r i).det := by
+  classical
+  simp only [Matrix.det_apply', Matrix.of_apply, Finset.prod_univ_sum,
+    Finset.mul_sum, Fintype.piFinset_univ]
+  rw [Finset.sum_comm]
+
+/-- A determinant of signed keyhole functionals can be expanded on one common
+Chebyshev grid. The grid choices are columnwise, so this identity preserves all
+cancellation within each mixed evaluation determinant. -/
+theorem det_keyholeFunctional_eq_common_grid {m : Type*} [Fintype m] [DecidableEq m]
+    (P : m → m → ℝ[X]) (I : m → ℕ) (M : ℕ)
+    (hM : ∀ i j, (P i j).natDegree + 1 ≤ M) :
+    (Matrix.of fun i j => keyholeFunctional (I j) (P i j)).det =
+      (4 * (1 / (M : ℝ))) ^ Fintype.card m *
+        ∑ choice : m → Fin M,
+          (Matrix.of fun i j =>
+            (polyPart (P i j) (I j)).eval
+              (Real.cos (gcAngle M (choice j)))).det := by
+  classical
+  let c : ℝ := 4 * (1 / (M : ℝ))
+  have hentry (i j) : keyholeFunctional (I j) (P i j) =
+      c * ∑ a : Fin M, (polyPart (P i j) (I j)).eval
+        (Real.cos (gcAngle M a)) := by
+    rw [keyholeFunctional_eq_chebyshev_average_of_degree_le (P i j) (I j) M (hM i j)]
+    rw [← Fin.sum_univ_eq_sum_range
+      (fun a : ℕ => (polyPart (P i j) (I j)).eval (Real.cos (gcAngle M a)))]
+  have hmat : Matrix.of (fun i j => keyholeFunctional (I j) (P i j)) =
+      c • Matrix.of (fun i j => ∑ a : Fin M,
+        (polyPart (P i j) (I j)).eval (Real.cos (gcAngle M a))) := by
+    ext i j
+    simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
+    exact hentry i j
+  have hdet := det_finite_column_sum
+    (fun a : Fin M => Matrix.of fun i j =>
+      (polyPart (P i j) (I j)).eval (Real.cos (gcAngle M a)))
+  have hdet' : (Matrix.of fun i j => ∑ a : Fin M,
+      (polyPart (P i j) (I j)).eval (Real.cos (gcAngle M a))).det =
+      ∑ choice : m → Fin M, (Matrix.of fun i j =>
+        (polyPart (P i j) (I j)).eval (Real.cos (gcAngle M (choice j)))).det := by
+    simpa only [Matrix.of_apply] using hdet
+  rw [hmat, Matrix.det_smul, hdet']
+
 theorem eval_split (P : ℝ[X]) (I : ℕ) (z : ℂ) :
     (P.map (algebraMap ℝ ℂ)).eval z =
       ∑ m ∈ range I, (P.coeff m : ℂ) * z ^ m
@@ -632,3 +723,4 @@ end CatalanMeasure.GenD.Signed.Keyhole
 #print axioms CatalanMeasure.GenD.Signed.Keyhole.polynomialFunctional_keyhole_le
 #print axioms CatalanMeasure.GenD.Signed.Keyhole.keyholePhi_circle
 #print axioms CatalanMeasure.GenD.Signed.Keyhole.keyholePhi_circle_affine
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

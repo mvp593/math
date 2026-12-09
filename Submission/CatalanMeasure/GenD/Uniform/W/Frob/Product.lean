@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Families
 public import Submission.CatalanMeasure.GenD.Uniform.W.Combine
@@ -79,3 +80,4 @@ def frobProductLB (P : Parameters) (App : ℕ → ℕ → Prop) (val : ℕ → �
 
 end
 end CatalanMeasure.GenD.Uniform.W
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

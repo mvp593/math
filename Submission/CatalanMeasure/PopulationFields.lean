@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.PopulationDual
 @[expose] public section
@@ -70,3 +71,4 @@ theorem population_endpoint_quadratic (K₀ K₁ B₀ B₁ Y₀ Y₁ t : ℝ) :
 
 end
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

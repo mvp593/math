@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HmPair
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.Relax2
@@ -126,3 +127,4 @@ theorem hy_repT {K D : ℕ} (hp2 : p ≠ 2) (k0 : ℤ) (a b : Fin D → Fin K �
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

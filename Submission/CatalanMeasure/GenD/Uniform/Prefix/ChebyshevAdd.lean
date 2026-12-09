@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.RingTheory.Polynomial.Chebyshev
 public import Mathlib.Tactic.LinearCombination
@@ -59,4 +60,4 @@ theorem chebyshev_U_add (m n : Int) :
 #print axioms chebyshev_T_add
 #print axioms chebyshev_U_add
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

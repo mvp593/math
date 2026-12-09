@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -362,3 +363,4 @@ end CapSource
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.CapFields
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

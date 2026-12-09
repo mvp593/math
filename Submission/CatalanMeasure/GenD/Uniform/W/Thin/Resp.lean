@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseWindow
 @[expose] public section
@@ -87,3 +88,4 @@ theorem intrinsicResponse_monomial (H J ell e : ℕ) (G T : (ZMod p)[X]) :
 #print axioms intrinsicResponse_monomial
 end
 end CatalanMeasure.GenD.Uniform.W.Thin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HmProf
 @[expose] public section
@@ -105,3 +106,4 @@ theorem resp_sum_three {F : Type*} [AddCommMonoid F] (p η s ℓ emax : ℕ) (hp
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

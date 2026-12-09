@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.FreeColCap0
@@ -2267,3 +2268,4 @@ theorem UB_cap : UnitCap (UB.M - UB.δ, UB.M + UB.δ) :=
 #print axioms UB_cap
 
 end CatalanMeasure.GenD.Signed.RouteI.FreeColCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

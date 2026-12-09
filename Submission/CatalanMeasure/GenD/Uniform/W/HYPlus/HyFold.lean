@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HPrime
 @[expose] public section
@@ -89,3 +90,4 @@ theorem fold3_poly {v η : ℕ} (hv : v < p) (hpη : p ≤ η) (hη2 : η < 2 * 
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

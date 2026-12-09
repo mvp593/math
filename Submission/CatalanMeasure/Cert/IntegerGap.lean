@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.FlexibleCover
 @[expose] public section
@@ -39,3 +40,4 @@ theorem integerGaps_spec {A : List ℚ} {Z : List ℤ} {c : ℚ} {ps : List Piec
   exact mul_ne_zero (by exact_mod_cast hc) hn
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

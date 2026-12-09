@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenVandermondeSharp
@@ -710,3 +711,4 @@ theorem zetaBeta_le_exp {p m n k : ℕ} {ζ : ℝ} (hζ : 0 < ζ) (hζ1 : ζ < 1
 #print axioms log_binomBeta_le_entropy
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

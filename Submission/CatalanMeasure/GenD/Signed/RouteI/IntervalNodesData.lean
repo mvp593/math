@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.IntervalNodes
@@ -139,3 +140,4 @@ end CatalanMeasure.GenD.Signed.RouteI.IntervalNodesData
 #print axioms CatalanMeasure.GenD.Signed.RouteI.IntervalNodesData.tauI_ne_zero_data
 #print axioms CatalanMeasure.GenD.Signed.RouteI.IntervalNodesData.ivl_disj
 #print axioms CatalanMeasure.GenD.Signed.RouteI.IntervalNodesData.ivl_zero
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.Polynomial
 public import Submission.OAI.NumberTheory.Catalan.Arithmetic.SmallOddPrimePartition
@@ -105,3 +106,4 @@ theorem paramDeterminantRat_above_degrees_local_integral (P : Parameters)
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.PolyN
@@ -76,3 +77,4 @@ theorem sqrN1 : (rMN1.headD 0 = -365987293288) ∧ l1 rMN1.tail = 87238371454333
   decide +kernel -- kcost: 1 s estimated, one sum of 32767 terms
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

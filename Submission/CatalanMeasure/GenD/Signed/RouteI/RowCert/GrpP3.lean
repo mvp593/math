@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.DataP
@@ -70,3 +71,4 @@ theorem gPT : grpB true 64 32 6 5 (67358898469 / 68719476736) LTP GEPT cTP = tru
   decide +kernel -- kcost: one entry of 96 products, degree 2047
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

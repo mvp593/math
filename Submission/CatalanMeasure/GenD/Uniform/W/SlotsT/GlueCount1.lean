@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.GlueResp3
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.Relax5
@@ -116,3 +117,4 @@ theorem finrank_ker_totalCond (K D1 m η elo : ℕ) (k0 : ℤ) (y u : Fin m → 
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

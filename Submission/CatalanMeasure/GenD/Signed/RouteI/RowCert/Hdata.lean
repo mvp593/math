@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.Moved
@@ -61,3 +62,4 @@ theorem lenS0 : wS0.length = 160 := by decide +kernel -- kcost: 0.01 s estimated
 theorem lenS1 : wS1.length = 160 := by decide +kernel -- kcost: 0.01 s estimated, 160 terms
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

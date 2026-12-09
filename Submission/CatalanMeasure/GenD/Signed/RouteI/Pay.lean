@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Literals
 public import Submission.CatalanMeasure.GenD.Signed.Gate
@@ -25,3 +26,4 @@ theorem pay_design {B : ℝ} (hB1 : (2697551 / 10000 : ℝ) ≤ B) (hB2 : B ≤ 
 end
 end CatalanMeasure.GenD.Signed.RouteI
 #print axioms CatalanMeasure.GenD.Signed.RouteI.pay_design
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

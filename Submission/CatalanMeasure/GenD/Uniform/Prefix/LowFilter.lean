@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PStep
 public import Mathlib.Algebra.Group.ForwardDiff
@@ -119,5 +120,4 @@ theorem eval_newtonPolynomial (f : ℕ → ZMod p) (b n r i : ℕ) (hr : r < p)
   rw [eval_mul,eval_C,eval_pascalPolynomial k i ((mem_range.mp hk).trans hr)]
   ring
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

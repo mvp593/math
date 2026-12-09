@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.GapCircleGen
@@ -195,3 +196,4 @@ end CatalanMeasure.GenD.Signed.Data.S1
 #print axioms CatalanMeasure.GenD.Signed.Data.S1.exists_sep_radius
 #print axioms CatalanMeasure.GenD.Signed.Data.S1.Generic.gapSegBound_triv
 #print axioms CatalanMeasure.GenD.Signed.Data.S1.gapSegBound_triv
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZFlat2
 @[expose] public section
@@ -130,3 +131,4 @@ theorem Qzero_zero (hp2 : p ≠ 2) {K hp : ℕ} (hhp : P.h N + hp < p) (u u2 y1 
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Parametric.KernelGram
@@ -100,3 +101,4 @@ theorem sqrt_norm_sheetCoefficientFamily_gram_det {n : ℕ} (x : Fin n → ℝ)
 end
 
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

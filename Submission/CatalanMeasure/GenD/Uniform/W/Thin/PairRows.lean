@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponse
 public import Submission.CatalanMeasure.GenD.Interface
@@ -184,3 +185,4 @@ theorem tRows_injective_on {K D : ℕ} (hp2 : p ≠ 2) (hD : D ≤ (p - 1) / 2) 
 #print axioms sum_pairRows
 end
 end CatalanMeasure.GenD.Uniform.W.Thin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

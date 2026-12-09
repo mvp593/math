@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.GlueMZH.MWins
@@ -58,3 +59,4 @@ theorem mWins_cert : ∀ w ∈ mWins, WinCert (mLB' design adm) w := by
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

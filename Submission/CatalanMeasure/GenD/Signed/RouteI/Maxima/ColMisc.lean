@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColData
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.Data
@@ -46,3 +47,4 @@ theorem y_hpos : ∀ l∈LsY,dI≤l := by decide +kernel -- kcost: structural ch
 #print axioms y_hord
 #print axioms y_hpos
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.ColMisc
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

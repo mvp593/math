@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.MarkedCap
@@ -417,9 +418,4 @@ end CatalanMeasure.Signed
 
 #print axioms CatalanMeasure.Signed.top_count_le
 #print axioms CatalanMeasure.Signed.slopeKernel_lip
-
-
-
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ShiftedCover
 public import Submission.CatalanMeasure.FirstStrongTrial.Data
@@ -14,3 +15,4 @@ abbrev V : List TailQ := CatalanMeasure.FirstStrongTrial.V
 def MX : ℚ := -57927/50000
 def MY : ℚ := -132981/100000
 end CatalanMeasure.GenD.D58.FirstCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

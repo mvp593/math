@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Cert.FieldEvalCore
@@ -236,3 +237,4 @@ end CatalanMeasure.Cert
 #print axioms CatalanMeasure.Cert.sumLogsLegacy_spec
 #print axioms CatalanMeasure.Cert.rowApprox_spec
 #print axioms CatalanMeasure.Cert.colApprox_spec
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

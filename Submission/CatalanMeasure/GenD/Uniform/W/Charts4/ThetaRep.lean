@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.ThetaMain
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.OfForward
@@ -103,3 +104,4 @@ theorem Theta_repT (hp2 : p ≠ 2) (hn : 1 ≤ P.n N) {ex K : ℕ} (hK : K = bN 
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

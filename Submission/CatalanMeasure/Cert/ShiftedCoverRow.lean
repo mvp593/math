@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ShiftedDeriv
 public import Submission.CatalanMeasure.Cert.Cover
@@ -101,3 +102,4 @@ theorem shiftedRowField_sup_of_cover (hP : tailsInDisk P = true) (hV : tailsInDi
 
 end
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

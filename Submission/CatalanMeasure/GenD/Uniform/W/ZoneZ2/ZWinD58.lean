@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ2.ZWin
 @[expose] public section
@@ -122,3 +123,4 @@ theorem zL_winCert {a b c0 c1 : ℝ} (ha : (133 / 10 : ℝ) ≤ a) (hb : b ≤ 1
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

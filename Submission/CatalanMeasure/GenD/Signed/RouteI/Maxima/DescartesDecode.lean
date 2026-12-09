@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.PackedPolynomial
 public import Mathlib.Basic.Real.Basic
@@ -97,3 +98,4 @@ theorem real_positive_roots_le_expression {k : Int} (hk : 0<k)
 #print axioms real_positive_roots_le_decoded
 #print axioms real_positive_roots_le_expression
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.DescartesDecode
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

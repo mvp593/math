@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.QSpan
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.Geom
@@ -75,3 +76,4 @@ def ckEquiv {K b ex : ℕ} (hK : K = b * 4 + 2 + ex) : Fin K ≃ CK b ex :=
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

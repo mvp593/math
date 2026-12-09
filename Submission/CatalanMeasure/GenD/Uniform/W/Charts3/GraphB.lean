@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts3.DomJets
 public import Mathlib.FieldTheory.Finite.Basic
@@ -187,3 +188,4 @@ theorem window_poly (η : Fp) (r : ℕ) (hr : r ≤ p) (g : Fp[X]) (hg : g.degre
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

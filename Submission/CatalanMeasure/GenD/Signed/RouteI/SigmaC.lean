@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Literals
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Pay
@@ -86,3 +87,4 @@ end CatalanMeasure.GenD.Signed.RouteI
 #print axioms CatalanMeasure.GenD.Signed.RouteI.rhoC_eq
 #print axioms CatalanMeasure.GenD.Signed.RouteI.pay_designC
 #print axioms CatalanMeasure.GenD.Signed.RouteI.catalan_irrationalityMeasure_of_nodes_C
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

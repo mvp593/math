@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Matrix.PosDef
@@ -203,3 +204,4 @@ end CatalanMeasure.GenD.Signed
 #print axioms CatalanMeasure.GenD.Signed.norm_det_fromBlocks_sub_le_two_six
 #print axioms CatalanMeasure.GenD.Signed.posSemidef_geomGram
 #print axioms CatalanMeasure.GenD.Signed.posSemidef_geomGram_tsum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

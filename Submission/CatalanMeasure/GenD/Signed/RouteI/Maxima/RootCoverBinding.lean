@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.RootCover
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.PartitionCover
@@ -134,3 +135,4 @@ theorem root_cover_saturation (k : Nat → Int) (hk : ∀ i,0<k i) (P : Polynomi
 #print axioms root_cover_saturation
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.RootCoverBinding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZSys
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.PsiCells
@@ -128,3 +129,4 @@ theorem zSys_resp {K D : ℕ} (hp2 : p ≠ 2) (hD : D ≤ (p - 1) / 2 + 1) (S A 
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

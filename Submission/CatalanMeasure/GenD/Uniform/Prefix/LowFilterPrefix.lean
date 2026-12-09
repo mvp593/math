@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.LowFilterPolynomial
 public import Mathlib.Algebra.Polynomial.RingDivision
@@ -123,5 +124,4 @@ theorem residuePolynomial_prefix_lift (eta : ZMod p) (r : ℕ) (hr : r ≤ p)
   apply (natDegree_lt_iff_degree_lt hz).mp
   omega
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

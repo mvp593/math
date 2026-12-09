@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.TwoAdicColumns
 @[expose] public section
@@ -151,3 +152,4 @@ theorem paramDeterminantRat_two_adic_column_expansion (P : Parameters) (hAdm : A
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

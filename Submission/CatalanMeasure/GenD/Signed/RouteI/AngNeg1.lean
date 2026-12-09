@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.RawInts
@@ -127,3 +128,4 @@ def angNeg1 : AngularCap.AngRadiusCert capSource Sign.neg 1 (5463909/100000000) 
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.AngNeg1
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

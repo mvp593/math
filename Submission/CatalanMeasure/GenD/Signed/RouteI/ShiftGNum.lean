@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.UnsignedInstance
@@ -344,3 +345,4 @@ end CatalanMeasure.GenD.Signed.RouteI.ShiftGNum
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGNum.innerT_eq
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGNum.inner_two_Q
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGNum.normSq_Q
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

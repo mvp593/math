@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.FieldsS
@@ -306,3 +307,4 @@ theorem resApproxS_le {Pc : List ℤ} {P : List TailQ} (hP : tailsInDisk P = tru
   linarith
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ColCert.MovedCaps
@@ -141,3 +142,4 @@ theorem L5_mv : ∀ u ∈ L5, finMv u m0 m1 cap0n cap1n cap2n = true :=
   List.forall_mem_cons.2 ⟨V151_mv, List.forall_mem_cons.2 ⟨V152_mv, List.forall_mem_cons.2 ⟨V153_mv, List.forall_mem_cons.2 ⟨V154_mv, List.forall_mem_cons.2 ⟨V155_mv, List.forall_mem_cons.2 ⟨V156_mv, List.forall_mem_cons.2 ⟨V157_mv, List.forall_mem_cons.2 ⟨V158_mv, List.forall_mem_cons.2 ⟨V159_mv, List.forall_mem_cons.2 ⟨V160_mv, List.forall_mem_cons.2 ⟨V161_mv, List.forall_mem_cons.2 ⟨V162_mv, List.forall_mem_cons.2 ⟨V163_mv, List.forall_mem_cons.2 ⟨V164_mv, List.forall_mem_cons.2 ⟨V165_mv, List.forall_mem_cons.2 ⟨V166_mv, List.forall_mem_cons.2 ⟨V167_mv, List.forall_mem_cons.2 ⟨V168_mv, List.forall_mem_cons.2 ⟨V169_mv, List.forall_mem_cons.2 ⟨V170_mv, List.forall_mem_cons.2 ⟨V171_mv, List.forall_mem_cons.2 ⟨V172_mv, List.forall_mem_cons.2 ⟨V173_mv, List.forall_mem_cons.2 ⟨V174_mv, List.forall_mem_cons.2 ⟨V175_mv, List.forall_mem_cons.2 ⟨V176_mv, List.forall_mem_cons.2 ⟨V177_mv, List.forall_mem_cons.2 ⟨V178_mv, List.forall_mem_cons.2 ⟨V179_mv, List.forall_mem_cons.2 ⟨V180_mv, List.forall_mem_nil _⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
 
 end CatalanMeasure.GenD.Signed.RouteI.ColCert.Moved
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

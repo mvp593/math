@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.ScalarJetHost
@@ -151,3 +152,4 @@ end CatalanMeasure.GenD.Signed.Count.EventualBounds
 #print axioms CatalanMeasure.GenD.Signed.Count.EventualBounds.nullity_ge_euler
 #print axioms CatalanMeasure.GenD.Signed.Count.EventualBounds.euler_scaled_ge
 #print axioms CatalanMeasure.GenD.Signed.Count.EventualBounds.haircut_ge
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

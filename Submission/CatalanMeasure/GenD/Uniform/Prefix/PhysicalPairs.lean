@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.ChebyshevComposition
 @[expose] public section
@@ -102,6 +103,4 @@ theorem physical_pair_T_minus (k n j : Int) :
 #print axioms physical_pair_T_plus
 #print axioms physical_pair_T_minus
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

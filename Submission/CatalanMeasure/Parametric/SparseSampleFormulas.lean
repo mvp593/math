@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.PrimeDigitSampling
 @[expose] public section
@@ -106,3 +107,4 @@ theorem sparseSample_two {P : Parameters} {p N d j : ℕ} [hp : Fact p.Prime]
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

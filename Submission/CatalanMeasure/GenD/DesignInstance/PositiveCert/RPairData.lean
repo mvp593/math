@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Cert.Assembly
@@ -43,3 +44,4 @@ theorem capM_le0 (c : TCell) : capM c ≤ capC0 c := min_le_left _ _
 theorem capM_le1 (c : TCell) : capM c ≤ capC1 c := min_le_right _ _
 
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

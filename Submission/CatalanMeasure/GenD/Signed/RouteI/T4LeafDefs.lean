@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4Instance
@@ -68,4 +69,4 @@ def firstNp (k : Fin 6) : QP := [[(1096 / 3125 : ℚ), (223 / 22000 : ℚ)], [(7
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

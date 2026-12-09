@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.SlotNativeSource
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -97,6 +98,4 @@ theorem center_dimension_one (r : ℕ) :
 #print axioms native_center_split
 #print axioms center_dimension_one
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

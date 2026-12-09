@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.ResidueFactorization
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -62,3 +63,4 @@ theorem residue_rank_valuation_lower {p n e : ℕ} [hp : Fact p.Prime]
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

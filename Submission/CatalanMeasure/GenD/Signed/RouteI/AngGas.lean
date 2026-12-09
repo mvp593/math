@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.GasCert
@@ -1739,3 +1740,4 @@ theorem capSource_neg_w (h : ∀ t ∈ gasNegT, 0 < t.2.2) : ∀ c ∈ capSource
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.AngGas
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

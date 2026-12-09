@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.ContentAssembly
@@ -260,3 +261,4 @@ end CatalanMeasure.GenD.Signed.Count.Ledger
 #print axioms CatalanMeasure.GenD.Signed.Count.Ledger.ledger_ok
 #print axioms CatalanMeasure.GenD.Signed.Count.Ledger.ledger_gain
 #print axioms CatalanMeasure.GenD.Signed.Count.Ledger.content
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

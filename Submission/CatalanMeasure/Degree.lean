@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -151,3 +152,4 @@ theorem natDegree_deltaPoly_le_44 (N : ℕ) : (deltaPoly N).natDegree ≤ 44 * N
     (fun i hi k => reflect_mul_catalan_row_eq_zero i hi k)
 
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

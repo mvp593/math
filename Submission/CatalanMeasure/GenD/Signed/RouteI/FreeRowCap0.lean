@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.OrdHf
@@ -4452,3 +4453,4 @@ theorem unit_close : Close dPU (avQ false A1U) c1U (1 / 10 ^ 15) := by
   linarith [b1, b2]
 
 end CatalanMeasure.GenD.Signed.RouteI.FreeRowCap0
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColKeep
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.Data
@@ -26,3 +27,4 @@ theorem valsC6 : ∀ l ∈ KeepC6, evLe (colSpecW C Vc V 0).ev (midQ l) (MY - 1/
 #print axioms yv3
 #print axioms valsC6
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.ColVal6
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

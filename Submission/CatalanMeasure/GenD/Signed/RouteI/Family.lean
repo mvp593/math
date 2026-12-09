@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.CompletedGasTangent
@@ -484,3 +485,4 @@ end CatalanMeasure.GenD.Signed.RouteI.Family
 #print axioms CatalanMeasure.GenD.Signed.RouteI.Family.first_of_cells
 #print axioms CatalanMeasure.GenD.Signed.RouteI.Family.large_of_cells
 #print axioms CatalanMeasure.GenD.Signed.RouteI.Family.selected_of_cells
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

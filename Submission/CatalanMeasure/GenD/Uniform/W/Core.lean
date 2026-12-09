@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -118,3 +119,4 @@ theorem w_core_all {A : Type*} [AddCommGroup A] [Module K A] [FiniteDimensional 
 
 end
 end CatalanMeasure.GenD.Uniform.W
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

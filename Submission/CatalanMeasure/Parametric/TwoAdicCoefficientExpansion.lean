@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.TwoAdicRawMinors
 public import Submission.CatalanMeasure.Parametric.TwoAdicExceptionalScalars
@@ -158,3 +159,4 @@ theorem paramRawColumnMinor_coefficient_expansion_injective (P : Parameters) (z 
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.PsiCells
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.CellsShape
@@ -73,3 +74,4 @@ theorem res_pstar_form {V1 V2 V3 V4 m2 m3 n r T B : ℚ} (h1 : V1 ∈ unitSub p)
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

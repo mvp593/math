@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.AtomBase
@@ -993,3 +994,4 @@ end CatalanMeasure.GenD
 #print axioms CatalanMeasure.GenD.Analytic.weighted_atom_point_binom_of_signed
 
 #print axioms CatalanMeasure.GenD.Analytic.weighted_atom_point_zeta_of_signed
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

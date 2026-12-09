@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Interface
 public import Submission.CatalanMeasure.GenD.Uniform.W.Profile
@@ -226,3 +227,4 @@ end Prof
 
 end
 end CatalanMeasure.GenD.Uniform.W
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.Parameters
 public import Mathlib.LinearAlgebra.Matrix.Polynomial
@@ -115,3 +116,4 @@ theorem filteredCatalanCoeffRat_reflect (P : Parameters) {N r : ℕ}
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

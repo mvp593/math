@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.PinSupDual
 @[expose] public section
@@ -210,3 +211,4 @@ theorem population_case_coupling {ν lam : ℝ} (hν : 0 < ν) (hlam : 0 ≤ lam
 
 end
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

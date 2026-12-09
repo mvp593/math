@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.OAI.NumberTheory.Catalan.Energy.BarrierTrialUHasSum
@@ -498,3 +499,4 @@ theorem colField_hasDerivAt {Vc : List ℤ} {V : List TailQ} (hV : tailsInDisk V
   ring
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

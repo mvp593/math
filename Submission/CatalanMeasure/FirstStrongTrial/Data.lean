@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ShiftedCover
 public import Submission.CatalanMeasure.Cert.Norm
@@ -38,3 +39,4 @@ def NV : ℚ := 42852969/50000000
 def MX : ℚ := -2883/2500
 def MY : ℚ := -132593/100000
 end CatalanMeasure.FirstStrongTrial
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

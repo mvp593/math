@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RealPlace
@@ -579,3 +580,4 @@ end CatalanMeasure.Signed
 #print axioms CatalanMeasure.Signed.det_add_diagonal_expand
 #print axioms CatalanMeasure.Signed.det_add_diagonal_sum_expand
 #print axioms CatalanMeasure.Signed.norm_det_gram_le_sub
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

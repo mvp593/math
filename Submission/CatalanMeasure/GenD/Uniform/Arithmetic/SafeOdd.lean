@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.OddProfile
 public import Submission.CatalanMeasure.GenD.Interface
@@ -130,3 +131,4 @@ theorem recycling_pool (P : Parameters) (hP : Admissible P) {N p : ℕ}
 
 end
 end CatalanMeasure.GenD.Uniform.Arithmetic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

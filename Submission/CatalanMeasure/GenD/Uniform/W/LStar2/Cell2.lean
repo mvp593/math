@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar2.Count2
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar.Cells
@@ -93,3 +94,4 @@ theorem lstar2_cell2 (hp : 0 < p) (hLb : p ≤ P.L N - P.b N) (hqp : P.q N ≤ p
 
 end
 end CatalanMeasure.GenD.Uniform.W.LStar2
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

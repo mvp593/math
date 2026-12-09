@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Data.Nat.GCD.BigOperators
 public import Submission.CatalanMeasure.PrimeWindow
@@ -99,3 +100,4 @@ theorem eventually_prime_window_not_square_dvd {ε c : ℝ} (hε : 0 < ε) (hc :
   linarith
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

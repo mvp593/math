@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.ChartSource
@@ -198,3 +199,4 @@ theorem pieces_ok : ∀ c ∈ pieces,
 
 end CatalanMeasure.GenD.Signed.Count.CaseBlock06
 #print axioms CatalanMeasure.GenD.Signed.Count.CaseBlock06.pieces_ok
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

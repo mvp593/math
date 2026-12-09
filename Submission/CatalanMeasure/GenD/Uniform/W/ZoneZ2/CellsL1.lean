@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.CellsCap
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZCellInst
@@ -51,3 +52,4 @@ def DqYL : ℚ := Q.y1L 3 * Q.y2L 4 - Q.y1L 4 * Q.y2L 3
 theorem DqUL_num_ne : DqUL.num ≠ 0 := by unfold DqUL; decide +kernel
 theorem DqYL_num_ne : DqYL.num ≠ 0 := by unfold DqYL; decide +kernel
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

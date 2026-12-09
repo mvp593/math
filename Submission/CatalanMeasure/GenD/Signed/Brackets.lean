@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.Second
@@ -695,3 +696,4 @@ end CatalanMeasure.Signed
 #print axioms CatalanMeasure.Signed.cosineSquares_nonneg
 #print axioms CatalanMeasure.Signed.grouped_field_caps_bound_sq
 #print axioms CatalanMeasure.Signed.free_spike_count
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

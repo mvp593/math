@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Int.Basic
@@ -180,3 +181,4 @@ theorem kerOK_sound {V : List (List ℤ)} {n d : ℕ} {K B : List (List ℤ)}
 
 end
 end CatalanMeasure.GenD.Uniform.W.Prof
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

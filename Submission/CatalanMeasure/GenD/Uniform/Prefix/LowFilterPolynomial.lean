@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.LowFilter
 public import Mathlib.Algebra.Polynomial.Taylor
@@ -96,4 +97,4 @@ theorem low_filter_iff_unique_polynomial (f : ℕ → ZMod p) (b n r : ℕ) (hr 
 
 #print axioms low_filter_iff_unique_polynomial
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

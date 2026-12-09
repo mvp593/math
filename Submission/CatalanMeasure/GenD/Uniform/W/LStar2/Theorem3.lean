@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar2.Theorem2
 @[expose] public section
@@ -112,3 +113,4 @@ theorem lstar2Kap_le_nullity (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2) (h
 #print axioms lstar2Kap_le_nullity
 end
 end CatalanMeasure.GenD.Uniform.W.LStar2
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

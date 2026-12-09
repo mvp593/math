@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.Partial.Instance
@@ -37,3 +38,4 @@ def etaG : ℝ := 29596 / 1000
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

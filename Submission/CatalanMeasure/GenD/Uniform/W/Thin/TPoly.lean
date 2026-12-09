@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.PairRows
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalPairs
@@ -183,3 +184,4 @@ theorem intrinsicT_tRows {K D : ℕ} (hp2 : p ≠ 2) (k0 : ℤ) (x : Fin D → F
 
 end
 end CatalanMeasure.GenD.Uniform.W.Thin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

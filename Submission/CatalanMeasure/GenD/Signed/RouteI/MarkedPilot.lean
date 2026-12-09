@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.MarkedSourceTail
@@ -1554,3 +1555,4 @@ theorem logFx_spec {F n n2 P Q : ℕ} (hP : 0 < P) (hQ : 0 < Q) (hok : lnormOK P
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.MarkedPilot
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.QuadCircle
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
@@ -244,3 +245,4 @@ end CatalanMeasure.GenD.Analytic
 #print axioms CatalanMeasure.GenD.Analytic.nodalGreen_compact_upper
 
 #print axioms CatalanMeasure.GenD.Analytic.chebyshev_comp_norm_le_green_padded
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

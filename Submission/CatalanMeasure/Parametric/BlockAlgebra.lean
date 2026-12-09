@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.FilterDigitReduction
 @[expose] public section
@@ -184,3 +185,4 @@ theorem det_palindromicResidueBlockMatrix_ne_zero_of_fixed (P : Parameters) {p :
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

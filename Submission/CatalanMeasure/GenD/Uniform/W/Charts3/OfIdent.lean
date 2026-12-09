@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts3.Host
 @[expose] public section
@@ -38,3 +39,4 @@ def Ident.toHost {S : SlotSystem P N p} {pk : Packet} {width : Fin pk.charts.len
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

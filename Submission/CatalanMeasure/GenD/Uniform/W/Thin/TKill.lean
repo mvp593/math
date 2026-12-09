@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.TPoly
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.Resp
@@ -147,3 +148,4 @@ theorem uResp_tRows_eq_zero (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2)
 #print axioms uResp_tRows_eq_zero
 end
 end CatalanMeasure.GenD.Uniform.W.Thin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

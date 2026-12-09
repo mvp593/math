@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.ResBase
@@ -81,3 +82,4 @@ theorem c3_of_certificate' (P : Parameters) (ℓ : ℕ) [Fact ℓ.Prime] (rows :
 
 end ResInv
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

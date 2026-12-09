@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.LinearAlgebra.Pi
 public import Lean.Elab.Tactic.Omega
@@ -55,3 +56,4 @@ def intervalRowsEquiv (lo n total : Nat) (hlen : lo+n ≤ total) :
 #print axioms intervalRowsEquiv
 end
 end CatalanMeasure.GenD.Uniform.Prefix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

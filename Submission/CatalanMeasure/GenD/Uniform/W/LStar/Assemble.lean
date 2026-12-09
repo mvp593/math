@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar.Rank
 @[expose] public section
@@ -73,3 +74,4 @@ theorem sum_zmod_val (p : ℕ) [Fact p.Prime] (f : ℕ → ℕ) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.LStar
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

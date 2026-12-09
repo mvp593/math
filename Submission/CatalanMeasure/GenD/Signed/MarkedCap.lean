@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.OAI.NumberTheory.Catalan.Estimates.RealEnergyDiagonal
@@ -460,3 +461,4 @@ end CatalanMeasure.Signed
 #print axioms CatalanMeasure.Signed.markedCapAsym_of_nodeCapAsym
 
 #print axioms CatalanMeasure.Signed.markedCapAsym_of_nodeSub
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

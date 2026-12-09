@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ColCert.MovedCore
@@ -31,3 +32,4 @@ def m0 : MvLits := ⟨CatalanMeasure.GenD.Signed.RouteI.TrialC.dv0, CatalanMeasu
 def m1 : MvLits := ⟨ws1, CatalanMeasure.GenD.Signed.RouteI.TrialC.D, 6832, b1⟩
 
 end CatalanMeasure.GenD.Signed.RouteI.ColCert.Moved
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

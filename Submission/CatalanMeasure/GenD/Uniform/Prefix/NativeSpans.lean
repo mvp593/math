@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.NativeSlots
 @[expose] public section
@@ -75,6 +76,4 @@ theorem minus_native_span (hp : p≠2) :
 #print axioms minus_native_span
 end
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

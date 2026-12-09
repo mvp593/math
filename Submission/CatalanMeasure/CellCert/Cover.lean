@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.CellCert.Cell
 public import Submission.CatalanMeasure.Cert.FieldEval
@@ -240,3 +241,4 @@ theorem field_le_of_cells (F : ℝ → ℝ) (S : ℕ → Spec) (D : PolyData) (h
     (hxp c hc)
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

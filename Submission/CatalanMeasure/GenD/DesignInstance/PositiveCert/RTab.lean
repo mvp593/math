@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Cert.PolyShift
@@ -94,3 +95,4 @@ theorem tcomb_R : zsc (2 ^ 230) (tcomb Bs_R) = zsc (2 ^ Np_R) (wlist 70 D_R.toD.
 theorem hMGL_R : ∀ y : ℝ, |y| ≤ 1 → (SC : ℝ) * |ptZ D_R.toD.Z (5 + 65) y| ≤ (MGL_R : ℝ) :=
   poly_sup_of_sh D_R.toD.Z (5 + 65) Bs_R MGL_R 230 Np_R tcomb_R (by decide +kernel)
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

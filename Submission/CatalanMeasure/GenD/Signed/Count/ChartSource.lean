@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.PrefixSource
@@ -1808,3 +1809,4 @@ end CatalanMeasure.GenD.Signed.Count.ChartSource
 #print axioms CatalanMeasure.GenD.Signed.Count.ChartSource.cap_sound
 #print axioms CatalanMeasure.GenD.Signed.Count.ChartSource.pieceBound_of_check
 #print axioms CatalanMeasure.GenD.Signed.Count.ChartSource.exists_countLB_of_checks
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

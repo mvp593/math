@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.GlueMZH.Merge
@@ -89,3 +90,4 @@ theorem gain5_ge540 : (2168168 / 100000 : ℝ) ≤ gain5 := by
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger5
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

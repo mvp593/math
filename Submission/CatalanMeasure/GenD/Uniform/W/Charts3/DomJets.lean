@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.SlotNativeSource
 public import Mathlib.Algebra.Polynomial.Taylor
@@ -88,3 +89,4 @@ theorem native_C_jets_zero (hp : p ≠ 2) (F E : Fp[X]) (hF : F.degree < p) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

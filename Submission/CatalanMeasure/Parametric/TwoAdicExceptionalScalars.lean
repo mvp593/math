@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.TwoAdicColumns
 public import Submission.OAI.NumberTheory.Catalan.Estimates.ExceptionalScalarBounds
@@ -167,3 +168,4 @@ theorem paramBoundaryScalar_norm_le (P : Parameters) {N u j : ℕ}
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

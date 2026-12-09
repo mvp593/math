@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.MT.Gate
@@ -44,3 +45,4 @@ theorem WinCert.shrink {lb : NullityLB design} {a b c0 c1 a' b' : ℝ}
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

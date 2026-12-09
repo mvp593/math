@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalTiling
 @[expose] public section
@@ -36,3 +37,4 @@ theorem physicalTiling_center (b h p : Nat) (hp : p=2*h+1) (h2 : (2 : K)≠0)
   rfl
 end
 end CatalanMeasure.GenD.Uniform.Prefix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

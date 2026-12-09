@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.SlotNativeRules
 public import Mathlib.RingTheory.Coprime.Lemmas
@@ -108,4 +109,4 @@ theorem native_C_split_zero (hp : p≠2) (F E : Fp[X]) (hF : F.degree < p) :
 #print axioms native_C_split_positive
 #print axioms native_C_split_zero
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

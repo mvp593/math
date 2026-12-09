@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.QForms
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.TPoly
@@ -109,3 +110,4 @@ theorem resHom_apply (p : ℕ) [Fact p.Prime] (q : unitSub p) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

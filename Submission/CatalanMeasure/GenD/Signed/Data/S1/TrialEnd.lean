@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Phase2Contract
@@ -174,3 +175,4 @@ theorem freeLarge0 (S : SecondFieldCert Odd.design K590.target K590.residualCap 
 end
 
 end CatalanMeasure.GenD.Signed.Data.S1
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

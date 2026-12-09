@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.UpperPrimeReconstruction
 @[expose] public section
@@ -87,3 +88,4 @@ theorem determinantRat_upper_prime_valuation (P : Parameters) (hAdm : Admissible
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

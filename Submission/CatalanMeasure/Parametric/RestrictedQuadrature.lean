@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.CommonFactor
 public import Submission.CatalanMeasure.Quadrature
@@ -49,5 +50,37 @@ theorem rowP_restricted_interpolate {P : Parameters} (hP : Admissible P) {N r : 
   simp only [OAI.InternalCatalan.realPoly]
   ring
 
+/-- Coefficientwise form of restricted interpolation. This is the row identity needed to turn
+atom evaluations into coefficient rows before applying the mixed-Andréief determinant bridge. -/
+theorem rowP_restricted_coeff_interpolate {P : Parameters} (hP : Admissible P)
+    {N r : ℕ} (hN : 0 < N) (hr : r < P.n N) {J : ℕ}
+    (hJ : P.n N - P.g N ≤ J) {τ : Fin J → ℝ}
+    (hτ : Function.Injective τ) (k : ℕ) :
+    (OAI.InternalCatalan.realPoly (rowP P N r)).coeff k =
+      ∑ a, (OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ a) *
+        (rowCommonFactor P N * OAI.InternalCatalan.quadBasis τ a).coeff k := by
+  rw [rowP_restricted_interpolate hP hN hr hJ hτ]
+  simp [coeff_C_mul]
+
+/-- The coefficient vector of each selected `rowP` atom column is a mixture of the common
+quadrature-basis coefficient vectors. This supplies the fixed-atom-column equation (`hV`) in the
+mixed coefficient-determinant adapter. -/
+theorem rowP_coeff_atom_column_decomp {P : Parameters} (hP : Admissible P)
+    {N p m J : ℕ} (hN : 0 < N) (hpm : p + m = P.n N)
+    (hJ : P.n N - P.g N ≤ J) (τ : Fin J → ℝ) (hτ : Function.Injective τ) :
+    let U : Fin (p + m) → Fin J → ℝ := fun i a =>
+      (OAI.InternalCatalan.realPoly
+        (rowResidualP P N (Fin.cast hpm i).val)).eval (τ a)
+    let W : Fin J → ℝ[X] := fun a => rowCommonFactor P N * OAI.InternalCatalan.quadBasis τ a
+    let V : Fin (p + m) → Fin m → ℝ := fun r j =>
+      (OAI.InternalCatalan.realPoly
+        (rowP P N (Fin.cast hpm (Fin.natAdd p j)).val)).coeff r.val
+    ∀ r j, V r j = ∑ a, U (Fin.natAdd p j) a * (W a).coeff r.val := by
+  intro U W V r j
+  dsimp [U, W, V]
+  exact rowP_restricted_coeff_interpolate hP hN
+    (Fin.cast hpm (Fin.natAdd p j)).isLt hJ hτ r.val
+
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

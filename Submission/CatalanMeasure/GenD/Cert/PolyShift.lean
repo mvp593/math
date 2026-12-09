@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.CellW
@@ -134,3 +135,4 @@ end CatalanMeasure.CellCert
 #print axioms CatalanMeasure.CellCert.poly_sup_of_sh
 #print axioms CatalanMeasure.CellCert.PolyDataS.toD_ok
 #print axioms CatalanMeasure.CellCert.polyValsD_toD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

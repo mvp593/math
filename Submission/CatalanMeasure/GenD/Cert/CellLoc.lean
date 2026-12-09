@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.Cell
@@ -401,3 +402,4 @@ end CatalanMeasure.CellCert
 
 #print axioms CatalanMeasure.CellCert.block_sup
 #print axioms CatalanMeasure.CellCert.cellVal_soundL
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

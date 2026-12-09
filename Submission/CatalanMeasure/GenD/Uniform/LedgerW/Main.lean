@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.LedgerW.Growth
@@ -114,3 +115,4 @@ theorem D_growth_of_nullityLB (P : Parameters) (hP : Admissible P) (lb : Nullity
 end
 
 end CatalanMeasure.GenD.Uniform.LedgerW
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

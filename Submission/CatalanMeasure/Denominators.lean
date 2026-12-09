@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.NumberTheory.Chebyshev
@@ -221,3 +222,4 @@ theorem log_denomBound_le {N : ℕ} (hN : 0 < N) :
       exact Real.log_nonneg (by exact_mod_cast hℓ.2.one_lt.le)
 
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

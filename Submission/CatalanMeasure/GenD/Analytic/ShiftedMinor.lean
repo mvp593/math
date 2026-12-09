@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.ShiftedAtoms
@@ -67,7 +68,68 @@ theorem shifted_mixed_le {P : Parameters} (hP : Admissible P) {N p m : ℕ}
       (mul_nonneg (abs_nonneg _) (abs_nonneg _))
     _ = _ := by ring
 
-theorem shifted_mixed_weight_le {P : Parameters} (hP : Admissible P)
+/-- Shifted minors retain the full joint sheet-branch Vandermonde in the mixed-integrand
+bound. This is the branch-preserving counterpart to `shifted_mixed_le`. -/
+theorem shifted_mixed_le_sum_full_vandermonde {P : Parameters} (hP : Admissible P)
+    {N p m : ℕ} (hN : 0 < N) (hpm : p + m = P.n N)
+    (E : Fin p → ℕ) (hE : Function.Injective E) (hEn : ∀ i, E i < P.n N)
+    (x : Fin p → ℝ) (y : Fin m → ℝ) (s : Fin p → ℝ)
+    (hx : ∀ i, x i ∈ Ioo (-1 : ℝ) 1) (hx0 : ∀ i, x i ≠ 0)
+    (hy : ∀ j, y j ∈ Ioo (-1 : ℝ) 1) (hy0 : ∀ j, y j ≠ 0)
+    (hs : ∀ j, s j ∈ Ioo (0 : ℝ) 1) :
+    let z : Fin (P.n N) → ℝ := fun i => Fin.append x y (Fin.cast hpm.symm i)
+    let marked : Fin (P.n N) → Bool := fun i =>
+      Fin.addCases (fun _ => false) (fun _ => true) (Fin.cast hpm.symm i)
+    |mixedDoubleWithAtoms (paramPinRowFun P N) (originalPolyAtoms P N y)
+      (shiftedColFun P N E) paramPinKernel (realCoordinateInv ∘ x) s| ≤
+      (∏ l, (1 + 3/4 * s l)) ^ m *
+        ((∑ t : Fin (P.n N) → Bool,
+          |∏ i, (if marked i then (1 / 2 : ℝ) else realSheetCoefficient (z i) (t i))| *
+            (∏ i, |realSheetNode (z i) (t i) ^ (-(P.g N : ℤ))|) *
+            |(Matrix.det (Matrix.vandermonde fun i => realSheetNode (z i) (t i)))|) *
+          (∏ j, paramRowNodeWeight P N (y j)) * paramPinPrincipal P N x s) := by
+  dsimp only
+  let B (l : Fin p) := s l^(P.b N) * (1-s l)^(P.q N)
+  let Z := (∏ l, (1 + 3/4*s l))^m
+  have hZ : 0 ≤ Z := pow_nonneg (prod_nonneg (fun i _ => by have := (hs i).1; positivity)) _
+  have hb : 0 ≤ ∏ l, B l := prod_nonneg fun l _ => mul_nonneg (pow_nonneg (hs l).1.le _)
+    (pow_nonneg (sub_nonneg.mpr (hs l).2.le) _)
+  have h0 := original_poly_atoms_mixedDouble_le_sum_full_vandermonde hP hN hpm
+    (fun j : Fin p => (j : ℕ)) x y s hx hx0 hy hy0 hs (F := 1) (by norm_num)
+    (by change |(vandermonde s).det| ≤ _; rw [det_vandermonde, one_mul])
+  simp only [one_mul] at h0
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left h0 hZ)
+  have hV := shifted_minor_le s (1/4) (fun l => (hs l).1.le)
+    (fun l => by linarith [(hs l).2]) E hE hEn
+  rw [show P.n N - p = m by omega] at hV
+  norm_num only [show (1-(1/4):ℝ) = 3/4 by norm_num] at hV
+  have hA : Matrix.of (fun l i : Fin p => shiftedColFun P N E i (s l)) =
+      Matrix.of (fun l i : Fin p => B l * (s l ^ E i * (1-1/4*s l)^(P.n N-1-E i))) := by
+    ext l i
+    simp only [B, shiftedColFun, shiftedFilter, Parametric.filteredColumn, of_apply, eval_mul,
+      eval_pow, eval_X, eval_one, eval_C, eval_sub, pow_add]
+    ring
+  have hB : Matrix.of (fun l i : Fin p => paramPinColFun P N (fun j : Fin p => (j:ℕ)) i (s l)) =
+      Matrix.of (fun l i => B l * vandermonde s l i) := by
+    ext l i
+    simp only [paramPinColFun, B, Parametric.filteredColumn, of_apply, vandermonde_apply, eval_mul, eval_pow,
+      eval_X, eval_sub, eval_one, pow_add]
+    ring
+  unfold mixedDoubleWithAtoms
+  rw [hA, hB]
+  have sc (M : Matrix (Fin p) (Fin p) ℝ) :
+      |(Matrix.of fun l i => B l * M l i).det| = (∏ l, B l) * |M.det| := by
+    rw [Matrix.det_mul_column, abs_mul, abs_of_nonneg hb]
+  simp only [abs_mul]
+  have hsc := sc (Matrix.of fun l i : Fin p => s l ^ E i * (1-1/4*s l)^(P.n N-1-E i))
+  simp only [Matrix.of_apply] at hsc
+  rw [hsc, sc (vandermonde s)]
+  calc
+    _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hV hb)
+      (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+    _ = _ := by ring
+
+ theorem shifted_mixed_weight_le {P : Parameters} (hP : Admissible P)
     {N p m : ℕ} (hN : 0 < N) (hpm : p + m = P.n N)
     (E : Fin p → ℕ) (hE : Function.Injective E) (hEn : ∀ i, E i < P.n N)
     (x : Fin p → ℝ) (y : Fin m → ℝ) (s : Fin p → ℝ) (β : Fin m → ℝ)
@@ -113,3 +175,4 @@ theorem shifted_mixed_weight_le {P : Parameters} (hP : Admissible P)
 
 end
 end CatalanMeasure.GenD.Analytic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

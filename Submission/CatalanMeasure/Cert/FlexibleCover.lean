@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ModColumn
 public import Submission.CatalanMeasure.Cert.IntegerPoly
@@ -223,3 +224,4 @@ theorem modColCheck_spec_of_noRoot {Vc : List ℤ} {V : List TailQ} {A Q : List 
 
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.QSpan
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.Slots
@@ -88,3 +89,4 @@ theorem fpart_epart_of (F E : Fp[X]) (hF : F.degree < p) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZVirt
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ2.CellsLZ
@@ -86,3 +87,4 @@ theorem zcons_of_virt2 {K : ℕ} (u u2 y1 y2 : Fin K → ZMod p) (ktop k0 : Fin 
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

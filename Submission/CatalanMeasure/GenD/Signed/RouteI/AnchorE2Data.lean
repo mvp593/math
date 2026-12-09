@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.AnchorE2Core
@@ -214,3 +215,4 @@ theorem L1_le :
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.AnchorE2Data
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

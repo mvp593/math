@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.MT.MTCell
@@ -131,3 +132,4 @@ theorem mtcell10 {N p : ℕ} [Fact p.Prime] (hN : 100000 ≤ N) (hp1 : p % 2 = 1
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

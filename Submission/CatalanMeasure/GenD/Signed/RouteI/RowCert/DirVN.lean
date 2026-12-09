@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.DataN
@@ -47,3 +48,4 @@ theorem hVN : ∀ t ∈ Ioc (0 : ℝ) 1, dirV 8190 (GoN.map segR) (AoN.map atomR
   norm_num [bpN]
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

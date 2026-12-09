@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericA
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.FieldCap
@@ -220,3 +221,4 @@ theorem row_deriv_form (R : RowWeights) {Pc Vc : List Int} {P V : List TailQ}
 #print axioms poleBound_le
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericB
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

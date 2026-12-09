@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HmProf
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.Relax
@@ -99,3 +100,4 @@ theorem sRows_eval_hi (hp2 : p ≠ 2) {K D : ℕ} (hD : D ≤ (p - 1) / 2) (ε :
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

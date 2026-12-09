@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.Norm
 @[expose] public section
@@ -88,3 +89,4 @@ theorem normSq_le_of_logChunks {cs : List ℤ} {tail : List TailQ} {f B : ℚ}
   linarith only [hh,hr]
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

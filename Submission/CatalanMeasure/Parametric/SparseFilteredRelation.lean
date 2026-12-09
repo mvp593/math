@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.SparseUniformRelation
 @[expose] public section
@@ -78,3 +79,4 @@ theorem sparse_filtered_residue_relation {P : Parameters} {p N d k : ℕ} [hp : 
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

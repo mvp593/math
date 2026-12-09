@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.MobiusReal
 public import Mathlib.Tactic.FieldSimp
@@ -139,3 +140,4 @@ theorem cut_nonroot_sound (q c : Int) (hq : 0<q) (P : Polynomial Int) (n : Nat)
 #print axioms cut_nonroot_sound
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.HornerSign
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

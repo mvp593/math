@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4Instance
@@ -1188,3 +1189,4 @@ end CatalanMeasure.GenD.Signed.RouteI.AnchorE2
 #print axioms CatalanMeasure.GenD.Signed.RouteI.AnchorE2.inner_eq
 #print axioms CatalanMeasure.GenD.Signed.RouteI.AnchorE2.E2_bound
 #print axioms CatalanMeasure.GenD.Signed.RouteI.AnchorE2.bound_zR
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

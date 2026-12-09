@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.BinomVandermonde
@@ -135,3 +136,4 @@ theorem missingExponentSum {p n : ℕ} (E : Fin p → ℕ) (hE : Function.Inject
     nlinarith only [part, total, tri p, tri m, tri (n+1), hsq, hmult, hnm]
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -258,3 +259,4 @@ theorem lt_B_of_pay {d0 ρ η χ κ δ B : ℝ} (hρ : 0 < ρ) (hB : ρ * κ = B
 
 end Budget
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

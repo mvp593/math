@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.Arithmetic.PriceGrowth
@@ -68,3 +69,4 @@ theorem saving_window_cert (P : Parameters) (lb : NullityLB P) {N p : ℕ} (hN :
 end
 
 end CatalanMeasure.GenD.Uniform.LedgerW
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZVirt
 @[expose] public section
@@ -63,3 +64,4 @@ theorem dsM_apply (g m : ℕ) (u u2 y1 y2 : Fin K → ZMod p) (a : ZPar p hp) (j
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

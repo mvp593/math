@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar2.Theorem3
 @[expose] public section
@@ -136,3 +137,4 @@ theorem gap2_ge (P : Parameters) (N p ℓ : ℕ) (hp : 0 < p) (hℓ : ℓ < p) (
 #print axioms jSet_eq_Icc
 end
 end CatalanMeasure.GenD.Uniform.W.LStar2
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

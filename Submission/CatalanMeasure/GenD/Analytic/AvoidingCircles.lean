@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Data.S1.Bridge
@@ -91,3 +92,4 @@ end CatalanMeasure.GenD.Analytic
 #print axioms CatalanMeasure.GenD.Analytic.polynomial_norm_at_center_le_of_sphere
 
 #print axioms CatalanMeasure.GenD.Analytic.polynomial_center_bound_of_exceptional_set
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

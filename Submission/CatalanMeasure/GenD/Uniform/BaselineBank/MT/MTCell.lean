@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.MT.MTGen
@@ -87,3 +88,4 @@ theorem mtMinus_ge {N p : ℕ} [Fact p.Prime] {s K D1 e0 a b t c m0 : ℕ} {k0 :
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

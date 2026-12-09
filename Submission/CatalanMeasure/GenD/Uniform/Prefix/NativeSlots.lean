@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalPairs
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.NativeBasis
@@ -87,5 +88,4 @@ theorem native_pair_degrees (hp : p≠2) (i : Nat) (hi : i<(p-1)/2) :
 #print axioms native_pair_degrees
 end
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

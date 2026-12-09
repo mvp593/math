@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.Partial.CellsHP
@@ -143,3 +144,4 @@ theorem frob_cell {N p : ℕ} (h1 : 26 * N < p) (h2 : 2 * p ≤ 53 * N) :
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

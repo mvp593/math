@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseDigit
 @[expose] public section
@@ -93,3 +94,4 @@ theorem digitPhi_shift (S : ℕ) (a b : R[X]) (c r : R) (M0 M1 Z0 Z1 μ ν : ℕ
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

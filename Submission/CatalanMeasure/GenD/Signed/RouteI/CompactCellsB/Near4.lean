@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.CompactCellsB.Kron
@@ -60,3 +61,4 @@ theorem chk : cells.all (cellChk CompactInstance.nearP CompactInstance.D 1 10 (-
 end CatalanMeasure.GenD.Signed.RouteI.CompactCellsB.Near4
 
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CompactCellsB.Near4.chk
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

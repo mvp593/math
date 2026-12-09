@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -1297,3 +1298,4 @@ theorem sumLogsWI_spec {l : List LogTerm} {v e : ℚ}
     · simp at h
 
 end CatalanMeasure.WLog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

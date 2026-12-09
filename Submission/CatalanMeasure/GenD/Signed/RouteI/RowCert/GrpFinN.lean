@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.GrpN0
@@ -48,3 +49,4 @@ theorem hFN : Close dPc (avQ false ALN) cFN (9 / 10 ^ 10) := by
 theorem hTN : Close dPc (avQ true LTN) cTN (1 / 10 ^ 10) := grp_chunk gNT
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

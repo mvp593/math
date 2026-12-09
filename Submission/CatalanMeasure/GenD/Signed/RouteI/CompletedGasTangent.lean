@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.PhysicalPick
@@ -5458,3 +5459,4 @@ end CatalanMeasure.GenD.Signed.RouteI.CompletedGas
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CompletedGas.chord_row
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CompletedGas.chord_col
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CompletedGas.chord_col_gamma
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

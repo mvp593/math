@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -6017,3 +6018,4 @@ theorem qBox_le {n d c : ℤ} (h : qBox n d c = true) :
   nlinarith
 
 end CatalanMeasure.GenD.Signed.RouteI.GasEnergy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

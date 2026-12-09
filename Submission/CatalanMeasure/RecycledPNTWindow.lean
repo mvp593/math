@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.SquarePNTWindow
@@ -203,3 +204,4 @@ theorem irrationality_measure_of_recycled_polynomials_square_pnt
   nlinarith only [hdT, htop, hpkey, hpaid]
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

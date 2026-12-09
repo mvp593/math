@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankU
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseReflect
@@ -134,7 +135,4 @@ theorem raw_response_intrinsic (hP : Admissible P) (hN : 0<N) (hp2 : p≠2)
 #print axioms raw_response_intrinsic
 end
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

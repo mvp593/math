@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankCommon
 @[expose] public section
@@ -374,3 +375,4 @@ end
 end CatalanMeasure.GenD
 
 #print axioms CatalanMeasure.GenD.digits_vanish_Sk
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.FrobInst.Coords
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.TRaw
@@ -177,3 +178,4 @@ def frobData (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2) (hH : P.H N < p ^ 
 
 end
 end CatalanMeasure.GenD.Uniform.W.FrobInst
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

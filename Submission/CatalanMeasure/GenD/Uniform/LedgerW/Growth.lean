@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.LedgerW.Saving
@@ -79,3 +80,4 @@ def gD (P : Parameters) (f : PL.Prof) (κ0 : ℝ) (ws : List KapWindow) : ℝ :=
 end
 
 end CatalanMeasure.GenD.Uniform.LedgerW
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

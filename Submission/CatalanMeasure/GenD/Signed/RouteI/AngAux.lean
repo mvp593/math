@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.AngularCap
@@ -1471,3 +1472,4 @@ end CatalanMeasure.GenD.Signed.RouteI.AngAux
 #print axioms CatalanMeasure.GenD.Signed.RouteI.AngAux.tail_bound
 #print axioms CatalanMeasure.GenD.Signed.RouteI.AngAux.angRadius_of_data
 #print axioms CatalanMeasure.GenD.Signed.RouteI.AngAux.angRadius_of_kron
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

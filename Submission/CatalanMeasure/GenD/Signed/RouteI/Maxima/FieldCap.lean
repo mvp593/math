@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Derivative
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.MaximaAssembly
@@ -137,3 +138,4 @@ theorem field_box_cap_ev {S : Spec} {D : PolyData} {F : Real → Real}
 #print axioms field_box_cap_ev
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.FieldCap
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

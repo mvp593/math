@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.ChebyshevDifferences
 public import Submission.CatalanMeasure.Parametric.ChebyshevPell
@@ -103,3 +104,4 @@ theorem chebyshev_U_prime {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) :
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

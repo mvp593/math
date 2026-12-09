@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.RootCover
 @[expose] public section
@@ -66,3 +67,4 @@ theorem chain_covers_roots (p : Polynomial Real) (a b : Real) (cs : List (Real Ã
 #print axioms chainOK_sound
 #print axioms chain_covers_roots
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.PartitionCover
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

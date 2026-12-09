@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.ShiftedMinor
@@ -349,3 +350,4 @@ theorem shifted_atom_det (P : Parameters) (Cc : ℝ) (hCc : 0 ≤ Cc)
 
 end
 end CatalanMeasure.GenD.Analytic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

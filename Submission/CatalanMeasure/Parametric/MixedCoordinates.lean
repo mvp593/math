@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.MixedMajorant
 @[expose] public section
@@ -72,3 +73,4 @@ theorem paramPinPrincipal_coordinate {P : Parameters} (hP : Admissible P) {N : â
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

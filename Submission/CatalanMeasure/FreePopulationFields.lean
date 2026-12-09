@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.PopulationFields
 @[expose] public section
@@ -95,3 +96,4 @@ theorem free_population_fields_dual_bound {ν e constant Bx By Bs Kn lam : ℝ}
 
 end
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

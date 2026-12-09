@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.Contact
 public import Submission.OAI.NumberTheory.Catalan.Estimates.TwoAdicConvolution
@@ -123,3 +124,4 @@ theorem paramRawEntryRat_two_adic_decomposition (P : Parameters) (q : ℚ) {N r 
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.ShiftedColumns
@@ -72,3 +73,4 @@ theorem restrictedWeight_shiftedColumns (P : Parameters) (N : ℕ) {n J : ℕ} (
   rw [keyhole_shiftedColumns]
 
 end CatalanMeasure.GenD.Signed.Keyhole
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

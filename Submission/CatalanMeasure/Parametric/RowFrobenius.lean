@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.Polynomial
 public import Submission.OAI.NumberTheory.Catalan.Determinants.PalindromicRowFrobenius
@@ -119,3 +120,4 @@ theorem ratRow_expansion (P : Parameters) {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

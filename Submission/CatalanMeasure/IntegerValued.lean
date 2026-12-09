@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Algebra.Polynomial.Lifts
@@ -115,3 +116,4 @@ theorem exists_int_poly_factorial_mul {D : ℕ} (f : ℚ[X]) (hdeg : f.natDegree
   exact ⟨Q, hQ, hQdeg ▸ (natDegree_C_mul_le _ _).trans hdeg⟩
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts4.TilingPoly
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.ChebyshevComposition
@@ -110,3 +111,4 @@ theorem tiling_T (hp2 : p ≠ 2) (b : ℕ) (k0 : ℤ)
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

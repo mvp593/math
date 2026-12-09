@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.RadLP
@@ -179,3 +180,4 @@ theorem pcP51 : pieceEnd CP pPP51 (1909932388487 / 1099511627776) (23082955 / 10
   decide +kernel -- kcost: 1.3 s estimated, 8 nodes of 486 terms at .32 ms a term
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

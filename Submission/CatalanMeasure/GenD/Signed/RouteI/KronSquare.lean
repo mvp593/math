@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.ChebSquare
@@ -402,3 +403,4 @@ theorem tiny_kron_identity : SquareIdentity [0] [0] [10] [15, 0, 5] 10 2 0 :=
 #print axioms tiny_kron_identity
 
 end CatalanMeasure.GenD.Signed.RouteI.KronSquare
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

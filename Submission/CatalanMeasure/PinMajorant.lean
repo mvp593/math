@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.PinSupDual
@@ -938,3 +939,4 @@ theorem abs_mixedDouble_le_caseTwo {N : ℕ} (hN : 0 < N) {p m : ℕ} (hpm : p +
     _ = _ := by ring
 
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.CertMod
@@ -354,3 +355,4 @@ theorem zeta_sound (H L : ℕ) (hH : H + 3 < p) (hLH : L ≤ H) (H1 IV : List �
 
 end ResRec
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

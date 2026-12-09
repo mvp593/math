@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Cert.CellLoc
@@ -169,3 +170,4 @@ end CatalanMeasure.CellCert
 #print axioms CatalanMeasure.CellCert.cellT_none_of_piecesS
 #print axioms CatalanMeasure.CellCert.cellT_some_of_piecesS
 #print axioms CatalanMeasure.CellCert.blockOK_ofS
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

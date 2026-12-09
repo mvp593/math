@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.LedgerContent
@@ -89,3 +90,4 @@ theorem content : ∃ (lbC : NullityLB design) (gain : ℝ), (22060765688 / 1000
 
 end
 end CatalanMeasure.GenD.Signed.Count.ContentSharper
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

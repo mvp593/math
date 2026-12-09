@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericB
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Light
@@ -137,3 +138,4 @@ theorem midQ_eq (l : Int) : (midQ l : Real)=((l : Real)/qB+((l+1 : Int) : Real)/
 #print axioms adj_pairwise
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericC
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

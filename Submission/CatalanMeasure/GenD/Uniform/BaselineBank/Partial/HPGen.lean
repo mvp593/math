@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.Partial.Cells
@@ -81,3 +82,4 @@ theorem perKap_ge {P : Parameters} {N p s : ℕ} {k0 k1 : ℤ} {ilo c m0 : ℕ}
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

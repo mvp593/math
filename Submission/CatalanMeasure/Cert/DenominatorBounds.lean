@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.OAI.NumberTheory.Catalan.Energy.BarrierFinitePotentialDerivatives
@@ -51,3 +52,4 @@ theorem quadratic_den_norm_lower {x : ℝ} {z : ℂ} (hx : |x| ≤ 1)
 
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

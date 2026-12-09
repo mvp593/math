@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.IntegerGap
 @[expose] public section
@@ -37,3 +38,4 @@ theorem noRootGaps_cons (A : List ℚ) (p : Piece) (ps : List Piece) :
     · exact hps q hq
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

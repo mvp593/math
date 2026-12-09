@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ShiftGLeaf
@@ -55,3 +56,4 @@ end
 end CatalanMeasure.GenD.Signed.RouteI.ShiftGLeafX
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGLeafX.X2_leaf
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGLeafX.X1_leaf
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

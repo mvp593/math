@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 /-
@@ -58,3 +59,4 @@ end CatalanMeasure.GenD
 
 -- Exported declaration axiom audit (local port).
 #print axioms CatalanMeasure.GenD.Analytic.general_common_basis_coeff_zero
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

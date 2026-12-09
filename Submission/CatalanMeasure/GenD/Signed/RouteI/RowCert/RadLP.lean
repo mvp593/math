@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.PolyP
@@ -49,3 +50,4 @@ def RP2 : RadLit :=
 def CP : Cov := ⟨RP2.W, RP2.Bs, 39 / 29, clP.map (fun d : ℤ => (d : ℚ) / ((dPc : ℕ) : ℚ)), 2, -1⟩
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

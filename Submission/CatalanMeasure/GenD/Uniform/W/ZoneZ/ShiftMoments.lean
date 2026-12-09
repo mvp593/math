@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ShiftAbs
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseWindow
@@ -116,3 +117,4 @@ theorem shift_lemma (hu : ShiftUnits p S J) (H : ℕ) (hH : S + 3 ≤ H) (a b : 
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

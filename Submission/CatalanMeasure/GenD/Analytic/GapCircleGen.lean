@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.GapWeights
@@ -887,3 +888,4 @@ end CatalanMeasure.GenD
 #print axioms CatalanMeasure.GenD.Analytic.gap_cardinal_real_le
 #print axioms CatalanMeasure.GenD.Analytic.gap_weight_joint_keyhole_seg_le
 #print axioms CatalanMeasure.GenD.Analytic.gap_hW_of_keyhole
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

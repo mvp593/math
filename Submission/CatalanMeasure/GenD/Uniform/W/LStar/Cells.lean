@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar.Count
 public import Submission.CatalanMeasure.GenD.DesignInstance.OddProfile
@@ -70,3 +71,4 @@ theorem design_facts (N : ℕ) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.LStar
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

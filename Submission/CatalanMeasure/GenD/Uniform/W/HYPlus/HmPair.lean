@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HmRows
 @[expose] public section
@@ -89,3 +90,4 @@ theorem hmLam_natDegree_lt (hp2 : p ≠ 2) {D : ℕ} (hD : D ≤ (p - 1) / 2) (t
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
