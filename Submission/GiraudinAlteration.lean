@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 import Submission.HeilbronnStatement
 import Submission.GridBridge
@@ -436,3 +437,4 @@ end Heilbronn.Giraudin.Alteration
 #print axioms Heilbronn.Giraudin.Alteration.exists_good_sample_of_marginal_bounds
 #print axioms Heilbronn.Giraudin.Alteration.exists_point_set_of_marginal_bounds
 #print axioms Heilbronn.Giraudin.Alteration.exists_projected_grid_set_of_marginal_bounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

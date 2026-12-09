@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Int.ModEq
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
@@ -98,3 +99,4 @@ end Heilbronn.CompositeWindow
 #print axioms Heilbronn.CompositeWindow.exclude_of_coefficients
 #print axioms Heilbronn.CompositeWindow.giraudin_base_bound
 #print axioms Heilbronn.CompositeWindow.giraudin_theta_bound
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

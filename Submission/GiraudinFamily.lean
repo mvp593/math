@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinConfiguration
 import Submission.GiraudinCardinality
 import Submission.Interpolation
@@ -11,14 +12,14 @@ open Heilbronn.Interpolation OAI.Problem355 BigOSpeedrun.HeilbronnTriangle
 
 /-- Any nonnegative rational saving strictly below the limiting exponent
 is attained by Giraudin's construction. -/
-theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 354043) :
+theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 309763) :
     Bound η := by
   have hηR : 0 ≤ (η : ℝ) := by exact_mod_cast hη
-  have hlim : (η : ℝ) < 2 / 354043 := by
+  have hlim : (η : ℝ) < 2 / 309763 := by
     have hh := (Rat.cast_lt (K := ℝ)).mpr hηlim
     simpa using hh
-  have hmul : (η : ℝ) * 354043 < 2 := (lt_div_iff₀ (by norm_num)).mp hlim
-  let γ : ℝ := 354042 * (η : ℝ) / (2 - (η : ℝ))
+  have hmul : (η : ℝ) * 309763 < 2 := (lt_div_iff₀ (by norm_num)).mp hlim
+  let γ : ℝ := 309762 * (η : ℝ) / (2 - (η : ℝ))
   have hden : 0 < 2 - (η : ℝ) := by linarith
   have hγ : 0 ≤ γ := by dsimp [γ]; positivity
   have hγ₁ : γ < 1 := by
@@ -37,13 +38,13 @@ theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 3540
   let R := max 5 Rc
   have hpc : (0 : ℝ) < giraudinPrimeConstant := by
     norm_num [giraudinPrimeConstant]
-  have ha : 0 < (giraudinPrimeConstant : ℝ)^59000 / 2 := by positivity
-  have hb : 0 < Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^118000) := by
+  have ha : 0 < (giraudinPrimeConstant : ℝ)^51620 / 2 := by positivity
+  have hb : 0 < Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^103240) := by
     apply Real.sqrt_pos.2
     positivity
   apply bound_of_giraudin_prime_configurations R
-    ((giraudinPrimeConstant : ℝ)^59000 / 2)
-    (Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^118000)) ha hb hγ η hηR hprod
+    ((giraudinPrimeConstant : ℝ)^51620 / 2)
+    (Real.sqrt (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^103240)) ha hb hγ η hηR hprod
   intro r hr hprime
   have hrc : Rc ≤ r := le_trans (Nat.le_max_right 5 Rc) hr
   obtain ⟨b, q, hbprime, hqprime, hbl, hbu, hqlo, hqhi,
@@ -57,9 +58,10 @@ theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 3540
   · simpa [hcard] using hsize.2
   · simpa [hcard] using harea
 
-theorem giraudin_bound : Bound ((1 : ℚ) / 177022) :=
+theorem giraudin_bound : Bound ((1 : ℚ) / 154882) :=
   giraudin_bound_of_lt _ (by norm_num) (by norm_num)
 
 #print axioms giraudin_bound_of_lt
 
 end Heilbronn.Giraudin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

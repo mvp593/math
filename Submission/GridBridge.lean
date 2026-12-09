@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.HomogeneousGeometry
 
 namespace Heilbronn.Grid
@@ -102,3 +103,4 @@ end Heilbronn.Grid
 
 #print axioms Heilbronn.Grid.project_area_lower
 #print axioms Heilbronn.Grid.scale_set
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

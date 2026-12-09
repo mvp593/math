@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 
 /-!
@@ -198,3 +199,4 @@ end Heilbronn.Giraudin.Moment
 #print axioms Heilbronn.Giraudin.Moment.truncated_joint_divisor_moment_eq_sum_products
 #print axioms Heilbronn.Giraudin.Moment.truncated_joint_divisor_moment_le
 #print axioms Heilbronn.Giraudin.Moment.truncated_joint_divisor_moment_le_of_prop_tail
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

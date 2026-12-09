@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.HeilbronnStatement
 
 namespace Heilbronn.Interpolation
@@ -84,10 +85,10 @@ theorem from_prime_family (η : ℚ) (hη : (η : ℝ) ≤ 2)
         ring
 
 /-- The size exponent for a sample-scale multiplier `r ^ γ`. -/
-def giraudinAlpha (γ : ℝ) : ℝ := γ + 42 + 249 * (1440 - 1) - 9 * 479
+def giraudinAlpha (γ : ℝ) : ℝ := γ + 42 + 249 * (1260 - 1) - 9 * 419
 
 /-- The parameter exponents simplify to the exact sample-size growth exponent. -/
-theorem giraudinAlpha_eq (γ : ℝ) : giraudinAlpha γ = γ + 354042 := by
+theorem giraudinAlpha_eq (γ : ℝ) : giraudinAlpha γ = γ + 309762 := by
   unfold giraudinAlpha
   ring
 
@@ -163,9 +164,9 @@ theorem bound_of_giraudin_prime_configurations
 
 /-- Exact arithmetic for §6.3 of the composite-modulus preprint. -/
 theorem giraudin_exponent :
-    let γ : ℚ := 354042 / 354043
-    let α : ℚ := γ + 42 + 249 * (1440 - 1) - 9 * 479
-    2 * γ / α = 1 / 177022 ∧ (2 : ℚ) / 100866719 < 2 * γ / α := by
+    let γ : ℚ := 309762 / 309763
+    let α : ℚ := γ + 42 + 249 * (1260 - 1) - 9 * 419
+    2 * γ / α = 1 / 154882 ∧ (2 : ℚ) / 100866719 < 2 * γ / α := by
   norm_num
 
 /-- The Chen record constant is the stated rational, without rounding. -/
@@ -181,3 +182,4 @@ end Heilbronn.Interpolation
 
 #print axioms Heilbronn.Interpolation.from_comparable_sizes
 #print axioms Heilbronn.Interpolation.from_prime_family
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.CompositeDeterminant
 import Submission.EncodingIdentity
 
@@ -136,3 +137,4 @@ end Heilbronn.Encoding
 #print axioms Heilbronn.Encoding.galoisField3_zero_position_rank_one_phi_eq
 #print axioms Heilbronn.Encoding.galoisField3_nonzero_norm_sq
 #print axioms Heilbronn.Encoding.galoisField3_zero_position_rank_one_phi_eq_of_nonzero
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

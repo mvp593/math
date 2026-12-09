@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -95,3 +96,4 @@ theorem determinant_balanced_coefficients (P : Matrix (Fin 3) (Fin 3) ℤ[X])
 #print axioms determinant_balanced_coefficients
 
 end HeilbronnFive
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

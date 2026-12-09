@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GiraudinOrbitSampling
 
 /-! Chinese-remainder decomposition of the special linear orbit (§3.3). -/
@@ -99,3 +100,4 @@ end
 end Heilbronn.Giraudin.OrbitSampling
 
 #print axioms Heilbronn.Giraudin.OrbitSampling.card_crt_orbit
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.HeilbronnStatement
 
 -- Projective geometry lemmas from OpenAI, as ported in local archive #184.
@@ -76,3 +77,4 @@ end Problem355.Homogeneous
 end
 
 end OAI
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
