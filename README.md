@@ -80,7 +80,7 @@ passed, including the exact `Race.bound` permitted-axiom guard, at proof revisio
 
 [`Submission.lean`](Submission.lean) is a complete standalone candidate for the
 proposed average-sensitivity target, exporting
-`Race.bound : BigOSpeedrun.AverageSensitivity.Bound (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000 : ℚ)`.
+`Race.bound : BigOSpeedrun.AverageSensitivity.Bound (2897974596273751591829527916713147278065/1210690843697024035061543980228025590093 : ℚ)`.
 It imports only Mathlib, includes all required proof sources, and checks the
 final permitted-axiom list. The CI runs it with `autoImplicit=false`.
 Regenerate it with `python prepare_bigo.py`; the source order and output hash

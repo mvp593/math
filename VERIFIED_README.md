@@ -1,6 +1,7 @@
-# Average sensitivity (max gamified): AS(f) ≤ (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000)·d·√n
+# Average sensitivity (max gamified): AS(f) ≤ (2897974596273751591829527916713147278065/1210690843697024035061543980228025590093)·d·√n
 
-- **C** = 2992067103010745084549595449507864013569/1250000000000000000000000000000000000000 ≈ 2.39365368240859606764. That is ≈4.8e-41 above the analytic floor 6/√(2π), certified via the 60-digit π lower bound `pi_gt_60d`.
+- **C** = 2897974596273751591829527916713147278065/1210690843697024035061543980228025590093 ≈ 2.39365368240859606763967635960629121085515178698961. That is ≈2.1e-51 above the analytic floor 6/√(2π) (optimal 40-digit rational certifiable via the 60-digit π lower bound `pi_gt_60d`; exact check 2C²A−36>0).
 - **Route:** Giraudin's Lemma 3 (Hexagon preprint 2611.00439) improves the edge-comparison factor from 2 to 3/2 using `(Z_iMZ_i−M)² = I−A_i²`; combined with the existing factor-4 block coupling bound this gives `AS ≤ 6·d·√n/√(2π)`. The previous best (factor 2, constant 8/√(2π)) is retained in the package as `polynomial_bound_sqrt_two_pi_general` / `AS_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000`.
 - **Build:** `lake build` (Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474) prints "Build completed successfully (3433 jobs)"; `lake env lean Submission.lean` exits 0. No `sorry`/`admit`/`native_decide`.
-- **Axioms:** `Race.bound` and `AverageSensitivity.AS_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000` depend on [propext, Classical.choice, Quot.sound].
+- **Submission.lean sha256:** 0622c8b47b0a03832256ab33ed5effa70f996be725bc453648b8e6fc51e5b813
+- **Axioms:** `Race.bound` and `AverageSensitivity.AS_bound_2897974596273751591829527916713147278065_1210690843697024035061543980228025590093` depend on [propext, Classical.choice, Quot.sound].
