@@ -14,7 +14,7 @@ abbrev RecordLocalSeed := Bool × ((Fin 2 → Bool) × ((Fin 8 → Bool) ×
 abbrev RecordLocalDComplement := Bool × ((Fin 2 → Bool) × ((Fin 18 → Bool) × (Fin 18 → Bool)))
 abbrev RecordLocalCTComplement := Bool × ((Fin 2 → Bool) × ((Fin 8 → Bool) × (Fin 18 → Bool)))
 abbrev RecordLocalDCTail := Bool × ((Fin 2 → Bool) × (Fin 18 → Bool))
-abbrev RecordSharedSeed := (Fin 11 → Bool) × ((Fin 15 → Bool) × Bool)
+abbrev RecordSharedSeed := (Fin 12 → Bool) × ((Fin 14 → Bool) × Bool)
 abbrev RecordSeed (n : ℕ) := (Fin n → RecordLocalSeed) × RecordSharedSeed
 
 def recordLocalDTranspose : RecordLocalSeed ≃ (Fin 8 → Bool) × RecordLocalDComplement where
@@ -118,9 +118,9 @@ def recordCBits {n : ℕ} (r : RecordSeed n) (e : Fin n) : Fin 18 → Bool :=
 def recordTBits {n : ℕ} (r : RecordSeed n) (e : Fin n) : Fin 18 → Bool :=
   (r.1 e).2.2.2.2
 
-def recordPhaseBits {n : ℕ} (r : RecordSeed n) : Fin 11 → Bool := r.2.1
+def recordPhaseBits {n : ℕ} (r : RecordSeed n) : Fin 12 → Bool := r.2.1
 
-def recordBranchBits {n : ℕ} (r : RecordSeed n) : Fin 15 → Bool := r.2.2.1
+def recordBranchBits {n : ℕ} (r : RecordSeed n) : Fin 14 → Bool := r.2.2.1
 
 def recordParityBit {n : ℕ} (r : RecordSeed n) : Bool := r.2.2.2
 
@@ -471,7 +471,7 @@ theorem recordLocal_two_transposed_event_probability {k l : ℕ} {γ : Type*}
   <;> ring
 
 def recordSharedBranchTranspose : RecordSharedSeed ≃
-    (Fin 15 → Bool) × ((Fin 11 → Bool) × Bool) where
+    (Fin 14 → Bool) × ((Fin 12 → Bool) × Bool) where
   toFun s := (s.2.1, (s.1, s.2.2))
   invFun x := (x.2.1, (x.1, x.2.2))
   left_inv := by intro s; cases s; rfl
@@ -480,27 +480,27 @@ def recordSharedBranchTranspose : RecordSharedSeed ≃
 theorem record_shared_branch_frequency :
     (Fintype.card {s : RecordSharedSeed //
       recordBitCode (recordSharedBranchTranspose s).1 < 1} : ℝ) /
-        (Fintype.card RecordSharedSeed : ℝ) = ((1 : ℕ) : ℝ) / (2 ^ 15) := by
-  exact product_bitCode_threshold_probability (k := 15) (α := RecordSharedSeed)
-    (γ := (Fin 11 → Bool) × Bool) recordSharedBranchTranspose 1 (by norm_num)
+        (Fintype.card RecordSharedSeed : ℝ) = ((1 : ℕ) : ℝ) / (2 ^ 14) := by
+  exact product_bitCode_threshold_probability (k := 14) (α := RecordSharedSeed)
+    (γ := (Fin 12 → Bool) × Bool) recordSharedBranchTranspose 1 (by norm_num)
 
 theorem record_shared_half_branch_frequency :
     (Fintype.card {s : RecordSharedSeed //
-      recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 14} : ℝ) /
+      recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 13} : ℝ) /
         (Fintype.card RecordSharedSeed : ℝ) = 1 / 2 := by
-  have h := product_bitCode_threshold_probability (k := 15) (α := RecordSharedSeed)
-    (γ := (Fin 11 → Bool) × Bool) recordSharedBranchTranspose (2 ^ 14) (by norm_num)
+  have h := product_bitCode_threshold_probability (k := 14) (α := RecordSharedSeed)
+    (γ := (Fin 12 → Bool) × Bool) recordSharedBranchTranspose (2 ^ 13) (by norm_num)
   change (Fintype.card {s : RecordSharedSeed //
-    recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 14} : ℝ) /
+    recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 13} : ℝ) /
       (Fintype.card RecordSharedSeed : ℝ) = 1 / 2
   rw [h]
   norm_num
 
-theorem record_shared_phase_threshold_frequency (m : ℕ) (hm : m ≤ 2 ^ 11) :
+theorem record_shared_phase_threshold_frequency (m : ℕ) (hm : m ≤ 2 ^ 12) :
     (Fintype.card {s : RecordSharedSeed // recordBitCode s.1 < m} : ℝ) /
-        (Fintype.card RecordSharedSeed : ℝ) = (m : ℝ) / (2 ^ 11) := by
-  exact product_bitCode_threshold_probability (k := 11) (α := RecordSharedSeed)
-    (γ := (Fin 15 → Bool) × Bool) (Equiv.refl RecordSharedSeed) m hm
+        (Fintype.card RecordSharedSeed : ℝ) = (m : ℝ) / (2 ^ 12) := by
+  exact product_bitCode_threshold_probability (k := 12) (α := RecordSharedSeed)
+    (γ := (Fin 14 → Bool) × Bool) (Equiv.refl RecordSharedSeed) m hm
 
 theorem record_d_block_count :
     (Finset.univ.filter (fun b : Fin 8 → Bool => recordBitCode b < 93)).card = 93 := by
@@ -971,10 +971,10 @@ theorem recordFairSeed_local_shared_independent (n : ℕ)
 record seed; it factors from all local blocks. -/
 theorem recordFairSeed_shared_half_branch_probability (n : ℕ) :
     (∫ r, if recordBitCode
-      (recordSharedBranchTranspose (recordSeedEquiv n r).2).1 < 2 ^ 14
+      (recordSharedBranchTranspose (recordSeedEquiv n r).2).1 < 2 ^ 13
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) = 1 / 2 := by
   let pShared : RecordSharedSeed → Prop := fun s =>
-    recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 14
+    recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 13
   have hind := recordFairSeed_local_shared_independent n
     (fun _ : Fin n → RecordLocalSeed => True) pShared
   have hlocal : (Fintype.card {x : Fin n → RecordLocalSeed // True} : ℝ) /
@@ -994,12 +994,12 @@ halfspace. This is a weighted independence statement, not just a probability of 
 theorem recordFairSeed_local_weighted_half_branch (n : ℕ)
     (f : (Fin n → RecordLocalSeed) → ℝ) :
     (∫ r, f (recordSeedEquiv n r).1 *
-      (if recordBitCode (recordSharedBranchTranspose (recordSeedEquiv n r).2).1 < 2 ^ 14
+      (if recordBitCode (recordSharedBranchTranspose (recordSeedEquiv n r).2).1 < 2 ^ 13
         then (1 : ℝ) else 0) ∂recordFairSeedMeasure n) =
       ((∑ x : Fin n → RecordLocalSeed, f x) /
         (Fintype.card (Fin n → RecordLocalSeed) : ℝ)) * (1 / 2) := by
   let pShared : RecordSharedSeed → Prop := fun s =>
-    recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 14
+    recordBitCode (recordSharedBranchTranspose s).1 < 2 ^ 13
   let g : RecordSharedSeed → ℝ := fun s => if pShared s then 1 else 0
   have hsum : (∑ y : RecordSharedSeed, g y) =
       Fintype.card {s : RecordSharedSeed // pShared s} := by
