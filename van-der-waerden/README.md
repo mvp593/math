@@ -1,7 +1,7 @@
-# Uniform van der Waerden lower bound at 47/400
+# Uniform van der Waerden lower bound at 1881/16000
 
 This package exports the verifier target `Race.bound` for
-`BigOSpeedrun.VanDerWaerden.Bound ((47 : ℚ) / 400)`. It proves that one threshold
+`BigOSpeedrun.VanDerWaerden.Bound ((1881 : ℚ) / 16000)`. It proves that one threshold
 `K` works for every `k ≥ K` and every number of colors `r ≥ 2`:
 
 ```text
