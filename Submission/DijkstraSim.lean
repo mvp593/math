@@ -178,7 +178,7 @@ theorem evalW_mul_of {st : State ℝ≥0} {a b : WExpr} {x y : ℕ} (ha : evalW 
 theorem calcPa_runs (st : State ℝ≥0) (hF : F0 G s st) :
     Runs realOps calcPa st (fun st' =>
       F0 G s st' ∧ st'.w "pa" = Nat.log 2 G.n ∧
-      st'.cost ≤ st.cost + 4 * (Nat.log 2 G.n + 1) + 2) := by
+      st'.cost ≤ st.cost + 4 * (Nat.log 2 G.n + 1) + 2 ∧ st'.cap = st.cap) := by
   have hnpos : 0 < G.n := lt_of_le_of_lt (Nat.zero_le _) s.isLt
   have hcap0 : 0 < st.cap := by have := hF.hcap; omega
   have h0 : evalW st (var "n") = some G.n := by rw [evalW_var, hF.hn]
@@ -194,12 +194,12 @@ theorem calcPa_runs (st : State ℝ≥0) (hF : F0 G s st) :
   have h2pa : ((((st.setW "t" G.n).charge 1).setW "pa" 0 |>.charge 1)).w "pa" = 0 := by simp
   refine runs_while_nat (I := fun q st' => F0 G s st' ∧ st'.w "t" = q ∧
       q = G.n / 2 ^ (st'.w "pa") ∧ st'.w "pa" ≤ Nat.log 2 G.n ∧
-      st'.cost ≤ st.cost + 2 + 4 * st'.w "pa")
+      st'.cost ≤ st.cost + 2 + 4 * st'.w "pa" ∧ st'.cap = st.cap)
     (Q := fun st' => F0 G s st' ∧ st'.w "pa" = Nat.log 2 G.n ∧
-      st'.cost ≤ st.cost + 4 * (Nat.log 2 G.n + 1) + 2) ?_ G.n _
-    ⟨h2F, h2t, ?_, ?_, ?_⟩
+      st'.cost ≤ st.cost + 4 * (Nat.log 2 G.n + 1) + 2 ∧ st'.cap = st.cap) ?_ G.n _
+    ⟨h2F, h2t, ?_, ?_, ?_, rfl⟩
   · -- step
-    intro q st' ⟨hF', ht, hrel, hple, hc⟩
+    intro q st' ⟨hF', ht, hrel, hple, hc, hcapEq'⟩
     have hcap' : 1 < st'.cap := by have := hF'.hcap; omega
     have hcond : evalW st' (lt (lit 1) (var "t")) = some (if 1 < q then 1 else 0) :=
       evalW_lt_of (x := 1) (y := q) (evalW_lit_of hcap')
@@ -229,7 +229,7 @@ theorem calcPa_runs (st : State ℝ≥0) (hF : F0 G s st) :
         refine runs_wset hadd ?_
         refine ⟨q / 2, Nat.div_lt_self (by omega : 0 < q) (by norm_num : 1 < 2), ?_⟩
         refine ⟨(((((hF'.charge 1).setW (x := "t") (a := q / 2) (by simp)).charge 1).setW (x := "pa")
-          (a := st'.w "pa" + 1) (by simp)).charge 1), ?_, ?_, ?_, ?_⟩
+          (a := st'.w "pa" + 1) (by simp)).charge 1), ?_, ?_, ?_, ?_, ?_⟩
         · simp
         · have hpae : ((((((st'.charge 1).setW "t" (q / 2)).charge 1).setW "pa"
               (st'.w "pa" + 1)).charge 1)).w "pa" = st'.w "pa" + 1 := by simp
@@ -244,6 +244,7 @@ theorem calcPa_runs (st : State ℝ≥0) (hF : F0 G s st) :
           exact Nat.le_log_of_pow_le (by norm_num) h2
         · simp
           omega
+        · exact hcapEq'
     · refine ⟨0, ?_, fun hz => (hz rfl).elim, fun _ => ?_⟩
       · rw [hcond, if_neg hq]
       · have hple' : Nat.log 2 G.n ≤ st'.w "pa" := by
@@ -259,7 +260,7 @@ theorem calcPa_runs (st : State ℝ≥0) (hF : F0 G s st) :
               rw [Nat.pow_succ] at hpow; exact hpow
             rw [Nat.mul_comm]; exact h3
           omega
-        refine ⟨hF'.charge 1, ?_, ?_⟩
+        refine ⟨hF'.charge 1, ?_, ?_, hcapEq'⟩
         · simp
           omega
         · have := hF'.hcap; simp at hc ⊢; omega
@@ -725,29 +726,79 @@ theorem sq_le_pow_add_one : ∀ L : ℕ, L * L ≤ 2 ^ L + 1 := by
       rw [hexp, hpow]
       omega
 
-/-- The squared threshold fits the word cap: `(⌊log₂ n⌋)² < n + m + 2 ≤ cap`. -/
 theorem sq_log_lt_cap {st : State ℝ≥0} (hF : F0 G s st) :
     (Nat.log 2 G.n) * (Nat.log 2 G.n) < st.cap := by
   have hFcap := hF.hcap
   have hn0 : 0 < G.n := lt_of_le_of_lt (Nat.zero_le _) s.isLt
   have hpow : 2 ^ Nat.log 2 G.n ≤ G.n := Nat.pow_log_le_self 2 (by omega)
   have hsq := sq_le_pow_add_one (Nat.log 2 G.n)
+  have hcap2 : st.cap = (G.n + G.m + 2) ^ 2 ∨ G.n + G.m + 2 ≤ st.cap := Or.inr hFcap
+  -- cap ≥ n+m+2 suffices for L² here because L² ≤ 2^L + 1 ≤ n + 1 < n+m+2 ≤ cap
   omega
 
-/-- `sqPa` runs from a `calcPa`-finished state and leaves `pa = ⌊log₂ n⌋²`, cost +1. -/
-theorem sqPa_runs (st : State ℝ≥0) (hF : F0 G s st) (hpa : st.w "pa" = Nat.log 2 G.n) :
+/-- `(⌊log₂ n⌋)³ < cap` at wordExp = 1: `L³ ≤ (2^L+1)² ≤ (n+m+2)² = cap` (strict via +1 slack handled by ≤ then <). -/
+theorem cube_log_lt_cap {st : State ℝ≥0} (hF : F0 G s st)
+    (hcapEq : st.cap = (G.n + G.m + 2) ^ 2) :
+    (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) < st.cap := by
+  have hn0 : 0 < G.n := lt_of_le_of_lt (Nat.zero_le _) s.isLt
+  have hpow : 2 ^ Nat.log 2 G.n ≤ G.n := Nat.pow_log_le_self 2 (by omega)
+  have hsq := sq_le_pow_add_one (Nat.log 2 G.n)
+  have hbase : Nat.log 2 G.n ≤ G.n := Nat.log_le_self 2 G.n
+  rw [hcapEq]
+  -- L³ ≤ (n+1)² < (n+m+2)² since L² ≤ n+1 and L ≤ n+1
+  have h1 : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) ≤
+      (G.n + 1) * (G.n + 1) := by
+    have hh : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) =
+        ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * (Nat.log 2 G.n) := by ring
+    rw [hh]
+    apply Nat.mul_le_mul _ (by omega : Nat.log 2 G.n ≤ G.n + 1)
+    omega
+  have h2 : (G.n + 1) * (G.n + 1) < (G.n + G.m + 2) ^ 2 := by
+    have e : (G.n + G.m + 2) ^ 2 = (G.n + G.m + 2) * (G.n + G.m + 2) := by ring
+    rw [e]
+    have hlt : G.n + 1 < G.n + G.m + 2 := by omega
+    have hpos : 0 < G.n + 1 := by omega
+    calc (G.n + 1) * (G.n + 1) < (G.n + G.m + 2) * (G.n + 1) :=
+          Nat.mul_lt_mul_of_pos_right hlt hpos
+      _ ≤ (G.n + G.m + 2) * (G.n + G.m + 2) := by
+          apply Nat.mul_le_mul_left
+          omega
+  omega
+
+/-- `sqPa` (now cubing) runs and leaves `pa = ⌊log₂ n⌋³`, cost +2, at wordExp = 1. -/
+theorem sqPa_runs (st : State ℝ≥0) (hF : F0 G s st) (hpa : st.w "pa" = Nat.log 2 G.n)
+    (hcapEq : st.cap = (G.n + G.m + 2) ^ 2) :
     Runs realOps sqPa st (fun st' =>
-      F0 G s st' ∧ st'.w "pa" = (Nat.log 2 G.n) * (Nat.log 2 G.n) ∧
-      st'.cost ≤ st.cost + 1) := by
-  have hmul : evalW st (mul (var "pa") (var "pa")) =
+      F0 G s st' ∧ st'.w "pa" = (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) ∧
+      st'.cost ≤ st.cost + 2) := by
+  have hmul1 : evalW st (mul (var "pa") (var "pa")) =
       some ((Nat.log 2 G.n) * (Nat.log 2 G.n)) := by
     have ha : evalW st (var "pa") = some (Nat.log 2 G.n) := by rw [evalW_var, hpa]
     exact evalW_mul_of ha ha (sq_log_lt_cap hF)
-  refine runs_wset hmul ?_
-  refine ⟨(hF.setW (x := "pa") (by simp) _).charge 1, ?_, ?_⟩
-  · simp [hpa]
+  refine runs_seq (runs_wset hmul1 ?_)
+  set st1 := (st.setW "t2" ((Nat.log 2 G.n) * (Nat.log 2 G.n))).charge 1 with hst1
+  have hF1 : F0 G s st1 := (hF.setW (x := "t2") (by simp) _).charge 1
+  have hpa1 : st1.w "pa" = Nat.log 2 G.n := by
+    rw [hst1]; simp [hpa]
+  have ht21 : st1.w "t2" = (Nat.log 2 G.n) * (Nat.log 2 G.n) := by
+    rw [hst1]; simp
+  have hmul2 : evalW st1 (mul (var "t2") (var "pa")) =
+      some ((Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n)) := by
+    have ha : evalW st1 (var "t2") = some ((Nat.log 2 G.n) * (Nat.log 2 G.n)) := by rw [evalW_var, ht21]
+    have hb : evalW st1 (var "pa") = some (Nat.log 2 G.n) := by rw [evalW_var, hpa1]
+    have hlt : ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * (Nat.log 2 G.n) < st1.cap := by
+      have hc : st1.cap = st.cap := rfl
+      rw [hc]
+      have hcc := cube_log_lt_cap hF hcapEq
+      have he : (Nat.log 2 G.n) * (Nat.log 2 G.n) * (Nat.log 2 G.n) =
+          ((Nat.log 2 G.n) * (Nat.log 2 G.n)) * (Nat.log 2 G.n) := by ring
+      omega
+    have := evalW_mul_of ha hb hlt
+    simpa [Nat.mul_assoc] using this
+  refine runs_wset hmul2 ?_
+  refine ⟨(hF1.setW (x := "pa") (by simp) _).charge 1, ?_, ?_⟩
   · simp
-
+  · simp [hst1]
 
 end Submission.DijkstraSim
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

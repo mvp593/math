@@ -166,9 +166,9 @@ def dijkstraBody : Stmt :=
             (seq (wset "pv" (var "s"))
               (seq pushBody mainLoop))))))
 
-/-- Square the threshold: `pa := pa * pa` (one word multiply; `⌊log₂ n⌋² < n + m + 2`). -/
+/-- Cube the threshold: `pa2 := pa * pa; pa := pa2 * pa` (two word multiplies, wordExp = 1). -/
 def sqPa : Stmt :=
-  wset "pa" (mul (var "pa") (var "pa"))
+  seq (wset "t2" (mul (var "pa") (var "pa"))) (wset "pa" (mul (var "t2") (var "pa")))
 
 /-- The dispatch wrapper: `if m / n ≤ pa then dijkstra else Bellman–Ford`
 (`¬ (pa < m / n)` as the test; `WExpr` has no `le`). -/
@@ -178,7 +178,7 @@ def prog : Stmt :=
     (ite (lt (var "pa") (div (var "m") (var "n"))) Frontier.RAM.BF.prog dijkstraBody))
 
 /-- The row program (words below `n + m + 2`, no procedures). -/
-def p1 : Program := { body := prog, wordExp := 0 }
+def p1 : Program := { body := prog, wordExp := 1 }
 
 end Submission.DijkstraProg
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
