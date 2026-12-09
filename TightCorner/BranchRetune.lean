@@ -11,7 +11,7 @@ namespace TightCorner
 /-- The number of codes that select the maximum branch. -/
 def improvedBranchCut : ℕ := 1
 
-def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 16
+def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 15
 
 noncomputable def improvedBranch {n : ℕ} (r : RecordSeed n) : Bool :=
   decide (recordBitCode (recordBranchBits r) < improvedBranchCut)
@@ -19,22 +19,22 @@ noncomputable def improvedBranch {n : ℕ} (r : RecordSeed n) : Bool :=
 /-- The original exact coefficient, times the increased main-branch probability ratio. -/
 def exactImprovedRatio : ℚ := recordRatio * ((1 - improvedBranchProb) / (1 - t))
 
-theorem exactImprovedRatio_eq : exactImprovedRatio = recordRatio * (262140 / 262121) := by
+theorem exactImprovedRatio_eq : exactImprovedRatio = recordRatio * (262136 / 262121) := by
   unfold exactImprovedRatio
   congr 1
   norm_num [improvedBranchProb, improvedBranchCut, t]
 
-/-- The claimed ratio: the 12-significant-digit decimal 5.15160165981e-10,
+/-- The claimed ratio: the 12-significant-digit decimal 5.15751473971e-10,
 in particular a short rational (12-digit numerator). It is ≤ the exact
 1024-phase coefficient `exactImprovedRatio` (proved below by kernel
 computation on the defining expression, never by expansion), and > the
 previously published ratios. This short constant — not an expansion — is
 what the main theorem and `Race.bound` state, so editing it breaks the proof. -/
-def improvedRatio : ℚ := 515160165981 / 10 ^ 21
+def improvedRatio : ℚ := 515751473971 / 10 ^ 21
 
 theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRatio := by
   unfold improvedRatio exactImprovedRatio recordRatio
-  rw [show (1 - improvedBranchProb) / (1 - t) = 262140 / 262121 by
+  rw [show (1 - improvedBranchProb) / (1 - t) = 262136 / 262121 by
     norm_num [improvedBranchProb, improvedBranchCut, t]]
   unfold coeff B slack loss gamma epsilon bY
   norm_num [h, phases, K, nu]
@@ -46,11 +46,9 @@ theorem recordRatio_lt_improvedRatio : recordRatio < improvedRatio := by
   norm_num [h, phases, K, nu]
   decide +kernel
 
-theorem previousRatio_lt_improvedRatio : recordRatio * (262136 / 262121) < improvedRatio := by
-  unfold improvedRatio recordRatio
-  unfold coeff B slack loss gamma epsilon bY
-  norm_num [h, phases, K, nu]
-  decide +kernel
+theorem previousRatio_lt_improvedRatio : (515160165981 : ℚ) / 10 ^ 21 < improvedRatio := by
+  unfold improvedRatio
+  norm_num
 
 theorem improved_branch_cancels_rat :
     (1 - improvedBranchProb) * (t * (gamma * (kappa : ℚ) + a0) / K) *

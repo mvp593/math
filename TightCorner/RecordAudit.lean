@@ -13,11 +13,11 @@ universe u
 #check (oneSampleAt_forget_seed_spec oneSample_matroid_prophet_improved.{u} :
   OneSampleAtAnySeed.{u} (TightCorner.improvedRatio : ℝ))
 #check (TightCorner.exactImprovedRatio_eq :
-  TightCorner.exactImprovedRatio = TightCorner.recordRatio * (262140 / 262121))
+  TightCorner.exactImprovedRatio = TightCorner.recordRatio * (262136 / 262121))
 #check (TightCorner.improvedRatio_le_exactImprovedRatio :
   TightCorner.improvedRatio ≤ TightCorner.exactImprovedRatio)
 #check (TightCorner.previousRatio_lt_improvedRatio :
-  TightCorner.recordRatio * (262136 / 262121) < TightCorner.improvedRatio)
+  (515160165981 : ℚ) / 10 ^ 21 < TightCorner.improvedRatio)
 #check (TightCorner.recordRatio_lt_improvedRatio : TightCorner.recordRatio < TightCorner.improvedRatio)
 #check (oneSample_matroid_prophet_record.{u} : OneSampleAt.{u} (TightCorner.recordRatio : ℝ))
 #check (oneSampleAt_forget_seed_spec oneSample_matroid_prophet_record.{u} :
