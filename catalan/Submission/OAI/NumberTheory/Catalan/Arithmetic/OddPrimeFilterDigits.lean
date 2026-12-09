@@ -106,7 +106,7 @@ theorem boundaryMinus_odd_prime_valuation_nonneg {p : ℕ} (hp : p.Prime) (hp2 :
   have : Fact p.Prime := ⟨hp⟩
   revert hn
   induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  | h n ih =>
     intro hn
     cases n with
     | zero => simp
@@ -135,7 +135,7 @@ theorem boundaryPlus_odd_prime_valuation_nonneg {p : ℕ} (hp : p.Prime) (hp2 : 
     norm_num
   revert hn
   induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  | h n ih =>
     intro hn
     cases n with
     | zero => simp

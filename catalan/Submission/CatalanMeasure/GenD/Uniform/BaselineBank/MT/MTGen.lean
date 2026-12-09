@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.MTPlus
@@ -228,3 +229,4 @@ theorem virtCount_le {P : Parameters} {N p K D1 a b t : ℕ} {k0 : ℤ}
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

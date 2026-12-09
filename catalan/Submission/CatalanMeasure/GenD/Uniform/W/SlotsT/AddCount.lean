@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.Add
 @[expose] public section
@@ -208,3 +209,4 @@ theorem finrank_atoms_add_ge (S1 S2 : SlotSystem P N p)
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

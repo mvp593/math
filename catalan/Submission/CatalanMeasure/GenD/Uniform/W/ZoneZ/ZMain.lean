@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZGroups
 @[expose] public section
@@ -32,3 +33,4 @@ theorem finrank_ZPar (hp : ℕ) : finrank (ZMod p) (ZPar p hp) = 4 * hp + 2 := b
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

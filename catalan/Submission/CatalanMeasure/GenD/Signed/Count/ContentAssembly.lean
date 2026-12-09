@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.ChartSource
@@ -238,3 +239,4 @@ end CatalanMeasure.GenD.Signed.Count.ContentAssembly
 
 #print axioms CatalanMeasure.GenD.Signed.Count.ContentAssembly.exists_cert
 #print axioms CatalanMeasure.GenD.Signed.Count.ContentAssembly.content_of_ledger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.Core
@@ -56,3 +57,4 @@ theorem hHP0 : Close dPc (fun t => hMov0 (sgOf Sign.pos * t)) cHP0 (161 / ((dPc 
   simpa [hMov0] using h
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.Foundations
 public meta import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.FieldsData
@@ -15,3 +16,4 @@ theorem gapY_12 : PieceNoRoot AY ((1723959 / 5000000 : ℚ),(8739773 / 20000000 
     (a := 6895836) (b := 8739773) (d := 20000000)
     (by norm_num) (by norm_num) checkY_12
 end CatalanMeasure.GenD.D58.FirstCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseReflect
 @[expose] public section
@@ -15,7 +16,7 @@ theorem coeff_digit_product (A F : R[X]) (p e S : ℕ) (hp : 0<p)
   induction A using Polynomial.induction_on' with
   | add A B hA hB => simp only [add_comp,add_mul,coeff_add,hA,hB]
   | monomial n a =>
-    rw [monomial_comp,←pow_mul,mul_assoc,coeff_C_mul,coeff_X_pow_mul',coeff_monomial,Finsupp.single_apply]
+    rw [monomial_comp,←pow_mul,mul_assoc,coeff_C_mul,coeff_X_pow_mul',coeff_monomial]
     by_cases hn : n=S
     · subst n
       rw [if_pos (by nlinarith : p*S≤e+S*p),if_pos rfl]
@@ -116,7 +117,4 @@ theorem digitPhi_neighbor_difference (H : ℕ) (S : ℤ) (M Z : ℕ→R)
   ring
 #print axioms digit_response_contraction
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

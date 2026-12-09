@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.TheoremC.Cell
 public import Submission.CatalanMeasure.GenD.Uniform.W.Combine
@@ -99,3 +100,4 @@ theorem CCell.coprime_of_gt (c : CCell) (h : c.y c.ky ≠ 0) {p : ℕ} (hp : p.P
 
 end
 end CatalanMeasure.GenD.Uniform.W.TheoremC
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

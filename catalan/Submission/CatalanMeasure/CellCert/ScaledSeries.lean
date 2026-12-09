@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.Scaled
@@ -184,3 +185,4 @@ theorem trialSeqS_power_hasSum (cs : List ℤ) {tail : List TailQ} (h : tailsInD
   ring
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

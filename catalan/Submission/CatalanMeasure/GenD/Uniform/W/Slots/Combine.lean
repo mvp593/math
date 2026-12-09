@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.PLB
 @[expose] public section
@@ -37,3 +38,4 @@ theorem perLB_le_thinLB2 (P : Parameters) (hP : Admissible P) (N p : ℕ) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.Slots
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

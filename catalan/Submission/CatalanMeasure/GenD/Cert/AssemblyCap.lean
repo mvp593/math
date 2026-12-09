@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Cert.Assembly
@@ -158,3 +159,4 @@ end CatalanMeasure.CellCert
 #print axioms CatalanMeasure.CellCert.field_le_of_blocks_capc
 #print axioms CatalanMeasure.CellCert.field_add_le_of_blocks_capc
 #print axioms CatalanMeasure.CellCert.cellFin_mono
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

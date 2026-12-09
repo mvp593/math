@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankFam
 @[expose] public section
@@ -225,3 +226,4 @@ end CatalanMeasure.GenD
 
 #print axioms CatalanMeasure.GenD.s_block_rank_k
 #print axioms CatalanMeasure.GenD.s_rank_k
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

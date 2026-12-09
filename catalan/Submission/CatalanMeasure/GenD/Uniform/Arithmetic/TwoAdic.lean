@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.Ledger
@@ -387,5 +388,4 @@ theorem A2_scale (n H b N : ℝ) (hN : 0 ≤ N) :
 end
 end Uniform.Arithmetic.TwoAdic
 end CatalanMeasure.GenD
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

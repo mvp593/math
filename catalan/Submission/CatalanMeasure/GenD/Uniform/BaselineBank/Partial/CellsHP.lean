@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.Partial.HPGen
@@ -480,3 +481,4 @@ theorem P2c_cell {N p : ℕ} (hN : 100 ≤ N) (hp1 : p % 2 = 1) (h1 : 1561 * N <
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

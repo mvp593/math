@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.MTGlue.Transfer
 @[expose] public section
@@ -159,3 +160,4 @@ theorem psiY_eqD (hm : DUnits p) (K : ℕ) (k0 : ℤ) (z : ℕ → ℤ) {J σ H 
 
 end CatalanMeasure.GenD.Uniform.W.TheoremC
 end
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

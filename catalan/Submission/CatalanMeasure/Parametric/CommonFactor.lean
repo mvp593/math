@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.CoefficientBounds
 @[expose] public section
@@ -50,3 +51,4 @@ theorem rowResidualP_natDegree_le (P : Parameters) (N r : ℕ) :
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

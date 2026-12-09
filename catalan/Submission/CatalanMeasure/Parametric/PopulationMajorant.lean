@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.MixedMajorant
 public import Submission.CatalanMeasure.Parametric.FirstSheetBounds
@@ -25,3 +26,4 @@ def populationOneProduct (P : Parameters) (N : ℕ) {p m : ℕ} (hpm : p+m=P.n N
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

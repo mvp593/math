@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.CompactInstance
@@ -412,3 +413,4 @@ theorem nearCap_of_chain (S : CapSource) (t : Trunc) (d : ℝ → ℝ) (G : ℝ 
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.CompactCells
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

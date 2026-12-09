@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.PackedPolynomial
 public import Mathlib.Basic.Real.Basic
@@ -197,3 +198,4 @@ theorem mobius_root_iff (a b d : Int) (t : Tree) (hw : WellFormed t)
 #print axioms mobius_root_iff
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.MobiusReal
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Sum
@@ -86,4 +87,4 @@ noncomputable def fullRowIndexEquiv (b h p : Nat) (hp : p=2*h+1) :
 
 #print axioms fullRowIndexEquiv
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

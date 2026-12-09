@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.MTGlue.Transfer
 public import Submission.CatalanMeasure.GenD.Uniform.W.MTGlue.Data17
@@ -34,3 +35,4 @@ theorem cell17_over : ∀ J ∈ List.range' 3 14,
 
 end CatalanMeasure.GenD.Uniform.W.MTGlue
 end
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.PolyP
@@ -76,3 +77,4 @@ theorem sqrP0 : (rMP0.headD 0 = 2304792828180) ∧ l1 rMP0.tail = 18499753864725
   decide +kernel -- kcost: 1 s estimated, one sum of 32767 terms
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

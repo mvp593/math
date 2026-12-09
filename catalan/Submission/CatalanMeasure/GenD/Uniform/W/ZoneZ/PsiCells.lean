@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.Transfer
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.TpPlain
@@ -83,3 +84,4 @@ theorem psi_apply_sum {K : ℕ} (F : Prof p K) (H J : ℕ) (a : ℤ) (y : Fin K 
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.PackedPolynomial
@@ -298,3 +299,4 @@ theorem mass_diff {S : CapSource} (hS : S.Admissible) :
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.MarkedSourceBound
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

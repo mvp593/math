@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.ResidueRank
 @[expose] public section
@@ -37,9 +38,10 @@ theorem matrix_rank_le_of_kernel_embedding {K : Type*} [Field K] {n g r : ℕ}
   rw [hpi_n] at hm
   change Module.finrank K (LinearMap.ker B) ≤ Module.finrank K (LinearMap.ker M.transpose.mulVecLin) at hdim
   have hRank : Module.finrank K (LinearMap.range M.transpose.mulVecLin)=M.rank :=by
-    exact (Matrix.finrank_range_mulVecLin M.transpose).trans (Matrix.rank_transpose M)
+    exact Matrix.rank_transpose M
   rw [hRank] at hm
   omega
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

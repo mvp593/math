@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.GlueVal
 public import Submission.CatalanMeasure.GenD.Uniform.W.Combine
@@ -62,3 +63,4 @@ def mtGlueLB (P : Parameters) (hP : Admissible P) (s K D1 elo : ℕ) (k0 : ℤ) 
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

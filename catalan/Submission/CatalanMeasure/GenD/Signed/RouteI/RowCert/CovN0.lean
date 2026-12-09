@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.RadLN
@@ -107,3 +108,4 @@ theorem pcN12 : pieceEnd CN pPN12 (3076466778857 / 1099511627776) (23722043 / 10
   decide +kernel -- kcost: 4.9 s estimated, 25 nodes of 585 terms at .32 ms a term
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

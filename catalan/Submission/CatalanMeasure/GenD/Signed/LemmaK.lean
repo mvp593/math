@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -328,3 +329,4 @@ end CatalanMeasure.Signed
 #print axioms CatalanMeasure.Signed.mass_lower_bound
 #print axioms CatalanMeasure.Signed.sum_slopeKernel_le_of_few_small
 #print axioms CatalanMeasure.Signed.slope_of_class
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.RealSheetBounds
 public import Submission.CatalanMeasure.PinMajorant
@@ -76,3 +77,4 @@ theorem param_abs_rowDet_eq_sheet {P : Parameters} (hP : Admissible P) {N : ℕ}
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

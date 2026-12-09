@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.TpSystem
 @[expose] public section
@@ -250,3 +251,4 @@ theorem mix_sep (hp2 : p ≠ 2) {K D1 : ℕ} (hD : D1 ≤ (p - 1) / 2) (k0 : ℤ
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

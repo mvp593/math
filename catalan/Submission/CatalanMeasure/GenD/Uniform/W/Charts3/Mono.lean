@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Charts3.OfIdent
 @[expose] public section
@@ -188,3 +189,4 @@ def monoHost {pk : Packet} (M : MonoData P N p pk.n) (hS : pk.Sound) (hpD : ¬ (
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

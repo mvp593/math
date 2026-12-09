@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankFilt
 @[expose] public section
@@ -152,3 +153,4 @@ theorem rank_of_digit_block (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2)
 end
 end
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

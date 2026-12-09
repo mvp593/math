@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HySysPair
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.Add
@@ -153,3 +154,4 @@ def hySys (P : Parameters) (N p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (K D : ℕ
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

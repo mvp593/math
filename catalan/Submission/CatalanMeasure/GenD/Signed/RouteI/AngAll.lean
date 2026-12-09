@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.AngPos0
@@ -97,3 +98,4 @@ def certP : ∀ i, i < capSource.nRad →
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.AngAll
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

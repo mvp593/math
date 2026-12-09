@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
@@ -44,3 +45,4 @@ theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
   ext x ; exact ((hasDerivAt_id x).ofReal_comp).deriv
 
 end ZetaFivePNT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.OAI.NumberTheory.Catalan.Energy.BarrierGlobalMaxReduction
@@ -491,3 +492,4 @@ theorem all_and_right {l : List Piece} {f g : Piece → Bool}
   exact fun p hp => (h p hp).2
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

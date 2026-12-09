@@ -15,7 +15,7 @@ namespace InternalCatalan
 
 theorem centralCoeff_two_adic_eq (l : ℕ) :
     padicValRat 2 (centralCoeff l) =
-      (_root_.multiplicity 2 ((2 * l).choose l) : ℤ) - 2 * (l : ℤ) := by
+      (padicValNat 2 ((2 * l).choose l) : ℤ) - 2 * (l : ℤ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnum : (((2 * l).choose l : ℕ) : ℚ) ≠ 0 := by
     exact_mod_cast (ne_of_gt (Nat.centralBinom_pos l))
@@ -41,7 +41,7 @@ theorem odd_nat_two_adic_eq_zero (l : ℕ) :
 
 theorem momentScalar_even_two_adic_eq (l : ℕ) :
     padicValRat 2 (momentScalar (2 * l)) =
-      1 + 2 * (l : ℤ) - (_root_.multiplicity 2 ((2 * l).choose l) : ℤ) := by
+    1 + 2 * (l : ℤ) - (padicValNat 2 ((2 * l).choose l) : ℤ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : ((2 * l + 1 : ℕ) : ℚ) ≠ 0 := by positivity
   have htwo : padicValRat 2 (2 : ℚ) = 1 := padicValRat.self (by norm_num)
@@ -52,7 +52,7 @@ theorem momentScalar_even_two_adic_eq (l : ℕ) :
   ring
 
 theorem centralBinom_two_adic_le_log (l : ℕ) :
-    _root_.multiplicity 2 ((2 * l).choose l) ≤ Nat.log 2 (2 * l) := by
+    padicValNat 2 ((2 * l).choose l) ≤ Nat.log 2 (2 * l) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [padicValNat_choose (p := 2) (by omega : l ≤ 2 * l)
     (by omega : Nat.log 2 (2 * l) < Nat.log 2 (2 * l) + 1)]
@@ -64,7 +64,7 @@ theorem momentScalar_even_two_adic_lower (l : ℕ) :
     1 + 2 * (l : ℤ) - (Nat.log 2 (2 * l) : ℤ) ≤
       padicValRat 2 (momentScalar (2 * l)) := by
   rw [momentScalar_even_two_adic_eq]
-  have hb : (_root_.multiplicity 2 ((2 * l).choose l) : ℤ) ≤ (Nat.log 2 (2 * l) : ℤ) := by
+  have hb : (padicValNat 2 ((2 * l).choose l) : ℤ) ≤ (Nat.log 2 (2 * l) : ℤ) := by
     exact_mod_cast centralBinom_two_adic_le_log l
   omega
 
@@ -79,7 +79,7 @@ theorem momentScalar_even_div_two_adic_lower (l j : ℕ) :
   have hj : ((j + 1 : ℕ) : ℚ) ≠ 0 := by positivity
   rw [padicValRat.div hm hj, padicValRat.of_nat]
   have hmval := momentScalar_even_two_adic_lower l
-  have hjval : (_root_.multiplicity 2 (j + 1) : ℤ) ≤ (Nat.log 2 (j + 1) : ℤ) := by
+  have hjval : (padicValNat 2 (j + 1) : ℤ) ≤ (Nat.log 2 (j + 1) : ℤ) := by
     exact_mod_cast padicValNat_le_nat_log (p := 2) (j + 1)
   omega
 
@@ -451,7 +451,7 @@ theorem smoothingMoment_minus_decomposition (d : ℕ) :
     smoothingMoment (d) (0) = (boundaryMinus d : ℚ_[2]) +
       smoothingMoment 0 0 * (centralCoeffKernel (d : ℤ) : ℚ_[2]) := by
   induction d using Nat.strong_induction_on with
-  | ind d ih =>
+  | h d ih =>
     cases d with
     | zero => simp
     | succ d =>
@@ -481,7 +481,7 @@ theorem smoothingMoment_plus_succ_decomposition (u : ℕ) :
     smoothingMoment (0) ((u + 1)) = (boundaryPlus (u + 1) : ℚ_[2]) +
       smoothingMoment 0 1 * (centralCoeffKernel (u : ℤ) : ℚ_[2]) := by
   induction u using Nat.strong_induction_on with
-  | ind u ih =>
+  | h u ih =>
     cases u with
     | zero => simp
     | succ u =>

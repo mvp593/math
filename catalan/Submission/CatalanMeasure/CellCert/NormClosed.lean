@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.Scaled
@@ -324,3 +325,4 @@ end CatalanMeasure.CellCert
 #print axioms CatalanMeasure.CellCert.pairRowsValue_split
 #print axioms CatalanMeasure.CellCert.normSq_le_of_shard_bounds
 #print axioms CatalanMeasure.CellCert.normSq_le_of_shards
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Lucas.Kill
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.Core
@@ -110,3 +111,4 @@ theorem slot_nullity_pstep (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2) (hH 
 
 end
 end CatalanMeasure.GenD.Uniform.W.Lucas
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

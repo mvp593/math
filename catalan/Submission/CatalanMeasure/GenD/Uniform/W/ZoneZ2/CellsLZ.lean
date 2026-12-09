@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ2.CellsL1
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZCap1
@@ -127,3 +128,4 @@ def ZcL' : ℕ := Nat.lcm ZcL (Nat.lcm DqUL.num.natAbs DqYL.num.natAbs)
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.RadLP
@@ -70,3 +71,4 @@ theorem radP : RadOK RP2 capSource (auxT Sign.pos) (tgt Sign.pos) (sumP (auxT Si
   radOK_of RP2 Sign.pos enc_valid tgtP hqP hq0P pAux naP cos_ok co_ok cq_ok cq_len wP dc0 bP allP pTot
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

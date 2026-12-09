@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.NormClosed
@@ -18,3 +19,4 @@ theorem nfV_10 : (((V.drop (4 * 10)).take 4).map (nCross Vc)).sum ≤ finUbsV.ge
 theorem nfV_11 : (((V.drop (4 * 11)).take 4).map (nCross Vc)).sum ≤ finUbsV.getD 11 0 := by decide +kernel
 theorem nfV_12 : (((V.drop (4 * 12)).take 4).map (nCross Vc)).sum ≤ finUbsV.getD 12 0 := by decide +kernel
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

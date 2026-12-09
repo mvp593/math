@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.LowFilterPrefix
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -107,4 +108,4 @@ theorem residuePolynomial_iff_prefix (eta : ZMod p) (r : ℕ) (hr : r ≤ p) (G 
 #print axioms existsUnique_residuePrefix
 #print axioms residuePolynomial_iff_prefix
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

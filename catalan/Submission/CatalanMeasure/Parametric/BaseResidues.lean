@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.Contractions
 @[expose] public section
@@ -104,3 +105,4 @@ theorem baseFilteredContraction_eq_residue {P : Parameters} {p : ℕ} [Fact p.Pr
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

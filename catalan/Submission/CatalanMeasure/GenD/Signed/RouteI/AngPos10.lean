@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.RawInts
@@ -116,3 +117,4 @@ def angPos10 : AngularCap.AngRadiusCert capSource Sign.pos 10 (14762657/10000000
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.AngPos10
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

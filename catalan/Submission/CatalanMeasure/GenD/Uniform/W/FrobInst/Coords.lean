@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.TKill
 @[expose] public section
@@ -84,3 +85,4 @@ theorem coeff_lam_mono_low (e s : ℕ) (h : ℕ) (hes : e < s) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.FrobInst
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Nullity
 public import Submission.CatalanMeasure.GenD.Uniform.W.Lucas.Seq
@@ -90,3 +91,4 @@ theorem le_nullity_of_lucas (hp2 : p ≠ 2) (hH : P.H N < p ^ 2) (hpq : p ≤ P.
 
 end
 end CatalanMeasure.GenD.Uniform.W.Lucas
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

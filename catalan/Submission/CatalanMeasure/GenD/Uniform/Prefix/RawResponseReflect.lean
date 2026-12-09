@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Algebra.Polynomial.Reverse
 public import Mathlib.Tactic.ComputeDegree
@@ -60,5 +61,4 @@ def intrinsicCoeff {R : Type*} [Semiring R] (Q : R[X]) (i : ℤ) : R :=
   | @insert a s ha ih => simp only [sum_insert ha,reflect_add,reflect_C_mul,ih]
 
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Parametric.MarkedSheetHadamard
@@ -261,3 +262,4 @@ theorem first_marked_sheet {P : Parameters} (hP : Admissible P) {target c : ℝ}
 end
 end Analytic
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

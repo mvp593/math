@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Algebra.Polynomial.BigOperators
@@ -644,3 +645,4 @@ theorem laurent_poly_of_packed_eval_2_255 (c : Int) (H A B R : List Int) (n : Na
 #print axioms laurent_poly_of_packed_eval_2_255
 
 end CatalanMeasure.GenD.Signed.RouteI.PackedPolynomial
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

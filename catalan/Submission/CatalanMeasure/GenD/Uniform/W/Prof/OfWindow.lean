@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Prof.Count
 public import Submission.CatalanMeasure.GenD.Uniform.W.Combine
@@ -109,3 +110,4 @@ theorem packetApp_of_large (pk : Packet) (hD : pk.D ≠ 0) {Win : ℕ → ℕ �
 
 end
 end CatalanMeasure.GenD.Uniform.W.Prof
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

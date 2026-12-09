@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsA.Seq
 public import Submission.CatalanMeasure.GenD.RankU6
@@ -150,3 +151,4 @@ theorem a_rank (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2) (hH : P.H N < p 
 end
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

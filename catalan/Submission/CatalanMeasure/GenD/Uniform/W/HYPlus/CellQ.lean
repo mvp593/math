@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.QForms
 @[expose] public section
@@ -50,3 +51,4 @@ def PhiHm (K : ℕ) (k0 : ℤ) (z : ℕ → ℤ) (J S : ℕ) : ℚ :=
 def vecI (l : List ℤ) : ℕ → ℤ := fun k => l.getD k 0
 
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

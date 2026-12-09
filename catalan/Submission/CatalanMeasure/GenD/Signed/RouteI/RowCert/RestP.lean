@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.DataP
@@ -94,3 +95,4 @@ theorem hLogP : ∀ t ∈ Ioo (0 : ℝ) 1, (11 / 29 - (((0 : ℚ)) : ℝ)) * Rea
   linarith
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

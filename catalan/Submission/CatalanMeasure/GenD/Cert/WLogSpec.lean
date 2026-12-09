@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Cert.WLog
@@ -303,3 +304,4 @@ end CatalanMeasure.CellCert
 #print axioms CatalanMeasure.CellCert.nonzeroLogTerms_sum
 #print axioms CatalanMeasure.CellCert.logUpperW_le
 #print axioms CatalanMeasure.CellCert.normSq_le_of_shardsW
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

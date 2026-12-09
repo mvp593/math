@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.FlatCount
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HInst
@@ -118,3 +119,4 @@ theorem hPrime_le_nullity (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2) (hH :
 #print axioms hPrime_le_nullity
 end
 end CatalanMeasure.GenD.Uniform.W.Slots
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

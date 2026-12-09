@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.LemmaX
 public import Submission.CatalanMeasure.Parametric.ChebyshevPrime
@@ -142,3 +143,4 @@ theorem lemmaX_iter (hp2 : p ≠ 2) {h r B : ℕ} (hBh : B + h < p) (c : ℤ →
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

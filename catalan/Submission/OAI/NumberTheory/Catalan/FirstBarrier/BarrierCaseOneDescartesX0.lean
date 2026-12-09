@@ -239,10 +239,7 @@ theorem barrierCase1AY_transform_signVariations :
   have hd : barrierCase1AYTransformExplicit.degree = 9 := by
     unfold barrierCase1AYTransformExplicit
     compute_degree!
-  have hp : barrierCase1AYTransformExplicit ≠ 0 := by
-    intro h
-    simp [h] at hd
-  rw [signVariations, coeffList_of_ne_zero hp, natDegree_eq_of_degree_eq_some hd]
+  rw [signVariations, coeffList, hd]
   norm_num [barrierCase1AYTransformExplicit, List.signVariations,
     List.range_succ, List.destutter, List.destutter', sign_apply,
     coeff_C_mul, coeff_X_pow, coeff_X]
@@ -559,10 +556,7 @@ theorem barrierCase1AX_transform0_signVariations :
   have hd : barrierCase1AXTransform0Explicit.degree = 13 := by
     unfold barrierCase1AXTransform0Explicit
     compute_degree!
-  have hp : barrierCase1AXTransform0Explicit ≠ 0 := by
-    intro h
-    simp [h] at hd
-  rw [signVariations, coeffList_of_ne_zero hp, natDegree_eq_of_degree_eq_some hd]
+  rw [signVariations, coeffList, hd]
   norm_num [barrierCase1AXTransform0Explicit, List.signVariations,
     List.range_succ, List.destutter, List.destutter', sign_apply,
     coeff_C_mul, coeff_X_pow, coeff_X]

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.GlueCount2
 @[expose] public section
@@ -56,3 +57,4 @@ theorem omegaL_apply {D1 m : ℕ} (A B : Fin m → ZMod p) (η : ℕ) (ℓ : ZMo
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.RowData
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.Data
@@ -36,3 +37,4 @@ theorem valsC0 : ∀ l ∈ KeepC0, evLe (rowSpecW R Pc Vc P V 0).ev (midQ l) (MX
 #print axioms xv9
 #print axioms valsC0
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.RowVal0
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

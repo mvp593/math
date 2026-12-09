@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.CellTransfer
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.CellVecs
@@ -240,3 +241,4 @@ theorem hyCell_11 (hp2 : p ≠ 2) (hc : ¬ p ∣ ZHY11) {H : ℕ} (hH : 15 ≤ H
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

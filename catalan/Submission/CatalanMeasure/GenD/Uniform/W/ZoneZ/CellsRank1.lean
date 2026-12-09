@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.CellsZmod
 @[expose] public section
@@ -49,3 +50,4 @@ theorem rank1_zmod (hm : MomUnits p) {K H J : ℕ} (hH : 7 ≤ H) (hJ : J < 7) (
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

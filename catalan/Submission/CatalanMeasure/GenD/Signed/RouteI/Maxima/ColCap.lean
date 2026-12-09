@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColData
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColKeep
@@ -43,3 +44,4 @@ theorem xmAvoidY : ∀ s∈Set.Ioo (0 : ℝ) 1,colFieldS C Vc V s≤(MY : ℝ) :
     y_hok y_hL
 #print axioms xmAvoidY
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.ColCap
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

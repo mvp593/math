@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.RowData
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.Data
@@ -49,3 +50,4 @@ theorem xmAvoidX : ∀ x∈Set.Ico (-1 : ℝ) 0 ∪ Set.Ioo (0 : ℝ) 1,rowField
     x_bound x_hok x_hL
 #print axioms xmAvoidX
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.RowCap
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

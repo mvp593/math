@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalCoordinates
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RowSupport
@@ -124,3 +125,4 @@ theorem rowsExt_sum (n g p : ℕ) [Fact p.Prime] {R : Type*} [AddCommGroup R] [M
 
 end
 end CatalanMeasure.GenD.Uniform.W.Charts4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Quadrature
@@ -636,3 +637,4 @@ theorem quadWeight_chebNode_circle_le (N : ℕ) (a : Fin (OAI.InternalCatalan.H 
         ring
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

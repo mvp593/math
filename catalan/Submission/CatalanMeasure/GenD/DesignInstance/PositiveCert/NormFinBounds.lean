@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.Data
@@ -50,3 +51,4 @@ def finUbsV : List ℚ := [(-1100855891779995573 / 1000000000000000000 : ℚ),
   (40111420764782817 / 1000000000000000000 : ℚ),
   (-129706514418867 / 12500000000000000 : ℚ)]
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

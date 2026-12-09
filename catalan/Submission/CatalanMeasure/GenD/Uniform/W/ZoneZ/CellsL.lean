@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.CellsH
 @[expose] public section
@@ -50,3 +51,4 @@ theorem pstar_L : PStar 5 uL u2L y1L y2L (75682715747/5165255043) 0 (-4886702988
     (-946593725/3443503362) := by decide +kernel
 
 end CatalanMeasure.GenD.Uniform.W.ZoneZ.Q
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

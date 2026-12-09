@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Interface
@@ -70,7 +71,7 @@ theorem two_adic_case (P : Parameters) (hP : Admissible P) {N : ℕ} (hN : 0 < N
 theorem small_case (P : Parameters) {N p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (i : ℕ) :
     -(smallExp P N p : ℤ) ≤ padicValRat p (Parametric.determinantRat P (i : ℚ) N) := by
   have hv := paramDeterminantRat_odd_prime_log_lower P hp2 (i : ℚ) N
-  simp only [Rat.den_natCast, multiplicity_one_right, Nat.cast_zero, sub_zero] at hv
+  simp only [Rat.den_natCast, padicValNat.one, Nat.cast_zero, sub_zero] at hv
   unfold smallExp
   push_cast
   nlinarith only [hv]
@@ -163,4 +164,4 @@ def canonicalNormalizer (P : Parameters) (hP : Admissible P) (lb : NullityLB P)
 end
 
 end CatalanMeasure.GenD.Uniform.Arithmetic
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

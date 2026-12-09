@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.RadLN
@@ -74,3 +75,4 @@ theorem dmN : Dm224 = truncD RN2.sh 224 (mirF RN2 rnsN 44 16) := by decide +kern
 theorem tmN : abs1 ((mirF RN2 rnsN 44 16).drop 224) = Tm224 := by decide +kernel -- kcost: 5 s estimated, its tail
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,7 +1,9 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.TerminalC
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4LeafAll
+public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4LeafSheetsUnit
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ShiftGAsm
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.G16
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.HCirc
@@ -22,6 +24,7 @@ open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.
   CatalanMeasure.GenD CatalanMeasure.GenD.D58 CatalanMeasure.GenD.Signed.RouteI.UnsignedInstance
   CatalanMeasure.GenD.Signed.RouteI CatalanMeasure.GenD.Signed.RouteI.CompletedGas
   CatalanMeasure.GenD.Signed.RouteI.CapFields CatalanMeasure.GenD.Signed.RouteI.CapSourceData
+  CatalanMeasure.GenD.Signed.RouteI.Family
   CatalanMeasure.GenD.Signed.PhysicalPick OAI.InternalCatalan CatalanMeasure.GenD.Analytic CatalanMeasure.Parametric
 
 noncomputable section
@@ -120,6 +123,18 @@ theorem first_hPoly' : ∀ k : Fin 6, PolyNonneg (wPq sigQ lC.η 0 (firstNC k) (
   rw [e] at this
   rw [first_np_eq] at this
   exact this
+
+theorem first_hPoly_unit : ∀ k : Fin 6,
+    PolyNonneg (wPq ((33871 / 100000 : ℚ) - 5 / 232) lC.η 0
+      (firstNC k) (firstFC k) (firstRs k) (firstRs k)) (firstA k) (firstB k) := by
+  intro k
+  fin_cases k
+  · simpa [lC, firstA, firstB, firstNC, firstFC, firstRs] using T4LeafSheetsUnit.firstW_unit_0
+  · simpa [lC, firstA, firstB, firstNC, firstFC, firstRs] using T4LeafSheetsUnit.firstW_unit_1
+  · simpa [lC, firstA, firstB, firstNC, firstFC, firstRs] using T4LeafSheetsUnit.firstW_unit_2
+  · simpa [lC, firstA, firstB, firstNC, firstFC, firstRs] using T4LeafSheetsUnit.firstW_unit_3
+  · simpa [lC, firstA, firstB, firstNC, firstFC, firstRs] using T4LeafSheetsUnit.firstW_unit_4
+  · simpa [lC, firstA, firstB, firstNC, firstFC, firstRs] using T4LeafSheetsUnit.firstW_unit_5
 
 theorem first_hN : ∀ k : Fin 6, ∀ β ∈ Icc (firstA k : ℝ) (firstB k), normCap1 (tau1 β) ≤ evalQ (firstNC k) β := by
   intro k β hβ
@@ -329,6 +344,18 @@ theorem large_hPoly' : ∀ k : Fin 6, PolyNonneg (wPq sigQ lC.η 0 (largeNC k) (
   rw [lC_σ] at this
   exact this
 
+theorem large_hPoly_unit : ∀ k : Fin 6,
+    PolyNonneg (wPq ((33871 / 100000 : ℚ) - 5 / 232) lC.η 0
+      (largeNC k) (largeFC k) (largeRs k) (largeNp k)) (largeA k) (largeB k) := by
+  intro k
+  fin_cases k
+  · simpa [lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using T4LeafSheetsUnit.largeW_unit_0
+  · simpa [lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using T4LeafSheetsUnit.largeW_unit_1
+  · simpa [lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using T4LeafSheetsUnit.largeW_unit_2
+  · simpa [lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using T4LeafSheetsUnit.largeW_unit_3
+  · simpa [lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using T4LeafSheetsUnit.largeW_unit_4
+  · simpa [lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using T4LeafSheetsUnit.largeW_unit_5
+
 /-- The large sheet record: `ShiftGAsm.largeDataOf` at the cells `largeA, …`. -/
 def largeData : LargeData :=
   largeDataOf largeA largeB large_hA0 large_hB1 large_hAB large_hcov largeNC largeFC largeRs largeNp lC.η
@@ -338,6 +365,49 @@ def largeData : LargeData :=
 def firstData : FirstData :=
   firstDataOf firstA firstB first_hA0 first_hB1 first_hAB first_hcov firstNC firstFC firstRs lC.η lC_η_pos
     first_hPoly' first_hN first_hF first_hM
+
+def unitSigma : ℚ := sigQ - (5 / 4) / 58
+
+theorem unitSigma_eq : unitSigma = (33871 / 100000 : ℚ) - 5 / 232 := by
+  norm_num [unitSigma, sigQ]
+
+theorem first_hPoly_unit' : ∀ k : Fin 6,
+    PolyNonneg (wPq unitSigma lC.η 0 (firstNC k) (firstFC k) (firstRs k) (firstRs k))
+      (firstA k) (firstB k) := by
+  simpa only [unitSigma_eq] using first_hPoly_unit
+
+theorem firstSheet_unit :
+    FreeFirstBoundZ P58 Gd (3 / 4) δc (tQ : ℝ)
+      ((P58.n0 : ℝ) * ((c2Q : ℝ) + unitSigma)) := by
+  apply firstSheet_of_pieces (P := P58) (Shape58.adm (P := P58)) P58_gC0 P58_gC1
+    (by norm_num) lC_η_pos firstA firstB first_hA0 first_hB1 first_hAB first_hcov
+    firstNC firstFC firstRs first_hPoly_unit'
+    (fun k β hβ =>
+      have hb0 : 0 ≤ β := le_trans (by exact_mod_cast first_hA0 k) hβ.1
+      have hb1 : β ≤ 1 := le_trans hβ.2 (by exact_mod_cast first_hB1 k)
+      firstRec X1cap hX1 (tQ : ℝ) ((c2Q : ℝ) + unitSigma) (evalQ (firstRs k) β)
+        β (tau1 β) (Y1tot β) (tau1_mem hb0).1 (tau1_mem hb0).2
+        (Y1tot_hY hb0 hb1) (first_hM k β hβ))
+    first_hN first_hF (fun k β hβ => le_rfl)
+
+theorem large_hPoly_unit' : ∀ k : Fin 6,
+    PolyNonneg (wPq unitSigma lC.η 0 (largeNC k) (largeFC k) (largeRs k) (largeNp k))
+      (largeA k) (largeB k) := by
+  simpa only [unitSigma_eq] using large_hPoly_unit
+
+theorem largeSheet_unit :
+    FreeLargeBoundZ P58 Gd (3 / 4) δc (tQ : ℝ)
+      ((P58.n0 : ℝ) * ((c2Q : ℝ) + unitSigma)) (51 / 500 : ℝ) := by
+  apply largeSheet_of_pieces (P := P58) (Shape58.adm (P := P58)) P58_gC0 P58_gC1
+    (by norm_num) lC_η_pos (by norm_num) largeA largeB large_hA0 large_hB1 large_hAB large_hcov
+    largeNC largeFC largeRs largeNp large_hPoly_unit'
+    (fun k β hβ =>
+      secondRec X2cap hX2 (tQ : ℝ) ((c2Q : ℝ) + unitSigma) (evalQ (largeRs k) β)
+        (evalQ (largeNp k) β - Real.log 2) β 1 (Y2fun β) zero_le_one le_rfl
+        (Y2fun_hY (le_trans (large_hA0 k) hβ.1)
+          (le_trans hβ.2 (by exact_mod_cast large_hB1 k)))
+        (large_hr k β hβ) (by linarith [large_hnp k β hβ]))
+    large_hN large_hF
 
 theorem phys_hPW' : ∀ j : Fin 64, PolyNonneg (wPq lC.σ lC.η (physΔ j) physNC physFC physRS physNP) (physA j) (physB j) :=
   phys_hPW
@@ -420,3 +490,4 @@ end
 end CatalanMeasure.GenD.Signed.RouteI.Measure270
 
 #print axioms CatalanMeasure.GenD.Signed.RouteI.Measure270.catalan_irrationalityMeasure_270
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

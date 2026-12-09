@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -32,7 +33,7 @@ theorem finrank_leftKer (M : Matrix (Fin n) (Fin n) K) :
     finrank K (LinearMap.ker M.transpose.mulVecLin) = n - M.rank := by
   have hm := M.transpose.mulVecLin.finrank_range_add_finrank_ker
   have hr : finrank K (LinearMap.range M.transpose.mulVecLin) = M.rank :=
-    (Matrix.finrank_range_mulVecLin M.transpose).trans (Matrix.rank_transpose M)
+    Matrix.rank_transpose M
   rw [hr, Module.finrank_pi, Fintype.card_fin] at hm
   omega
 
@@ -118,3 +119,4 @@ theorem w_core_all {A : Type*} [AddCommGroup A] [Module K A] [FiniteDimensional 
 
 end
 end CatalanMeasure.GenD.Uniform.W
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.LinearAlgebra.Vandermonde
@@ -352,3 +353,4 @@ theorem genVandermonde_abs_le {p n : ℕ} (s : Fin p → ℝ) (hs : ∀ l, s l �
     _ = (4 : ℝ) ^ (n * (n - p)) := by rw [← pow_mul]
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

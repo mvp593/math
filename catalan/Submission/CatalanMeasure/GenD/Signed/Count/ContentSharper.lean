@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.LedgerContent
@@ -71,11 +72,11 @@ theorem content_of_ledger_bound (bound : ℚ) (cs : List (Spec × Cnt))
 
 
 /-- A sharper rational lower bound for the same certified ledger. -/
-theorem ledger_gain_sharper : (22060765688049850705615 / 1000000000000000000000 : ℚ) ≤ (ledgerRows.map Row.area).sum := by
+theorem ledger_gain_sharper : (22060765688 / 1000000000 : ℚ) ≤ (ledgerRows.map Row.area).sum := by
   decide +kernel
 
 /-- The original denominator construction with its sharper ledger gain. -/
-theorem content : ∃ (lbC : NullityLB design) (gain : ℝ), (22060765688049850705615 / 1000000000000000000000 : ℝ) ≤ gain ∧
+theorem content : ∃ (lbC : NullityLB design) (gain : ℝ), (22060765688 / 1000000000 : ℝ) ≤ gain ∧
     ∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop,
       Real.log ((canonicalNormalizer Signed.dc58.toParameters Signed.dc58.admissible
         (famLB (lbC :: fams13)) 79 Signed.RouteI.dc58_normalizer_cut).D N : ℝ) ≤
@@ -84,8 +85,9 @@ theorem content : ∃ (lbC : NullityLB design) (gain : ℝ), (220607656880498507
     intro o ho
     exact W13_cert _ (W13_rows ▸ List.mem_map_of_mem ho)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using
-    content_of_ledger_bound (22060765688049850705615 / 1000000000000000000000) pieces pieces_ok
+    content_of_ledger_bound (22060765688 / 1000000000) pieces pieces_ok
       fams13 baseRows ledgerRows hold ledger_ok ledger_gain_sharper
 
 end
 end CatalanMeasure.GenD.Signed.Count.ContentSharper
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

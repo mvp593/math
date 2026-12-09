@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar.Dissect
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalPairs
@@ -173,3 +174,4 @@ theorem qOne_coeff_eq_zero (hp2 : p ≠ 2) {dh e0 : ℕ} {d : ℤ} (he : e0 < p)
 #print axioms qOne_coeff_eq_zero
 end
 end CatalanMeasure.GenD.Uniform.W.LStar
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

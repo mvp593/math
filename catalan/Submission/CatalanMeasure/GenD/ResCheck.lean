@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.ResRec
@@ -193,3 +194,4 @@ theorem zeta_table_sound [Fact l.Prime] (H L : â„•) (hH : H + 3 < l) (hLH : L â‰
 
 end ResCheck
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

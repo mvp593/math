@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.Cover
 public import Submission.CatalanMeasure.CellCert.FieldsS
@@ -221,3 +222,4 @@ theorem col_original_cap (C : ColumnWeights) (Vc : List Int) (V : List TailQ)
 #print axioms row_original_cap
 #print axioms col_original_cap
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.Endpoints
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

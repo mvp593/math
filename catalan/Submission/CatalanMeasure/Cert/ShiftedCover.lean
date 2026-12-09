@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ShiftedCoverColumn
 public import Submission.CatalanMeasure.Cert.FlexibleCover
@@ -143,3 +144,4 @@ theorem shiftedColumnCheck_spec {C : ColumnWeights} (hb : 0<C.b) (hq : 0<C.q) {V
 
 end
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

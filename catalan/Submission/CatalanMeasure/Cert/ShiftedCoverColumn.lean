@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ShiftedCoverRow
 @[expose] public section
@@ -80,3 +81,4 @@ theorem shiftedColumnField_sup_of_cover (hV : tailsInDisk V=true)
 
 end
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

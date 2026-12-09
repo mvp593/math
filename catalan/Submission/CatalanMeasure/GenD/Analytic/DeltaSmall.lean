@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.WeightedAtom
@@ -244,3 +245,4 @@ theorem delta_small_binom (P : Parameters) (hP : Admissible P) (Cc : ℝ) (hCc :
         |aeval x (deltaPoly P N)| ≤ Real.exp (-((tΔ - ε) * (N : ℝ) ^ 2)) :=
   delta_small_of_det P hP Cc hCc τ hτinj hτmem hτzero target ρ tΔ hT
     (atomDetBound_of_point_binom P Cc hCc τ G hτinj hτmem hτzero hτG target ρ hpoint)
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

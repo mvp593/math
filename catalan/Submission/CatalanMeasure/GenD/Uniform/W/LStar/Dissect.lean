@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.RawResponseReflect
 public import Mathlib.Algebra.Polynomial.Expand
@@ -86,3 +87,4 @@ theorem intrinsicCoeff_expand_mul_live {p : ℕ} (hp : 0 < p) (a Q : R[X]) {e0 :
 #print axioms intrinsicCoeff_expand_mul_live
 end
 end CatalanMeasure.GenD.Uniform.W.LStar
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

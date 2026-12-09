@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.Sum
 @[expose] public section
@@ -228,3 +229,4 @@ theorem sum_nullity2 (S : SlotSystem P N p) (hP : Admissible P) (hN : 0 < N) (hp
 #print axioms sum_nullity2
 end
 end CatalanMeasure.GenD.Uniform.W.Tier3
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.NodalKeyhole
@@ -1029,3 +1030,4 @@ end CatalanMeasure.GenD.Signed.RouteI
 #print axioms CatalanMeasure.GenD.Signed.RouteI.card_pair_sigma
 #print axioms CatalanMeasure.GenD.Signed.RouteI.nodeSys_injective
 #print axioms CatalanMeasure.GenD.Signed.RouteI.pairK_spec
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

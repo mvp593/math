@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZAtom
 @[expose] public section
@@ -148,3 +149,4 @@ theorem fold2 (hp2 : p ≠ 2) {hp : ℕ} (hphp : hp = (p - 1) / 2) (hhp : P.h N 
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

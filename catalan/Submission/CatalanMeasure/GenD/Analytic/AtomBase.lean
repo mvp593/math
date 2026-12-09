@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.MarkedSheet
@@ -103,6 +104,45 @@ theorem node_delta_matrix_eq (P : Parameters) (hP : Admissible P)
   ring
 
 /-- At the critical radius the joint binomial factor has logarithm `O(N log N)`. -/
+theorem grouped_factor_of_cost_eventually (P : Parameters) (hn0 : 0 < P.n0)
+    (Cc : ℝ) (hCc : 0 ≤ Cc) (ρ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ N : ℕ in atTop, ∀ δ : ℝ, |δ| ≤ Real.exp (-(ρ * (N : ℝ))) →
+      (1 + |δ| * atomColumnCost Cc ρ N) ^ P.n N ≤
+        Real.exp (ε * ((P.n0 : ℝ) * (N : ℝ)) ^ 2) := by
+  have hn0R : (0 : ℝ) < P.n0 := by exact_mod_cast hn0
+  have hpoly := positive_polynomial_factor_eventually (Cc + 1) (by linarith)
+    1 (mul_pos hn0R hε)
+  filter_upwards [hpoly, eventually_gt_atTop (0 : ℕ)] with N hpolyN hN δ hδ
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have he : |δ| * Real.exp (ρ * (N : ℝ)) ≤ 1 := by
+    calc
+      _ ≤ Real.exp (-(ρ * (N : ℝ))) * Real.exp (ρ * (N : ℝ)) :=
+        mul_le_mul_of_nonneg_right hδ (Real.exp_pos _).le
+      _ = _ := by rw [← Real.exp_add]; simp
+  have hbase : 1 + |δ| * atomColumnCost Cc ρ N ≤
+      Real.exp ((P.n0 : ℝ) * ε * (N : ℝ)) := by
+    calc
+      _ = 1 + Cc * (N : ℝ) * (|δ| * Real.exp (ρ * (N : ℝ))) := by
+        unfold atomColumnCost
+        ring
+      _ ≤ 1 + Cc * (N : ℝ) := by
+        have hCN : 0 ≤ Cc * (N : ℝ) := mul_nonneg hCc (by positivity)
+        have hmul := mul_le_mul_of_nonneg_left he hCN
+        nlinarith
+      _ ≤ (Cc + 1) * (N : ℝ) := by nlinarith [hN1, hCc]
+      _ ≤ _ := by simpa [mul_comm, mul_left_comm, mul_assoc] using hpolyN
+  calc
+    _ ≤ (Real.exp ((P.n0 : ℝ) * ε * (N : ℝ))) ^ P.n N :=
+      pow_le_pow_left₀ (by unfold atomColumnCost; positivity) hbase _
+    _ = _ := by
+      rw [← Real.exp_nat_mul]
+      congr 1
+      change ((P.n0 * N : ℕ) : ℝ) * ((P.n0 : ℝ) * ε * (N : ℝ)) =
+        ε * ((P.n0 : ℝ) * (N : ℝ)) ^ 2
+      push_cast
+      ring
+
+/-- At the critical radius the joint binomial factor has logarithm `O(N log N)`. -/
 theorem joint_factor_of_cost_eventually (P : Parameters) (hn0 : 0 < P.n0) (Cc : ℝ) (hCc : 0 ≤ Cc)
     (ρ : ℝ) {ε : ℝ}
     (hε : 0 < ε) :
@@ -145,7 +185,62 @@ theorem joint_factor_of_cost_eventually (P : Parameters) (hn0 : 0 < P.n0) (Cc : 
       push_cast
       ring
 
+theorem fixed_linear_power_eventually_subquadratic (C : ℝ) (hC : 0 < C) (k : ℕ)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ N : ℕ in atTop, (C * (N : ℝ)) ^ (k * N) ≤ Real.exp (ε * (N : ℝ)^2) := by
+  have hi : Tendsto (fun N : ℕ => (N : ℝ)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
+  have hl : Tendsto (fun N : ℕ => Real.log (N : ℝ) / (N : ℝ)) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, pow_one, one_mul, add_zero] using
+      (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 (by norm_num)).comp
+        (tendsto_natCast_atTop_atTop : Tendsto (fun N : ℕ => (N : ℝ)) atTop atTop)
+  have ht := (hi.const_mul ((k : ℝ) * Real.log C)).add (hl.const_mul (k : ℝ))
+  simp only [mul_zero, add_zero] at ht
+  have he := (tendsto_order.mp ht).2 ε hε
+  filter_upwards [he, eventually_gt_atTop (0 : ℕ)] with N hNlim hN
+  have hNr : (0 : ℝ) < N := by exact_mod_cast hN
+  have hrate : (k : ℝ) * (Real.log C + Real.log (N : ℝ)) / (N : ℝ) < ε := by
+    have heq : ((k : ℝ) * Real.log C) * (N : ℝ)⁻¹ +
+        (k : ℝ) * (Real.log (N : ℝ) / (N : ℝ)) =
+        (k : ℝ) * (Real.log C + Real.log (N : ℝ)) / (N : ℝ) := by ring
+    rw [← heq]
+    exact hNlim
+  have hpow : (C * (N : ℝ)) ^ (k * N) =
+      Real.exp (((k * N : ℕ) : ℝ) * (Real.log C + Real.log (N : ℝ))) := by
+    calc
+      _ = (Real.exp (Real.log (C * (N : ℝ)))) ^ (k * N) := by
+        rw [Real.exp_log (by positivity : 0 < C * (N : ℝ))]
+      _ = Real.exp (((k * N : ℕ) : ℝ) * Real.log (C * (N : ℝ))) := by
+        rw [Real.exp_nat_mul]
+      _ = _ := by rw [Real.log_mul hC.ne' (by exact_mod_cast hNr.ne')]
+  rw [hpow]
+  apply Real.exp_le_exp.mpr
+  have hrate' : (k : ℝ) * (Real.log C + Real.log (N : ℝ)) ≤ ε * (N : ℝ) :=
+    (div_lt_iff₀ hNr).mp hrate |>.le
+  have hmul := mul_le_mul_of_nonneg_left hrate' hNr.le
+  have heq : ((k * N : ℕ) : ℝ) * (Real.log C + Real.log (N : ℝ)) =
+      (N : ℝ) * ((k : ℝ) * (Real.log C + Real.log (N : ℝ))) := by
+    push_cast
+    ring
+  rw [heq]
+  nlinarith
+
+/-- An additional binary choice per linear-size object does not affect a quadratic
+exponential scale. This is the overhead incurred when summing over support subsets. -/
+theorem fixed_linear_power_with_binary_support_eventually_subquadratic
+    (C : ℝ) (hC : 0 < C) (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ N : ℕ in atTop,
+      (2 : ℝ) ^ (k * N) * (C * (N : ℝ)) ^ (k * N) ≤ Real.exp (ε * (N : ℝ)^2) := by
+  have h := fixed_linear_power_eventually_subquadratic (2*C) (by positivity) k hε
+  filter_upwards [h] with N hN
+  calc
+    (2 : ℝ) ^ (k * N) * (C * (N : ℝ)) ^ (k * N)
+        = (2 * (C * (N : ℝ))) ^ (k * N) := by rw [mul_pow]; ring
+    _ = ((2*C) * (N : ℝ)) ^ (k * N) := by congr 1; ring
+    _ ≤ Real.exp (ε * (N : ℝ)^2) := hN
+
 end
 
 end Analytic
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

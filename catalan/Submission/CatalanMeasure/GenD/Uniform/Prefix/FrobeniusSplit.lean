@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.RingTheory.Polynomial.DegreeLT
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PStep
@@ -54,3 +55,4 @@ theorem omega_frobenius {p : Nat} [Fact p.Prime] [CharP R p] (h : Nat) :
 #print axioms slotSplit_identity
 end
 end CatalanMeasure.GenD.Uniform.Prefix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

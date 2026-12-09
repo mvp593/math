@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZLB
 @[expose] public section
@@ -27,3 +28,4 @@ theorem H_z4_rank : ∀ c ∈ [0, 1, 2, 3],
   decide +kernel
 
 end CatalanMeasure.GenD.Uniform.W.ZoneZ.Q
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

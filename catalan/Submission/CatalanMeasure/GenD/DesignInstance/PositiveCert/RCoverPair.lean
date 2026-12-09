@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.RTab
@@ -223,3 +224,4 @@ theorem residual_pair (G : ℝ → Prop) (dh : ℝ → ℝ)
 
 end CatalanMeasure.GenD.D58.Cert590
 #print axioms CatalanMeasure.GenD.D58.Cert590.residual_pair
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

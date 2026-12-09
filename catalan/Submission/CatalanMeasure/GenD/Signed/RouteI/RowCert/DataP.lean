@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.Core
@@ -72,3 +73,4 @@ def LTP : List QA := [(((11 : ℚ) / 29), ((-33347805376140711305998723414606031
 def ALP : List QA := reflL 1 (GoP ++ GsP) qRP ++ oppL GqP qOP ++ colL 0 GcP (qC0P :: qCTP) ++ LFP
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -961,3 +962,4 @@ end CatalanMeasure.GenD.Signed.LogEval
 #print axioms CatalanMeasure.GenD.Signed.LogEval.poleChain_enc
 #print axioms CatalanMeasure.GenD.Signed.LogEval.dy_rescale
 #print axioms CatalanMeasure.GenD.Signed.LogEval.round_poly_err
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

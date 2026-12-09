@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.Core
@@ -72,3 +73,4 @@ def LTN : List QA := [(((11 : ℚ) / 29), ((-33347805376140711305998723414606031
 def ALN : List QA := reflL 2 (GoN ++ GsN) qRN ++ oppL GqN qON ++ colL 0 GcN (qC0N :: qCTN) ++ LFN
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

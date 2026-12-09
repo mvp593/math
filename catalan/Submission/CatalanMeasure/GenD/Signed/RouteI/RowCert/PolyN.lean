@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.Core
@@ -34,3 +35,4 @@ def cTN : List ℤ := raw_ints% [-626525906928898031248566, 89877741206600819321
 def clN : List ℤ := raw_ints% [-549349356422835763937280, -98758432819242223009792, -155756395413720937791488, 32154779328344227840000, -3238738056665368625152]
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

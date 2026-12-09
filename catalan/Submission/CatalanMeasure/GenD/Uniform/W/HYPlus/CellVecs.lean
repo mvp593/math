@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.CellQ
 @[expose] public section
@@ -135,3 +136,4 @@ theorem vOK11 : VOK 10 11 v11 :=
    fun J h1 h2 => v11_d2 J (List.mem_range'_1.mpr ⟨h1, by omega⟩)⟩
 
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

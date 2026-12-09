@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -139,3 +140,4 @@ theorem one_add_pow_le_exp {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
     _ = Real.exp (n * t) := by rw [← Real.exp_nat_mul]
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

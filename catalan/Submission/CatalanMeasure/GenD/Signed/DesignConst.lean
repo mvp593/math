@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Parametric.Parameters
@@ -285,3 +286,4 @@ end CatalanMeasure.GenD.Signed
 #print axioms CatalanMeasure.GenD.Signed.dc72_H_succ
 #print axioms CatalanMeasure.GenD.Signed.dc72_gstar
 #print axioms CatalanMeasure.GenD.Signed.dc72_p1min
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

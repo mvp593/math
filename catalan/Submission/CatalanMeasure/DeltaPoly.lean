@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Polynomial
@@ -149,3 +150,4 @@ theorem aeval_deltaPoly (x : ℝ) (N : ℕ) :
   ring
 
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

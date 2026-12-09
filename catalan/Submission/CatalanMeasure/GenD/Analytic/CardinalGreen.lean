@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.AvoidingCircles
@@ -140,3 +141,4 @@ end CatalanMeasure.GenD.Analytic
 #print axioms CatalanMeasure.GenD.Analytic.retained_cardinal_center_bound
 
 #print axioms CatalanMeasure.GenD.Analytic.uniform_retained_cardinal_green_bound
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

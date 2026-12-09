@@ -40,10 +40,10 @@ theorem harmonicRat_two_adic_lower (d n H : ℕ) (hn : n ≤ H) :
     omega
   · intro k hk
     have hk' : k < n := Finset.mem_range.mp hk
-    have hval : _root_.multiplicity 2 (k + 1) ≤ Nat.log 2 H :=
+    have hval : padicValNat 2 (k + 1) ≤ Nat.log 2 H :=
       (padicValNat_le_nat_log (p := 2) (k + 1)).trans
         (Nat.log_mono_right (by omega : k + 1 ≤ H))
-    have hval' : (_root_.multiplicity 2 (k + 1) : ℤ) ≤ (Nat.log 2 H : ℤ) := by
+    have hval' : (padicValNat 2 (k + 1) : ℤ) ≤ (Nat.log 2 H : ℤ) := by
       exact_mod_cast hval
     simp only [one_div, padicValRat.inv, padicValRat.pow, padicValRat.of_nat]
     exact neg_le_neg (mul_le_mul_of_nonneg_left hval' (by positivity))
@@ -76,7 +76,7 @@ private theorem zetaRat_two_adic_lower_of_le (H i j : ℕ)
       have hnval : -(Nat.log 2 H : ℤ) ≤
           padicValRat 2 (harmonicRat 1 i - harmonicRat 1 j) :=
         (le_min hival hjval).trans hsum
-      have hdval : _root_.multiplicity 2 (i - j) ≤ Nat.log 2 H :=
+      have hdval : padicValNat 2 (i - j) ≤ Nat.log 2 H :=
         (padicValNat_le_nat_log (p := 2) (i - j)).trans
           (Nat.log_mono_right (by omega : i - j ≤ H))
       rw [zetaRat_of_ne hij, heq, padicValRat.div hnum hden, padicValRat.of_nat]

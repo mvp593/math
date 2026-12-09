@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Algebra.CharP.Lemmas
 public import Mathlib.Algebra.Polynomial.AlgebraMap
@@ -56,3 +57,4 @@ theorem active_column_bound {b n q k v : Nat} (hk : k < n + q % p)
 
 #print axioms filter_operator_split
 end CatalanMeasure.GenD.Uniform.Prefix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

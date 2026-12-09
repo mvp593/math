@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankU
 @[expose] public section
@@ -164,3 +165,4 @@ theorem fResp_eq_zero (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2) (hH : P.H
 end
 end
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.TerminalC
@@ -296,3 +297,4 @@ end CatalanMeasure.GenD.Signed.RouteI.G16
 #print axioms CatalanMeasure.GenD.Signed.RouteI.G16.ho
 #print axioms CatalanMeasure.GenD.Signed.RouteI.G16.hn
 #print axioms CatalanMeasure.GenD.Signed.RouteI.G16.ha
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.Foundations
 @[expose] public section
@@ -11,3 +12,4 @@ theorem bracketY_15 : shiftedColumnBracketOK C Vc V AY QY MY ((47822999 / 100000
 theorem bracketY_17 : shiftedColumnBracketOK C Vc V AY QY MY ((56312519 / 100000000 : ℚ),(28156261 / 50000000 : ℚ),true)=true := by decide +kernel
 theorem bracketY_19 : shiftedColumnBracketOK C Vc V AY QY MY ((30209559 / 50000000 : ℚ),(60419121 / 100000000 : ℚ),true)=true := by decide +kernel
 end CatalanMeasure.GenD.D58.FirstCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

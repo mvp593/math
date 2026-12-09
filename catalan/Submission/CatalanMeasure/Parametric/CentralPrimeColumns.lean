@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.LowerPrimePool
 public import Submission.OAI.NumberTheory.Catalan.Arithmetic.FinitePlaceAssembly
@@ -237,3 +238,4 @@ theorem paramRawEntry_central_layer {P : Parameters} {p N r j : ℕ} [hp : Fact 
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

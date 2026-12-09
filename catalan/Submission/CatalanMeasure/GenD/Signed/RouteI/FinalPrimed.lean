@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Final
 public import Submission.CatalanMeasure.GenD.Signed.DesignConst
@@ -114,3 +115,4 @@ end CatalanMeasure.GenD.Signed.Generic
 
 #print axioms CatalanMeasure.GenD.measure_of_design'
 #print axioms CatalanMeasure.GenD.Signed.Generic.catalan_irrationalityMeasure_of_design'
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

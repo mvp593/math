@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.PolyN
@@ -51,3 +52,4 @@ def Tm224 : ℤ := 11282176996278068670036983364943768191817
 def CN : Cov := ⟨RN2.W, RN2.Bs ++ [mBlk Dm224], 39 / 29, clN.map (fun d : ℤ => (d : ℚ) / ((dPc : ℕ) : ℚ)), 2, -1⟩
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

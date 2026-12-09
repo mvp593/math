@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.QForms
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.TPoly
@@ -22,7 +23,7 @@ variable (R : Type*) [CommRing R]
 
 theorem T_coeff (n i : ℕ) : (Chebyshev.T R (n : ℤ)).coeff i = (Q.tc n i : R) := by
   induction n using Nat.strong_induction_on generalizing i with
-  | ind n ih =>
+  | h n ih =>
     match n with
     | 0 => simp [Q.tc, Chebyshev.T_zero, coeff_one, eq_comm]
     | 1 => simp [Q.tc, Chebyshev.T_one, coeff_X, eq_comm]
@@ -45,7 +46,7 @@ theorem T_coeff (n i : ℕ) : (Chebyshev.T R (n : ℤ)).coeff i = (Q.tc n i : R)
 
 theorem U_coeff (n i : ℕ) : (Chebyshev.U R (n : ℤ)).coeff i = (Q.uc n i : R) := by
   induction n using Nat.strong_induction_on generalizing i with
-  | ind n ih =>
+  | h n ih =>
     match n with
     | 0 => simp [Q.uc, Chebyshev.U_zero, coeff_one, eq_comm]
     | 1 =>
@@ -109,3 +110,4 @@ theorem resHom_apply (p : ℕ) [Fact p.Prime] (q : unitSub p) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

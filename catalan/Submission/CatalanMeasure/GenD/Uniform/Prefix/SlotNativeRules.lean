@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.NativeSpans
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.SlotRules
@@ -96,4 +97,4 @@ theorem slot_C_zero_conditions (F E : K[X]) (hF : F.degree < p) (hp : ℕ)
 #print axioms slot_C_positive_conditions
 #print axioms slot_C_zero_conditions
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

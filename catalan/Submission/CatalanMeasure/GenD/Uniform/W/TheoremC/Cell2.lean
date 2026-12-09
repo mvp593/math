@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.TheoremC.Cell
 public import Submission.CatalanMeasure.GenD.Uniform.W.TheoremC.Data2
@@ -38,3 +39,4 @@ def cell2 : CCell where
 
 end CatalanMeasure.GenD.Uniform.W.TheoremC
 end
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HyWv
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HyThree
@@ -101,3 +102,4 @@ theorem resp_atom (a : HyA p Dn nQ) (J ℓ η s : ℕ) (hp0 : 0 < p) (hℓ : ℓ
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

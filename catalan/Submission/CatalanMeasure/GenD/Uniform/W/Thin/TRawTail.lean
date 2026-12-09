@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.TRaw
 public import Submission.CatalanMeasure.GenD.Uniform.W.Combine
@@ -110,3 +111,4 @@ def tTailLB (P : Parameters) (hP : Admissible P) : NullityLB P :=
 #print axioms tTail_le_nullity
 end
 end CatalanMeasure.GenD.Uniform.W.Thin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

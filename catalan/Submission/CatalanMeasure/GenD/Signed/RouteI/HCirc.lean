@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -623,73 +624,52 @@ theorem chk_p1 : chkPt p1 (3250528922124 / 10 ^ 12) (3250528922127 / 10 ^ 12) = 
 theorem chk_p2 : chkPt p2 (3250528922266 / 10 ^ 12) (3250528922269 / 10 ^ 12) = true := by
   decide +kernel -- kcost: 7.5 s measured (profiler, Elab.async false, 7 Nov): 106 intervals x 4 checked integer square roots, exact rational product, one logQ per bound
 
-
-/-- A concave function checked at three equally spaced points. The outer slopes
-control the tails, and their extrapolations bound the middle two intervals. -/
-theorem threePointCap {f : ℝ → ℝ} {S : Set ℝ} (hf : ConcaveOn ℝ S f)
-    {a b c U : ℝ} (ha : a ∈ S) (hc : c ∈ S) (hab : a < b) (hbc : b < c)
-    (heq : b - a = c - b) (hleft : f a ≤ f b) (hright : f c ≤ f b)
-    (hu : f b ≤ U) (hul : 2 * f b - f a ≤ U) (hur : 2 * f b - f c ≤ U)
-    {x : ℝ} (hx : x ∈ S) : f x ≤ U := by
-  have hb := hf.1.ordConnected.out ha hc ⟨hab.le, hbc.le⟩
-  rcases lt_or_ge x a with h | h
-  · have m := hf.slope_anti_adjacent hx hb h hab
-    have z := (le_div_iff₀ (sub_pos.mpr h)).mp
-      ((div_nonneg (sub_nonneg.mpr hleft) (sub_nonneg.mpr hab.le)).trans m)
-    linarith
-  rcases lt_or_ge x b with h' | h'
-  · have m := hf.slope_anti_adjacent hx hc h' hbc
-    rw [div_le_div_iff₀ (sub_pos.mpr hbc) (sub_pos.mpr h')] at m
-    have aux := mul_nonneg (sub_nonneg.mpr hright) (sub_nonneg.mpr h)
-    have k : (f x - U) * (c - b) ≤ 0 := by
-      nlinarith only [m, aux, mul_nonneg (sub_nonneg.mpr hur) (sub_nonneg.mpr hbc.le),
-        show b - a = c - b from heq, show (f b - f c) * (b - a) = (f b - f c) * (c - b) by rw [heq]]
-    by_contra! hn
-    exact (mul_pos (sub_pos.mpr hn) (sub_pos.mpr hbc)).not_ge k
-  rcases h'.eq_or_lt with rfl | hb'
-  · exact hu
-  rcases le_or_gt x c with h' | h'
-  · have m := hf.slope_anti_adjacent ha hx hab hb'
-    rw [div_le_div_iff₀ (sub_pos.mpr hb') (sub_pos.mpr hab)] at m
-    have k : (f x - U) * (b - a) ≤ 0 := by
-      nlinarith only [m, mul_nonneg (sub_nonneg.mpr hleft) (sub_nonneg.mpr h'),
-        mul_nonneg (sub_nonneg.mpr hul) (sub_nonneg.mpr hab.le),
-        show (f b - f a) * (c - b) = (f b - f a) * (b - a) by rw [heq]]
-    by_contra! hn
-    exact (mul_pos (sub_pos.mpr hn) (sub_pos.mpr hab)).not_ge k
-  · have m := hf.slope_anti_adjacent hb hx hbc h'
-    have z := (div_le_iff₀ (sub_pos.mpr h')).mp
-      (m.trans (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hright) (sub_nonneg.mpr hbc.le)))
-    linarith
-
-/-- Certified contour height for the 106 intervals of design C. -/
-def circleCap : ℚ := 3250529765045669 / 10 ^ 15
-
-theorem maximumPoint0 : chkW (32505297650456660890 / 10 ^ 19) (32505297650456660896 / 10 ^ 19)
-    (encF 88 22 (-174111756875000 / 10 ^ 15)) = true := by decide +kernel
-
-theorem maximumPoint1 : chkW (32505297650456674376 / 10 ^ 19) (32505297650456674382 / 10 ^ 19)
-    (encF 88 22 (-174111746875000 / 10 ^ 15)) = true := by decide +kernel
-
-theorem maximumPoint2 : chkW (32505297650456660891 / 10 ^ 19) (32505297650456660897 / 10 ^ 19)
-    (encF 88 22 (-174111736875000 / 10 ^ 15)) = true := by decide +kernel
-
-theorem FF_le_circleCap {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) : FF x ≤ (circleCap : ℝ) := by
-  have h0 := chkW_spec maximumPoint0 (fun lo hi e => encF_spec (s := (-174111756875000 / 10 ^ 15 : ℚ))
-    (by norm_num) e)
-  norm_num at h0
-  have h1 := chkW_spec maximumPoint1 (fun lo hi e => encF_spec (s := (-174111746875000 / 10 ^ 15 : ℚ))
-    (by norm_num) e)
-  norm_num at h1
-  have h2 := chkW_spec maximumPoint2 (fun lo hi e => encF_spec (s := (-174111736875000 / 10 ^ 15 : ℚ))
-    (by norm_num) e)
-  norm_num at h2
-  apply threePointCap concaveOn_FF (x := x) (by exact ⟨by norm_num, by norm_num⟩)
-    (by exact ⟨by norm_num, by norm_num⟩) (by norm_num) (by norm_num) (by norm_num)
-    (a := (-174111756875000 / 10 ^ 15)) (b := (-174111746875000 / 10 ^ 15)) (c := (-174111736875000 / 10 ^ 15)) <;> first | exact hx | norm_num [circleCap] at * <;> linarith
-
-theorem FF_le : ∀ s ∈ Icc (-1 : ℝ) 1, FF s ≤ 32506 / 10000 :=
-  fun _ hs => (FF_le_circleCap hs).trans (by norm_num [circleCap])
+theorem FF_le : ∀ s ∈ Icc (-1 : ℝ) 1, FF s ≤ 32506 / 10000 := by
+  intro x hx
+  have e0 : ((p0 : ℚ) : ℝ) = -699447 / 4000000 := by norm_num [p0]
+  have e1 : ((p1 : ℚ) : ℝ) = -697447 / 4000000 := by norm_num [p1]
+  have e2 : ((p2 : ℚ) : ℝ) = -695447 / 4000000 := by norm_num [p2]
+  have a0 := chkPt_spec (by rw [e0]; rw [abs_le]; constructor <;> norm_num) chk_p0
+  have a1 := chkPt_spec (by rw [e1]; rw [abs_le]; constructor <;> norm_num) chk_p1
+  have a2 := chkPt_spec (by rw [e2]; rw [abs_le]; constructor <;> norm_num) chk_p2
+  rw [e0] at a0; rw [e1] at a1; rw [e2] at a2
+  push_cast at a0 a1 a2
+  have hc := concaveOn_FF
+  have m0 : (-699447 / 4000000 : ℝ) ∈ Icc (-1 : ℝ) 1 := by constructor <;> norm_num
+  have m1 : (-697447 / 4000000 : ℝ) ∈ Icc (-1 : ℝ) 1 := by constructor <;> norm_num
+  have m2 : (-695447 / 4000000 : ℝ) ∈ Icc (-1 : ℝ) 1 := by constructor <;> norm_num
+  obtain ⟨c1, c2, c3⟩ := concave_three hc (by norm_num : (-699447 / 4000000 : ℝ) < -697447 / 4000000)
+    (by norm_num : (-697447 / 4000000 : ℝ) < -695447 / 4000000) m0 m1 m2 hx
+  set f0 := FF (-699447 / 4000000) with hf0
+  set f1 := FF (-697447 / 4000000) with hf1
+  set f2 := FF (-695447 / 4000000) with hf2
+  obtain ⟨hx1, hx2⟩ := hx
+  rcases le_total x (-697447 / 4000000) with h | h
+  · have k := c1 h
+    have : (f2 - f1) / (-695447 / 4000000 - -697447 / 4000000) * (x - -697447 / 4000000) =
+        2000 * (f2 - f1) * (x - -697447 / 4000000) := by ring
+    rw [this] at k
+    by_cases hs : f1 - f2 ≤ 0
+    · nlinarith [a1.2, mul_nonneg (by linarith : (0:ℝ) ≤ -697447 / 4000000 - x) (by linarith : (0:ℝ) ≤ -(f1 - f2))]
+    · push_neg at hs
+      nlinarith [a1.2, a2.1, mul_nonneg (by linarith : (0:ℝ) ≤ x + 1) hs.le]
+  · rcases le_total x (-695447 / 4000000) with h' | h'
+    · have k := c2 h h'
+      have : (f1 - f0) / (-697447 / 4000000 - -699447 / 4000000) * (x - -697447 / 4000000) =
+          2000 * (f1 - f0) * (x - -697447 / 4000000) := by ring
+      rw [this] at k
+      by_cases hs : f1 - f0 ≤ 0
+      · nlinarith [a1.2, mul_nonneg (by linarith : (0:ℝ) ≤ x - -697447 / 4000000) (by linarith : (0:ℝ) ≤ -(f1 - f0))]
+      · push_neg at hs
+        nlinarith [a1.2, a0.1, mul_nonneg (by linarith : (0:ℝ) ≤ -695447 / 4000000 - x) hs.le]
+    · have k := c3 h'
+      have : (f2 - f1) / (-695447 / 4000000 - -697447 / 4000000) * (x - -695447 / 4000000) =
+          2000 * (f2 - f1) * (x - -695447 / 4000000) := by ring
+      rw [this] at k
+      by_cases hs : f2 - f1 ≤ 0
+      · nlinarith [a2.2, mul_nonneg (by linarith : (0:ℝ) ≤ x - -695447 / 4000000) (by linarith : (0:ℝ) ≤ -(f2 - f1))]
+      · push_neg at hs
+        nlinarith [a2.2, a1.1, mul_nonneg (by linarith : (0:ℝ) ≤ 1 - x) hs.le]
 
 theorem norm_real_sub (x t : ℝ) : ‖(x : ℂ) - (t : ℂ)‖ = |x - t| := by
   rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
@@ -771,7 +751,7 @@ def segR (right : Bool) : ℚ := segC right ^ 12 * segP right 106 * (4 / 3) ^ 20
 
 def segChk (right : Bool) : Bool :=
   match logQ 12 (segR right) with
-  | some (v, e) => decide (v + e ≤ 2 * circleCap)
+  | some (v, e) => decide (v + e ≤ 2 * (32506 / 10000))
   | none => false
 
 theorem segChk_right : segChk true = true := by decide +kernel -- kcost: 1.0 s measured: 106 exact rational products and one logQ
@@ -809,7 +789,7 @@ theorem ivlL_seg_le (right : Bool) (x : ℝ)
 theorem seg_core (right : Bool) (hchk : segChk right = true) (x : ℝ)
     (hx0 : 0 < |1 - x|) (hx1 : |1 - x| ≤ ((segC right : ℚ) : ℝ))
     (hX : ∀ n < 106, |2 * x - loN n - hiN n| ≤ ((segX right n : ℚ) : ℝ)) :
-    6 * Real.log |1 - x| + ivlL ivlLo ivlHi (x : ℂ) + 10 * Real.log (4 / 3) ≤ (circleCap : ℝ) := by
+    6 * Real.log |1 - x| + ivlL ivlLo ivlHi (x : ℂ) + 10 * Real.log (4 / 3) ≤ 32506 / 10000 := by
   have hl := ivlL_seg_le right x hX
   have hP : (0 : ℝ) < ((segP right 106 : ℚ) : ℝ) := by
     rw [segP_cast]
@@ -832,18 +812,18 @@ theorem seg_core (right : Bool) (hchk : segChk right = true) (x : ℝ)
     unfold Enc at henc
     have hb := (abs_le.mp henc).2
     rw [hlogR] at hb
-    have hq : ((v + e : ℚ) : ℝ) ≤ 2 * circleCap := by
-      have : ((v + e : ℚ) : ℝ) ≤ ((2 * circleCap : ℚ) : ℝ) := by exact_mod_cast hchk
+    have hq : ((v + e : ℚ) : ℝ) ≤ 2 * (32506 / 10000) := by
+      have : ((v + e : ℚ) : ℝ) ≤ ((2 * (32506 / 10000) : ℚ) : ℝ) := by exact_mod_cast hchk
       simpa using this
     push_cast at hq
     simp only at hb
     linarith
   · simp at hchk
 
-theorem hseg_sharp : ∀ x : ℝ, 3 / 4 ≤ |x| → |x| < 1 →
+theorem hseg_d : ∀ x : ℝ, 3 / 4 ≤ |x| → |x| < 1 →
     ((CatalanMeasure.GenD.Signed.dc58.toParameters.h0 + CatalanMeasure.GenD.Signed.dc58.toParameters.q0 : ℕ) : ℝ) *
         Real.log ‖(1 : ℂ) - (x : ℂ)‖ + ivlL ivlLo ivlHi (x : ℂ) -
-      2 * (CatalanMeasure.GenD.Signed.dc58.toParameters.g0 : ℝ) * Real.log (3 / 4) ≤ (circleCap : ℝ) := by
+      2 * (CatalanMeasure.GenD.Signed.dc58.toParameters.g0 : ℝ) * Real.log (3 / 4) ≤ 32506 / 10000 := by
   intro x h1 h2
   have h6 : ((CatalanMeasure.GenD.Signed.dc58.toParameters.h0 +
       CatalanMeasure.GenD.Signed.dc58.toParameters.q0 : ℕ) : ℝ) = 6 := by
@@ -893,9 +873,9 @@ theorem hseg_sharp : ∀ x : ℝ, 3 / 4 ≤ |x| → |x| < 1 →
     linarith
 
 /-- **(hcirc)** on `|z| = 3/4` at `D = 3.2506` for `ivlL` of the 106 intervals of design C. -/
-theorem hcirc_sharp : ∀ z : ℂ, ‖z‖ = 3 / 4 →
+theorem hcirc_d : ∀ z : ℂ, ‖z‖ = 3 / 4 →
     ((CatalanMeasure.GenD.Signed.dc58.toParameters.h0 + CatalanMeasure.GenD.Signed.dc58.toParameters.q0 : ℕ) : ℝ) *
-        Real.log ‖(1 : ℂ) - z‖ + ivlL ivlLo ivlHi z ≤ (circleCap : ℝ) := by
+        Real.log ‖(1 : ℂ) - z‖ + ivlL ivlLo ivlHi z ≤ 32506 / 10000 := by
   intro z hz
   have hs := abs_re_le_of_norm hz
   have h6 : ((CatalanMeasure.GenD.Signed.dc58.toParameters.h0 +
@@ -907,21 +887,11 @@ theorem hcirc_sharp : ∀ z : ℂ, ‖z‖ = 3 / 4 →
     simpa using this
   have hq : 0 ≤ qq 1 (4 * z.re / 3) := qq_nonneg 1 hs
   rw [h6, hn, Real.log_sqrt hq, ivlL_eq hz]
-  have := FF_le_circleCap (x := 4 * z.re / 3) ⟨(abs_le.mp hs).1, (abs_le.mp hs).2⟩
+  have := FF_le (4 * z.re / 3) ⟨(abs_le.mp hs).1, (abs_le.mp hs).2⟩
   unfold FF at this
   linarith
-
-theorem hseg_d : ∀ x : ℝ, 3 / 4 ≤ |x| → |x| < 1 →
-    ((CatalanMeasure.GenD.Signed.dc58.toParameters.h0 + CatalanMeasure.GenD.Signed.dc58.toParameters.q0 : ℕ) : ℝ) *
-        Real.log ‖(1 : ℂ) - (x : ℂ)‖ + ivlL ivlLo ivlHi (x : ℂ) -
-      2 * (CatalanMeasure.GenD.Signed.dc58.toParameters.g0 : ℝ) * Real.log (3 / 4) ≤ 32506 / 10000 :=
-  fun x h1 h2 => (hseg_sharp x h1 h2).trans (by norm_num [circleCap])
-
-theorem hcirc_d : ∀ z : ℂ, ‖z‖ = 3 / 4 →
-    ((CatalanMeasure.GenD.Signed.dc58.toParameters.h0 + CatalanMeasure.GenD.Signed.dc58.toParameters.q0 : ℕ) : ℝ) *
-        Real.log ‖(1 : ℂ) - z‖ + ivlL ivlLo ivlHi z ≤ 32506 / 10000 :=
-  fun z hz => (hcirc_sharp z hz).trans (by norm_num [circleCap])
 
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.HCirc
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

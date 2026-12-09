@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZAtomLin
 @[expose] public section
@@ -98,3 +99,4 @@ theorem virt_zero {K : ℕ} (u u2 y1 y2 : Fin K → ZMod p) (ktop k0 : Fin K) (r
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

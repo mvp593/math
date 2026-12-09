@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Prof.Packet
 public import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -144,3 +145,4 @@ theorem finrank_chartMap_le {pk : Packet} {ch : Chart} (hS : pk.Sound) (hc : ch.
 
 end
 end CatalanMeasure.GenD.Uniform.W.Prof
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

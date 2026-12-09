@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericC
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Light
@@ -334,3 +335,4 @@ theorem row_cap_terminal (R : RowWeights) (Pc Vc : List Int) (P V : List TailQ) 
 #print axioms row_cap_terminal
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

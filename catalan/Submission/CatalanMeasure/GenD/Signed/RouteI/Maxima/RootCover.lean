@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.MobiusMultiplicity
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.DescartesDecode
@@ -138,3 +139,4 @@ theorem bracket_saturation (p : Polynomial Real) (hp : p≠0) (s : Set Real)
 #print axioms bracket_saturation
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.RootCover
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

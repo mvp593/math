@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankCommon
 public import Submission.CatalanMeasure.GenD.RankUCore
@@ -184,3 +185,4 @@ theorem comb_K6 (hp2 : p ≠ 2) {C g n L : ℕ} (hgn : 2 * g < n) (hnC : n + g �
 end
 end
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

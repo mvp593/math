@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Prof.LemmaC
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.Core
@@ -97,3 +98,4 @@ theorem Ident.resp_zero (I : Ident S pk width) (x : Fin S.D → Fin pk.d → ZMo
 
 end
 end CatalanMeasure.GenD.Uniform.W.Prof
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.LinearAlgebra.Lagrange
@@ -209,3 +210,4 @@ theorem quadWeight_abs_le {N : ℕ} {J : ℕ} (hJ : H N ≤ J) (τ : Fin J → �
     _ = 2 ^ (q N + 2) * B := by ring
 
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

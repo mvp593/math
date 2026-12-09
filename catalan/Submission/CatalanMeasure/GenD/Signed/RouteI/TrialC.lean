@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.RawInts
@@ -41,3 +42,4 @@ theorem len_da1 : da1.length = 160 := by decide +kernel
 theorem len_dv1 : dv1.length = 160 := by decide +kernel
 
 end CatalanMeasure.GenD.Signed.RouteI.TrialC
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

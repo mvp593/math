@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -1337,3 +1338,4 @@ theorem unit300_cap : UnitCap (667727272727, 667960227272) := unit300
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.FreeColCap0
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

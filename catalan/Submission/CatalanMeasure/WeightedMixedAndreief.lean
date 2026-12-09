@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.MixedAndreief
 @[expose] public section
@@ -28,3 +29,4 @@ theorem abs_det_mixedMatrix_mul_weight_le {p m : ℕ}
 
 end
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.Count.ScalarJetHost
@@ -1021,3 +1022,4 @@ end CatalanMeasure.GenD.Signed.Count.PrefixSource
 #print axioms CatalanMeasure.GenD.Signed.Count.PrefixSource.exists_common_N0
 #print axioms CatalanMeasure.GenD.Signed.Count.PrefixSource.exists_countLB
 #print axioms CatalanMeasure.GenD.Signed.Count.PrefixSource.response_of_labels
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

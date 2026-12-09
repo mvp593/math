@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.HeineAndreief
@@ -978,3 +979,4 @@ end CatalanMeasure.GenD.Signed
 #print axioms CatalanMeasure.GenD.Signed.ratio_identity
 #print axioms CatalanMeasure.GenD.Signed.lemma51
 #print axioms CatalanMeasure.GenD.Signed.route_two
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

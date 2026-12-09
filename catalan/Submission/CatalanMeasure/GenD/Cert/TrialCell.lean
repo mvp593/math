@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
@@ -446,3 +447,4 @@ end CatalanMeasure.GenD.Cert.TrialCell
 #print axioms CatalanMeasure.GenD.Cert.TrialCell.lowT_le
 #print axioms CatalanMeasure.GenD.Cert.TrialCell.lowTI_le
 #print axioms CatalanMeasure.GenD.Cert.TrialCell.qSum_mapDiv
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

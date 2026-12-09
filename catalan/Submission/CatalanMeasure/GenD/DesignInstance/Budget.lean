@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Budget
@@ -58,3 +59,4 @@ theorem log2_bounds : lo ≤ Real.log 2 ∧ Real.log 2 ≤ hi := by
 end
 end D58
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.RealSheetBounds
 public import Submission.OAI.NumberTheory.Catalan.Energy.RealTwoSheetIntegralBound
@@ -167,3 +168,4 @@ theorem realSheetDeterminant_first_sheet_bound {P : Parameters} (hP : Admissible
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

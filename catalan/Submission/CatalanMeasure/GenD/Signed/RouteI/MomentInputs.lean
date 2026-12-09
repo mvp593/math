@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.CapFields
@@ -478,3 +479,4 @@ lemma mass_mul_alphaBudget {P : ℕ} {m eA kA eb β eD d0 : ℝ} (hm : 0 < m) :
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.MomentInputs
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Submission.CatalanMeasure.Parametric.BlockAlgebra
@@ -72,3 +73,4 @@ theorem determinantRat_ne_zero_of_base_residues (P : Parameters) {p : ℕ} [Fact
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Normalizer
@@ -126,3 +127,4 @@ def Normalizer.ofExponents (P : Parameters) (hP : Admissible P) (N0 : ℕ) (hN0 
 end
 
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.DescartesDecode
 @[expose] public section
@@ -160,3 +161,4 @@ instance (Z : List Int) (t : PoleTree) (cs : List Int) (scale : Int)
   unfold PackOK; infer_instance
 
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

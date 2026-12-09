@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.MTGlue.Cell
 public import Submission.CatalanMeasure.GenD.Uniform.W.MTGlue.Cell17
@@ -144,3 +145,4 @@ theorem cov_Icc {P : Parameters} {N p a b : ℕ} (hp : 0 < p) (hlo : a * p ≤ P
 
 end CatalanMeasure.GenD.Uniform.W.MTGlue
 end
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

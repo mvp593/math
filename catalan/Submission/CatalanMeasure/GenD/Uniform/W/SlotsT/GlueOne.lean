@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.GlueFinal
 @[expose] public section
@@ -48,3 +49,4 @@ theorem mt_glue_one_le_nullity (hP : Admissible P) (hN : 0 < N) (hp2 : p ≠ 2) 
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

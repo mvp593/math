@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.PhysicalPick
@@ -1289,16 +1290,16 @@ theorem QK_contAt (h : Nodes p) {z : ℂ} (hz : Complex.normSq z ≤ 1) : Contin
       ContinuousAt (fun u => rf (Ki p) (fun a => f a u) (fun a => f a u)) z := by
     intro f hf
     simp only [rf, dotProduct, mulVec]
-    refine tendsto_finsetSum _ fun a _ => ?_
+    refine tendsto_finset_sum _ fun a _ => ?_
     refine ContinuousAt.mul (hf a) ?_
-    refine tendsto_finsetSum _ fun b _ => ?_
+    refine tendsto_finset_sum _ fun b _ => ?_
     exact ContinuousAt.mul continuousAt_const (hf b)
   exact (hform _ hre).add (hform _ him)
 
 theorem Poi_contAt (h : Nodes p) {z : ℂ} (hz : Complex.normSq z ≤ 1) : ContinuousAt (Poi p) z := by
   have hd := den_ne h hz
   unfold Poi
-  refine tendsto_finsetSum _ fun a _ => ?_
+  refine tendsto_finset_sum _ fun a _ => ?_
   refine ContinuousAt.div continuousAt_const ?_ ((map_ne_zero Complex.normSq).mpr (hd a))
   exact Complex.continuous_normSq.continuousAt.comp (by fun_prop)
 
@@ -1466,7 +1467,7 @@ theorem Th_cont (h : Nodes p) (g : ι → ℝ) (M : Matrix ι ι ℝ) (i j : Fin
     Continuous fun θ : ℝ => Th p g M i j (zc θ) := by
   unfold Th brk Fz
   refine continuous_const.sub (((continuous_const.add zc_cont).mul continuous_const).mul ?_)
-  refine continuous_finsetSum _ fun a _ => continuous_finsetSum _ fun b _ => ?_
+  refine continuous_finset_sum _ fun a _ => continuous_finset_sum _ fun b _ => ?_
   exact ((continuous_const.mul (xi_cont h a)).mul continuous_const).mul continuous_const
 
 theorem T22_cont (h : Nodes p) (t : ℕ) (c : ℝ) : Continuous fun θ : ℝ => T22 p t c (zc θ) :=
@@ -1700,7 +1701,7 @@ theorem ell_cont (h : Nodes p) (t : ℕ) {l : ℝ} (hl : 0 ≤ l) (hl1 : l < 1) 
   intro θ hθ
   refine ContinuousWithinAt.add ?_ ?_
   · refine ContinuousAt.continuousWithinAt ?_
-    refine tendsto_finsetSum _ fun i hi => ?_
+    refine tendsto_finset_sum _ fun i hi => ?_
     have hi' := Finset.mem_range.mp hi
     have hn := rho_near h t hl hl1 hN hi' hθ
     have hk := kap_le hl hl1 hN hi'
@@ -1806,9 +1807,9 @@ theorem hasDeriv_zpow (s : ℕ) (θ : ℝ) :
   have h2 := (h1.const_mul (s : ℂ)).cexp
   have e : (fun θ : ℝ => zc θ ^ s) =
       fun θ : ℝ => Complex.exp ((s : ℂ) * ((θ : ℂ) * Complex.I)) :=
-    funext fun θ => (Complex.exp_natCast_mul s ((θ : ℂ) * Complex.I)).symm
+    funext fun θ => (Complex.exp_nat_mul _ s).symm
   rw [e, show zc θ ^ s = Complex.exp ((s : ℂ) * ((θ : ℂ) * Complex.I)) from
-    (Complex.exp_natCast_mul s ((θ : ℂ) * Complex.I)).symm]
+    (Complex.exp_nat_mul _ s).symm]
   exact h2
 
 theorem hasDeriv_aeval (Q : ℝ[X]) (θ : ℝ) :
@@ -2518,7 +2519,7 @@ theorem phase_core (h : Nodes p) {k : ℕ} (hk : 1 ≤ k) {t s : ℕ} {P R : ℝ
     have h1 := (ell_cont h t hl hl1 hN hη σ hσ1).mono
       (fun θ (hθ : θ ∈ Set.Icc th0 Real.pi) => arc_cos hθ.1 hθ.2)
     have h2 : Continuous fun θ => ∑ b, al p b θ :=
-      continuous_finsetSum _ fun b _ => al_cont h b
+      continuous_finset_sum _ fun b _ => al_cont h b
     exact h1.add h2.continuousOn
   have hcont : ContinuousOn a (Set.Icc th0 Real.pi) := by
     refine (hφc.continuousOn.sub ?_).sub (continuousOn_const.mul hPsi)
@@ -2655,4 +2656,4 @@ example {n : ℕ} {z : Fin n → ℝ} (hinj : Function.Injective z) (hz0 : ∀ i
 end
 
 end CatalanMeasure.GenD.Signed.PhysicalPick
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

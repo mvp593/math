@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColData
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColKeep
@@ -289,3 +290,4 @@ theorem y_hkeep : ∀ l∈LsY,keepB csY fsY l=true → l∈keepLsY := by
 #print axioms y_hbr
 #print axioms y_hkeep
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.ColBr
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

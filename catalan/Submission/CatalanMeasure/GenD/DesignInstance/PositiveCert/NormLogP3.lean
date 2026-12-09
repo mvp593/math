@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.NormClosed
@@ -18,3 +19,4 @@ theorem nlP_21 : logUpperOK (((P.drop (2 * 21)).take 2).flatMap (rowTerms P)) (l
 theorem nlP_22 : logUpperOK (((P.drop (2 * 22)).take 2).flatMap (rowTerms P)) (logBsP.getD 22 0) = true := by decide +kernel
 theorem nlP_23 : logUpperOK (((P.drop (2 * 23)).take 2).flatMap (rowTerms P)) (logBsP.getD 23 0) = true := by decide +kernel
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

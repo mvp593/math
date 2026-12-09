@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.ResidueFactorization
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -13,8 +14,7 @@ theorem matrix_rank_factorization {K : Type*} [Field K] {n : ℕ}
     ∃ A : Matrix (Fin n) (Fin R.rank) K,∃ B : Matrix (Fin R.rank) (Fin n) K,A*B=R :=by
   classical
   let V :=LinearMap.range R.mulVecLin
-  have hdim : Module.finrank K V = R.rank := Matrix.finrank_range_mulVecLin R
-  let basis : Module.Basis (Fin R.rank) K V := hdim ▸ Module.finBasis K V
+  let basis : Module.Basis (Fin R.rank) K V :=Module.finBasis K V
   let col (j : Fin n) : V :=⟨fun i =>R i j,by
     refine ⟨Pi.single j 1,?_⟩
     ext i
@@ -63,3 +63,4 @@ theorem residue_rank_valuation_lower {p n e : ℕ} [hp : Fact p.Prime]
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.Core
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.Count
@@ -20,3 +21,4 @@ public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.Combine
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.Sum
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HPS
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HPSLB
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

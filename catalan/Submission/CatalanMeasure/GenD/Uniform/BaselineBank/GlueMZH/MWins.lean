@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.GlueMZH.Win
@@ -161,3 +162,4 @@ theorem mval_core {N p : ℕ} [Fact p.Prime] (hZ : ZHY10 ≤ N) (hN : 1000 ≤ N
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

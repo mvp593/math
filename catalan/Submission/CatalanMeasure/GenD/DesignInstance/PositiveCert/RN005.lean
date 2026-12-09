@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.RM005
@@ -141,3 +142,4 @@ theorem PB011_lw : ∀ c ∈ PB011.cells, 0 < c.2.1 ∧ ∃ cp hp : ℤ, 0 < hp 
   · exact ⟨by decide, PB011_lw2⟩
   · exact ⟨by decide, PB011_lw3⟩
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

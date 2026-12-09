@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.CompactHf
@@ -2880,3 +2881,4 @@ end CatalanMeasure.GenD.Signed.RouteI.NearDataCert
 #print axioms CatalanMeasure.GenD.Signed.RouteI.NearDataCert.Cover.cellsN1_chk
 #print axioms CatalanMeasure.GenD.Signed.RouteI.NearDataCert.Cover.cellsN1_ov
 -- END G25-AX
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

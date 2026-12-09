@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.Partial.Instance
@@ -57,3 +58,4 @@ theorem hpsKap_ge {P : Parameters} {N p s : ℕ} {k0 k1 : ℤ} {ilo cH cP mH mP 
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger2
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

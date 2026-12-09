@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.RealSheet
 @[expose] public section
@@ -82,6 +83,50 @@ theorem realSheetDeterminant_eq_sum (P : Parameters) (N : ℕ) (x : Fin (P.n N) 
       (Matrix.of (fun r i : Fin (P.n N) =>
         realSheetNode (x i) (ε i) ^ rowOffset P N r.val))
 
+
+/-- The sheet expansion before absolute values has an exact full Vandermonde for every
+branch choice. In particular, physical/atom cross-factors remain inside each summand. -/
+theorem realSheetDeterminant_eq_sum_vandermonde (P : Parameters) (N : ℕ)
+    (x : Fin (P.n N) → ℝ) (hx0 : ∀ i, x i ≠ 0) :
+    realSheetDeterminant P N x =
+      ∑ ε : Fin (P.n N) → Bool,
+        (∏ i, realSheetCoefficient (x i) (ε i)) *
+          ((∏ i, realSheetNode (x i) (ε i) ^ (-(P.g N : ℤ))) *
+            Matrix.det (Matrix.vandermonde (fun i => realSheetNode (x i) (ε i)))) := by
+  rw [realSheetDeterminant_eq_sum]
+  apply Finset.sum_congr rfl
+  intro ε _
+  congr 1
+  have hz (i : Fin (P.n N)) : realSheetNode (x i) (ε i) ≠ 0 := by
+    cases ε i <;> simp [realSheetNode, hx0 i]
+  have hdet := laurent_monomial_det_eq (P.g N)
+    (fun i => realSheetNode (x i) (ε i)) hz
+  have hoff (r : Fin (P.n N)) :
+      rowOffset P N r.val = (r.val : ℤ) - (P.g N : ℤ) := by
+    simp [rowOffset]
+  simpa only [hoff] using hdet
+
+/-- Absolute-value bound retaining the complete Vandermonde for every real sheet choice.
+Unlike a rowwise Hadamard estimate, each summand still contains all physical/atom cross-factors. -/
+theorem realSheetDeterminant_abs_le_sum_full_vandermonde (P : Parameters) (N : ℕ)
+    (x : Fin (P.n N) → ℝ) (hx0 : ∀ i, x i ≠ 0) :
+    |realSheetDeterminant P N x| ≤
+      ∑ ε : Fin (P.n N) → Bool,
+        |∏ i, realSheetCoefficient (x i) (ε i)| *
+          (∏ i, |realSheetNode (x i) (ε i) ^ (-(P.g N : ℤ))|) *
+            |Matrix.det (Matrix.vandermonde (fun i => realSheetNode (x i) (ε i)))| := by
+  rw [realSheetDeterminant_eq_sum_vandermonde P N x hx0]
+  calc
+    _ ≤ ∑ ε : Fin (P.n N) → Bool,
+        |(∏ i, realSheetCoefficient (x i) (ε i)) *
+          ((∏ i, realSheetNode (x i) (ε i) ^ (-(P.g N : ℤ))) *
+            Matrix.det (Matrix.vandermonde (fun i => realSheetNode (x i) (ε i))))| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro ε _
+      rw [abs_mul, abs_mul, Finset.abs_prod, Finset.abs_prod]
+      ring
 
 theorem realSheetCoefficient_sum_abs_prod_le (P : Parameters) (N : ℕ) (x : Fin (P.n N) → ℝ) :
     (∑ ε : Fin (P.n N) → Bool,
@@ -195,3 +240,4 @@ theorem realSheetDeterminant_abs_le {P : Parameters} (hP : Admissible P) {N : �
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

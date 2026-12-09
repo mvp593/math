@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -4245,3 +4246,4 @@ theorem momL_getD {G : ℕ} (hG : 1 ≤ G) (hG2 : G ≤ 12) {δ : ℝ} (hδ : 1 
     linear_combination ih + ((dg a.2).getD n 0 : ℤ) * wP_sub_wM a.1
 
 end CatalanMeasure.GenD.Signed.RouteI.GasEnergy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

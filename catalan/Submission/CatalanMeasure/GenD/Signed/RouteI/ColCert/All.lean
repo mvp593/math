@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ColCert.U00
@@ -53,3 +54,4 @@ theorem freeColCap0_cert : capSource.FreeColCap 0 (-2946610 / 1000000) := by
 #print axioms freeColCap0_cert
 
 end CatalanMeasure.GenD.Signed.RouteI.ColCert.All
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

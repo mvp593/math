@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.RealEvaluation
 public import Submission.OAI.NumberTheory.Catalan.Analysis.RealPairedIntegral
@@ -142,3 +143,4 @@ theorem realEntry_eq_realPlace_integral (P : Parameters) (N r k : ℕ) :
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

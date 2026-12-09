@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.Bank535.Ledger9.Merge11
@@ -96,3 +97,4 @@ theorem c2b_cell {N p : â„•} (hp : p.Prime) (h1 : 69 * N < 19 * p) (h2 : 3 * p â
 
 end
 end CatalanMeasure.GenD.Uniform.Bank535.Ledger10
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.CellSound
@@ -173,3 +174,4 @@ theorem tailsV : tailsInDisk V = true := by decide +kernel
 theorem P_nonzero : ∀ t ∈ P, t.zr ≠ 0 ∨ t.zi ≠ 0 := by decide +kernel
 theorem V_nonzero : ∀ t ∈ V, t.zr ≠ 0 ∨ t.zi ≠ 0 := by decide +kernel
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

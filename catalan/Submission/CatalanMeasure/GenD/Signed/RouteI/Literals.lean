@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.DesignConst
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveBudget
@@ -42,7 +43,4 @@ end CatalanMeasure.GenD.Signed.RouteI
 #print axioms CatalanMeasure.GenD.Signed.RouteI.rho296_eq
 #print axioms CatalanMeasure.GenD.Signed.RouteI.eta295_eq
 #print axioms CatalanMeasure.GenD.Signed.RouteI.dc58_normalizer_cut
-
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

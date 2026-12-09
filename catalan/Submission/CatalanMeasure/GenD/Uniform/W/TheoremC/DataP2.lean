@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.RawInts
@@ -22,3 +23,4 @@ def abp2 : List Int := raw_ints% [-148651979449510930004225672417673080513160767
 
 end CatalanMeasure.GenD.Uniform.W.TheoremC
 end
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

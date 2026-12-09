@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.CellCert.Tower
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -1007,3 +1008,4 @@ theorem poly_sup_of (Z : List ℤ) (m : ℕ) (Bs : List ℤ) (MG : ℤ) (N' : �
   nlinarith [h2R, h4, hp2]
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

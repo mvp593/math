@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.DesignInstance.FirstCert.Data
 public import Submission.CatalanMeasure.Cert.IntegerGap
@@ -228,3 +229,4 @@ def planY : List Piece := [((0 : ℚ),(1761943 / 50000000 : ℚ),false),
 ((481 / 500 : ℚ),(981 / 1000 : ℚ),false),
 ((981 / 1000 : ℚ),(1 : ℚ),false)]
 end CatalanMeasure.GenD.D58.FirstCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

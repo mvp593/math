@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankFilt
 public import Submission.CatalanMeasure.GenD.RankK6
@@ -187,3 +188,4 @@ theorem digitSeq_design (hp2 : p ≠ 2) (hgn : 2 * P.g N < P.n N)
 end
 end
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

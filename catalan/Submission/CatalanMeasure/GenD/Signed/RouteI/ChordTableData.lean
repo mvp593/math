@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.ChordTable
@@ -393,3 +394,4 @@ end CatalanMeasure.GenD.Signed.RouteI.ChordTableData
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ChordTableData.hconc_table
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ChordTableData.kt_lt
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ChordTableData.hull_table
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

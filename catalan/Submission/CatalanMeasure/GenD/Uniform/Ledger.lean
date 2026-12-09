@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Tactic.Linarith
@@ -96,3 +97,4 @@ theorem compatiblePrice_le_pool (n pool rankGain : Real) :
 #print axioms selector_quadratic_lower
 #print axioms minimizingM_value
 end CatalanMeasure.GenD.Uniform.Ledger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

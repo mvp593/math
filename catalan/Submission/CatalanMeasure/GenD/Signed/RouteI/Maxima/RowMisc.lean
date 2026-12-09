@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.RowData
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.Data
@@ -44,3 +45,4 @@ theorem x_hord : adj LsX=true := by decide +kernel -- kcost: structural checks, 
 #print axioms x_hsum
 #print axioms x_hord
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.RowMisc
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

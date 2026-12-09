@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Thin.TPoly
 @[expose] public section
@@ -132,3 +133,4 @@ theorem uBasisEquiv_symm_comb (hp2 : p ≠ 2) (D : ℕ) (s : degreeLT (ZMod p) D
 #print axioms uBasisEquiv_symm_comb
 end
 end CatalanMeasure.GenD.Uniform.W.TheoremC
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

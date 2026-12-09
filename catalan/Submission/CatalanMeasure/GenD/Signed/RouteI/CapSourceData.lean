@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.CapFields
@@ -1735,3 +1736,4 @@ end CatalanMeasure.GenD.Signed.RouteI.CapSourceData
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CapSourceData.capSource_eps_ge
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CapSourceData.capSource_eps_le
 #print axioms CatalanMeasure.GenD.Signed.RouteI.CapSourceData.capSource_massL_pos_ge
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.ResInv
@@ -542,3 +543,4 @@ end D58
 end CatalanMeasure.GenD
 
 #print axioms CatalanMeasure.GenD.D58.C3.c3_d58
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

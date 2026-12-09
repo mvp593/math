@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Algebra.Polynomial.Sequence
 public import Mathlib.RingTheory.Polynomial.DegreeLT
@@ -84,4 +85,4 @@ theorem NativeBasis.native_span {f : K[X]} {h d : Nat} (B : NativeBasis f h d) :
 #print axioms NativeBasis.native_span
 end
 end CatalanMeasure.GenD.Uniform.Prefix
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

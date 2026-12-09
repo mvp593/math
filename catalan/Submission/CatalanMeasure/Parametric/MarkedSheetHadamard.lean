@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Parametric.MarkedSheetExpansion
@@ -20,7 +21,55 @@ def markedLaurentMatrix {n : ℕ} (g : ℕ) (x : Fin n → ℝ)
     (1 / 2 : ℝ) * x i ^ ((g : ℤ) - r) + (1 / 2 : ℝ) * x i ^ ((r : ℤ) - g)
     else actualLaurentEntry g r (x i)
 
-theorem marked_laurent_hadamard_sqrt {P : Parameters} (hP : Admissible P)
+/-- Expand the marked Laurent determinant by its actual/near row choices and factor each
+branch exactly as a full Vandermonde. Keeping this sum intact retains cross-differences between
+all physical and marked nodes before any estimate is made. -/
+theorem marked_laurent_det_abs_le_sum_full_vandermonde {P : Parameters}
+    {N : ℕ} (x : Fin (P.n N) → ℝ) (marked : Fin (P.n N) → Bool)
+    (hx0 : ∀ i, x i ≠ 0) :
+    |(markedLaurentMatrix (P.g N) x marked).det| ≤
+      ∑ t : Fin (P.n N) → Bool,
+        |∏ i, (if marked i then (1 / 2 : ℝ) else realSheetCoefficient (x i) (t i))| *
+          (∏ i, |realSheetNode (x i) (t i) ^ (-(P.g N : ℤ))|) *
+          |Matrix.det (Matrix.vandermonde
+            (fun i => realSheetNode (x i) (t i)))| := by
+  classical
+  let V : Fin (P.n N) → Bool → Fin (P.n N) → ℝ := fun i b r =>
+    realSheetNode (x i) b ^ ((r : ℤ) - P.g N)
+  let c : Fin (P.n N) → Bool → ℝ := fun i b =>
+    if marked i then (1 / 2 : ℝ) else realSheetCoefficient (x i) b
+  have hm : markedLaurentMatrix (P.g N) x marked =
+      Matrix.of fun i r => ∑ b : Bool, c i b * V i b r := by
+    ext i r
+    cases hmi : marked i <;> by_cases hxi : x i < 0 <;>
+      simp [markedLaurentMatrix, c, V, hmi, realSheetCoefficient,
+        realSheetNode, actualLaurentEntry, hxi, zpow_sub₀ (hx0 i), zpow_natCast] <;> ring
+  rw [hm, det_binary_rows]
+  calc
+    |∑ t : Fin (P.n N) → Bool,
+        (∏ i, c i (t i)) * (Matrix.of fun i r => V i (t i) r).det| ≤
+      ∑ t : Fin (P.n N) → Bool,
+        |(∏ i, c i (t i)) * (Matrix.of fun i r => V i (t i) r).det| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro t ht
+      let z : Fin (P.n N) → ℝ := fun i => realSheetNode (x i) (t i)
+      have hz (i : Fin (P.n N)) : z i ≠ 0 := by
+        dsimp [z, realSheetNode]
+        split_ifs
+        · exact hx0 i
+        · exact inv_ne_zero (hx0 i)
+      have hmat : (Matrix.of fun i r => V i (t i) r) =
+          (Matrix.of fun r i : Fin (P.n N) => z i ^ ((r : ℤ) - P.g N)).transpose := rfl
+      rw [hmat, Matrix.det_transpose]
+      have hdet := laurent_monomial_det_eq (P.g N) z hz
+      rw [hdet]
+      simp only [abs_mul, abs_prod]
+      simp [c, z]
+      ring
+
+ theorem marked_laurent_hadamard_sqrt {P : Parameters} (hP : Admissible P)
     {N : ℕ} (hN : 0 < N) (x : Fin (P.n N) → ℝ) (marked : Fin (P.n N) → Bool)
     (hx : ∀ i, x i ∈ Ioo (-1 : ℝ) 1) (hx0 : ∀ i, x i ≠ 0) :
     |(markedLaurentMatrix (P.g N) x marked).det| ≤
@@ -106,3 +155,4 @@ theorem marked_laurent_hadamard {P : Parameters} (hP : Admissible P)
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

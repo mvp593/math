@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.W.Tier3.HP2LB
@@ -137,3 +138,4 @@ theorem hp2B_cell {N p : ℕ} (hN : 100000 ≤ N) (hp1 : p % 2 = 1) (h1 : 78001 
 
 end
 end CatalanMeasure.GenD.Uniform.Bank535.Ledger7
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

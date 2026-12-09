@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.Bank535.Ledger6.Merge6
@@ -104,3 +105,4 @@ theorem gain7_ge : (21758 / 1000 : ℝ) ≤ gain7 := by
 
 end
 end CatalanMeasure.GenD.Uniform.Bank535.Ledger6
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

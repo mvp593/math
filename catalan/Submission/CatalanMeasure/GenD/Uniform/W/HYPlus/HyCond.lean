@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.HYPlus.HyFun
 @[expose] public section
@@ -78,3 +79,4 @@ def hyMiss (P : Parameters) (N p K Dn : ℕ) [Fact p.Prime] (k0 : ℤ) : ℕ :=
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

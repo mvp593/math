@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Cert.FieldEval
@@ -244,3 +245,4 @@ end CatalanMeasure.GenD.D58.Cert
 #print axioms CatalanMeasure.GenD.D58.Cert.near_residual_field_le_d58
 #print axioms CatalanMeasure.GenD.D58.Cert.tailSum_one
 #print axioms CatalanMeasure.GenD.D58.Cert.trialSeqS_one
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

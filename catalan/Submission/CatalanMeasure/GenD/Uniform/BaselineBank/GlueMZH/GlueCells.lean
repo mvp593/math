@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.GlueMZH.GlueGen
@@ -162,3 +163,4 @@ theorem gval17 {N p : â„•} (hp : p.Prime) (hM : cell17.modulus < N) (hN : 1000 â
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger4
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

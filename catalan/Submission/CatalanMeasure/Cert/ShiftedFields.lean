@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.Cover
 @[expose] public section
@@ -110,3 +111,4 @@ theorem shiftedColumnApprox_spec {C : ColumnWeights} {Vc : List ℤ} {V : List T
 
 end
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

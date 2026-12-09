@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.BindP
@@ -126,3 +127,4 @@ noncomputable def rowP0 : RowCertMv Sign.pos (Ioo (0 : ℝ) 1) ((-2579740254 / 1
     norm_num [cMP0, dPc, kappa]
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

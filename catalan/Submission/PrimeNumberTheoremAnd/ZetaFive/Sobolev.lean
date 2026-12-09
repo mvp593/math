@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Support
@@ -403,3 +404,4 @@ theorem W21_approximation (f : W21) (g : trunc) :
     simpa [F] using tendsto_integral_filter_of_dominated_convergence bound e1 e2 e3 e4
 
 end ZetaFivePNT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

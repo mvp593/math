@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.RootCover
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.MinimumExclusion
@@ -61,3 +62,4 @@ theorem maxima_cap_of_root_brackets
 #print axioms maxima_cap_of_root_brackets
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.MaximaAssembly
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

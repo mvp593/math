@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Parametric.GoodPrimes
@@ -53,3 +54,4 @@ theorem prime_mul_div_den_unit {p : ℕ} [hpPrime : Fact p.Prime] (a : ℤ)
       (rat_div_den_unit a hd)).1
 
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

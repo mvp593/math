@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.ChebyshevDifferences
 @[expose] public section
@@ -84,3 +85,4 @@ theorem sparseRowCore_raw_digit_position (P : Parameters) (N p d j : ℕ)
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

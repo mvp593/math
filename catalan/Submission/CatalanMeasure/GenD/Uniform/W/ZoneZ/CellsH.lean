@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.QForms
 @[expose] public section
@@ -33,3 +34,4 @@ theorem y1H_raw : ∀ J ∈ [1, 2, 3], fTm 4 y1H J 4 = 0 := by decide +kernel
 theorem y2H_raw : ∀ J ∈ [2, 3, 4], fTm 4 y2H J 5 = 0 := by decide +kernel
 
 end CatalanMeasure.GenD.Uniform.W.ZoneZ.Q
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

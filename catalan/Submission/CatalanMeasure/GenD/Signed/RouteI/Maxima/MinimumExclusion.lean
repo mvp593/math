@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Topology.Order.IntermediateValue
@@ -71,3 +72,4 @@ theorem exclude_root_of_negative_full_numerator
 #print axioms not_localMax_of_left_deriv_negative
 #print axioms exclude_root_of_negative_full_numerator
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.MinimumExclusion
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

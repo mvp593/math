@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HInst
 @[expose] public section
@@ -79,3 +80,4 @@ def HYCell (p K s : ℕ) [Fact p.Prime] (k0 : ℤ) (H : ℕ) (u v y : Fin K → 
 
 end
 end CatalanMeasure.GenD.Uniform.W.HYPlus
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

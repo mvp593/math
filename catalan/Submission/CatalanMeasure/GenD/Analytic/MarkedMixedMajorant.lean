@@ -1,7 +1,9 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.MixedArbitraryAtoms
 public import Submission.CatalanMeasure.GenD.Analytic.MarkedSheet
+public import Submission.CatalanMeasure.Parametric.MarkedSheetHadamard
 public import Submission.CatalanMeasure.GenD.Signed.BinomVandermonde
 
 @[expose] public section
@@ -66,6 +68,39 @@ theorem original_poly_atoms_rowDet_factor {P : Parameters} (hP : Admissible P)
   rw [CatalanMeasure.rowDetWithAtoms,
     ← Matrix.det_submatrix_equiv_self (finCongr hpm.symm), hm, Matrix.det_transpose]
   exact marked_physical_det_factor hP hN z marked hz hz0
+
+/-- The mixed row determinant retains a full physical/atom Vandermonde in every sheet branch.
+This is the pointwise form needed before integrating the joint contour determinant. -/
+theorem original_poly_atoms_rowDet_le_sum_full_vandermonde {P : Parameters}
+    {N p m : ℕ} (hP : Admissible P) (hN : 0 < N) (hpm : p + m = P.n N)
+    (x : Fin p → ℝ) (y : Fin m → ℝ)
+    (hx : ∀ i, x i ∈ Ioo (-1 : ℝ) 1) (hx0 : ∀ i, x i ≠ 0)
+    (hy : ∀ j, y j ∈ Ioo (-1 : ℝ) 1) (hy0 : ∀ j, y j ≠ 0) :
+    let z : Fin (P.n N) → ℝ := fun i => Fin.append x y (Fin.cast hpm.symm i)
+    let marked : Fin (P.n N) → Bool := fun i =>
+      Fin.addCases (fun _ => false) (fun _ => true) (Fin.cast hpm.symm i)
+    |CatalanMeasure.rowDetWithAtoms (paramPinRowFun P N) (originalPolyAtoms P N y)
+        (realCoordinateInv ∘ x)| ≤
+      (∏ i, paramRowNodeWeight P N (z i)) *
+      ∑ t : Fin (P.n N) → Bool,
+        |∏ i, (if marked i then (1 / 2 : ℝ) else realSheetCoefficient (z i) (t i))| *
+          (∏ i, |realSheetNode (z i) (t i) ^ (-(P.g N : ℤ))|) *
+          |(Matrix.det (Matrix.vandermonde fun i => realSheetNode (z i) (t i)))| := by
+  dsimp only
+  let z : Fin (P.n N) → ℝ := fun i => Fin.append x y (Fin.cast hpm.symm i)
+  let marked : Fin (P.n N) → Bool := fun i =>
+    Fin.addCases (fun _ => false) (fun _ => true) (Fin.cast hpm.symm i)
+  have hz0 : ∀ i, z i ≠ 0 := by
+    intro i
+    change Fin.append x y (Fin.cast hpm.symm i) ≠ 0
+    exact Fin.addCases (fun j => by simpa using hx0 j) (fun j => by simpa using hy0 j)
+      (Fin.cast hpm.symm i)
+  rw [original_poly_atoms_rowDet_factor hP hN hpm x y hx hx0 hy hy0]
+  apply mul_le_mul_of_nonneg_left
+    (marked_laurent_det_abs_le_sum_full_vandermonde z marked hz0)
+  exact Finset.prod_nonneg fun i _ => paramRowNodeWeight_nonneg P N
+    (Fin.addCases (fun j => by simpa using hx j) (fun j => by simpa using hy j)
+      (Fin.cast hpm.symm i))
 
 /-- The selected filtered-column and Cauchy factors do not depend on the atom
 row type, for an arbitrary bound `F` on the generalized Vandermonde factor
@@ -144,6 +179,56 @@ theorem original_poly_atoms_mixedDouble_le_of_vand {P : Parameters} (hP : Admiss
   convert hb using 1
   unfold paramPinPrincipal
   ring
+
+/-- The pointwise mixed integrand can be bounded with the full physical/atom Vandermonde
+still present in each sheet branch, rather than replacing it by a rowwise estimate. -/
+theorem original_poly_atoms_mixedDouble_le_sum_full_vandermonde {P : Parameters}
+    (hP : Admissible P) {N p m : ℕ} (hN : 0 < N) (hpm : p + m = P.n N)
+    (E : Fin p → ℕ) (x : Fin p → ℝ) (y : Fin m → ℝ) (s : Fin p → ℝ)
+    (hx : ∀ i, x i ∈ Ioo (-1 : ℝ) 1) (hx0 : ∀ i, x i ≠ 0)
+    (hy : ∀ j, y j ∈ Ioo (-1 : ℝ) 1) (hy0 : ∀ j, y j ≠ 0)
+    (hs : ∀ j, s j ∈ Ioo (0 : ℝ) 1) {F : ℝ} (hF : 0 ≤ F)
+    (hvand : |(Matrix.of fun l i : Fin p => s l ^ E i).det| ≤
+      F * |∏ i : Fin p, ∏ j ∈ Ioi i, (s j - s i)|) :
+    let z : Fin (P.n N) → ℝ := fun i => Fin.append x y (Fin.cast hpm.symm i)
+    let marked : Fin (P.n N) → Bool := fun i =>
+      Fin.addCases (fun _ => false) (fun _ => true) (Fin.cast hpm.symm i)
+    |CatalanMeasure.mixedDoubleWithAtoms (paramPinRowFun P N) (originalPolyAtoms P N y)
+      (paramPinColFun P N E) paramPinKernel (realCoordinateInv ∘ x) s| ≤
+      F *
+        (∑ t : Fin (P.n N) → Bool,
+          |∏ i, (if marked i then (1 / 2 : ℝ) else realSheetCoefficient (z i) (t i))| *
+            (∏ i, |realSheetNode (z i) (t i) ^ (-(P.g N : ℤ))|) *
+            |(Matrix.det (Matrix.vandermonde fun i => realSheetNode (z i) (t i)))|) *
+        (∏ j, paramRowNodeWeight P N (y j)) * paramPinPrincipal P N x s := by
+  dsimp only
+  let z : Fin (P.n N) → ℝ := fun i => Fin.append x y (Fin.cast hpm.symm i)
+  let marked : Fin (P.n N) → Bool := fun i =>
+    Fin.addCases (fun _ => false) (fun _ => true) (Fin.cast hpm.symm i)
+  have hz0 : ∀ i, z i ≠ 0 := by
+    intro i
+    change Fin.append x y (Fin.cast hpm.symm i) ≠ 0
+    exact Fin.addCases (fun j => by simpa using hx0 j) (fun j => by simpa using hy0 j)
+      (Fin.cast hpm.symm i)
+  have hbranch := marked_laurent_det_abs_le_sum_full_vandermonde z marked hz0
+  have hbase := original_poly_atoms_mixedDouble_le_of_vand hP hN hpm E x y s
+    hx hx0 hy hy0 hs hvand
+  have hY : 0 ≤ ∏ j, paramRowNodeWeight P N (y j) :=
+    Finset.prod_nonneg fun j _ => paramRowNodeWeight_nonneg P N (hy j)
+  have hprincipal := paramPinPrincipal_nonneg P N x s hx hs
+  calc
+    _ ≤ F * |(markedLaurentMatrix (P.g N) z marked).det| *
+        (∏ j, paramRowNodeWeight P N (y j)) * paramPinPrincipal P N x s := hbase
+    _ = (F * |(markedLaurentMatrix (P.g N) z marked).det|) *
+        ((∏ j, paramRowNodeWeight P N (y j)) * paramPinPrincipal P N x s) := by ring
+    _ ≤ (F * (∑ t : Fin (P.n N) → Bool,
+        |∏ i, (if marked i then (1 / 2 : ℝ) else realSheetCoefficient (z i) (t i))| *
+          (∏ i, |realSheetNode (z i) (t i) ^ (-(P.g N : ℤ))|) *
+          |(Matrix.det (Matrix.vandermonde fun i => realSheetNode (z i) (t i)))|)) *
+        ((∏ j, paramRowNodeWeight P N (y j)) * paramPinPrincipal P N x s) := by
+      apply mul_le_mul_of_nonneg_right _ (mul_nonneg hY hprincipal)
+      exact mul_le_mul_of_nonneg_left hbranch hF
+    _ = _ := by ring
 
 /-- Binomial form (Lemma V, PROOF-RHO 2.1): the Vandermonde factor is the product of `β(k)` over
 the columns `k` not selected by `E`, independent of `s`. -/
@@ -377,3 +462,4 @@ end CatalanMeasure.GenD
 #print axioms CatalanMeasure.GenD.Analytic.original_poly_atoms_mixedDouble_le_zeta
 
 #print axioms CatalanMeasure.GenD.Analytic.original_poly_atoms_mixedDouble_zeta_mul_weight_le
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

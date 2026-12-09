@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 /-
@@ -171,3 +172,4 @@ end CatalanMeasure.GenD
 #print axioms CatalanMeasure.GenD.Analytic.removedNodal_norm_ge
 #print axioms CatalanMeasure.GenD.Analytic.retainedNodal_derivative_ge
 #print axioms CatalanMeasure.GenD.Analytic.retainedNodal_circle_le
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

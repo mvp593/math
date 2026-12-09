@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.LinearAlgebra.Matrix.Rank
 @[expose] public section
@@ -63,3 +64,4 @@ theorem cleared_image_rank_le {m n d r : Nat}
 #print axioms integral_basis_rank
 #print axioms integral_image_rank_le
 end CatalanCore.Uniform.Content
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

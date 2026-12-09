@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Core
 public import Mathlib.Algebra.Polynomial.Taylor
@@ -129,3 +130,4 @@ theorem slotPoly_injective {Q : Polynomial K} (hQ : Q ≠ 0) (m : ℕ) :
 
 end
 end CatalanMeasure.GenD.Uniform.W
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

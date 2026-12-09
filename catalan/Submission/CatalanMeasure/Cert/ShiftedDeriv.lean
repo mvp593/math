@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Cert.ShiftedFields
 public import Submission.CatalanMeasure.Cert.FieldDeriv
@@ -101,3 +102,4 @@ theorem shiftedColumnField_hasDerivAt {C : ColumnWeights} {Vc : List ℤ} {V : L
 
 end
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

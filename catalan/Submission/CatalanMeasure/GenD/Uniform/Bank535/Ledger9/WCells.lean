@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.W.LStar2.Cell2
@@ -122,3 +123,4 @@ theorem w8_cell {N p : ℕ} (hp : p.Prime) (h1 : 22 * N < 7 * p) (h2 : 5 * p ≤
 
 end
 end CatalanMeasure.GenD.Uniform.Bank535.Ledger9
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

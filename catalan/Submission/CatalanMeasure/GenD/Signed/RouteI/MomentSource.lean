@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -1158,3 +1159,4 @@ lemma bin_moment_err (l : List YCell) (f : ℝ → ℝ) (Ah E : YCell → ℝ)
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.MomentSource
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

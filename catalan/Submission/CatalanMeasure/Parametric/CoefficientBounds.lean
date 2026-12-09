@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.RowExtraction
 @[expose] public section
@@ -85,3 +86,4 @@ theorem rowD_coeff_eq_zero_of_ge {P : Parameters} (hP : Admissible P) {N r i : â
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

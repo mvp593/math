@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.RingTheory.Polynomial.Chebyshev
@@ -114,3 +115,4 @@ end CatalanMeasure.GenD.Signed.Count.SlotGauge
 #print axioms CatalanMeasure.GenD.Signed.Count.SlotGauge.pairA_eq
 #print axioms CatalanMeasure.GenD.Signed.Count.SlotGauge.pairC_eq
 #print axioms CatalanMeasure.GenD.Signed.Count.SlotGauge.gauge_sum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

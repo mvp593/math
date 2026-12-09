@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.MomentInputs
@@ -341,3 +342,4 @@ end
 #print axioms gasCert_neg
 
 end CatalanMeasure.GenD.Signed.RouteI.GasCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

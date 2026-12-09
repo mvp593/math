@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -104,3 +105,4 @@ end CatalanMeasure.GenD.Signed.AnalyticZero
 #print axioms CatalanMeasure.GenD.Signed.AnalyticZero.zero_near_cap
 #print axioms CatalanMeasure.GenD.Signed.AnalyticZero.zero_near_cap_122
 #print axioms CatalanMeasure.GenD.Signed.AnalyticZero.zero_free_cap_marked
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

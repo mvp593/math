@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.RawDigitReduction
 @[expose] public section
@@ -25,3 +26,4 @@ theorem sparseDigit_identity_neg (j : Fin 2) :
   fin_cases j <;> decide +kernel
 
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

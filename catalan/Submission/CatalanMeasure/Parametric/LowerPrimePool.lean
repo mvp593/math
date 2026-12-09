@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.PairedPrimeColumns
 public import Submission.OAI.NumberTheory.Catalan.Estimates.OddPhysicalCombination
@@ -228,3 +229,4 @@ theorem determinantRat_lower_prime_valuation {P : Parameters} (hAdm : Admissible
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

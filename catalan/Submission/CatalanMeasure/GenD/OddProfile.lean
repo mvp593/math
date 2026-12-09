@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.PL
@@ -174,3 +175,4 @@ theorem prime_sum_tendsto_from_zero {F : ℝ → ℝ} (hF : Continuous F) (κ : 
 end
 end OddProfile
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

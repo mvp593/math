@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Cert.CellLoc
@@ -160,7 +161,7 @@ theorem blockOK_ofS (S : ℕ → Spec) (D : PolyDataS) (m LT : ℕ) (MGL : ℤ) 
   rw [polyValsD_toD]
   simp only [PolyDataS.toD_len, PolyDataS.toD_N] 
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  refine ⟨⟨⟨⟨⟨⟨hL, hlv⟩, hH⟩, hlow⟩, hhigh⟩, of_decide_eq_true hPb⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨hL, hlv⟩, hH⟩, hlow⟩, hhigh⟩, decide_eq_true_eq.mpr (of_decide_eq_true hPb)⟩, ?_⟩
   intro c hc
   exact hcells c hc
   
@@ -169,3 +170,4 @@ end CatalanMeasure.CellCert
 #print axioms CatalanMeasure.CellCert.cellT_none_of_piecesS
 #print axioms CatalanMeasure.CellCert.cellT_some_of_piecesS
 #print axioms CatalanMeasure.CellCert.blockOK_ofS
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

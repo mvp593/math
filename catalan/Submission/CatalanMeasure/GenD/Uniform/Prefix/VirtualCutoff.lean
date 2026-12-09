@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.Algebra.Polynomial.Sequence
 public import Mathlib.RingTheory.Polynomial.Chebyshev
@@ -55,6 +56,4 @@ theorem chebyshevU_degree_cut [NeZero (2 : K)] (d r : Nat) (c : Fin d → K) :
 
 #print axioms chebyshevU_degree_cut
 end CatalanMeasure.GenD.Uniform.Prefix
-
-
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

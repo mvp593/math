@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.Cell
@@ -2680,3 +2681,4 @@ end CatalanMeasure.GenD.Signed.TaylorCell
 #print axioms CatalanMeasure.GenD.Signed.TaylorCell.lAvoid_sound
 #print axioms CatalanMeasure.GenD.Signed.TaylorCell.cellCore
 #print axioms CatalanMeasure.GenD.Signed.TaylorCell.lfCellCheck_sound
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

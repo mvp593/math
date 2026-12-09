@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.GlueCount1
 @[expose] public section
@@ -22,7 +23,7 @@ def fPoly (P : Parameters) (N p : ℕ) [Fact p.Prime] {D1 m : ℕ} (A B : Fin m 
 theorem fPoly_coeff {D1 m : ℕ} (A B : Fin m → ZMod p)
     (a : (Fin m → Fin D1 → ZMod p) × (Fin m → Fin (D1 + 1) → ZMod p)) (e : ℕ) :
     (fPoly P N p A B a).coeff e = fcoef (P := P) (N := N) A B a e := by
-  simp [fPoly, fcoef, finsetSum_coeff, coeff_C_mul]
+  simp [fPoly, fcoef, finset_sum_coeff, coeff_C_mul]
 
 /-- Truncation to degrees `< n`. -/
 def lowPoly {R : Type*} [Semiring R] (n : ℕ) (f : R[X]) : R[X] :=
@@ -31,7 +32,7 @@ def lowPoly {R : Type*} [Semiring R] (n : ℕ) (f : R[X]) : R[X] :=
 theorem lowPoly_coeff {R : Type*} [Semiring R] (n : ℕ) (f : R[X]) (e : ℕ) :
     (lowPoly n f).coeff e = if e < n then f.coeff e else 0 := by
   classical
-  simp [lowPoly, finsetSum_coeff, coeff_monomial, Finsupp.single_apply]
+  simp [lowPoly, finset_sum_coeff, coeff_monomial]
 
 theorem lowPoly_natDegree_lt {R : Type*} [Semiring R] (n : ℕ) (f : R[X]) :
     (lowPoly n f).natDegree ≤ n - 1 := by
@@ -67,7 +68,7 @@ theorem fold_poly (hp2 : p ≠ 2) (hph : p ≤ P.h N + (p - 1) / 2) {D1 m η : �
     have h : t.natDegree ≤ η - p + 1 - 1 := lowPoly_natDegree_lt (η - p + 1) f
     omega
   have hXp : (X ^ p - 1 : (ZMod p)[X]).natDegree = p :=
-    natDegree_X_pow_sub_C (n := p) (1 : ZMod p)
+    natDegree_X_pow_sub_C (n := p) (r := (1 : ZMod p))
   have hWdeg : (foldPoly P N p η A B a).natDegree ≤ η := by
     show (f + (X ^ p - 1) * t).natDegree ≤ η
     refine (natDegree_add_le _ _).trans (max_le hfdeg ?_)
@@ -113,3 +114,4 @@ theorem fold_poly (hp2 : p ≠ 2) (hph : p ≤ P.h N + (p - 1) / 2) {D1 m η : �
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

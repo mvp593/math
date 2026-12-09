@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.MixedArbitraryAtoms
@@ -127,3 +128,4 @@ theorem ae_marked_atom_geometry (p : ℕ) {m : ℕ} (y : Fin m → ℝ)
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

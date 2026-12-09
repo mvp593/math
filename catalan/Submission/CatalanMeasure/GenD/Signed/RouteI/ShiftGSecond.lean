@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.TerminalC
@@ -344,3 +345,4 @@ end CatalanMeasure.GenD.Signed.RouteI.ShiftGSecond
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGSecond.marked_second
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGSecond.near_second
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ShiftGSecond.secondRec
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

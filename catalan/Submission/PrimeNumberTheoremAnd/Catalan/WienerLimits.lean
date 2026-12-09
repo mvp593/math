@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.PrimeNumberTheoremAnd.Catalan.WienerFourier
@@ -624,3 +625,4 @@ theorem limiting_cor (ψ : CS 2 ℂ) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable
     limiting_fourier hcheby hG hG' hf ψ hx |>.symm
 
 end CatalanPNT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

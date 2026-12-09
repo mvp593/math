@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.MTFam
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HLB
@@ -108,3 +109,4 @@ theorem mtMinusLB_le_mtLB (P : Parameters) (hP : Admissible P) (N p : ℕ) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

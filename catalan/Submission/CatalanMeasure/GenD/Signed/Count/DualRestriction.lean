@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -104,3 +105,4 @@ end
 end CatalanMeasure.GenD.Signed.Count.DualRestriction
 #print axioms CatalanMeasure.GenD.Signed.Count.DualRestriction.rank_restrict
 #print axioms CatalanMeasure.GenD.Signed.Count.DualRestriction.rank_restrict_coannihilator
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

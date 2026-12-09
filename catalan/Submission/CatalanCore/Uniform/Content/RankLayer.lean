@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -115,3 +116,4 @@ theorem taylorJet_scalar {p : Nat} (a : K) (k : Nat) (f : Fin p → K) :
 #print axioms taylorJet_scalar
 end
 end CatalanCore.Uniform.Content
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

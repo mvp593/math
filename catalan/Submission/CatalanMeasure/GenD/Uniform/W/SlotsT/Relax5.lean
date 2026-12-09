@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.SlotsT.Relax4
 @[expose] public section
@@ -175,3 +176,4 @@ theorem finrank_atoms_relax_ge (hp2 : p ≠ 2) (hph : p ≤ P.h N + (p - 1) / 2)
 
 end
 end CatalanMeasure.GenD.Uniform.W.SlotsT
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

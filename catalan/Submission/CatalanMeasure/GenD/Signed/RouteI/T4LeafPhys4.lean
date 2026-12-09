@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4Instance
@@ -186,4 +187,4 @@ theorem physOm_39 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 :
 
 end
 end CatalanMeasure.GenD.Signed.RouteI.T4LeafPhys4
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

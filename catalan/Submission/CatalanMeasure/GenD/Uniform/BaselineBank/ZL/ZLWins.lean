@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Uniform.BaselineBank.GlueMZH.Win
@@ -56,3 +57,4 @@ theorem zLWins_pos : ∀ w ∈ zLWins, 0 < w.a ∧ w.a < w.b ∧ w.b ≤ 78 := b
 
 end
 end CatalanMeasure.GenD.Uniform.Bank540.Ledger5
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

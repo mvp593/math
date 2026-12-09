@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.PickDet
@@ -1223,3 +1224,4 @@ end CatalanMeasure.Signed
 #print axioms CatalanMeasure.Signed.lemma51_weighted
 #print axioms CatalanMeasure.Signed.abs_det_laurent_eq
 #print axioms CatalanMeasure.Signed.norm_det_gram_le_full
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

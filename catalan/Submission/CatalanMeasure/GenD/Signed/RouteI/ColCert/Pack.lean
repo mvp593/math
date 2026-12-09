@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Tactic
@@ -85,3 +86,4 @@ theorem pack_inj (W : ℕ) (hW1 : 1 ≤ W) : ∀ (l m : List ℤ), (∀ a ∈ l,
       (by simpa using hlen) this
     rw [this]
 end PackKr
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

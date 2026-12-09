@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.Fields
@@ -266,4 +267,4 @@ end
 end Analytic
 end CatalanMeasure.GenD
 #print axioms CatalanMeasure.GenD.Analytic.second_energy_end
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.NormClosed
@@ -16,3 +17,4 @@ theorem nlV_35 : logUpperOK (((V.drop (2 * 35)).take 2).flatMap (rowTerms V)) (l
 theorem nlV_36 : logUpperOK (((V.drop (2 * 36)).take 2).flatMap (rowTerms V)) (logBsV.getD 36 0) = true := by decide +kernel
 theorem nlV_37 : logUpperOK (((V.drop (2 * 37)).take 2).flatMap (rowTerms V)) (logBsV.getD 37 0) = true := by decide +kernel
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

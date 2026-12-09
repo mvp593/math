@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.RowCert.DataP
@@ -36,3 +37,4 @@ theorem gP2 : grpB false 8 8 3 3 (726591966667 / 1099511627776) ((ALP.drop 531).
   decide +kernel -- kcost: 600 entries of 16 products, degree 63, 23 s at .07 s per 48 products measured
 
 end CatalanMeasure.GenD.Signed.RouteI.RowCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

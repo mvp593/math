@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.PopulationFields
 @[expose] public section
@@ -59,3 +60,4 @@ theorem log_field_correction_eventually {S : Set ℝ} {F : ℝ → ℝ}
 
 end
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

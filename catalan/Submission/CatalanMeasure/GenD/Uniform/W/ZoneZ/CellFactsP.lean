@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.CellFacts
 @[expose] public section
@@ -160,3 +161,4 @@ theorem vRespP_eq (hm : MomUnits p) {K H J : ℕ} (u u2 y1 y2 : ℕ → ℚ)
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

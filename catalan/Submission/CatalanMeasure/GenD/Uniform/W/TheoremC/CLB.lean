@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.TheoremC.LB
 public import Submission.CatalanMeasure.GenD.Uniform.W.TheoremC.Cell1
@@ -32,3 +33,4 @@ theorem cLB_kap (P : Parameters) (hP : Admissible P) (N p : ℕ) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.TheoremC
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

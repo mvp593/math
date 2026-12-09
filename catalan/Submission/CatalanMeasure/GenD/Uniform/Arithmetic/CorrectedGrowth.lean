@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.Arithmetic.PriceGrowth
 public import Submission.CatalanMeasure.GenD.Uniform.Arithmetic.Negligible
@@ -202,3 +203,4 @@ theorem denom_growth_corrected (P : Parameters) (hP : Admissible P) (lb : Nullit
 end
 
 end CatalanMeasure.GenD.Uniform.Arithmetic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

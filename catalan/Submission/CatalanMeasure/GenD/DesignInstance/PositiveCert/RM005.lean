@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.Data
@@ -101,3 +102,4 @@ theorem RB011_cells : ∀ c ∈ RB011.cells, |c.1 - RB011.cB| + c.2.1 ≤ RB011.
 theorem RB011_ok : blockOK (resSpecW (53/58 : ℚ) Pc P) D_R.toD 5 65 MGL_R MR RB011 = true :=
   blockOK_ofS (resSpecW (53/58 : ℚ) Pc P) D_R 5 65 MGL_R MR RB011 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) RB011_blk RB011_cells
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

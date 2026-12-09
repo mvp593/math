@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.CellCert.Cover
 @[expose] public section
@@ -153,3 +154,4 @@ theorem ok_append {α : Type*} {p : α → Bool} {l1 l2 : List α} (h1 : ∀ c �
   · exact h2 c h
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

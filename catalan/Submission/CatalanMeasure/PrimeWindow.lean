@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.NumberTheory.Chebyshev
@@ -128,3 +129,4 @@ theorem exists_prime_window_not_dvd {b : ℕ} (hb : 0 < b) {X : ℝ} (hX : 1 ≤
   linarith
 
 end CatalanMeasure
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

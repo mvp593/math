@@ -1,8 +1,12 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Analytic.CardinalGreen
 public import Submission.CatalanMeasure.GenD.Signed.Davis.GeneralNodalWeights
 public import Submission.CatalanMeasure.GenD.Analytic.WeightedAtom
+public import Submission.CatalanMeasure.JointKeyholeLagrange
+public import Submission.CatalanMeasure.GroupedRowCauchyBinet
+public import Submission.CatalanMeasure.GroupedRowCauchyBinetRing
 
 @[expose] public section
 namespace CatalanMeasure.GenD.Analytic
@@ -122,6 +126,546 @@ theorem restrictedWeight_joint_le_functional (P : Parameters) (N k : ℕ)
         |polynomialFunctional P N k (rowCommonFactor P N * quadBasis τ i)| := by field_simp
     exact he.le
 
+/-- Exact keyhole representation of a nodal restricted weight. This preserves the signed
+functional (rather than only its absolute-value bound), which is needed when several atom rows
+are combined inside one determinant. -/
+theorem restrictedWeight_eq_keyhole_div (P : Parameters) (hg : P.g0 ≤ P.n0)
+    {N : ℕ} {τ : Fin ((P.n0 - P.g0) * N) → ℝ}
+    (hτ : Function.Injective τ) (k : ℕ) (i : Fin ((P.n0 - P.g0) * N)) :
+    restrictedWeight P N k τ i =
+      CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+        (P.b N + k + P.q N)
+        ((rowCommonFactor P N * quadBasis τ i) * (X - 1) ^ (P.q N)) /
+        (rowCommonFactor P N).eval (τ i) := by
+  unfold restrictedWeight
+  rw [CatalanMeasure.GenD.Signed.Keyhole.polynomialFunctional_eq_keyhole P N k _
+    (general_common_basis_coeff_zero P hg N hτ i)]
+
+/-- The common row factor cancels exactly against the nodal-weight denominator. This is the
+signed, pointwise form needed to preserve the full mixed determinant before taking norms. -/
+theorem rowCommonFactor_mul_restrictedWeight_eq_keyhole (P : Parameters) (hg : P.g0 ≤ P.n0)
+    {N : ℕ} {τ : Fin ((P.n0 - P.g0) * N) → ℝ}
+    (hτ : Function.Injective τ) (k : ℕ) (i : Fin ((P.n0 - P.g0) * N)) (hi : τ i < 0) :
+    (rowCommonFactor P N).eval (τ i) * restrictedWeight P N k τ i =
+      CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+        (P.b N + k + P.q N)
+        ((rowCommonFactor P N * quadBasis τ i) * (X - 1) ^ (P.q N)) := by
+  rw [restrictedWeight_eq_keyhole_div P hg hτ k i]
+  have hne := rowCommonFactor_eval_ne_zero P N hi
+  field_simp
+
+/-- After interpolating an original row, its nodal value cancels the shared factor in the
+restricted-weight denominator exactly, leaving the residual-row value times the keyhole
+functional. This is the algebraic atom-row identity used before forming a grouped determinant. -/
+theorem rowP_eval_mul_restrictedWeight_eq_keyhole {P : Parameters} (hP : Admissible P)
+    (hg : P.g0 ≤ P.n0) {N r : ℕ} (hN : 0 < N) (hr : r < P.n N)
+    {τ : Fin ((P.n0 - P.g0) * N) → ℝ} (hτ : Function.Injective τ)
+    (k : ℕ) (i : Fin ((P.n0 - P.g0) * N)) (hi : τ i < 0) :
+    (OAI.InternalCatalan.realPoly (rowP P N r)).eval (τ i) *
+        restrictedWeight P N k τ i =
+      (OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ i) *
+        CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+          (P.b N + k + P.q N)
+          ((rowCommonFactor P N * quadBasis τ i) * (X - 1) ^ (P.q N)) := by
+  have hpoly : OAI.InternalCatalan.realPoly (rowP P N r) =
+      rowCommonFactor P N * OAI.InternalCatalan.realPoly (rowResidualP P N r) := by
+    rw [rowP_common_factor hP hN hr]
+    simp [OAI.InternalCatalan.realPoly, rowCommonFactor]
+  rw [show (OAI.InternalCatalan.realPoly (rowP P N r)).eval (τ i) =
+      (rowCommonFactor P N).eval (τ i) *
+        (OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ i) by
+        rw [hpoly, Polynomial.eval_mul]]
+  calc
+    _ = (OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ i) *
+        ((rowCommonFactor P N).eval (τ i) * restrictedWeight P N k τ i) := by ring
+    _ = _ := by rw [rowCommonFactor_mul_restrictedWeight_eq_keyhole P
+      hg hτ k i hi]
+
+/-- Exact rowwise rescaling of an atom-assignment determinant. It replaces the original nodal
+weights by their keyhole-functional polynomials while changing the outside atom product from
+original-row values to residual-row values. Thus assignment grouping can occur before taking
+absolute values. -/
+theorem atom_assignment_keyhole_rescaling {P : Parameters} (hP : Admissible P)
+    (hg : P.g0 ≤ P.n0) {N : ℕ} (hN : 0 < N)
+    {τ : Fin ((P.n0 - P.g0) * N) → ℝ} (hτ : Function.Injective τ)
+    (hτneg : ∀ a, τ a < 0)
+    (A : Matrix (Fin (P.n N)) (Fin (P.n N)) ℝ)
+    (f : Fin (P.n N) → Option (Fin ((P.n0 - P.g0) * N))) :
+    (∏ r, (f r).elim 1 (fun a =>
+        (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a))) *
+        Matrix.det (Matrix.of (fun r k => (f r).elim (A r k)
+          (fun a => restrictedWeight P N k.val τ a))) =
+      (∏ r, (f r).elim 1 (fun a =>
+        (OAI.InternalCatalan.realPoly (rowResidualP P N r.val)).eval (τ a))) *
+        Matrix.det (Matrix.of (fun r k => (f r).elim (A r k) (fun a =>
+          CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+            (P.b N + k.val + P.q N)
+            ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N))))) := by
+  let Wmat : Matrix (Fin (P.n N)) (Fin (P.n N)) ℝ := Matrix.of fun r k =>
+    (f r).elim (A r k) (fun a => restrictedWeight P N k.val τ a)
+  let Qmat : Matrix (Fin (P.n N)) (Fin (P.n N)) ℝ := Matrix.of fun r k =>
+    (f r).elim (A r k) (fun a =>
+      CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+        (P.b N + k.val + P.q N)
+        ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)))
+  let Cmat : Matrix (Fin (P.n N)) (Fin (P.n N)) ℝ := Matrix.of fun r k =>
+    (f r).elim (A r k) (fun a =>
+      (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a) *
+        restrictedWeight P N k.val τ a)
+  let du : Fin (P.n N) → ℝ := fun r =>
+    (f r).elim 1 (fun a => (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a))
+  let dr : Fin (P.n N) → ℝ := fun r =>
+    (f r).elim 1 (fun a =>
+      (OAI.InternalCatalan.realPoly (rowResidualP P N r.val)).eval (τ a))
+  have hCu : Cmat = Matrix.diagonal du * Wmat := by
+    ext r k
+    cases hf : f r <;> simp [Cmat, Wmat, du, hf, Matrix.diagonal_mul]
+  have hCr : Cmat = Matrix.diagonal dr * Qmat := by
+    ext r k
+    cases hf : f r with
+    | none => simp [Cmat, Qmat, dr, hf, Matrix.diagonal_mul]
+    | some a =>
+      rw [Matrix.diagonal_mul]
+      simpa [Cmat, Matrix.of_apply, hf, dr, Qmat] using
+        rowP_eval_mul_restrictedWeight_eq_keyhole hP hg hN r.isLt hτ k.val a (hτneg a)
+  have hdetu : Cmat.det = (∏ r, du r) * Wmat.det := by
+    rw [hCu, Matrix.det_mul, Matrix.det_diagonal]
+  have hdetr : Cmat.det = (∏ r, dr r) * Qmat.det := by
+    rw [hCr, Matrix.det_mul, Matrix.det_diagonal]
+  have hdet := hdetu.symm.trans hdetr
+  simpa [du, dr, Wmat, Qmat] using hdet
+
+/-- For each fixed selected-row support, the original assignment expansion is exactly the
+residual-row selected determinant with keyhole-functional atom columns. This bridges the
+coefficient expansion to the joint contour determinant without taking assignmentwise norms. -/
+theorem nodal_support_sum_eq_selected_keyhole_det {P : Parameters} (hP : Admissible P)
+    (hg : P.g0 ≤ P.n0) {N : ℕ} (hN : 0 < N)
+    {τ : Fin ((P.n0 - P.g0) * N) → ℝ} (hτ : Function.Injective τ)
+    (hτneg : ∀ a, τ a < 0)
+    (A : Matrix (Fin (P.n N)) (Fin (P.n N)) ℝ)
+    (S : Finset (Fin (P.n N))) :
+    ∑ f ∈ Finset.univ.filter (fun f : Fin (P.n N) → Option (Fin ((P.n0 - P.g0) * N)) =>
+        atomSupport f = S),
+      (∏ r, (f r).elim 1 (fun a =>
+        (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a))) *
+        (Matrix.of fun r k => (f r).elim (A r k)
+          (fun a => restrictedWeight P N k.val τ a)).det =
+    (rowSelectedAtomMatrix A
+      (fun r a => (OAI.InternalCatalan.realPoly (rowResidualP P N r.val)).eval (τ a))
+      (fun a k => CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+        (P.b N + k.val + P.q N)
+        ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N))) S).det := by
+  classical
+  let U : Fin (P.n N) → Fin ((P.n0 - P.g0) * N) → ℝ := fun r a =>
+    (OAI.InternalCatalan.realPoly (rowResidualP P N r.val)).eval (τ a)
+  let W : Fin ((P.n0 - P.g0) * N) → Fin (P.n N) → ℝ := fun a k =>
+    CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+      (P.b N + k.val + P.q N)
+      ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N))
+  have hrescale (f : Fin (P.n N) → Option (Fin ((P.n0 - P.g0) * N))) :
+      (∏ r, (f r).elim 1 (fun a =>
+        (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a))) *
+        (Matrix.of fun r k => (f r).elim (A r k)
+          (fun a => restrictedWeight P N k.val τ a)).det =
+      (∏ r, (f r).elim 1 (fun a => U r a)) *
+        (rowAtomMatrix A W f).det := by
+    simpa [U, W, rowAtomMatrix] using
+      atom_assignment_keyhole_rescaling hP hg hN hτ hτneg A f
+  calc
+    _ = ∑ f ∈ Finset.univ.filter (fun f : Fin (P.n N) → Option (Fin ((P.n0 - P.g0) * N)) =>
+          atomSupport f = S),
+        (∏ r, (f r).elim 1 (fun a => U r a)) * (rowAtomMatrix A W f).det := by
+      apply Finset.sum_congr rfl
+      intro f hf
+      exact hrescale f
+    _ = (rowSelectedAtomMatrix A U W S).det := by
+      have hgroup := det_rowSelectedAtomMatrix_eq_sum_support A U W S
+      rw [Finset.sum_filter]
+      simpa [U, W] using hgroup.symm
+
+/-- The degree-`m` coefficient of the original nodal perturbation is a sum of selected
+keyhole determinants. This is the exact coefficient-level bridge: all assignments on each support
+are rescaled and grouped before any contour estimate or absolute value is applied. -/
+theorem nodal_coeff_eq_sum_selected_keyhole_dets {P : Parameters} (hP : Admissible P)
+    (hg : P.g0 ≤ P.n0) {N : ℕ} (hN : 0 < N)
+    {τ : Fin ((P.n0 - P.g0) * N) → ℝ} (hτ : Function.Injective τ)
+    (hτneg : ∀ a, τ a < 0)
+    (A : Matrix (Fin (P.n N)) (Fin (P.n N)) ℝ) (m : ℕ) :
+    ((Matrix.of fun r k => C (A r k) + X * C (∑ a,
+      (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a) *
+        restrictedWeight P N k.val τ a)).det).coeff m =
+    ∑ S ∈ (Finset.univ : Finset (Fin (P.n N))).powerset,
+      if S.card = m then
+        (rowSelectedAtomMatrix A
+          (fun r a => (OAI.InternalCatalan.realPoly (rowResidualP P N r.val)).eval (τ a))
+          (fun a k => CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+            (P.b N + k.val + P.q N)
+            ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N))) S).det
+      else 0 := by
+  classical
+  let U₀ : Fin (P.n N) → Fin ((P.n0 - P.g0) * N) → ℝ := fun r a =>
+    (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a)
+  let W₀ : Fin ((P.n0 - P.g0) * N) → Fin (P.n N) → ℝ := fun a k =>
+    restrictedWeight P N k.val τ a
+  let U₁ : Fin (P.n N) → Fin ((P.n0 - P.g0) * N) → ℝ := fun r a =>
+    (OAI.InternalCatalan.realPoly (rowResidualP P N r.val)).eval (τ a)
+  let W₁ : Fin ((P.n0 - P.g0) * N) → Fin (P.n N) → ℝ := fun a k =>
+    CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+      (P.b N + k.val + P.q N)
+      ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N))
+  have hcoeff := coeff_det_add_atoms_poly_rows_order_eq_sum_support_det A U₀ W₀ m
+  calc
+    _ = ∑ S ∈ (Finset.univ : Finset (Fin (P.n N))).powerset,
+        if S.card = m then (rowSelectedAtomMatrix A U₀ W₀ S).det else 0 := by
+      simpa [U₀, W₀] using hcoeff
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro S hS
+      by_cases hm : S.card = m
+      · simp only [hm, ↓reduceIte]
+        have hsource := det_rowSelectedAtomMatrix_eq_sum_support A U₀ W₀ S
+        have hsource' : (rowSelectedAtomMatrix A U₀ W₀ S).det =
+            ∑ f ∈ Finset.univ.filter (fun f : Fin (P.n N) →
+              Option (Fin ((P.n0 - P.g0) * N)) => atomSupport f = S),
+              (∏ r, (f r).elim 1 (fun a => U₀ r a)) * (rowAtomMatrix A W₀ f).det := by
+          rw [Finset.sum_filter]
+          exact hsource
+        have htarget := nodal_support_sum_eq_selected_keyhole_det
+          hP hg hN hτ hτneg A S
+        calc
+          (rowSelectedAtomMatrix A U₀ W₀ S).det = _ := hsource'
+          _ = _ := by simpa [U₀, W₀, rowAtomMatrix] using htarget
+          _ = (rowSelectedAtomMatrix A U₁ W₁ S).det := by rfl
+      · simp [hm]
+
+/-- The nodal coefficient is supported only on row supports of cardinality `m`.
+This filtered form is convenient for applying a supportwise determinant estimate. -/
+theorem nodal_coeff_eq_sum_selected_keyhole_dets_filter {P : Parameters} (hP : Admissible P)
+    (hg : P.g0 ≤ P.n0) {N : ℕ} (hN : 0 < N)
+    {τ : Fin ((P.n0 - P.g0) * N) → ℝ} (hτ : Function.Injective τ)
+    (hτneg : ∀ a, τ a < 0)
+    (A : Matrix (Fin (P.n N)) (Fin (P.n N)) ℝ) (m : ℕ) :
+    ((Matrix.of fun r k => C (A r k) + X * C (∑ a,
+      (OAI.InternalCatalan.realPoly (rowP P N r.val)).eval (τ a) *
+        restrictedWeight P N k.val τ a)).det).coeff m =
+    ∑ S ∈ ((Finset.univ : Finset (Fin (P.n N))).powerset.filter (fun S => S.card = m)),
+      (rowSelectedAtomMatrix A
+        (fun r a => (OAI.InternalCatalan.realPoly (rowResidualP P N r.val)).eval (τ a))
+        (fun a k => CatalanMeasure.GenD.Signed.Keyhole.keyholeFunctional
+          (P.b N + k.val + P.q N)
+          ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N))) S).det := by
+  rw [nodal_coeff_eq_sum_selected_keyhole_dets hP hg hN hτ hτneg A m,
+    Finset.sum_filter]
+
+/-- The polynomial-valued atom sum in a selected keyhole row is exactly the filtered
+residual Catalan row. This identifies the row polynomial before taking any determinant or
+absolute value, and exposes the full row polynomial available for the joint Vandermonde step. -/
+theorem residual_row_keyhole_polynomial_eq {P : Parameters} (hP : Admissible P)
+    {N J : ℕ} (hN : 0 < N) (hJ : P.n N - P.g N ≤ J)
+    (τ : Fin J → ℝ) (hτ : Function.Injective τ) (r : ℕ) :
+    (∑ a, Polynomial.C
+      ((OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ a)) *
+      ((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N))) =
+      (rowCommonFactor P N * OAI.InternalCatalan.realPoly (rowResidualP P N r)) *
+        (X - 1) ^ (P.q N) := by
+  have hinterp := rowResidual_interpolate hP hN hJ hτ r
+  conv_rhs => rw [hinterp]
+  rw [mul_sum, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro a ha
+  ring
+
+/-- The filtered residual row interpolation identity also holds after reduction modulo the
+contour-node polynomial. Thus selected remainder coefficient rows remain grouped as mixtures of
+the common remainder basis rows. -/
+theorem residual_row_keyhole_remainder_eq_basis_sum {P : Parameters} (hP : Admissible P)
+    {N J : ℕ} (hN : 0 < N) (hJ : P.n N - P.g N ≤ J)
+    (τ : Fin J → ℝ) (hτ : Function.Injective τ) (r : ℕ)
+    (z : Fin (P.n N) → ℂ) :
+    let D : ℂ[X] := ∏ j : Fin (P.n N), (X - C (z j))
+    let U : Fin J → ℂ := fun a =>
+      (((OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ a) : ℝ) : ℂ)
+    let W : Fin J → ℂ[X] := fun a =>
+      (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+        (algebraMap ℝ ℂ))
+    let Q : ℂ[X] :=
+      (((rowCommonFactor P N * OAI.InternalCatalan.realPoly (rowResidualP P N r)) *
+        (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+    Q %ₘ D = ∑ a, C (U a) * (W a %ₘ D) := by
+  let D : ℂ[X] := ∏ j : Fin (P.n N), (X - C (z j))
+  let U : Fin J → ℂ := fun a =>
+    (((OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ a) : ℝ) : ℂ)
+  let W : Fin J → ℂ[X] := fun a =>
+    (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+      (algebraMap ℝ ℂ))
+  let Q : ℂ[X] :=
+    (((rowCommonFactor P N * OAI.InternalCatalan.realPoly (rowResidualP P N r)) *
+      (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+  have hrow : (∑ a, C (U a) * W a) = Q := by
+    have h := congrArg (Polynomial.map (algebraMap ℝ ℂ))
+      (residual_row_keyhole_polynomial_eq hP hN hJ τ hτ r)
+    simpa [U, W, Q, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C] using h
+  have hDmono : D.Monic := by
+    dsimp [D]
+    exact monic_prod_X_sub_C (fun j : Fin (P.n N) => z j) Finset.univ
+  have hDdeg : D.natDegree = P.n N := by
+    dsimp [D]
+    rw [natDegree_finsetProd_X_sub_C_eq_card]
+    simp
+  have hDpos : 0 < degree D := by
+    rw [degree_eq_natDegree hDmono.ne_zero, hDdeg]
+    exact_mod_cast n_pos hP hN
+  change Q %ₘ D = ∑ a, C (U a) * (W a %ₘ D)
+  rw [← hrow]
+  simpa [D] using modByMonic_sum_C_mul
+    (s := Finset.univ) U W D hDmono hDpos
+
+/-- Coefficientwise, the reduced residual row is the same mixture of reduced common-basis
+rows. This is the exact row-level identity needed before forming the remainder determinant. -/
+theorem residual_row_keyhole_remainder_coeff_eq_basis_sum {P : Parameters} (hP : Admissible P)
+    {N J : ℕ} (hN : 0 < N) (hJ : P.n N - P.g N ≤ J)
+    (τ : Fin J → ℝ) (hτ : Function.Injective τ) (r k : ℕ)
+    (z : Fin (P.n N) → ℂ) :
+    let D : ℂ[X] := ∏ j : Fin (P.n N), (X - C (z j))
+    let U : Fin J → ℂ := fun a =>
+      (((OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ a) : ℝ) : ℂ)
+    let W : Fin J → ℂ[X] := fun a =>
+      (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+        (algebraMap ℝ ℂ))
+    let Q : ℂ[X] :=
+      (((rowCommonFactor P N * OAI.InternalCatalan.realPoly (rowResidualP P N r)) *
+        (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+    (Q %ₘ D).coeff k = ∑ a, U a * (W a %ₘ D).coeff k := by
+  let D : ℂ[X] := ∏ j : Fin (P.n N), (X - C (z j))
+  let U : Fin J → ℂ := fun a =>
+    (((OAI.InternalCatalan.realPoly (rowResidualP P N r)).eval (τ a) : ℝ) : ℂ)
+  let W : Fin J → ℂ[X] := fun a =>
+    (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+      (algebraMap ℝ ℂ))
+  let Q : ℂ[X] :=
+    (((rowCommonFactor P N * OAI.InternalCatalan.realPoly (rowResidualP P N r)) *
+      (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+  have h := congrArg (fun p : ℂ[X] => p.coeff k)
+    (residual_row_keyhole_remainder_eq_basis_sum hP hN hJ τ hτ r z)
+  simpa [D, U, W, Q, coeff_sum, coeff_C_mul] using h
+
+/-- The exact remainder coefficient matrix in the selected-row Vandermonde factorization is
+itself a row-selected atom matrix, with every atom column replaced by its contour-node
+remainder. This identifies the missing bound with the existing grouped determinant interface. -/
+theorem residual_selected_keyhole_remainder_coeff_matrix_eq_rowSelectedAtomMatrixRing
+    {P : Parameters} (hP : Admissible P) {N J : ℕ} (hN : 0 < N)
+    (hJ : P.n N - P.g N ≤ J) (τ : Fin J → ℝ) (hτ : Function.Injective τ)
+    (A : Fin (P.n N) → ℂ[X]) (S : Finset (Fin (P.n N)))
+    (z : Fin (P.n N) → ℂ) :
+    let D : ℂ[X] := ∏ j : Fin (P.n N), (X - C (z j))
+    let U : Fin (P.n N) → Fin J → ℂ := fun i a =>
+      (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ)
+    let W : Fin J → ℂ[X] := fun a =>
+      (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+        (algebraMap ℝ ℂ))
+    rowSelectedAtomMatrixRing
+      (Matrix.of fun i k => (A i %ₘ D).coeff k) U
+      (fun a k => (W a %ₘ D).coeff k) S =
+    Matrix.of fun (i k : Fin (P.n N)) =>
+      ((if i ∈ S then
+        (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+          (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+       else A i) %ₘ D).coeff k := by
+  let D : ℂ[X] := ∏ j : Fin (P.n N), (X - C (z j))
+  let U : Fin (P.n N) → Fin J → ℂ := fun i a =>
+    (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ)
+  let W : Fin J → ℂ[X] := fun a =>
+    (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+      (algebraMap ℝ ℂ))
+  ext i k
+  by_cases hi : i ∈ S
+  · have hcoeff := residual_row_keyhole_remainder_coeff_eq_basis_sum
+      hP hN hJ τ hτ i.val k z
+    simpa [D, U, W, rowSelectedAtomMatrixRing, hi, coeff_C_mul] using hcoeff.symm
+  · simp [D, rowSelectedAtomMatrixRing, hi]
+
+/-- For every selected row support, the nodal keyhole polynomial rows factor into the
+coefficient determinant and the contour-node Vandermonde. The atom polynomial combination is
+replaced by the filtered residual Catalan row using exact Lagrange interpolation. -/
+theorem residual_selected_keyhole_eval_det_eq_coeff_mul_vandermonde
+    {P : Parameters} (hP : Admissible P) {N J : ℕ} (hN : 0 < N)
+    (hJ : P.n N - P.g N ≤ J) (τ : Fin J → ℝ) (hτ : Function.Injective τ)
+    (A : Fin (P.n N) → ℂ[X]) (S : Finset (Fin (P.n N))) (z : Fin (P.n N) → ℂ)
+    (hdeg : ∀ i,
+      (if i ∈ S then
+        (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+          (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+       else A i).natDegree < P.n N) :
+    (Matrix.of fun i j => if i ∈ S then
+      ∑ a, (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ) *
+        (((((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+          (algebraMap ℝ ℂ))).eval (z j))
+      else (A i).eval (z j)).det =
+      (Matrix.of fun (i k : Fin (P.n N)) =>
+        (if i ∈ S then
+          (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+            (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+        else A i).coeff k).det * (Matrix.vandermonde z).det := by
+  let U : Fin (P.n N) → Fin J → ℂ := fun i a =>
+    (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ)
+  let W : Fin J → ℂ[X] := fun a =>
+    (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+      (algebraMap ℝ ℂ))
+  let Q : Fin (P.n N) → ℂ[X] := fun i =>
+    (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+      (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+  have hrow (i : Fin (P.n N)) :
+      (∑ a, Polynomial.C (U i a) * W a) = Q i := by
+    have h := congrArg (Polynomial.map (algebraMap ℝ ℂ))
+      (residual_row_keyhole_polynomial_eq hP hN hJ τ hτ i.val)
+    simpa [U, W, Q, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C] using h
+  have hdeg' : ∀ i,
+      (if i ∈ S then ∑ a, Polynomial.C (U i a) * W a else A i).natDegree < P.n N := by
+    intro i
+    by_cases hi : i ∈ S
+    · simpa [hi, hrow i, Q] using hdeg i
+    · simpa [hi, Q] using hdeg i
+  have hcoeff :
+      (Matrix.of fun (i k : Fin (P.n N)) =>
+        (if i ∈ S then ∑ a, Polynomial.C (U i a) * W a else A i).coeff k) =
+      (Matrix.of fun (i k : Fin (P.n N)) =>
+        (if i ∈ S then Q i else A i).coeff k) := by
+    ext i k
+    by_cases hi : i ∈ S
+    · simp [hi, hrow i]
+    · simp [hi]
+  have hdet := det_eval_selected_poly_rows_eq_coeff_mul_vandermonde A U W S z hdeg'
+  rw [hcoeff] at hdet
+  simpa [U, W, Q, Polynomial.map_mul, Polynomial.map_pow,
+    Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C] using hdet
+
+/-- A coefficient-determinant bound for the explicit residual rows gives the corresponding
+contour evaluation bound while retaining the entire Vandermonde factor. -/
+theorem residual_selected_keyhole_eval_det_norm_le_of_coeff
+    {P : Parameters} (hP : Admissible P) {N J : ℕ} (hN : 0 < N)
+    (hJ : P.n N - P.g N ≤ J) (τ : Fin J → ℝ) (hτ : Function.Injective τ)
+    (A : Fin (P.n N) → ℂ[X]) (S : Finset (Fin (P.n N))) (z : Fin (P.n N) → ℂ)
+    (hdeg : ∀ i,
+      (if i ∈ S then
+        (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+          (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+       else A i).natDegree < P.n N)
+    {B : ℝ}
+    (hB : ‖(Matrix.of fun (i k : Fin (P.n N)) =>
+      (if i ∈ S then
+        (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+          (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+       else A i).coeff k).det‖ ≤ B) :
+    ‖(Matrix.of fun i j => if i ∈ S then
+      ∑ a, (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ) *
+        (((((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+          (algebraMap ℝ ℂ))).eval (z j))
+      else (A i).eval (z j)).det‖ ≤ B * ‖(Matrix.vandermonde z).det‖ := by
+  rw [residual_selected_keyhole_eval_det_eq_coeff_mul_vandermonde
+    hP hN hJ τ hτ A S z hdeg, norm_mul]
+  exact mul_le_mul_of_nonneg_right hB (norm_nonneg _)
+
+/-- The same selected-row identity without a degree hypothesis: reduce each selected residual
+row modulo the contour-node polynomial before taking its coefficient determinant. This keeps
+all actual high-degree rows and isolates the node-dependent quotient factor explicitly. -/
+theorem residual_selected_keyhole_eval_det_eq_remainder_coeff_mul_vandermonde
+    {P : Parameters} (hP : Admissible P) {N J : ℕ} (hN : 0 < N)
+    (hJ : P.n N - P.g N ≤ J) (τ : Fin J → ℝ) (hτ : Function.Injective τ)
+    (A : Fin (P.n N) → ℂ[X]) (S : Finset (Fin (P.n N))) (z : Fin (P.n N) → ℂ) :
+    (Matrix.of fun i j => if i ∈ S then
+      ∑ a, (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ) *
+        (((((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+          (algebraMap ℝ ℂ))).eval (z j))
+      else (A i).eval (z j)).det =
+      (Matrix.of fun (i k : Fin (P.n N)) =>
+        ((if i ∈ S then
+          (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+            (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+        else A i) %ₘ ∏ j : Fin (P.n N), (X - C (z j))).coeff k).det *
+        (Matrix.vandermonde z).det := by
+  let U : Fin (P.n N) → Fin J → ℂ := fun i a =>
+    (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ)
+  let W : Fin J → ℂ[X] := fun a =>
+    (((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+      (algebraMap ℝ ℂ))
+  let Q : Fin (P.n N) → ℂ[X] := fun i =>
+    (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+      (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+  have hrow (i : Fin (P.n N)) : (∑ a, Polynomial.C (U i a) * W a) = Q i := by
+    have h := congrArg (Polynomial.map (algebraMap ℝ ℂ))
+      (residual_row_keyhole_polynomial_eq hP hN hJ τ hτ i.val)
+    simpa [U, W, Q, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C] using h
+  have heval : Matrix.of (fun i j => if i ∈ S then
+      (∑ a, Polynomial.C (U i a) * W a).eval (z j) else (A i).eval (z j)) =
+      Matrix.of (fun i j => (if i ∈ S then Q i else A i).eval (z j)) := by
+    ext i j
+    by_cases hi : i ∈ S
+    · simp [hi, hrow i]
+    · simp [hi]
+  have hfactor := det_eval_poly_rows_eq_remainder_coeff_mul_vandermonde
+    (n := P.n N) (n_pos hP hN)
+    (fun i => if i ∈ S then Q i else A i) z
+  rw [← heval] at hfactor
+  simpa [U, W, Q, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C] using hfactor
+
+/-- A bound on the node-polynomial remainder coefficient determinant transfers directly to
+an evaluation determinant bound, with the full contour-node Vandermonde still factored out. -/
+theorem residual_selected_keyhole_eval_det_norm_le_of_remainder_coeff
+    {P : Parameters} (hP : Admissible P) {N J : ℕ} (hN : 0 < N)
+    (hJ : P.n N - P.g N ≤ J) (τ : Fin J → ℝ) (hτ : Function.Injective τ)
+    (A : Fin (P.n N) → ℂ[X]) (S : Finset (Fin (P.n N))) (z : Fin (P.n N) → ℂ)
+    {B : ℝ}
+    (hB : ‖(Matrix.of fun (i k : Fin (P.n N)) =>
+      ((if i ∈ S then
+        (((rowCommonFactor P N * OAI.InternalCatalan.realPoly
+          (rowResidualP P N i.val)) * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ))
+       else A i) %ₘ ∏ j : Fin (P.n N), (X - C (z j))).coeff k).det‖ ≤ B) :
+    ‖(Matrix.of fun i j => if i ∈ S then
+      ∑ a, (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ a) : ℝ) : ℂ) *
+        (((((rowCommonFactor P N * quadBasis τ a) * (X - 1) ^ (P.q N)).map
+          (algebraMap ℝ ℂ))).eval (z j))
+      else (A i).eval (z j)).det‖ ≤ B * ‖(Matrix.vandermonde z).det‖ := by
+  rw [residual_selected_keyhole_eval_det_eq_remainder_coeff_mul_vandermonde
+    hP hN hJ τ hτ A S z, norm_mul]
+  exact mul_le_mul_of_nonneg_right hB (norm_nonneg _)
+
+/-- The residual-row combination of the atom Lagrange polynomials carries the full nodal
+Vandermonde after multiplication by the common filter. This is the atom-only interpolation
+factor needed when the grouped rows are evaluated on the Fourier contour grid. -/
+theorem residual_atom_row_vandermonde {P : Parameters} {N J : ℕ}
+    (τ : Fin J → ℝ) (hτ : Function.Injective τ) (z : Fin J → ℂ)
+    (A : Matrix (Fin J) (Fin J) ℂ) :
+    (Matrix.of fun i j =>
+      (((rowCommonFactor P N * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ)) *
+        ∑ k, Polynomial.C (A i k) *
+          (quadBasis τ k).map (algebraMap ℝ ℂ)).eval (z j)).det *
+        (Matrix.vandermonde (fun i => (τ i : ℂ))).det =
+      (∏ j, (((rowCommonFactor P N * (X - 1) ^ (P.q N)).map
+        (algebraMap ℝ ℂ)).eval (z j))) * A.det *
+        (Matrix.vandermonde z).det := by
+  exact det_common_mul_row_combination_quadBasis_eval_mul_vandermonde
+    τ z hτ ((rowCommonFactor P N * (X - 1) ^ (P.q N)).map
+      (algebraMap ℝ ℂ)) A
+
+/-- Specialization of `residual_atom_row_vandermonde` to the actual residual Catalan rows.
+It exposes their nodal evaluation determinant as the only row-dependent factor. -/
+theorem residual_catalan_rows_atom_vandermonde {P : Parameters} {N J : ℕ}
+    (τ : Fin J → ℝ) (hτ : Function.Injective τ) (z : Fin J → ℂ) :
+    (Matrix.of fun i j =>
+      (((rowCommonFactor P N * (X - 1) ^ (P.q N)).map (algebraMap ℝ ℂ)) *
+        ∑ k, Polynomial.C
+          (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ k) : ℝ) : ℂ) *
+          (quadBasis τ k).map (algebraMap ℝ ℂ)).eval (z j)).det *
+        (Matrix.vandermonde (fun i => (τ i : ℂ))).det =
+      (∏ j, (((rowCommonFactor P N * (X - 1) ^ (P.q N)).map
+        (algebraMap ℝ ℂ)).eval (z j))) *
+        (Matrix.of fun i k =>
+          (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ k) : ℝ) : ℂ)).det *
+        (Matrix.vandermonde z).det := by
+  simpa [Matrix.of_apply] using residual_atom_row_vandermonde τ hτ z
+    (Matrix.of fun i k =>
+      (((OAI.InternalCatalan.realPoly (rowResidualP P N i.val)).eval (τ k) : ℝ) : ℂ))
+
 theorem nodal_weight_joint_le_of_scaled_phi (P : Parameters) (hg : P.g0 ≤ P.n0)
     {N : ℕ} {τ : Fin ((P.n0 - P.g0) * N) → ℝ} (hτ : Function.Injective τ)
     (k : ℕ) (i : Fin ((P.n0 - P.g0) * N)) (g : ℂ → ℝ) {r B F : ℝ}
@@ -233,3 +777,4 @@ end CatalanMeasure.GenD.Analytic
 #print axioms CatalanMeasure.GenD.Analytic.scaledNodalPhi_eq
 
 #print axioms CatalanMeasure.GenD.Analytic.nodal_hW_of_cardinal_and_phi
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

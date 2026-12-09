@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Nullity
 public import Submission.CatalanMeasure.GenD.Uniform.W.RankStep
@@ -108,3 +109,4 @@ theorem w_mixed (hp2 : p ≠ 2) (hH : P.H N < p ^ 2) {X Y : Type*} [AddCommGroup
 
 end
 end CatalanMeasure.GenD.Uniform.W
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

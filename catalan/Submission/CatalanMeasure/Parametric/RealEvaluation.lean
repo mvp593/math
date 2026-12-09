@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.Contact
 public import Submission.OAI.NumberTheory.Catalan.Polynomial.Rationality
@@ -105,3 +106,4 @@ theorem aeval_catalan_deltaPoly {P : Parameters} (hP : Admissible P) {N : ℕ} (
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

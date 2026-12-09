@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.ChebyshevPrime
 @[expose] public section
@@ -33,3 +34,4 @@ theorem sparse_prime_inverse_geometry {p : ℕ} [hp : Fact p.Prime] (hp2 : p≠2
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

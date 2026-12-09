@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
@@ -300,3 +301,4 @@ theorem normOK_spec {cs : List ℤ} {tail : List TailQ} {B : ℚ} (h : normOK cs
   · simp at h
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

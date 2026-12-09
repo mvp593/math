@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.RankSeq
 public import Submission.CatalanMeasure.GenD.RankBlock
@@ -52,3 +53,4 @@ theorem coeffD_apply (i : ℕ) (c : Fin (P.n N) → ZMod p) :
 end
 end
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

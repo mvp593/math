@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericD
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericC
@@ -344,3 +345,4 @@ theorem col_cap_terminal (C : ColumnWeights) (Vc : List Int) (V : List TailQ) (M
 #print axioms col_cap_terminal
 end
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.ColGenericD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

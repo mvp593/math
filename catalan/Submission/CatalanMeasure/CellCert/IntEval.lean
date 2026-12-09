@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Cert.FieldEvalCore
@@ -279,3 +280,4 @@ theorem finSEnc_spec (cs : List ℤ) (c : ℚ) :
   exact encDiv_spec _ (evalDen_pos cs c)
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

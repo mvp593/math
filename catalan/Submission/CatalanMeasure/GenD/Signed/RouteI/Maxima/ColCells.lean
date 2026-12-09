@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.ColData
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Light
@@ -21,3 +22,4 @@ theorem y_hcells : ∀ i : Fin cellsY.length,cellCheck csY (cellsY.get i) (vsY.g
 #print axioms y_cell0
 #print axioms y_hcells
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.ColCells
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

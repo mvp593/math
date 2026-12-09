@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HFam
 @[expose] public section
@@ -51,3 +52,4 @@ def hpLB (P : Parameters) (hP : Admissible P) : NullityLB P where
 
 end
 end CatalanMeasure.GenD.Uniform.W.Slots
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

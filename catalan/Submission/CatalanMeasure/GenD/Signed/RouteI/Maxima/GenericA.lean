@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.DerivativeExpr
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.Maxima.Light
@@ -264,3 +265,4 @@ theorem cancel_sign (q l : Int) (hq : 0<q) (fs : List (Int × Int)) :
 #print axioms hornerF_eq
 #print axioms cancel_sign
 end CatalanMeasure.GenD.Signed.RouteI.Maxima.GenericA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

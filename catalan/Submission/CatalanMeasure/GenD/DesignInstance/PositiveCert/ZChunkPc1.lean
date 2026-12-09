@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.DesignInstance.PositiveCert.ZDefs
@@ -11,3 +12,4 @@ set_option maxHeartbeats 0
 set_option Elab.async false
 theorem uPcN_c1 : uClenN (((Pc.reverse).drop 40).take 40) uPcN1 = uPcN2 := by decide +kernel
 end CatalanMeasure.GenD.D58.Cert590
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

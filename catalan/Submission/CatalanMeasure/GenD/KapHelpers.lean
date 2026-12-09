@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Interface
@@ -93,3 +94,4 @@ theorem prof_eval_nil (c0 c1 x : ℝ) : (PL.Prof.mk c0 c1 []).eval x = c0 + c1 *
 end
 
 end CatalanMeasure.GenD
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.G16
@@ -133,3 +134,4 @@ end CatalanMeasure.GenD.Signed.RouteI.ChordPair
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ChordPair.hdh_table
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ChordPair.qSum_aDu_eq
 #print axioms CatalanMeasure.GenD.Signed.RouteI.ChordPair.residual_pair_Gd
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

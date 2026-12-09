@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.Parametric.BaseResidues
 public import Submission.OAI.NumberTheory.Catalan.Arithmetic.OddPrimeCentralZetaContraction
@@ -241,3 +242,4 @@ theorem raw_block_reduction (P : Parameters) {p r0 k : ℕ} [hp : Fact p.Prime]
 
 end
 end CatalanMeasure.Parametric
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

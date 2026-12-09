@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.OAI.NumberTheory.Catalan.Energy.BarrierLogRatConstants
@@ -183,3 +184,4 @@ theorem cLog_spec {c d a b q : ℚ} (h : cLog c d a b = some q) :
     _ = _ := by ring
 
 end CatalanMeasure.Cert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

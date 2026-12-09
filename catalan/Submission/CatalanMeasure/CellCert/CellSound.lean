@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.CellCert.Cover
@@ -205,3 +206,4 @@ theorem resSpecS_sound {Pc : List ℤ} {P : List TailQ} (hP : tailsInDisk P = tr
 
 end
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

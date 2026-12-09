@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.Slots.HRows
 public import Submission.CatalanMeasure.GenD.Uniform.Prefix.PhysicalPairs
@@ -103,3 +104,4 @@ theorem hT_pair (hp2 : p ≠ 2) (κ t : ℤ) :
 
 end
 end CatalanMeasure.GenD.Uniform.W.Slots
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

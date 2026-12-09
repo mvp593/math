@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.AngGas
@@ -1022,3 +1023,4 @@ theorem part_neg : Partitioned (reflectL (capSource.gas Sign.neg)) (binsY TL) :=
 end
 
 end CatalanMeasure.GenD.Signed.RouteI.AngMomNeg128
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

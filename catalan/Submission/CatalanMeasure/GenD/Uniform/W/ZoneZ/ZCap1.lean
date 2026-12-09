@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.CellsCap
 public import Submission.CatalanMeasure.GenD.Uniform.W.ZoneZ.ZCellInst2
@@ -104,3 +105,4 @@ theorem cellHypCap_H (hp2 : p ≠ 2) (hc : ¬ p ∣ ZcH) {H : ℕ} (hH : 8 ≤ H
 
 end
 end CatalanMeasure.GenD.Uniform.W.ZoneZ
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

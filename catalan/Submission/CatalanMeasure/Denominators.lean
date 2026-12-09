@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Mathlib.NumberTheory.Chebyshev
@@ -76,7 +77,7 @@ theorem discrepancyNormFactor_natCast_le (i : ℕ) :
 
 /-- A valuation lower bound `-e ≤ v_ℓ(x)` bounds the `ℓ`-part of the denominator of `x`. -/
 theorem padicValNat_den_le_of_padicValRat {ℓ : ℕ} [hℓ : Fact ℓ.Prime] {x : ℚ} {e : ℕ}
-    (h : -(e : ℤ) ≤ padicValRat ℓ x) : _root_.multiplicity ℓ x.den ≤ e := by
+    (h : -(e : ℤ) ≤ padicValRat ℓ x) : padicValNat ℓ x.den ≤ e := by
   by_cases hd : ℓ ∣ x.den
   · have hnum : ¬ (ℓ : ℤ) ∣ x.num := by
       intro hn
@@ -221,3 +222,4 @@ theorem log_denomBound_le {N : ℕ} (hN : 0 < N) :
       exact Real.log_nonneg (by exact_mod_cast hℓ.2.one_lt.le)
 
 end OAI.InternalCatalan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

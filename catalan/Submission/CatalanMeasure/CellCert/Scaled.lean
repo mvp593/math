@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
 public import Submission.CatalanMeasure.Cert.FieldDeriv
@@ -74,3 +75,4 @@ theorem trialSeqS_summable {cs : List ℤ} {tail : List TailQ} (h : tailsInDisk 
   exact mul_le_mul_of_nonneg_left (trialSeqS_abs_le cs tail k) (Nat.cast_nonneg k)
 
 end CatalanMeasure.CellCert
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
