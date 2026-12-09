@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -81,3 +82,4 @@ def work (free n W nA nB nC J : ℕ) :=oMatrix free n W nA nB nC J+nA*2^J*(J+2)
 def arenaFree (free n W nA nB nC J U : ℕ) :=work free n W nA nB nC J+100*(U+2^J+J+1)
 
 end ThreeSum.LightWeightedGlobalColorPreparation
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

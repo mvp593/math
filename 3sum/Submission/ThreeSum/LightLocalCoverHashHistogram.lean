@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightHashHistogram
 
 /-!
@@ -96,3 +97,4 @@ theorem meets {pMain : ℕ} (S : LightHashHistogram.Procs P pMain)
     exact kept₁ a ⟨ha,hrawOut⟩
 
 end ThreeSum.LightLocalCoverHashHistogram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

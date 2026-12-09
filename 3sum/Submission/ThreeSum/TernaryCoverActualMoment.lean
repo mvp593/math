@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverHighMoment
 import Submission.ThreeSum.TernaryLocalParameters
 
@@ -89,3 +90,4 @@ theorem actual_high_moment (m p : ℕ) [Fact p.Prime] (hp : 4 < p)
     pairEvent, leftHash, rightHash, linearHash] using h
 
 end ThreeSum.TernaryCoverActualMoment
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

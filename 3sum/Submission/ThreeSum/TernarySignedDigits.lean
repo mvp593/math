@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Int.Basic
 import Mathlib.Data.Fintype.Pi
@@ -132,3 +133,4 @@ theorem addition_iff_carry {b J x y z : ℕ} (hx : x<b^J) (hy : y<b^J) (hz : z<b
     exact carry_implies_addition hx hy hz hc hd
 
 end ThreeSum.TernarySignedDigits
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBuild
 import Submission.ThreeSum.LightBlockSourceHashes
 
@@ -132,3 +133,4 @@ theorem meets_right {β : Type*} [DecidableEq β] {pMain : ℕ}
   rw [out i hi,right_value o p shift C c sets (fun j => μ (src+j)) e hinput i]
 
 end ThreeSum.LightBlockSourceBuild
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

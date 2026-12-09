@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryFrozenQueryTime
 
 /-! Full recursive execution of the frozen query, with actual coordinate primitives. -/
@@ -152,3 +153,4 @@ theorem meets_core {N pMain pLookup pDigit pZero pErase : ℕ}
       exact hm.mono_time (queryTime_step L T R hK (by omega))
 
 end ThreeSum.LightTernaryFrozenQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

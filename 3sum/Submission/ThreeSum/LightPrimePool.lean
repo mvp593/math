@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPrimality
 import Submission.ThreeSum.PrimeDensity
 import Submission.ThreeSum.WeightedScore
@@ -274,3 +275,4 @@ theorem program_meets
   program_procs.meets hw hd hy hspace hword
 
 end ThreeSum.LightPrimePool
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

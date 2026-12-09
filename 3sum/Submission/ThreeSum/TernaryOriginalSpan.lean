@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryOriginalRowMenu
 
 /-! Literal recursive enumeration of the previous ORIGINAL digit-row span.
@@ -46,3 +47,4 @@ theorem not_mem_values_iff (rows : List V) (v : V) :
   not_congr (mem_values rows v)
 
 end ThreeSum.TernaryOriginalSpan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

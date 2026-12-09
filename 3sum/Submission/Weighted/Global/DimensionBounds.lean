@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 -- Handwritten weighted schedule bridge; upstream snapshot remains unchanged.
 import Submission.Weighted.GlobalParameters
 import Submission.Weighted.GlobalLocalParameters
@@ -84,3 +85,4 @@ theorem query_log_bound {m j : ℕ} (Q : TritWord (fixedLength (j*m)))
   rw [he]
   exact hh
 end ThreeSum.WeightedGlobalDimensionBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

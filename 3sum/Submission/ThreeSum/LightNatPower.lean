@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Lib.Logs
 
 /-!
@@ -78,3 +79,4 @@ theorem program_meets {b e : ℕ} (μ : ℕ → ℤ)
   meets rfl μ he hpow
 
 end ThreeSum.LightNatPower
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

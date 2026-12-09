@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryEntropyRates
 import Submission.ThreeSum.TernaryDimensionBounds
 
@@ -109,3 +110,4 @@ theorem simultaneous_representation_and_ledger (c d : ℕ) :
   exact ⟨c',hc',hg,fixed_representation_eventually c' d⟩
 
 end ThreeSum.TernaryFiniteLedger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

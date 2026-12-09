@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandBankData
 import Submission.ThreeSum.BandRawAFiniteSlices
 
@@ -36,3 +37,4 @@ theorem decoded {μ : ℕ → ℤ} {fL fR : ℕ → ℤ} {base NL NR g h J cut o
   simpa only [SourceBandBankData.first,source_eq_finiteBandPositions] using H.decoded hi hk
 
 end ThreeSum.SourceBandFinite
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankResourceBounds
 import Submission.ThreeSum.LightLocalCoverMagnitude
 
@@ -290,3 +291,4 @@ theorem scaled_word_le (n : ℕ) : scaledWord n ≤ envelope n := by
   omega
 
 end ThreeSum.SharedReportingBankResourceBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

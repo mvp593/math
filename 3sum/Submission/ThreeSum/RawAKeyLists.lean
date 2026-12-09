@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.GlobalKeyOffset
 import Submission.ThreeSum.LocalKeyArraySemantics
 
@@ -147,3 +148,4 @@ theorem raw_wanted_mem {h J : ℕ} {P d : ℤ} {xs : List ℤ}
   simpa only [globalModulus,Nat.cast_pow,RawReporting.wantedOf,tupleKey] using hh
 
 end ThreeSum.RawAKeyLists
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

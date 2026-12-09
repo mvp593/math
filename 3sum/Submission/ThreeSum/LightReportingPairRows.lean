@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPairEnumeration
 import Submission.ThreeSum.LightQueryEnumeration
 import Submission.ThreeSum.LightSubsetEnumerationSetup
@@ -195,3 +196,4 @@ theorem time_bound {L h : ℕ} (hh : 2*h ≤ L) :
   nlinarith
 
 end ThreeSum.LightReportingPairRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

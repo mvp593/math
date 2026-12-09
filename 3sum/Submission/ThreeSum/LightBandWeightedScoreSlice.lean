@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandWeightedScore
 
 /-! # Constant-time exact truncated band lengths for weighted-score calls -/
@@ -49,3 +50,4 @@ theorem program_meets {n g i : ℕ}
   meets rfl hg hi hword
 
 end ThreeSum.LightBandWeightedScoreSlice
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

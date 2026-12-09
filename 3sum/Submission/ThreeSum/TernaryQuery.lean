@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryBank
 
 /-!
@@ -101,3 +102,4 @@ theorem inverseDigit_congr_below (f g : Fin 3 → ℤ) (d : Fin 3)
   · simp [inverseDigit, h 0 (by decide), h 1 (by decide), h 2 (by decide)]
 
 end ThreeSum.TernaryQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

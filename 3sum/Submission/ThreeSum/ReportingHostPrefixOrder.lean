@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPrefixMasks
 import Submission.ThreeSum.ReportingHostPairSegments
 
@@ -97,3 +98,4 @@ theorem maskPair_unique {h J k i j : ℕ} (hk : k ≤ J)
   exact (prefixes_nodup h k).getElem_inj_iff.mp he
 
 end ThreeSum.ReportingHostPrefixOrder
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

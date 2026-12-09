@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPascal
 import Submission.ThreeSum.SubsetAddress
 import Submission.ThreeSumApsp.Lang.Lib.PowTable
@@ -147,3 +148,4 @@ theorem rankProgram_meets {W table powers L k m d : ℕ} (μ : ℕ → ℤ)
   rank_meets rfl μ hw htspace hpspace hword htable hpowers L k m hL hm d hd
 
 end ThreeSum.LightSubsetAddress
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

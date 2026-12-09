@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -93,3 +94,4 @@ theorem meets {lim : Limits} {P : Program}
     rw [hrest x hnot,hprefix x (by omega),hkeepR x (by omega),hkeepL x (by omega)]
 
 end ThreeSum.LightWeightedGlobalQuarticStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

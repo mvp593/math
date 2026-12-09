@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverRegularity
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Tactic
@@ -88,3 +89,4 @@ theorem source_degree_cap {α π : DigitType} {a : TritWord L} (ha : HasType a �
   TernaryCoverRegularity.source_degree_le_prime ha P ((edges_card_le α π).trans hP)
 
 end ThreeSum.TernaryCoverOutputCap
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

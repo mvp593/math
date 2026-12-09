@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceGather
 
 /-!
@@ -148,3 +149,4 @@ theorem time_bound (N n p m U D E : ℕ) :
   omega
 
 end ThreeSum.LightSourceBuild
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.RunningTimes.Sec3.Theorem22.ThreeSumLayout
 import Submission.ThreeSumApsp.RunningTimes.FromClaims.Bounds
 import Submission.ThreeSumApsp.Statements.Exponents
@@ -81,3 +82,4 @@ theorem endStatement_of_uniform_solvers {r : ℚ} (hr : 0 ≤ r)
 
 end
 end ThreeSum.TernaryEndBridge
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

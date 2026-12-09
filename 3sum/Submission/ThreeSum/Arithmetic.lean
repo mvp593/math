@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Int.ModEq
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -351,3 +352,4 @@ theorem early_yes {ι τ : Type*} [Fintype τ] [DecidableEq τ]
   omega
 
 end ThreeSum.Arithmetic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

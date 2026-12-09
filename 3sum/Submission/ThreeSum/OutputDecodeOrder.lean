@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.RadixKeyLists
 import Submission.ThreeSum.GlobalKeyEnumeration
 import Submission.ThreeSumApsp.Util.List
@@ -128,3 +129,4 @@ theorem tuples_getD_indices (base : List α) (da : α) (hm : 0 < base.length)
     simp only [indices,List.map_append,List.map_cons,List.map_nil]
 
 end ThreeSum.OutputDecodeOrder
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

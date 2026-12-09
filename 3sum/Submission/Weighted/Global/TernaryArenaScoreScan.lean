@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -175,3 +176,4 @@ theorem next {I : Input} {A : Inputs} {D : Family (config p r I A 0)}
       exact h.2 j hjlt c
 
 end ThreeSum.WeightedGlobalArenaScoreScan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

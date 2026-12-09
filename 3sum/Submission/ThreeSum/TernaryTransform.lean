@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryEuler
 
 /-! # The compressed coordinate stages compute the binomial source transform -/
@@ -102,3 +103,4 @@ theorem runZeta_eq_binomialZeta {N : ℕ} (coords : List (Fin N))
   rw [runZeta_eq_partial coords h, hall, partial_univ]
 
 end ThreeSum.TernaryTransform
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

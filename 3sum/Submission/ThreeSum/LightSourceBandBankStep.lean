@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandHistSelect
 import Submission.ThreeSum.SourceBandBankLayout
 
@@ -162,3 +163,4 @@ theorem Procs.meets {pMain : ℕ} (C : Procs P pMain)
   exact ⟨stored,fun a ha => (kept' a ha).trans (kept a ha)⟩
 
 end ThreeSum.LightSourceBandBankStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

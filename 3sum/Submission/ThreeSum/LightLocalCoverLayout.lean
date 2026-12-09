@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverBuild
 
 /-! # A packed layout for the complete local-cover constructor -/
@@ -56,3 +57,4 @@ theorem build_meets {lim : Limits} {P : Program} {d pMain : ℕ}
     le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl ((Nat.le_max_right ..).trans hspace) hword
 
 end ThreeSum.LightLocalCoverLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

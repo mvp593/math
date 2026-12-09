@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWantedRadix
 
 namespace ThreeSum.TernaryWantedCanonical
@@ -52,3 +53,4 @@ theorem wantedCodes_bound (p : ℤ) (raws : List ℤ) (digits : List ℕ) (R : �
     exact (ih _ _ _ hz).trans (codeLimit_child hN (hdigits i (mem_localBucket _ _ _ _ |>.mp hi).1))
 
 end ThreeSum.TernaryWantedCanonical
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

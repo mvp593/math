@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorSourcesCosts
 import Submission.ThreeSum.SourceFiniteRetention
 
@@ -92,3 +93,4 @@ theorem program_meets {μ : ℕ → ℤ} {free av ae bv be cv ce tables rec vals
     sources,cover,wanted,kept⟩
 
 end ThreeSum.LightEncodedColorFiniteSources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

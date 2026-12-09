@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionMenuMatrix
 
 namespace ThreeSum.LightExtensionMenuMatrix
@@ -137,3 +138,4 @@ theorem cell_word_after_ctx (C : LightExtensionQuotientPredicate.Layout) (q ctx 
   simpa using cell_word_polynomial C q 0 hsize
 
 end ThreeSum.LightExtensionMenuMatrix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

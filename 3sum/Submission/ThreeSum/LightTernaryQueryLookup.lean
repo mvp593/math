@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryLookup
 
 /-!
@@ -79,3 +80,4 @@ theorem time_bound (L : ℕ) : time L ≤ 300*(L+1) := by
   omega
 
 end ThreeSum.LightTernaryQueryLookup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

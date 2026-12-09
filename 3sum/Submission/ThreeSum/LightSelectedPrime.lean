@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPrimePool
 import Submission.ThreeSum.LocalCoverBounds
 import Submission.ThreeSumApsp.Lang.Lib.Sqrt
@@ -143,3 +144,4 @@ theorem time_bound (N : ℕ) : time N ≤ 6000*(N+2)^3 := by
   omega
 
 end ThreeSum.LightSelectedPrime
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

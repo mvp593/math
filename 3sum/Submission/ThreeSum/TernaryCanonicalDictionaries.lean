@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryFixedDictionaries
 import Submission.ThreeSum.LightTernaryParallelDictionaries
 import Submission.ThreeSum.TernaryWantedLittleEndian
@@ -95,3 +96,4 @@ theorem program_meets (right : Bool)
     (fun r _ => mapCode_bound r) hw0 hw1 hw2 hd
 
 end ThreeSum.TernaryCanonicalDictionaries
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

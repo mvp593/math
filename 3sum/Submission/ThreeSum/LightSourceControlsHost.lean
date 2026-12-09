@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceControlsProgram
 import Submission.ThreeSum.SourceBandHostCosts
 
@@ -145,3 +146,4 @@ theorem Procs.meets {pMain : ℕ} (C : Procs P pMain)
     exact (keptSource _ (ha.trans_le hbaseSource)).trans (keptControl a ha)
 
 end ThreeSum.LightSourceControlsHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

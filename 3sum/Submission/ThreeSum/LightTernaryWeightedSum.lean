@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLookupSum
 
 /-! # Actual signed indirect sum with ternary coordinate weights -/
@@ -113,3 +114,4 @@ theorem meets_on_keys {p ws ks table n pcount U : ℕ}
 def program : Program := [body]
 
 end ThreeSum.LightTernaryWeightedSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

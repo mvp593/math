@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -133,3 +134,4 @@ theorem actual_relation_mem {d : ℕ} {σ : Type*} (columns : σ → Fin d → F
   exact mem_image.mpr ⟨_, span_mem_possibleSpans columns, rfl⟩
 
 end ThreeSum.TernaryCoverRelations
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

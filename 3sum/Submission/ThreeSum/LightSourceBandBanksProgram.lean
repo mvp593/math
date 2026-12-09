@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandBanks
 import Submission.ThreeSum.LightBlockSourceBatchProgram
 
@@ -29,3 +30,4 @@ def programProcs : LightSourceBandBanks.Procs program 49 :=
 theorem program_length : program.length=50 := rfl
 
 end ThreeSum.LightSourceBandBanksProgram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

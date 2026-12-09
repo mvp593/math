@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedPotential
 
 /-! The initial paired score is paid from actual original requester/carry
@@ -58,3 +59,4 @@ theorem initial_fourth_bound {P G : Type*} [Fintype P] [Fintype G]
     _ = _ := by rw [show 8*K+5=(8*K+4)+1 by omega,pow_succ]; ring
 
 end ThreeSum.TernaryPairedInitial
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

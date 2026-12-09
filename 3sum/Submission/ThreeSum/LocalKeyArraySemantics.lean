@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.OutputKeyMasks
 import Submission.ThreeSum.LightLocalKeys
 
@@ -92,3 +93,4 @@ theorem meets_original {pMain h masks maps dst free : ℕ} {μ : ℕ → ℤ}
   exact ⟨seg_localKeys hout,hkeep⟩
 
 end ThreeSum.LocalKeyArraySemantics
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

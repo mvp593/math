@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryParameters
 import Submission.ThreeSum.TernaryBank
 import Submission.ThreeSum.TernaryLocalParameters
@@ -99,3 +100,4 @@ theorem query_log_bound {m j : ℕ} (Q : TritWord (fixedLength (j*m)))
   linarith
 
 end ThreeSum.TernaryDimensionBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

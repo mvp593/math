@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverRankFibers
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -138,3 +139,4 @@ theorem pair_step_count (left right : E → ι → K) (prior : Z → ι → X) (
     _ = _ := by simp
 
 end ThreeSum.TernaryCoverPairStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandPreprocessing
 
 /-!
@@ -120,3 +121,4 @@ theorem count_square_bound (a b c g : ℕ) :
 theorem program_length : program.length = 20 := by decide
 
 end ThreeSum.LightBandPreprocessing
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

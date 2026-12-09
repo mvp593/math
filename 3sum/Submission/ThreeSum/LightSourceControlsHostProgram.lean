@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceControlsHost
 
 /-! # Closed original source program with computed bank dimensions -/
@@ -46,3 +47,4 @@ def programProcs : LightSourceControlsHost.Procs program 79 := ⟨78,64,controlP
 theorem program_length : program.length=80 := rfl
 
 end ThreeSum.LightSourceControlsHostProgram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

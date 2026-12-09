@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Convex.Deriv
@@ -563,3 +564,4 @@ theorem all_costs_lt_target :
   exact lt_of_le_of_lt (all_costs_le_certificate t ht) certificate_lt_target
 
 end ThreeSum.Parameters
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

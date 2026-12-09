@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankResourceBoundsScales
 
 /-!
@@ -79,3 +80,4 @@ theorem resources_of_ok {lim : Light.Limits} {n U free NB NC d : ℕ}
 
 end
 end ThreeSum.SharedReportingBankResourceBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

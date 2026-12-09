@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSubsetAddress
 
 /-!
@@ -96,3 +97,4 @@ theorem program_meets (xs : List ℕ) (base : ℕ) (μ : ℕ → ℤ)
   meets rfl base μ hw hspace hvalues
 
 end ThreeSum.LightFiniteTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

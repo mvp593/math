@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandBanksProgram
 import Submission.ThreeSum.SourceBandPairCosts
 
@@ -152,3 +153,4 @@ theorem space_le_encoderCount {base NL NR n : ℕ} (hn : 0 < n) (hNL : NL ≤ n)
   omega
 
 end ThreeSum.SourceBandBanksCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

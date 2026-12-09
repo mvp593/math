@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.FiniteMomentZeroDetector
 import Mathlib.Data.Finset.Sort
 
@@ -81,3 +82,4 @@ theorem support_representation (mode mass : P → ℤ) (hm : ∀ a, 0<mass a)
   exact ne_of_gt (weights_positive mode mass hm i)
 
 end ThreeSum.TernaryPhysicalMomentSupport
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

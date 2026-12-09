@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorLayout
 import Submission.ThreeSum.EncodedColorParameterData
 import Submission.ThreeSum.EncodedColorPrimeCosts
@@ -65,3 +66,4 @@ theorem heads_read {μ : ℕ → ℤ} {free n g : ℕ} (H : Seg μ free (normali
   · simpa [normalizedHeads] using h 7 (by omega)
 
 end ThreeSum.EncodedColorNormalizedData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

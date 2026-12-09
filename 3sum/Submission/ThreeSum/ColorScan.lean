@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ColorParameters
 
 /-! # Correctness of a prefix of the literal coloring family -/
@@ -40,3 +41,4 @@ theorem hit_complete {n W : ℕ} (x : Fin n → ℤ) (hn : n ≤ 2^W) :
     exact ⟨i,hi,hi,hx⟩
 
 end ThreeSum.ColorScan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

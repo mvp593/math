@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightScaleArray
 import Submission.ThreeSum.LightSubsetAddress
 import Submission.ThreeSum.BlockIndex
@@ -233,3 +234,4 @@ theorem time_bound (J L : ℕ) : time J L ≤ 300*(J+1)*(L+1) := by
   nlinarith
 
 end ThreeSum.LightBlockCoefficients
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

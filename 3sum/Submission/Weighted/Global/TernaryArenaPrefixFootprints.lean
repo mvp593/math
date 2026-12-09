@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -512,3 +513,4 @@ theorem fixed_capacity_constants {p m F M b : ℕ} [Fact p.Prime]
   exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
 
 end ThreeSum.WeightedGlobalArenaPrefixFootprints
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySignedRow
 
 /-! Executed carry correction of an original requester digit row. -/
@@ -123,3 +124,4 @@ theorem meets {pMain pLinear : ℕ}
 def program : Program := [body 1,LightArray.linearBody]
 
 end ThreeSum.LightTernaryCarryApply
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

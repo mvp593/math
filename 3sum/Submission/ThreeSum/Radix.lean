@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Int.ModEq
 import Mathlib.Data.Finset.Card
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -132,3 +133,4 @@ theorem radix_cover_and_cap (p : ℤ) (hp : p ≠ 0) (left right : Ω → ℤ) (
     representations_card_le p left right B hcap j a b⟩
 
 end ThreeSum.Radix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

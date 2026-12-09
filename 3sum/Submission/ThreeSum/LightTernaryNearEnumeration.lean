@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryEnumeration
 import Submission.ThreeSum.TernaryNearEnumeration
 
@@ -214,3 +215,4 @@ theorem time_bound (qs : List ℕ) (D : ℕ) :
   Nat.mul_le_mul_left 900 (visits_le qs D)
 
 end ThreeSum.LightTernaryNearEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

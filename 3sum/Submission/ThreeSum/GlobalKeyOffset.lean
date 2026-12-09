@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.GlobalKeyEnumeration
 import Submission.ThreeSum.LightOriginalOffset
 import Submission.ThreeSum.RawReporting
@@ -85,3 +86,4 @@ theorem wantedCount_eq_divisibility (p : ℕ) (left : List ℤ) (h J : ℕ) (d :
   simp only [wantedCount,residue_relation_iff]
 
 end ThreeSum.GlobalKeyOffset
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

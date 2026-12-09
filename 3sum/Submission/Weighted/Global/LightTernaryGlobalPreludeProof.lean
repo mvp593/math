@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -278,3 +279,4 @@ theorem meets {lim : Limits} {M b p K κ n free depth : ℕ} [Fact p.Prime]
       hScalesKeep x (Or.inl (by unfold params; omega))]
 
 end ThreeSum.LightWeightedGlobalGlobalPreludeProof
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

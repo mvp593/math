@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandCandidateRows
 import Submission.ThreeSum.BandPartition
 import Submission.ThreeSum.LightPrimeChain
@@ -147,3 +148,4 @@ theorem sum_scores_le_log (primes : ℕ → ℕ) (s q nA nB nC g y U : ℕ)
     hy hprime hinj hlo hA hB hC
 
 end ThreeSum.BandWeightedScore
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.KaratsubaInterface
 
 /-!
@@ -66,3 +67,4 @@ theorem program_meets {p : ℕ} (μ : ℕ → ℤ) (hp : 0 < p)
   meets rfl μ hp hword
 
 end ThreeSum.LightCapacity
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

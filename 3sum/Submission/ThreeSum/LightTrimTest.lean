@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! # The exact local retained-edge test -/
@@ -56,3 +57,4 @@ theorem meets {p x l r b : ℕ} (hp : P[p]? = some body) (μ : ℕ → ℤ)
 def program : Program := [body]
 
 end ThreeSum.LightTrimTest
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

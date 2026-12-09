@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryOriginalSpan
 
 /-! Range-ordered field coefficients for the actual span catalog constructor. -/
@@ -47,3 +48,4 @@ theorem representative_axpy [NeZero p] (a : ℕ) (row old : Fin J → ZMod p) (i
   rw [←he,ZMod.val_natCast]
 
 end ThreeSum.TernaryOriginalSpanCatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

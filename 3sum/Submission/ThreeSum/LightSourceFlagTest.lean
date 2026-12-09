@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! # Independent cardinality-and-bucket trimming test -/
@@ -49,3 +50,4 @@ theorem meets {p card required count cap : ℕ} (hp : P[p]? = some body) (μ : �
 def program : Program := [body]
 
 end ThreeSum.LightSourceFlagTest
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

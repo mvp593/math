@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverRetention
 import Submission.ThreeSum.LightGlobalKeys
 
@@ -179,3 +180,4 @@ def programProcs : Procs program 67 := ⟨52,53,coverProcs,keyProcs,rfl⟩
 theorem program_length : program.length=68 := rfl
 
 end ThreeSum.LightCoverKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

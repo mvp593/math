@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySourceKeys
 
 /-!
@@ -119,3 +120,4 @@ theorem time_bound (L count bank : ℕ) :
   nlinarith
 
 end ThreeSum.LightTernarySourceHistogram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

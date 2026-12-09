@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightThreeSumColorDriver
 import Submission.ThreeSum.ThreeSumParameterResources
 
@@ -138,3 +139,4 @@ theorem full_poly_need {colorNeed : ℕ→ℕ→Need} (H : PolyNeed colorNeed) :
 
 end
 end ThreeSum.ThreeSumColorDriverResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

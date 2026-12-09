@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BoxStages
 
 /-! # Derived integer bounds for signed sparse-box sums -/
@@ -28,3 +29,4 @@ theorem boxSum_abs_le {L cut U : ℕ} (flags free : Finset (Fin L))
     _ ≤ _ := by exact_mod_cast hmul
 
 end ThreeSum.BoxBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

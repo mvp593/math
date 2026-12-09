@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverInit
 import Submission.ThreeSum.LightLocalCoverResources
 
@@ -136,3 +137,4 @@ theorem program_meets_search {lim : Limits} {d n free : ℕ} {μ : ℕ → ℤ}
   meets_search LightLocalCoverInit.programProcs hh hw hd hspace hword
 
 end ThreeSum.LightLocalCoverInitResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

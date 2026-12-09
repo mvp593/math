@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostLevelData
 import Submission.ThreeSum.LightReportingCatalogIndex
 
@@ -83,3 +84,4 @@ theorem Tables.reporting {β γ : Type*} [Fintype β] [Fintype γ]
   ⟨H.index,H.pointers,H.boxes⟩
 
 end ThreeSum.SharedReportingBankData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

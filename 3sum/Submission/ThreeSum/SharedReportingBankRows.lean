@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankLevels
 import Submission.ThreeSum.SharedReportingBankSourceBounds
 
@@ -158,3 +159,4 @@ theorem Done.append {μ ν : ℕ → ℤ} {record base h J K NB NC g s i j q : �
     simpa only [← hq] using Hnew
 
 end ThreeSum.SharedReportingBankRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

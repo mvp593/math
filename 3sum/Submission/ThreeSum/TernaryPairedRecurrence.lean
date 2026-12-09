@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Tactic
 
 /-! Exact division-free iteration of the selected paired and collision
@@ -89,3 +90,4 @@ theorem scaled_step_iff (a b old next sOld sNext : ℕ)
     exact Nat.mul_le_mul_left _ h
 
 end ThreeSum.TernaryPairedRecurrence
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.PolynomialResources
 import Submission.ThreeSum.ArithmeticStageBounds
 import Submission.ThreeSum.LightBruteThreeSum
@@ -168,3 +169,4 @@ theorem poly_need (hf : Light.PolyNeed fastNeed) (κ cutoff : ℕ) : Light.PolyN
 
 end
 end ThreeSum.TernaryHybridResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPrefixOrder
 import Submission.ThreeSum.BinarySearch
 import Submission.ThreeSum.LightReportingPrefixCatalog
@@ -148,3 +149,4 @@ theorem prefix_count_le_pow {h J k : ℕ} (hk : k ≤ J) :
     _ ≤ 2^(2*(J*(512*h))) := Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hk))
 
 end ThreeSum.ReportingHostPackedCatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

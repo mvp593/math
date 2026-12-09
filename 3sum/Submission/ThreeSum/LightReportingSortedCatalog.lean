@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingPackKeys
 import Submission.ThreeSumApsp.Lang.Lib.MergeSort
 
@@ -92,3 +93,4 @@ theorem time_bound (W n : ℕ) : time W n ≤ 200*(W+1)+200*(n+1)*(Nat.clog 2 n+
   nlinarith
 
 end ThreeSum.LightReportingSortedCatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

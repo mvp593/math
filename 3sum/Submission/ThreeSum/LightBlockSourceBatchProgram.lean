@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceBatch
 import Submission.ThreeSum.LightBlockSourceRetainedProgram
 
@@ -58,3 +59,4 @@ theorem time_bound {count h J cut : ℕ} (hcut : cut ≤ J*(512*h)) :
     _ = _ := by ring
 
 end ThreeSum.LightBlockSourceBatchProgram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

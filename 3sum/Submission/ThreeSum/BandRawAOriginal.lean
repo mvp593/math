@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandRawAScore
 import Submission.ThreeSum.LightSortedBands
 
@@ -114,3 +115,4 @@ theorem original_equation_sound {originalA originalB originalC A B C : List ℤ}
   exact ⟨_,ha,_,hb,_,hc,heq⟩
 
 end ThreeSum.BandRawA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

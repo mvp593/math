@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Lib.Logs
 
 /-! # Structural safety for the fixed scalar expressions of the cubic switch -/
@@ -76,3 +77,4 @@ theorem scalar_safe {lim : Limits} {B : ℕ} (hB : 2 ≤ B) (σ : State)
     exact ⟨ia he.1 hwA,ib he.2 hwB,(scalar_bound hB σ hvars (.op o a b) he).trans hword⟩
 
 end ThreeSum.LightSwitchScalar
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

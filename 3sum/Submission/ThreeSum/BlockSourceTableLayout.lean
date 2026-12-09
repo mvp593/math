@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceTableLayout
 import Submission.ThreeSum.BlockIndexedQuery
 
@@ -38,3 +39,4 @@ theorem right_tableAt {β : Type*} [Fintype β] [DecidableEq β]
   exact hread
 
 end ThreeSum.BlockSourceTableLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

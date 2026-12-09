@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverTables
 import Submission.ThreeSum.LightWeightGather
 
@@ -185,3 +186,4 @@ def programProcs : Procs program 0 :=
     ⟨14,21,24,rfl,⟨22,17,23,rfl,rfl,rfl,rfl⟩,rfl,rfl⟩,⟨26,rfl,rfl⟩,rfl⟩
 
 end ThreeSum.LightLocalCoverHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

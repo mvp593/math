@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryProjectionCells
 import Submission.ThreeSum.TernaryCoverLocal
 import Mathlib.Tactic
@@ -58,3 +59,4 @@ theorem mixedFiber_generic_card_le_one [Fact p.Prime] (α π : DigitType)
   exact Prod.ext (funext fun i => (hpair i).1) (funext fun i => (hpair i).2)
 
 end ThreeSum.TernaryCoverGenericProjection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

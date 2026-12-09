@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySourceHost
 import Submission.ThreeSum.TernaryWeightedPhysicalSources
 import Submission.ThreeSum.TernaryCodeSemantics
@@ -153,3 +154,4 @@ theorem factor_physical (S : Finset (ℕ × ℕ)) (enumeration : ℕ → TritWor
   · simp [he]
 
 end ThreeSum.TernarySourceHostModel
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

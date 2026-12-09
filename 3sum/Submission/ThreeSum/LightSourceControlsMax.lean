@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightNatPower
 
 /-! # Scalar maximum for exact shared-bank dimensions -/
@@ -28,3 +29,4 @@ theorem meets {p a b : ℕ} (hp : P[p]?=some body) (μ : ℕ → ℤ)
 def program : Program := [body]
 
 end ThreeSum.LightSourceControlsMax
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

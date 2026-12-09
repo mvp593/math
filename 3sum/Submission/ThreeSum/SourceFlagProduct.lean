@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Tactic
@@ -51,3 +52,4 @@ theorem product_eq_indicator (flag : ℕ → ℕ) (n : ℕ) (p : Prop) [Decidabl
     omega
 
 end ThreeSum.SourceFlagProduct
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

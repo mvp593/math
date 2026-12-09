@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCanonicalFibers
 
 namespace ThreeSum.TernaryWantedDictionaryFiber
@@ -69,3 +70,4 @@ theorem source_values_fiber_cap {L p : ℕ} [Fact p.Prime]
     (local_native_cap right maps B hp) J x
 
 end ThreeSum.TernaryWantedDictionaryFiber
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

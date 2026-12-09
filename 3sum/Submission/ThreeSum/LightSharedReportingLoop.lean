@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankData
 
 /-! # Counting loops with the sum of the actual per-index budgets -/
@@ -65,3 +66,4 @@ theorem forSum {lim : Limits} {P : Program} {d : ℕ}
     exact lt_irrefl _
 
 end ThreeSum.LightSharedReportingLoop
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

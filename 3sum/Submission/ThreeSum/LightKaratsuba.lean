@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.KaratsubaBounds
 import Submission.ThreeSum.LightArray
 import Submission.ThreeSumApsp.Lang.Lib.Logs
@@ -662,3 +663,4 @@ theorem program_meets (hw : (lim.space : ℤ) ≤ lim.word)
 end CompleteProcedure
 
 end ThreeSum.LightKaratsuba
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

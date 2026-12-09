@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSpanAxpy
 
 /-! Actual coefficient-by-old-row expansion of a span catalog, without coefficient-code division. -/
@@ -201,3 +202,4 @@ def program : Program := [body 1,LightSpanCatalogBlock.body 2,LightSpanAxpy.body
   LightPrimeCoefficient.mulAddBody 4,LightSmallDivide.body]
 
 end ThreeSum.LightSpanCatalogStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

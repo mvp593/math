@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -28,3 +29,4 @@ theorem optimized_solvedInTime_384055881637_200000000000 :
     weighted_ternary_hybrid_solves P,P.hybrid_polyNeed,by simpa only [Rat.cast_div,Rat.cast_ofNat] using P.hybrid_time_target⟩
 
 end ThreeSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

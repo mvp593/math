@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankData
 
 /-!
@@ -145,3 +146,4 @@ theorem program_meets {lim : Limits} {μ : ℕ → ℤ}
     exact hkeepCatalog a ha
 
 end ThreeSum.LightSharedReportingEntry
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

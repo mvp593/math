@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPrimeCoefficient
 import Submission.ThreeSum.LightCoefficientDecode
 
@@ -72,3 +73,4 @@ theorem meets {proc pMulAdd pDivide srcA srcB dst n p : ℕ}
   case bound => rintro j _ _ _ ⟨r,ν,rfl,_,_⟩; light_side
 
 end ThreeSum.LightPrimeAddArray
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

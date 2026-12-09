@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionQuotientPredicate
 import Submission.ThreeSum.LightPairSearchProgram
 
@@ -82,3 +83,4 @@ theorem program_meets (C : Layout) {ctx q depth : ℕ}
     exact (hkeep a ha).trans (hν a ha)
 
 end ThreeSum.LightExtensionQuotientSearch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

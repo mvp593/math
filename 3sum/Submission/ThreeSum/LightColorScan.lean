@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ColorScan
 import Submission.ThreeSum.LightColorParametersCosts
 
@@ -106,3 +107,4 @@ theorem Procs.meets {pMain src n params free W colorTime colorDepth : ℕ}
       · omega
 
 end ThreeSum.LightColorScan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

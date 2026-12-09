@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Weighted.Cache
 import Submission.Weighted.NearEnumeration
 import Submission.Weighted.NearBankEnumeration
@@ -173,3 +174,4 @@ theorem work_gibbs_counts {N : ℕ} (T : ℕ) (coords : List (Fin N))
 #print axioms work_le_visits
 #print axioms work_le_enumerated_queries
 end ThreeSum.WeightedFrozenQueryCost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

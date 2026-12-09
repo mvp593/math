@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryWantedQuery
 import Submission.ThreeSum.LightTernaryNearSetup
 
@@ -62,3 +63,4 @@ theorem ready {lim : Limits} {N rows : ℕ} {c : Config} {μ : ℕ→ℤ}
     hnearRows := hnearRows }
 
 end ThreeSum.LightTernaryQueryPlan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

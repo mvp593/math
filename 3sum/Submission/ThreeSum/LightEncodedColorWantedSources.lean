@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightEncodedColorFiniteSources
 
 /-! # Execute wanted records and shared original source banks consecutively -/
@@ -117,3 +118,4 @@ theorem program_meets {μ : ℕ → ℤ} {a free av ae bv be cv ce tables rec va
     exact (kept' q (hq.trans_le hbase)).trans (kept q hq)
 
 end ThreeSum.LightEncodedColorWantedSources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixTable
 
 /-!
@@ -200,3 +201,4 @@ theorem time_bound {W V cut offset : ℕ} (hfit : offset+V ≤ W) (hcut : cut �
   nlinarith
 
 end ThreeSum.LightReportingSuffixSetup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

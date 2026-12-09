@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOutputDecodeDigits
 import Submission.ThreeSum.TernaryCarryCode
 import Submission.ThreeSum.LightNatPower
@@ -299,3 +300,4 @@ theorem space_bound (work J : ℕ) : space work (2^J)≤work+J+3 := by
   omega
 
 end ThreeSum.LightTernaryCarryCodes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

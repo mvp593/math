@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverPairStep
 import Mathlib.Data.Fin.Tuple.Basic
 
@@ -104,3 +105,4 @@ theorem tupleSet_card_le (left right : E → ι → K) (P : ℕ)
         rw [← pow_add, rank_increment, ← hdim]
 
 end ThreeSum.TernaryCoverTupleCount
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

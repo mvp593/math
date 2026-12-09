@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -146,3 +147,4 @@ theorem right_key_collisions (A : Inputs) (s : State (p := p) A) (r q U radix : 
   exact key_collisions A s r q (right U radix A.J C)
 
 end ThreeSum.WeightedGlobalArenaSelectedSigned
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

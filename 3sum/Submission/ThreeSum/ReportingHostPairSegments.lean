@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingPairRows
 
 /-! # The constructed local pair arrays are aligned segments in one exact record order -/
@@ -103,3 +104,4 @@ theorem program_meets {lim : Limits} {μ : ℕ → ℤ} {L h srcS dstL dstR work
     rightMasks_of_rows (by intro i hi j hj; exact (hout i hi j hj).2),hkeep⟩
 
 end ThreeSum.ReportingHostPairSegments
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

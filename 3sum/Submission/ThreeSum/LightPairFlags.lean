@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBooleanDot
 import Submission.ThreeSum.LightSmallDivide
 import Submission.ThreeSum.LightTrimTest
@@ -276,3 +277,4 @@ theorem time_bound (L n : ℕ) : time L n ≤ 500*(n*n)*(L+n+1)+30 := by
   nlinarith
 
 end ThreeSum.LightPairFlags
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -130,3 +131,4 @@ theorem polyNeed {J count V sourceU : ℕ→ℕ} {a b c e : ℝ}
     simp only [need,pow_zero,mul_one,le_refl]
 
 end ThreeSum.WeightedGlobalTensorWordResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

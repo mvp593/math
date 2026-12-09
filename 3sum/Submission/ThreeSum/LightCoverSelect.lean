@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightCoverScores
 import Submission.ThreeSum.IndexedGreedy
 
@@ -102,3 +103,4 @@ theorem program_meets
     hmatrix hactiveValue hword
 
 end ThreeSum.LightCoverSelect
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

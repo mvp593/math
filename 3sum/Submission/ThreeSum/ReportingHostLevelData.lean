@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingCatalogQuery
 import Submission.ThreeSum.LightReportingFrontierStep
 
@@ -131,3 +132,4 @@ theorem query_meets {lim : Limits} {μ : ℕ→ℤ} {h J k baseL baseR maskBase 
     HW.word HW.lookup HW.values HW.t HW.cut HW.flags HS.left HS.right HC.index HC.pointers HC.boxes hd
 
 end ThreeSum.ReportingHostLevelData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

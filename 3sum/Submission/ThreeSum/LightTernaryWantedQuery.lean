@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryNearPair
 import Submission.ThreeSum.LightTernaryFrozenQueryPhysical
 import Submission.ThreeSum.LightTernaryBankAssembly
@@ -172,3 +173,4 @@ theorem weighted_count_spec {N a b pMain d t : ℕ} (argv : List ℤ) (μ : ℕ�
   exact LightTernaryFrozenQuery.stageValue_count f g hf hg Q hQ
 
 end ThreeSum.LightTernaryWantedQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryEulerRow
 
 /-!
@@ -199,3 +200,4 @@ theorem meets {pMain pFill pRow pSum pDivide pNaturalDivide N rows ws ks ranks v
     exact ⟨rfl,H⟩
 
 end ThreeSum.LightTernaryEulerScan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

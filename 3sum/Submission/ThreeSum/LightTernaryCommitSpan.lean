@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 namespace ThreeSum.LightTernaryCommitSpan
@@ -30,3 +31,4 @@ theorem program_meets {lim : Limits} {oldCatalog newCatalog J rows d : ℕ}
   simpa only [Nat.add_assoc] using hv.1 (J*k+i) hindex
 
 end ThreeSum.LightTernaryCommitSpan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Karatsuba
 import Mathlib.Data.List.GetD
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -118,3 +119,4 @@ theorem multiply_coeffBound {as bs : List ℤ} {k : ℕ} {U : ℤ}
   exact product_coeff_bound ha hb hA hB j
 
 end ThreeSum.Karatsuba
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -131,3 +132,4 @@ theorem polyNeed (m p F M : ℕ) (hM : 1<M) : PolyNeed (need m p F M) := by
   exact (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left hx 2)).trans (by nlinarith)
 
 end ThreeSum.WeightedGlobalArenaArgumentBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

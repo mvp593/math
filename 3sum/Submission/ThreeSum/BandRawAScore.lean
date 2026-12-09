@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandRawAProduct
 
 /-!
@@ -113,3 +114,4 @@ theorem physical_weighted_bound (primes : ℕ → ℕ) (aux q nA nB nC g : ℕ)
   exact BandWeightedScore.score_bound primes aux q nA nB nC g A B C rs hprime hinj
 
 end ThreeSum.BandRawA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

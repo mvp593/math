@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPairSearch
 
 namespace ThreeSum.LightPairSearch
@@ -82,3 +83,4 @@ theorem first_pair_spec (q : ℕ) (hq : 0<q) (good : ℕ → ℕ → Prop) [Deci
     exact hmin _ hlt ((goodCode_pair q u v hq hv good).mpr hg)
 
 end ThreeSum.LightPairSearch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

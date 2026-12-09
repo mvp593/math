@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -222,3 +223,4 @@ theorem prepared_seed {p m F j n U0 a b scale seedCount newSpan : ℕ} (I : Inpu
   convert hh using 1 <;> simp only [inputs,pow_succ,Nat.pow_two] <;> congr 1 <;> ring
 
 end ThreeSum.WeightedGlobalArenaPrefixPrepare
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

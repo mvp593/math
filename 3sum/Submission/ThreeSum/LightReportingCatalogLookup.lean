@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPackedCatalog
 import Submission.ThreeSum.LightBandLookup
 import Submission.ThreeSumApsp.Lang.Lib.Emod
@@ -156,3 +157,4 @@ theorem program_meets {μ : ℕ → ℤ} {W n src work i d : ℕ} {S : List ℤ}
   exact (hkeepEmod j hj).trans (hkeepPowers j (Or.inl hj))
 
 end ThreeSum.LightReportingCatalogLookup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

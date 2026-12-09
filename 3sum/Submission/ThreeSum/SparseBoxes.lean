@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -607,3 +608,4 @@ theorem sparse_query_identity_enumerated (q : Finset α) (t : ℕ)
   simpa only [explicitLeaves_eq_filter] using sparse_query_identity q t weight
 
 end ThreeSum.SparseBoxes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

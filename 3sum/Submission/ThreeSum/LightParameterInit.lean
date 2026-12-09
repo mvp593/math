@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightScales
 import Submission.ThreeSum.LightLocalParameters
 import Submission.ThreeSum.LightGlobalSizes
@@ -210,3 +211,4 @@ theorem program_meets {μ : ℕ → ℤ} {n dst work : ℕ}
         KeptBut μ μ' work dst 19) := procs.meets hw hd hout hspace hword
 
 end ThreeSum.LightParameterInit
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

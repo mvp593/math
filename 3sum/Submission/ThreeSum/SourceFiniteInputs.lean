@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightGuardedWanted
 import Submission.ThreeSum.LightBandRawAColor
 import Submission.ThreeSum.SourceBandFinite
@@ -67,3 +68,4 @@ theorem wanted_shift_read {μ : ℕ → ℤ} {free M P h J : ℕ} [NeZero M] {xs
   H.2.2.2.1
 
 end ThreeSum.SourceFiniteInputs
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

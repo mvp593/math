@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSharedReportingLevels
 import Submission.ThreeSum.SharedReportingBankSourceBounds
 
@@ -77,3 +78,4 @@ theorem program_meets {lim : Limits} {μ : ℕ → ℤ} {fB fC : ℕ → ℤ}
   exact ⟨rfl,hbuilt,hkeep,hkeepBlock⟩
 
 end ThreeSum.LightSharedReportingPair
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

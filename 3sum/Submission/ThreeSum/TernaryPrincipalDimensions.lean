@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryFiniteLedger
 
 /-! Exact radix ceiling overhang for principal physical dimensions.
@@ -195,3 +196,4 @@ theorem incidence_dimension_expression_bound {m n j : ℕ} (hm : 0 < m) (hn : 1 
     _ = _ := by rw [← incidence_charge_eq hm,Real.rpow_add hnR,Real.rpow_one]; ring
 
 end ThreeSum.TernaryPrincipalDimensions
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

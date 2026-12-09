@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! # Actual pointwise product of the two compressed source banks -/
@@ -39,3 +40,4 @@ theorem meets {p a b dst n U V : ℕ} (hprog : P[p]? = some body)
 def program : Program := [body]
 
 end ThreeSum.LightTernaryProduct
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

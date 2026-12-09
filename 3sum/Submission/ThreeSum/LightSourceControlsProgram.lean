@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceControls
 
 /-! # Closed source-dimension control program -/
@@ -17,3 +18,4 @@ def programProcs : LightSourceControls.Procs program 13 :=
 theorem program_length : program.length=14 := rfl
 
 end ThreeSum.LightSourceControlsProgram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

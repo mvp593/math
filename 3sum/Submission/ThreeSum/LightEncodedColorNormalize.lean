@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorNormalizedData
 import Submission.ThreeSum.LightEncodedColorLayout
 import Submission.ThreeSum.LightColorParametersCosts
@@ -186,3 +187,4 @@ theorem program_meets {μ : ℕ → ℤ} {src n params row free U : ℕ}
     exact (keptCount i (by omega)).trans ((keptColor i (by unfold colors; omega)).trans (keptLayout i hi))
 
 end ThreeSum.LightEncodedColorNormalize
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

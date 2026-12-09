@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightRadixRows
 
 /-!
@@ -213,3 +214,4 @@ theorem program_meets {src dst p U J d : ℕ} {μ : ℕ → ℤ}
   meets rfl rfl rfl base hw hsrc hm hbound J d μ hspace hword hd hread
 
 end ThreeSum.LightRadixKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.Card
@@ -72,3 +73,4 @@ theorem occurrence_card_le {C I : Type*} [Fintype I] [DecidableEq I]
     _ = Fintype.card I * cap := by simp
 
 end ThreeSum.TernaryCoverRetained
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryBankResources
 
 /-! Actual source-group stage-0 copies followed by the closed bank assembler. -/
@@ -88,3 +89,4 @@ def program : Program :=LightTernaryBankAssembly.program++[body 18,copyBody]
 theorem program_length : program.length=19 := by rfl
 
 end ThreeSum.LightTernaryGroupBankStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

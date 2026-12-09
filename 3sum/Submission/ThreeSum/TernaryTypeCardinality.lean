@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverLocal
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sigma
@@ -155,3 +156,4 @@ theorem vertices_card_eq_choose {L : ℕ} (π : DigitType) (htotal : π 0+π 1+�
   rw [vertices_card_eq_pairs π htotal,digitPairs_card]
 
 end ThreeSum.TernaryTypeCardinality
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSignedFiniteTable
 import Mathlib.Tactic
 
@@ -154,3 +155,4 @@ theorem Circuit.bound_polynomial (e : Circuit) {U : ℤ} (hU : 0≤U) :
       _ = _ := by ring
 
 end ThreeSum.LightFixedArithmetic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

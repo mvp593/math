@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SubsetStages
 import Submission.ThreeSum.SparseBoxes
 
@@ -151,3 +152,4 @@ theorem query_box_stage {L : ℕ} (weight : Finset (Fin L) → ℤ)
   rw [queryFree_prefix q u hu,stageValue_eq_boxSum]
 
 end ThreeSum.BoxStages
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

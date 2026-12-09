@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightNormalize
 import Submission.ThreeSum.LightBandPartition
 import Submission.ThreeSum.LightBandEnumeration
@@ -239,3 +240,4 @@ theorem time_bound (n : ℕ) : time n ≤ 700*(n+1)*(Nat.clog 2 n+1) := by
   nlinarith [Nat.zero_le (n*Nat.clog 2 n)]
 
 end ThreeSum.LightSortedBands
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

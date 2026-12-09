@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandData
 
 /-! # Two retained original-band catalogs and one shared empty histogram -/
@@ -95,3 +96,4 @@ theorem Data.empty_histogram {μ : ℕ → ℤ} {fL fR v : ℕ → ℤ}
     using H.zero r hr.le
 
 end ThreeSum.SourceBandPairData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorPrimeReadyData
 import Submission.ThreeSum.LightEncodedColorWantedSources
 import Submission.ThreeSum.LightEncodedColorResult
@@ -107,3 +108,4 @@ theorem ordered (free n : ℕ) (A B C : List ℤ)
   exact ⟨hp,by omega,hc,hw,hs.1,hs.2.2⟩
 
 end ThreeSum.EncodedColorPipelineData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionMultiplyTable
 import Submission.ThreeSum.LightExtensionSeedMatrix
 import Submission.ThreeSum.LightSignedCoefficientMatrix
@@ -96,3 +97,4 @@ theorem program_meets {ctx q table logical physical J depth : ℕ}
   exact (keep₃ a (Or.inl (by omega))).trans ((keep₂ a (Or.inl (by omega))).trans (keep₁ a ha))
 
 end ThreeSum.LightExtensionMenuMatrix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

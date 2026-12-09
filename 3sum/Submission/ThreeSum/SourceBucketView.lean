@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBuckets
 
 /-! # Header-driven exact views of the retained original-index buckets -/
@@ -67,3 +68,4 @@ theorem read {μ : ℕ → ℤ} {key : ℕ → ℕ} {N M offsets flat r t : ℕ}
   exact ⟨i,hi,hki,hread⟩
 
 end ThreeSum.SourceBucketView
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

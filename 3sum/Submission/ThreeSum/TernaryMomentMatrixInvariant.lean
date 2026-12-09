@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryMomentSchedule
 import Submission.ThreeSum.LightTernaryMomentAccumulate
 
@@ -78,3 +79,4 @@ theorem complete {reference μ : ℕ→ℤ} {matrix count terms boundary : ℕ}
   rw [hI.1 k hk i hi,channel_rows,if_pos hk]
 
 end ThreeSum.TernaryMomentMatrixInvariant
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

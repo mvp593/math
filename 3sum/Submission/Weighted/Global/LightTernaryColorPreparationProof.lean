@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -578,3 +579,4 @@ theorem Output.zero_no_witness {n free U R J q menu radix : ℕ}
     exact (by exact_mod_cast hn : (0:ℤ)<(headerAt free n (width n):ℤ)).ne hret
 
 end ThreeSum.LightWeightedGlobalColorPreparationProof
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

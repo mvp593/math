@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandLookup
 
 /-! Actual scan plus logarithmic exact membership lookup for colored two-sum. -/
@@ -149,3 +150,4 @@ theorem meets {pMain pLookup pSearch a n b m powers W L U d : â„•} (bad sign : â
 def program : Program := [body 1,LightBandLookup.body 2,LightBandLookup.searchBody 2]
 
 end ThreeSum.LightColoredTwoSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

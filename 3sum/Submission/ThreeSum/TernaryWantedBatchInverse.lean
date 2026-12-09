@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWantedBatchProvenance
 
 noncomputable section
@@ -16,3 +17,4 @@ theorem exists_decode (P R S J : ℕ) (raws : List ℤ) (words maps : List ℕ)
   exact hi
 
 end ThreeSum.TernaryWantedBatchInverse
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

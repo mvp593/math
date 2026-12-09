@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -89,3 +90,4 @@ theorem spatial (maps : Fin F→Weight m p) (τ cap M b K H drift scale : ℕ)
   all_goals omega
 
 end ThreeSum.WeightedGlobalArenaPrimitiveBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

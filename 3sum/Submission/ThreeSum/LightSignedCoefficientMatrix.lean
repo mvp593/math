@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSignedCoefficientLayout
 
 namespace ThreeSum.LightSignedCoefficientMatrix
@@ -73,3 +74,4 @@ theorem meets {proc pRow src dst rows J U : ℕ}
   case bound => rintro r _ _ _ ⟨Z,ν,rfl,_,_⟩; light_side
 
 end ThreeSum.LightSignedCoefficientMatrix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

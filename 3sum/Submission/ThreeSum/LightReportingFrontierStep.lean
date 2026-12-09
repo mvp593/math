@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingPositiveExpand
 import Submission.ThreeSum.ReportingHostPositiveBatch
 
@@ -256,3 +257,4 @@ theorem time_bound {h J k t n : ℕ} (hk : k < J) (ht : t ≤ residualSize h J (
   nlinarith [Nat.mul_le_mul_left n he]
 
 end ThreeSum.LightReportingFrontierStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

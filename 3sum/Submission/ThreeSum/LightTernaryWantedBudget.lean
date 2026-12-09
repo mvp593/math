@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryWantedCanonical
 namespace ThreeSum.LightTernaryWantedBudget
 open LightTernaryWantedCanonical
@@ -38,3 +39,4 @@ theorem time_polynomial (P C V A J : ℕ) (hC : 1 ≤ C)
       Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hlin)
     _ = _ := by ring
 end ThreeSum.LightTernaryWantedBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

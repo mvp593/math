@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryMomentChannelStep
 import Submission.ThreeSum.TernaryMomentSchedule
 
@@ -120,3 +121,4 @@ theorem time_le (terms arity C : ℕ) (cost : Channel→ℕ)
     (Nat.mul_le_mul_right _ (TernaryMomentSchedule.length_le terms))
 
 end ThreeSum.LightTernaryFixedChannelLoop
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionFactorPredicate
 import Submission.ThreeSum.LightPairSearchProgram
 
@@ -85,3 +86,4 @@ theorem nohit_all (C : Layout) (f : ℕ → ℕ) (q : ℕ) (hq : 0<q)
     exact h u v
 
 end ThreeSum.LightExtensionFactorSearch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

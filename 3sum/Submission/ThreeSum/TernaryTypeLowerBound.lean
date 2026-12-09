@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverOutputCap
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Sum
@@ -115,3 +116,4 @@ theorem partition_cap_le_prime {L : ℕ} (π : DigitType)
   nlinarith
 
 end ThreeSum.TernaryTypeLowerBound
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryNearDigits
 import Submission.ThreeSum.LightTernaryNearEnumerationMain
 import Submission.ThreeSum.TernaryNearCanonical
@@ -113,3 +114,4 @@ def program_meets {lim : Limits} {N D dst powers caps active d : ℕ} :=
     (pEnum := 5) (pBranch := 6) rfl rfl rfl rfl rfl rfl rfl
 
 end ThreeSum.LightTernaryNearSetup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

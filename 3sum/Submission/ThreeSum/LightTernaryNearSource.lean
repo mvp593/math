@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPhysicalEuler
 
 /-! Actual rank, predecessor-metadata, and ascending-rank near-source construction. -/
@@ -179,3 +180,4 @@ theorem time_bound {N L rows stages V : ℕ} (hstages : stages≤2*N) :
   nlinarith only [hr,hm,he,hlarge]
 
 end ThreeSum.LightTernaryNearSource
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockSourceRows
 import Submission.ThreeSum.LightSourceTrim
 import Submission.ThreeSum.LightLocalCoverSchedule
@@ -122,3 +123,4 @@ theorem right_product {h J : ℕ} (o : Occurrences h J) (S : Finset (Coord J (51
       exact (right_row_iff o S ⟨j,hj⟩).mpr (hall ⟨j,hj⟩)
 
 end ThreeSum.BlockSourceFlags
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

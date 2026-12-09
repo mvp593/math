@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionBackend
 import Submission.ThreeSum.LightIrreducibleBudget
 import Submission.ThreeSum.LightExtensionMenuBudget
@@ -27,3 +28,4 @@ theorem time_polynomial (F : LightExtensionFactorPredicate.Layout)
   omega
 
 end ThreeSum.LightExtensionBackend
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

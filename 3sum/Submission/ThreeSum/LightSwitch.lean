@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSwitchBounds
 import Submission.ThreeSum.LightSwitchScalar
 
@@ -112,3 +113,4 @@ theorem actual_meets {n j : ℕ} (hj : j ≤ Switch.terminalDepth n)
   exact program_meets (by omega) (actual_candidates_nonempty hj) hword
 
 end ThreeSum.LightSwitch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

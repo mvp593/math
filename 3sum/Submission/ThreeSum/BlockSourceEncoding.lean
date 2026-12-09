@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockIndexedQuery
 import Submission.ThreeSum.LightSourceHistogram
 
@@ -89,3 +90,4 @@ theorem rightWeights_eq_histogram {h J n : ℕ} (o : Occurrences h J) (p : ℕ) 
 end OriginalSources
 
 end ThreeSum.BlockSourceEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

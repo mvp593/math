@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostMasks
 import Submission.ThreeSum.LightQueryEnumeration
 import Submission.ThreeSum.LightReportingAffine
@@ -182,3 +183,4 @@ theorem time_bound {W c h : ℕ} (hc : c ≤ W) :
   nlinarith
 
 end ThreeSum.LightBlockChildren
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

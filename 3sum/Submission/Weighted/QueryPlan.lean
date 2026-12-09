@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -75,3 +76,4 @@ theorem Resources.costWord {lim : Limits} {N rows : ℕ} {c : Config}
       Nat.le_add_left (2740*N+3000) (c.nb+rows+2^(2*N+1)))).trans R.hword
 
 end ThreeSum.LightWeightedQueryPlan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

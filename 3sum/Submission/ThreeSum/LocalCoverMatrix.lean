@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LocalMaskHashes
 import Submission.ThreeSum.LightPairFlags
 import Submission.ThreeSum.LightSupportMark
@@ -134,3 +135,4 @@ theorem entry_eq_one_iff (w : Weight L (LocalField h)) {B a b : ℕ}
       rw [hq,hr,hca,hcb]
 
 end ThreeSum.LocalCoverMatrix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

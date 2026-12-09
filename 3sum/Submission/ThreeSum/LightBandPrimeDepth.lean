@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Scales
 import Submission.ThreeSumApsp.Lang.Lib.Logs
 
@@ -114,3 +115,4 @@ theorem depth_eq_primeDepth (n : ℕ) :
     depth (Scales.radix n) (Scales.primeWindow n)=Scales.primeDepth Scales.radix n := rfl
 
 end ThreeSum.LightBandPrimeDepth
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

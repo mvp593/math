@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBooleanDot
 import Submission.ThreeSum.LightRadixDigit
 
@@ -118,3 +119,4 @@ theorem reduced_meets {proc pDot pDigit pDivide srcA srcB n p U V : ℕ}
   simp
 
 end ThreeSum.LightNaturalDot
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

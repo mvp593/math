@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockIndex
 import Submission.ThreeSum.StoredReporting
 import Submission.ThreeSum.SubsetTransport
@@ -191,3 +192,4 @@ theorem queryValue_eq_bucket_sum {h J k : ℕ} (P d : ℤ)
 end Histograms
 
 end ThreeSum.BlockIndexedQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -125,3 +126,4 @@ theorem tag_bound (P : Profile κ) : P.radix≤2*(4^fixedLength P.m)+1 :=
 
 end Profile
 end ThreeSum.WeightedGlobalConcreteProfile
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

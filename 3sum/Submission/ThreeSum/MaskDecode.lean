@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SubsetAddress
 
 /-!
@@ -67,3 +68,4 @@ theorem decoded_downset_complete {L cut : ℕ} (s : Finset (Fin L)) (hs : s.card
   exact List.mem_map.mpr ⟨subsetMask s, subsetMask_mem_enumeration hs, decode_subsetMask s⟩
 
 end ThreeSum.MaskDecode
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

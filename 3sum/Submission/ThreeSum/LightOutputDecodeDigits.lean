@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOutputDecodeDivide
 import Submission.ThreeSum.OutputDecodeOrder
 
@@ -154,3 +155,4 @@ theorem program_meets
         Kept μ ν dst) := meets rfl rfl hw hd hm hk hsep hspace hword
 
 end ThreeSum.LightOutputDecodeDigits
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

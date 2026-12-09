@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryNearSource
 import Submission.ThreeSum.LightTernaryProduct
 
@@ -124,3 +125,4 @@ theorem meets {pMain pRanks pMetadata pMemo pColumn pCell pDigit pZero pErase pR
   · exact hd
 
 end ThreeSum.LightTernaryNearSourceWords
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceFiniteInputs
 
 /-! # Exact reusable memory boundary after the actual wanted-pair output -/
@@ -32,3 +33,4 @@ theorem of_kept {μ ν : ℕ → ℤ} {out M NL NR bound : ℕ} {left right : �
   exact hb
 
 end ThreeSum.EncodedColorWantedData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

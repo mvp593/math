@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverLayout
 import Submission.ThreeSum.LocalParameterBounds
 
@@ -128,3 +129,4 @@ theorem build_time_bound {h B : ℕ}
   omega
 
 end ThreeSum.LightLocalCoverCost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

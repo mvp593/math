@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Cover
 import Mathlib.Data.List.MinMax
 import Mathlib.Algebra.Order.Ring.Pow
@@ -165,3 +166,4 @@ theorem greedy_cover [Fintype Ω] (maps : List Ω)
   simpa [card_eq_zero.mp hzero] using hmem
 
 end ThreeSum.Cover
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

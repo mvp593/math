@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryBankEnumeration
 import Submission.ThreeSum.LightTernaryCodes
 
@@ -253,3 +254,4 @@ theorem lowerCode_eq_update {N : ℕ} (w : TritWord N) (i : Fin N) (d : Fin 3)
     simp [lowerCode,Fin.ext_iff,hu]
 
 end ThreeSum.TernaryCodeSemantics
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

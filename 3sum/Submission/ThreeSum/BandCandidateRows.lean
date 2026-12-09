@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandEnumeration
 import Submission.ThreeSum.OutputDecodeOrder
 
@@ -220,3 +221,4 @@ theorem count_bound {A B C : Family} {m : ℕ}
     _ = 3*m^2 := by unfold LightBandEnumeration.count; ring
 
 end ThreeSum.BandCandidateRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

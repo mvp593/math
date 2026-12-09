@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! # Exact alternating signs by a bounded coordinate-count loop -/
@@ -56,3 +57,4 @@ theorem program_meets {e d : ℕ} {x : ℤ} {μ : ℕ → ℤ}
   meets rfl hw he hvalue
 
 end ThreeSum.LightSign
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

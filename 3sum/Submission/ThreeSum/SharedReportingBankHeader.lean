@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankRows
 import Submission.ThreeSum.LightSwitchDepth
 
@@ -103,3 +104,4 @@ theorem Stored.row {μ : ℕ → ℤ} {free h J NB NC g s i j : ℕ}
   H.rows s hs i hi j hj (rank_lt hs hi hj)
 
 end ThreeSum.SharedReportingBankHeader
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorLayout
 
 /-!
@@ -61,3 +62,4 @@ theorem depth_le (W n g : ℕ) : LightBandRawAColor.depth W n g ≤ W+5*n+21 := 
   omega
 
 end ThreeSum.LightBandRawAResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

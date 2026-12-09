@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverGoodMaps
 import Submission.ThreeSum.Greedy
 import Submission.ThreeSum.TernaryPartitionCount
@@ -140,3 +141,4 @@ theorem covers_raw_cap {B τ : ℕ} {w : Weight m p} {t : ZMod p × ZMod p}
   simp [Covers, prunedHit, hb] at hc
 
 end ThreeSum.TernaryCoverFrequency
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

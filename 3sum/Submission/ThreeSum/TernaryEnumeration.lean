@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.List.Range
 import Mathlib.Tactic
@@ -105,3 +106,4 @@ theorem visits_le (n t : ℕ) : visits n t ≤ (n + 1) * (words n t).length := b
     nlinarith
 
 end ThreeSum.TernaryEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandPrimeChain
 import Submission.ThreeSum.LightPrimePool
 import Submission.ThreeSum.ReportingHostRelocation
@@ -154,3 +155,4 @@ theorem program_meets (rs : List Record)
     exact (hkeep₂ i (by omega)).trans (hkeep₁ i hi)
 
 end ThreeSum.LightBandPrimeConstruction
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

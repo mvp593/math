@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.Fintype.Card
@@ -216,3 +217,4 @@ theorem runReduction_correct {n : ℕ} (x : Fin n → ℤ)
     exact ⟨p, hp⟩
 
 end ThreeSum.Coloring
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

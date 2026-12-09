@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceMaskFlags
 
 /-!
@@ -202,3 +203,4 @@ theorem time_bound (n J L U : ℕ) :
   exact Nat.add_le_add_right (Nat.mul_le_mul_left n (by omega)) 10
 
 end ThreeSum.LightSourceFlagArray
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

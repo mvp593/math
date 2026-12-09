@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPairedPotentialBatch
 
 noncomputable section
@@ -56,3 +57,4 @@ theorem scaled_total {H : ℕ} {P : Fin H→Type*} [∀ i, Fintype (P i)]
   rw [←Finset.mul_sum]
 
 end ThreeSum.TernaryPairedTensorScaled
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

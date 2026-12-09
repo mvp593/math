@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandPreprocessingCorrectness
 
 /-! # Uniform band resources for three classes whose lengths sum to n -/
@@ -62,3 +63,4 @@ theorem depth_le {a b c n g : ℕ} (hlen : a+b+c=n) :
   omega
 
 end ThreeSum.ColorBandBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

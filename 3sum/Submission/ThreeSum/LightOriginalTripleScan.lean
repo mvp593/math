@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOriginalTripleRow
 
 /-! # Execute the exact finite fallback scan over original triples -/
@@ -73,3 +74,4 @@ theorem meets {pMain pRow pDivide src n t U d : ℕ} (x : Fin n → ℤ) (μ : �
 def program : Program := LightOriginalTripleRow.program ++ [body 2 0]
 
 end ThreeSum.LightOriginalTripleScan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

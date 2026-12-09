@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Arithmetic
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.Prime.Basic
@@ -182,3 +183,4 @@ theorem modulus_score_bound (candidates : List ℕ) (C : Finset ℕ)
       _ = K ^ (r + 1) * score T difference weight 1 := by ring
 
 end ThreeSum.PrimeChain
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

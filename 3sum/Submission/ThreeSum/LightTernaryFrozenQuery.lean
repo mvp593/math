@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryQueryLookup
 import Submission.ThreeSum.LightTernaryCodes
 import Submission.ThreeSum.TernaryReconstruction
@@ -139,3 +140,4 @@ theorem memo_exit_meets {pMain pLookup pSelf pDigit pZero pErase d t : ℕ}
       exact hno rfl
 
 end ThreeSum.LightTernaryFrozenQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

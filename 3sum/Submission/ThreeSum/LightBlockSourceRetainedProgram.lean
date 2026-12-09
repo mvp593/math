@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceRetainedHost
 
 /-!
@@ -79,3 +80,4 @@ theorem time_le_factor {h J cut : ℕ} (hcut : cut ≤ J*(512*h)) :
   nlinarith
 
 end ThreeSum.LightBlockSourceRetainedProgram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

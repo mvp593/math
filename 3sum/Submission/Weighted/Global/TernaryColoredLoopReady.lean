@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -95,3 +96,4 @@ theorem ready (P : Profile κ) (n free menu c : ℕ) (A B C : List ℤ) (μ : �
     exact WeightedGlobalExecutableParameters.output_nonempty P.K_pos P.blockPositive P.k_pos
 
 end ThreeSum.WeightedGlobalColoredLoopSetup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

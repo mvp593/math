@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPrimeCoefficient
 import Submission.ThreeSum.LightTernaryPass
 
@@ -76,3 +77,4 @@ theorem meets {pMain pMulAdd pDivide src rowBase dst J a p d : ℕ}
     light_side
 
 end ThreeSum.LightSpanAxpy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

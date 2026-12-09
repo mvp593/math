@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Switch
 import Submission.ThreeSumApsp.Lang.Lib.Logs
 
@@ -64,3 +65,4 @@ theorem actual_candidates_nonempty {n j : ℕ} (hj : j ≤ Switch.terminalDepth 
       (by omega) (Switch.actual_residual_even n j)
 
 end ThreeSum.LightSwitch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

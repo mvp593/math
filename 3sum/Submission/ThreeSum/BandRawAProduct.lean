@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandRawAIndex
 import Submission.ThreeSum.BandWeightedScore
 
@@ -178,3 +179,4 @@ theorem relevant_product_complete {A B C : BandEnumeration.Family}
     simpa only [hr,fromTriple] using hc
 
 end ThreeSum.BandRawA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.MaskErase
 import Submission.ThreeSum.LightSubsetAddress
 
@@ -109,3 +110,4 @@ theorem program_meets {μ : ℕ → ℤ} {L a m W powers d : ℕ}
   meets rfl μ hw hspace hword hpowers L a m hL ha hm d hd
 
 end ThreeSum.LightMaskErase
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

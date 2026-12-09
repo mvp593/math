@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Subset
 
 /-! # Transporting compact subset transforms across an explicit equivalence -/
@@ -61,3 +62,4 @@ theorem mobius_partial_product_map (e : α ≃ β) (f g : Finset α → ℤ)
   simp only [← Finset.map_union,partialZeta_map,Finset.card_map]
 
 end ThreeSum.SubsetTransport
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedColumnEnumeration
 import Submission.ThreeSum.LightWeightRow
 
@@ -261,3 +262,4 @@ def program (m : ℕ) : Program :=
 @[simp] theorem program_polynomial (m : ℕ) : (program m)[5]?=some (LightTernaryPairedPolynomial.body m) := rfl
 
 end ThreeSum.LightTernaryPairedPotential
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryNearEnumeration
 import Submission.ThreeSum.TernaryNearBankEnumeration
 
@@ -262,3 +263,4 @@ theorem time_gibbs_counts {N : ℕ} (Q : ThreeSum.TernaryJointType.TritWord N)
         (1+z+z^2)^ThreeSum.TernaryJointType.digitCount Q 2 := by ring
 
 end ThreeSum.LightTernaryNearEnumerationMain
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

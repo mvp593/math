@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -49,3 +50,4 @@ theorem main_lookup (radix D E K bDigit a b scaleBase p R F m alpha2 alphaRank l
   simp only [List.getElem?_cons_zero,hpre]
 
 end ThreeSum.WeightedGlobalColoredPrefixCall
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

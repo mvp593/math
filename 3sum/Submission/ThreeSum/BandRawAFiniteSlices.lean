@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandRawAFinite
 
 /-!
@@ -107,3 +108,4 @@ theorem finiteAllProducts_card (nA nB nC g : ℕ) (rs : List Record) :
   simpa only [sum_const,smul_eq_mul,mul_one] using sum_finiteAllProducts (fun _ => 1) nA nB nC g rs
 
 end ThreeSum.BandRawA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.WantedPairs
 namespace ThreeSum.TernarySourceHostRecords
 open Light
@@ -33,3 +34,4 @@ theorem pair_reads (ps : List (ℕ × ℕ)) (μ : ℕ → ℤ) (base : ℕ)
   · have h := (hseg _ h1).trans (by simpa only [List.getD_eq_getElem _ _ h1] using cells_right ps i hi)
     simpa only [Nat.add_assoc] using h
 end ThreeSum.TernarySourceHostRecords
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

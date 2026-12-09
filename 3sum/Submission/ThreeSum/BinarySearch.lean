@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Finset.Basic
 import Lean.Elab.Tactic.Omega
@@ -146,3 +147,4 @@ theorem locate_complete (lo hi : ℕ → ℤ) (n : ℕ) (x : ℤ)
   simp [locate, heq, hih]
 
 end ThreeSum.BinarySearch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

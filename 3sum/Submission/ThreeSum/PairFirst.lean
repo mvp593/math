@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Tactic.Linarith
 import Mathlib.Data.Int.DivMod
 import Submission.ThreeSum.LightArray
@@ -62,3 +63,4 @@ theorem goodCode_pair (q u v : ℕ) (hq : 0<q) (hv : v<q)
 
 
 end ThreeSum.LightPairSearch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

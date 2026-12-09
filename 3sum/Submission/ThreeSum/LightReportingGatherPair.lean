@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingGather
 
 /-! # Actual aligned gathering of both selected reporting-prefix mask arrays -/
@@ -53,3 +54,4 @@ theorem time_bound (t : ℕ) : time t ≤ 80*t+80 := by
   omega
 
 end ThreeSum.LightReportingGatherPair
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

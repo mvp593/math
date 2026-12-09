@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryHybridResources
 import Submission.ThreeSum.ReportingHostRelocation
 
@@ -212,3 +213,4 @@ theorem solves_of_fast {fastP : Program} {fastProc κ cutoff : ℕ}
   exact he
 
 end ThreeSum.TernaryHybridCore
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

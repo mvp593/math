@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandScales
 import Mathlib.Data.Finset.Max
 
@@ -257,3 +258,4 @@ theorem terminal_fraction_exact {n : ℕ} (hmu : 0 < mu n) :
 
 end
 end ThreeSum.Switch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -57,3 +58,4 @@ theorem paired_native_drift (K M R S p F : ℕ)
     _ ≤ _ := Nat.pow_le_pow_left hlower 4
 
 end ThreeSum.WeightedGlobalPairedNativeDrift
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

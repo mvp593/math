@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.MassScales
 
 /-!
@@ -271,3 +272,4 @@ theorem amplifiedCoreWork_isBigO {W H P H1 : ℕ → ℕ} (C k : ℕ)
 
 end
 end ThreeSum.StageBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

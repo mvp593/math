@@ -1,4 +1,5 @@
--- Modified for the 1.9202794081847461 bound. See the third-party attribution in README.md.
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+-- Modified for the 1.9202794081847452 bound. See the third-party attribution in README.md.
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -1075,3 +1076,4 @@ theorem all_host_eventually {K k b m κ F D E β : ℕ} {δ ε : ℝ}
     _≤_:=Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn.le) hgap.le
 
 end ThreeSum.WeightedGlobalActualPrefixRuntime
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

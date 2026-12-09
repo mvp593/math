@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSignedLeafBatch
 import Submission.ThreeSum.LightSubsetEnumerationSetup
 
@@ -243,3 +244,4 @@ theorem time_bound {W cut : ℕ} (hcut : cut ≤ W) :
     _ = _ := by ring
 
 end ThreeSum.LightSignedLeafTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

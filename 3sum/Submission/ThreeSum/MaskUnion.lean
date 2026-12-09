@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BoxStages
 import Submission.ThreeSum.MaskDifference
 
@@ -57,3 +58,4 @@ theorem scanSet_mask_succ_new {W j : ℕ} (A B : Finset (Fin W)) (hj : j < W)
   exact Nat.add_comm _ _
 
 end ThreeSum.MaskUnion
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

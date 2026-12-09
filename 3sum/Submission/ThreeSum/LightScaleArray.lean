@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! # A costed array scaling pass -/
@@ -39,3 +40,4 @@ theorem program_meets {src dst n : ℕ} {c : ℤ} {μ : ℕ → ℤ}
   meets rfl hw hsrc hdst hsep hword
 
 end ThreeSum.LightScaleArray
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

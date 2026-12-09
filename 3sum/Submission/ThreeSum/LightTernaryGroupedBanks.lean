@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryGroupBankStep
 
 /-! Every fixed-map occurrence vector has its own paid source and product
@@ -195,3 +196,4 @@ theorem meets {N T n a powers L keyBase groups fsource gsource fbase gbase hbase
     light_side
 
 end ThreeSum.LightTernaryGroupedBanks
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

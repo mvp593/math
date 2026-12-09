@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -107,3 +108,4 @@ theorem run_native {N a b d K J config ls rs tensorBase quad powers cols potPowe
       rw [score_eq_original_tensor,TernaryConvolution.factorial_eq_power_two,hcountTwo i.val i.isLt]))
 
 end ThreeSum.WeightedGlobalNativeTensorScore
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

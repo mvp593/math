@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPairedPotentialBatch
 
 namespace ThreeSum.LightTernaryPairedPotentialBatch
@@ -35,3 +36,4 @@ theorem receipt_final {lim : Limits} {P : Program} {p d t K base Î› H cutoff : â
   nlinarith
 
 end ThreeSum.LightTernaryPairedPotentialBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

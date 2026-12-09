@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Radix
 import Submission.ThreeSum.RadixKeyLists
 import Mathlib.Data.Int.ModEq
@@ -179,3 +180,4 @@ theorem localBucket_eq_of_emod {p : ℤ} (raws : List ℤ) {x y : ℤ} (h : x%p 
   simp only [Int.dvd_iff_emod_eq_zero,Int.sub_emod,Int.emod_emod,h]
 
 end ThreeSum.TernaryWantedRadix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

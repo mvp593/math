@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandWeightedScoreSlice
 import Submission.ThreeSum.BandCandidateRowsMemory
 import Submission.ThreeSum.ReportingHostRelocation
@@ -164,3 +165,4 @@ def programProcs : LightWeightedScore.Procs program 0 where
   joint := rfl
 
 end ThreeSum.LightBandWeightedScoreCell
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

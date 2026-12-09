@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPrimeMinimum
 import Submission.ThreeSum.PrimeChain
 
@@ -390,3 +391,4 @@ theorem program_meets
     hA hB hC hread hprime hinj hhi hmax
 
 end ThreeSum.LightPrimeChain
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

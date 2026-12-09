@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandLookup
 
 /-!
@@ -209,3 +210,4 @@ def program : Program :=
   [body 1,rowBody 2,LightBandLookup.body 3,LightBandLookup.searchBody 3]
 
 end ThreeSum.LightBandTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Lib.Copy
 import Submission.ThreeSumApsp.Lang.Tactics
 
@@ -89,3 +90,4 @@ theorem linear_output_segment {μ μ' : ℕ → ℤ} {srcA srcB dst n : ℕ}
   rw [List.getElem_zipWith, hout i hin, hA i (by omega), hB i (by omega)]
 
 end ThreeSum.LightArray
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

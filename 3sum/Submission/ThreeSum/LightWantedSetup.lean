@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightWantedJoin
 import Submission.ThreeSum.WantedResidueKeys
 import Submission.ThreeSum.LightSourceBucketSetup
@@ -205,3 +206,4 @@ theorem time_bound (M : ℕ) (left right : ℕ → ℤ) (NL NR U D : ℕ) (shift
   nlinarith
 
 end ThreeSum.LightWantedSetup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Submission.ThreeSum.TernaryWeightChannels
 
@@ -57,3 +58,4 @@ theorem meets {p src n width a b dst U : ℕ}
 def program : Program := [body]
 
 end ThreeSum.LightTernaryProductChannel
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

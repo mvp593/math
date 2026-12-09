@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPairSegments
 import Submission.ThreeSum.LightRadixKeys
 
@@ -135,3 +136,4 @@ theorem time_bound {L h k : ℕ} (hh : 2*h ≤ L) :
   nlinarith
 
 end ThreeSum.LightReportingPrefixArrays
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

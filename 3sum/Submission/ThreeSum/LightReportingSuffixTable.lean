@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixBatch
 
 /-!
@@ -204,3 +205,4 @@ theorem time_bound {W V cut : ℕ} (hV : V ≤ W) (hcut : cut ≤ V) :
     _ = _ := by ring
 
 end ThreeSum.LightReportingSuffixTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

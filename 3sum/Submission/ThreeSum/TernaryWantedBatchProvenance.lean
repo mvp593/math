@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWantedBatchIndex
 import Mathlib.Data.List.NodupEquivFin
 
@@ -100,3 +101,4 @@ theorem emit_decode (P R S J : ℕ) (raws : List ℤ) (words maps : List ℕ)
     List.getD_eq_getElem _ _ j.isLt] using Option.some.inj hh
 
 end ThreeSum.TernaryWantedBatchProvenance
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

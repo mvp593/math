@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverMetadata
 import Submission.ThreeSum.LightLocalParameters
 
@@ -149,3 +150,4 @@ def programProcs : Procs program 52 :=
     ⟨1,2,rfl,rfl,rfl⟩,setupProcs,rfl⟩
 
 end ThreeSum.LightLocalCoverInit
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

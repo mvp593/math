@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockChildren
 import Submission.ThreeSum.LightBlockQuery
 
@@ -146,3 +147,4 @@ theorem time_bound {h J k : ℕ} (hk : k < J) :
   omega
 
 end ThreeSum.LightBlockChildrenIndexed
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

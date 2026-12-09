@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightKaratsuba
 import Mathlib.Data.Nat.Log
 
@@ -105,3 +106,4 @@ theorem pad_bound {n : ℕ} {as : List ℤ} {U : ℤ} (hA : CoeffBound as U) :
   exact hA j
 
 end ThreeSum.KaratsubaInterface
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

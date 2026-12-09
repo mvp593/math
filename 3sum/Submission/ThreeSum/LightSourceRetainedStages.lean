@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceStages
 
 /-!
@@ -144,3 +145,4 @@ theorem time_bound {L cut E : ℕ} (hcut : cut ≤ L) :
   omega
 
 end ThreeSum.LightSourceRetainedStages
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

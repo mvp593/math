@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColorBands
 import Submission.ThreeSum.LightColorParametersCosts
 import Submission.ThreeSum.LightColorScanHost
@@ -344,3 +345,4 @@ theorem witness_sound {n : ℕ} {p : Coloring.Parameter (width n)} {x : Fin n→
   exact ⟨i,j,k,hij,hik,hjk,hsum⟩
 
 end ThreeSum.LightTernaryColorPrelude
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

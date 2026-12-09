@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryOriginalKeyCodes
 import Submission.ThreeSum.LightExtensionSeedMatrix
 
@@ -49,3 +50,4 @@ theorem sum_rows (hf : f.Monic) (score : Fin ((p^f.natDegree)*(p^f.natDegree))�
   exact ⟨equiv hf s,by simpa only [Equiv.symm_apply_apply] using hs⟩
 
 end ThreeSum.TernaryActualSeedEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

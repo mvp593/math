@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSortedCatalog
 import Submission.ThreeSum.LightReportingCatalogLookup
 
@@ -65,3 +66,4 @@ theorem prefix_index_setup_time_le {h J k : ℕ} (hk : k ≤ J) :
   index_setup_time_le (ReportingHostPackedCatalog.prefix_count_le_pow hk)
 
 end ThreeSum.ReportingHostCatalogIndexCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

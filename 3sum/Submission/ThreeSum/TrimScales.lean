@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Scales
 import Submission.ThreeSum.LocalHashMoments
 
@@ -329,3 +330,4 @@ theorem representationBound_eventually_le_domain {d : ℝ} (hd : 0 < d) :
 end
 
 end ThreeSum.TrimScales
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

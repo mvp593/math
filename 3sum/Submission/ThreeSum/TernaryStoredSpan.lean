@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSpanCatalogTest
 
 /-! A genuine stored-matrix invariant for incremental span construction. -/
@@ -112,3 +113,4 @@ theorem present_iff [Fact p.Prime] (f : ℕ → ℕ → ℕ) (n : ℕ)
       congrArg (fun x : ℕ => (x : ℤ)) hh
 
 end ThreeSum.TernaryStoredSpan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

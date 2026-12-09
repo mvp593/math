@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourcePreparation
 import Submission.ThreeSum.BlockSourceFlags
 
@@ -89,3 +90,4 @@ theorem meets {pMain : ℕ} (C : LightSourcePreparation.Procs P pMain)
     fun i hi => (right i hi).trans (congrArg (fun n : ℕ => (n : ℤ)) (right_product o (sets i))),kept⟩
 
 end ThreeSum.LightBlockSourcePreparation
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

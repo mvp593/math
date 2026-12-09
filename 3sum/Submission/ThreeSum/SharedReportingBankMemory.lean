@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankLayout
 
 /-! # Retain earlier shared catalogs while appending a later metadata record -/
@@ -47,3 +48,4 @@ theorem Entry.of_later {h J k record nextRecord low bound : ℕ} {μ ν : ℕ �
   exact (heq _ ⟨by omega,Or.inl (by omega)⟩).trans (H.header i hi)
 
 end ThreeSum.SharedReportingBankData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

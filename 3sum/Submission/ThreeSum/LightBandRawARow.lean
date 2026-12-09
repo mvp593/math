@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandRawA
 import Submission.ThreeSumApsp.Lang.Lib.Copy
 
@@ -67,3 +68,4 @@ theorem meets {pMain pCopy pFill : ℕ}
 def program : Program := [body 1 2,copyBody,fillBody]
 
 end ThreeSum.LightBandRawARow
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

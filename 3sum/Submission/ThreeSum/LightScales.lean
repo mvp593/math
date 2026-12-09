@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Scales
 import Submission.ThreeSum.LightSmallDivide
 import Submission.ThreeSumApsp.Lang.Lib.Seg
@@ -195,3 +196,4 @@ theorem Procs.meets {pMain : ℕ} (S : Procs P pMain)
   LightScales.meets S.main S.log S.cube S.half S.divide hw hspace hword hd
 
 end ThreeSum.LightScales
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

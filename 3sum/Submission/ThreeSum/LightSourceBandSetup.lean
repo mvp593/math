@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandBatch
 import Submission.ThreeSum.LightSmallDivide
 
@@ -173,3 +174,4 @@ theorem time_bound (n g p m U D : ℕ) (hg : 0 < g) :
   nlinarith
 
 end ThreeSum.LightSourceBandSetup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

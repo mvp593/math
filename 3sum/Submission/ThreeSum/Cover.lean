@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Real.Basic
@@ -119,3 +120,4 @@ theorem survivor_step {U : Type*} [DecidableEq U]
   nlinarith
 
 end ThreeSum.Cover
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

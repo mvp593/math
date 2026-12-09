@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -78,3 +79,4 @@ theorem inputs {lim : Limits} {d M b K H drift scale n U : ℕ}
   · exact (Int.ofNat_le.mpr (hW.2.2.trans HC.reporterWord)).trans hword
 
 end ThreeSum.WeightedGlobalArenaCleanupAllocation
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

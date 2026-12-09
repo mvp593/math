@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceRetainedStages
 import Submission.ThreeSum.LightBlockSourcePreparation
 import Submission.ThreeSum.LightDownsetEnumerationSetup
@@ -217,3 +218,4 @@ theorem Procs.meets {β γ : Type*} [Fintype β] [Fintype γ] [DecidableEq β] [
     exact (kept₄ x (by omega)).trans (keptLeft x hx)
 
 end ThreeSum.LightBlockSourceRetainedHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

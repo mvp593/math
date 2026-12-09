@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverInit
 
 /-! # Retained local-cover tables survive reuse of the returned free region -/
@@ -66,3 +67,4 @@ theorem nextFree_le_space (base h : ℕ) : nextFree base h ≤ space base h :=
   schedule_end_le_space base h
 
 end ThreeSum.LightLocalCoverRetention
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

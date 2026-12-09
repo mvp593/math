@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionBackend
 import Submission.ThreeSum.LightExtensionMenuBudget
 import Submission.ThreeSum.LightIrreducibleBudget
@@ -176,3 +177,4 @@ theorem budget (base d p q J : ℕ) (hp : 1<p) (hd : 0<d) (hq : p^d=q)
     gcongr <;> omega
 
 end ThreeSum.LightExtensionBackendLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

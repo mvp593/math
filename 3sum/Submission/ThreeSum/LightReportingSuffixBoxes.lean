@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixSetup
 
 /-! # Actual shrinking-suffix box preprocessing for an original valid block prefix -/
@@ -83,3 +84,4 @@ theorem program_meets {μ : ℕ → ℤ} {h J k baseL baseR boxCut boxBase maskB
   exact hm
 
 end ThreeSum.LightReportingSuffixBoxes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

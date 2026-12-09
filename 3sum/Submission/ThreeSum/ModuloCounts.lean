@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightResidueHistogram
 import Submission.ThreeSum.Arithmetic
 
@@ -81,3 +82,4 @@ theorem correlation_le {p : ℕ} [NeZero p]
   simpa only [Nat.mul_comm nC nB] using h
 
 end ThreeSum.ModuloCounts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

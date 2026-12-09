@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernarySignedDigits
 import Mathlib.Data.ZMod.Basic
 
@@ -116,3 +117,4 @@ theorem original_difference_iff {U radix J : ℕ} {a b c : ℤ}
     exact ⟨carry,mem_carryCatalog _ |>.mp hv,(tagged_relation_iff _ _ _ _ _ _ _).mp hd⟩
 
 end ThreeSum.TernarySignedReduction
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

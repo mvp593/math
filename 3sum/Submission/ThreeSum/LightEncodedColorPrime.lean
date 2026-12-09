@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightEncodedColorPrimeCore
 import Submission.ThreeSum.SourceFiniteRetention
 import Submission.ThreeSum.LightBandPrimeStage
@@ -134,3 +135,4 @@ theorem program_meets {av ae bv be cv ce tables rec vals g M y free maxMod U : �
   exact ⟨hresult,hdata,hkeep⟩
 
 end ThreeSum.LightEncodedColorPrime
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

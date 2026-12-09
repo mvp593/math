@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightZetaStages
 
 /-!
@@ -145,3 +146,4 @@ theorem banks_le_right_cell (base count W cut i j : ℕ) (S : Finset (Fin W)) :
   omega
 
 end ThreeSum.LightBlockSourceBatchLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

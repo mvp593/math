@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryScalarChannel
 
 /-! Literal original B/C power-and-binomial source weight initializers. -/
@@ -58,3 +59,4 @@ theorem initialized_weight_gather {μ : ℕ→ℤ} {dst originalCount count : �
   exact hinit _ (hpos i hi)
 
 end ThreeSum.LightTernaryMomentChannels
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

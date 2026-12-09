@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightNatPower
 import Submission.ThreeSum.LightArray
 
@@ -113,3 +114,4 @@ theorem program_meets {lim : Limits} {K bDigit a b scaleBase n J nO seed constan
     repeat rw [Function.update_of_ne (by omega)]
 
 end ThreeSum.LightTernaryInitialBudgets
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

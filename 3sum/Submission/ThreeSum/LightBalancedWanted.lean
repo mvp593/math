@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightWantedSetup
 
 /-!
@@ -118,3 +119,4 @@ theorem time_bound (M : ℕ) [NeZero M] (left right : ℕ → ℤ) (NL NR U : �
     _ ≤ _ := by gcongr
 
 end ThreeSum.LightBalancedWanted
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

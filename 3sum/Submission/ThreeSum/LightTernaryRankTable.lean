@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryRank
 import Submission.ThreeSum.LightTernaryPass
 
@@ -124,3 +125,4 @@ theorem time_bound (N n : ℕ) : time N n ≤ 2000*(N+1)^2*(n+1) := by
   nlinarith
 
 end ThreeSum.LightTernaryRankTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

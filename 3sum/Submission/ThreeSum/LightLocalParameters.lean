@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCounts
 import Submission.ThreeSum.LightSelectedPrime
 import Submission.ThreeSum.LightSmallDivide
@@ -146,3 +147,4 @@ theorem program_meets {μ : ℕ → ℤ} {h dst work : ℕ}
         KeptBut μ μ' work dst 8) := procs.meets hw hd hout hspace hword
 
 end ThreeSum.LightLocalParameters
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

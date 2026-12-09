@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryRankTable
 import Submission.ThreeSum.TernaryEuler
 
@@ -232,3 +233,4 @@ theorem time_bound (N L : ℕ) : time N L≤3000*(N+L+1)^2 := by
   nlinarith
 
 end ThreeSum.LightTernaryPredecessor
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

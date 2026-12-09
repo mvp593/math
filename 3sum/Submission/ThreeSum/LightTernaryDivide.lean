@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOutputDecodeDivide
 import Mathlib.Data.Int.Order.Lemmas
 
@@ -75,3 +76,4 @@ theorem time_bound (V : ℕ) : time V ≤ 200*(Nat.log 2 (V+1)+2) := by
   omega
 
 end ThreeSum.LightTernaryDivide
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

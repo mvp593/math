@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LocalHashMoments
 import Submission.ThreeSum.Radix
 import Mathlib.Data.List.OfFn
@@ -304,3 +305,4 @@ theorem global_output_cover {h : ℕ} (hh : 0 < h) (J : ℕ) (a b : ℤ) :
     output_key_congruence hxs⟩
 
 end ThreeSum.GlobalEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

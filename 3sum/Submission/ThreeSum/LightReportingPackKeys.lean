@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPackedCatalog
 import Submission.ThreeSum.LightArray
 
@@ -85,3 +86,4 @@ theorem program_meets {inL inR n radix dst : ℕ} {μ : ℕ → ℤ}
   meets rfl left right hw hleft hright hdst hword hreadL hreadR hboundL hboundR
 
 end ThreeSum.LightReportingPackKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPolynomialQuotientCheck
 
 namespace ThreeSum.LightExtensionQuotientPredicate
@@ -205,3 +206,4 @@ def procs : Procs program 0 where
     coefficientBody := rfl,rawBody := rfl,digitBody := rfl,divideBody := rfl,mulAddBody := rfl }
 
 end ThreeSum.LightExtensionQuotientPredicate
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

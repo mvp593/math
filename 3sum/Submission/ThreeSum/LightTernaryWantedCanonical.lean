@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWantedLittleEndian
 import Submission.ThreeSum.LightSignedFiniteTable
 import Submission.ThreeSum.LightTernaryDivide
@@ -428,3 +429,4 @@ theorem program_from_zero {P R S C V work J d : ℕ} {raws : List ℤ} {words ma
   exact_mod_cast (show dst+3*(wantedCodes (P : ℤ) raws words maps J x R S 0 1 0 1).length ≤ dst+3*C^J by omega)
 
 end ThreeSum.LightTernaryWantedCanonical
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

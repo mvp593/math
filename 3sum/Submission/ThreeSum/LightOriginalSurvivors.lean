@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOriginalCollisionCleanup
 
 /-! Exact compact indexing of original singleton-bucket survivors. -/
@@ -80,3 +81,4 @@ theorem colored_decomposition (A B C : ℕ → ℤ) (keysB keysC : ℕ → ℕ) 
     · exact Or.inr (Or.inr ⟨i,hi,_,index_mem hj,_,index_mem hk,he⟩)
 
 end ThreeSum.LightOriginalSurvivors
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

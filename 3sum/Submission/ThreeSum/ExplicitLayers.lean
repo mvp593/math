@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SignedLeaf
 import Submission.ThreeSum.SparseBoxes
 
@@ -61,3 +62,4 @@ theorem sparse_identity {W : ℕ} (Q : Finset (Fin W)) (weight : Finset (Fin W) 
   exact SparseBoxes.sparse_query_identity_enumerated Q t weight
 
 end ThreeSum.ExplicitLayers
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

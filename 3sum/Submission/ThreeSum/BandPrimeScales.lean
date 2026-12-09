@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandPrimeConstruction
 import Submission.ThreeSum.BandRawAScore
 import Submission.ThreeSum.ArithmeticStageBounds
@@ -129,3 +130,4 @@ theorem physical_false_mass_eventually (k : ℕ) :
   exact physical_false_mass_le A B C rs hcount hbudget hA hB hC
 
 end ThreeSum.BandPrimeScales
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

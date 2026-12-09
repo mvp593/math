@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightWeightDecode
 import Submission.ThreeSum.LightLocalCoverHashHistogram
 import Submission.ThreeSum.LightLocalCoverRow
@@ -212,3 +213,4 @@ def programProcs : Procs program 0 :=
     ⟨14,5,15,16,17,12,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl⟩
 
 end ThreeSum.LightLocalCoverCandidate
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

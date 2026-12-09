@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -86,3 +87,4 @@ theorem initialized {I : Input} {A : Inputs} {p q seed constants K bDigit n : â„
   exact hk x hx (Or.inl (by omega))
 
 end ThreeSum.WeightedGlobalArenaInitialSeedHeader
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

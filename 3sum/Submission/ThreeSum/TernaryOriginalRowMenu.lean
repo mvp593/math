@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.HashFamily
 import Mathlib.Algebra.Polynomial.OfFn
 import Mathlib.FieldTheory.Finite.GaloisField
@@ -269,3 +270,4 @@ theorem admissible_event_bound {Λ t : ℕ} (ℓ : E →ₗ[K] K) (hℓ : ℓ �
   nlinarith
 
 end ThreeSum.TernaryOriginalRowMenu
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

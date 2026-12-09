@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -101,3 +102,4 @@ theorem outside_complete {N T : ℕ} (Q R : TritWord N) (hQ : T<cacheCost Q)
   exact complete Q R ((outside_near_iff Q R T hQ).mpr ⟨hRQ,hR⟩)
 
 end ThreeSum.WeightedNearCanonical
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

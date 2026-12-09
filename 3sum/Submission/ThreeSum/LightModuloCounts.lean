@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ModuloCounts
 import Submission.ThreeSum.LightLookupSum
 import Submission.ThreeSum.LightCapacity
@@ -289,3 +290,4 @@ theorem program_meets
   program_procs.meets hw hp ha hb hc hnA hnB hnC hspace hword hd hA hB hC
 
 end ThreeSum.LightModuloCounts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

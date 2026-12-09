@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic.Ring
@@ -276,3 +277,4 @@ theorem multiplyWork_fifth_power (k : ℕ) (as bs : List ℤ) :
     _ ≤ 83 ^ 5 * (2 ^ k) ^ 8 := Nat.mul_le_mul_left _ hp'
 
 end ThreeSum.Karatsuba
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

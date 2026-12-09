@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverHashes
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -185,3 +186,4 @@ theorem trimmedPairEvent_bound (x y : Word (ι := ι) (K := K)) (a b : K)
   nlinarith
 
 end ThreeSum.TernaryCoverTrimming
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Equiv.Basic
@@ -61,3 +62,4 @@ theorem chooseOffset_balanced [Inhabited G] (keys : List G) (hall : ∀ d, d ∈
   exact (Nat.mul_le_mul_left _ (chooseOffset_le keys F H (hall d))).trans hd
 
 end ThreeSum.Balancing
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

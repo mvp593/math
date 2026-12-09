@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionFactorSearch
 import Submission.ThreeSum.LightArgumentTable
 import Submission.ThreeSum.TernaryExtensionSearchCorrect
@@ -389,3 +390,4 @@ theorem setup_meets (C : Layout) [Fact C.p.Prime] {q ctx T depth : ℕ} (μ : �
     rw [hOut _ (Or.inl (by omega)),hKeep x (by omega),hOutside x (Or.inl hx)]
 
 end ThreeSum.LightIrreducibleFinder
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

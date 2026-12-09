@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryTransform
 
 /-! Euler reconstruction for a source transform with an actual frozen prefix. -/
@@ -137,3 +138,4 @@ theorem restrictedWeight_le_two {N : ℕ} (S : Finset (Fin N)) (R : TritWord N)
   split <;> omega
 
 end ThreeSum.TernaryPartialEuler
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

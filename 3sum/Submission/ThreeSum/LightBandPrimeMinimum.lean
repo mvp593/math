@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandWeightedScore
 import Submission.ThreeSum.BandPrimeChoice
 
@@ -172,3 +173,4 @@ theorem program_meets (primes : ℕ → ℕ) (rs : List Record)
     exact ⟨by simp [chosenPrime,chosenIndex,f,A,B,C],hkeep⟩
 
 end ThreeSum.LightBandPrimeMinimum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

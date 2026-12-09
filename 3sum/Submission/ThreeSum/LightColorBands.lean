@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColorClasses
 import Submission.ThreeSum.ColorBandBounds
 
@@ -173,3 +174,4 @@ theorem time_bound (W n g : ℕ) :
   omega
 
 end ThreeSum.LightColorBands
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

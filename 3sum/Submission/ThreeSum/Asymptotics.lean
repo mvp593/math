@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Parameters
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -88,3 +89,4 @@ theorem natCost_isBigO_of_explicit_envelope {T : ℕ → ℕ} {C : ℝ}
   exact hc
 
 end ThreeSum.Asymptotics
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

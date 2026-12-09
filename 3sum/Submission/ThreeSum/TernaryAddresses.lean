@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryEnumeration
 
 /-!
@@ -94,3 +95,4 @@ theorem visits_le_codes (n t : ℕ) : visits n t ≤ (n + 1) * (codes n t).lengt
   simpa only [codes_length] using visits_le n t
 
 end ThreeSum.TernaryAddresses
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

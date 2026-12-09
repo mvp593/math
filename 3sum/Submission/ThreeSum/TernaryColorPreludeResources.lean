@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryColorPrelude
 import Submission.ThreeSum.PolynomialResources
 import Submission.ThreeSum.ArithmeticStageBounds
@@ -128,3 +129,4 @@ theorem polyNeed : Light.PolyNeed need := by
 
 end
 end ThreeSum.TernaryColorPreludeResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

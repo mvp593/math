@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightClassFilter
 import Submission.ThreeSum.LightColorIndex
 
@@ -119,3 +120,4 @@ theorem reduction_correct {n W : ℕ} (x : Fin n → ℤ) (hn : n ≤ 2^W) :
       by intro heq; subst k; simp_all,by omega⟩
 
 end ThreeSum.ColorClassLists
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

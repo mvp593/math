@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Parameters
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Order.Monotone.Basic
@@ -279,3 +280,4 @@ theorem degree_table_rate :
     ring
 
 end ThreeSum.BinomialEntropy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

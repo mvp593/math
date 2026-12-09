@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSmallDivide
 
 /-! # An actual radix digit using two local counting divisions -/
@@ -90,3 +91,4 @@ theorem program_meets {k b p : ℕ} (μ : ℕ → ℤ)
   meets rfl rfl μ hd hword
 
 end ThreeSum.LightRadixDigit
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

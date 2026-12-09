@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Weighted.NearSourceWords
 import Submission.Weighted.BankStages
 import Submission.Weighted.BankCanonical
@@ -219,3 +220,4 @@ theorem near_setup_meets {N D dst powers caps active d : ℕ}
 #print axioms product_meets
 #print axioms near_setup_meets
 end ThreeSum.WeightedKernel
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

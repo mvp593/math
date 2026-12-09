@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockCoefficientRows
 import Submission.ThreeSum.LightMaskHashes
 
@@ -201,3 +202,4 @@ theorem time_bound (J L n : ℕ) :
   nlinarith
 
 end ThreeSum.LightBlockSourceHashes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryHybridCore
 import Submission.ThreeSum.TernaryEndBridge
 
@@ -52,3 +53,4 @@ theorem timeUpTo_eventually {T : ℕ → ℕ} {a b : ℝ}
 
 end
 end ThreeSum.TernaryHybridCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

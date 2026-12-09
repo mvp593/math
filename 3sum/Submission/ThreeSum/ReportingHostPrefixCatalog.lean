@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixBoxes
 import Submission.ThreeSum.LocalGraph
 
@@ -137,3 +138,4 @@ theorem localLeaf_shared {h J k : ℕ} (hk : k ≤ J)
 end Sources
 
 end ThreeSum.ReportingHostPrefixCatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

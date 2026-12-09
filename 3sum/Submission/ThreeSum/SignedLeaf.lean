@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SubsetStages
 import Submission.ThreeSum.MaskDifference
 import Submission.ThreeSum.QueryCoordinates
@@ -106,3 +107,4 @@ theorem mem_explicitLeaves {W : ℕ} (Q S : Finset (Fin W)) (t : ℕ) :
       Finset.sdiff_sdiff_eq_self hS⟩
 
 end ThreeSum.SignedLeaf
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

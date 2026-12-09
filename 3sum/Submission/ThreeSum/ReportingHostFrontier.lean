@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockChildrenIndexed
 
 /-!
@@ -138,3 +139,4 @@ theorem all_generationWork_le {h J K : ℕ} (I : Finset (RawItem h J α β γ)) 
 end Indices
 
 end ThreeSum.ReportingHostFrontier
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

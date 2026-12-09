@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryQuery
 
 /-!
@@ -154,3 +155,4 @@ theorem euler_unique_from_bank {N h T : ℕ} (hcut : h ≤ T)
   exact hall (rank R) R rfl
 
 end ThreeSum.TernaryEuler
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

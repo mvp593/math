@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Coloring
 import Submission.ThreeSumApsp.Programs.Tasks
 
@@ -42,3 +43,4 @@ theorem task_post {x : VecInst} {μ ν : ℕ → ℤ} {fr : ℕ} {r : ℤ}
   ⟨flag_of_decision _ hbool hcorrect,hkeep⟩
 
 end ThreeSum.OriginalThreeSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

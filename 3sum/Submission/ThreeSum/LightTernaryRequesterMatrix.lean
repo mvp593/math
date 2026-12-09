@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryOriginalRequester
 import Submission.ThreeSum.LightTernaryCarryCodes
 import Submission.ThreeSum.LightTernarySignedMatrix
@@ -302,3 +303,4 @@ theorem entries_read {μ : ℕ → ℤ} {positions matrix J Q len U radix : ℕ}
   exact TernarySignedLayout.row_physical_read (H row hr).1 hc
 
 end ThreeSum.LightTernaryRequesterMatrix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryMomentChannels
 import Submission.ThreeSum.LightTernaryMomentAccumulate
 
@@ -160,3 +161,4 @@ theorem Procs.meets {k j pMain originalB nB originalC nC leftWeight rightWeight
   exact (hkeepA a haway).trans (hprefixH a ha)
 
 end ThreeSum.LightTernaryMomentChannelStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

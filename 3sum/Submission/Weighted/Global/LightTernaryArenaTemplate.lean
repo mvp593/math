@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -314,3 +315,4 @@ theorem program_meets {lim : Limits} {D E U free q d : ℕ}
     rw [hkeep₁ x (Or.inl (by unfold addr; omega)),hkeep₀ x (Or.inl (by unfold addr; omega))]
 
 end ThreeSum.LightWeightedGlobalArenaTemplate
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingCatalogIndex
 import Submission.ThreeSum.ReportingHostCatalogCosts
 import Submission.ThreeSum.ReportingHostCatalogIndexCosts
@@ -135,3 +136,4 @@ theorem shared_time_le (n : ℕ) : sharedTime n ≤ budget n := by
   convert hh using 1 <;> ring
 
 end ThreeSum.SharedReportingCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

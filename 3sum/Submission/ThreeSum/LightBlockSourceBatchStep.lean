@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceRetainedHost
 import Submission.ThreeSum.LightBlockSourceBatchLayout
 
@@ -200,3 +201,4 @@ theorem Procs.meets {β γ : Type*} [Fintype β] [Fintype γ] [DecidableEq β] [
     exact kept x hx.1
 
 end ThreeSum.LightBlockSourceBatchStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

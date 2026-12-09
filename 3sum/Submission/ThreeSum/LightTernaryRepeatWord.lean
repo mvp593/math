@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightNatPower
 
 namespace ThreeSum.LightTernaryRepeatWord
@@ -46,3 +47,4 @@ theorem meets {lim : Limits} {P : Program} {d p q b s : ℕ}
     exact ⟨rfl,rfl⟩
 
 end ThreeSum.LightTernaryRepeatWord
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

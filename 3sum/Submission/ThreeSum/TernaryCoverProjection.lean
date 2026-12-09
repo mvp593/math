@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverLocal
 import Mathlib.Data.Finset.Powerset
 
@@ -201,3 +202,4 @@ theorem doubledFiber_card_le {L p : ℕ} (swap : Bool) (α π : DigitType)
   simpa [card_powerset, doubledAmbiguous_card swap e0 hthirds] using hcount
 
 end ThreeSum.TernaryCoverProjection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

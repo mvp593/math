@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockQuery
 
 /-! # Output bounds and stored-table preservation for actual query batching -/
@@ -63,3 +64,4 @@ theorem boxStored_of_on {W cut base : ℕ} {μ μ' : ℕ → ℤ} {f : Finset (F
   exact he.trans (h j hj S hS)
 
 end ThreeSum.ReportingHostQueryBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

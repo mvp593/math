@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryWantedRowDispatch
 import Submission.ThreeSum.LightTernaryPreparedState
 
@@ -170,3 +171,4 @@ def program_meets {N out bankValues caps records count dst fbase gbase hbase str
     rfl rfl rfl program_library
 
 end ThreeSum.LightTernaryWantedRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

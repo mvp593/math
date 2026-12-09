@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingPrefixCatalog
 import Submission.ThreeSum.LightReportingSortedCatalog
 
@@ -150,3 +151,4 @@ theorem program_meets {μ : ℕ → ℤ}
     exact (hkeepIndex i (by omega)).trans (hkeepCatalog i hi)
 
 end ThreeSum.LightReportingCatalogIndex
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

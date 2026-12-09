@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverTables
 import Submission.ThreeSum.BlockSourceFlags
 
@@ -75,3 +76,4 @@ theorem Input.of_kept {μ ν : ℕ → ℤ} {h maps candidates histL histR bound
     exact H.rightCounts k hk r hr
 
 end ThreeSum.BlockSourceCoverInput
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

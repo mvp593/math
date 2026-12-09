@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryTypeLowerBound
 import Submission.ThreeSum.LocalGraph
 import Submission.ThreeSum.TernaryCoverPartitionLower
@@ -285,3 +286,4 @@ theorem fixed_prime_sq_le_poly_edges (m p : ℕ)
   exact hP.trans (by simpa [Nat.mul_assoc] using Nat.mul_le_mul_left 16 (fixed_edge_mass_lower m))
 
 end ThreeSum.TernaryPartitionCount
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

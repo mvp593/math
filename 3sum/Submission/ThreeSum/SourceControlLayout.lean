@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandBanksCosts
 
 /-! # Arithmetic dimensions of the original shared source bank -/
@@ -42,3 +43,4 @@ def values (h J cut : ℕ) : List ℤ :=
   [downsetCap (J*(512*h)) cut,LightBlockSourceCatalog.count h J,SourceBandBankLayout.span h J cut]
 
 end ThreeSum.SourceControlLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

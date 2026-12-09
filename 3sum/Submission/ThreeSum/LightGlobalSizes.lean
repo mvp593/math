@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightNatPower
 import Submission.ThreeSum.LightSmallDivide
 import Submission.ThreeSum.BandScales
@@ -194,3 +195,4 @@ theorem values_scales (n : ℕ) :
     Scales.radix,BandScales.bandRoot,BandScales.bandDivisor,BandScales.bandSize,Nat.ceilDiv_eq_add_pred_div]
 
 end ThreeSum.LightGlobalSizes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

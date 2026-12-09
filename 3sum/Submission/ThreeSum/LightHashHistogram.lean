@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightMaskHashes
 import Submission.ThreeSum.LightResidues
 import Submission.ThreeSum.LightHistogram
@@ -128,3 +129,4 @@ def program : Program :=
 def programProcs : Procs program 0 := ⟨1,2,3,4,5,6,7,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 end ThreeSum.LightHashHistogram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

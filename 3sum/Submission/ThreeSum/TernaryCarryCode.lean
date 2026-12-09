@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernarySignedReduction
 import Submission.ThreeSum.TernarySignedModes
 import Mathlib.Data.Nat.Digits.Lemmas
@@ -123,3 +124,4 @@ theorem original_difference_code_iff {p U radix J : ℕ} {a b c : ℤ}
     exact ⟨carryFromCode J q,mem_image.mpr ⟨q,mem_filter.mpr ⟨mem_range.mpr hq,hzero⟩,rfl⟩,hrel⟩
 
 end ThreeSum.TernaryCarryCode
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

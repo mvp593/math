@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverFrequency
 import Mathlib.Algebra.Order.Floor.Div
 
@@ -106,3 +107,4 @@ theorem explicit_greedy_covers (m p : ℕ) [Fact p.Prime]
     (actual_pruning_guard m p (sourceCap m p) k hk) (polynomial_frequency_scale m p hup) t
 
 end ThreeSum.TernaryCoverCapParameters
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandWeightedScoreCell
 
 /-!
@@ -151,3 +152,4 @@ theorem program_meets (primes : ℕ → ℕ) (rs : List Record)
     exact ⟨rfl,hkeep⟩
 
 end ThreeSum.LightBandWeightedScore
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingFilter
 
 /-!
@@ -60,3 +61,4 @@ theorem program_meets {μ : ℕ → ℤ} {indices src dst t n d : ℕ}
   simpa only [List.getElem_ofFn] using hout i hi'
 
 end ThreeSum.LightReportingGather
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

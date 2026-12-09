@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryParallelDictionaries
 import Submission.ThreeSum.LightTernaryOriginalJoin
 import Submission.ThreeSum.LightTernaryGroupedSources
@@ -264,3 +265,4 @@ theorem program_meets (xs ys zs : List ℤ) (hxy : ys.length=xs.length) (hxz : z
     simpa only [Int.add_zero] using hmem i j
 
 end ThreeSum.LightTernarySourceHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

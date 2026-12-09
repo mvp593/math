@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedPotential
 
 noncomputable section
@@ -36,3 +37,4 @@ theorem paired_rowWeight {K Λ : ℕ} (L R : Fin K→Fin Λ→ℤ) :
   rowWeight_equiv _ finSumFinEquiv.symm
 
 end ThreeSum.TernaryPairedMinorReindex
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

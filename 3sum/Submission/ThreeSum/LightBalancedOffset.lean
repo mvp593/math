@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightCyclic
 import Submission.ThreeSum.LightMinimum
 
@@ -112,3 +113,4 @@ theorem rounded_time_fifth_power {p : ℕ} (hp : 0 < p) :
     (KaratsubaInterface.rounded_time_fifth_power hp 226)
 
 end ThreeSum.LightBalancedOffset
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

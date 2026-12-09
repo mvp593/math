@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorLayout
 
 /-! # Compute and retain the selected-color array layout -/
@@ -149,3 +150,4 @@ theorem program_meets {n g free : ℕ} {μ : ℕ → ℤ}
   meets rfl rfl hw hn hg hspace hword hd
 
 end ThreeSum.LightEncodedColorLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

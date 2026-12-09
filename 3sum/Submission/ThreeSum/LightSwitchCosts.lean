@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSwitchDepth
 import Submission.ThreeSum.SharedReportingCostBounds
 
@@ -94,3 +95,4 @@ theorem all_time_powerBound : PowerBound allTimeBudget 0 := by
 
 end
 end ThreeSum.LightSwitchCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

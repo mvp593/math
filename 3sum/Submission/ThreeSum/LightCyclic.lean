@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.CyclicFold
 import Submission.ThreeSum.KaratsubaInterface
 
@@ -169,3 +170,4 @@ theorem rounded_time_fifth_power {p : ℕ} (hp : 0 < p) :
       (KaratsubaInterface.rounded_time_fifth_power hp 106)
 
 end ThreeSum.LightCyclic
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

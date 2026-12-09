@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.OneHotMask
 import Submission.ThreeSum.LightSubsetAddress
 
@@ -193,3 +194,4 @@ theorem setupTime_bound (L : ℕ) : setupTime L ≤ 200*(L+1) := by
   omega
 
 end ThreeSum.LightOneHot
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

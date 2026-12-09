@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverLocal
 import Submission.ThreeSum.Radix
 import Mathlib.Data.List.OfFn
@@ -215,3 +216,4 @@ theorem rawOutput_abs_bound (w : Coordinate (Fin L) → ZMod p) (q : TritWord L)
   nlinarith
 
 end ThreeSum.TernaryGlobalEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

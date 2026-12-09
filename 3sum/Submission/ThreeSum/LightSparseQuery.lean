@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExplicitSum
 import Submission.ThreeSum.LightCanonicalBoxSum
 
@@ -261,3 +262,4 @@ theorem time_bound {W c t : ℕ} (hc : c ≤ W) (ht : t ≤ c+1) :
   nlinarith
 
 end ThreeSum.LightSparseQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

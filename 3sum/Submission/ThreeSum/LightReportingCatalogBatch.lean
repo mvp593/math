@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingCatalogQuery
 import Submission.ThreeSum.ReportingHostSuffixValueBounds
 
@@ -194,3 +195,4 @@ theorem time_bound {h J k t n : ℕ} (hk : k ≤ J) (ht : t ≤ residualSize h J
   nlinarith [Nat.mul_le_mul_left n hq]
 
 end ThreeSum.LightReportingCatalogBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

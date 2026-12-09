@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Coloring
 
 /-! # A literal order of all original-position triples for the finite fallback -/
@@ -87,3 +88,4 @@ theorem hit_complete {n : ℕ} (x : Fin n → ℤ) (hn : 0 < n) :
     simpa only [witness,ha,hb,hc] using And.intro hij (And.intro hik (And.intro hjk hzero))
 
 end ThreeSum.BruteTripleIndex
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

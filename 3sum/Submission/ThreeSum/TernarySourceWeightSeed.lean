@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernarySourceExecutionFactory
 
 /-! Pure readiness before the reusable weight array has been initialized. -/
@@ -127,3 +128,4 @@ theorem Seed.transport {N : ℕ} {S : Setup} {lim : Limits} {d keep : ℕ}
     exact (hkeep _ (by omega)).trans (H.hpowers i hi)
 
 end ThreeSum.TernarySourceExecutionFactory
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

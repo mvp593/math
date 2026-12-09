@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! # Removing the targets covered by the selected candidate -/
@@ -68,3 +69,4 @@ theorem program_meets
   meets rfl cover active hw hrow hactive hsep hread hreadActive hcover hact hword
 
 end ThreeSum.LightCoverUpdate
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

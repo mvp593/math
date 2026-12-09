@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -153,3 +154,4 @@ theorem run_budget (stop : ℕ) (hstop : stop≤A.J) (hℓ : ℓ≠0) (hp : 3≤
     exact step_budget maps τ cap U V scoreBound Q I A b K n U0 e ℓ L R O catalog j s hex hLn hRn hOn hh.length
 
 end ThreeSum.WeightedGlobalArenaSelectedBudgets
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

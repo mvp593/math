@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -45,3 +46,4 @@ theorem full {m b p K κ : ℕ} [Fact p.Prime] (hm : 0<m) (hb : 1<b)
     ((PowerBound.const 1000).mono_exponent ha)
 
 end ThreeSum.WeightedGlobalFastProgramBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBucketBuild
 import Submission.ThreeSum.SourceBucketView
 
@@ -85,3 +86,4 @@ theorem time_bound (N M : ℕ) : time N M ≤ 500*(N+M+1) := by
   omega
 
 end ThreeSum.LightSourceBucketSetup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

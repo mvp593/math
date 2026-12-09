@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOriginalCollisionScore
 import Submission.ThreeSum.LightSubsetAddress
 
@@ -87,3 +88,4 @@ theorem time_eq (nB nC q W : ℕ) : time nB nC q W = 74*(nB+nC)+26*q+17*W+659 :=
   ring
 
 end ThreeSum.LightTernaryFinalPreparation
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingCatalogIndex
 import Submission.ThreeSum.LightReportingSuffixQueryIndexed
 
@@ -70,3 +71,4 @@ theorem selected_box_end {N i boxBase boxCut V upper : ℕ} (hi : i < N)
   omega
 
 end ThreeSum.ReportingHostCatalogSelection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

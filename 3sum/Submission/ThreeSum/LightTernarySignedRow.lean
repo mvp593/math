@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOutputDecodeDigits
 import Submission.ThreeSum.LightArray
 import Submission.ThreeSum.TernarySignedModes
@@ -159,3 +160,4 @@ def program : Program := [body 1,LightOutputDecodeDigits.body 2,LightOutputDecod
 def procs : Procs program 0 := ⟨1,2,rfl,rfl,rfl⟩
 
 end ThreeSum.LightTernarySignedRow
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

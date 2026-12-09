@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightIrreducibleFinder
 import Submission.ThreeSum.LightExtensionMenuMatrix
 import Submission.ThreeSum.LightExtensionMenuSemantics
@@ -145,3 +146,4 @@ theorem program_meets (F : LightExtensionFactorPredicate.Layout) [Fact F.p.Prime
   exact (keep₃ x (by omega)).trans ((keep₂ x (Or.inl (by omega))).trans (keep₁ x hx))
 
 end ThreeSum.LightExtensionBackend
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

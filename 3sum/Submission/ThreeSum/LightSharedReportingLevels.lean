@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSharedReportingCell
 import Submission.ThreeSum.SharedReportingBankLevels
 import Submission.ThreeSum.LightSharedReportingLoop
@@ -198,3 +199,4 @@ theorem program_meets {lim : Limits} {μ : ℕ → ℤ}
     exact ⟨rfl,built,kept,keptBlock⟩
 
 end ThreeSum.LightSharedReportingLevels
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

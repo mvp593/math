@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BinomialEntropy
 import Submission.ThreeSum.LocalCoverBounds
 
@@ -43,3 +44,4 @@ theorem partitionCap_le_poly_mul_group (r s : ℕ) :
   simpa [groupSize, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using h
 
 end ThreeSum.TernaryCoverPartitionLower
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

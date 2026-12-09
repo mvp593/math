@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.OutputDecodeOccurrenceCode
 import Submission.ThreeSum.BlockSourceSharing
 
@@ -55,3 +56,4 @@ theorem rightSource_decoded {β : Type*} [Fintype β] [DecidableEq β]
   BlockSourceSharing.rightSource_eq_of_occurrences P d B b (decoded_occurrences hk)
 
 end ThreeSum.BlockSourceOccurrenceOrder
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! # Costed affine scans used to form reporting child-prefix masks -/
@@ -43,3 +44,4 @@ theorem program_meets {src dst n : ℕ} {b c : ℤ} {μ : ℕ → ℤ}
   meets rfl hw hsrc hdst hsep hmul hsum
 
 end ThreeSum.LightReportingAffine
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixCell
 import Submission.ThreeSum.LightLeafSum
 
@@ -190,3 +191,4 @@ theorem time_bound (W n : ℕ) : time W n ≤ 8000*(W+1)^2*(n+1) := by
   nlinarith
 
 end ThreeSum.LightReportingSuffixSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

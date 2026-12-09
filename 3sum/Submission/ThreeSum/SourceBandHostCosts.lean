@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandHostProgram
 import Submission.ThreeSum.SourceBandBanksCosts
 
@@ -69,3 +70,4 @@ theorem space_le_encoderCount {base NL NR n p U D : ℕ} (hn : 0 < n) (hNL : NL 
     nlinarith only [hh,hb,hm]
 
 end ThreeSum.SourceBandHostCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

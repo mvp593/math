@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedPotential
 
 /-! The concrete squared-minor potential supplies the paired-support
@@ -105,3 +106,4 @@ theorem mode_eq_of_singleton_source_hashes {B C : Type*} {J : ℕ}
   exact add_left_cancel (hab ▸ ha.trans hb.symm)
 
 end ThreeSum.TernaryPairedSupportConcrete
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryLookup
 
 /-!
@@ -179,3 +180,4 @@ theorem time_bound (L n : ℕ) : time L n ≤ 800*(L+1)*(n+1) := by
   nlinarith
 
 end ThreeSum.LightTernaryInversePass
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

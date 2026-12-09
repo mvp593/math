@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.RawReporting
 
 /-!
@@ -144,3 +145,4 @@ theorem prefixQuery_eq_bucketPrefixMass {h J : ℕ} (P d : ℤ)
 end Indices
 
 end ThreeSum.RawPrefixCounts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

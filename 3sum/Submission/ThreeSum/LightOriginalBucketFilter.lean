@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightHistogram
 
 /-! Actual filtering of original record indices by physical hash-bucket size. -/
@@ -118,3 +119,4 @@ theorem meets {pMain keyBase n hist q out d : ℕ} (hmain : P[pMain]?=some body)
     exact ⟨by simp,hGood,hBad,H⟩
 
 end ThreeSum.LightOriginalBucketFilter
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceControlLayout
 import Submission.ThreeSum.LightSourceControlsMax
 
@@ -97,3 +98,4 @@ theorem meets {pMain pMax J W K S logP logE : ℕ}
 def program : Program := [body 1,LightSourceControlsMax.body]
 
 end ThreeSum.LightSourceControlsSpan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

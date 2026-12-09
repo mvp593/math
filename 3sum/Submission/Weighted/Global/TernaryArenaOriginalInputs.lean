@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -66,3 +67,4 @@ theorem Originals.of_kept {I : Input} {A : Inputs} {seedCount featureBound tagBo
     rightRead:=fun i hi t ht => (hk _ (cell_lt H.rightEnd hi (TernarySignedLayout.offset_lt ht))).trans (H.rightRead i hi t ht) }
 
 end ThreeSum.WeightedGlobalArenaPrefixInputs
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

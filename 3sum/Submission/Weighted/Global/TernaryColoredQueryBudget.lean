@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -48,3 +49,4 @@ theorem query_time_bound (P : Profile κ) (n free : ℕ) (A B C : List ℤ)
       (Nat.cast_nonneg _)) (WeightedGlobalCountFrontendBudget.envelope_pos _ _).le
 
 end ThreeSum.WeightedGlobalColoredQueryBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

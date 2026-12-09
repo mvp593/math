@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryJointType
 import Mathlib.Tactic
 
@@ -40,3 +41,4 @@ theorem collision_classification {a b : K}
   exact hij (generic_projection_injective ha hb h2 hn.1 hn.2.1 hn.2.2.1 hn.2.2.2 h)
 
 end ThreeSum.TernaryProjectionCells
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

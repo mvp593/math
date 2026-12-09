@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryBankStages
 import Submission.ThreeSum.LightTernaryProduct
 
@@ -166,3 +167,4 @@ theorem meets {N T n a powers L keyBase fbase gbase hbase d V : ℕ}
       ((hkeepG x hxMeta hxG).trans (hkeepF x hxMeta hxF)))
 
 end ThreeSum.LightTernaryBankAssembly
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

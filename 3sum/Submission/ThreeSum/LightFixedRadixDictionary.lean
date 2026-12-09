@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSignedFiniteTable
 import Submission.ThreeSum.LightRadixKeys
 
@@ -65,3 +66,4 @@ theorem program_meets_records {R : Type*} (records : List R) (raw : R → ℤ)
     (by simpa using hspace) hword hd
   simpa only [List.length_map,values_eq_map] using h
 end ThreeSum.LightFixedRadixDictionary
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

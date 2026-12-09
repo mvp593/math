@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceFiniteData
 
 /-! # Actual source construction from the retained prepared outputs -/
@@ -56,3 +57,4 @@ theorem meets {pMain : ℕ} (R : LightSourceControlsHost.Procs P pMain)
   exact ⟨⟨hr,hcontrols,hbuckets,hbanks⟩,hcover.of_kept (fun a ha => hkeep a (ha.trans_le hkey)),hkeep⟩
 
 end ThreeSum.LightSourceFinitePrepared
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

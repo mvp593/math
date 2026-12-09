@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -261,3 +262,4 @@ theorem cap_real_le_native (τ : ℕ) (hτ : 0<τ)
   exact cap_real_le_twice τ (hR.trans (hp1.trans hp2))
 
 end ThreeSum.WeightedGlobalGoodOutputCatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightZetaStages
 import Submission.ThreeSum.LightBoxStages
 import Submission.ThreeSum.LightDownsetAddress
@@ -130,3 +131,4 @@ theorem time_bound (L : ℕ) : time L ≤ 2800*(L+1)^2 := by
   omega
 
 end ThreeSum.LightStageLookup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandSetup
 import Submission.ThreeSum.BlockSourceCatalogCosts
 import Mathlib.Data.Nat.Choose.Vandermonde
@@ -154,3 +155,4 @@ theorem persistent_space_le_encoderCount {base N n : ℕ} (hN : N ≤ n) :
   nlinarith
 
 end ThreeSum.SourceBandCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

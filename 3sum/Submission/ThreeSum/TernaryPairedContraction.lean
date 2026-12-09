@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedPotential
 
 /-! Literal local-map/output/partition children and their paired potential.
@@ -114,3 +115,4 @@ theorem sum_nextPotential_bound {Λ L m F : ℕ} {α π : DigitType}
       simpa only [Nat.mul_assoc] using hh
 
 end ThreeSum.TernaryPairedContraction
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

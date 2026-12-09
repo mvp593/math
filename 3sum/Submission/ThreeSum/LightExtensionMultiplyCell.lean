@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionQuotientSearch
 
 noncomputable section
@@ -160,3 +161,4 @@ theorem program_meets {ctx q x y : ℕ} (C : Layout)
     (fun i _ => digBound y i) hfBound hsw hsearchw).append [body 1 12 2]
 
 end ThreeSum.LightExtensionMultiplyCell
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

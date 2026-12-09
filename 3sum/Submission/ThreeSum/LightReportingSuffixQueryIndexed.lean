@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixQueryHost
 import Submission.ThreeSum.LightReportingSuffixBoxes
 
@@ -85,3 +86,4 @@ theorem time_bound {h J k t : ℕ} (ht : t ≤ residualSize h J k+1) :
     LightReportingSuffixBoxes.residual_le_suffix ht
 
 end ThreeSum.LightReportingSuffixQueryIndexed
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

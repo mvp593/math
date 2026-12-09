@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryGlobalEncoding
 import Submission.ThreeSum.LightFixedRadixDictionary
 
@@ -252,3 +253,4 @@ theorem trimmed_right_dictionary_meets (maps : I → TernaryCoverHashes.Coordina
   LightFixedRadixDictionary.program_meets_records (trimmedRightRecords (α := α) maps B) (rightKey maps) μ hw hbase hm
     (fun r _ => rightKey_abs_bound maps r) hspace hword hd
 end ThreeSum.TernaryFixedDictionaries
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

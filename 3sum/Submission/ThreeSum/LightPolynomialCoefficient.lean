@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightRadixDigit
 
 /-! A physical coefficient-array convolution loop.  Arrays store natural
@@ -180,3 +181,4 @@ theorem reduced_meets {proc pRaw pDigit pDivide srcA srcB n m k p : ℕ}
   simp [coefficient]
 
 end ThreeSum.LightPolynomialCoefficient
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

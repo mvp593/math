@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.WantedPairs
 import Submission.ThreeSum.LightSourceResidues
 
@@ -67,3 +68,4 @@ theorem total_raw_global (M : ℕ) (P : ℤ) (xs : List ℤ) (h J : ℕ) (shift 
   simp only [total,code_eq_residue,add_zero]
 
 end ThreeSum.WantedResidueKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

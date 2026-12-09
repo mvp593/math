@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 namespace ThreeSum.LightTernaryTensorScatter
@@ -77,3 +78,4 @@ theorem meets {lim : Limits} {P : Program} {p d src dst n W q : ℕ}
 
 def program : Program := [body]
 end ThreeSum.LightTernaryTensorScatter
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
