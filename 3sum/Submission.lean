@@ -24,7 +24,7 @@ end ThreeSum
 namespace Race
 
 theorem bound :
-    EndStatement.ThreeSum.SolvedInTime (9601397040923719 / 5000000000000000 : ℚ) :=
+    EndStatement.ThreeSum.SolvedInTime (2400349260230931 / 1250000000000000 : ℚ) :=
   ThreeSum.weighted_solved_above_internal _ (by norm_num)
 
 end Race
