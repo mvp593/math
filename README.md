@@ -1,8 +1,8 @@
 # Deterministic integer 3SUM
 
 The Lean theorem `Race.bound` proves the Big O Speedrun word-RAM bound
-$O(n^{1.9202794081847436})$. The exact exponent is
-`4800698520461859/2500000000000000` (= $1.9202794081847436$). This improves the previous published exponent $1.9202794081847438$ by exactly $2\times10^{-16}$.
+$O(n^{1.920279408184743502419904})$. The exact exponent is
+`30004365752886617225311/15625000000000000000000` (= $1.920279408184743502419904$). This improves the previous published exponent $1.9202794081847436$ by $1524689/15625000000000000000000\approx9.76\times10^{-17}$.
 Max Petersen tightened the weighted bank and query estimates and carried the
 new margins through the deterministic solver's running-time proof.
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
@@ -63,14 +63,16 @@ copyright notices and source credits are retained.
 This staging notice does not assign a new author, copyright owner,
 or license to any additional project source.
 
-Changes for the 1.9202794081847436 bound
-======================================
+Changes for the 1.920279408184743502419904 bound
+================================================
 Submission.lean exports the refined Race.bound. The following inherited
 files were modified to tighten the weighted runtime estimates and margins.
-The ternary profile counts (on the 30000000000000000 grid), the cut slope,
+The ternary profile counts (on the 300000000000000000 grid), the cut slope,
 and the Gibbs roots were retuned at fixed digit costs 1369/2740, all
-logarithm interval bounds in Parameters.lean were regenerated, and the
-derived schedule numerals were updated accordingly:
+logarithm interval bounds in Parameters.lean were regenerated at a
+$10^{-24}$ grid, the slack-chain unit was shrunk to $2\times10^{-24}$ by
+raising the profile threshold to $K\ge10^{25}$, and the derived schedule
+numerals were updated accordingly:
 
   Submission/Weighted/Parameters.lean
   Submission/Weighted/GlobalParameters.lean
@@ -95,6 +97,12 @@ derived schedule numerals were updated accordingly:
   Submission/Weighted/Global/TernaryPartitionCount.lean
   Submission/Weighted/Global/TernaryPrefixSetupResources.lean
   Submission/Weighted/Global/CountFrontendBudget.lean
+  Submission/Weighted/Global/TernaryConcreteProfile.lean
+  Submission/Weighted/Global/TernaryActualRuntimeParameters.lean
+  Submission/Weighted/Global/TernaryArenaFixedParameters.lean
+  Submission/Weighted/Global/TernaryPairedCollisionRate.lean
+  Submission/Weighted/Global/TernaryPairedFamilyMargin.lean
+  Submission/Weighted/Global/TernarySignedParameters.lean
 
                                  Apache License
                            Version 2.0, January 2004

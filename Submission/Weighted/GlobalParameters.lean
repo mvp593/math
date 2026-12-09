@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.9202794081847438 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184743502419904 bound. See the third-party attribution in README.md.
 import Submission.Weighted.Parameters
 import Submission.ThreeSum.BinomialEntropy
 noncomputable section
@@ -29,14 +29,14 @@ def Halpha : ℝ := WeightedCacheParameters.An/Real.log 2
 def partitionEntropy : ℝ := WeightedCacheParameters.Gn/Real.log 2
 def bankEntropy : ℝ := WeightedCacheParameters.Bn/Real.log 2
 def queryEntropy : ℝ := WeightedCacheParameters.Qn/Real.log 2
-def certificateExponent : ℝ := 1920279408184743596/1000000000000000000
+def certificateExponent : ℝ := 1920279408184743502419897/1000000000000000000000000
 def targetExponent : ℝ := 1920279408184921/1000000000000000
 theorem log_two_pos : 0<Real.log 2 := Real.log_pos (by norm_num)
 
 theorem log_two_bounds :
     (693147180559945309/1000000000000000000 : ℝ)≤Real.log 2 ∧
     Real.log 2≤(69314718055994531/100000000000000000 : ℝ) := by
-  have h := Real.sum_range_sub_log_div_le (by norm_num : |(1/3 : ℝ)|<1) 20
+  have h := Real.sum_range_sub_log_div_le (by norm_num : |(1/3 : ℝ)|<1) 28
   have he : (1+(1/3 : ℝ))/(1-(1/3 : ℝ))=2 := by norm_num
   rw [he] at h
   norm_num [Finset.sum_range_succ] at h
@@ -250,7 +250,7 @@ theorem all_costs_lt_certificate : ∀ t ∈ costLedger, t < certificateExponent
   · exact h5
   · norm_num [certificateExponent]
 
-theorem certificate_margin : targetExponent - certificateExponent = (177404/1000000000000000000 : ℝ) := by
+theorem certificate_margin : targetExponent - certificateExponent = (177497580103/1000000000000000000000000 : ℝ) := by
   norm_num [targetExponent, certificateExponent]
 theorem certificate_lt_target : certificateExponent < targetExponent := by
   norm_num [targetExponent, certificateExponent]
