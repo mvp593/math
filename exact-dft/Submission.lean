@@ -1,5 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Cube.Final
+import Submission.Cube.Refinement
 
 /-! Specialization of the quantitative proof at the closest 40-digit upper rational to the
 prefix-height cube coefficient C = 1/(2(1-1/sqrt 2) sqrt F_inf) = 2.2075921852974... Retains the
@@ -36,10 +37,11 @@ theorem Race.bound :
     ∃ order solve W, DFTProgram order solve W ∧
       (fun n : ℕ => (W n : ℝ)) =O[atTop]
         (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.log (n : ℝ)) *
-          Real.exp (((9409002501120211902568056984452382989669 : ℝ) /
-            4262110802794192620739628339405243827532) *
-              Real.sqrt (Real.log (Real.log (n : ℝ))))) :=
-  Cube.Final.race_bound
+          Real.exp (((38866139370731116040657864345041490035460 : ℝ) /
+            17605669937400451576319099152870000633309) *
+              Real.sqrt (Real.log (Real.log (n : ℝ))))) := by
+  obtain ⟨order, solve, W, hprog, hwork⟩ := Cube.Refinement.exact_dft
+  exact ⟨order, solve, W, hprog, hwork⟩
 
 #print axioms Race.bound
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
