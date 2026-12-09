@@ -18,7 +18,7 @@ theorem eventually_oneNinth_sharp_outer :
     eventually_oneNinth_sharp_outside_budget, eventually_oneNinth_mesh_third_family_incidence,
     eventually_oneNinth_third_family_scalar_margins, eventually_oneNinth_sharp_scalar_margins,
     eventually_oneNinth_sharp_denominator, eventually_oneNinth_sharp_threshold_bound,
-    OneNinthPrimeScale.eventually_dimension_le_k, eventually_ge_atTop (1280000 : ℕ)]
+    OneNinthPrimeScale.eventually_dimension_le_k, eventually_ge_atTop (5120000 : ℕ)]
     with k hrowBudget hlocalBudget houtBudget hthird hthirdScalar hm hcut hMk hDk hk
   intro s
   have hrow : (100 : ℝ) ≤ ((k / 2 : ℕ) : ℝ) / 10 - 1 := by

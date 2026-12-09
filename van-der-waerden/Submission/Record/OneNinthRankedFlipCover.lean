@@ -297,34 +297,34 @@ theorem oneNinth_ranked_rich_flip_split
     (hmult : ∀ a, (Finset.univ.filter fun j => (σ j).2 = a).card ≤ 2)
     (houtside : ∀ a, a ∉ collisionPositionKeys σ collisionPositions →
       (Finset.univ.filter fun j => (σ j).2 = a).card ≤ 1)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let κ : ℚ := (digitRank V : ℚ) / (D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     (∃ S : Finset Key,
       S ⊆ collisionOppositeKeys σ b (collisionPositionKeys σ collisionPositions) ∧
       S.card = Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)) ∧
       FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
         (SparsePerturbation.targetEvent σ b) ≤ p ^ Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ))) ∨
-    Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
+    Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
       (SparsePerturbation.oppositeKeys σ b).card := by
   dsimp
   have hR : digitRank V ≤ D := digitRank_upper_bounds V |>.2
   have hm := oneNinth_rich_rank_margin hD hR
   dsimp at hm
   rcases hm with ⟨_, hθ0, hθγ, _, _, _⟩
-  let θq : ℚ := ((digitRank V : ℚ) / (D : ℚ) * (96919 / 800000 : ℚ) +
-      (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - (digitRank V : ℚ) / (D : ℚ)) * (96919 / 800000 : ℚ)) /
+  let θq : ℚ := ((digitRank V : ℚ) / (D : ℚ) * (242787 / 2000000 : ℚ) +
+      (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - (digitRank V : ℚ) / (D : ℚ)) * (242787 / 2000000 : ℚ)) /
       (2 * (979 / 2000 : ℚ))
   have hθ0q : 0 ≤ θq := by simpa [θq] using le_of_lt hθ0
-  have hθγq : θq ≤ (99 / 200 : ℚ) := by simpa [θq] using le_of_lt hθγ
+  have hθγq : θq ≤ (62 / 125 : ℚ) := by simpa [θq] using le_of_lt hθγ
   have hθ0r : 0 ≤ (θq : ℝ) := by exact_mod_cast hθ0q
-  have hθγr : (θq : ℝ) ≤ ((99 / 200 : ℚ) : ℝ) := by exact_mod_cast hθγq
-  have hθγr' : (θq : ℝ) ≤ (99 / 200 : ℝ) := by simpa using hθγr
+  have hθγr : (θq : ℝ) ≤ ((62 / 125 : ℚ) : ℝ) := by exact_mod_cast hθγq
+  have hθγr' : (θq : ℝ) ≤ (62 / 125 : ℝ) := by simpa using hθγr
   have hsplit := rich_flip_certificate_or_collision_class_keys_of_richness
-    p hp hp1 σ b collisionPositions hmult houtside (99 / 200 : ℝ)
+    p hp hp1 σ b collisionPositions hmult houtside (62 / 125 : ℝ)
     (θq : ℝ) hθ0r hθγr' hrich
   simpa [θq] using hsplit
 
@@ -342,19 +342,19 @@ theorem oneNinth_ranked_rich_flip_probability_le_min
     (hmult : ∀ a, (Finset.univ.filter fun j => (σ j).2 = a).card ≤ 2)
     (houtside : ∀ a, a ∉ collisionPositionKeys σ collisionPositions →
       (Finset.univ.filter fun j => (σ j).2 = a).card ≤ 1)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let κ : ℚ := (digitRank V : ℚ) / (D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
       (SparsePerturbation.targetEvent σ b) ≤
       p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-        (Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
+        (Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
   dsimp only
   let κ : ℚ := (digitRank V : ℚ) / (D : ℚ)
-  let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-    (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+  let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+    (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
   have hsplit := oneNinth_ranked_rich_flip_split hD V p hp hp1 σ b
     collisionPositions hmult houtside hrich
   dsimp only [κ, θ] at hsplit ⊢
@@ -365,10 +365,10 @@ theorem oneNinth_ranked_rich_flip_probability_le_min
           (SparsePerturbation.targetEvent σ b) ≤
           p ^ (SparsePerturbation.oppositeKeys σ b).card :=
         SparsePerturbation.target_probability_le_flip_pow hp hp1 σ b
-      _ ≤ p ^ Nat.ceil (((99 / 200 : ℝ) - (θ : ℚ)) * (k : ℝ)) :=
+      _ ≤ p ^ Nat.ceil (((62 / 125 : ℝ) - (θ : ℚ)) * (k : ℝ)) :=
         pow_le_pow_of_le_one hp hp1 hflip
       _ ≤ p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-          (Nat.ceil (((99 / 200 : ℝ) - (θ : ℚ)) * (k : ℝ))) :=
+          (Nat.ceil (((62 / 125 : ℝ) - (θ : ℚ)) * (k : ℝ))) :=
         pow_le_pow_of_le_one hp hp1 (Nat.min_le_right _ _)
 
 /-- Apply the one-ninth digit-rank split when collision classes are not
@@ -385,11 +385,11 @@ theorem oneNinth_ranked_rich_flip_split_of_box_return_gcd
     (rawKey : Fin k → Box × Band)
     (hraw : ∀ i j, (σ i).2 = (σ j).2 → rawKey i = rawKey j)
     (hmult : ∀ a, (Finset.univ.filter fun j => (σ j).2 = a).card ≤ 2)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let κ : ℚ := (digitRank V : ℚ) / (D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     (∃ S : Finset Key,
       S ⊆ collisionOppositeKeys σ b
         (collisionPositionKeys σ (residueCollisionPositions
@@ -399,7 +399,7 @@ theorem oneNinth_ranked_rich_flip_split_of_box_return_gcd
       S.card = Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)) ∧
       FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
         (SparsePerturbation.targetEvent σ b) ≤ p ^ Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ))) ∨
-    Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
+    Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
       (SparsePerturbation.oppositeKeys σ b).card := by
   let h := Finset.univ.gcd (fun q : Fin k × Fin k =>
     if q.1.val ≤ q.2.val ∧ (rawKey q.1).1 = (rawKey q.2).1
@@ -429,19 +429,19 @@ theorem oneNinth_ranked_rich_flip_probability_le_min_of_box_return_gcd
     (rawKey : Fin k → Box × Band)
     (hraw : ∀ i j, (σ i).2 = (σ j).2 → rawKey i = rawKey j)
     (hmult : ∀ a, (Finset.univ.filter fun j => (σ j).2 = a).card ≤ 2)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
       (SparsePerturbation.targetEvent σ b) ≤
       p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-        (Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
+        (Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
   dsimp only
   let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-  let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-    (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+  let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+    (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
   have hsplit := oneNinth_ranked_rich_flip_split_of_box_return_gcd
     hD V p hp hp1 σ b rawKey hraw hmult hrich
   dsimp only [κ, θ] at hsplit ⊢
@@ -452,10 +452,10 @@ theorem oneNinth_ranked_rich_flip_probability_le_min_of_box_return_gcd
           (SparsePerturbation.targetEvent σ b) ≤
           p ^ (SparsePerturbation.oppositeKeys σ b).card :=
         SparsePerturbation.target_probability_le_flip_pow hp hp1 σ b
-      _ ≤ p ^ Nat.ceil (((99 / 200 : ℝ) - (θ : ℚ)) * (k : ℝ)) :=
+      _ ≤ p ^ Nat.ceil (((62 / 125 : ℝ) - (θ : ℚ)) * (k : ℝ)) :=
         pow_le_pow_of_le_one hp hp1 hflip
       _ ≤ p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-          (Nat.ceil (((99 / 200 : ℝ) - (θ : ℚ)) * (k : ℝ))) :=
+          (Nat.ceil (((62 / 125 : ℝ) - (θ : ℚ)) * (k : ℝ))) :=
         pow_le_pow_of_le_one hp hp1 (Nat.min_le_right _ _)
 
 /-- The rank-adaptive probability estimate applies to the literal global
@@ -474,15 +474,15 @@ theorem oneNinth_global_actual_ranked_rich_flip_probability_le_min
         perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x)
       (a + (i.val : CyclicGroup s.q s.D) * d))
     (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) (b : Bool)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let κ : ℚ := (DigitRank.digitRank V : ℚ) / (s.D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
       (SparsePerturbation.targetEvent σ b) ≤
       p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-        (Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
+        (Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
   let g : CyclicGroup s.q s.D → (Fin s.D → s.mesh.Label) × ℤ :=
     fun x => perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x
   let point : Fin k → CyclicGroup s.q s.D :=
@@ -531,18 +531,18 @@ theorem oneNinth_global_actual_ranked_rich_flip_probability_le_rank
         perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x)
       (a + (i.val : CyclicGroup s.q s.D) * d))
     (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) (b : Bool)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let κ : ℚ := (rho : ℚ) / (s.D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
       (SparsePerturbation.targetEvent σ b) ≤
       p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-        (Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
+        (Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
   let κ : ℚ := (rho : ℚ) / (s.D : ℚ)
-  let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-    (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+  let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+    (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
   simpa [κ, θ, hV] using
     oneNinth_global_actual_ranked_rich_flip_probability_le_min
       s hscale a d hd V σ hkey p hp hp1 b hrich
@@ -564,14 +564,14 @@ theorem oneNinth_actual_ranked_rich_flip_split_of_box_return_gcd
         (a + (i.val : CyclicGroup s.q s.D) * d)) i)
     (V : Submodule ℚ (Fin s.D → ℚ))
     (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) (b : Bool)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let rawKey : Fin k → (Fin s.D → s.mesh.Label) × ℤ := fun i =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k)
         (a + (i.val : CyclicGroup s.q s.D) * d)
     let κ : ℚ := (DigitRank.digitRank V : ℚ) / (s.D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     (∃ S : Finset (FiniteKeyImage rawKey),
       S ⊆ collisionOppositeKeys σ b (collisionPositionKeys σ
         (residueCollisionPositions (h := Finset.univ.gcd (fun q : Fin k × Fin k =>
@@ -580,7 +580,7 @@ theorem oneNinth_actual_ranked_rich_flip_split_of_box_return_gcd
       S.card = Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)) ∧
       FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
         (SparsePerturbation.targetEvent σ b) ≤ p ^ Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ))) ∨
-    Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
+    Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
       (SparsePerturbation.oppositeKeys σ b).card := by
   let rawKey : Fin k → (Fin s.D → s.mesh.Label) × ℤ := fun i =>
     perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k)
@@ -623,19 +623,19 @@ theorem oneNinth_actual_ranked_rich_flip_probability_le_min_of_box_return_gcd
         (a + (i.val : CyclicGroup s.q s.D) * d)) i)
     (V : Submodule ℚ (Fin s.D → ℚ))
     (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) (b : Bool)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     let κ : ℚ := (DigitRank.digitRank V : ℚ) / (s.D : ℚ)
-    let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-      (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+    let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+      (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
     FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
       (SparsePerturbation.targetEvent σ b) ≤
       p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-        (Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
+        (Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ))) := by
   dsimp only
   let κ : ℚ := (DigitRank.digitRank V : ℚ) / (s.D : ℚ)
-  let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-    (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+  let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+    (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
   have hsplit := oneNinth_actual_ranked_rich_flip_split_of_box_return_gcd
     s hscale a d hd σ hkey V p hp hp1 b hrich
   dsimp only [κ, θ] at hsplit ⊢
@@ -646,10 +646,10 @@ theorem oneNinth_actual_ranked_rich_flip_probability_le_min_of_box_return_gcd
           (SparsePerturbation.targetEvent σ b) ≤
           p ^ (SparsePerturbation.oppositeKeys σ b).card :=
         SparsePerturbation.target_probability_le_flip_pow hp hp1 σ b
-      _ ≤ p ^ Nat.ceil (((99 / 200 : ℝ) - (θ : ℚ)) * (k : ℝ)) :=
+      _ ≤ p ^ Nat.ceil (((62 / 125 : ℝ) - (θ : ℚ)) * (k : ℝ)) :=
         pow_le_pow_of_le_one hp hp1 hflip
       _ ≤ p ^ min (Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ)))
-          (Nat.ceil (((99 / 200 : ℝ) - (θ : ℚ)) * (k : ℝ))) :=
+          (Nat.ceil (((62 / 125 : ℝ) - (θ : ℚ)) * (k : ℝ))) :=
         pow_le_pow_of_le_one hp hp1 (Nat.min_le_right _ _)
 
 /-- A heavy-return witness supplies a bounded integer lift of every vector
@@ -1672,7 +1672,7 @@ theorem oneNinth_actual_ranked_rich_flip_split_of_heavyReturn
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k)
         (a + (i.val : CyclicGroup s.q s.D) * d)) i)
     (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) (b : Bool)
-    (hrich : (99 / 200 : ℝ) * (k : ℝ) ≤
+    (hrich : (62 / 125 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card)
     {beta : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label}
     {hU : 0 < oneNinthSourceUniformCount s} {j h : ℕ}
@@ -1691,8 +1691,8 @@ theorem oneNinth_actual_ranked_rich_flip_split_of_heavyReturn
         (Set.range fun n : Fin h => fun i : Fin s.D =>
           ((m n i - m ⟨0, by have hh := R.gap_pos; omega⟩ i : ℤ) : ℚ))
        let κ : ℚ := (DigitRank.digitRank V : ℚ) / (s.D : ℚ)
-       let θ : ℚ := (κ * (96919 / 800000 : ℚ) + (99 / 200 : ℚ) * (979 / 2000 : ℚ) -
-         (2 - κ) * (96919 / 800000 : ℚ)) / (2 * (979 / 2000 : ℚ))
+       let θ : ℚ := (κ * (242787 / 2000000 : ℚ) + (62 / 125 : ℚ) * (979 / 2000 : ℚ) -
+         (2 - κ) * (242787 / 2000000 : ℚ)) / (2 * (979 / 2000 : ℚ))
        (∃ S : Finset (FiniteKeyImage (fun i : Fin k => perturbationKey s.mesh s.q s.D
           (oneNinthSourceDilation k) (a + (i.val : CyclicGroup s.q s.D) * d))),
          S ⊆ collisionOppositeKeys σ b (collisionPositionKeys σ
@@ -1707,7 +1707,7 @@ theorem oneNinth_actual_ranked_rich_flip_split_of_heavyReturn
          FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
            (SparsePerturbation.targetEvent σ b) ≤
              p ^ Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ))) ∨
-       Nat.ceil (((99 / 200 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
+       Nat.ceil (((62 / 125 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
          (SparsePerturbation.oppositeKeys σ b).card) := by
   obtain ⟨m, hbound, hcount⟩ :=
     OneNinthOuterChoice.actual_return_carry_difference_digitRank_count s
