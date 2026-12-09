@@ -1,8 +1,8 @@
 # Deterministic integer 3SUM
 
 The Lean theorem `Race.bound` proves the Big O Speedrun word-RAM bound
-$O(n^{1.9202794081847452})$. The exact exponent is
-`19202794081847452/10000000000000000`. This improves the previous published exponent `1.9202794081847461` by exactly $9\times10^{-16}$ (and the November 22, 2026 leaderboard exponent `1.920279408184921` by $1.7499\times10^{-13}$).
+$O(n^{1.9202794081847448})$. The exact exponent is
+`19202794081847448/10000000000000000`. This improves the previous published exponent `1.9202794081847452` by exactly $4\times10^{-16}$ (and the November 22, 2026 leaderboard exponent `1.920279408184921` by $1.753\times10^{-13}$).
 Max Petersen tightened the weighted bank and query estimates and carried the
 new margins through the deterministic solver's running-time proof.
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
@@ -30,11 +30,11 @@ The entry point is [Submission.lean](Submission.lean). Lean reports that
 
 ## Source credit
 
-The solver uses the weighted cache in the pinned upstream proof and
+The solver uses Wang Jiong-han's weighted cache in the pinned upstream proof and
 floration's prior refinement of c0ldzy17's ternary construction, with
 numerical certificates and parameter refinements from Joshua Wharton and
 Hrishik Sai Bojnal.
-The word-RAM formalization is of the work by Josh Alman and
+Anthropic supplied the word-RAM formalization of the work by Josh Alman and
 Virginia Vassilevska Williams. The packaged proof is based on
 `floration/bigOspeedrunning` at `9434eabeaa4a9a598459d58dcf557ab9b39ace8c`.
 [Pinned source](https://github.com/floration/bigOspeedrunning/tree/9434eabeaa4a9a598459d58dcf557ab9b39ace8c)
@@ -57,23 +57,44 @@ The inherited benchmark sources are EndStatement.lean,
 PaperStatements.lean, and the ThreeSumApsp/ directory, now beneath
 Submission/. Their recorded upstream is the 3sum-apsp source tree
 vendored by qawbecrdtey/ImprovedExponents at commit
-0725f2477587d67212936777b8a264c9793ac7bb. Original upstream
+0725f2477587d67212936777b8a264c9793ac7bb. Original Anthropic, PBC
 copyright notices and source credits are retained.
 
 This staging notice does not assign a new author, copyright owner,
 or license to any additional project source.
 
-Changes for the 1.9202794081847452 bound
+Changes for the 1.9202794081847448 bound
 ======================================
 Submission.lean exports the refined Race.bound. The following inherited
-files were modified to tighten the weighted runtime estimates and margins:
+files were modified to tighten the weighted runtime estimates and margins.
+The ternary profile counts (on the 30000000000000000 grid), the cut slope,
+and the Gibbs roots were retuned at fixed digit costs 1369/2740, all
+logarithm interval bounds in Parameters.lean were regenerated, and the
+derived schedule numerals were updated accordingly:
 
+  Submission/Weighted/Parameters.lean
   Submission/Weighted/GlobalParameters.lean
-  Submission/Weighted/Global/TernaryOversizeRates.lean
-  Submission/Weighted/Global/CountFrontendBudget.lean
-  Submission/Weighted/Global/TernaryActualPrefixRuntime.lean
+  Submission/Weighted/GlobalLocalParameters.lean
+  Submission/Weighted/Schedule.lean
+  Submission/Weighted/Global/DimensionBounds.lean
+  Submission/Weighted/Global/LightTernaryPrefixSetup.lean
   Submission/Weighted/Global/TernaryActualColoredRuntime.lean
-  Submission/Weighted/Parameters.lean (logarithm interval bounds for the bank and query arguments)
+  Submission/Weighted/Global/TernaryActualPrefixRuntime.lean
+  Submission/Weighted/Global/TernaryActualSeedRuntime.lean
+  Submission/Weighted/Global/TernaryArenaCountReady.lean
+  Submission/Weighted/Global/TernaryArenaPrefixFootprints.lean
+  Submission/Weighted/Global/TernaryArenaPrefixPrepareAllocation.lean
+  Submission/Weighted/Global/TernaryCoverCapParameters.lean
+  Submission/Weighted/Global/TernaryCoverFrequency.lean
+  Submission/Weighted/Global/TernaryCoverScale.lean
+  Submission/Weighted/Global/TernaryEntropyRates.lean
+  Submission/Weighted/Global/TernaryGoodOutputCatalog.lean
+  Submission/Weighted/Global/TernaryOversizeOverhead.lean
+  Submission/Weighted/Global/TernaryOversizePrime.lean
+  Submission/Weighted/Global/TernaryOversizeRates.lean
+  Submission/Weighted/Global/TernaryPartitionCount.lean
+  Submission/Weighted/Global/TernaryPrefixSetupResources.lean
+  Submission/Weighted/Global/CountFrontendBudget.lean
 
                                  Apache License
                            Version 2.0, January 2004

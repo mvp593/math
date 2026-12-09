@@ -73,11 +73,11 @@ def baseFactor (K k c d m : ℕ) : ℕ :=
     rawThreshold (nativePrime K m) (sourceCap m (nativePrime K m)) k
 
 theorem frequency_factor_upper (m : ℕ) : frequencyFactor m ≤ 2^42*(fixedLength m+1)^6 := by
-  have hD : WeightedGlobalPartitionCount.partitionLoss (2379766416784020*m) (292929977780940*m) ≤ (fixedLength m+1)^3 := by
+  have hD : WeightedGlobalPartitionCount.partitionLoss (2379766180246827*m) (292929858341438*m) ≤ (fixedLength m+1)^3 := by
     unfold WeightedGlobalPartitionCount.partitionLoss fixedLength
-    have h1 : 2*(2379766416784020*m)+1 ≤ 30000000000000000*m+1 := by omega
-    have h2 : 3*(292929977780940*m)+1 ≤ 30000000000000000*m+1 := by omega
-    have h3 : 2*(292929977780940*m)+1 ≤ 30000000000000000*m+1 := by omega
+    have h1 : 2*(2379766180246827*m)+1 ≤ 30000000000000000*m+1 := by omega
+    have h2 : 3*(292929858341438*m)+1 ≤ 30000000000000000*m+1 := by omega
+    have h3 : 2*(292929858341438*m)+1 ≤ 30000000000000000*m+1 := by omega
     simpa only [pow_succ,pow_zero,one_mul] using Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
   unfold frequencyFactor
   have h3 : (3 : ℕ)^16 ≤ 2^32 := by norm_num
