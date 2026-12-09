@@ -11,8 +11,8 @@ open scoped BigOperators
 The complementary fraction is `97/200 - θ`. -/
 def oneNinthRankTheta (D ρ : ℕ) : ℚ :=
   let κ : ℚ := (ρ : ℚ) / D
-  (κ * (15903743 / 128000000) + (3979 / 8000) * (3997 / 8000) - (2 - κ) * (15903743 / 128000000)) /
-    (2 * (3997 / 8000))
+  (κ * (31819423 / 256000000) + (3979 / 8000) * (7997 / 16000) - (2 - κ) * (31819423 / 256000000)) /
+    (2 * (7997 / 16000))
 
 noncomputable def oneNinthRankCertThreshold (k D ρ : ℕ) : ℕ :=
   ⌈((oneNinthRankTheta D ρ : ℚ) : ℝ) * (k : ℝ)⌉₊
@@ -315,13 +315,13 @@ theorem oneNinth_repeatedRich_probability_le {k : ℕ} (s : OneNinthPrimeScale k
 actual prime scale. Rank-independent prefactors are not included. -/
 theorem eventually_oneNinth_rank_tails :
     ∀ᶠ k : ℕ in atTop, ∀ (s : OneNinthPrimeScale k) (r : Fin (s.D + 1)),
-      let p := 2 * (k : ℝ) ^ (-3997 / 8000 : ℝ)
+      let p := 2 * (k : ℝ) ^ (-7997 / 16000 : ℝ)
       let e := Real.exp (-((3 / 100000000 : ℝ) * k * Real.log k))
       p ∈ Set.Icc (0 : ℝ) 1 ∧
       (s.q ^ r.val : ℝ) * p ^ oneNinthRankCertThreshold k s.D r.val ≤ e ∧
       (s.q ^ (2 * s.D - r.val) : ℝ) * p ^ oneNinthRankFallbackThreshold k s.D r.val ≤ e := by
   have hDscale := Scaling.eventually_le_nat_rpow
-    (by norm_num : (0 : ℝ) < 1599 / 3200) 100000000
+    (by norm_num : (0 : ℝ) < 3199 / 6400) 100000000
   have hlogscale := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
       (eventually_ge_atTop (Real.log 2 / (1 / 100000000 : ℝ)))
@@ -334,11 +334,11 @@ theorem eventually_oneNinth_rank_tails :
   have hkpos : (0 : ℝ) < k := by linarith
   have hlogk := Real.log_pos hkR
   have hq : 1 ≤ s.q := s.two_le.trans' (by decide)
-  let p := 2 * (k : ℝ) ^ (-3997 / 8000 : ℝ)
+  let p := 2 * (k : ℝ) ^ (-7997 / 16000 : ℝ)
   have hp : 0 < p := by positivity
-  have hplog : Real.log p ≤ -((3997 / 8000 : ℝ) - 1 / 100000000) * Real.log k := by
+  have hplog : Real.log p ≤ -((7997 / 16000 : ℝ) - 1 / 100000000) * Real.log k := by
     have h₂ : (2 : ℝ) ≠ 0 := by norm_num
-    have hp₀ := (Real.rpow_pos_of_pos hkpos (-3997 / 8000 : ℝ)).ne'
+    have hp₀ := (Real.rpow_pos_of_pos hkpos (-7997 / 16000 : ℝ)).ne'
     change Real.log 2 / (1 / 100000000 : ℝ) ≤ Real.log k at hlogscale
     have hlog : Real.log 2 ≤ (1 / 100000000 : ℝ) * Real.log k :=
       (div_le_iff₀ (by norm_num)).mp hlogscale |>.trans_eq (by ring)
@@ -352,11 +352,11 @@ theorem eventually_oneNinth_rank_tails :
   have hDpos : 0 < s.D := by
     rw [s.hD]
     exact Nat.ceil_pos.mpr (Real.rpow_pos_of_pos hkpos _)
-  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (1599 / 3200 : ℝ) + 1 := by
+  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (3199 / 6400 : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg hkpos.le _)
-  have hD : (s.D : ℝ) ≤ (100000001 / 100000000 : ℝ) * (k : ℝ) ^ (1599 / 3200 : ℝ) := by
-    have hx : (100000000 : ℝ) ≤ (k : ℝ) ^ (1599 / 3200 : ℝ) := by exact_mod_cast hDscale
+  have hD : (s.D : ℝ) ≤ (100000001 / 100000000 : ℝ) * (k : ℝ) ^ (3199 / 6400 : ℝ) := by
+    have hx : (100000000 : ℝ) ≤ (k : ℝ) ^ (3199 / 6400 : ℝ) := by exact_mod_cast hDscale
     linarith
   let κ : ℚ := (r.val : ℚ) / s.D
   let θ : ℚ := oneNinthRankTheta s.D r.val
@@ -372,19 +372,19 @@ theorem eventually_oneNinth_rank_tails :
     have h : (θ : ℝ) < ((3979 / 8000 : ℚ) : ℝ) := Rat.cast_lt.mpr hθ.2
     simpa using h
   have hμ := oneNinth_ranked_split_margin_identity κ
-  change (3997 / 8000 : ℚ) * θ - κ * (15903743 / 128000000) = ((3979 / 8000) * (3997 / 8000) - 2 * (15903743 / 128000000)) / 2 ∧
-    (3997 / 8000 : ℚ) * ((3979 / 8000) - θ) - (2 - κ) * (15903743 / 128000000) =
-      ((3979 / 8000) * (3997 / 8000) - 2 * (15903743 / 128000000)) / 2 at hμ
-  have hm₁ : (3997 / 8000 : ℝ) * (θ : ℝ) - (κ : ℝ) * (15903743 / 128000000) = 1 / 400000 := by
-    have h : (3997 / 8000 : ℚ) * θ - κ * (15903743 / 128000000) = 1 / 400000 := hμ.1.trans (by norm_num)
+  change (7997 / 16000 : ℚ) * θ - κ * (31819423 / 256000000) = ((3979 / 8000) * (7997 / 16000) - 2 * (31819423 / 256000000)) / 2 ∧
+    (7997 / 16000 : ℚ) * ((3979 / 8000) - θ) - (2 - κ) * (31819423 / 256000000) =
+      ((3979 / 8000) * (7997 / 16000) - 2 * (31819423 / 256000000)) / 2 at hμ
+  have hm₁ : (7997 / 16000 : ℝ) * (θ : ℝ) - (κ : ℝ) * (31819423 / 256000000) = 1 / 400000 := by
+    have h : (7997 / 16000 : ℚ) * θ - κ * (31819423 / 256000000) = 1 / 400000 := hμ.1.trans (by norm_num)
     simpa using congrArg (fun x : ℚ => (x : ℝ)) h
-  have hm₂ : (3997 / 8000 : ℝ) * (3979 / 8000 - (θ : ℝ)) -
-      (2 - (κ : ℝ)) * (15903743 / 128000000) = 1 / 400000 := by
-    have h : (3997 / 8000 : ℚ) * ((3979 / 8000) - θ) - (2 - κ) * (15903743 / 128000000) =
+  have hm₂ : (7997 / 16000 : ℝ) * (3979 / 8000 - (θ : ℝ)) -
+      (2 - (κ : ℝ)) * (31819423 / 256000000) = 1 / 400000 := by
+    have h : (7997 / 16000 : ℚ) * ((3979 / 8000) - θ) - (2 - κ) * (31819423 / 256000000) =
         1 / 400000 := hμ.2.trans (by norm_num)
     simpa using congrArg (fun x : ℚ => (x : ℝ)) h
   have hscale (η : ℝ) (hη : 0 ≤ η) : η * (s.D : ℝ) ≤
-      η * (100000001 / 100000000 : ℝ) * (k : ℝ) ^ (1599 / 3200 : ℝ) := by
+      η * (100000001 / 100000000 : ℝ) * (k : ℝ) ^ (3199 / 6400 : ℝ) := by
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hD hη
   have hρ : (r.val : ℝ) = (κ : ℝ) * (s.D : ℝ) := by
     have h : (r.val : ℚ) = κ * (s.D : ℚ) := by
@@ -398,17 +398,17 @@ theorem eventually_oneNinth_rank_tails :
     ring
   have htail (R n : ℕ) (η τ : ℝ) (hη0 : 0 ≤ η) (hη2 : η ≤ 2)
       (hτ0 : 0 < τ) (hτ1 : τ ≤ 3979 / 8000)
-      (hM : (3997 / 8000 : ℝ) * τ - η * (15903743 / 128000000) = 1 / 400000)
+      (hM : (7997 / 16000 : ℝ) * τ - η * (31819423 / 256000000) = 1 / 400000)
       (hR : (R : ℝ) = η * s.D) (hn : τ * k ≤ (n : ℝ)) :
       (s.q ^ R : ℝ) * p ^ n ≤ Real.exp (-((3 / 100000000 : ℝ) * k * Real.log k)) := by
-    let α : ℝ := 15903743 / 128000000 + 1 / 100000000
+    let α : ℝ := 31819423 / 256000000 + 1 / 100000000
     let β : ℝ := 100000001 / 100000000
-    have hgap : 3 / 100000000 ≤ τ * (3997 / 8000 - 1 / 100000000) - β * α * η := by
+    have hgap : 3 / 100000000 ≤ τ * (7997 / 16000 - 1 / 100000000) - β * α * η := by
       dsimp [α, β]
       linarith
     have h := cyclicRankVolume_mul_bernoulliTail_lt_one
       (k := k) (q := s.q) (R := R) (n := n) (p := p) (α := α) (β := β)
-      (κ := η) (θ := τ) (γ := 3997 / 8000) (δ := 1 / 100000000)
+      (κ := η) (θ := τ) (γ := 7997 / 16000) (δ := 1 / 100000000)
       (by omega) hq hp (by norm_num [β]) hη0 hτ0 (by norm_num)
       (by linarith) (hR.trans_le (hscale η hη0)) (hqlog s) hn hplog
     rw [Nat.cast_pow] at h
@@ -427,9 +427,9 @@ theorem eventually_oneNinth_rank_overhead_envelope (a b c m : ℕ) {ε : ℝ} (h
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ((s.q ^ a * k ^ (b * s.D + c) * m ^ k : ℕ) : ℝ) ≤
         Real.exp (ε * k * Real.log k) := by
-  have hDsmall := Scaling.eventually_rpow_le (a := 1599 / 3200) (b := 1)
+  have hDsmall := Scaling.eventually_rpow_le (a := 3199 / 6400) (b := 1)
     (C := 2 * ((b : ℝ) + c)) (eps := ε / 3) (by norm_num) (by positivity) (by positivity)
-  have hqsmall := Scaling.eventually_rpow_le (a := 1601 / 3200) (b := 1)
+  have hqsmall := Scaling.eventually_rpow_le (a := 3201 / 6400) (b := 1)
     (C := a) (eps := ε / 3) (by norm_num) (by positivity) (by positivity)
   have hqlog := OneNinthPrimeScale.eventually_log_upper (η := 1 / 100000000) (by norm_num)
   have hlogM := (Real.tendsto_log_atTop.comp
@@ -443,10 +443,10 @@ theorem eventually_oneNinth_rank_overhead_envelope (a b c m : ℕ) {ε : ℝ} (h
   have hDpos : (1 : ℝ) ≤ s.D := by
     rw [s.hD]
     exact (Real.one_le_rpow hk1 (by norm_num)).trans (Nat.le_ceil _)
-  have hD : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (1599 / 3200 : ℝ) := by
-    have hceil : (s.D : ℝ) < (k : ℝ) ^ (1599 / 3200 : ℝ) + 1 := by
+  have hD : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (3199 / 6400 : ℝ) := by
+    have hceil : (s.D : ℝ) < (k : ℝ) ^ (3199 / 6400 : ℝ) + 1 := by
       rw [s.hD]; exact Nat.ceil_lt_add_one (Real.rpow_nonneg hkpos.le _)
-    linarith [Real.one_le_rpow hk1 (by norm_num : (0 : ℝ) ≤ 1599 / 3200)]
+    linarith [Real.one_le_rpow hk1 (by norm_num : (0 : ℝ) ≤ 3199 / 6400)]
   have hlogk := Real.log_nonneg hk1
   have hqpos : (0 : ℝ) < s.q := by have := s.two_le; exact_mod_cast (show 0 < s.q by omega)
   by_cases hm : m = 0
@@ -458,18 +458,18 @@ theorem eventually_oneNinth_rank_overhead_envelope (a b c m : ℕ) {ε : ℝ} (h
       _ ≤ ((b : ℝ) + c) * (s.D : ℝ) := by
         rw [add_mul]
         exact add_le_add_right (le_mul_of_one_le_right (Nat.cast_nonneg c) hDpos) _
-      _ ≤ ((b : ℝ) + c) * (2 * (k : ℝ) ^ (1599 / 3200 : ℝ)) :=
+      _ ≤ ((b : ℝ) + c) * (2 * (k : ℝ) ^ (3199 / 6400 : ℝ)) :=
         mul_le_mul_of_nonneg_left hD (by positivity)
-      _ = (2 * ((b : ℝ) + c)) * (k : ℝ) ^ (1599 / 3200 : ℝ) := by ring
+      _ = (2 * ((b : ℝ) + c)) * (k : ℝ) ^ (3199 / 6400 : ℝ) := by ring
       _ ≤ _ := by simpa only [Real.rpow_one] using hDsmall
   have hqlog' : (a : ℝ) * Real.log s.q ≤ (ε / 3) * k * Real.log k := by
-    have hqle : Real.log (s.q : ℝ) ≤ (k : ℝ) ^ (1601 / 3200 : ℝ) * Real.log k := by
+    have hqle : Real.log (s.q : ℝ) ≤ (k : ℝ) ^ (3201 / 6400 : ℝ) * Real.log k := by
       apply (hqlog s).trans
-      have hcoef : (15903743 / 128000000 + 1 / 100000000 : ℝ) ≤ 1 := by norm_num
+      have hcoef : (31819423 / 256000000 + 1 / 100000000 : ℝ) ≤ 1 := by norm_num
       exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcoef (by positivity)) hlogk).trans_eq
         (by rw [one_mul])
     calc
-      _ ≤ (a : ℝ) * ((k : ℝ) ^ (1601 / 3200 : ℝ) * Real.log k) :=
+      _ ≤ (a : ℝ) * ((k : ℝ) ^ (3201 / 6400 : ℝ) * Real.log k) :=
         mul_le_mul_of_nonneg_left hqle (by positivity)
       _ ≤ _ := by
         rw [← mul_assoc]
@@ -552,10 +552,10 @@ theorem eventually_oneNinth_repeatedRich_probability_lt_sixteenth (a b c m : ℕ
     ∀ᶠ k : ℕ in atTop, ∀ (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
       (hU : 0 < oneNinthSourceUniformCount s) (target : Bool) (overhead : ℕ),
         overhead ≤ s.q ^ a * k ^ (b * s.D + c) * m ^ k →
-        (let p := 2 * (k : ℝ) ^ (-3997 / 8000 : ℝ)
+        (let p := 2 * (k : ℝ) ^ (-7997 / 16000 : ℝ)
          prob (bernoulliWeight p) (oneNinthRepeatedRichEvent s o hU target) ≤
           oneNinthRankProbabilitySum s overhead p) →
-        prob (bernoulliWeight (2 * (k : ℝ) ^ (-3997 / 8000 : ℝ)))
+        prob (bernoulliWeight (2 * (k : ℝ) ^ (-7997 / 16000 : ℝ)))
           (oneNinthRepeatedRichEvent s o hU target) < 1 / 16 := by
   filter_upwards [eventually_oneNinth_rank_tails,
     eventually_oneNinth_rank_overhead_envelope a b c m (ε := 1 / 100000000) (by norm_num),
@@ -563,7 +563,7 @@ theorem eventually_oneNinth_repeatedRich_probability_lt_sixteenth (a b c m : ℕ
     OneNinthPrimeScale.eventually_mesh_label_card_le, OneNinthPrimeScale.eventually_dimension_le_k,
     eventually_ge_atTop (200000000 : ℕ)] with k ht hcp hpp hLabel hD hk
   intro s o hU target overhead hoc hbound
-  let p := 2 * (k : ℝ) ^ (-3997 / 8000 : ℝ)
+  let p := 2 * (k : ℝ) ^ (-7997 / 16000 : ℝ)
   let x := (1 / 100000000 : ℝ) * k * Real.log k
   have hkR : (200000000 : ℝ) ≤ k := by exact_mod_cast hk
   have hx : Real.log 4 ≤ x := by
@@ -650,10 +650,10 @@ theorem eventually_exists_oneNinth_rich_avoider_with_extra_event (a b c m : ℕ)
     ∀ᶠ k : ℕ in atTop, ∀ (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
       (hU : 0 < oneNinthSourceUniformCount s) (extra : Finset (OneNinthRankKey s → Bool)),
       (∀ target : Bool, ∃ overhead ≤ s.q ^ a * k ^ (b * s.D + c) * m ^ k,
-        (let p := 2 * (k : ℝ) ^ (-3997 / 8000 : ℝ)
+        (let p := 2 * (k : ℝ) ^ (-7997 / 16000 : ℝ)
          prob (bernoulliWeight p) (oneNinthRepeatedRichEvent s o hU target) ≤
           oneNinthRankProbabilitySum s overhead p)) →
-      prob (bernoulliWeight (2 * (k : ℝ) ^ (-3997 / 8000 : ℝ))) extra ≤ 1 / 2 →
+      prob (bernoulliWeight (2 * (k : ℝ) ^ (-7997 / 16000 : ℝ))) extra ≤ 1 / 2 →
       ∃ ξ : OneNinthRankKey s → Bool, ξ ∉ extra ∧
         ∀ target : Bool, ξ ∉ oneNinthRichEvent s o hU target := by
   classical
@@ -661,7 +661,7 @@ theorem eventually_exists_oneNinth_rich_avoider_with_extra_event (a b c m : ℕ)
     eventually_oneNinth_noRepeat_rich_union_probability_lt_one, eventually_oneNinth_rank_tails]
     with k hrep hno ht
   intro s o hU extra hcert hextra
-  let p := 2 * (k : ℝ) ^ (-3997 / 8000 : ℝ)
+  let p := 2 * (k : ℝ) ^ (-7997 / 16000 : ℝ)
   obtain ⟨⟨hp, hp1⟩, _⟩ := ht s (0 : Fin (s.D + 1))
   have hw := bernoulliWeight_nonneg (Key := OneNinthRankKey s) hp hp1
   have hrich (target : Bool) : prob (bernoulliWeight p) (oneNinthRichEvent s o hU target) < 1 / 4 := by
