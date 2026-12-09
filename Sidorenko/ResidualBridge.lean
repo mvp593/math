@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Sidorenko.Certificate
 import Sidorenko.Sequence
 
@@ -1860,7 +1861,8 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
     let d := (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum : Int) +
       2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)
     2 * R ≤ (if usePosition then 56 else 66) * d ∧
-      (usePosition = true → 1 ≤ d → R ≤ 28 * d - 1 ∧ R ≤ 29 * d - 9) := by
+      (usePosition = true → 1 ≤ d → R ≤ 28 * d - 1 ∧ R ≤ 29 * d - 9 ∧
+        R ≤ 30 * d - 13) := by
   let ms := searchOrder.map (placedBothCount (K := K) basis)
   let m := placedActiveCount basis
   let n₁ := ((stepsAfter K [] (placed basis)).map
@@ -1907,6 +1909,13 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
     change 2 * m - (n₁ + ms.sum) + n₁ + ms.sum = 2 * m
     rw [Nat.add_assoc, Nat.sub_add_cancel hnat]
   have hmixed := profile_arithmetic usePosition hprof m n₁ q hm hq R hbound'
+  have h30 : (1 : Int) ≤ (n₁ : Int) + 2 * (ms.sum : Int) →
+      usePosition = true → R ≤ 30 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 13 := by
+    intro _ hpos
+    have hbound'' := hbound'
+    rw [hpos] at hbound''
+    have hd1 : (1 : Int) ≤ (n₁ : Int) + 2 * (ms.sum : Int) := by omega
+    exact positional_arithmetic30 hprof m n₁ q hm hq R hbound'' hd1
   have hcastn₁ : (n₁ : Int) =
       ((stepsAfter K [] (placed basis)).map
         fun s => (s.kind.singleBit : Int)).sum := by
@@ -1915,7 +1924,7 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
     | nil => rfl
     | cons s ss ih => simp [ih]
   rw [← hcastn₁]
-  exact hmixed
+  exact ⟨hmixed.1, fun hpos hd => ⟨(hmixed.2 hpos hd).1, (hmixed.2 hpos hd).2, h30 hd hpos⟩⟩
 
 set_option maxHeartbeats 2000000 in
 theorem placed_residual_constant_33 (basis : Pair → Option (V × V)) :
@@ -2016,7 +2025,7 @@ theorem placed_nondirect_exponent_transfer_20
           ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
       -D + 20 := by
   exact exponent_transfer_20 D _ _ hD hd
-    ((placed_residual_constant (K := K) basis true).2 rfl hd).2
+    ((placed_residual_constant (K := K) basis true).2 rfl hd).2.1
 
 theorem placed_nondirect_exponent_transfer_22
     (basis : Pair → Option (V × V)) (D : Int) (hD : 29 ≤ D)
@@ -2048,6 +2057,20 @@ theorem placed_nondirect_exponent_transfer_27
   exact exponent_transfer_27 D _ _ hD hd
     ((placed_residual_constant (K := K) basis true).2 rfl hd).1
 
+theorem placed_nondirect_exponent_transfer_17
+    (basis : Pair → Option (V × V)) (D : Int) (hD : 30 ≤ D)
+    (hd : 1 ≤
+      (((stepsAfter K [] (placed basis)).map
+        fun s => s.kind.singleBit).sum : Int) +
+        2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) :
+    -D * ((((stepsAfter K [] (placed basis)).map
+      fun s => s.kind.singleBit).sum : Int) +
+      2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) +
+        (-2 * (placedActiveCount basis : Int) +
+          ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
+      -D + 17 := by
+  exact exponent_transfer_17 D _ _ hD hd ((placed_residual_constant (K := K) basis true).2 rfl hd).2.2
+
 theorem placed_defect_profile_identity (basis : Pair → Option (V × V)) :
     ((stepsAfter K [] (placed basis)).map
       (fun s => s.kind.l₁ + s.kind.l₂)).sum -
@@ -2059,3 +2082,4 @@ theorem placed_defect_profile_identity (basis : Pair → Option (V × V)) :
 end
 
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

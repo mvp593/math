@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Sidorenko.Graph
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -351,3 +352,4 @@ theorem local_split_cap (basis : Pair → Option (V × V)) (a : Point)
 
 end
 end Sidorenko
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

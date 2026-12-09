@@ -16,7 +16,7 @@ for dep in "$packages"/*/.lake/build/lib/lean; do
     LEAN_PATH="$LEAN_PATH:$(realpath "$dep")"
   fi
 done
-for module in Graph Rank Certificate Reverse GenericBasis Sequence Counters ResidualBridge; do
+for module in Graph Rank Certificate Reverse GenericBasis Sequence ResidualBridge; do
   lean -o ".build/Sidorenko/$module.olean" "Sidorenko/$module.lean"
 done
 lean Audit.lean

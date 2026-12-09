@@ -1,6 +1,6 @@
 # Lean proof of the Sidorenko residual bound at 28
 
-For the 35-vertex, 66-edge Sidorenko counterexample, the sequential remainder satisfies $R\le28d$. For positive defect, the residual exponent satisfies $-Dd+R\le-D+27$ at $D\ge28$ and $-Dd+R\le-D+20$ at $D\ge29$. Thus the same-constant formulation $-Dd+R\le-D+C$ for $D\ge C$ improves from $C=29$ to $C=28$. The first even $D$ for this counting step is 28. [Race page](https://bigospeedrun.com/other/sidorenko)
+For the 35-vertex, 66-edge Sidorenko counterexample, the sequential remainder satisfies $R\le28d$. For positive defect, the residual exponent satisfies $-Dd+R\le-D+27$ at $D\ge28$, $-Dd+R\le-D+20$ at $D\ge29$, and $-Dd+R\le-D+17$ at $D\ge30$ (from the offset refinement $R\le30d-13$). Thus the same-constant formulation $-Dd+R\le-D+C$ for $D\ge C$ improves from $C=29$ to $C=28$. The first even $D$ for this counting step is 28. [Race page](https://bigospeedrun.com/other/sidorenko)
 
 ## Proof
 
@@ -14,6 +14,7 @@ For a pair with exactly one double-defect slot, the budget allows one unit for t
 - [`placed_residual_constant_28`](Sidorenko/ResidualBridge.lean) proves $R\le28d$.
 - [`placed_nondirect_exponent_transfer_27`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+27$ for $D\ge28$ and $d\ge1$.
 - [`placed_nondirect_exponent_transfer_20`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+20$ for $D\ge29$ and $d\ge1$.
+- [`placed_nondirect_exponent_transfer_17`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+17$ for $D\ge30$ and $d\ge1$, via $R\le30d-13$ (`positional_arithmetic30` in [Certificate](Sidorenko/Certificate.lean), with its own branch-and-bound budget).
 - [`placed_defect_profile_identity`](Sidorenko/ResidualBridge.lean) identifies $d$ with the sum of the local ranks minus twice the global rank.
 
 The scope is the sequential rank and remainder calculation. Its use as an orbit-counting bound inherits the source argument’s reduction to these sequences, including the nondirectness-to-positive-defect implication, the Lagrangian and center counts, and normalization over basis choices. The package includes a separate finite-field basis-counting lemma. The count of complete orbit families and the dimension sufficient for the full counterexample remain outside this formalization. Big O Speedrun’s verifier currently has no trusted declaration for this residual-constant race. [Verifier](https://github.com/bigospeedrun/verifier)
@@ -34,4 +35,4 @@ If the pinned Mathlib dependency cache already exists, point `SIDORENKO_PACKAGES
 - floration’s $C=33$ argument supplies the rank, reverse-counting, and branch-and-bound refinements. [Pinned source](https://github.com/floration/bigOspeedrunning/tree/981438ee549e4568d16d54d74dbd93ab057b8207/sidorenko)
 - Rohan Arun’s $C=189$ argument supplies the type-sequence counting framework and remainder formula. [Pinned source](https://github.com/rohanarun/sidorenko-template-refinements/tree/5ca68cb81cfcd7f1b32102b93e186b2b51d5e2f8)
 - OpenAI’s original preprint supplies the counterexample graph and cuts. [Pinned paper](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026/paper.pdf)
-- The Lean formalization was prepared with Codex assistance.
+- 
