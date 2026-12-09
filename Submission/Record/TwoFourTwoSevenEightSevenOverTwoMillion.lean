@@ -4,11 +4,11 @@ import Submission.Record.OneNinthSharpBalance
 
 namespace OAI.QuantitativeVanDerWaerden
 
-/-- The uniform van der Waerden lower bound at coefficient `96919/800000`.
+/-- The uniform van der Waerden lower bound at coefficient `242787/2000000`.
 The threshold is independent of the number of colors. -/
-theorem uniform_lower_bound_96919_over_800000 :
+theorem uniform_lower_bound_242787_over_2000000 :
     ∃ K : ℕ, ∀ k ≥ K, ∀ r ≥ 2,
-      (k : ℝ) ^ ((96919 / 800000 : ℝ) * k * (Nat.log 2 r : ℝ)) < (W r k : ℝ) :=
+      (k : ℝ) ^ ((242787 / 2000000 : ℝ) * k * (Nat.log 2 r : ℝ)) < (W r k : ℝ) :=
   uniformTarget_fortySevenOverFourHundred_of_sharp_outer eventually_oneNinth_sharp_outer
 
 end OAI.QuantitativeVanDerWaerden
