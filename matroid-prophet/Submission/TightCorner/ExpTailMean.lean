@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
@@ -70,3 +71,4 @@ theorem integral_le_of_exponential_indicator_tail {Ω : Type*} [MeasurableSpace 
   exact ht x hx
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

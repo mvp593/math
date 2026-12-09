@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.OAI.Probability.MatroidProphet.Residual.Statistics
 import Submission.OAI.Probability.MatroidProphet.LayerRank
 
@@ -39,3 +40,4 @@ theorem chen_safe_project {α : Type*} [Fintype α]
     exact ⟨⟨hd, hy, hr⟩, hex⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.RecordSeed
 import Submission.TightCorner.RecordSignPatterns
 import Submission.TightCorner.Parameters
@@ -688,3 +689,4 @@ theorem recordFairSeed_role_probability_exact (n : ℕ)
 
 end
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

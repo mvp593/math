@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.MatroidProphetStatement
 
 open MeasureTheory ProbabilityTheory
@@ -74,3 +75,4 @@ theorem not_bound_of_one_lt {c : ℚ} (hc : 1 < c) : ¬ Bound c := by
   exact (not_le_of_gt hc) (by exact_mod_cast hcle)
 
 end OAI.MatroidProphet
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

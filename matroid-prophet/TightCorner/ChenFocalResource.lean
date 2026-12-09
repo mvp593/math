@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenFocalCertificate
 import TightCorner.ChenFocalEvent
 import TightCorner.ChenResidualExcess
@@ -60,3 +61,4 @@ theorem chen_focal_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
   exact hc.trans (add_le_add (add_le_add le_rfl hcharge) le_rfl)
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.Parameters
 import Submission.OAI.Probability.MatroidProphet.WeightedPayoff
 import Mathlib.Tactic.LinearCombination
@@ -51,3 +52,4 @@ theorem chen_main_payoff_average {α : Type*} [DecidableEq α] (V : Finset α)
   linear_combination he + hu
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

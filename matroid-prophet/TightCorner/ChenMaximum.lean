@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Maximum.Mask
 
 /-! The maximum branch at a general phase and base. The score used by the
@@ -94,3 +95,4 @@ theorem phaseMaximumWeight_quarter_of_projection
   exact phaseMaximumWeight_quarter M hb hs w hw
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

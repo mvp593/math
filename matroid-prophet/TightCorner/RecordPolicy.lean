@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.UpstreamSeedEmbedding
 import OAI.Probability.MatroidProphet.Main
 import TightCorner.Reduction
@@ -170,3 +171,4 @@ theorem fixedVectorAt_of_recordHiddenRule_pushforward_reward_bound {c : ℝ}
   exact hreward n M hE w hw
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.FocalAverage
 import TightCorner.RecordSeed
 
@@ -95,3 +96,4 @@ theorem uniformAverage_dc_eq_recordFairSeed {k : ℕ} (f : (Fin k → ChenDCSeed
   simp only [uniformAverage_const]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

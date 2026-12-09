@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.OAI.Probability.MatroidProphet.Residual.Encoding
 
 /-! The two-stream residual identity without the old counting family. Marks depend
@@ -106,3 +107,4 @@ theorem chen_integerResidual_iff_two_pivot_marks
     (chen_pivot_mark_of_stage_order M _ (Sum.elim g z) _ test _ t₂ ht₂ i q hq).symm)
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

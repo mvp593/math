@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.OAI.Probability.MatroidProphet.Candidates
 
 open Finset
@@ -271,3 +272,4 @@ lemma fair_pair_not_both_probability {α : Type*} [DecidableEq α]
   linarith
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

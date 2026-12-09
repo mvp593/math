@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -7,7 +8,7 @@ The incumbent decay rate 253/250 is *not* the rate used for the record. -/
 
 namespace TightCorner
 
-def kappa : ℕ := 164
+def kappa : ℕ := 165
 def phases : ℕ := 256
 def rho : ℚ := 93 / 256
 def h : ℚ := 3 / 4
@@ -131,3 +132,4 @@ theorem incumbent_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < incumbent := by decide +k
 theorem coeff_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < coeff B := incumbent_gt_baseline.trans coeff_gt_incumbent
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

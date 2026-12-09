@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenBatches
 import Submission.TightCorner.ChenScoreSchedule
 import Submission.OAI.Probability.MatroidProphet.Residual.Timeline
@@ -515,3 +516,4 @@ theorem chen_retained_self_pivot {α O : Type*} [Fintype O] [DecidableEq O]
   exact ⟨M.mem_closure_of_mem' ⟨o, show time o ≤ time o from le_rfl, rfl⟩ hE, hn⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

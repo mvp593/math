@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.NominalGenerators
 import TightCorner.PathCost
 import OAI.Probability.MatroidProphet.LayerRank
@@ -869,3 +870,4 @@ theorem bitsExpectation_outer_projected_safeLayer_testRank_le
   linarith
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

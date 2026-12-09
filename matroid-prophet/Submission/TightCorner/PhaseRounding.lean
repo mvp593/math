@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.OAI.Probability.MatroidProphet.Rounding
 import Mathlib.Algebra.Field.GeomSum
 import Submission.TightCorner.PhaseIndex
@@ -177,3 +178,4 @@ theorem phasePayoff_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n
       exact Finset.sum_le_sum (fun q _ => hg q)
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

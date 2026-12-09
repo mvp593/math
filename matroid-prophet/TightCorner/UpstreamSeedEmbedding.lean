@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.RecordSeed
 import OAI.Probability.MatroidProphet.Main
 
@@ -307,3 +308,4 @@ theorem recordFairSeed_local_branch_independent (n : ℕ)
     _ = _ := by rw [hchange, hfreq]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

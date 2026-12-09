@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenListedResource
 import Submission.TightCorner.ChenSafetyMean
 import Submission.TightCorner.ChenHazard
@@ -103,3 +104,4 @@ theorem chen_group_safety_mean {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
   exact hh
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

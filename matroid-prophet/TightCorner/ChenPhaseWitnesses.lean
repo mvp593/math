@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.NominalGenerators
 import OAI.Probability.MatroidProphet.Residual.Deterministic
 
@@ -84,3 +85,4 @@ theorem chen_phase_witnesses {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     exact hdet.trans (Nat.add_le_add_left hc _)
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

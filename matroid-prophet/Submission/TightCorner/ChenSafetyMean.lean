@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenSafety
 import Submission.OAI.Probability.MatroidProphet.SafeStatistics
 
@@ -75,3 +76,4 @@ theorem chen_safeLayer_mean_of_half {α : Type*} [Fintype α] [DecidableEq α]
   linarith
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

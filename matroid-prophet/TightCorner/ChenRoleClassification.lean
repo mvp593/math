@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Init.Data.Fin.Lemmas
 
 /-! The labelwise part of Chen's six-role reconstruction. `kept` is decided by
@@ -66,3 +67,4 @@ theorem chenRole_mask_classes (a g z keep parity : Bool)
     (congrArg (fun b : Bool => b = true) h.1).to_iff
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

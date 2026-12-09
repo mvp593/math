@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.BranchRetune
 import Submission.TightCorner.PhaseRounding
 
@@ -158,3 +159,4 @@ theorem chen_improved_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights
   linear_combination hp + hma + hloss + hcash + hrecover
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

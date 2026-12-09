@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib
 
 namespace TightCorner
@@ -39,3 +40,4 @@ theorem tilt_factorization (rho p v alpha mu nu : ℝ) (a b c d z r o2 o4 : ℕ)
   ring
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

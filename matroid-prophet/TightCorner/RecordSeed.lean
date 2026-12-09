@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Candidates
 import OAI.Probability.MatroidProphet.SeedLaw
 
@@ -1301,3 +1302,4 @@ theorem recordFairSeed_all_local_d_c_joint_probability (n : ℕ) :
     (((93 : ℝ) / 256) * ((23 : ℝ) / 262144)) record_local_d_c_joint_probability
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

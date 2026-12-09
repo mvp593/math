@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Gluing
 import OAI.Probability.MatroidProphet.SeedLaw
 
@@ -66,3 +67,4 @@ theorem oneSampleAt_of_fixedVectorAt.{u} {c : ℝ} (hh : FixedVectorAt c) : OneS
   exact oneSample_of_hidden M A ν c hA hbound μ S V R hS hV hR hSN hVN hi hlaw hseed hRlaw hopt π hπ
 
 end OAI.MatroidProphet
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

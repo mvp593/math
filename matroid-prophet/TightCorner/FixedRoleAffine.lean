@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.RetainedReconstruction
 import TightCorner.PairedPivotAffine
 
@@ -112,3 +113,4 @@ theorem fixedRole_affine_supports {α : Type*} [Fintype α] [DecidableEq α]
   · exact ⟨fun _ _ => ∅, fun time ht => (h ⟨time, ht⟩).elim⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

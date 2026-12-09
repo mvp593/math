@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.DensityPathIndependent
 import Submission.TightCorner.GeneratorRetention
 import Submission.OAI.Probability.MatroidProphet.Residual.Generators
@@ -210,3 +211,4 @@ theorem chen_retained_of_earlier_in_base_or_batch {α O : Type*} [Fintype O] [De
   · exact M.mem_closure_of_mem' (Or.inr he) (hI.subset_ground (Or.inr he.1))
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

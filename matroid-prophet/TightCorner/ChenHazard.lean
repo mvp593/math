@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.RevealQuadratic
 import OAI.Probability.MatroidProphet.Reverse.SquareSum
 
@@ -165,3 +166,4 @@ theorem path_squared_exit_mass_half (M : Matroid α) (hE : M.E = Set.univ)
   linarith
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.MaskAverage
 import Submission.TightCorner.RecordSeed
 import Submission.TightCorner.Parameters
@@ -169,3 +170,4 @@ theorem record_group_draw_average {n : ℕ}
   exact group_nested_masks (fun D C T => (f D C T false + f D C T true) / 2)
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

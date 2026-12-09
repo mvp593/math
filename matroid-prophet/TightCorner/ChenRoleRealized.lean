@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenRoleReindex
 
 namespace TightCorner
@@ -146,3 +147,4 @@ theorem chen_realized_role_certificate
   exact ⟨W.canonicalize hmov (chenRealizedRole_classes gi zi ν keep hmov)⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.LogInterval
 
 namespace TightCorner
@@ -71,3 +72,4 @@ theorem scalar_premises : ScalarPremises := by
   · norm_num [t, gamma, kappa, a0, K, bY, d, rho, mu, nu, u, w, v]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

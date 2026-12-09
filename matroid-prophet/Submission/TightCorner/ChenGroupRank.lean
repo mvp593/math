@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenGroupSafety
 import Submission.TightCorner.ChenFocalTail
 import Submission.TightCorner.ChenRankMean
@@ -168,3 +169,4 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
   simpa only [hz] using h
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

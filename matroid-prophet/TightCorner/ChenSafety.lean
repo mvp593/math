@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.SafeSamples
 
 /-! The valid-birth part of Chen §3. The sharp half bound on squared hazards is
@@ -80,3 +81,4 @@ theorem half_le_squaredHazardSum (N : ℕ) (P first second : ℕ → ℝ)
   linarith
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

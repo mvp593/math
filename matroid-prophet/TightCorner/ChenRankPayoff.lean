@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenPolicy
 import TightCorner.SharpWeightedAccounting
 import OAI.Probability.MatroidProphet.Algorithm.Statistics
@@ -218,3 +219,4 @@ theorem weighted_trueLambda_le_mainWorstReward (M : Matroid (Fin n)) (hE : M.E =
     (pow_nonneg (by norm_num [theta]) _)
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

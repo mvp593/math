@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ExactFraction
 import Submission.TightCorner.RecordSeed
 
@@ -38,3 +39,4 @@ theorem improved_branch_cancels_rat :
   decide +kernel
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

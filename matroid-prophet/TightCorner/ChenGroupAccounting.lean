@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.Parameters
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
@@ -53,3 +54,4 @@ theorem chen_group_final_lower (y size higher zfull final cost : ℝ)
     _ ≤ _ := by linear_combination ht22 + htc + h26
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
