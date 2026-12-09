@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenGroupFinal
 import Submission.TightCorner.ChenMaximum
 import Submission.TightCorner.ChenWeightedJoin
@@ -116,3 +117,4 @@ theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n
     exact conditional_rankPayoff hn M hE w H m hm hmx
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

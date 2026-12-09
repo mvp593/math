@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenGroupAccounting
 import Submission.TightCorner.FocalAverage
 
@@ -26,3 +27,4 @@ theorem chen_projected_rank_mean {Ω : Type*} [Fintype Ω]
   · rwa [add_sub_cancel]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

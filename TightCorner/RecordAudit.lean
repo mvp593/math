@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission
 import TightCorner.ScalarCertificate
 
@@ -31,3 +32,4 @@ run_cmd
     let axioms ← Lean.collectAxioms decl
     unless axioms.all (fun ax => allowed.contains ax) do
       throwError "Unexpected axioms in {decl}: {axioms}"
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

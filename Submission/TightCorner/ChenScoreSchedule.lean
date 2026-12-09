@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Init.Data.Int.Lemmas
 import Init.Data.Int.DivMod.Lemmas
 import Init.Data.Nat.Lemmas
@@ -140,3 +141,4 @@ theorem chenScoreExponent_int_shift {m : Nat} {a k : Int} (hk : a - 2 ≤ k)
   rw [chenChronStage_add_one hk, chenScoreExponent_succ]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

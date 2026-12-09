@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenRoleAffine
 
 /-! The family for the tilt bound is selected before the focal D/C bits are
@@ -168,3 +169,4 @@ theorem chenFixedRoleFamily_affine {n : ℕ} {a : ℤ} {ε : Fin 2} {L : Type*}
   exact h r R W
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

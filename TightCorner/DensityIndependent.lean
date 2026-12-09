@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.GeneratorExtension
 import TightCorner.GeneratorRetention
 import OAI.Probability.MatroidProphet.Density.Basic
@@ -102,3 +103,4 @@ theorem densityExpansion_generators_retained
     (fun hx => (hK ho).2 hx)
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

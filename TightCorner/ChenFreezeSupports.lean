@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.RetainedReconstruction
 import TightCorner.PairedPivotAffine
 import OAI.Probability.MatroidProphet.Pivots.Reindex
@@ -151,3 +152,4 @@ theorem chen_frozen_stream_affine {α O A I : Type*} [Fintype α] [Fintype O]
       (by simpa only [ite_eq_right hi] using hm i)
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

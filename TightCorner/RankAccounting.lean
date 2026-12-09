@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Candidates
 
 /-!
@@ -348,3 +349,4 @@ theorem matroid_eRk_marginal_exchange {M : Matroid α} (A S J : Set α) :
   exact marginal_rank_exchange (fun X => ((M.eRk X).toNat : ℤ)) A S J
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

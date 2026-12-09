@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.OAI.Probability.MatroidProphet.WeightedAccounting
 import Submission.OAI.Probability.MatroidProphet.Rounding
 
@@ -63,3 +64,4 @@ theorem sharp_cumulative_option_weight_bound {α : Type*} [DecidableEq α]
     sharp_cumulative_weight_bound B hB P (fun e => (level e).getD 0) analyzed
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

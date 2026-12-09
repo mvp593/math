@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenRoleFamily
 import OAI.Probability.MatroidProphet.Pivots.Reindex
 
@@ -71,3 +72,4 @@ noncomputable def ChenRoleStreamWitness.reindex
     simpa only [Function.comp_apply, Equiv.apply_symm_apply] using W.residual_iff i
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

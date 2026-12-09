@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenFocalTailEstimate
 import Submission.TightCorner.ChenRoleFamily
 
@@ -20,3 +21,4 @@ theorem chen_fixed_family_mean {n k : ℕ} {a : ℤ} {e : Fin 2}
   exact ⟨h.1, h.2.1, h.2.2.1⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

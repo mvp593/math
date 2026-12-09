@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenFocalMasks
 import TightCorner.ChenFocalResource
 import TightCorner.ChenProjectionCompare
@@ -126,3 +127,4 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       (chenResidualExcess_nonneg _ _)
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

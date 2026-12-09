@@ -2,7 +2,7 @@
 
 For an arbitrary finite matroid, one sample per element suffices to guarantee
 the [exact fraction](improved_fraction.txt) of expected offline optimum,
-approximately 5.1153454753037623621 × 10⁻¹⁰. This is the
+approximately 5.115502149750609 × 10⁻¹⁰. This is the
 [original leaderboard fraction](reference/matroid-prophet-tight-corner-352d725190832358c125dca80350d7baa899317d/exact_fraction.txt)
 multiplied by `262142 / 262121`: about 0.00801% above that fraction and
 0.00229% above the earlier eight-code bound.
@@ -15,7 +15,9 @@ of the random phase. The sum of coarse-grid maxima across phases is at most
 The quarter guarantee on the fine grid therefore pays the main branch's
 maximum-label deficit after averaging over phases. This permits a threshold
 of just 2 out of `2^18` codes, down from 8, without changing any main-branch
-mask rates. Lean verifies the cancellation and the
+mask rates. The group-size threshold is `kappa = 165` (one above the record's 164, which is optimal among integers for the shipped tuple).
+
+Lean verifies the cancellation and the
 [strict rational improvement](TightCorner/BranchRetune.lean).
 
 - [Trusted definitions and rational score](TrustedStatement.lean) `Bound c`

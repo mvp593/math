@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.Tilts
 import TightCorner.LogCrossCheck
 import TightCorner.ExactFraction
@@ -18,3 +19,4 @@ theorem exact_scalar_certificate :
     (fun n => (seed_lengths n).2.2.2.2), scalar_premises, decay_pos, decay_lt_partial20, generator_log_check, witness_log_check⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.Reduction
 
 open scoped BigOperators
@@ -103,3 +104,4 @@ theorem fair_seed_kept_weight (n : ℕ) (I : Finset (Fin n)) (w : Weights n) :
       ring
 
 end OAI.MatroidProphet
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

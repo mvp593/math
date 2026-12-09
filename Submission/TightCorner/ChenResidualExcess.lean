@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.Parameters
 import Submission.TightCorner.RecordSignPatterns
 import Mathlib.Basic.Real.Basic
@@ -80,3 +81,4 @@ theorem chen_residual_resource {ι : Type*} [Fintype ι] [DecidableEq ι]
   linear_combination hsafe + herr
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

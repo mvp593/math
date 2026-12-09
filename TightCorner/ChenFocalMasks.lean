@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenFocalLaw
 import TightCorner.ChenPolicy
 import OAI.Probability.MatroidProphet.GroupConditioning
@@ -66,3 +67,4 @@ theorem chen_focal_masks_replace {n : ℕ} (s : ChenDCTop n) (U : Finset (Fin n)
   rw [← hH, ← hD, ← hC, ← hT, ← hodd, hsplit, hsplit, hsplit]
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

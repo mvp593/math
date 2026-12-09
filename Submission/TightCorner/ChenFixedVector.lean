@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenMainMean
 import Submission.TightCorner.ChenBranchLaw
 import Submission.TightCorner.ChenPayoff
@@ -256,3 +257,4 @@ theorem oneSample_matroid_prophet_record : OneSampleAt (TightCorner.recordRatio 
 end OAI.MatroidProphet
 
 #print axioms OAI.MatroidProphet.oneSample_matroid_prophet_improved
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

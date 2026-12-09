@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.RecordRoleProbability
 import TightCorner.RoleTilt
 
@@ -485,3 +486,4 @@ theorem recordFairSeed_six_role_affine_event_bound_filter_excess (n : ℕ)
     _ ≤ _ := by simpa [W, F', excess] using haffine
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

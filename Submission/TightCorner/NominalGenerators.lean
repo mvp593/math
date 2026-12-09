@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.GeneratorExtension
 import Submission.OAI.Probability.MatroidProphet.Residual.Statistics
 import Submission.OAI.Probability.MatroidProphet.Residual.Witnesses
@@ -149,3 +150,4 @@ theorem nominalRankStatistic_le_unexcluded_card
   exact Finset.card_le_card hsub
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

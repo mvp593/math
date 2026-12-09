@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenChronStreams
 import TightCorner.ChenStreamBirth
 import OAI.Probability.MatroidProphet.Residual.LabeledFamily
@@ -170,3 +171,4 @@ theorem chen_witness_pivot_mark {n : ℕ} {a : ℤ} {ε : Fin 2} {G Z : Type*}
   rfl
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

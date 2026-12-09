@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.Parameters
 import Submission.OAI.Probability.MatroidProphet.WeightedAccounting
 import Mathlib.Tactic.LinearCombination
@@ -113,3 +114,4 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
   linear_combination hS + hcombine'
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

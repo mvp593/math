@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenMaskLaw
 import TightCorner.BranchRetune
 
@@ -127,3 +128,4 @@ theorem uniformAverage_mainDraw {n : ℕ} (f : ChenMainDraw n → ℝ) :
     f x.2.1)) = (fun _ => uniformAverage f) from funext he, uniformAverage_const]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

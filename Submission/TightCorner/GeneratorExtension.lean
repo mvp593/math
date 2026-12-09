@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.OAI.Probability.MatroidProphet.Density.Basic
 import Submission.OAI.Probability.MatroidProphet.RankAccounting
 
@@ -104,3 +105,4 @@ theorem exists_independent_closure_witness
     exact hcard'
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

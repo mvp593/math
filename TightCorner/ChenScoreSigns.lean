@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.Ring.Abs
 
@@ -39,3 +40,4 @@ theorem chen_active_shared_score (time stride : ℕ) (parity kept : Bool) :
     simp [chenFirstActiveCoefficient, chenSecondActiveCoefficient, chenSignedPower, pow_add, mul_comm]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

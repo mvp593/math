@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenGroupRank
 import Submission.TightCorner.ChenCost
 import Submission.OAI.Probability.MatroidProphet.Algorithm.WeightedPayoff
@@ -89,3 +90,4 @@ theorem chen_group_final_mean {n : ℕ} (hn : Nonempty (Fin n))
     (chen_group_nominal_mean hn M hE H w i Y hY hI) hf hc.le
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

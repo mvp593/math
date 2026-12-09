@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.Reduction
 import TightCorner.ExactFraction
 
@@ -11,3 +12,4 @@ theorem exact_target_from_fixed_vector
   oneSampleAt_of_fixedVectorAt h
 
 end OAI.MatroidProphet
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

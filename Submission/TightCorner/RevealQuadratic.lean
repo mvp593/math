@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.Transaction
 import Submission.OAI.Probability.MatroidProphet.AdaptiveResampling
 
@@ -134,3 +135,4 @@ theorem reveal_quadratic (hc : Monotone cert)
     Transcript.quadratic_transaction _ hv hroot
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

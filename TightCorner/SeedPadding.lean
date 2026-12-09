@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.FiniteBits
 import OAI.Probability.MatroidProphet.SeedLaw
 import OAI.Probability.MatroidProphet.ProductSplit
@@ -80,3 +81,4 @@ theorem integral_bernoulliSeedLaw_restrict
   exact bitsExpectation_restrict_depends_only q Finset.univ U hU f
 
 end OAI.MatroidProphet
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

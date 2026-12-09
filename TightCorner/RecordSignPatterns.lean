@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Pivots.Sign
 
 /-!
@@ -1229,3 +1230,4 @@ theorem affine_weighted_intersection_residual_family_bound_fin_on
     _ = _ := by simp [m]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.FocalAverage
 import OAI.Probability.MatroidProphet.FiniteBits
 import Mathlib.Data.Fintype.Powerset
@@ -73,3 +74,4 @@ theorem uniformAverage_localMask {ι A : Type*} [Fintype ι] [DecidableEq ι]
   rw [h, mul_right_comm, ← div_eq_mul_inv, localMask_weight]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

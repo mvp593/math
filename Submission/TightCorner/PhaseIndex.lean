@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Init.Data.Int.DivMod.Lemmas
 import Init.Data.Int.LemmasAux
 
@@ -32,3 +33,4 @@ theorem phaseRem_decompose {L : Nat} (hL : 0 < L) (k : Int) (q : Fin L) :
     Int.add_comm (q.val : Int), Int.sub_add_cancel]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

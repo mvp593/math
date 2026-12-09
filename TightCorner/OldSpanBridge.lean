@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Pivots.Greedy
 import OAI.Probability.MatroidProphet.CandidateFilter
 import OAI.Probability.MatroidProphet.Pivots.Completeness
@@ -283,3 +284,4 @@ theorem fin_cyclic_old_prefix_spans_univ {n : ℕ} (M : Matroid (Fin n))
   simp [Nat.mod_eq_of_lt e.isLt]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

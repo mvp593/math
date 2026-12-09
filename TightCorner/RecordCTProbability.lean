@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.RecordSeed
 
 /-! Exact joint probabilities for the disjoint C and T threshold blocks in each record-local
@@ -61,3 +62,4 @@ theorem recordFairSeed_all_local_CT_joint_probability (n : ℕ) :
 
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

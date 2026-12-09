@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.RecordSignPatterns
 import Submission.TightCorner.ScalarCertificate
 
@@ -1547,3 +1548,4 @@ theorem recordSixRole_finite_family_probability_tilt_varying_bound_filter_excess
     _ = _ := by rw [← Finset.mul_sum]
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

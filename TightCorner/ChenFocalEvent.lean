@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenFocalLaw
 import TightCorner.ChenRoleEvent
 import TightCorner.ChenRoleFamily
@@ -60,3 +61,4 @@ theorem chenFocalRoleEvent_of_masks {n : ℕ} (s : ChenDCTop n) (U : Finset (Fin
   · simpa only [mem_union] using hR i (mem_filter.mp h2).1
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenRankPayoff
 import Submission.OAI.Probability.MatroidProphet.GroupPayoff
 
@@ -86,3 +87,4 @@ theorem chen_true_expected_nominal_to_final (M : Matroid (Fin n)) (hE : M.E = Se
     exact mul_nonneg ht0 (by positivity)
 
 end TightCorner.ChenPolicy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

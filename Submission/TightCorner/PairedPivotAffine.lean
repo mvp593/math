@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.OAI.Probability.MatroidProphet.Pivots.Patterns
 import Submission.OAI.Probability.MatroidProphet.Pivots.Completeness
 import Submission.OAI.Probability.MatroidProphet.Pivots.Scores
@@ -537,3 +538,4 @@ theorem pairedRecordsPivots_affine_of_old_spanning
     horder htime hground (fun s => (ht s).2)⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenRoleRealized
 import TightCorner.ChenPhaseInstance
 import TightCorner.ChenPhaseWitnesses
@@ -250,3 +251,4 @@ theorem chen_actual_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E 
     (by rwa [Set.fintypeCard_eq_ncard]) (fun i => τ i.val) hgap hA hn hX hkeep
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

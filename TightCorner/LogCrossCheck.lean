@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.LogInterval
 
 namespace TightCorner
@@ -58,3 +59,4 @@ theorem witness_log_check :
       exact mul_le_mul_of_nonneg_left decay_interval.1 (Rat.cast_nonneg.mpr (by decide +kernel))
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

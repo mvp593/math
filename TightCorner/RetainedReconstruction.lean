@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Pivots.Patterns
 import OAI.Probability.MatroidProphet.Pivots.OccurrenceSupport
 
@@ -520,3 +521,4 @@ theorem paired_retainedFamily_card_le
       omega
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

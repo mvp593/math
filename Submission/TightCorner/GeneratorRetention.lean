@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.GeneratorExtension
 import Submission.TightCorner.RetainedReconstruction
 
@@ -68,3 +69,4 @@ theorem retained_of_independent_generator_over_span
     (R ∪ (K \ {label o})) hprior hnot
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

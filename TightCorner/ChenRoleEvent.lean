@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenRoleClassification
 import TightCorner.RecordRoleProbability
 
@@ -74,3 +75,4 @@ theorem chen_role_event_of_masks_and_marks {n : ℕ} (r : RecordSeed n) (R : Fin
     · exact hex.2.2 h5
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

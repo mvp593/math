@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner
 import OAI.Probability.MatroidProphet.Pivots.Patterns
 import OAI.Probability.MatroidProphet.Main
@@ -234,3 +235,4 @@ import OAI.Probability.MatroidProphet.Main
 #print axioms OAI.MatroidProphet.exact_target_from_fixed_vector
 #print axioms OAI.MatroidProphet.complete_hidden_guarantee
 #print axioms OAI.MatroidProphet.hidden_vector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

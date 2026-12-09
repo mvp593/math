@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.BranchRetune
 import TightCorner.Reduction
 import OAI.Probability.MatroidProphet.Algorithm.Observed
@@ -300,3 +301,4 @@ theorem fixedVectorAt_of_reward_bound {c : ℝ}
 
 end ChenPolicy
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

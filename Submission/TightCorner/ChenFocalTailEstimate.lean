@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenFocalEvent
 import Submission.TightCorner.ChenResidualExcess
 import Submission.TightCorner.RoleTiltBridge
@@ -95,3 +96,4 @@ theorem chen_frozen_family_mean {k : ℕ} (Y : Finset (Fin k))
   exact htail x hx
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

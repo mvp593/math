@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import TightCorner.ChenFreezeSupports
 import TightCorner.ChenChronStreams
 import TightCorner.ChenScoreSigns
@@ -193,3 +194,4 @@ theorem chen_role_affine {n : ℕ} {a : ℤ} {ε : Fin 2} {G Z I L : Type*}
   exact ⟨x, fun i => ⟨by simpa [R₁, m₁] using hh₁ i, by simpa [R₂, m₂] using hh₂ i⟩⟩
 
 end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
