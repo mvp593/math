@@ -500,6 +500,83 @@ theorem profile_arithmetic (usePosition : Bool) {ms : List Nat} (h : Profile sea
   · have hh := positional_arithmetic h m n₁ q hm hq R hR
     exact ⟨hh.1, fun _ => hh.2⟩
 
+/-- Budget for the offset bound `R ≤ 30d - 13`: the budget is chosen so that
+`2R ≤ -2m + B + 2nq + 36n₁ ≤ 60d - 26` whenever `⌈(q+n)/2⌉ ≤ m` and
+`q + n₁ + n = 2m`. -/
+private def positionalBudget30 (q n : Nat) : Int :=
+  -26 + 96 * (n : Int) + 50 * (((q + n + 1) / 2 : Nat) : Int) - 24 * (q : Int) -
+    2 * (q : Int) * (n : Int)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 6000000 in
+private theorem positional_certificate30 : ((List.range 13).all fun i =>
+    let q := 43 + i
+    (List.range (56 - q)).all fun j =>
+      check (positionalValue q) searchOrder (fun _ => 0) (j + 1)
+        (positionalBudget30 q (j + 1))) = true := by decide
+
+private theorem positional_small_q30 : ((List.range 43).all fun q =>
+    (List.range 57).all fun n =>
+      n == 0 || 56 < q + n ||
+        n * (bestValue (positionalValue q) searchOrder + q) + 12 * q + 13 ≤
+          25 * ((q + n + 1) / 2) + 48 * n) = true := by decide
+
+/-- Offset refinement of `positional_arithmetic`: `R ≤ 30d - 13` for positive
+defect. The single-defect stratum needs `13 ≤ 12n₁ + m`, and the small-`q`
+stratum uses `positional_small_q30` at the smallest feasible `m`. -/
+theorem positional_arithmetic30 {ms : List Nat} (h : Profile searchOrder ms)
+    (m n₁ q : Nat) (hm : m ≤ 28) (hq : q + n₁ + ms.sum = 2 * m) (R : Int)
+    (hR : R ≤ -(m : Int) + score (positionalValue q) (fun _ => 0)
+        searchOrder ms + (ms.sum : Int) * q + 18 * n₁) :
+    let d := (n₁ : Int) + 2 * (ms.sum : Int)
+    1 ≤ d → R ≤ 30 * d - 13 := by
+  let n := ms.sum
+  show 1 ≤ (n₁ : Int) + 2 * (n : Int) → R ≤ 30 * ((n₁ : Int) + 2 * (n : Int)) - 13
+  intro hd
+  by_cases hz : n = 0
+  · rw [score_of_sum_zero (positionalValue q) h hz] at hR
+    rw [show ms.sum = 0 from hz] at hR
+    have hm1 : 1 ≤ m := by omega
+    have hn₁ : 1 ≤ n₁ := by omega
+    omega
+  have hn1 : (0 : Int) ≤ n := by omega
+  have hn0 : 1 ≤ n := by omega
+  change R ≤ 30 * ((n₁ : Int) + 2 * (n : Int)) - 13
+  change R ≤ -(m : Int) + _ + (n : Int) * q + 18 * n₁ at hR
+  by_cases hlo : q < 43
+  · have hscore := score_le (positionalValue q) h (fun _ => 0)
+    let v := bestValue (positionalValue q) searchOrder
+    change _ ≤ (n : Int) * (v : Int) at hscore
+    have hqmem : q ∈ List.range 43 := List.mem_range.mpr hlo
+    have hfact := List.all_eq_true.mp positional_small_q30 q hqmem
+    have hnmem : n ∈ List.range 57 := List.mem_range.mpr (by omega)
+    have hfn := List.all_eq_true.mp hfact n hnmem
+    have hle : q + n ≤ 56 := by omega
+    have hfn' : n * (v + q) + 12 * q + 13 ≤ 25 * ((q + n + 1) / 2) + 48 * n := by
+      have h1 : (n == 0) = false := by simp [show n ≠ 0 by omega]
+      have h2 : decide (56 < q + n) = false := by simp [hle]
+      simp [h1, h2] at hfn
+      exact hfn
+    have hceil : ((q + n + 1) / 2 : Nat) ≤ m := by omega
+    have hqInt : (q : Int) + n₁ + n = 2 * m := by exact_mod_cast hq
+    have hv : (0 : Int) ≤ v := by omega
+    have hcast : ((n * (v + q) + 12 * q + 13 : Nat) : Int) ≤
+        ((25 * ((q + n + 1) / 2) + 48 * n : Nat) : Int) := by exact_mod_cast hfn'
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcast
+    linarith
+  · have hi : q - 43 ∈ List.range 13 := List.mem_range.mpr (by omega)
+    have hqcheck := List.all_eq_true.mp positional_certificate30 (q - 43) hi
+    rw [show 43 + (q - 43) = q by omega] at hqcheck
+    have hj : n - 1 ∈ List.range (56 - q) := List.mem_range.mpr (by omega)
+    have hcheck := List.all_eq_true.mp hqcheck (n - 1) hj
+    rw [show n - 1 + 1 = n by omega] at hcheck
+    have hbudget := check_sound (positionalValue q) h (fun _ => 0)
+      (positionalBudget30 q n) hcheck
+    have hactive : (((q + n + 1) / 2 : Nat) : Int) ≤ m := by omega
+    unfold positionalBudget30 at hbudget
+    have hqInt : (q : Int) + n₁ + n = 2 * m := by exact_mod_cast hq
+    linarith
+
 theorem exponent_transfer_22 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
     (hR : R ≤ 29 * d - 7) : -D * d + R ≤ -D + 22 := by
   have h : 0 ≤ (D - 29) * (d - 1) := mul_nonneg (by omega) (by omega)
@@ -513,6 +590,11 @@ theorem exponent_transfer_20 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
 theorem exponent_transfer_27 (D d R : Int) (hD : 28 ≤ D) (hd : 1 ≤ d)
     (hR : R ≤ 28 * d - 1) : -D * d + R ≤ -D + 27 := by
   have h : 0 ≤ (D - 28) * (d - 1) := mul_nonneg (by omega) (by omega)
+  nlinarith only [h, hR]
+
+theorem exponent_transfer_17 (D d R : Int) (hD : 30 ≤ D) (hd : 1 ≤ d)
+    (hR : R ≤ 30 * d - 13) : -D * d + R ≤ -D + 17 := by
+  have h : 0 ≤ (D - 30) * (d - 1) := mul_nonneg (by omega) (by omega)
   nlinarith only [h, hR]
 
 end Sidorenko

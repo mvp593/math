@@ -13,4 +13,6 @@ import Sidorenko.ResidualBridge
 #print axioms Sidorenko.placed_residual_constant_28
 #print axioms Sidorenko.placed_nondirect_exponent_transfer_27
 #print axioms Sidorenko.placed_nondirect_exponent_transfer_20
+#print axioms Sidorenko.placed_nondirect_exponent_transfer_17
+#print axioms Sidorenko.positional_arithmetic30
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

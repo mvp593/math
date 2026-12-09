@@ -1,0 +1,3 @@
+Sidorenko residual bound
+
+Based on prior work by floration (C=33 argument), Rohan Arun (sequential count), and the OpenAI Sidorenko counterexample manuscript; see README.md for references.
