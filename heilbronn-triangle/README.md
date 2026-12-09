@@ -1,6 +1,6 @@
 # Heilbronn triangle lower bound: every rational saving below `2/309763`
 
-`Submission.lean` proves `Race.bound` at `η = 1099511627776/170294010177543425` for the [Big O Speedrun Heilbronn triangle problem](https://bigospeedrun.com/other/heilbronn-triangle). There is a constant `c > 0` such that for every sufficiently large `n` there is a set of exactly `n` points in the unit square with every triangle on three distinct points having area at least `c · n^(-2+η)`. Lean checks that this saving strictly exceeds the previously formalized `2097152/371240992769` (and Giraudin's `1/177022`).
+`Submission.lean` proves `Race.bound` at `η = 1125899906842624/174381066421646023937` for the [Big O Speedrun Heilbronn triangle problem](https://bigospeedrun.com/other/heilbronn-triangle). There is a constant `c > 0` such that for every sufficiently large `n` there is a set of exactly `n` points in the unit square with every triangle on three distinct points having area at least `c · n^(-2+η)`. Lean checks that this saving strictly exceeds the previously formalized `2097152/371240992769` (and Giraudin's `1/177022`).
 
 `Heilbronn.Giraudin.giraudin_bound_of_lt` proves the same claim for every rational `0 ≤ η < 2/309763`. It chooses the sample-size parameter `γ = 309762η/(2−η)`, uses the fact that the normalized deletion budget tends to zero for `γ < 1`, and interpolates at saving `2γ/(309762+γ)`. The limiting exponent itself is not claimed. This formalizes the exponent tuning noted in the preprint's remarks.
 
