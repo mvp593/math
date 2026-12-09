@@ -3,7 +3,7 @@ import AverageSensitivity.Multilinearization
 import AverageSensitivity.WallisMAD
 
 /-!
-# R7 assembly: `AS(f) ≤ (8/√(2π))·d·√n`, closed at the rational `353514424368353/110766156451452`, tightened herein to `31915382432114614235195684794750549479/10000000000000000000000000000000000000` (see end of file)
+# R7 assembly: `AS(f) ≤ (8/√(2π))·d·√n`, closed at the rational `353514424368353/110766156451452`, tightened herein to `79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000` (see end of file)
 
 The final uniform statement of the R7 campaign.  The four machine-verified
 ingredients are combined here and nothing else is touched:
@@ -197,7 +197,7 @@ theorem polynomial_bound_353514424368353_110766156451452 {n d : ℕ} (hn : 1 ≤
   have hdn : 0 ≤ (d:ℝ)*Real.sqrt (n:ℝ) := mul_nonneg hd0 (Real.sqrt_nonneg _)
   have hlt : (8:ℝ)/Real.sqrt (2*Real.pi) < 353514424368353/110766156451452 := by
     have h1 := cert_8_div_sqrt_two_pi_lt
-    have h2 : (31915382432114614235195684794750549479/10000000000000000000000000000000000000:ℝ)
+    have h2 : (79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000:ℝ)
         < 353514424368353/110766156451452 := by norm_num
     exact h1.trans h2
   have hstep := mul_le_mul_of_nonneg_right (le_of_lt hlt) hdn
@@ -286,7 +286,9 @@ theorem polynomial_bound_31915382432114614235195684794750549479_1000000000000000
   have h := polynomial_bound_sqrt_two_pi hn hd p hp hdegree
   have hd0 : 0 ≤ (d:ℝ) := Nat.cast_nonneg d
   have hdn : 0 ≤ (d:ℝ)*Real.sqrt (n:ℝ) := mul_nonneg hd0 (Real.sqrt_nonneg _)
-  have hstep := mul_le_mul_of_nonneg_right (le_of_lt cert_8_div_sqrt_two_pi_lt) hdn
+  have hlt37 : (8:ℝ)/Real.sqrt (2*Real.pi) < 31915382432114614235195684794750549479/10000000000000000000000000000000000000 :=
+    cert_8_div_sqrt_two_pi_lt.trans (by norm_num)
+  have hstep := mul_le_mul_of_nonneg_right (le_of_lt hlt37) hdn
   rw [← mul_assoc, ← mul_assoc] at hstep
   exact h.trans hstep
 
@@ -313,6 +315,42 @@ theorem polynomial_bound_31915382432114614235195684794750549479_1000000000000000
     (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
     averageSensitivity (polynomialThreshold p) ≤ (31915382432114614235195684794750549479/10000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) :=
   AS_bound_31915382432114614235195684794750549479_10000000000000000000000000000000000000 hn hd p hdegree
+
+
+/-! ## The 50-digit rational constant: `79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000` -/
+
+/-- **50-digit rational bound** with `79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000 = 3.19153824321146142351956847947505494780686904931948`.
+
+Same proof shape, using `cert_8_div_sqrt_two_pi_lt` (`8/√(2π) < C`, via the 60-digit
+`pi_gt_60d`).  Improves the 37-digit constant by `≈9.31×10⁻³⁸`.  The analytic bound
+`polynomial_bound_sqrt_two_pi_general` remains the canonical (stronger) statement. -/
+theorem polynomial_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000 {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hp : IsMultilinear p) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have h := polynomial_bound_sqrt_two_pi hn hd p hp hdegree
+  have hd0 : 0 ≤ (d:ℝ) := Nat.cast_nonneg d
+  have hdn : 0 ≤ (d:ℝ)*Real.sqrt (n:ℝ) := mul_nonneg hd0 (Real.sqrt_nonneg _)
+  have hstep := mul_le_mul_of_nonneg_right (le_of_lt cert_8_div_sqrt_two_pi_lt) hdn
+  rw [← mul_assoc, ← mul_assoc] at hstep
+  exact h.trans hstep
+
+/-- **Submission-grade 50-digit bound.** -/
+theorem AS_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000 {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have hsame : polynomialThreshold (multilinearize p) = polynomialThreshold p := by
+    funext x
+    unfold polynomialThreshold
+    rw [multilinearize_value]
+  rw [←hsame]
+  exact polynomial_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000 hn hd _ (multilinearize_isMultilinear p)
+    ((multilinearize_degree_le p).trans hdegree)
+
+/-- General alias. -/
+theorem polynomial_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000_general {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (79788456080286535587989211986876373695171726232987/25000000000000000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) :=
+  AS_bound_79788456080286535587989211986876373695171726232987_25000000000000000000000000000000000000000000000000 hn hd p hdegree
 
 end AverageSensitivity
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
