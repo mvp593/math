@@ -138,7 +138,7 @@ theorem oneNinth_repeatedRichBudget : OneNinthRepeatedRichBudget := by
     eventually_oneNinth_rank_tails, eventually_ge_atTop (5 : ℕ)]
       with k htail hlabel hD h32D hscale hp hk
   intro s o _
-  let p := 2 * (k : ℝ) ^ (-97 / 200 : ℝ)
+  let p := 2 * (k : ℝ) ^ (-489 / 1000 : ℝ)
   let hU := oneNinthSourceUniformCount_pos s
   obtain ⟨⟨hp0, hp1⟩, _⟩ := hp s (0 : Fin (s.D + 1))
   have hw := bernoulliWeight_nonneg (Key := OneNinthRankKey s) hp0 hp1
@@ -171,14 +171,14 @@ theorem oneNinth_repeatedRichBudget : OneNinthRepeatedRichBudget := by
   linarith [h false, h true]
 
 /-- After discharging the rank budget, only the outer-coloring condition
-is required to construct the uniform `94089/800000` witness. -/
+is required to construct the uniform `47431/400000` witness. -/
 theorem uniformTarget_fortySevenOverFourHundred_of_sharp_outer
     (houter : ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ∃ o : OneNinthOuterChoice s, OneNinthShortAvoids s o ∧
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (94089 / 800000 : ℝ) :=
+    UniformTarget (47431 / 400000 : ℝ) :=
   uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer oneNinth_repeatedRichBudget houter
 
 end OAI.QuantitativeVanDerWaerden
