@@ -10,7 +10,7 @@ open Finset OAI.MatroidProphet
 phase, and branch blocks. Every bit is accounted for in this equivalence. -/
 abbrev ChenBlockSeed (n : ℕ) := (Fin n → Fin 2 → Bool) ×
   ((Fin n → Fin 8 → Bool) × ((Fin n → Fin 18 → Bool) × ((Fin n → Fin 18 → Bool) ×
-    (Bool × ((Fin n → Bool) × ((Fin 18 → Bool) × (Fin 8 → Bool)))))))
+    (Bool × ((Fin n → Bool) × ((Fin 19 → Bool) × (Fin 7 → Bool)))))))
 
 def chenBlockEquiv (n : ℕ) : ChenBlockSeed n ≃ RecordSeed n where
   toFun x := (fun i => (x.2.2.2.2.2.1 i, (x.1 i, (x.2.1 i, (x.2.2.1 i, x.2.2.2.1 i)))),
