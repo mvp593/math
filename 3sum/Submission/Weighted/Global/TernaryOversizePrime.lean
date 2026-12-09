@@ -141,10 +141,10 @@ theorem inflated_frequency_scale {K : ℕ} (hK : 0 < K) (m : ℕ) :
   have he := WeightedGlobalPartitionCount.fixed_edge_mass_lower m
   have hp := nativePrime_upper hK m
   have hs : nativePrime K m^2 ≤
-      (16*WeightedGlobalPartitionCount.partitionLoss (2379766180246827*m) (292929858341438*m))*
+      (16*WeightedGlobalPartitionCount.partitionLoss (23797661802468177*m) (2929298583414071*m))*
         Fintype.card (WeightedGlobalCoverGoodMaps.ActualEdge m)*(inflation K m)^2 := by
     change nativePrime K m^2 ≤ 16*(threshold m*(inflation K m)^2) at hp
-    have he' : threshold m ≤ WeightedGlobalPartitionCount.partitionLoss (2379766180246827*m) (292929858341438*m)*
+    have he' : threshold m ≤ WeightedGlobalPartitionCount.partitionLoss (23797661802468177*m) (2929298583414071*m)*
         Fintype.card (WeightedGlobalCoverGoodMaps.ActualEdge m) := he
     have hx := Nat.mul_le_mul_right ((inflation K m)^2) (Nat.mul_le_mul_left 16 he')
     exact hp.trans (by simpa only [Nat.mul_assoc] using hx)
