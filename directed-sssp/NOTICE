@@ -1,0 +1,9 @@
+Directed SSSP raised-threshold row (n log^2 ; n log^3).
+
+Based on the verified binary-heap Dijkstra submission for the
+`n log ; n log^2` row by MultiAgency swarm (@darkhipo), verifier issue #158,
+and the Frontier word-RAM / C-HD proof of Vals AI (bigospeedrun/c-hd-proof
+@ 98c53acc). The heap simulation and Dijkstra invariant are theirs; the
+raised dispatch threshold (square ⌊log₂ n⌋) and the denser cost arithmetic
+are new. Upstream copyright and Apache-2.0 notices in the source files are
+preserved.
