@@ -226,8 +226,17 @@ theorem improved_fixed_vector_reward {n : ℕ} (M : Matroid (Fin n)) (hE : M.E =
     have hp := chen_improved_average_lower M w hw m fine
       (fun q => uniformAverage (mainLower M hE w q)) (uniformAverage (maxActual M w))
       (phaseMaximum_nonneg (b := (theta : ℝ)) M 1 w)
-      (coarseMaximum_sum_le M w hw) (scaled_main_mean hn M hE w) hmax
-    rw [← record_branch_average (mainLower M hE w) (fun _ => maxActual M w)] at hp
+      (coarseMaximum_sum_le M w hw)
+      (fun q => phaseMaximum_nonneg (b := (B : ℝ)) M ((theta : ℝ) ^ q.val) w)
+      (scaled_main_mean hn M hE w) hmax
+    have hswap : (∑ q : Fin phases, ((1 - (pbQ branchPhaseCut improvedBranchProb q : ℝ)) * uniformAverage (mainLower M hE w q) +
+          (pbQ branchPhaseCut improvedBranchProb q : ℝ) * uniformAverage (maxActual M w))) =
+        (∑ q : Fin phases, ((pbQ branchPhaseCut improvedBranchProb q : ℝ) * uniformAverage (maxActual M w) +
+          (1 - (pbQ branchPhaseCut improvedBranchProb q : ℝ)) * uniformAverage (mainLower M hE w q))) := by
+      apply Finset.sum_congr rfl
+      intro q _
+      ring
+    rw [hswap, ← record_branch_average (mainLower M hE w) (fun _ => maxActual M w)] at hp
     refine hp.trans ?_
     let f := fun r : RecordSeed n => hiddenWorstReward (hidden M hE) w ((recordSeedEquiv n).symm r)
     have he := recordFairSeed_integral_uniform_layout n f

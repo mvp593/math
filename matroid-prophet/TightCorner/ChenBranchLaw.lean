@@ -71,18 +71,56 @@ private theorem uniformAverage_branch (a b : ℝ) :
   rw [uniformAverage, sum_ite, sum_const, sum_const, hP, hN', hCard]
   norm_num [nsmul_eq_mul, improvedBranchProb, improvedBranchCut] <;> ring
 
+private theorem uniformAverage_branch_weighted (q : Fin phases) (a b : ℝ) :
+    uniformAverage (fun v : Fin 12 → Bool =>
+      if (q.val < branchPhaseCut ∧ recordBitCode v < improvedBranchCut) then a else b) =
+      (pbQ branchPhaseCut improvedBranchProb q : ℝ) * a + (1 - (pbQ branchPhaseCut improvedBranchProb q : ℝ)) * b := by
+  classical
+  by_cases hq : q.val < branchPhaseCut
+  · have hpb : pbQ branchPhaseCut improvedBranchProb q = improvedBranchProb := by
+      unfold pbQ; rw [if_pos hq]
+    rw [hpb]
+    have h := uniformAverage_branch a b
+    have heq : (fun v : Fin 12 → Bool =>
+        if (q.val < branchPhaseCut ∧ recordBitCode v < improvedBranchCut) then a else b) =
+        (fun v : Fin 12 → Bool => if recordBitCode v < improvedBranchCut then a else b) := by
+      funext v
+      by_cases hv : recordBitCode v < improvedBranchCut <;> simp [hv, hq]
+    rw [heq, h]
+    ring
+  · have hpb : pbQ branchPhaseCut improvedBranchProb q = 0 := by
+      unfold pbQ; rw [if_neg hq]
+    rw [hpb]
+    have hne : ∀ v : Fin 12 → Bool, ¬ (q.val < branchPhaseCut ∧ recordBitCode v < improvedBranchCut) := by
+      intro v hv; exact hq hv.1
+    rw [show (fun v : Fin 12 → Bool =>
+      if (q.val < branchPhaseCut ∧ recordBitCode v < improvedBranchCut) then a else b) =
+      (fun _ => b) from funext fun v => if_neg (hne v)]
+    simp [uniformAverage_const]
+
 /-- At a fixed phase, the branch and the two local random inputs are independent.
-No such independence is assumed of an arrival permutation. -/
+The branch probability is phase-dependent (active on the first `branchPhaseCut`
+phases). No independence is assumed of an arrival permutation. -/
 theorem record_branch_average {n : ℕ}
     (main : Fin phases → ChenMainDraw n → ℝ) (maximum : Fin phases → (Fin n → Bool) → ℝ) :
     uniformAverage (fun r : RecordSeed n =>
       if improvedBranch r then maximum (phaseIndex r) (recordMaxBit r)
         else main (phaseIndex r) (mainDraw r)) =
-      (∑ q : Fin phases, ((1 - (improvedBranchProb : ℝ)) * uniformAverage (main q) +
-        (improvedBranchProb : ℝ) * uniformAverage (maximum q))) / (phases : ℝ) := by
+      (∑ q : Fin phases, ((pbQ branchPhaseCut improvedBranchProb q : ℝ) *
+          uniformAverage (maximum q) +
+        (1 - (pbQ branchPhaseCut improvedBranchProb q : ℝ)) *
+          uniformAverage (main q))) / (phases : ℝ) := by
   rw [← uniformAverage_congr_equiv (chenPhaseLayout n)]
   have hbranch (x : ChenPhaseLayout n) : improvedBranch (chenPhaseLayout n x) =
-      decide (recordBitCode x.2.1 < improvedBranchCut) := rfl
+      decide (x.1.val < branchPhaseCut ∧ recordBitCode x.2.1 < improvedBranchCut) := by
+    have hphasecode : recordPhaseCode (chenPhaseLayout n x) = x.1.val := by
+      simp only [recordPhaseCode, chenPhaseLayout, phaseIndex]
+      have h := (recordBitCodeEquiv 14).apply_symm_apply x.1
+      simp only [recordBitCode] at *
+      rw [← h]
+      rfl
+    simp only [improvedBranch, hphasecode]
+    rfl
   have hphase (x : ChenPhaseLayout n) : phaseIndex (chenPhaseLayout n x) = x.1 :=
     (recordBitCodeEquiv 14).apply_symm_apply _
   change uniformAverage (fun x : ChenPhaseLayout n =>
@@ -92,23 +130,35 @@ theorem record_branch_average {n : ℕ}
   rw [uniformAverage_prod_left']
   have hnorm (f : Fin phases → ℝ) : uniformAverage f = (∑ q, f q) / (phases : ℝ) := by
     rw [uniformAverage, Fintype.card_fin]
-  rw [← hnorm (fun q => (1 - (improvedBranchProb : ℝ)) * uniformAverage (main q) +
-    (improvedBranchProb : ℝ) * uniformAverage (maximum q))]
+  rw [← hnorm (fun q => (pbQ branchPhaseCut improvedBranchProb q : ℝ) *
+          uniformAverage (maximum q) +
+        (1 - (pbQ branchPhaseCut improvedBranchProb q : ℝ)) *
+          uniformAverage (main q))]
   apply congrArg (uniformAverage (A := Fin phases))
   funext q
   rw [uniformAverage_prod_left']
   calc
-    _ = uniformAverage (fun v : Fin 12 → Bool => if recordBitCode v < improvedBranchCut then
-        uniformAverage (maximum q) else uniformAverage (main q)) := by
+    _ = uniformAverage (fun v : Fin 12 → Bool =>
+        if (q.val < branchPhaseCut ∧ recordBitCode v < improvedBranchCut) then
+          uniformAverage (maximum q) else uniformAverage (main q)) := by
       apply congrArg (fun f => uniformAverage f)
       funext v
+      dsimp only
       by_cases hv : recordBitCode v < improvedBranchCut
-      · simp only [if_pos hv]
-        rw [uniformAverage_prod_left (fun _ : ChenMainDraw n => maximum q), uniformAverage_const]
-      · simp only [if_neg hv]
+      · by_cases hq : q.val < branchPhaseCut
+        · simp only [hq, hv, and_self, if_true]
+          rw [uniformAverage_prod_left (fun _ : ChenMainDraw n => maximum q), uniformAverage_const]
+        · have hne : ¬ (q.val < branchPhaseCut ∧ recordBitCode v < improvedBranchCut) := by
+            intro h; exact hq h.1
+          simp only [hq, false_and, if_false]
+          rw [uniformAverage_prod_left (fun x : ChenMainDraw n => fun _ : Fin n → Bool => main q x)]
+          simp only [uniformAverage_const]
+      · have hne : ¬ (q.val < branchPhaseCut ∧ recordBitCode v < improvedBranchCut) := by
+          intro h; exact hv h.2
+        simp only [hv, and_false, if_false]
         rw [uniformAverage_prod_left (fun x : ChenMainDraw n => fun _ : Fin n → Bool => main q x)]
         simp only [uniformAverage_const]
-    _ = _ := uniformAverage_branch _ _
+    _ = _ := uniformAverage_branch_weighted q _ _
 
 /-- Marginal of the main draw, as a direct consequence of the same bijection. -/
 theorem uniformAverage_mainDraw {n : ℕ} (f : ChenMainDraw n → ℝ) :

@@ -135,6 +135,39 @@ theorem phaseRound_sum_upper_fine {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < 
         (sub_le_self 1 (inv_nonneg.mpr (pow_nonneg hθ0.le L))) (zpow_pos hθ0 k).le
     _ = _ := by simp only [roundedWeight, roundedLevel, if_pos h, levelWeight, k]
 
+/-- Weighted version: discounting phases by total weight `E` loses at most `E * x`,
+since every phase-rounded value is at most `x`. -/
+theorem phaseRound_weighted_sum_lower {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < L)
+    {x : ℝ} (hx : 0 ≤ x) (a : Fin L → ℝ) (ha0 : ∀ q, 0 ≤ a q) (ha1 : ∀ q, a q ≤ 1)
+    (E : ℝ) (hE : (∑ q, (1 - a q)) ≤ E) :
+    (((1 - (θ ^ L)⁻¹) / (θ - 1)) - E) * x ≤ ∑ q : Fin L, a q * phaseRound θ L q.val x := by
+  have hle : ∀ q : Fin L, phaseRound θ L q.val x ≤ x := by
+    intro q
+    unfold phaseRound
+    have h1 := roundedWeight_le (one_lt_pow₀ hθ hL.ne') (x := x / θ ^ q.val)
+      (div_nonneg hx (pow_pos (zero_lt_one.trans hθ) _).le)
+    have h2 : θ ^ q.val * roundedWeight (θ ^ L) (x / θ ^ q.val) ≤
+        θ ^ q.val * (x / θ ^ q.val) :=
+      mul_le_mul_of_nonneg_left h1 (pow_pos (zero_lt_one.trans hθ) _).le
+    rwa [mul_div_cancel₀ _ (pow_pos (zero_lt_one.trans hθ) _).ne'] at h2
+  have hloss : (∑ q, (1 - a q) * phaseRound θ L q.val x) ≤ E * x := by
+    calc (∑ q, (1 - a q) * phaseRound θ L q.val x)
+        ≤ ∑ q, (1 - a q) * x := by
+          apply Finset.sum_le_sum
+          intro q _
+          exact mul_le_mul_of_nonneg_left (hle q) (sub_nonneg.mpr (ha1 q))
+      _ = (∑ q, (1 - a q)) * x := by rw [Finset.sum_mul]
+      _ ≤ E * x := mul_le_mul_of_nonneg_right hE hx
+  have hdecomp : (∑ q : Fin L, phaseRound θ L q.val x) =
+      (∑ q, a q * phaseRound θ L q.val x) + ∑ q, (1 - a q) * phaseRound θ L q.val x := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro q _
+    ring
+  have hmain := phaseRound_sum_lower hθ hL hx
+  rw [hdecomp] at hmain
+  linarith
+
 /-- The summed phase estimate passes to the matroid optimum. -/
 theorem phaseOptimum_sum_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
     (hw : ∀ e, 0 ≤ w e) {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < L) :
@@ -157,6 +190,38 @@ theorem phaseOptimum_sum_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
       Finset.sum_le_sum (fun e _ => phaseRound_sum_lower hθ hL (hw e))
     _ = ∑ q : Fin L, ∑ e ∈ I, phaseRound θ L q.val (w e) := Finset.sum_comm
     _ ≤ _ := Finset.sum_le_sum (fun q _ => sum_le_optimum M _ I hI)
+
+/-- Weighted summed phase estimate passes to the matroid optimum. -/
+theorem phaseOptimum_weighted_sum_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
+    (hw : ∀ e, 0 ≤ w e) {θ : ℝ} (hθ : 1 < θ) {L : ℕ} (hL : 0 < L)
+    (a : Fin L → ℝ) (ha0 : ∀ q, 0 ≤ a q) (ha1 : ∀ q, a q ≤ 1)
+    (E : ℝ) (hE : (∑ q, (1 - a q)) ≤ E) :
+    (((1 - (θ ^ L)⁻¹) / (θ - 1)) - E) * optimum M w ≤
+      ∑ q : Fin L, a q * optimum M (fun e => phaseRound θ L q.val (w e)) := by
+  classical
+  have hopt : ∃ I : Finset (Fin n), M.Indep (I : Set (Fin n)) ∧
+      optimum M w = ∑ e ∈ I, w e := by
+    obtain ⟨I, _, hI⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty
+      (fun I : Finset (Fin n) => if M.Indep (I : Set (Fin n)) then ∑ e ∈ I, w e else 0)
+    by_cases hi : M.Indep (I : Set (Fin n))
+    · exact ⟨I, hi, by simpa only [optimum, if_pos hi] using hI⟩
+    · refine ⟨∅, by simpa using M.empty_indep, ?_⟩
+      simpa only [optimum, if_neg hi, Finset.sum_empty] using hI
+  obtain ⟨I, hI, hopt⟩ := hopt
+  calc
+    _ = ∑ e ∈ I, (((1 - (θ ^ L)⁻¹) / (θ - 1)) - E) * w e := by
+      rw [hopt, Finset.mul_sum]
+    _ ≤ ∑ e ∈ I, ∑ q : Fin L, a q * phaseRound θ L q.val (w e) :=
+      Finset.sum_le_sum (fun e _ => phaseRound_weighted_sum_lower hθ hL (hw e) a ha0 ha1 E hE)
+    _ = ∑ q : Fin L, a q * (∑ e ∈ I, phaseRound θ L q.val (w e)) := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro q _
+      rw [Finset.mul_sum]
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      intro q _
+      exact mul_le_mul_of_nonneg_left (sum_le_optimum M _ I hI) (ha0 q)
 
 /-- Convert a uniform per-phase fixed-vector guarantee into a guarantee against
 unrounded optimum. `g` can be the phase-conditioned expected worst-order reward. -/
