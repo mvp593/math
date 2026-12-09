@@ -11,13 +11,15 @@ $$
 where the exact coefficient is
 
 ```text
-9409002501120211902568056984452382989669/4262110802794192620739628339405243827532
+38866139370731116040657864345041490035460/17605669937400451576319099152870000633309
 ```
 
-The bound includes root selection, preparation, and execution. It is the
-closest rational with at most 40 digits in numerator and denominator above
-$C_\infty = 1/(2(1-1/\sqrt2)\sqrt{F_\infty})\approx 2.2075921852974$, where
-$F_\infty = 1/\log 3 - \log(17/8)/(2(\log 3)^2)$.
+The bound includes root selection, preparation, and execution. The coefficient is a
+strict rational above $C_\infty = 1/(2(1-1/\sqrt2)\sqrt{F_\infty})\approx 2.2075921852974$, where
+$F_\infty = 1/\log 3 - \log(17/8)/(2(\log 3)^2)$, proved in `Submission/Cube/Refinement.lean`
+(`Cube.Refinement.threshold_lt`); it strictly improves the previous 40-digit coefficient
+`9409002501120211902568056984452382989669/4262110802794192620739628339405243827532`
+(stronger certificate: `Cube.Refinement.little_o_submitted`, work $o$ of that envelope).
 
 The construction (`Submission/Cube`) runs the full Boolean cube of grade
 rows with $m = k^{1/2-o(1)}$ queries per bank, through three edge-ordered
@@ -45,7 +47,7 @@ generates for the bound below. Lean and nanoda both accepted the proof
 locally.
 
 The manifest records the bound
-`sqrtloglog:9409002501120211902568056984452382989669/4262110802794192620739628339405243827532`.
+`sqrtloglog:38866139370731116040657864345041490035460/17605669937400451576319099152870000633309`.
 The earlier $6.59550$ certificate is the parent commit.
 [Earlier certificate](https://github.com/josephbebel/exact-dft-quantitative-proof/tree/43b584ea43e167c965f0c842eafaad9c66f901fe)
 · [Verifier discussion](https://github.com/bigospeedrun/verifier/issues/237)
