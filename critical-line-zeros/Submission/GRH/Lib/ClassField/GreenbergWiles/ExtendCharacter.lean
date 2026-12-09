@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.ClassField.Places.CyclotomicCharacter
 import Submission.GRH.Lib.ClassField.GaloisCohomology.CupProduct
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
 

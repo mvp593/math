@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.DiscreteSeries.Rigidity.HighestVectors
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Lowest K-type and Casimir value determine a discrete series coefficient; analytic
 vectors. The statement here is for U(p,q) and parameters with large gaps, assumes no irreducibility,
 and concludes with the matrix coefficient of the highest vector. The proof is a growth estimate for

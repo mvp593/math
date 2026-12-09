@@ -15,17 +15,20 @@ Licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)).
 Applies to:
 
 - `Submission.lean`
-- `Submission/BHBLeaderboard.lean`
+- `Submission/Improved/PublicWire.lean` and the `Submission/Improved/` proofs
 - the Lean `v4.33.0-rc2` / Mathlib
   `51e6992efd06126df61a496bebf8f49482a4e129` compatibility port edits made
   to the vendored sources in this package
 
-## 2. Anthropic PBC — `ChallengeDeps.lean` and `Submission/Zeta23/`
+## 2. Anthropic PBC — trusted statement and `Submission/Zeta23/`
 
 Copyright (c) 2026 Anthropic, PBC.
 
-Taken from the `zeta23` development in `anthropics/formal-math` at commit
-`16a5ce41304fcdaea4e0be7c132e1c361dc26da5`:
+The definition layer in `Submission/CriticalLineZerosStatement.lean` is copied
+byte for byte from Anthropic's `zeta23/Challenge.lean` at
+`16a5ce41304fcdaea4e0be7c132e1c361dc26da5`, followed by Big O Speedrun's
+parameterized `Bound` definition. The `Submission/Zeta23/` files are taken from
+the `zeta23` development at that same commit:
 
 - <https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/zeta23>
 
@@ -41,15 +44,23 @@ This includes `Submission/Zeta23/FromPNTPlus/`, which is derived from:
 - `mathlib4`, <https://github.com/leanprover-community/mathlib4>, licensed
   under the Apache License, Version 2.0.
 
-## 3. Riemann.fail contributors — `Submission/BHBFull.lean`
+## 3. Kristian Muri Knausgård — upstream proof attribution
 
-Copyright (c) 2026 Riemann.fail contributors.
+Copyright (c) Kristian Muri Knausgård (@kristianmk).
 
-Taken from the `josusanmartin/riemann` development:
+The Bui–Heath-Brown proof was present in the source package before this
+repackaging. Its source is the Riemann.fail submission
+[`knausgard-rh-bui-heath-brown`](https://github.com/josusanmartin/riemann/tree/main/submissions/knausgard-rh-bui-heath-brown).
+The submission metadata identifies this file as Apache-2.0. The repository-level
+[`LICENSE`](https://github.com/josusanmartin/riemann/blob/main/LICENSE) is MIT;
+its required permission notice is reproduced below. Both source-level license
+notices are retained here to record the discrepancy.
+
+Source repository:
 
 - <https://github.com/josusanmartin/riemann>
 
-Licensed under the MIT License:
+Repository-level MIT License:
 
 - <https://github.com/josusanmartin/riemann/blob/main/LICENSE>
 
@@ -92,7 +103,14 @@ Ported to Lean `v4.33.0-rc2` and Mathlib
 Those port edits are licensed under the Apache License, Version 2.0 (see
 [`LICENSE`](LICENSE)).
 
-## 5. Lean 4 and Mathlib
+## 5. Kristian Muri Knausgård (@kristianmk) — `Submission/PublicKnausgard.lean`
+
+Adapted from the Apache-2.0 submission
+[`knausgard-rh-localised-simple-71338`](https://github.com/josusanmartin/riemann/tree/9761d1217224bb97841ad74b9dc44481e448d98b/submissions/knausgard-rh-localised-simple-71338)
+by Kristian Muri Knausgård. The port unpacks the original proof source and
+adapts imports and proof scripts to this package's Lean and Mathlib versions.
+
+## 6. Lean 4 and Mathlib
 
 This package depends on:
 

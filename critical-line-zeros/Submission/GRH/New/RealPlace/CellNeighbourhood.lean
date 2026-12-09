@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.DiscreteSeries.Bessel.BesselNormInvariance
 import Submission.GRH.New.RealPlace.GramSection
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 

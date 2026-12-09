@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.DiscreteSeries.Bessel.UnipotentCoords
 import Submission.GRH.Lib.DiscreteSeries.Haar.RegularRepL2
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Bessel subgroup of a real unitary group, with coordinates, Haar measure and Bessel
 functions. No Bessel model is constructed in these files. They give only coordinates and
 Lebesgue–Haar measure on the unipotent radical, a measure on the Bessel subgroup that unfolds the

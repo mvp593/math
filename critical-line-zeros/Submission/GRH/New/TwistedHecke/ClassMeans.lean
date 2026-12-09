@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.TwistedHecke.DeepFormCost
 
+set_option maxHeartbeats 16000000
+
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 
 Part of: An approximate projector from averages over generic matrices (see

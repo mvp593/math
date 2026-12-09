@@ -3,6 +3,8 @@ import Submission.GRH.New.Filling.EichlerFlag
 import Submission.GRH.New.RealPlace.WeightPlancherel
 import Submission.GRH.Lib.Adelic.Adeles.FinitePlaceDensity
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 Set-up for this proof: general results applied to the objects of this proof.

@@ -4,6 +4,8 @@ import Submission.GRH.Lib.DiscreteSeries.CuspKernel.CircleMean
 import Submission.GRH.Lib.DiscreteSeries.Theta.OscillatorDefs
 import Submission.GRH.Lib.Weil.Fock.MixedFockModel
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
 

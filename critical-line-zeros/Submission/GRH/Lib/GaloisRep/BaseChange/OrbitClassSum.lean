@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Adelic.Hecke.ClassMean
 import Submission.GRH.Lib.GaloisRep.Hilbert90.UnitaryHilbert90
 import Submission.GRH.Lib.Adelic.Adeles.LocalComponents
 
+set_option maxHeartbeats 16000000
+
 /-! Auxiliary definitions and lemmas for base change (norm roots, matching pairs and cocycle
 splitting for unitary matrices, a CM-field lemma), plus one general group-action lemma on class sums
 of orbit counts.

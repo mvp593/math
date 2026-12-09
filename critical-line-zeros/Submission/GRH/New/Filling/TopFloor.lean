@@ -2,6 +2,8 @@
 import Submission.GRH.New.RealPlace.LocalTheorem
 import Submission.GRH.New.Filling.StandardLevel
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: Finite Bessel function; shell, frequency and bottom-value bounds for its forms. Top

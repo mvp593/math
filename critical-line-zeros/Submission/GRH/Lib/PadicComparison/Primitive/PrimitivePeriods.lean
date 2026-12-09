@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Cohomology.Etale.EllAdicCohomology
 import Submission.GRH.Lib.PadicComparison.Primitive.TiltedTheory
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Primitive comparison theorem and period isomorphism (known result; see
 Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 

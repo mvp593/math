@@ -1,19 +1,18 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.CriticalLineZerosStatement
 import Submission.GRH.Main
-import Submission.BHBLeaderboard
+import Submission.Improved.PublicWire
 
-/-! Unconditional Bui–Heath-Brown 19/27 cumulative bound on simple critical-line zeros
-of the Riemann zeta function, discharging the RH premise from the ported compact GRH proof. -/
+namespace Race
 
-/-- For each `ε > 0`, the proportion of nontrivial zeros that are simple and on the
-critical line, counted against all nontrivial zeros with multiplicity, is eventually at
-least `19/27 - ε` in the windows `(0, T]`. -/
-theorem simple_zeta_zeros_19_27_cumulative :
-    ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
-      ((19 : ℝ) / 27 - ε) * (Ncount 0 T : ℝ) ≤ (N0simple 0 T : ℝ) :=
-  simple_zeta_zeros_19_27_cumulative_of_RH riemannHypothesis
+/-- Unconditional cumulative lower bound for simple critical-line zeros at 19/27. -/
+theorem bound : BigOSpeedrun.CriticalLineZeros.Bound ((19 : ℚ) / 27) := by
+  unfold BigOSpeedrun.CriticalLineZeros.Bound
+  intro ε hε
+  obtain ⟨T₀, hT₀⟩ := simple_zeta_zeros_improved_cumulative ε hε
+  refine ⟨T₀, fun T hT => le_trans ?_ (hT₀ T hT)⟩
+  apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)
+  norm_num
 
-#print axioms riemannHypothesis
-#check simple_zeta_zeros_19_27_cumulative
-#print axioms simple_zeta_zeros_19_27_cumulative
+end Race
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

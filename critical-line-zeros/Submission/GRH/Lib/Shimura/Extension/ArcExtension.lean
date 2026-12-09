@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Shimura.ThetaGroup.ComplexComparison
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Homomorphisms and line bundles of abelian schemes extend from the generic fibre.
 The form here holds over any valuation ring of the complex numbers (not noetherian, any rank), but
 only for maps of complex tori that multiply a theta polarisation, whose kernel is killed by a unit

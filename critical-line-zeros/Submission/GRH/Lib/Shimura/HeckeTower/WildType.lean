@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Shimura.Uniformisation.RiemannFormAdelic
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Hecke algebra of a pair and its action by correspondences on the base of a tower.
 Here only a semigroup acts, and only far enough up the tower. The algebra is a subalgebra of the
 group ring, and the cohomology theory is any linear functor for which the base is the invariants of

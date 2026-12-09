@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.PadicHodge.WachKisin.PeriodMatrixBasis
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Kisin lattice (Breuil–Kisin module) of a crystalline lattice. This file proves
 only the existence of a free lattice of finite height inside A_inf that spans the crystalline
 periods, and no equivalence of categories. The proof is direct, by linear retractions onto the

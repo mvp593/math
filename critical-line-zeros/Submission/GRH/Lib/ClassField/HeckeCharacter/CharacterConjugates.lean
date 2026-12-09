@@ -3,6 +3,8 @@ import Submission.GRH.Lib.ClassField.GreenbergWiles.ExtendCharacter
 import Submission.GRH.Lib.ClassField.Places.UnramifiedCharacters
 import Submission.GRH.Lib.ClassField.HeckeCharacter.CharacterLevels
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Algebraic Hecke characters (type A₀); extension of the quadratic character of a CM
 field (known result; see Lib.ClassField.HeckeCharacter.SplittingCharExists).
 
