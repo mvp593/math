@@ -15,11 +15,11 @@ open ShiftedContour IntervalNodesData TerminalC
 
 noncomputable section
 
-def psi : ℝ := 47844 / 1000
+def psi : ℝ := 47828 / 1000
 
 private theorem log_cap : Real.log (columnCap : ℝ) + 8263/250 < psi := by
   let chk : Bool := match LogEval.logQ 14 columnCap with
-    | some (v,e) => decide (v+e+8263/250 < 47844/1000)
+    | some (v,e) => decide (v+e+8263/250 < 47828/1000)
     | none => false
   have h : chk = true := by decide +kernel
   unfold chk at h
