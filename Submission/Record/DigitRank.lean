@@ -1590,12 +1590,12 @@ certificate and progression-count cases. -/
 theorem oneNinth_rich_rank_margin {D R : ℕ} (hD : 0 < D) (hR : R ≤ D) :
     let κ : ℚ := (R : ℚ) / (D : ℚ)
     let ν : ℚ := 2 - κ
-    let μ : ℚ := ((497 / 1000 : ℚ) * (997 / 2000) - 2 * (495499 / 4000000 : ℚ)) / 2
-    let θ : ℚ := (κ * (495499 / 4000000 : ℚ) + (497 / 1000 : ℚ) * (997 / 2000) - ν * (495499 / 4000000 : ℚ)) /
-      (2 * (997 / 2000 : ℚ))
+    let μ : ℚ := ((497 / 1000 : ℚ) * (1997 / 4000) - 2 * (992489 / 8000000 : ℚ)) / 2
+    let θ : ℚ := (κ * (992489 / 8000000 : ℚ) + (497 / 1000 : ℚ) * (1997 / 4000) - ν * (992489 / 8000000 : ℚ)) /
+      (2 * (1997 / 4000 : ℚ))
     0 < μ ∧ 0 < θ ∧ θ < 497 / 1000 ∧
-      (997 / 2000 : ℚ) * θ - κ * (495499 / 4000000 : ℚ) = μ ∧
-      (997 / 2000 : ℚ) * (497 / 1000 - θ) - ν * (495499 / 4000000 : ℚ) = μ ∧
+      (1997 / 4000 : ℚ) * θ - κ * (992489 / 8000000 : ℚ) = μ ∧
+      (1997 / 4000 : ℚ) * (497 / 1000 - θ) - ν * (992489 / 8000000 : ℚ) = μ ∧
       μ = 1 / 400000 := by
   dsimp
   have hDc : (0 : ℚ) < (D : ℚ) := by exact_mod_cast hD
@@ -1605,23 +1605,23 @@ theorem oneNinth_rich_rank_margin {D R : ℕ} (hD : 0 < D) (hR : R ≤ D) :
   have hκ' : (R : ℚ) / (D : ℚ) ≤ 1 := by
     rw [div_le_iff₀ hDc]
     simpa using hRc
-  have hmargin : 2 * (495499 / 4000000 : ℚ) < (497 / 1000 : ℚ) * (997 / 2000) := by norm_num
-  have hsplit := rank_split_margin (997 / 2000 : ℚ) (497 / 1000) (495499 / 4000000 : ℚ)
+  have hmargin : 2 * (992489 / 8000000 : ℚ) < (497 / 1000 : ℚ) * (1997 / 4000) := by norm_num
+  have hsplit := rank_split_margin (1997 / 4000 : ℚ) (497 / 1000) (992489 / 8000000 : ℚ)
     ((R : ℚ) / (D : ℚ)) (by norm_num) (by norm_num) hmargin hκ hκ'
   rcases hsplit with ⟨hμ, hθ, hθγ, hcert, hcount⟩
   exact ⟨hμ, hθ, hθγ, hcert, hcount, by norm_num⟩
 
 /-- The 247251/2000000 rank split retains a strict margin even after paying the
 actual scale slack `β α` in the certificate and progression counts, where
-`α = 495499/4000000 + 1/100000000` bounds `log q` and `β = 100000001/100000000` bounds the dimension, with tail exponent `b = 489/1000`.
+`α = 992489/8000000 + 1/100000000` bounds `log q` and `β = 100000001/100000000` bounds the dimension, with tail exponent `b = 489/1000`.
 This is the scalar inequality needed before summing rank strata. -/
 theorem oneNinth_rank_margin_after_scale_slack {κ : ℚ}
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
     let γ : ℚ := 497 / 1000
-    let b : ℚ := 997 / 2000
-    let α : ℚ := 495499 / 4000000 + 1 / 100000000
+    let b : ℚ := 1997 / 4000
+    let α : ℚ := 992489 / 8000000 + 1 / 100000000
     let β : ℚ := 100000001 / 100000000
-    let θ : ℚ := (κ * (495499 / 4000000 : ℚ) + γ * b - (2 - κ) * (495499 / 4000000 : ℚ)) /
+    let θ : ℚ := (κ * (992489 / 8000000 : ℚ) + γ * b - (2 - κ) * (992489 / 8000000 : ℚ)) /
       (2 * b)
     b * θ - β * α * κ > 3 / 100000000 ∧
       b * (γ - θ) - β * α * (2 - κ) > 3 / 100000000 := by
@@ -1634,11 +1634,11 @@ logarithmic loss in the Bernoulli-tail estimate. -/
 theorem oneNinth_rank_margin_with_tail_loss {κ : ℚ}
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
     let γ : ℚ := 497 / 1000
-    let b : ℚ := 997 / 2000
+    let b : ℚ := 1997 / 4000
     let δ : ℚ := 1 / 100000000
-    let α : ℚ := 495499 / 4000000 + 1 / 100000000
+    let α : ℚ := 992489 / 8000000 + 1 / 100000000
     let β : ℚ := 100000001 / 100000000
-    let θ : ℚ := (κ * (495499 / 4000000 : ℚ) + γ * b - (2 - κ) * (495499 / 4000000 : ℚ)) /
+    let θ : ℚ := (κ * (992489 / 8000000 : ℚ) + γ * b - (2 - κ) * (992489 / 8000000 : ℚ)) /
       (2 * b)
     (b - δ) * θ - β * α * κ > 3 / 100000000 ∧
       (b - δ) * (γ - θ) - β * α * (2 - κ) > 3 / 100000000 := by
