@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Cohomology.ProperBaseChange.SubringSplitting
 import Submission.GRH.Lib.Cohomology.Etale.ProperFunctors
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Proper base change and invariance under extension of algebraically closed fields.
 Here the coefficients are constant F_ℓ, the base is an absolutely integrally closed valuation ring,
 and properness of a functor is expressed by valuative lifting. The proof reduces to spaces of places

@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.GLn.SchurModule.Interlacing
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Standard basis theorem for Schur (dual Weyl) modules over any ring, with
 character. The module here consists of the polynomials on matrices semi-invariant under a triangular
 group, for several places at once. The basis is a set of products of minors built one row at a time,

@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance
 import Submission.GRH.Lib.DiscreteSeries.Theta.JointHarmonicUnique
 
+set_option maxHeartbeats 16000000
+
 /-! One general lemma (a derivation applied to a product of determinants), then joint harmonics for
 `FockDualPair`.
 

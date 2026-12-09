@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.General.Algebra.AdicRingHomExt
 import Submission.GRH.Lib.General.Algebra.JetChainRule
 
+set_option maxHeartbeats 16000000
+
 /-! Local heights and Tate's trick, and integrality of CM theta functions and torsion translates.
 For prime discriminant with 2 split, all primes are covered here, including 2 and the supersingular
 ones. By good reduction the naive height is exactly quadratic under doubling, so no limit is taken,

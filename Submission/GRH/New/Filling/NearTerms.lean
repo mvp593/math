@@ -4,6 +4,8 @@ import Submission.GRH.New.RealPlace.FrameNorm
 import Submission.GRH.New.Filling.GramLiouville
 import Submission.GRH.New.Filling.StableCells
 
+set_option maxHeartbeats 16000000
+
 /-! Lemmas on lattices, strong approximation, freeness and frame data used for near terms.
 
 Known result: Siegel's lemma over number fields (Bombieri–Vaaler). Here it is stated for lattices in

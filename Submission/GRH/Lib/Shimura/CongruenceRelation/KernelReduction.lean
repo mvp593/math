@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Shimura.ThetaGroup.ComplexComparison
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Eichler–Shimura congruence relation for GU(1,n−1) at a split place: the pointwise step
 (known result; see Lib.Shimura.CongruenceRelation.CongruenceStep).
 

@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Analytic.DirichletTheta.MellinTheta
 import Submission.GRH.Lib.Analytic.Landau.PolarLandau
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: A prime in a long window (weak form of the Siegel-Walfisz theorem). From a small
 zero-free disc at 1, this file only finds one prime congruent to 1 modulo a power of a fixed
 multiple of 4, with its logarithm in a long window. It gives no asymptotic count. Source: Montgomery

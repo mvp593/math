@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Weil.Fock.FockHarmonicCoeff
 import Submission.GRH.Lib.Weil.DualPair.Kronecker
 import Submission.GRH.Lib.DiscreteSeries.Rigidity.AnalyticVectors
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: the Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q). The
 space here is the L¹ (Feichtinger) space of vacuum coefficients instead of the Hilbert Fock space.
 No kernel formula is proved, only the derivative and coefficients between harmonic polynomials, with

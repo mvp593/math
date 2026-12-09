@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.General.Geometry.ReducedClosure
 import Submission.GRH.Lib.Shimura.GoodReduction.ThetaOrthogonality
 
+set_option maxHeartbeats 16000000
+
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 Part of: Normal generation of sections on abelian varieties, kept under good reduction (known

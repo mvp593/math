@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.DiscreteSeries.FlenstedJensen.RepresentationDefs
 import Submission.GRH.Lib.Adelic.Reduction.MahlerForms
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: reduction theory, namely Mahler-Godement compactness, finite covolume and adelic
 Minkowski theorems. Only unitary groups over CM fields are treated, by counting reduced bases, and
 Weil's convergence criterion is given only when twice the number of vectors is below the rank.

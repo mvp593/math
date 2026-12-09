@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.DiscreteSeries.Theta.JointHarmonicUnique
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Theta correspondence of discrete series for real unitary dual pairs; joint harmonics
 (known result; see Lib.DiscreteSeries.Theta.LocalThetaCorrespondence).
 

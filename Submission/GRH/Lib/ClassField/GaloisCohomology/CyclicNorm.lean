@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.ClassField.GreenbergWiles.ExtendCharacter
 import Submission.GRH.Lib.ClassField.GaloisCohomology.SylowReduction
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Galois cohomology in degrees ≤ 2, covering Shapiro, Hilbert 90, Kummer, symbols
 and the Herbrand quotient. Only explicit continuous cocycles are used, and Shapiro's lemma appears
 only as injectivity. Corestriction is summation on functions on a coset space, and Tate's lemma on

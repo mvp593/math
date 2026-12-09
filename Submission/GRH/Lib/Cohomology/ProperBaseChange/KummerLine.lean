@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.PadicComparison.Descent.ReductionModP
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Proper base change; invariance under extension of algebraically closed fields (known
 result; see Lib.Cohomology.ProperBaseChange.ProperBaseChange).
 

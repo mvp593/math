@@ -2,6 +2,8 @@
 import Submission.GRH.New.RealPlace.WeightPlancherel
 import Submission.GRH.New.Filling.BesselSystem
 
+set_option maxHeartbeats 16000000
+
 /-! Tower method, with pairings of kernels bounded floor by floor. In a tower of subgroups with
 measures, at a complex place or a product of finite places, a pairing of two equivariant kernels on
 one floor is an integral of pairings on the next, weighted Cauchy–Schwarz and Plancherel bound it by

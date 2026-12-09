@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.General.NumberTheory.UpsilonValues
 import Submission.GRH.Lib.Weil.Periods.DegreeAndUnipotent
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Transfer of Bessel and Fourier–Jacobi periods under a theta lift (one unfolding step)
 (known result; see Lib.Weil.Periods.UnfoldingStep).
 

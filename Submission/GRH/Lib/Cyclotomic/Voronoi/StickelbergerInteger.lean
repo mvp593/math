@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.General.NumberTheory.ZeroSymmetry
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Voronoi's congruence for twisted power sums and trivial zeros of Dirichlet
 L-functions. The form here is twisted by a possibly imprimitive character and stated for power sums.
 One non-zero integer with an explicit size bound is divisible by the Stickelberger elements for all

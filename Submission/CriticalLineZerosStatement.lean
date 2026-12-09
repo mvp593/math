@@ -4,29 +4,42 @@ Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-ChallengeDeps.lean — the TRUSTED definition layer for the comparator challenge
-(see README.md, "Verifying the statements").
+Challenge.lean — the TRUSTED comparator challenge module: WHAT IS CLAIMED.
 
-Everything the challenge statements in Challenge.lean mention is defined HERE, from Mathlib alone:
-the nontrivial zeros of Mathlib's `riemannZeta` (resp. of Mathlib's `DirichletCharacter.LFunction χ`),
-their multiplicity via Mathlib's `analyticOrderAt`, the standard counting functions of the
-critical-line literature, and the Montgomery–Taylor constant c₁* of Theorem D, written out in
-closed form. This module imports NOTHING from Zeta23/. A reader auditing WHAT is claimed needs to
-read only this file and Challenge.lean (trusting Mathlib and the Lean kernel); the proofs live in the
-Zeta23 library and are checked against these statements by github.com/leanprover/comparator
-(statement equality + axiom audit + kernel replay), via Solution.lean.
+Seventeen theorem statements about the zeros of Mathlib's `riemannZeta` and of Mathlib's
+`DirichletCharacter.LFunction`, each with proof `sorry`: the ε-forms of the headline assertions of
+Theorems A–E of the paper "More than two thirds of the zeros of the Riemann zeta function are simple and on the critical line", each at the constant stated in the paper. Writing N(T₁,T₂)
+for the number of nontrivial zeros with T₁ < Im ρ ≤ T₂ counted with multiplicity, N₀* / N₀ˢ / N_d
+for the distinct on-line / simple on-line / distinct counts (all defined from Mathlib alone in
+ChallengeDeps.lean, inlined below), and "liminf_{T→∞} X(T)/N(T) ≥ c" as
+"∀ ε > 0, ∃ T₀, ∀ T ≥ T₀, (c − ε)·N(T) ≤ X(T)":
+  * Theorem A: N₀*/N ≥ 2/3 (dyadic windows (T,2T] and cumulative windows (0,T]);
+  * Theorem B: N₀ˢ/N ≥ 2/3 (both forms);   * Theorem C: N_d/N ≥ 5/6 (both forms);
+  * Theorem D: with the Montgomery–Taylor constant c₁* = `cMT` (§3 below), on dyadic windows
+    N₀*/N ≥ 2 − 1/c₁*, and — dyadic and cumulative — N₀ˢ/N ≥ 2 − 1/c₁* and N_d/N ≥ (3 − 1/c₁*)/2;
+  * Theorem E: for every primitive Dirichlet character χ mod q > 1, the analogues of A, B, C (dyadic)
+    for the zeros of L(s,χ), and ("Theorem D holds likewise") the three Theorem-D bounds for L(s,χ).
+Solution.lean (untrusted) proves exactly these statements by delegating to the Zeta23 library;
+github.com/leanprover/comparator checks statement equality, that only the axioms propext,
+Classical.choice, Quot.sound are used, and replays the proofs through the kernel. See README.md here.
 
-This file contains exactly the definitions the challenge statements depend on (the statements'
-constants and what their definitions unfold to) — if a definition is not needed by a statement, it is
-not here. Each `def` line of §1 is character-for-character the corresponding one in
-Zeta23/Statement.lean §1, and each of §2 the one in Zeta23/ThmE/Statement.lean §1 (docstrings are
-reworded for a reader without the rest of the repository; §3's cMT is the paper's displayed closed
-form, proved equal to the library's `Zeta23.ThmD.cStar 1` on the solution side). The copies live
-in the root namespace (Zeta23's live in `Zeta23` / `Zeta23.ThmE`) so that Solution.lean can import both this
-module and the Zeta23 development without name clashes.
+The `sorry`s below are deliberate (this is the challenge side); expect "declaration uses 'sorry'"
+warnings when building this module.
 -/
 import Mathlib
 
+/-
+The definitions below are inlined character-for-character from ChallengeDeps.lean
+(the trusted Mathlib-only definition layer, which continues to exist for the Solution build), so
+that this module's ONLY import is Mathlib. The anonymous `section` scopes ChallengeDeps.lean's
+`open`s to the inlined definitions, leaving the elaboration context of the statements below exactly
+as it was when this module imported the definition layer. The comparator identifies constants by
+name and requires each definition to elaborate identically to its Solution-side namesake. The block
+is the COMPLETE definition layer, not just the constants these statements mention: elaborating the
+layer as a whole is what keeps the auxiliary lemmas it generates (e.g. N0star._proof_1, which later
+definitions reuse) named identically on the challenge and solution sides.
+-/
+section
 open scoped BigOperators ComplexConjugate
 open Complex Set
 
@@ -107,3 +120,30 @@ def cMT : ℝ :=
   Real.sqrt 2 * Real.tan (1 / Real.sqrt 2) / (1 + 1 / Real.sqrt 2 * Real.tan (1 / Real.sqrt 2))
 
 end
+end
+
+/-!
+Released under Apache 2.0 as described in LICENSE.
+
+Parameterized target for the Big O Speedrun board "Zeta zeros on the critical line",
+https://bigospeedrun.com/other/critical-line-zeros.
+
+Everything above this comment is Anthropic's `zeta23/Challenge.lean` (anthropics/formal-math at
+16a5ce41), unchanged, up to the end of its definition layer. The comment at the top of the file is
+Anthropic's and describes their file: this file has NONE of their seventeen theorems and no
+`sorry`. It adds one definition and assumes no estimate or proof of any bound.
+-/
+
+namespace BigOSpeedrun.CriticalLineZeros
+
+/-- The board's claim: `liminf_{T → ∞} N₀ˢ(T) / N(T) ≥ c`, in the ε-form of Anthropic's Theorem D
+(cumulative windows `(0, T]`, simple zeros on the critical line against all nontrivial zeros counted
+with multiplicity). It is Anthropic's `montgomery_taylor_simple_on_critical_line_mult_cumulative`
+with the constant `2 - 1 / cMT` replaced by `c`.
+
+The controller substitutes an exact positive rational for `c`. Larger values are better. A claim
+at `c` also gives every smaller coefficient. -/
+def Bound (c : ℚ) : Prop :=
+  ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀, ((c : ℝ) - ε) * (Ncount 0 T : ℝ) ≤ N0simple 0 T
+
+end BigOSpeedrun.CriticalLineZeros

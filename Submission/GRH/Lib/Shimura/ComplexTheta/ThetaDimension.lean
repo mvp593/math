@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Adelic.Adeles.AdditiveCharDefs
 import Submission.GRH.Lib.Shimura.Uniformisation.LieExponential
 import Submission.GRH.Lib.General.Analysis.FundamentalDomain
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Frobenius' dimension formula and irreducibility of the theta group. The form here
 is basis-free and says that the square of the dimension is the index of the lattice in its dual. It
 is proved together with irreducibility from a theta kernel on the torus, with no symplectic basis,

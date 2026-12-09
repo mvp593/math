@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.General.Geometry.SeparatingPoints
 
+set_option maxHeartbeats 16000000
+
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
 This file: Smoothness from a tangent bound and an immersed generic holomorphic family. -/

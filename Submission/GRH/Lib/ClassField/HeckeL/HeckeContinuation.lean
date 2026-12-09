@@ -4,6 +4,8 @@ import Submission.GRH.Lib.ClassField.Places.AdeleNorm
 import Submission.GRH.Lib.ClassField.HeckeL.IdelicThetaSum
 import Submission.GRH.Lib.Adelic.Adeles.MatrixApprox
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Euler product, continuation to s = 1, non-vanishing and prime densities for Hecke
 L-functions. Only real s is treated, and a non-trivial character of integral angular type is
 continued to a neighbourhood of 1 from Tate's integral by a Riemann sum instead of Poisson

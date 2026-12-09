@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.DiscreteSeries.Rigidity.CasimirBound
 import Submission.GRH.Lib.DiscreteSeries.Holomorphic.MinorEquivariance
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Flensted-Jensen's function: coefficient of the lowest K-type of a discrete series
 (known result; see Lib.DiscreteSeries.FlenstedJensen.KTypeProjection).
 
