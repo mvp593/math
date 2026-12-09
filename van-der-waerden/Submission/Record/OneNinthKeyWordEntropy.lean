@@ -7,7 +7,7 @@ namespace OAI.QuantitativeVanDerWaerden
 
 open Filter
 
-/-- For the 192859/1600000 prime scale, the actual affine key-word
+/-- For the 96919/800000 prime scale, the actual affine key-word
 family satisfies the logarithmic budget required by the run-code union bound.
 The only remaining inputs here are the source mesh-label bound, the geometric
 `D ≤ k` range, and nonemptiness of the actual affine family. -/
@@ -21,10 +21,10 @@ theorem eventually_oneNinth_actual_keyWord_entropy :
       Real.log (((CyclicColoring.affineProgressions s.q s.D dilation k).image
         (fun ad (j : Fin k) => perturbationKey mesh s.q s.D dilation
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (192859 / 200000 + 8 * (1 / 400 : ℝ)) * (k : ℝ) ^ (51 / 100 : ℝ) * Real.log k +
+        (96919 / 100000 + 8 * (1 / 800 : ℝ)) * (k : ℝ) ^ (51 / 100 : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   have hq := OneNinthPrimeScale.eventually_log_upper
-    (η := (1 / 400 : ℝ)) (by norm_num)
+    (η := (1 / 800 : ℝ)) (by norm_num)
   filter_upwards [hq] with k hq
   intro s mesh dilation hDk hlabel hNpos
   have hDpos : 0 < s.D := by
@@ -63,13 +63,13 @@ theorem log_affineProgression_globalKeyWords_le (mesh : AdaptiveMesh)
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card)
     {η : ℝ}
-    (hqLog : Real.log q ≤ (192859 / 1600000 + η) * (k : ℝ) ^
+    (hqLog : Real.log q ≤ (96919 / 800000 + η) * (k : ℝ) ^
       (51 / 100 : ℝ) * Real.log k) :
     Real.log (((CyclicColoring.affineProgressions q D dilation k).image
       (fun ad => globalKeyWord (fun x : CyclicGroup q D =>
         perturbationKey mesh q D dilation x)
         (fun j : Fin k => ad.1 + (j.val : CyclicGroup q D) * ad.2))).card : ℝ) ≤
-      (192859 / 200000 + 8 * η) * (k : ℝ) ^ (51 / 100 : ℝ) * Real.log k +
+      (96919 / 100000 + 8 * η) * (k : ℝ) ^ (51 / 100 : ℝ) * Real.log k +
         120 * D * Real.log k := by
   have hcard := affineProgression_globalKeyWord_card_eq (mesh := mesh)
     (q := q) (D := D) (dilation := dilation) (k := k)

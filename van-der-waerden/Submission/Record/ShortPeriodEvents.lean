@@ -877,11 +877,11 @@ theorem short_word_light_color_positions_gt {k Ms : ℕ} (word : Fin k → L)
 the short event makes the entire word rich in both colors. This feeds the
 rich-or-heavy dichotomy for the baseline two-color construction. -/
 theorem short_word_avoiding_implies_rich {k Ms : ℕ} (word : Fin k → L)
-    (ω : L → Bool) (havoid : ω ∉ shortBad word Ms (1 / 400 : ℝ))
+    (ω : L → Bool) (havoid : ω ∉ shortBad word Ms (1 / 800 : ℝ))
     (heligible : (1 / 2 : ℝ) * k ≤ (lightPositions word Ms).card) :
     ∀ b, k ≤ 100 * (Finset.univ.filter fun j : Fin k => ω (word j) = b).card := by
   intro b
-  have hlight := short_word_light_color_positions_gt word (1 / 400 : ℝ) (1 / 2 : ℝ)
+  have hlight := short_word_light_color_positions_gt word (1 / 800 : ℝ) (1 / 2 : ℝ)
     (by norm_num) ω havoid b heligible
   let J := (lightPositions word Ms).filter (fun j => ω (word j) = b)
   have hsub : J ⊆ Finset.univ.filter (fun j : Fin k => ω (word j) = b) := by
@@ -932,7 +932,7 @@ theorem high_light_target_event_bound {Key : Type*} [Fintype Key] [DecidableEq K
     {k Ms : ℕ} (word : Fin k → L) (key : Fin k → Key)
     (hmult : ∀ a, (Finset.univ.filter fun j => key j = a).card ≤ 2)
     (ω : L → Bool)
-    (havoid : ω ∉ shortBad word Ms (1 / 400 : ℝ))
+    (havoid : ω ∉ shortBad word Ms (1 / 800 : ℝ))
     (heligible : (1 / 2 : ℝ) * k ≤ (lightPositions word Ms).card)
     (target : Bool) (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     let σ : _root_.OAI.QuantitativeVanDerWaerden.SparsePerturbation.Signature Key k :=
@@ -950,7 +950,7 @@ theorem high_light_target_event_bound {Key : Type*} [Fintype Key] [DecidableEq K
     hp hp1 σ target
   let J := (lightPositions word Ms).filter (fun i => ω (word i) = !target)
   have hmany := short_word_light_color_keys_gt word key hmult
-    (1 / 400 : ℝ) (1 / 2 : ℝ) (by norm_num) ω havoid
+    (1 / 800 : ℝ) (1 / 2 : ℝ) (by norm_num) ω havoid
     (b := Bool.not target) (heligible := heligible)
   have hsub : J.image key ⊆
       _root_.OAI.QuantitativeVanDerWaerden.SparsePerturbation.oppositeKeys σ target := by
@@ -1030,7 +1030,7 @@ theorem high_light_target_oppositeKeys_card_ge_div_nine
     {Key : Type*} [Fintype Key] [DecidableEq Key] {k Ms : ℕ}
     (word : Fin k → L) (key : Fin k → Key)
     (hmult : ∀ a, (Finset.univ.filter fun j => key j = a).card ≤ 2)
-    (ω : L → Bool) (havoid : ω ∉ shortBad word Ms (1 / 400 : ℝ))
+    (ω : L → Bool) (havoid : ω ∉ shortBad word Ms (1 / 800 : ℝ))
     (heligible : (1 / 2 : ℝ) * k ≤ (lightPositions word Ms).card)
     (target : Bool) :
     k / 9 ≤ (_root_.OAI.QuantitativeVanDerWaerden.SparsePerturbation.oppositeKeys
@@ -1059,7 +1059,7 @@ theorem actual_high_light_target_event_bound
     (ω : FullLabel D (Fin Ucount) mesh.Label → Bool)
     (havoid : ω ∉ shortBad
       (fun i : Fin k => literalFullLabel mesh (P ^ e) D dilation Ucount hU
-        (a + i.val • d)) Ms (1 / 400 : ℝ))
+        (a + i.val • d)) Ms (1 / 800 : ℝ))
     (heligible : (1 / 2 : ℝ) * k ≤
       (lightPositions
         (fun i : Fin k => literalFullLabel mesh (P ^ e) D dilation Ucount hU
@@ -1609,7 +1609,7 @@ theorem heavy_return_high_light_target_event_bound
     (havoid : ∀ w : Fin k → FullLabel D (Fin Ucount) mesh.Label,
       IsEligibleActualShortWord mesh (n := Ucount) (M := M) (Ms := Ms)
         (D := D) (k := k) (h₀ := 2 * M) (hn := hU) (1 / 2 : ℝ) w →
-        ω ∉ shortBad w Ms (1 / 400 : ℝ))
+        ω ∉ shortBad w Ms (1 / 800 : ℝ))
     (hlight : (1 / 2 : ℝ) * k ≤
       (lightPositions
         (fun i : Fin k => literalFullLabel mesh (P ^ e) D dilation Ucount hU
@@ -1647,7 +1647,7 @@ theorem eligible_short_words_are_rich
     (havoid : ∀ w : Fin k → FullLabel D (Fin n) mesh.Label,
       IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms) (D := D)
         (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w →
-        ω ∉ shortBad w Ms (1 / 400 : ℝ))
+        ω ∉ shortBad w Ms (1 / 800 : ℝ))
     (w : Fin k → FullLabel D (Fin n) mesh.Label)
     (hw : IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms) (D := D)
       (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w) :
@@ -1969,7 +1969,7 @@ theorem eventually_selected_third_family_avoids :
                 (h₀ := h₀) (hn := hn)
                 (δ := (1 / 2 : ℝ)) w →
               ω ∉ shortBad w (OAI.QuantitativeVanDerWaerden.shortRunCodeScale k)
-                (1 / 400 : ℝ) := by
+                (1 / 800 : ℝ) := by
   filter_upwards [_root_.OAI.QuantitativeVanDerWaerden.ShortPeriodIncidence.eventually_outer_cutoff_third_family_incidence_bound,
     OAI.QuantitativeVanDerWaerden.eventually_oneNinth_third_family_scalar_margins]
       with k hT hscalar
@@ -1978,29 +1978,29 @@ theorem eventually_selected_third_family_avoids :
       OAI.QuantitativeVanDerWaerden.ShortPeriodIncidence.coordinateBudget
         (OAI.QuantitativeVanDerWaerden.ConstructionModel.mesh s hk)
         (2 * OAI.QuantitativeVanDerWaerden.Parameters.cutoff k) k ^ (2 * D) : ℕ) : ℝ) ≤
-      Real.exp (((1 / 400 : ℝ) ^ 2) * (1 / 2 : ℝ) *
+      Real.exp (((1 / 800 : ℝ) ^ 2) * (1 / 2 : ℝ) *
         OAI.QuantitativeVanDerWaerden.shortRunCodeScale k / 2) := by
     have h := hT hk s h₀ D hh₀ hh₀k hD
-    have hexp : ((1 / 400 : ℝ) ^ 2) * (1 / 2 : ℝ) *
+    have hexp : ((1 / 800 : ℝ) ^ 2) * (1 / 2 : ℝ) *
         OAI.QuantitativeVanDerWaerden.shortRunCodeScale k / 2 =
-        (OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 640000 := by
+        (OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 2560000 := by
       norm_num
       ring
     rw [hexp]
     exact h
   have hA : 1 + Real.log 2 ≤
-      (1 / 400 : ℝ) ^ 2 * (1 / 2 : ℝ) *
+      (1 / 800 : ℝ) ^ 2 * (1 / 2 : ℝ) *
         OAI.QuantitativeVanDerWaerden.shortRunCodeScale k := by
     calc
-      _ ≤ (OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 320000 := hscalar.1
-      _ = (1 / 400 : ℝ) ^ 2 * (1 / 2 : ℝ) *
+      _ ≤ (OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 1280000 := hscalar.1
+      _ = (1 / 800 : ℝ) ^ 2 * (1 / 2 : ℝ) *
           OAI.QuantitativeVanDerWaerden.shortRunCodeScale k := by norm_num; ring
   have hneighbor : 2 * (k : ℝ) *
-      Real.exp (-((1 / 400 : ℝ) ^ 2 * (1 / 2 : ℝ) *
+      Real.exp (-((1 / 800 : ℝ) ^ 2 * (1 / 2 : ℝ) *
         OAI.QuantitativeVanDerWaerden.shortRunCodeScale k) / 2) ≤ 1 := by
-    have hexp : -(((1 / 400 : ℝ) ^ 2) * (1 / 2 : ℝ) *
+    have hexp : -(((1 / 800 : ℝ) ^ 2) * (1 / 2 : ℝ) *
         OAI.QuantitativeVanDerWaerden.shortRunCodeScale k) / 2 =
-        -(OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 640000 := by
+        -(OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 2560000 := by
       norm_num
       ring
     rw [hexp]
@@ -2008,15 +2008,15 @@ theorem eventually_selected_third_family_avoids :
   have hMs : 0 < OAI.QuantitativeVanDerWaerden.shortRunCodeScale k := by
     have hreal : (0 : ℝ) < OAI.QuantitativeVanDerWaerden.shortRunCodeScale k := by
       have hleft : 0 < 1 + Real.log 2 := by positivity
-      have hcoef : (0 : ℝ) < (1 / 400 : ℝ) ^ 2 * (1 / 2 : ℝ) := by positivity
-      have hprod : 0 < ((1 / 400 : ℝ) ^ 2 * (1 / 2 : ℝ)) *
+      have hcoef : (0 : ℝ) < (1 / 800 : ℝ) ^ 2 * (1 / 2 : ℝ) := by positivity
+      have hprod : 0 < ((1 / 800 : ℝ) ^ 2 * (1 / 2 : ℝ)) *
           OAI.QuantitativeVanDerWaerden.shortRunCodeScale k := lt_of_lt_of_le hleft hA
       exact (mul_pos_iff_of_pos_left hcoef).mp hprod
     exact_mod_cast hreal
   exact all_eligible_actual_short_words_avoids_of_log_slack
     (n := n) (M := OAI.QuantitativeVanDerWaerden.Parameters.cutoff k)
     (Ms := OAI.QuantitativeVanDerWaerden.shortRunCodeScale k) (D := D) (k := k)
-    (h₀ := h₀) (hn := hn) hMs (by omega : 0 < k) (1 / 400) (1 / 2)
+    (h₀ := h₀) (hn := hn) hMs (by omega : 0 < k) (1 / 800) (1 / 2)
     (by norm_num) hT' hA hneighbor
 
 /-- Instantiate the third-family avoidance theorem with the source's actual
@@ -2042,7 +2042,7 @@ theorem eventually_selected_third_family_avoids_source_parameters :
                   (h₀ := OAI.QuantitativeVanDerWaerden.sourceShortPeriodCutoff k)
                   (hn := hn) (δ := (1 / 2 : ℝ)) w →
                 ω ∉ shortBad w (OAI.QuantitativeVanDerWaerden.shortRunCodeScale k)
-                  (1 / 400 : ℝ) := by
+                  (1 / 800 : ℝ) := by
   filter_upwards [eventually_selected_third_family_avoids,
       OAI.QuantitativeVanDerWaerden.eventually_source_short_period_parameters]
       with k havoid hparams
@@ -2077,7 +2077,7 @@ theorem eventually_selected_third_family_avoids_all_return_words :
                   (h₀ := 2 * _root_.OAI.QuantitativeVanDerWaerden.Parameters.cutoff k)
                   (hn := hn) (δ := (1 / 2 : ℝ)) w →
                 ω ∉ shortBad w (OAI.QuantitativeVanDerWaerden.shortRunCodeScale k)
-                  (1 / 400 : ℝ) := by
+                  (1 / 800 : ℝ) := by
   filter_upwards [eventually_selected_third_family_avoids,
       OAI.QuantitativeVanDerWaerden.eventually_source_short_period_parameters,
       OAI.QuantitativeVanDerWaerden.eventually_twice_source_cutoff_le_pow4]
