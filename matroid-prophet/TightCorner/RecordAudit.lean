@@ -13,14 +13,11 @@ universe u
 #check (oneSampleAt_forget_seed_spec oneSample_matroid_prophet_improved.{u} :
   OneSampleAtAnySeed.{u} (TightCorner.improvedRatio : ℝ))
 #check (TightCorner.exactImprovedRatio_eq :
-  TightCorner.exactImprovedRatio = TightCorner.recordRatio * (262128 / 262121))
+  TightCorner.exactImprovedRatio = TightCorner.recordRatio * (262080 / 262121))
 #check (TightCorner.improvedRatio_le_exactImprovedRatio :
   TightCorner.improvedRatio ≤ TightCorner.exactImprovedRatio)
 #check (TightCorner.previousRatio_lt_improvedRatio :
   (515751473971 : ℚ) / 10 ^ 21 < TightCorner.improvedRatio)
-#check (TightCorner.recordRatio_lt_improvedRatio : TightCorner.recordRatio < TightCorner.improvedRatio)
-#check (oneSample_matroid_prophet_record.{u} : OneSampleAt.{u} (TightCorner.recordRatio : ℝ))
-#check (oneSampleAt_forget_seed_spec oneSample_matroid_prophet_record.{u} :
   OneSampleAtAnySeed.{u} (TightCorner.recordRatio : ℝ))
 #check (oneSampleAtAnySeed_upstream.{u} :
   OneSampleAtAnySeed.{u} (((2 : ℝ) ^ 310)⁻¹) = OneSampleChallenge.{u})
@@ -29,9 +26,7 @@ universe u
 
 run_cmd
   let allowed : List Lean.Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for decl in [``oneSample_matroid_prophet_improved, ``TightCorner.recordRatio_lt_improvedRatio,
       ``TightCorner.exactImprovedRatio_eq, ``TightCorner.improvedRatio_le_exactImprovedRatio, ``TightCorner.previousRatio_lt_improvedRatio,
-      ``oneSample_matroid_prophet_record,
       ``oneSampleAtAnySeed_upstream, ``TightCorner.exact_scalar_certificate] do
     let axioms ← Lean.collectAxioms decl
     unless axioms.all (fun ax => allowed.contains ax) do

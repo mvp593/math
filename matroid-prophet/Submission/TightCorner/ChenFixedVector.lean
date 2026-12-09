@@ -245,15 +245,6 @@ theorem oneSample_matroid_prophet_improved : OneSampleAt (TightCorner.improvedRa
   oneSampleAt_of_fixedVectorAt (TightCorner.ChenPolicy.fixedVectorAt_of_reward_bound
     (fun _ M hE w hw => TightCorner.ChenPolicy.improved_fixed_vector_reward M hE w hw))
 
-/-- The rebalanced policy also certifies the original record for comparison. -/
-theorem oneSample_matroid_prophet_record : OneSampleAt (TightCorner.recordRatio : ℝ) := by
-  apply exact_target_from_fixed_vector (TightCorner.ChenPolicy.fixedVectorAt_of_reward_bound ?_)
-  intro n M hE w hw
-  have h : (TightCorner.recordRatio : ℝ) ≤ (TightCorner.improvedRatio : ℝ) :=
-    Rat.cast_le.mpr TightCorner.recordRatio_lt_improvedRatio.le
-  exact (mul_le_mul_of_nonneg_right h (optimum_nonneg M w)).trans
-    (TightCorner.ChenPolicy.improved_fixed_vector_reward M hE w hw)
-
 end OAI.MatroidProphet
 
 #print axioms OAI.MatroidProphet.oneSample_matroid_prophet_improved

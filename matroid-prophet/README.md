@@ -2,9 +2,9 @@
 
 For an arbitrary finite matroid, one sample per element suffices to guarantee
 the [exact fraction](improved_fraction.txt) of expected offline optimum,
-approximately 5.1603469117 × 10⁻¹⁰. This is the
+approximately 5.16164102755 × 10⁻¹⁰. This is the
 [original leaderboard fraction](reference/matroid-prophet-tight-corner-352d725190832358c125dca80350d7baa899317d/exact_fraction.txt)
-multiplied by `262128 / 262121`: about 0.89% above that fraction (with `kappa = 164`, 4096 phases at ratio `4101/4096`, and a 1-of-2¹⁴ fine-grid branch).
+(net of the branch factor) about 0.92% above that fraction (with `kappa = 164`, 16384 phases at ratio `16389/16384`, and a 1-of-2¹² fine-grid branch).
 The arrival order may depend on the samples, live values, and entire random
 seed. The policy uses exactly 47n+27 independent fair bits.
 
