@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.9202794081847452 bound. See the third-party attribution in README.md.
+-- Modified for the 1.9202794081847448 bound. See the third-party attribution in README.md.
 import Submission.Weighted.Parameters
 import Submission.ThreeSum.BinomialEntropy
 noncomputable section
@@ -7,15 +7,15 @@ namespace ThreeSum.WeightedGlobalParameters
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-def pi0 : ℝ := (406027953884819/500000000000000 : ℝ)
-def pi1 : ℝ := (39662773613067/250000000000000 : ℝ)
-def pi2 : ℝ := (14646498889047/500000000000000 : ℝ)
-def alpha0 : ℝ := (90114578758847/100000000000000 : ℝ)
-def alpha1 : ℝ := (5568117488677/62500000000000 : ℝ)
-def alpha2 : ℝ := (4882166296349/500000000000000 : ℝ)
-def deficit : ℝ := (134483535964511/10000000000000000 : ℝ)
-def cutSlope : ℝ := (2790453661435908961/10000000000000000 : ℝ)
-def dropSlope : ℝ := (184107960735415559/10000000000000000 : ℝ)
+def pi0 : ℝ := (507534959676709 / 625000000000000 : ℝ)
+def pi1 : ℝ := (793255393415609 / 5000000000000000 : ℝ)
+def pi2 : ℝ := (146464929170719 / 5000000000000000 : ℝ)
+def alpha0 : ℝ := (27034374103070297 / 30000000000000000 : ℝ)
+def alpha1 : ℝ := (534539207717653 / 6000000000000000 : ℝ)
+def alpha2 : ℝ := (146464929170719 / 15000000000000000 : ℝ)
+def deficit : ℝ := (184107921848749529 / 13690000000000000000 : ℝ)
+def cutSlope : ℝ := (2790453157178728033 / 10000000000000000 : ℝ)
+def dropSlope : ℝ := (184107921848749529 / 10000000000000000 : ℝ)
 
 def y : ℝ := WeightedCacheParameters.yRoot
 def z : ℝ := WeightedCacheParameters.zRoot
@@ -29,7 +29,7 @@ def Halpha : ℝ := WeightedCacheParameters.An/Real.log 2
 def partitionEntropy : ℝ := WeightedCacheParameters.Gn/Real.log 2
 def bankEntropy : ℝ := WeightedCacheParameters.Bn/Real.log 2
 def queryEntropy : ℝ := WeightedCacheParameters.Qn/Real.log 2
-def certificateExponent : ℝ := 1920279408184745196/1000000000000000000
+def certificateExponent : ℝ := 1920279408184744796/1000000000000000000
 def targetExponent : ℝ := 1920279408184921/1000000000000000
 theorem log_two_pos : 0<Real.log 2 := Real.log_pos (by norm_num)
 
@@ -140,14 +140,14 @@ theorem projection_fiber_entropy_lt_half_Hpi :
 
 /-- Exact finite bound on the mixed projection fiber in the integer schedule. -/
 theorem projection_fiber_log_choose_bound {m : ℕ} (hm : 0 < m) :
-    Real.log (((30000000000000000 * m).choose (292929977780940 * m) : ℕ) : ℝ) <
+    Real.log (((30000000000000000 * m).choose (292929858341438 * m) : ℕ) : ℝ) <
       (30000000000000000 * m : ℕ) * Real.log 2 / 4 := by
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hm)
   have hL : (0 : ℝ) < (30000000000000000 * m : ℕ) := by
     exact_mod_cast (Nat.mul_pos (by decide : 0 < 30000000000000000) hm)
-  have hk : 292929977780940 * m ≤ 30000000000000000 * m :=
-    Nat.mul_le_mul_right m (by decide : 292929977780940 ≤ 30000000000000000)
-  have hr : ((292929977780940 * m : ℕ) : ℝ) / (30000000000000000 * m : ℕ) = alpha2 := by
+  have hk : 292929858341438 * m ≤ 30000000000000000 * m :=
+    Nat.mul_le_mul_right m (by decide : 292929858341438 ≤ 30000000000000000)
+  have hr : ((292929858341438 * m : ℕ) : ℝ) / (30000000000000000 * m : ℕ) = alpha2 := by
     push_cast
     unfold alpha2
     field_simp
@@ -156,25 +156,25 @@ theorem projection_fiber_log_choose_bound {m : ℕ} (hm : 0 < m) :
   rw [hr] at hb
   have he := (div_lt_iff₀ log_two_pos).mp projection_fiber_entropy_bound
   calc
-    Real.log (((30000000000000000 * m).choose (292929977780940 * m) : ℕ) : ℝ)
+    Real.log (((30000000000000000 * m).choose (292929858341438 * m) : ℕ) : ℝ)
       ≤ (30000000000000000 * m : ℕ) * Real.binEntropy alpha2 := hb
     _ < (30000000000000000 * m : ℕ) * ((1 / 4 : ℝ) * Real.log 2) :=
       mul_lt_mul_of_pos_left he hL
     _ = (30000000000000000 * m : ℕ) * Real.log 2 / 4 := by ring
 
 theorem projection_fiber_bits_lt_quarter {m : ℕ} (hm : 0 < m) :
-    Real.log (((30000000000000000 * m).choose (292929977780940 * m) : ℕ) : ℝ) /
+    Real.log (((30000000000000000 * m).choose (292929858341438 * m) : ℕ) : ℝ) /
       ((30000000000000000 * m : ℕ) * Real.log 2) < (1 / 4 : ℝ) := by
   have hL : (0 : ℝ) < (30000000000000000 * m : ℕ) := by
     exact_mod_cast (Nat.mul_pos (by decide : 0 < 30000000000000000) hm)
   apply (div_lt_iff₀ (mul_pos hL log_two_pos)).mpr
   calc
-    Real.log (((30000000000000000 * m).choose (292929977780940 * m) : ℕ) : ℝ)
+    Real.log (((30000000000000000 * m).choose (292929858341438 * m) : ℕ) : ℝ)
       < (30000000000000000 * m : ℕ) * Real.log 2 / 4 := projection_fiber_log_choose_bound hm
     _ = (1 / 4 : ℝ) * ((30000000000000000 * m : ℕ) * Real.log 2) := by ring
 
 theorem projection_fiber_bits_lt_half_Hpi {m : ℕ} (hm : 0 < m) :
-    Real.log (((30000000000000000 * m).choose (292929977780940 * m) : ℕ) : ℝ) /
+    Real.log (((30000000000000000 * m).choose (292929858341438 * m) : ℕ) : ℝ) /
       ((30000000000000000 * m : ℕ) * Real.log 2) < Hpi / 2 := by
   linarith [projection_fiber_bits_lt_quarter hm, Hpi_bounds.1]
 
@@ -251,7 +251,7 @@ theorem all_costs_lt_certificate : ∀ t ∈ costLedger, t < certificateExponent
   · exact h5
   · norm_num [certificateExponent]
 
-theorem certificate_margin : targetExponent - certificateExponent = (175804/1000000000000000000 : ℝ) := by
+theorem certificate_margin : targetExponent - certificateExponent = (176204/1000000000000000000 : ℝ) := by
   norm_num [targetExponent, certificateExponent]
 theorem certificate_lt_target : certificateExponent < targetExponent := by
   norm_num [targetExponent, certificateExponent]

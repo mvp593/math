@@ -126,12 +126,12 @@ theorem capExponent_mul_upper (m k : ℕ) :
 theorem schedule_upper (m : ℕ) :
     frequencyFactor m*(Nat.log2 (prime m^2)+1) ≤ 2^430*(m+1)^7 := by
   have hL : fixedLength m+1 ≤ 2^55*(m+1) := by simp [fixedLength]; norm_num; omega
-  have hD : WeightedGlobalPartitionCount.partitionLoss (2379766416784020*m) (292929977780940*m) ≤
+  have hD : WeightedGlobalPartitionCount.partitionLoss (2379766180246827*m) (292929858341438*m) ≤
       (fixedLength m+1)^3 := by
     unfold WeightedGlobalPartitionCount.partitionLoss fixedLength
-    have h1 : 2*(2379766416784020*m)+1 ≤ 30000000000000000*m+1 := by omega
-    have h2 : 3*(292929977780940*m)+1 ≤ 30000000000000000*m+1 := by omega
-    have h3 : 2*(292929977780940*m)+1 ≤ 30000000000000000*m+1 := by omega
+    have h1 : 2*(2379766180246827*m)+1 ≤ 30000000000000000*m+1 := by omega
+    have h2 : 3*(292929858341438*m)+1 ≤ 30000000000000000*m+1 := by omega
+    have h3 : 2*(292929858341438*m)+1 ≤ 30000000000000000*m+1 := by omega
     simpa only [pow_succ, pow_zero, one_mul] using Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
   have hF : frequencyFactor m ≤ 2^42*(fixedLength m+1)^6 := by
     have h3 : (3 : ℕ)^16 ≤ 2^32 := by norm_num

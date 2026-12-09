@@ -33,7 +33,7 @@ theorem wanted_factor_bound {K k b m F : ℕ} (hK : 0<K)
     (outputCap K k m F:ℝ)≤(nativeFactor K k b m:ℝ)*((nativePrime K m:ℝ)/(partitionCap m:ℝ)):=by
   let P:=nativePrime K m
   let τ:=threshold K k m
-  let loss:=WeightedGlobalPartitionCount.partitionLoss (2379766416784020*m) (292929977780940*m)
+  let loss:=WeightedGlobalPartitionCount.partitionLoss (2379766180246827*m) (292929858341438*m)
   have hcap:=WeightedGlobalGoodOutputCatalog.cap_real_le_native (m:=m) (p:=P) τ
     (WeightedGlobalCoverCapParameters.rawThreshold_pos _ _ _) (nativePrime_base_lower hK m)
   have hbase : 2*loss*F*τ≤nativeFactor K k b m:=by
