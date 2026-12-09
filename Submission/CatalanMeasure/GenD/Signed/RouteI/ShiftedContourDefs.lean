@@ -10,9 +10,9 @@ namespace CatalanMeasure.GenD.Signed.RouteI.ShiftedContour
 open Set Finset Real
 open IntervalNodesData HCirc
 
-def q (t x : ℚ) : ℚ := (225/256)^2 + t^2 - (225/128)*t*x
+def q (t x : ℚ) : ℚ := (22/25)^2 + t^2 - (44/25)*t*x
 
-def columnCap : ℚ := 2610000
+def columnCap : ℚ := 2580000
 
 def left (i : ℕ) : ℚ := (i : ℚ)/2048-1
 
@@ -29,11 +29,11 @@ def unitBN : List ℤ := [-1098202202025, -1095651388495, -1093448519821, -10905
 
 def checkCell (i : ℕ) : Bool := decide (
   (box i 1)^12 * (∏ n ∈ range 106, pairBound (box i) n) * max 1 ((box i (1/4))^116)
-    ≤ columnCap^4 * (225/256 : ℚ)^192)
+    ≤ columnCap^4 * (22/25 : ℚ)^192)
 
 
 def distNum (a : ℤ) (i : ℕ) : ℤ :=
-  50625 * 2^64 + a^2 - 225 * a * ((i : ℤ) - 2048) * 2^22
+  484 * 2^80 + 625 * a^2 - 1100 * a * ((i : ℤ) - 2048) * 2^29
 
 def boxNum (i : ℕ) (a : ℤ) : ℤ :=
   max (distNum a i) (distNum a (i+1))
@@ -45,8 +45,8 @@ def checkCellInt (i : ℕ) : Bool :=
   let d := boxNum i (2^40)
   let dq := boxNum i (2^38)
   let factors := (List.range 106).map (pairNum i)
-  decide (d^12 * factors.prod * (max (2^80) dq)^116 ≤
-    (2610000 : ℤ)^4 * 225^192 * 2^17290)
+  decide (d^12 * factors.prod * (max (625 * 2^80) dq)^116 ≤
+    (2580000 : ℤ)^4 * 22^192 * 5^552 * 2^18826)
 
 
 def unitLeft (i : ℕ) : ℚ := (i : ℚ) / 256 - 1

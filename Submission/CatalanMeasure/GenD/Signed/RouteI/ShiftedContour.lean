@@ -14,16 +14,16 @@ open IntervalNodesData HCirc
 -- Integer-clearing for the circle certificate (kernel-checked; avoids native_decide).
 -- q(a/2^40, (i-1024)/1024) = Qnum(a,i)/2^80 with Qnum as below.
 private theorem box_eq_num (a : ℤ) (i : ℕ) :
-    box i ((a : ℚ) / 2^40) = (boxNum i a : ℚ) / 2^80 := by
+    box i ((a : ℚ) / 2^40) = (boxNum i a : ℚ) / (625 * 2^80) := by
   have h (j : ℕ) : q ((a : ℚ) / 2^40) (left j) =
-      (distNum a j : ℚ) / 2^80 := by
+      (distNum a j : ℚ) / (625 * 2^80) := by
     simp only [q, left, distNum, Int.cast_sub, Int.cast_add, Int.cast_mul,
       Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
     ring
   rw [box, h, h, max_div_div_right (by positivity), boxNum, Int.cast_max]
 
 private theorem pair_eq_num (i n : ℕ) :
-    pairBound (box i) n = (pairNum i n : ℚ) / 2^81 := by
+    pairBound (box i) n = (pairNum i n : ℚ) / (625 * 2^81) := by
   have hA : unitAN = ivlAN := by rfl
   have hB : unitBN = ivlBN := by rfl
   change (box i ((ivlAN.getD n 0 : ℤ) / (2^40 : ℚ)) +
@@ -55,12 +55,12 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 4096) (h : checkCellInt i = tr
     checkCell i = true := by
   let d := boxNum i (2^40)
   let dq := boxNum i (2^38)
-  have hd : box i 1 = (d : ℚ) / 2^80 := by
+  have hd : box i 1 = (d : ℚ) / (625 * 2^80) := by
     have h₁ : (((2 : ℤ)^40 : ℤ) : ℚ) / (2:ℚ)^40 = 1 := by
       rw [Int.cast_pow, Int.cast_ofNat, div_self (pow_ne_zero _ (by norm_num))]
     rw [← h₁]
     exact box_eq_num ((2:ℤ)^40) i
-  have hdq : box i (1/4) = (dq : ℚ) / 2^80 := by
+  have hdq : box i (1/4) = (dq : ℚ) / (625 * 2^80) := by
     have h₂ : (1/4 : ℚ) = ((2:ℤ)^38 : ℚ) / (2:ℚ)^40 := by
       push_cast
       field_simp
@@ -79,15 +79,15 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 4096) (h : checkCellInt i = tr
     rw [hdq] at hnonneg
     exact (div_nonneg_iff).mp hnonneg |>.elim (fun h => h.1) (fun h => absurd h.2 (by norm_num))
   have hm : max 1 ((box i (1/4))^116) =
-      (max ((2:ℤ)^80) dq : ℤ)^116 / ((2:ℚ)^80)^116 := by
+      (max ((625 * 2^80 : ℤ)) dq : ℤ)^116 / ((625 * 2^80 : ℚ))^116 := by
     rw [hdq]
-    have hZ : (max (1:ℚ) ((dq : ℚ) / 2^80))^116 =
-        ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116 / ((2:ℚ)^80)^116 := by
-      have hmaxeq : max (1:ℚ) ((dq : ℚ) / 2^80) =
-          ((max ((2:ℤ)^80) dq : ℤ) : ℚ) / (2:ℚ)^80 := by
-        have habs : (0:ℚ) ≤ (2:ℚ)^80 := by positivity
-        have hcast : ((max ((2:ℤ)^80) dq : ℤ) : ℚ) =
-            max ((2:ℚ)^80) (dq : ℚ) := by
+    have hZ : (max (1:ℚ) ((dq : ℚ) / (625 * 2^80)))^116 =
+        ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ)^116 / ((625 * 2^80 : ℚ))^116 := by
+      have hmaxeq : max (1:ℚ) ((dq : ℚ) / (625 * 2^80)) =
+          ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ) / (625 * 2^80 : ℚ) := by
+        have habs : (0:ℚ) ≤ (625 * 2^80 : ℚ) := by positivity
+        have hcast : ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ) =
+            max ((625 * 2^80 : ℚ)) (dq : ℚ) := by
           rw [Int.cast_max]
           push_cast
           ring_nf
@@ -95,19 +95,19 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 4096) (h : checkCellInt i = tr
         congr 1
         field_simp
       rw [hmaxeq, div_pow]
-    have hmaxpow : max 1 (((dq : ℚ) / 2^80)^116) =
-        (max 1 ((dq : ℚ) / 2^80))^116 := by
-      have hu : (0:ℚ) ≤ (dq : ℚ) / 2^80 := by positivity
-      by_cases hu1 : (dq : ℚ) / 2^80 ≤ 1
+    have hmaxpow : max 1 (((dq : ℚ) / (625 * 2^80))^116) =
+        (max 1 ((dq : ℚ) / (625 * 2^80)))^116 := by
+      have hu : (0:ℚ) ≤ (dq : ℚ) / (625 * 2^80) := by positivity
+      by_cases hu1 : (dq : ℚ) / (625 * 2^80) ≤ 1
       · rw [max_eq_left hu1, max_eq_left (pow_le_one₀ hu hu1)]
         norm_num
-      · have hu1' : (1:ℚ) ≤ (dq : ℚ) / 2^80 := le_of_not_ge hu1
+      · have hu1' : (1:ℚ) ≤ (dq : ℚ) / (625 * 2^80) := le_of_not_ge hu1
         rw [max_eq_right hu1', max_eq_right (one_le_pow₀ hu1')]
     rw [hmaxpow, hZ]
   have hp : (∏ n ∈ range 106, pairBound (box i) n) =
-      (((List.range 106).map (pairNum i)).prod : ℚ) / ((2:ℚ)^81)^106 := by
+      (((List.range 106).map (pairNum i)).prod : ℚ) / ((625 * 2^81 : ℚ))^106 := by
     have step1 : (∏ n ∈ range 106, pairBound (box i) n) =
-        ∏ n ∈ range 106, (pairNum i n : ℚ) / (2:ℚ)^81 :=
+        ∏ n ∈ range 106, (pairNum i n : ℚ) / (625 * 2^81 : ℚ) :=
       Finset.prod_congr rfl fun n _ => pair_eq_num i n
     rw [step1, Finset.prod_div_distrib]
     congr 1
@@ -121,40 +121,46 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 4096) (h : checkCellInt i = tr
       exact hcast (List.range 106)
     · rw [Finset.prod_const, Finset.card_range]
   have hh : d^12 * ((List.range 106).map (pairNum i)).prod *
-      (max (2^80) dq)^116 ≤ (2610000 : ℤ)^4 * 225^192 * 2^17290 := by
+      (max (625 * 2^80) dq)^116 ≤ (2580000 : ℤ)^4 * 22^192 * 5^552 * 2^18826 := by
     exact of_decide_eq_true h
   have hq : (d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
-      ((max (2^80) dq : ℤ) : ℚ)^116 ≤
-      (2610000 : ℚ)^4 * 225^192 * 2^17290 := by
+      ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ)^116 ≤
+      (2580000 : ℚ)^4 * 22^192 * 5^552 * 2^18826 := by
     exact_mod_cast hh
   rw [checkCell, decide_eq_true_eq, hd, hp, hm]
-  have heq1 : ((d : ℚ) / (2:ℚ)^80)^12 *
-        ((((List.range 106).map (pairNum i)).prod : ℚ) / ((2:ℚ)^81)^106) *
-        (((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116 / ((2:ℚ)^80)^116)
+  have heq1 : ((d : ℚ) / (625 * 2^80 : ℚ))^12 *
+        ((((List.range 106).map (pairNum i)).prod : ℚ) / ((625 * 2^81 : ℚ))^106) *
+        (((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ)^116 / ((625 * 2^80 : ℚ))^116)
       = ((d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
-          ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116) / (2:ℚ)^18826 := by
+          ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ)^116) /
+          ((625 : ℚ)^234 * (2:ℚ)^18826) := by
     simp only [div_pow]
     field_simp
   rw [heq1]
   simp only [columnCap]
-  have heq2 : ((2610000 : ℚ))^4 * (225/256 : ℚ)^192 =
-      ((2610000 : ℚ)^4 * 225^192) / (2:ℚ)^1536 := by
-    have h256 : (256:ℚ)^192 = (2:ℚ)^1536 := by
-      rw [show (1536:ℕ) = 8 * 192 by norm_num, pow_mul]
+  have heq2 : ((2580000 : ℚ))^4 * (22/25 : ℚ)^192 =
+      ((2580000 : ℚ)^4 * 22^192) / (5:ℚ)^384 := by
+    have h25 : (25:ℚ)^192 = (5:ℚ)^384 := by
+      rw [show (384:ℕ) = 2 * 192 by norm_num, pow_mul]
       norm_num
-    rw [div_pow, h256]
+    rw [div_pow, h25]
     field_simp
   rw [heq2]
-  rw [div_le_iff₀ (by positivity : (0:ℚ) < (2:ℚ)^18826),
-    div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0:ℚ) < (2:ℚ)^1536)]
-  have hpow : (2:ℚ)^18826 = (2:ℚ)^1536 * (2:ℚ)^17290 := by
-    rw [← pow_add]
+  rw [div_le_iff₀ (by positivity : (0:ℚ) < (625 : ℚ)^234 * (2:ℚ)^18826),
+    div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0:ℚ) < (5:ℚ)^384)]
+  have h625 : ((625 : ℚ))^234 = (5:ℚ)^936 := by
+    rw [show (936:ℕ) = 4 * 234 by norm_num, pow_mul]
+    norm_num
+  have hpow : ((625 : ℚ)^234 * (2:ℚ)^18826) = (5:ℚ)^384 * ((5:ℚ)^552 * (2:ℚ)^18826) := by
+    rw [h625]
+    rw [show (936:ℕ) = 384 + 552 by norm_num, pow_add]
+    ring
   rw [hpow]
-  have := mul_le_mul_of_nonneg_right hq (show (0:ℚ) ≤ (2:ℚ)^1536 by positivity)
+  have := mul_le_mul_of_nonneg_right hq (show (0:ℚ) ≤ (5:ℚ)^384 by positivity)
   calc ((d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
-          ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116) * (2:ℚ)^1536
-      ≤ ((2610000 : ℚ)^4 * 225^192 * 2^17290) * (2:ℚ)^1536 := this
-    _ = ((2610000 : ℚ)^4 * 225^192) * ((2:ℚ)^1536 * (2:ℚ)^17290) := by ring
+          ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ)^116) * (5:ℚ)^384
+      ≤ ((2580000 : ℚ)^4 * 22^192 * 5^552 * 2^18826) * (5:ℚ)^384 := this
+    _ = ((2580000 : ℚ)^4 * 22^192) * ((5:ℚ)^384 * ((5:ℚ)^552 * (2:ℚ)^18826)) := by ring
 
 
 theorem cells : (List.range 4096).all checkCell = true := by
@@ -187,11 +193,11 @@ private theorem interval_factor {a b : ℝ} (hab : a < b) (z : ℂ) :
   change _ ≤ (u^2+v^2)/2
   nlinarith [sq_nonneg (u-v), pow_le_pow_left₀ (Real.exp_pos _).le hExp 2]
 
-private theorem circle_box {z : ℂ} (hz : ‖z‖ = 225/256) (i : ℕ)
-    (hl : (left i : ℝ) ≤ z.re * (256/225)) (hr : z.re * (256/225) ≤ (left (i+1) : ℝ)) (t : ℚ) :
+private theorem circle_box {z : ℂ} (hz : ‖z‖ = 22/25) (i : ℕ)
+    (hl : (left i : ℝ) ≤ z.re * (25/22)) (hr : z.re * (25/22) ≤ (left (i+1) : ℝ)) (t : ℚ) :
     ‖z - (t : ℂ)‖^2 ≤ (box i t : ℝ) := by
   have he : ‖z - (t : ℂ)‖ ^ 2 =
-      (225/256 : ℝ)^2 + (t:ℝ)^2 - (225/128)*(t:ℝ)*(z.re*(256/225)) := by
+      (22/25 : ℝ)^2 + (t:ℝ)^2 - (44/25)*(t:ℝ)*(z.re*(25/22)) := by
     rw [Complex.sq_norm, Complex.normSq_apply]
     have hn := Complex.sq_norm_sub_sq_re z
     rw [hz] at hn
@@ -209,9 +215,9 @@ private theorem circle_box {z : ℂ} (hz : ‖z‖ = 225/256) (i : ℕ)
 private theorem contourBox (b : ℚ → ℚ) (z : ℂ)
     (boxbound : ∀ t : ℚ, ‖z-(t:ℂ)‖^2 ≤ (b t : ℝ))
     (cap : (b 1)^12 * (∏ n ∈ range 106, pairBound b n) * max 1 ((b (1/4))^116) ≤
-      columnCap^4 * (225/256 : ℚ)^192) :
+      columnCap^4 * (22/25 : ℚ)^192) :
     ‖z-1‖^24 * Real.exp (4*ivlL ivlLo ivlHi z) * max 1 (‖z-1/4‖^232) ≤
-      (columnCap : ℝ)^4 * (225/256 : ℝ)^192 := by
+      (columnCap : ℝ)^4 * (22/25 : ℝ)^192 := by
   have hweight (c : Fin 53 × Fin 2) :
       Real.exp (2*(ivlGreen (ivlLo c) (ivlHi c) z + Real.log ((ivlHi c-ivlLo c)/4))) ≤
       (pairBound b (finProdFinEquiv c) : ℝ) := by
@@ -245,12 +251,12 @@ private theorem contourBox (b : ℚ → ℚ) (z : ℂ)
 
 /-- A uniform circle bound for every shifted column. The exponent 232
 includes the factor 4 used to clear the logarithmic potential's weights. -/
-theorem circle {z : ℂ} (hz : ‖z‖ = 225/256) :
+theorem circle {z : ℂ} (hz : ‖z‖ = 22/25) :
     ‖z-1‖^24 * Real.exp (4*ivlL ivlLo ivlHi z) * max 1 (‖z-1/4‖^232) ≤
-      (columnCap : ℝ)^4 * (225/256 : ℝ)^192 := by
+      (columnCap : ℝ)^4 * (22/25 : ℝ)^192 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
-  let x := (z.re*(256/225)+1)*2048
+  let x := (z.re*(25/22)+1)*2048
   have hx0 : 0 ≤ x := by dsimp [x]; linarith [hRe.1]
   have hx128 : x ≤ 4096 := by dsimp [x]; linarith [hRe.2]
   let i := min (Nat.floor x) 4095
@@ -266,7 +272,7 @@ theorem circle {z : ℂ} (hz : ‖z‖ = 225/256) :
   have hcheck := List.all_eq_true.mp cells i (List.mem_range.mpr hi)
   unfold checkCell at hcheck
   have cap : (box i 1)^12 * (∏ n ∈ range 106, pairBound (box i) n) * max 1 ((box i (1/4))^116) ≤
-      columnCap^4 * (225/256 : ℚ)^192 := of_decide_eq_true hcheck
+      columnCap^4 * (22/25 : ℚ)^192 := of_decide_eq_true hcheck
   exact contourBox _ z boxbound cap
 
 /-- Unit-circle squared-distance bounds on 512 cosine cells. -/
@@ -509,19 +515,19 @@ theorem unitAtomWeight_pow_square_sum_le {m n : ℕ} (z : Fin m → ℂ)
     _ = _ := by simp
 
 def segBox (positive : Bool) (t : ℚ) : ℚ :=
-  let l : ℚ := if positive then 225/256 else -1
-  let h : ℚ := if positive then 1 else -225/256
+  let l : ℚ := if positive then 22/25 else -1
+  let h : ℚ := if positive then 1 else -22/25
   max ((l-t)^2) ((h-t)^2)
 
-theorem segment {x : ℝ} (hx : 225/256 ≤ |x|) (hx1 : |x| ≤ 1) :
+theorem segment {x : ℝ} (hx : 22/25 ≤ |x|) (hx1 : |x| ≤ 1) :
     ‖(x:ℂ)-1‖^24 * Real.exp (4*ivlL ivlLo ivlHi (x:ℂ)) * max 1 (‖(x:ℂ)-1/4‖^232) ≤
       (columnCap : ℝ)^4 * |x|^192 := by
   let side := decide (0 ≤ x)
-  have hil : (if side then (225/256 : ℝ) else -1) ≤ x := by
+  have hil : (if side then (22/25 : ℝ) else -1) ≤ x := by
     by_cases h : 0 ≤ x
     · simpa [side, h, abs_of_nonneg h] using hx
     · simpa [side, h] using (abs_le.mp hx1).1
-  have hir : x ≤ (if side then (1 : ℝ) else -225/256) := by
+  have hir : x ≤ (if side then (1 : ℝ) else -22/25) := by
     by_cases h : 0 ≤ x
     · simpa [side, h] using (abs_le.mp hx1).2
     · simp only [side, decide_eq_true_eq, if_neg h]
@@ -541,7 +547,7 @@ theorem segment {x : ℝ} (hx : 225/256 ≤ |x|) (hx1 : |x| ≤ 1) :
     cases hs : side <;> simp only [hs, Bool.false_eq_true, ite_true, ite_false, Rat.cast_neg,
       Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at hil hir ⊢ <;> exact ends _ _ hil hir
   have checked (v : Bool) : (segBox v 1)^12 * (∏ n ∈ range 106, pairBound (segBox v) n) *
-      max 1 ((segBox v (1/4))^116) ≤ columnCap^4 * (225/256 : ℚ)^192 := by
+      max 1 ((segBox v (1/4))^116) ≤ columnCap^4 * (22/25 : ℚ)^192 := by
     cases v <;> decide +kernel
   refine (contourBox _ _ bx (checked side)).trans ?_
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) hx _) (by positivity)

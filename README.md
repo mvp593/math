@@ -1,15 +1,16 @@
-# Catalan irrationality exponent 267.58
+# Catalan irrationality exponent 267.56
 
-This package proves `Race.bound : BigOSpeedrun.Catalan.Bound (13379/50)`, i.e. the
-irrationality measure of Catalan's constant is at most 267.58.
+This package proves `Race.bound : BigOSpeedrun.Catalan.Bound (6689/25)`, i.e. the
+irrationality measure of Catalan's constant is at most 267.56.
 
-## Improvement over 267.59
+## Improvement over 267.58
 
-Refining the shifted-column contour certificate at keyhole radius 225/256 from 2048
-to 4096 cosine cells lowers the certified cap to `columnCap = 2610000`
-(log 14.774861...; exact requirement 2603444.5), hence `psi = 47828/1000` and
-267.58 = 13379/50. Integer clearing stays at denominator 2^80
-(`distNum = 50625*2^64 + a^2 - 225*a*(i-2048)*2^22`).
+Changing the keyhole radius from 225/256 to the literal optimum 22/25, at 4096
+cosine cells, lowers the certified cap to `columnCap = 2580000`
+(log 14.76205...; exact requirement 2573267.2), hence `psi = 47816/1000` and
+267.56 = 6689/25. Integer clearing uses denominator 625*2^80
+(`distNum = 484*2^80 + 625*a^2 - 1100*a*(i-2048)*2^29`); the integer RHS is
+`2580000^4 * 22^192 * 5^552 * 2^18826`.
 
 Both finite certificates are kernel-checked (`decide +kernel`) in separate chunked
 modules (`CellIntCert.lean` + `CellIntCert2.lean`: 4096 cells in 4x512 blocks each;
