@@ -17,7 +17,7 @@ universe u
 #check (TightCorner.improvedRatio_le_exactImprovedRatio :
   TightCorner.improvedRatio ≤ TightCorner.exactImprovedRatio)
 #check (TightCorner.previousRatio_lt_improvedRatio :
-  (129068664763 : ℚ) / 250000000000000000000 < TightCorner.improvedRatio)
+  (258155981099 : ℚ) / 500000000000000000000 < TightCorner.improvedRatio)
 #check (oneSampleAt_forget_seed_spec oneSample_matroid_prophet_improved.{u} :
   OneSampleAtAnySeed.{u} (TightCorner.improvedRatio : ℝ))
 #check (oneSampleAtAnySeed_upstream.{u} :
