@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.GaloisRep.LocalGlobal.ParahoricTypeLabel
 import Submission.GRH.Lib.GaloisRep.BaseChange.BaseChangeEigenchar
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching) (known result; see Lib.GaloisRep.BaseChange.BaseChangeEigenchar).
 

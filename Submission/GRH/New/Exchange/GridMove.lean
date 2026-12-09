@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Seesaw.PairTensorData
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 Part of: Crude rows: integral twisted lifts and bounded conjugates (see New.Exchange.CrudeRows).

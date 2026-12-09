@@ -3,6 +3,8 @@ import Submission.GRH.New.Selmer.CrystallineRank
 import Submission.GRH.New.Selmer.RibetFirstOrder
 import Submission.GRH.New.Selmer.TiltingLemma
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Ribet's method with congruent blocks and tied auxiliary primes (see
 New.Selmer.RibetElement).
 

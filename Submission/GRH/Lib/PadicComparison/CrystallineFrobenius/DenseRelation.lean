@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Shimura.AbelianScheme.Specialisation
 import Submission.GRH.Lib.Cohomology.Etale.EllAdicCohomology
 import Submission.GRH.Lib.Cohomology.ProjectiveLine.NormalizationPullback
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Congruence relation for the crystalline Frobenius (known result; see
 Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology).
 

@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.LocalGL.Green.InductionMean
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: The Brauer lift is a virtual character; cuspidal times Steinberg is induced from a
 torus (known result; see Lib.LocalGL.Green.CuspidalInnerProduct).
 

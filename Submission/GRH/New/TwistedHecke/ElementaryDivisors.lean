@@ -2,6 +2,8 @@
 import Submission.GRH.New.Core.ModuleIndex
 import Submission.GRH.New.TwistedHecke.Counting
 
+set_option maxHeartbeats 16000000
+
 /-! An approximate projector from averages over generic matrices. Conjugation-invariant linear forms
 on polynomials in a generic Levi matrix split evaluation at the identity by weight, up to a
 controlled power of p, and the resulting approximate projector onto forms nearly obeying the

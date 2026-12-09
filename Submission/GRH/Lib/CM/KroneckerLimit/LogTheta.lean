@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.ClassField.Places.UnramifiedCharacters
 import Submission.GRH.Lib.CM.LocalHeight.IsogenyIntegrality
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Kronecker's first limit formula. It is stated here with the discriminant, as a
 real limit from the right for any lattice. Rows are compared with integrals by the mean value
 theorem where the known proof shifts contours. Source: C. L. Siegel, Advanced Analytic Number Theory

@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Rows.StackedDeterminants
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Exchange of theta kernels with explicit determinant polynomials (see New.Rows.Carrier).
 
 This file: Real-place matching of determinant polynomials via invariant functionals on Fock

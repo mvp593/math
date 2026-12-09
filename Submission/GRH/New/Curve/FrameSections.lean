@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Curve.TightFrameExists
 
+set_option maxHeartbeats 16000000
+
 /-! Tight frames and an integral standard theta function. The lattice of the standard theta function
 has tight frames (substitutes for an orthonormal basis) of every large length, Fourier inversion
 relates the function to products of theta functions of the CM curve, the scaled function has

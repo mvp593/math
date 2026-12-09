@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.PadicHodge.Crystalline.PairingDefs
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: The rank formula for the Bloch–Kato finite local condition and the size of its
 annihilator. The result is stated on cocycles of a lattice in a potentially crystalline
 representation, and the rank is counted from the fundamental exact sequence. Of the duality, only

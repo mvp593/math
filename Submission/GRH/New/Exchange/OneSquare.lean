@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.SiegelWeil.RallisInner.SharpData
 import Submission.GRH.New.Exchange.ExchangeTheorem
 
+set_option maxHeartbeats 16000000
+
 /-! Lift then descent is proportional to descent then lift. Between forms on two unitary groups,
 passing up through a larger group or down through a smaller one by theta lifts agrees on matched
 ramified data, up to the L-value constant of the exchange theorem and a possibly zero factor free of

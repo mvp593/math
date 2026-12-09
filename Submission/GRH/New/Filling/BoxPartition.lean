@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.General.LinearAlgebra.PartnerAlgebra
 import Submission.GRH.New.Filling.NearTerms
 
+set_option maxHeartbeats 16000000
+
 /-! Agreeing characters force shared vectors up the flag. For a rational element under which the
 Poincaré series' unipotent character agrees with its conjugate, a vector shared by the standard
 frame and its image forces a normal form, and primes over g modulo which the frames meet divide a

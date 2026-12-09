@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Filling.GlobalToLocal
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: A group Z between K(g) and K for which `Level.floorZeroForm` Z, divided by the measure of

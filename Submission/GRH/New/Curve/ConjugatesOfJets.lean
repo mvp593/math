@@ -3,6 +3,8 @@ import Submission.GRH.New.Curve.IntegralVacuum
 import Submission.GRH.Lib.Cohomology.Etale.TestRings
 import Submission.GRH.Lib.CM.Reciprocity.SemilinearWeilLaw
 
+set_option maxHeartbeats 16000000
+
 /-! Also holds known results stated on this proof's data: Galois action on CM theta functions and on
 the finite Weil representation (known result; see Lib.CM.Reciprocity.SemilinearWeilLaw).
 

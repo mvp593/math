@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.TwistedHecke.ClassMeans
 
+set_option maxHeartbeats 16000000
+
 /-! A term least in all frames obeys Frobenius inequalities. When a Levi group acts on polynomials
 in a circle of variable sets by Frobenius twists and inverse transposes in turn, a term least for
 valuation plus a suitable weight among all translates has exponents obeying linear inequalities

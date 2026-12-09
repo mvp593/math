@@ -5,6 +5,8 @@ import Submission.GRH.New.Filling.DegreeBounds
 import Submission.GRH.New.Rows.MonomialCoefficientVector
 import Submission.GRH.New.Selmer.HeckeStableSubspaces
 
+set_option maxHeartbeats 16000000
+
 /-! Products of theta forms detect all good forms. For a finite family of choices with small
 integral data, a good form on U(W_j) orthogonal to all products of the twist-free theta forms with
 theta kernels of the complementary block is zero, and this non-degeneracy of the comparison forms is

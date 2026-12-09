@@ -2,6 +2,8 @@
 import Submission.GRH.New.Filling.StableCells
 import Submission.GRH.New.RealPlace.SobolevCell
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
 New.Filling.FillingData).
 

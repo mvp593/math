@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.CM.KroneckerLimit.LogTheta
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Local heights and Tate's trick; integrality of CM theta functions and torsion
 translates (known result; see Lib.CM.LocalHeight.IntegralParameter).
 

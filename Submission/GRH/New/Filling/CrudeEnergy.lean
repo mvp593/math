@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Filling.BlockBound
 
+set_option maxHeartbeats 16000000
+
 /-! Incoherent and degenerate pairs are negligible. The second moment of the Poincaré series expands
 over pairs of rational elements congruent mod g, and discriminant gains, lattice counts and a
 weighted Schur test isolate the main term by showing that degenerate terms and pairs with different

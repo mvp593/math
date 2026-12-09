@@ -2,6 +2,8 @@
 import Submission.GRH.New.Exchange.RowsReached
 import Submission.GRH.New.Exchange.GridFirstColumns
 
+set_option maxHeartbeats 16000000
+
 /-! Crude rows, with integral twisted lifts and bounded conjugates. Forms of level g on the
 indefinite U(Y_0) are spanned by forms whose untwisted chain of
 lifts has all conjugates explicitly bounded, and whose twisted chains are integral at primes prime

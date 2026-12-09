@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Cohomology.Hodge.DiagonalClass
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Class of the diagonal and Künneth surjectivity in Hodge cohomology (Grothendieck
 symbols). The setting here is smooth separated varieties with a finite atlas in characteristic 0,
 with cohomology taken as Ext of functors. These files give only surjectivity of the Künneth map for

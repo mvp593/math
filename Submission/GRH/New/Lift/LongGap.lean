@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Lift.CokernelKillers
 
+set_option maxHeartbeats 16000000
+
 /-! Cokernel bounds and vanishing cup products for Kisin modules. Explicit powers of p
 (ℓ in the Selmer bound) and of the
 Eisenstein polynomial kill cokernels of Kisin modules on crystalline extensions, Galois operators

@@ -30,7 +30,8 @@ GRH development that need extra heartbeat budget set it locally.
 ## Sources and attribution
 
 `Submission/Zeta23/` and the definitions in the trusted statement come from a
-published `zeta23` formalization. `Submission/GRH/` is a Lean
+published `zeta23` formalization. `Submission/BHBFull.lean` contains Kristian
+Muri Knausgård's Bui–Heath-Brown proof. `Submission/GRH/` is a Lean
 compatibility port of the compact GRH proof by Levent Alpöge. Max Petersen
 (@mvp593) authored the leaderboard adapter, final target wiring, and port
 changes. `NOTICE` records the copyright holders, source links, and license

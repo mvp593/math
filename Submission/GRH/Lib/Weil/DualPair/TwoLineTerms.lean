@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.ClassField.HeckeCharacter.LocalCharacters
 import Submission.GRH.Lib.Weil.DualPair.PairSumNegation
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
 

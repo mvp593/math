@@ -3,6 +3,8 @@ import Submission.GRH.Lib.LocalGL.TaylorWiles.HeckeAlgebra
 import Submission.GRH.New.Trace.LabelRigidity
 import Submission.GRH.New.Selmer.LabelledColumns
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: An auxiliary pair with apt labels c gives a `BaseLevel` of forms containing the image of

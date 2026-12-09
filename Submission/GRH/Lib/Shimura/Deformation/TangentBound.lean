@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Shimura.Uniformisation.LiftedIsogenies
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Deformations of the PEL object have at most n-1 parameters. Only the upper bound
 for first-order deformations is proved here, at every good place. The proof works on the finite
 group scheme of w-torsion with Drinfeld's lifting lemma, without p-divisible groups or crystals.

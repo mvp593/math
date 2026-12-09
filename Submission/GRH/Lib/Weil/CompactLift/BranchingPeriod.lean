@@ -3,6 +3,8 @@ import Submission.GRH.Lib.General.Algebra.JetRename
 import Submission.GRH.Lib.Adelic.CuspForms.AlgebraicForms
 import Submission.GRH.Lib.Weil.DualPair.DatumLevel
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Theta lift for a definite unitary pair as a class sum on algebraic modular forms (known
 result; see Lib.Weil.CompactLift.RallisFormula).
 

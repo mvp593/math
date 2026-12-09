@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Weil.DualPair.PairSumNegation
 import Submission.GRH.Lib.SiegelWeil.SingularForms.AdaptedHom
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Singular forms are governed by their coefficients at unimodular indices. The
 setting here is adelic, unitary and not holomorphic, and singularity comes from one split place.
 Only the vanishing half is proved, by induction on the index of a lattice in its dual. Source: E.

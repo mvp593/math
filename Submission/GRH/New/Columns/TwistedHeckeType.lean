@@ -2,6 +2,8 @@
 import Submission.GRH.New.TwistedHecke.ElementaryDivisors
 import Submission.GRH.New.Seesaw.LiftCharacters
 
+set_option maxHeartbeats 16000000
+
 /-! A Frobenius-twisted Hecke operator has small elementary divisors. An integrally scaled Hecke
 operator above p, on forms at tops linked in a circle by Frobenius and conjugation, has elementary
 divisors of small mean exponent outside a small share, so using it once per theta lift to keep

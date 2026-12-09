@@ -2,6 +2,8 @@
 import Submission.GRH.New.Filling.AmplitudeSums
 import Submission.GRH.New.RealPlace.VolumeKernel
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Energy of terms of the second moment; splitting; passage to cut Bessel functions. Size

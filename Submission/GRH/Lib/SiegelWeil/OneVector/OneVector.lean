@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Analytic.Landau.PolarLandau
 import Submission.GRH.Lib.SiegelWeil.Formula.SiegelWeilFormula
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Siegel's formula for representing a number by a hermitian form, and local density
 bounds. The form here is a sum of at least three norms over a CM field with enough roots of unity, a
 splitting character and a self-dual lattice, and any level and test function are allowed. The

@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.GLn.Branching.BranchingVector
 import Submission.GRH.Lib.General.LinearAlgebra.ExpSurjective
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Branching from GL(n+1) to GL(n) with multiplicity one. For one interlacing pair,
 this file gives an integer matrix with an explicit norm bound, equivariant over every field of
 characteristic 0, of which every unitarily equivariant map is a multiple. The matrix is shown to be

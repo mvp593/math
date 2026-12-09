@@ -4,6 +4,8 @@ import Submission.GRH.Lib.LocalGL.Iwahori.ExponentOfLabel
 import Submission.GRH.Lib.GaloisRep.Main.SplitPlaceCount
 import Submission.GRH.Lib.DiscreteSeries.Character.WeylTrace
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Transfer of eigensystems between inner forms of a unitary group differing at a
 real place. It is shown here only that the Hecke eigensystem of a definite form occurs, in each
 Hodge weight, on the variety for signature (1, n-1), for n odd and with a cuspidal type at one split

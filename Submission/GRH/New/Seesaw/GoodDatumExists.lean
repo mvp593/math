@@ -2,6 +2,8 @@
 import Submission.GRH.New.Seesaw.AdmissibleEvaluation
 import Submission.GRH.New.Seesaw.PairTensorData
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Seesaw identity for a chain of theta lifts (see New.Seesaw.SeesawTheorem).
 
 This file: Constant terms of the chain's finite data are admissible sums with controlled

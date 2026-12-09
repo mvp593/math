@@ -5,6 +5,8 @@ import Submission.GRH.New.Exchange.SteepParameters
 import Submission.GRH.New.Filling.ColumnCoords
 import Submission.GRH.New.Rows.LineCoordinates
 
+set_option maxHeartbeats 16000000
+
 /-! Band limits, energy and open-cell bound for real-place Bessel integrals. At a real place,
 integrals of a Bessel function on an indefinite unitary group against its translates have bounded
 energy, Fourier transforms decaying beyond a band and a mean-square bound on the open cell, and they

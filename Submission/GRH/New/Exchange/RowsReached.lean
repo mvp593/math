@@ -2,6 +2,8 @@
 import Submission.GRH.New.Exchange.SteepParameters
 import Submission.GRH.New.Exchange.TriangleArrows
 
+set_option maxHeartbeats 16000000
+
 /-! Every row pairs with a restriction of explicit level. Every nonzero form of level g on the
 indefinite U(Y_0) pairs nontrivially with the restriction of a real translate of a form on a unitary
 group of rank one more, descended from a definite group at a principal level of explicit depth, so

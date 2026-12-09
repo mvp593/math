@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.SiegelWeil.Formula.SiegelSets
 import Submission.GRH.Lib.Weil.MixedModel.EquivariantCoefficients
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Siegel–Weil formula in the convergent range. Here a split space of rank 2p is
 paired with a hermitian space of rank above 2p, both unimodular at every finite place, over a CM
 field with the 5040th roots of unity. The Eisenstein series is a sum over Lagrangians, and the proof

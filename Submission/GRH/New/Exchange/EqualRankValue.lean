@@ -3,6 +3,8 @@ import Submission.GRH.Lib.Weil.DualPair.Flip
 import Submission.GRH.New.Exchange.SquareLawFourier
 import Submission.GRH.New.Exchange.RealPair
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Exchange theorem for theta integrals of complementary rank (see
 New.Exchange.ExchangeTheorem).
 

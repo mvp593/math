@@ -3,6 +3,8 @@ import Submission.GRH.Lib.PadicHodge.Crystalline.GoodCriterion
 import Submission.GRH.New.Lift.SparseThickLetters
 import Submission.GRH.New.Lift.FewLowJumps
 
+set_option maxHeartbeats 16000000
+
 /-! (In the statements a jump is a Hodge–Tate weight, and Z_f the crystalline cocycles.) An exponent
 independent of the ramification index for tame types. Over Q_ℓ, for potentially
 crystalline lattices of tame inertial type with weights in two windows small against ℓ, a power of ℓ

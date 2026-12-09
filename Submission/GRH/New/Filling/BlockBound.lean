@@ -2,6 +2,8 @@
 import Submission.GRH.New.RealPlace.OpenCellBound
 import Submission.GRH.New.Filling.ThinClasses
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
 This file: Sum of inverse discriminant powers over classes and subspaces.

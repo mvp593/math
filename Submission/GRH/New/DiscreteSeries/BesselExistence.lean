@@ -3,6 +3,8 @@ import Submission.GRH.Lib.General.Algebra.ZerosCostDegree
 import Submission.GRH.New.RealPlace.BesselOrthonormal
 import Submission.GRH.New.DiscreteSeries.TwoFactorSetup
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Discrete series coefficients near 1 and explicitly large Bessel functions (see
 New.DiscreteSeries.RestrictionLemma).
 

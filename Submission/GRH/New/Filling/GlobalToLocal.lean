@@ -3,6 +3,8 @@ import Submission.GRH.New.Filling.GlobalSieve
 import Submission.GRH.New.Filling.TopFloor
 import Submission.GRH.New.Filling.AmplitudeSums
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: dictionaries between two encodings of the same objects.
 
 Set-up for this proof: general results applied to the objects of this proof.

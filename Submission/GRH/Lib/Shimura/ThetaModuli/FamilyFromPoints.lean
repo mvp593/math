@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.Shimura.Uniformisation.ModelAlongArc
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Moduli of abelian varieties by theta values (theta-null embedding, universal family)
 (known result; see Lib.Shimura.ThetaModuli.UniversalFamily).
 

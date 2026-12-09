@@ -2,6 +2,8 @@
 import Submission.GRH.New.Core.ModuleIndex
 import Submission.GRH.New.Curve.LiveSum
 
+set_option maxHeartbeats 16000000
+
 /-! Divisibility of matrix jets at non-split primes. The jet of a series Θ along a polynomial Q is
 (Q(∂)Θ)(0); the partners of a place σ are the −p^eσ. For p inert or ramified in K, jets of theta
 products along products of minors have valuation bounded below, since each derivative gains and

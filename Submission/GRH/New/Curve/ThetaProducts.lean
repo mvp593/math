@@ -2,6 +2,8 @@
 import Submission.GRH.New.Curve.FormalParameter
 import Submission.GRH.New.Curve.PeriodDefs
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Normal form of theta series at non-split primes (see New.Curve.FormalParameter).
 
 This file: Theta products along tight frames: integral up to one exponential coupling partner

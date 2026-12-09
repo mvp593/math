@@ -1,6 +1,8 @@
 import Submission.GRH.New.Columns.SizeEstimates
 import Submission.GRH.New.Columns.MarkedPrimeType
 
+set_option maxHeartbeats 16000000
+
 /-! Scaled Hecke operators repair divisibility at inert primes pairing tops. Each lift may lose
 divisibility at an inert prime p pairing two tops, but outside a sparse set of p the chain regains
 the predicted power of p, up to about one lift's loss, on the image of scaled Hecke operators above

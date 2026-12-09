@@ -4,6 +4,8 @@ import Submission.GRH.New.Trace.BadShare
 import Submission.GRH.New.Filling.CrudeEnergy
 import Submission.GRH.New.Filling.FiniteSystem
 
+set_option maxHeartbeats 16000000
+
 /-! Second moment of the Poincaré series with constant one. For the normalised Poincaré series P on
 columns, the mean over level translates s of the squared Hilbert–Schmidt norm of P*sP is at most
 nearly (columns)²/(expected rows), bad types carry little of P, and a variance inequality turns this

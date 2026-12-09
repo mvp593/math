@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.General.Algebra.DepthBounds
 import Submission.GRH.Lib.CM.FormalGroup.FormalHeight
 
+set_option maxHeartbeats 16000000
+
 /-! Normal form of theta series at non-split primes. For p inert or ramified in K, a rescaled
 product of CM theta functions is integral wherever the couplings of Frobenius powers of a variable
 with its partners vanish modulo the prime, and for inert p it is an integral series times one

@@ -3,6 +3,8 @@ import Submission.GRH.Lib.LocalGL.Tadic.ChainLemma
 import Submission.GRH.Lib.GaloisRep.LocalGlobal.LocalTranslates
 import Submission.GRH.Lib.Weil.CompactLift.RallisFormula
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: the theta lift to larger rank, the step that reduces even rank to odd rank. Here a
 non-zero theta lift in the convergent range from definite U(n) to U(n+s), s > n, replaces endoscopic
 transfer. It keeps spherical places, and its Hecke polynomials are twisted and gain the string of a

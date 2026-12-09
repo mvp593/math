@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.PadicHodge.Crystalline.RegularityFrobenius
 import Submission.GRH.Lib.ClassField.GaloisCohomology.TameCocycles
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Stickelberger annihilation and the Kolyvagin–Rubin bound for odd twisted
 components. Here the value is taken at a negative integer in place of zero. For an integer X
 divisible by the Stickelberger elements, 4X² kills the odd component at every prime, and for large

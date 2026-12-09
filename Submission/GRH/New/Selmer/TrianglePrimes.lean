@@ -2,6 +2,8 @@
 import Submission.GRH.New.Selmer.ReciprocityLaw
 import Submission.GRH.Lib.Adelic.CuspForms.BaseLevel
 
+set_option maxHeartbeats 16000000
+
 /-! Triangular Taylor–Wiles primes controlling the even classes. A count over the real subfield
 gives reciprocity laws for even classes in Tate twists, and Taylor–Wiles primes, equally many at
 every ℓ-power level, are chosen so that each new Frobenius kills the earlier laws but not the new

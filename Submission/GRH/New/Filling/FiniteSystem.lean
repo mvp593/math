@@ -2,6 +2,8 @@
 import Submission.GRH.New.Filling.FixedLines
 import Submission.GRH.Lib.SiegelWeil.OneVector.OneVector
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Phase sums are sharply dominated by local Bessel kernels (see New.Filling.Moments).
 
 This file: One-sided Siegel formula at T; top kernel dominates phase sums nearly sharply. Finite

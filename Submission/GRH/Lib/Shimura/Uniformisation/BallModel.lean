@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Shimura.Transfer.MarkedPairs
 import Submission.GRH.Lib.Shimura.Uniformisation.ModelAlongArc
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Complex uniformisation of PEL abelian varieties; Appell–Humbert; finite class number
 (known result; see Lib.Shimura.Uniformisation.AppellHumbert).
 

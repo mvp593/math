@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.SiegelWeil.Tower.LineGaussSum
 import Submission.GRH.Lib.SiegelWeil.Tower.ConstantTerm
 
+set_option maxHeartbeats 16000000
+
 /-! Tower property for the constant term of a theta lift along an isotropic line. In the literature
 the lifted form is cuspidal, while here it is a character and the data are ramified. The isotropic
 orbit survives as a Tate integral, so the constant term is the smaller lift times a factor whose

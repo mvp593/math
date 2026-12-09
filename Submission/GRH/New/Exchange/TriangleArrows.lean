@@ -2,6 +2,8 @@
 import Submission.GRH.New.Exchange.OneSquare
 import Submission.GRH.New.Exchange.CostOfSquares
 
+set_option maxHeartbeats 16000000
+
 /-! Injectivity and norm of a chain of theta lifts. The chain of m theta lifts from U(Y_0) to the
 definite U(Y_m), mostly outside the range of Rallis's formula, is injective at level g, and on rows
 its Gram determinant is the product of the determinants of m Hecke-type operators times a power of

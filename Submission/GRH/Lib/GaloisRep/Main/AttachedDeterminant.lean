@@ -4,6 +4,8 @@ import Submission.GRH.Lib.ClassField.Grunwald.Grunwald
 import Submission.GRH.Lib.GaloisRep.BaseChange.BaseChangeEigenchar
 import Submission.GRH.Lib.Weil.DualPair.PairSumNegation
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Grunwald–Wang theorem in prime exponent. It is proved here for prime exponent over
 a totally complex field, and the character also agrees with the given one on units at all primes of
 degree above one. A CM extension of prime degree with prescribed tame completion at a split place

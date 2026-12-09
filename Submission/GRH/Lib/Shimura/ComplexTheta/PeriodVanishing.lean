@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.SiegelWeil.SingularForms.SingularForms
 import Submission.GRH.Lib.Weil.DualPair.FourierCoefficient
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Fourier coefficients of theta lifts as periods over stabilisers. Here one
 non-degenerate coefficient of a theta lift to a split unitary group is unfolded once by Witt's
 theorem. Hence a form on the definite U(n) orthogonal to the theta kernels of the split space has

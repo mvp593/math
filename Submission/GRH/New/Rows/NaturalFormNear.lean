@@ -4,6 +4,8 @@ import Submission.GRH.New.Exchange.GridModuli
 import Submission.GRH.Lib.Weil.Fock.ReproducingFormula
 import Submission.GRH.New.Rows.SparseThetaSum
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Products of theta forms detect all good forms (see New.Rows.Separation).
 
 Part of: The carrier: one fixed form under all twists (see New.Rows.Carrier).

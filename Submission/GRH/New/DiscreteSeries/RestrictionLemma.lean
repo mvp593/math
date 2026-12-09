@@ -2,6 +2,8 @@
 import Submission.GRH.New.DiscreteSeries.TwoFactorSetup
 import Submission.GRH.Lib.Weil.DualPair.ModularDataDecay
 
+set_option maxHeartbeats 16000000
+
 /-! Discrete series coefficients near 1 and explicitly large Bessel functions. Near 1 a discrete
 series coefficient of U(p,q) is an explicit phase times a real factor in [0,1], with uniform error,
 and Laplace's method then gives Bessel functions and restriction periods that are explicitly large

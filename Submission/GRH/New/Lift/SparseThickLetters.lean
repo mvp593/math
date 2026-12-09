@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Lift.LongGap
 
+set_option maxHeartbeats 16000000
+
 /-! Rank-free exponents for crystalline classes at large weights. For crystalline lattices with
 weights in short windows near 0 and near large weights (no small negative weight, two sizes, or
 sparse large weights), an explicit power of p (ℓ in the Selmer bound),

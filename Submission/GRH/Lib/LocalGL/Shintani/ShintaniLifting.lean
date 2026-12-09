@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.LocalGL.Green.LabelIdempotents
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Shintani descent for GL_n(F_q), with the lift named. This file treats only prime
 degree, Green's characters with squarefree labels and characters of the determinant, and it gives no
 bijection. One character of the semidirect product with the Galois group restricts to the lift and

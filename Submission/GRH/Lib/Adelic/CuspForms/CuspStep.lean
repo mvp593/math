@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Adelic.CuspForms.Petersson
 import Submission.GRH.Lib.Weil.MixedModel.AdaptedSplitting
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
 

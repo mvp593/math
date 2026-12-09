@@ -4,6 +4,8 @@ import Submission.GRH.New.Selmer.RibetFirstOrder
 import Submission.GRH.Lib.GaloisRep.LocalGlobal.TypeFrobenius
 import Submission.GRH.Lib.LocalGL.TaylorWiles.AuxPlaceOperators
 
+set_option maxHeartbeats 16000000
+
 /-! Deformed trace at one auxiliary level bounds the denominator. At one deep auxiliary level the
 trace to the old level is deformed in parameters, one per prime, tying tame inertia to Frobenius,
 and the top coefficient of Ribet's Hecke element, a polynomial in them, clears the denominator of

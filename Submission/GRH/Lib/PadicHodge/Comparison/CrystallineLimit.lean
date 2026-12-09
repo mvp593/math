@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.PadicHodge.WachKisin.CrystallinePeriodMatrix
 
+set_option maxHeartbeats 16000000
+
 /-! Dwork's trick, as an integral crystalline comparison with a uniform denominator. The statement
 here is integral over A_max. It uses one multiplier, invertible in B_max, that depends only on the
 field and the range of weights, and not on the lattice or its rank. Source: M. Kisin, Crystalline

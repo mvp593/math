@@ -5,6 +5,8 @@ import Submission.GRH.New.Seesaw.GradingsOfY
 import Submission.GRH.New.Columns.ChainValuation
 import Submission.GRH.New.Exchange.GridModuli
 
+set_option maxHeartbeats 16000000
+
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
 This file: Integral branching pairing for interlacing weights; definite periods as class sums, norm

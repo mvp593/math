@@ -2,6 +2,8 @@
 import Submission.GRH.New.Data.Weights
 import Submission.GRH.New.Curve.LiveSum
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Some jet is no more divisible than predicted (see New.Rows.GluedFormTheta).
 
 This file: Choice of admissible pairs and numerical bound against the predicted valuation F(p).

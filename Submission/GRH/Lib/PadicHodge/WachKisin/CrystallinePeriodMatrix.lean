@@ -4,6 +4,8 @@ import Submission.GRH.Lib.PadicHodge.WachKisin.PeriodMatrixFrame
 import Submission.GRH.Lib.PadicHodge.PeriodRings.FundamentalKernel
 import Submission.GRH.Lib.PadicHodge.BlochKato.CocycleContinuity
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Kisin lattice (Breuil–Kisin module) of a crystalline lattice (known result; see
 Lib.PadicHodge.WachKisin.PeriodMatrixFrame).
 

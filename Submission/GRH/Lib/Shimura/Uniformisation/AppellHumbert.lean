@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.Shimura.AbelianScheme.ThetaFamily
 import Submission.GRH.Lib.General.Geometry.SerreSaturation
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: complex uniformisation of PEL abelian varieties, Appell–Humbert and finite class
 number. Here the signature is (1,n-1) at one place and definite elsewhere. The torus comes from the
 exponential of a compact commutative complex Lie group, and Appell–Humbert is proved only for a very

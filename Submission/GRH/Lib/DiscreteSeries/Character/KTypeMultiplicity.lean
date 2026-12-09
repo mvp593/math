@@ -2,6 +2,8 @@
 import Submission.GRH.Lib.DiscreteSeries.Character.LaurentAlternants
 import Submission.GRH.Lib.GLn.SchurModule.SchurOrthogonality
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Weyl character and dimension formulas for U(n) and products of unitary groups. The
 character formula is stated for Schur modules of products of general linear groups at elements with
 distinct eigenvalues, then carried by Schur's lemma to characters of U(p)×U(q) defined as means of

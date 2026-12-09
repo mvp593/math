@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.SiegelWeil.SingularForms.SingularForms
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Strong approximation for isotropic unitary groups. It is stated here for functions
 on the full unitary group, where invariance under rational points, a split place, the compact group
 and the torus of a hyperbolic plane forces constancy. The proof uses unipotent radicals and rational

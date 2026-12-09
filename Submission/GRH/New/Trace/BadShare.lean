@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.General.Groups.CentralConvolution
 
+set_option maxHeartbeats 16000000
+
 local notation "prod_le_prod₀" => Finset.prod_le_prod
 
 /-! Bad types have small share in the regular representation. For a product of groups GL_r(F_q),

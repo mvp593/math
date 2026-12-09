@@ -5,6 +5,8 @@ import Submission.GRH.Lib.PadicComparison.CrystallineFrobenius.DenseRelation
 import Submission.GRH.Lib.PadicHodge.Crystalline.RegularityFrobenius
 import Submission.GRH.Lib.PadicComparison.Crystalline.CrystallineClasses
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: The congruence relation for the crystalline Frobenius. In the literature,
 characteristic polynomials are compared through cycle classes. Here a relation among Frobenius
 twists of maps, given on points of the special fibre, is carried directly to a relation among

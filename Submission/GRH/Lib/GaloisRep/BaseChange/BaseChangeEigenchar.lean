@@ -3,6 +3,8 @@ import Submission.GRH.Lib.GaloisRep.BaseChange.WeilDataExtension
 import Submission.GRH.Lib.GaloisRep.BaseChange.ParahoricColumns
 import Submission.GRH.Lib.GaloisRep.BaseChange.BaseChangeLevel
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: cyclic base change of prime degree for definite unitary groups (weak lift, local
 matching). Only existence is proved, for a lift from U(n) over E to U(n) over E' (not GL_n), with
 E'/E tame and E containing enough roots of unity. Hecke polynomials match where the place splits

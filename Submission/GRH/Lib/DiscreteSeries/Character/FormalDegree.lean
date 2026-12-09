@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.Lib.DiscreteSeries.Character.SectorBound
 
+set_option maxHeartbeats 16000000
+
 /-! Known result: Discrete series character on the compact Cartan by orbital integrals, and the
 formal degree. The form here is only for U(p,q) and parameters with large gaps, for the explicit
 coefficient of the lowest K-type. It gives the formal degree, and the stable sum of elliptic orbital

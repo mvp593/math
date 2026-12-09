@@ -1,6 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.GRH.New.Selmer.LinePointPowers
 
+set_option maxHeartbeats 16000000
+
 /-! Part of: Tied conditions at new primes shrink Selmer groups (see New.Selmer.TwistTheorem).
 
 Part of: One anticyclotomic twist makes all Selmer groups short (see New.Selmer.TwistForRows).

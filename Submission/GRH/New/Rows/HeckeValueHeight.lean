@@ -2,6 +2,8 @@
 import Submission.GRH.New.Rows.MemberOrthogonality
 import Submission.GRH.New.Rows.Separation
 
+set_option maxHeartbeats 16000000
+
 /-! Each ratio of Hecke values repays one direction. At the chosen twists, with valuations bounded
 by test forms and class group characters, the inverse of a ratio of twisted to untwisted Hecke
 L-values has height at most a small error minus the cost of one direction of a lift, so the product
