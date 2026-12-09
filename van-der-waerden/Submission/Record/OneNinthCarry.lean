@@ -4230,7 +4230,7 @@ theorem secondBox_return_ranked_rich_split
     (hrawBox : ∀ i, (rawKey i).1 =
       secondBox mesh q D dilation (a + (i.val : CyclicGroup q D) * d))
     (hmult : ∀ x, (Finset.univ.filter fun j => (σ j).2 = x).card ≤ 2)
-    (hrich : (1989 / 4000 : ℝ) * (k : ℝ) ≤
+    (hrich : (3979 / 8000 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     ∃ V : Submodule ℚ (Fin D → ℚ),
       DigitRank.digitRank V ≤ D ∧
@@ -4243,8 +4243,8 @@ theorem secondBox_return_ranked_rich_split
               secondBox mesh q D dilation (a + (x.2.val : CyclicGroup q D) * d)
         then x.2.val - x.1.val else 0) ∧
       let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-      let θ : ℚ := (κ * (7949873 / 64000000 : ℚ) + (1989 / 4000 : ℚ) * (3997 / 8000 : ℚ) -
-        (2 - κ) * (7949873 / 64000000 : ℚ)) / (2 * (3997 / 8000 : ℚ))
+      let θ : ℚ := (κ * (15903743 / 128000000 : ℚ) + (3979 / 8000 : ℚ) * (3997 / 8000 : ℚ) -
+        (2 - κ) * (15903743 / 128000000 : ℚ)) / (2 * (3997 / 8000 : ℚ))
       (∃ S : Finset Key,
         S ⊆ collisionOppositeKeys σ b
           (collisionPositionKeys σ (residueCollisionPositions
@@ -4255,7 +4255,7 @@ theorem secondBox_return_ranked_rich_split
         FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
           (SparsePerturbation.targetEvent σ b) ≤
             p ^ Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ))) ∨
-      Nat.ceil (((1989 / 4000 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
+      Nat.ceil (((3979 / 8000 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
         (SparsePerturbation.oppositeKeys σ b).card := by
   obtain ⟨_t, _beta, m, _ht, _hbeta, _hm, _hformula⟩ :=
     secondBox_global_gap_gcd_carries mesh hq a d hsmall hseed hseedBox
@@ -4275,16 +4275,16 @@ theorem secondBox_return_ranked_rich_split
     (DigitRank.digitRank_upper_bounds V).2
   have hmargin := DigitRank.oneNinth_rich_rank_margin hD hR
   let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-  let θ : ℚ := (κ * (7949873 / 64000000 : ℚ) + (1989 / 4000 : ℚ) * (3997 / 8000 : ℚ) -
-    (2 - κ) * (7949873 / 64000000 : ℚ)) / (2 * (3997 / 8000 : ℚ))
+  let θ : ℚ := (κ * (15903743 / 128000000 : ℚ) + (3979 / 8000 : ℚ) * (3997 / 8000 : ℚ) -
+    (2 - κ) * (15903743 / 128000000 : ℚ)) / (2 * (3997 / 8000 : ℚ))
   have hθ0 : 0 ≤ ((θ : ℚ) : ℝ) := by
     dsimp [θ, κ]
     exact_mod_cast hmargin.2.1.le
-  have hθγQ : θ ≤ (1989 / 4000 : ℚ) := by
+  have hθγQ : θ ≤ (3979 / 8000 : ℚ) := by
     dsimp [θ, κ]
     exact hmargin.2.2.1.le
-  have hθγ : ((θ : ℚ) : ℝ) ≤ 1989 / 4000 := by
-    have hcast : ((θ : ℚ) : ℝ) ≤ ((1989 / 4000 : ℚ) : ℝ) := by
+  have hθγ : ((θ : ℚ) : ℝ) ≤ 3979 / 8000 := by
+    have hcast : ((θ : ℚ) : ℝ) ≤ ((3979 / 8000 : ℚ) : ℝ) := by
       exact_mod_cast hθγQ
     simpa using hcast
   refine ⟨V, hR, ?_, ?_⟩
@@ -4296,7 +4296,7 @@ theorem secondBox_return_ranked_rich_split
     funext x
     simp only [hrawBox]
   · have hsplit := rich_flip_certificate_or_box_return_gcd_of_richness
-      p hp hp1 σ b rawKey hraw hmult (1989 / 4000 : ℝ) ((θ : ℚ) : ℝ)
+      p hp hp1 σ b rawKey hraw hmult (3979 / 8000 : ℝ) ((θ : ℚ) : ℝ)
       hθ0 hθγ hrich
     simpa [κ, θ] using hsplit
 
