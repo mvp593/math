@@ -1583,20 +1583,20 @@ theorem leading_form_unique (q x : ℝ) (u v : ℤ) (hq : 0 < q)
   have := abs_lt.mp hz
   omega
 
-/-- The exact 47431/400000 split used by the rich digit-rank estimate works
+/-- The exact 94961/800000 split used by the rich digit-rank estimate works
 uniformly for every integral rank `R` between zero and the ambient dimension.
 The two rank costs sum to `2c`, leaving the same positive slack in both
 certificate and progression-count cases. -/
 theorem oneNinth_rich_rank_margin {D R : ℕ} (hD : 0 < D) (hR : R ≤ D) :
     let κ : ℚ := (R : ℚ) / (D : ℚ)
     let ν : ℚ := 2 - κ
-    let μ : ℚ := ((97 / 200 : ℚ) * (489 / 1000) - 2 * (47431 / 400000 : ℚ)) / 2
-    let θ : ℚ := (κ * (47431 / 400000 : ℚ) + (97 / 200 : ℚ) * (489 / 1000) - ν * (47431 / 400000 : ℚ)) /
-      (2 * (489 / 1000 : ℚ))
+    let μ : ℚ := ((97 / 200 : ℚ) * (979 / 2000) - 2 * (94961 / 800000 : ℚ)) / 2
+    let θ : ℚ := (κ * (94961 / 800000 : ℚ) + (97 / 200 : ℚ) * (979 / 2000) - ν * (94961 / 800000 : ℚ)) /
+      (2 * (979 / 2000 : ℚ))
     0 < μ ∧ 0 < θ ∧ θ < 97 / 200 ∧
-      (489 / 1000 : ℚ) * θ - κ * (47431 / 400000 : ℚ) = μ ∧
-      (489 / 1000 : ℚ) * (97 / 200 - θ) - ν * (47431 / 400000 : ℚ) = μ ∧
-      μ = 1 / 200000 := by
+      (979 / 2000 : ℚ) * θ - κ * (94961 / 800000 : ℚ) = μ ∧
+      (979 / 2000 : ℚ) * (97 / 200 - θ) - ν * (94961 / 800000 : ℚ) = μ ∧
+      μ = 1 / 400000 := by
   dsimp
   have hDc : (0 : ℚ) < (D : ℚ) := by exact_mod_cast hD
   have hRc : (R : ℚ) ≤ (D : ℚ) := by exact_mod_cast hR
@@ -1605,23 +1605,23 @@ theorem oneNinth_rich_rank_margin {D R : ℕ} (hD : 0 < D) (hR : R ≤ D) :
   have hκ' : (R : ℚ) / (D : ℚ) ≤ 1 := by
     rw [div_le_iff₀ hDc]
     simpa using hRc
-  have hmargin : 2 * (47431 / 400000 : ℚ) < (97 / 200 : ℚ) * (489 / 1000) := by norm_num
-  have hsplit := rank_split_margin (489 / 1000 : ℚ) (97 / 200) (47431 / 400000 : ℚ)
+  have hmargin : 2 * (94961 / 800000 : ℚ) < (97 / 200 : ℚ) * (979 / 2000) := by norm_num
+  have hsplit := rank_split_margin (979 / 2000 : ℚ) (97 / 200) (94961 / 800000 : ℚ)
     ((R : ℚ) / (D : ℚ)) (by norm_num) (by norm_num) hmargin hκ hκ'
   rcases hsplit with ⟨hμ, hθ, hθγ, hcert, hcount⟩
   exact ⟨hμ, hθ, hθγ, hcert, hcount, by norm_num⟩
 
-/-- The 47431/400000 rank split retains a strict margin even after paying the
+/-- The 94961/800000 rank split retains a strict margin even after paying the
 actual scale slack `β α` in the certificate and progression counts, where
-`α = 47431/400000 + 1/100000000` bounds `log q` and `β = 100000001/100000000` bounds the dimension, with tail exponent `b = 489/1000`.
+`α = 94961/800000 + 1/100000000` bounds `log q` and `β = 100000001/100000000` bounds the dimension, with tail exponent `b = 489/1000`.
 This is the scalar inequality needed before summing rank strata. -/
 theorem oneNinth_rank_margin_after_scale_slack {κ : ℚ}
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
     let γ : ℚ := 97 / 200
-    let b : ℚ := 489 / 1000
-    let α : ℚ := 47431 / 400000 + 1 / 100000000
+    let b : ℚ := 979 / 2000
+    let α : ℚ := 94961 / 800000 + 1 / 100000000
     let β : ℚ := 100000001 / 100000000
-    let θ : ℚ := (κ * (47431 / 400000 : ℚ) + γ * b - (2 - κ) * (47431 / 400000 : ℚ)) /
+    let θ : ℚ := (κ * (94961 / 800000 : ℚ) + γ * b - (2 - κ) * (94961 / 800000 : ℚ)) /
       (2 * b)
     b * θ - β * α * κ > 3 / 100000000 ∧
       b * (γ - θ) - β * α * (2 - κ) > 3 / 100000000 := by
@@ -1634,11 +1634,11 @@ logarithmic loss in the Bernoulli-tail estimate. -/
 theorem oneNinth_rank_margin_with_tail_loss {κ : ℚ}
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
     let γ : ℚ := 97 / 200
-    let b : ℚ := 489 / 1000
+    let b : ℚ := 979 / 2000
     let δ : ℚ := 1 / 100000000
-    let α : ℚ := 47431 / 400000 + 1 / 100000000
+    let α : ℚ := 94961 / 800000 + 1 / 100000000
     let β : ℚ := 100000001 / 100000000
-    let θ : ℚ := (κ * (47431 / 400000 : ℚ) + γ * b - (2 - κ) * (47431 / 400000 : ℚ)) /
+    let θ : ℚ := (κ * (94961 / 800000 : ℚ) + γ * b - (2 - κ) * (94961 / 800000 : ℚ)) /
       (2 * b)
     (b - δ) * θ - β * α * κ > 3 / 100000000 ∧
       (b - δ) * (γ - θ) - β * α * (2 - κ) > 3 / 100000000 := by
