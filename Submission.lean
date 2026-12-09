@@ -6,7 +6,7 @@ open Light WeightedGlobalConcreteProfile
 
 /-- Any positive rational slack over the internal runtime exponent suffices. -/
 theorem weighted_solved_above_internal (r : ℚ)
-    (hr : (1920279408184744799 / 1000000000000000000 : ℚ) < r) :
+    (hr : (1920279408184743799 / 1000000000000000000 : ℚ) < r) :
     EndStatement.ThreeSum.SolvedInTime r := by
   have hr0 : 0 ≤ r := le_trans (by norm_num) hr.le
   apply TernaryEndBridge.endStatement_of_solvers hr0
@@ -24,7 +24,7 @@ end ThreeSum
 namespace Race
 
 theorem bound :
-    EndStatement.ThreeSum.SolvedInTime (19202794081847448 / 10000000000000000 : ℚ) :=
+    EndStatement.ThreeSum.SolvedInTime (9601397040923719 / 5000000000000000 : ℚ) :=
   ThreeSum.weighted_solved_above_internal _ (by norm_num)
 
 end Race
