@@ -9,14 +9,14 @@ These statements certify the actual natural cutoffs, including crossing slack.
 namespace ThreeSum.WeightedSchedule
 open TernaryJointType WeightedBankEnumeration
 
-def fixedLength (m : ℕ) : ℕ := 30000000000000000*m
+def fixedLength (m : ℕ) : ℕ := 300000000000000000*m
 def fixedPi (m : ℕ) : DigitType :=
-  ![24361678064482032*m,4759532360493654*m,878789575024314*m]
+  ![243616780644821433*m,47595323604936354*m,8787895750242213*m]
 def fixedAlpha (m : ℕ) : DigitType :=
-  ![27034374103070297*m,2672696038588265*m,292929858341438*m]
-def sourceRank (m : ℕ) : ℕ := 3258555755271141*m
-def bankCut (m : ℕ) : ℕ := 8371359471536184099*m
-def dropBudget (m : ℕ) : ℕ := 552323765546248587*m
+  ![270343741030703681*m,26726960385882248*m,2929298583414071*m]
+def sourceRank (m : ℕ) : ℕ := 32585557552710390*m
+def bankCut (m : ℕ) : ℕ := 83713594715359217970*m
+def dropBudget (m : ℕ) : ℕ := 5523237655462314276*m
 def treeBudget (m : ℕ) : ℕ := dropBudget m+2739
 
 theorem fixedPi_total (m : ℕ) : ∑ d : Fin 3, fixedPi m d = fixedLength m := by

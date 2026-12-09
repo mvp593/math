@@ -74,13 +74,13 @@ theorem bank_charge_eq {m : ℕ} (hm : 0 < m) :
 theorem endpoint_charge_eq {m : ℕ} (hm : 0 < m) :
     2*Real.log (endpointSize m : ℝ)/Real.log (outputSize m : ℝ)=endpointCharge m := by
   unfold endpointCharge endpointRate outputRate
-  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 30000000000000000) hm).ne'
+  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 300000000000000000) hm).ne'
   field_simp [output_log_pos hm |>.ne',hL,log_two_pos.ne'] <;> ring
 
 theorem histogram_charge_eq {m : ℕ} (hm : 0 < m) :
     2*Real.log (prime m : ℝ)/Real.log (outputSize m : ℝ)=histogramCharge m := by
   unfold histogramCharge primeRate outputRate
-  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 30000000000000000) hm).ne'
+  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 300000000000000000) hm).ne'
   field_simp [output_log_pos hm |>.ne',hL,log_two_pos.ne'] <;> ring
 
 theorem actual_bank_prefix_bound {m n j : ℕ} (hm : 0 < m) (hn : 1 < n)
@@ -136,13 +136,13 @@ theorem query_slope_pos {m : ℕ} (hm : 0 < m) (hs : primeRate m < outputRate m)
 theorem query_charge_eq {m : ℕ} (hm : 0 < m) :
     1+2*querySlope m/Real.log (outputSize m : ℝ)=queryCharge m := by
   unfold queryCharge querySlope incidenceSlope outputRate primeRate
-  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 30000000000000000) hm).ne'
+  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 300000000000000000) hm).ne'
   field_simp [output_log_pos hm |>.ne',hL,log_two_pos.ne'] <;> ring
 
 theorem incidence_charge_eq {m : ℕ} (hm : 0 < m) :
     1+2*incidenceSlope m/Real.log (outputSize m : ℝ)=incidenceCharge m := by
   unfold incidenceCharge incidenceSlope outputRate primeRate
-  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 30000000000000000) hm).ne'
+  have hL : (fixedLength m : ℝ) ≠ 0 := by unfold fixedLength; exact_mod_cast (Nat.mul_pos (by decide : 0 < 300000000000000000) hm).ne'
   field_simp [output_log_pos hm |>.ne',hL,log_two_pos.ne'] <;> ring
 
 /-- The literal wanted-volume/query-dimension expression, including its

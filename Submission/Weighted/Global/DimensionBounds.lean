@@ -9,8 +9,8 @@ noncomputable section
 namespace ThreeSum.WeightedGlobalDimensionBounds
 open TernaryJointType WeightedGlobalLocalParameters WeightedGlobalBank WeightedGlobalParameters
 
-def bankCut (m j : ℕ) : ℕ := 8371359471536184099*j*m
-def queryDeficit (m j : ℕ) : ℕ := 552323765546248587*j*m+2739
+def bankCut (m j : ℕ) : ℕ := 83713594715359217970*j*m
+def queryDeficit (m j : ℕ) : ℕ := 5523237655462314276*j*m+2739
 def bankSize (m j : ℕ) : ℕ := (bank (fixedLength (j*m)) (bankCut m j)).card
 
 theorem cut_schedule (m j : ℕ) : bankCut m j=WeightedSchedule.bankCut (j*m) := by
@@ -33,7 +33,7 @@ theorem cost_eq_counts {N : ℕ} (Q : TritWord N) : cacheCost Q=1369*digitCount 
   WeightedSchedule.cacheCost_counts Q
 
 theorem output_rank {m j : ℕ} {Q : TritWord (fixedLength (j*m))}
-    (hQ : HasType Q (fixedPi (j*m))) : rank Q=6517111510542282*j*m := by
+    (hQ : HasType Q (fixedPi (j*m))) : rank Q=65171115105420780*j*m := by
   rw [rank_eq_counts,hQ 1,hQ 2]
   simp [fixedPi]; ring
 
