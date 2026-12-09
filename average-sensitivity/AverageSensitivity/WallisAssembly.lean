@@ -482,5 +482,30 @@ theorem polynomial_bound_2992067103010745084549595449507864013569_12500000000000
     averageSensitivity (polynomialThreshold p) ≤ (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) :=
   AS_bound_2992067103010745084549595449507864013569_1250000000000000000000000000000000000000 hn hd p hdegree
 
+
+/-- The optimal 40-digit bound at `6/√(2π)` (best convergent above the
+certifiability threshold; slack ≈2.1×10⁻⁵¹). Multilinear case. -/
+theorem polynomial_bound_2897974596273751591829527916713147278065_1210690843697024035061543980228025590093 {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hp : IsMultilinear p) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (2897974596273751591829527916713147278065/1210690843697024035061543980228025590093:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have h := polynomial_bound_sqrt_two_pi_three_half hn hd p hp hdegree
+  have hd0 : 0 ≤ (d:ℝ) := Nat.cast_nonneg d
+  have hdn : 0 ≤ (d:ℝ)*Real.sqrt (n:ℝ) := mul_nonneg hd0 (Real.sqrt_nonneg _)
+  have hstep := mul_le_mul_of_nonneg_right (le_of_lt cert_6_div_sqrt_two_pi_lt_tight) hdn
+  rw [← mul_assoc, ← mul_assoc] at hstep
+  exact h.trans hstep
+
+/-- **Submission-grade optimal 40-digit bound at `6/√(2π)`** (edge factor 3/2). -/
+theorem AS_bound_2897974596273751591829527916713147278065_1210690843697024035061543980228025590093 {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (p : MvPolynomial (Fin n) ℝ) (hdegree : p.totalDegree ≤ d) :
+    averageSensitivity (polynomialThreshold p) ≤ (2897974596273751591829527916713147278065/1210690843697024035061543980228025590093:ℝ)*(d:ℝ)*Real.sqrt (n:ℝ) := by
+  have hsame : polynomialThreshold (multilinearize p) = polynomialThreshold p := by
+    funext x
+    unfold polynomialThreshold
+    rw [multilinearize_value]
+  rw [←hsame]
+  exact polynomial_bound_2897974596273751591829527916713147278065_1210690843697024035061543980228025590093 hn hd _ (multilinearize_isMultilinear p)
+    ((multilinearize_degree_le p).trans hdegree)
+
 end AverageSensitivity
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

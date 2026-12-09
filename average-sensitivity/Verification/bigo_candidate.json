@@ -1,7 +1,7 @@
 {
   "entry_point": "Race.bound",
-  "target": "BigOSpeedrun.AverageSensitivity.Bound (2992067103010745084549595449507864013569/1250000000000000000000000000000000000000 : \u211a)",
-  "bound": "2992067103010745084549595449507864013569/1250000000000000000000000000000000000000",
+  "target": "BigOSpeedrun.AverageSensitivity.Bound (2897974596273751591829527916713147278065/1210690843697024035061543980228025590093 : \u211a)",
+  "bound": "2897974596273751591829527916713147278065/1210690843697024035061543980228025590093",
   "status": "candidate-for-proposed-target-not-yet-enabled-by-Big-O",
   "modules": [
     {
@@ -179,8 +179,8 @@
     "Mathlib.Analysis.Real.Pi.Bounds",
     "Mathlib.Topology.Order.MonotoneConvergence"
   ],
-  "sha256": "655375d3a37a6528df85505738b777119b7e662d8c86a05d49dc6a1967673ef2",
-  "byte_count": 438592,
+  "sha256": "0622c8b47b0a03832256ab33ed5effa70f996be725bc453648b8e6fc51e5b813",
+  "byte_count": 442865,
   "toolchain": "leanprover/lean4:v4.33.1",
   "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474"
 }
