@@ -7,7 +7,7 @@ namespace OAI.QuantitativeVanDerWaerden
 
 open Filter
 
-/-- For the 242787/2000000 prime scale, the actual affine key-word
+/-- For the 245267/2000000 prime scale, the actual affine key-word
 family satisfies the logarithmic budget required by the run-code union bound.
 The only remaining inputs here are the source mesh-label bound, the geometric
 `D ≤ k` range, and nonemptiness of the actual affine family. -/
@@ -21,7 +21,7 @@ theorem eventually_oneNinth_actual_keyWord_entropy :
       Real.log (((CyclicColoring.affineProgressions s.q s.D dilation k).image
         (fun ad (j : Fin k) => perturbationKey mesh s.q s.D dilation
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (242787 / 250000 + 8 * (1 / 1600 : ℝ)) * (k : ℝ) ^ (51 / 100 : ℝ) * Real.log k +
+        (245267 / 250000 + 8 * (1 / 1600 : ℝ)) * (k : ℝ) ^ (101 / 200 : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   have hq := OneNinthPrimeScale.eventually_log_upper
     (η := (1 / 1600 : ℝ)) (by norm_num)
@@ -63,13 +63,13 @@ theorem log_affineProgression_globalKeyWords_le (mesh : AdaptiveMesh)
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card)
     {η : ℝ}
-    (hqLog : Real.log q ≤ (242787 / 2000000 + η) * (k : ℝ) ^
-      (51 / 100 : ℝ) * Real.log k) :
+    (hqLog : Real.log q ≤ (245267 / 2000000 + η) * (k : ℝ) ^
+      (101 / 200 : ℝ) * Real.log k) :
     Real.log (((CyclicColoring.affineProgressions q D dilation k).image
       (fun ad => globalKeyWord (fun x : CyclicGroup q D =>
         perturbationKey mesh q D dilation x)
         (fun j : Fin k => ad.1 + (j.val : CyclicGroup q D) * ad.2))).card : ℝ) ≤
-      (242787 / 250000 + 8 * η) * (k : ℝ) ^ (51 / 100 : ℝ) * Real.log k +
+      (245267 / 250000 + 8 * η) * (k : ℝ) ^ (101 / 200 : ℝ) * Real.log k +
         120 * D * Real.log k := by
   have hcard := affineProgression_globalKeyWord_card_eq (mesh := mesh)
     (q := q) (D := D) (dilation := dilation) (k := k)
