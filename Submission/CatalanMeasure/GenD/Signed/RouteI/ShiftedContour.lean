@@ -121,11 +121,11 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 2048) (h : checkCellInt i = tr
       exact hcast (List.range 106)
     · rw [Finset.prod_const, Finset.card_range]
   have hh : d^12 * ((List.range 106).map (pairNum i)).prod *
-      (max (2^80) dq)^116 ≤ (2780000 : ℤ)^4 * 7^192 * 2^18250 := by
+      (max (2^80) dq)^116 ≤ (2650000 : ℤ)^4 * 225^192 * 2^17290 := by
     exact of_decide_eq_true h
   have hq : (d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
       ((max (2^80) dq : ℤ) : ℚ)^116 ≤
-      (2780000 : ℚ)^4 * 7^192 * 2^18250 := by
+      (2650000 : ℚ)^4 * 225^192 * 2^17290 := by
     exact_mod_cast hh
   rw [checkCell, decide_eq_true_eq, hd, hp, hm]
   have heq1 : ((d : ℚ) / (2:ℚ)^80)^12 *
@@ -137,24 +137,24 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 2048) (h : checkCellInt i = tr
     field_simp
   rw [heq1]
   simp only [columnCap]
-  have heq2 : ((2780000 : ℚ))^4 * (7/8 : ℚ)^192 =
-      ((2780000 : ℚ)^4 * 7^192) / (2:ℚ)^576 := by
-    have h8 : (8:ℚ)^192 = (2:ℚ)^576 := by
-      rw [show (576:ℕ) = 3 * 192 by norm_num, pow_mul]
+  have heq2 : ((2650000 : ℚ))^4 * (225/256 : ℚ)^192 =
+      ((2650000 : ℚ)^4 * 225^192) / (2:ℚ)^1536 := by
+    have h256 : (256:ℚ)^192 = (2:ℚ)^1536 := by
+      rw [show (1536:ℕ) = 8 * 192 by norm_num, pow_mul]
       norm_num
-    rw [div_pow, h8]
+    rw [div_pow, h256]
     field_simp
   rw [heq2]
   rw [div_le_iff₀ (by positivity : (0:ℚ) < (2:ℚ)^18826),
-    div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0:ℚ) < (2:ℚ)^576)]
-  have hpow : (2:ℚ)^18826 = (2:ℚ)^576 * (2:ℚ)^18250 := by
+    div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0:ℚ) < (2:ℚ)^1536)]
+  have hpow : (2:ℚ)^18826 = (2:ℚ)^1536 * (2:ℚ)^17290 := by
     rw [← pow_add]
   rw [hpow]
-  have := mul_le_mul_of_nonneg_right hq (show (0:ℚ) ≤ (2:ℚ)^576 by positivity)
+  have := mul_le_mul_of_nonneg_right hq (show (0:ℚ) ≤ (2:ℚ)^1536 by positivity)
   calc ((d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
-          ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116) * (2:ℚ)^576
-      ≤ ((2780000 : ℚ)^4 * 7^192 * 2^18250) * (2:ℚ)^576 := this
-    _ = ((2780000 : ℚ)^4 * 7^192) * ((2:ℚ)^576 * (2:ℚ)^18250) := by ring
+          ((max ((2:ℤ)^80) dq : ℤ) : ℚ)^116) * (2:ℚ)^1536
+      ≤ ((2650000 : ℚ)^4 * 225^192 * 2^17290) * (2:ℚ)^1536 := this
+    _ = ((2650000 : ℚ)^4 * 225^192) * ((2:ℚ)^1536 * (2:ℚ)^17290) := by ring
 
 
 theorem cells : (List.range 2048).all checkCell = true := by
@@ -187,11 +187,11 @@ private theorem interval_factor {a b : ℝ} (hab : a < b) (z : ℂ) :
   change _ ≤ (u^2+v^2)/2
   nlinarith [sq_nonneg (u-v), pow_le_pow_left₀ (Real.exp_pos _).le hExp 2]
 
-private theorem circle_box {z : ℂ} (hz : ‖z‖ = 7/8) (i : ℕ)
-    (hl : (left i : ℝ) ≤ z.re * (8/7)) (hr : z.re * (8/7) ≤ (left (i+1) : ℝ)) (t : ℚ) :
+private theorem circle_box {z : ℂ} (hz : ‖z‖ = 225/256) (i : ℕ)
+    (hl : (left i : ℝ) ≤ z.re * (256/225)) (hr : z.re * (256/225) ≤ (left (i+1) : ℝ)) (t : ℚ) :
     ‖z - (t : ℂ)‖^2 ≤ (box i t : ℝ) := by
   have he : ‖z - (t : ℂ)‖ ^ 2 =
-      (7/8 : ℝ)^2 + (t:ℝ)^2 - (7/4)*(t:ℝ)*(z.re*(8/7)) := by
+      (225/256 : ℝ)^2 + (t:ℝ)^2 - (225/128)*(t:ℝ)*(z.re*(256/225)) := by
     rw [Complex.sq_norm, Complex.normSq_apply]
     have hn := Complex.sq_norm_sub_sq_re z
     rw [hz] at hn
@@ -209,9 +209,9 @@ private theorem circle_box {z : ℂ} (hz : ‖z‖ = 7/8) (i : ℕ)
 private theorem contourBox (b : ℚ → ℚ) (z : ℂ)
     (boxbound : ∀ t : ℚ, ‖z-(t:ℂ)‖^2 ≤ (b t : ℝ))
     (cap : (b 1)^12 * (∏ n ∈ range 106, pairBound b n) * max 1 ((b (1/4))^116) ≤
-      columnCap^4 * (7/8 : ℚ)^192) :
+      columnCap^4 * (225/256 : ℚ)^192) :
     ‖z-1‖^24 * Real.exp (4*ivlL ivlLo ivlHi z) * max 1 (‖z-1/4‖^232) ≤
-      (columnCap : ℝ)^4 * (7/8 : ℝ)^192 := by
+      (columnCap : ℝ)^4 * (225/256 : ℝ)^192 := by
   have hweight (c : Fin 53 × Fin 2) :
       Real.exp (2*(ivlGreen (ivlLo c) (ivlHi c) z + Real.log ((ivlHi c-ivlLo c)/4))) ≤
       (pairBound b (finProdFinEquiv c) : ℝ) := by
@@ -245,12 +245,12 @@ private theorem contourBox (b : ℚ → ℚ) (z : ℂ)
 
 /-- A uniform circle bound for every shifted column. The exponent 232
 includes the factor 4 used to clear the logarithmic potential's weights. -/
-theorem circle {z : ℂ} (hz : ‖z‖ = 7/8) :
+theorem circle {z : ℂ} (hz : ‖z‖ = 225/256) :
     ‖z-1‖^24 * Real.exp (4*ivlL ivlLo ivlHi z) * max 1 (‖z-1/4‖^232) ≤
-      (columnCap : ℝ)^4 * (7/8 : ℝ)^192 := by
+      (columnCap : ℝ)^4 * (225/256 : ℝ)^192 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
-  let x := (z.re*(8/7)+1)*1024
+  let x := (z.re*(256/225)+1)*1024
   have hx0 : 0 ≤ x := by dsimp [x]; linarith [hRe.1]
   have hx128 : x ≤ 2048 := by dsimp [x]; linarith [hRe.2]
   let i := min (Nat.floor x) 2047
@@ -266,7 +266,7 @@ theorem circle {z : ℂ} (hz : ‖z‖ = 7/8) :
   have hcheck := List.all_eq_true.mp cells i (List.mem_range.mpr hi)
   unfold checkCell at hcheck
   have cap : (box i 1)^12 * (∏ n ∈ range 106, pairBound (box i) n) * max 1 ((box i (1/4))^116) ≤
-      columnCap^4 * (7/8 : ℚ)^192 := of_decide_eq_true hcheck
+      columnCap^4 * (225/256 : ℚ)^192 := of_decide_eq_true hcheck
   exact contourBox _ z boxbound cap
 
 /-- Unit-circle squared-distance bounds on 512 cosine cells. -/
@@ -509,19 +509,19 @@ theorem unitAtomWeight_pow_square_sum_le {m n : ℕ} (z : Fin m → ℂ)
     _ = _ := by simp
 
 def segBox (positive : Bool) (t : ℚ) : ℚ :=
-  let l : ℚ := if positive then 7/8 else -1
-  let h : ℚ := if positive then 1 else -7/8
+  let l : ℚ := if positive then 225/256 else -1
+  let h : ℚ := if positive then 1 else -225/256
   max ((l-t)^2) ((h-t)^2)
 
-theorem segment {x : ℝ} (hx : 7/8 ≤ |x|) (hx1 : |x| ≤ 1) :
+theorem segment {x : ℝ} (hx : 225/256 ≤ |x|) (hx1 : |x| ≤ 1) :
     ‖(x:ℂ)-1‖^24 * Real.exp (4*ivlL ivlLo ivlHi (x:ℂ)) * max 1 (‖(x:ℂ)-1/4‖^232) ≤
       (columnCap : ℝ)^4 * |x|^192 := by
   let side := decide (0 ≤ x)
-  have hil : (if side then (7/8 : ℝ) else -1) ≤ x := by
+  have hil : (if side then (225/256 : ℝ) else -1) ≤ x := by
     by_cases h : 0 ≤ x
     · simpa [side, h, abs_of_nonneg h] using hx
     · simpa [side, h] using (abs_le.mp hx1).1
-  have hir : x ≤ (if side then (1 : ℝ) else -7/8) := by
+  have hir : x ≤ (if side then (1 : ℝ) else -225/256) := by
     by_cases h : 0 ≤ x
     · simpa [side, h] using (abs_le.mp hx1).2
     · simp only [side, decide_eq_true_eq, if_neg h]
@@ -541,7 +541,7 @@ theorem segment {x : ℝ} (hx : 7/8 ≤ |x|) (hx1 : |x| ≤ 1) :
     cases hs : side <;> simp only [hs, Bool.false_eq_true, ite_true, ite_false, Rat.cast_neg,
       Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at hil hir ⊢ <;> exact ends _ _ hil hir
   have checked (v : Bool) : (segBox v 1)^12 * (∏ n ∈ range 106, pairBound (segBox v) n) *
-      max 1 ((segBox v (1/4))^116) ≤ columnCap^4 * (7/8 : ℚ)^192 := by
+      max 1 ((segBox v (1/4))^116) ≤ columnCap^4 * (225/256 : ℚ)^192 := by
     cases v <;> decide +kernel
   refine (contourBox _ _ bx (checked side)).trans ?_
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) hx _) (by positivity)

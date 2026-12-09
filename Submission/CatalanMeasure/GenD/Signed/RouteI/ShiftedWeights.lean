@@ -15,11 +15,11 @@ open ShiftedContour IntervalNodesData TerminalC
 
 noncomputable section
 
-def psi : ℝ := 47892 / 1000
+def psi : ℝ := 47844 / 1000
 
 private theorem log_cap : Real.log (columnCap : ℝ) + 8263/250 < psi := by
   let chk : Bool := match LogEval.logQ 14 columnCap with
-    | some (v,e) => decide (v+e+8263/250 < 47892/1000)
+    | some (v,e) => decide (v+e+8263/250 < 47844/1000)
     | none => false
   have h : chk = true := by decide +kernel
   unfold chk at h
@@ -158,16 +158,16 @@ theorem weights : ∀ᶠ N : ℕ in atTop, ∀ k : ℕ, k < P.n N → ∀ a : Fi
       Keyhole.keyholeFunctional I Q / (rowCommonFactor P N).eval t := by
     rw [shiftedWeight, dif_pos hk]
     exact hw
-  have hkey := Keyhole.keyhole_bound Q I I (by simp) (r := 7/8) (M := M) (B := M)
+  have hkey := Keyhole.keyhole_bound Q I I (by simp) (r := 225/256) (M := M) (B := M)
     (by norm_num) (by norm_num)
   have hloc := numerator hN (⟨k,hk⟩ : Fin (P.n N)) a C hC (hcard N a)
-  have hcircle (z : ℂ) (hz : ‖z‖=7/8) := hloc z (by linarith) (factor (by rw [hz]; exact circle hz))
-  have hseg (x : ℝ) (hl : 7/8 ≤ |x|) (hr : |x| ≤ 1) := hloc (x:ℂ) (by simpa using hr)
+  have hcircle (z : ℂ) (hz : ‖z‖=225/256) := hloc z (by linarith) (factor (by rw [hz]; exact circle hz))
+  have hseg (x : ℝ) (hl : 225/256 ≤ |x|) (hr : |x| ≤ 1) := hloc (x:ℂ) (by simpa using hr)
     (factor (by simpa only [Complex.norm_real, Real.norm_eq_abs] using segment hl hr))
-  have hcirc : ∀ z : ℂ, ‖z‖=7/8 → ‖(Q.map (algebraMap ℝ ℂ)).eval z‖ ≤ M*(7/8)^I := by
+  have hcirc : ∀ z : ℂ, ‖z‖=225/256 → ‖(Q.map (algebraMap ℝ ℂ)).eval z‖ ≤ M*(225/256)^I := by
     intro z hz
     simpa only [hz] using hcircle z hz
-  have hline : ∀ x : ℝ, 7/8 ≤ |x| → |x| ≤ 1 → |Q.eval x| ≤ M*|x|^I := by
+  have hline : ∀ x : ℝ, 225/256 ≤ |x| → |x| ≤ 1 → |Q.eval x| ≤ M*|x|^I := by
     intro x hl hr
     have hh := hseg x hl hr
     change ‖(Q.map (algebraMap ℝ ℂ)).eval (x:ℂ)‖ ≤ M*‖(x:ℂ)‖^I at hh
