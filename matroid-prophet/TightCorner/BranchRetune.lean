@@ -3,15 +3,15 @@ import TightCorner.ExactFraction
 import TightCorner.RecordSeed
 
 /-! The T and C masks keep the record rate `t`. Only the independent shared
-branch coin changes: two codes out of its original 18-bit block select the
+branch coin changes: one code out of its 17-bit block select the
 fine-grid maximum branch, which pays the maximum-label deficit after phase averaging. -/
 
 namespace TightCorner
 
 /-- The number of codes that select the maximum branch. -/
-def improvedBranchCut : ℕ := 2
+def improvedBranchCut : ℕ := 1
 
-def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 18
+def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 17
 
 noncomputable def improvedBranch {n : ℕ} (r : RecordSeed n) : Bool :=
   decide (recordBitCode (recordBranchBits r) < improvedBranchCut)
