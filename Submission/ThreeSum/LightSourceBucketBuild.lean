@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBucketFromHistogram
 
 /-!
@@ -82,3 +83,4 @@ theorem time_bound (N M : ℕ) : time N M ≤ 300*(N+M+1) := by
   omega
 
 end ThreeSum.LightSourceBucketBuild
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

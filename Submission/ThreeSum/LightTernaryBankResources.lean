@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryBankAssembly
 
 /-! Explicit polynomial overhead and linear bank layout for the concrete
@@ -67,3 +68,4 @@ theorem word_bounds (a n N V : ℕ) :
   omega
 
 end ThreeSum.LightTernaryBankAssembly
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

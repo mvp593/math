@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceFiniteData
 
 /-! # Keep the complete finite source catalog below its exact returned end -/
@@ -32,3 +33,4 @@ theorem Stored.of_kept {μ ν : ℕ → ℤ} {base g p h J cut bound : ℕ} {B C
   · exact H.banks.of_kept K le_rfl hb
 
 end ThreeSum.SourceFiniteData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

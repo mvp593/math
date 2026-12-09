@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Lib.Emod
 import Submission.ThreeSum.LightArray
 
@@ -131,3 +132,4 @@ theorem residues_meets {pResidues pEmod : ℕ}
   exact Meets.of_body hres (residues_ends hem hw hd hp hsrc hdst hspace hsep hc hword hvalues)
 
 end ThreeSum.LightResidues
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

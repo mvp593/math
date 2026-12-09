@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCodeSemantics
 import Submission.ThreeSum.TernaryReconstruction
 
@@ -82,3 +83,4 @@ theorem high_step {N K : ℕ} (hK : K<N) :
   rw [TernaryCodeSemantics.high,low_step hK]
 
 end ThreeSum.TernaryFrozenQueryStages
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

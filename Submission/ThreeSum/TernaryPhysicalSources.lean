@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryConvolution
 
 /-!
@@ -131,3 +132,4 @@ theorem pairCount_pos_iff {N : ℕ} (S : Finset ι) (T : Finset κ)
     exact ⟨j,hj,by simp only [if_pos ha]; norm_num⟩
 
 end ThreeSum.TernaryPhysicalSources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

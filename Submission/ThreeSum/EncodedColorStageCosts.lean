@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorWantedCosts
 import Submission.ThreeSum.EncodedColorPrimeReadyData
 
@@ -91,3 +92,4 @@ theorem selected_le_maxMod {n : ℕ} {A B C : List ℤ}
   omega
 
 end ThreeSum.EncodedColorStageCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandProgram
 import Submission.ThreeSum.SourceBandPairData
 import Submission.ThreeSum.LightSortedBands
@@ -186,3 +187,4 @@ def programProcs : Procs program 13 := ⟨12,5,setupProcs,rfl,rfl⟩
 theorem program_length : program.length=14 := rfl
 
 end ThreeSum.LightSourceBandPair
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

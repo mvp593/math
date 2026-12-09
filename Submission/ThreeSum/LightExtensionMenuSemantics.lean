@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionFieldMultiply
 import Submission.ThreeSum.LightExtensionMenuMatrix
 
@@ -87,3 +88,4 @@ theorem signed_physical_hash (hf : f.Monic) (hd : 0 < f.natDegree)
     rfl
 
 end ThreeSum.LightExtensionMenuMatrix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorNormalizedData
 
 /-! # The same normalized finite witnesses and their actually selected prime -/
@@ -37,3 +38,4 @@ theorem selected_guard {n : ℕ} {A B C : List ℤ}
   EncodedColorPrimeCosts.scheduled_modulus_guard hR
 
 end ThreeSum.EncodedColorPrimeReadyData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

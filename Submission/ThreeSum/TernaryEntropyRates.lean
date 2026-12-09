@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryParameters
 import Submission.ThreeSum.TernaryCoverScale
 import Submission.ThreeSum.TernaryTypeCardinality
@@ -190,3 +191,4 @@ theorem actual_prime_rate :
     (hb.mono fun _ h => h.1) (hb.mono fun _ h => h.2)
 
 end ThreeSum.TernaryEntropyRates
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

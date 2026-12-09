@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Range
@@ -127,3 +128,4 @@ theorem histogram_meets {pHist pFill : ℕ}
     exact ⟨hpost.1, fun a ha => (hpost.2 a ha).trans (hkept a ha)⟩
 
 end ThreeSum.LightHistogram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

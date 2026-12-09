@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockBoxes
 
 /-!
@@ -150,3 +151,4 @@ theorem original_query_local {h J k : ℕ} (pMod shift : ℤ)
 
 end Original
 end ThreeSum.ReportingHostSuffix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

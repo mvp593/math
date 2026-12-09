@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWeightChannels
 import Submission.ThreeSum.LightArray
 
@@ -75,3 +76,4 @@ theorem power_meets {k p src n dst U : ℕ}
 def program (e : Circuit) : Program := [body e]
 
 end ThreeSum.LightTernaryScalarChannel
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

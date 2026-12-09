@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandPair
 
 /-! # Finite cost of both actual original-band catalogs and empty padding -/
@@ -66,3 +67,4 @@ theorem next_le_encoderCount {base NL NR n : ℕ} (hn : 0 < n) (hNL : NL ≤ n) 
   omega
 
 end ThreeSum.SourceBandPairCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

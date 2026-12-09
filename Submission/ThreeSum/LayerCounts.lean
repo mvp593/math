@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.Card
@@ -128,3 +129,4 @@ theorem edgeSet_card (L h : ℕ) :
     _ = _ := vertex_degree_identity L h
 
 end ThreeSum.LayerCounts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankLayout
 
 /-! # Compute the two local combinatorial counts from an actual Pascal table -/
@@ -104,3 +105,4 @@ theorem time_bound (h : ℕ) : time h ≤ 1500*(512*h+1)^2 := by
   nlinarith [Nat.one_le_pow' 2 (512*h)]
 
 end ThreeSum.LightSharedReportingCounts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

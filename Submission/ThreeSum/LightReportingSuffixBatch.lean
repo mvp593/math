@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixCell
 
 /-! # Evaluating one locally enumerated suffix layer against global source tables -/
@@ -143,3 +144,4 @@ theorem time_bound {W V : ℕ} (hV : V ≤ W) (n : ℕ) :
   nlinarith
 
 end ThreeSum.LightReportingSuffixBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

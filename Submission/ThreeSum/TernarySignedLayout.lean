@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySignedRow
 
 /-! Explicit physical offsets for original digit coordinates and both tags. -/
@@ -45,3 +46,4 @@ theorem feature_abs {J U : ℕ} {f : Coordinate J→ℤ}
   split_ifs <;> exact hf _
 
 end ThreeSum.TernarySignedLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

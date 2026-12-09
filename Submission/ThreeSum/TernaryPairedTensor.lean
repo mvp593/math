@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedSupportConcrete
 
 /-! Exact fourth mixed tensor expansion of the paired determinant potential.
@@ -116,3 +117,4 @@ theorem full_potential_tensor_expansion {m Λ : ℕ} (L R' : P → Fin Λ → �
   exact tuple_sum_tensor_expansion L R' cols
 
 end ThreeSum.TernaryPairedTensor
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

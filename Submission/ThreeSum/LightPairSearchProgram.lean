@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPairSearchMain
 
 namespace ThreeSum.LightPairSearch
@@ -28,3 +29,4 @@ theorem program_meets (predicates : Program) (pPred : ℕ) {q ctx T d : ℕ}
   exact hc.mono_time (time_bound q T hq)
 
 end ThreeSum.LightPairSearch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

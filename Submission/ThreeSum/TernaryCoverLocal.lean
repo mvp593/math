@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryJointType
 import Submission.ThreeSum.TernaryCoverTrimming
 import Submission.ThreeSum.TernaryCoverFibers
@@ -206,3 +207,4 @@ theorem rawCap_le_iff (α π : DigitType) (w : Coordinate (Fin L) → ZMod p) (�
     exact h t.1 t.2
 
 end ThreeSum.TernaryCoverLocal
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSmallDivide
 
 /-! Actual modular arithmetic on prime-field coefficient representatives.
@@ -64,3 +65,4 @@ theorem mulAdd_meets {pMain pDivide acc x y p : ℕ}
   exact ⟨rfl,rfl⟩
 
 end ThreeSum.LightPrimeCoefficient
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

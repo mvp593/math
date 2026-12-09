@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPreparedWanted
 
 /-! Physical map-group dispatch for one literal three-cell wanted row. -/
@@ -67,3 +68,4 @@ theorem meets {pMain pPrepare N out bankValues caps record dst fbase gbase hbase
   exact ⟨ν,hkeep,rfl⟩
 
 end ThreeSum.LightTernaryWantedRowDispatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

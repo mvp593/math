@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandPrimeDepth
 import Submission.ThreeSum.LightBandPrimeConstruction
 
@@ -51,3 +52,4 @@ theorem Stored.of_kept {μ ν : ℕ → ℤ} {free M y bound : ℕ} {qs : ℕ �
     exact (K _ (by unfold prefixBase poolBase; omega)).trans (H.prefixes i hi)
 
 end ThreeSum.EncodedColorPrimeData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

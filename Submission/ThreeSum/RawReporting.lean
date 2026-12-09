@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.RawIncidences
 import Submission.ThreeSum.Reporting
 import Mathlib.Combinatorics.Colex
@@ -178,3 +179,4 @@ theorem total_frontier_length_le_rawMass {h J k : ℕ} (P d : ℤ)
 end FixedBand
 
 end ThreeSum.RawReporting
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryNearEnumeration
 import Submission.ThreeSum.TernaryBankEnumeration
 import Mathlib.Data.List.Forall2
@@ -79,3 +80,4 @@ theorem codes_length_gibbs {N : ℕ} (Q : TritWord N) (D : ℕ) (z : ℝ)
   exact nearWords_card_gibbs Q D z hz hz1
 
 end ThreeSum.TernaryNearBankEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

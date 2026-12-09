@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryLookup
 import Submission.ThreeSum.LightHistogram
 
@@ -127,3 +128,4 @@ theorem time_bound (L count : ℕ) : time L count ≤ 500*(L+1)*(count+1) := by
   nlinarith
 
 end ThreeSum.LightTernarySourceKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

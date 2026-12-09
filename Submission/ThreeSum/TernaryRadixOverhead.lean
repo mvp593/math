@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPrincipalDimensions
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -58,3 +59,4 @@ theorem polynomial_dimension_budget {m : ℕ} (hm : 0 < m) (A K e q : ℝ)
     _ = _ := by rw [← Real.rpow_add hnp]; congr 1; ring
 
 end ThreeSum.TernaryRadixOverhead
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

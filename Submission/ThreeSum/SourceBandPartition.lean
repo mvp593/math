@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandLayout
 
 /-! # Exact finite original-position sources for real and padded bands -/
@@ -79,3 +80,4 @@ theorem source_unique {n g i j : ℕ} {t : Fin n}
     omega
 
 end ThreeSum.SourceBandPartition
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

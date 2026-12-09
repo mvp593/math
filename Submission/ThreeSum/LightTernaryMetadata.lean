@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryCodes
 
 /-! # Constructing the four compact ternary coordinate metadata rows in RAM -/
@@ -177,3 +178,4 @@ theorem time_bound (W n : ℕ) : time W n ≤ 1000*(W+1)*(n+1) := by
   nlinarith
 
 end ThreeSum.LightTernaryMetadata
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

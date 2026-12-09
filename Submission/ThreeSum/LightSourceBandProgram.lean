@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandSetup
 import Submission.ThreeSum.SourceBandCosts
 
@@ -21,3 +22,4 @@ def programProcs : LightSourceBandSetup.Procs program 12 :=
 theorem program_length : program.length=13 := rfl
 
 end ThreeSum.LightSourceBandProgram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

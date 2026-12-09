@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Subset
 import Submission.ThreeSum.SubsetAddress
 
@@ -95,3 +96,4 @@ theorem stageValue_forced_prefix {L : ℕ} (f : Finset (Fin L) → ℤ)
   Subset.partialZeta_forced_prefix f (suffix L j) pre tail hp ht
 
 end ThreeSum.SubsetStages
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

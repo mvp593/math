@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandRawAStep
 import Submission.ThreeSum.BandRawAMemory
 
@@ -209,3 +210,4 @@ theorem time_bound (N g : ℕ) : time N g ≤ 1000*(N+1)*(g+1) := by
   nlinarith
 
 end ThreeSum.LightBandRawA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

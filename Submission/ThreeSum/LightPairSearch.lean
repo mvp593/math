@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Submission.ThreeSum.PairFirst
 
@@ -86,3 +87,4 @@ theorem row_meets {pRow pPred q u ctx T d : ℕ}
     exact ⟨rfl,hν⟩
 
 end ThreeSum.LightPairSearch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

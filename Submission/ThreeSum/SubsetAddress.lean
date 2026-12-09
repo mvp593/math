@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.List.Basic
 import Mathlib.Data.List.Nodup
@@ -477,3 +478,4 @@ theorem recordAddress_injective {L : ℕ} {s t : Finset (Fin L)} {e f : ℕ}
   exact ⟨subsetRank_injective L hr, hfree⟩
 
 end ThreeSum.SubsetAddress
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

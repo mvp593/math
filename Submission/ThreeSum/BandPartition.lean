@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandEnumeration
 
 /-!
@@ -117,3 +118,4 @@ theorem covers (f : ℕ → ℤ) (n g : ℕ) (hg : 0 < g)
     monotone_of_strict hs (by omega) (stop_sub_one_lt hg hib)⟩
 
 end ThreeSum.BandPartition
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

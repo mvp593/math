@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LocalMaskGraph
 import Submission.ThreeSum.LightHashHistogram
 import Submission.ThreeSum.LightResidueHistogram
@@ -113,3 +114,4 @@ theorem right_count (w : Weight L (LocalField h)) {r : ℕ} (hr : r < localPrime
     (rightCode w k) (fun i _ => rightCode_lt w k i) (fun _ hi => rightCode_cast w hi) hr
 
 end ThreeSum.LocalMaskHashes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

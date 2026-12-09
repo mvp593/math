@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandData
 
 /-! # One actual original-band histogram, buckets, and six pointer headers -/
@@ -209,3 +210,4 @@ theorem Procs.meets {pMain : ℕ} (C : Procs P pMain)
       hspace hshift hword hread hvalues)
 
 end ThreeSum.LightSourceBandStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

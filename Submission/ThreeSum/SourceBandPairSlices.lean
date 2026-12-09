@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandPairData
 import Submission.ThreeSum.SourceBandPartition
 
@@ -75,3 +76,4 @@ theorem heads_read {μ : ℕ → ℤ} {fL fR : ℕ → ℤ} {base NL NR g p m : 
     by simpa [header] using H.heads.getD (i := 7) (by simp [header]) 0⟩
 
 end ThreeSum.SourceBandPairSlices
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

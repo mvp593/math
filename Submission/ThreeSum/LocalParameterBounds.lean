@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalParameters
 import Submission.ThreeSum.Scales
 
@@ -197,3 +198,4 @@ theorem space_le_search {n work : ℕ} (hh : 1 ≤ Scales.microHalf (Scales.inpu
   (space_bound _ _).trans (Nat.add_le_add_left (envelope_le_search hh) work)
 
 end ThreeSum.LocalParameterBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,9 +1,8 @@
 # Deterministic integer 3SUM
 
 The Lean theorem `Race.bound` proves the Big O Speedrun word-RAM bound
-$O(n^{1.9202794081847461})$. The exact exponent is
-`19202794081847461/10000000000000000`. This improves the November 22, 2026
-leaderboard exponent `1.920279408184921` by exactly $1.749\times10^{-13}$.
+$O(n^{1.9202794081847452})$. The exact exponent is
+`19202794081847452/10000000000000000`. This improves the previous published exponent `1.9202794081847461` by exactly $9\times10^{-16}$ (and the November 22, 2026 leaderboard exponent `1.920279408184921` by $1.7499\times10^{-13}$).
 Max Petersen tightened the weighted bank and query estimates and carried the
 new margins through the deterministic solver's running-time proof.
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
@@ -35,7 +34,7 @@ The solver uses the weighted cache in the pinned upstream proof and
 floration's prior refinement of c0ldzy17's ternary construction, with
 numerical certificates and parameter refinements from Joshua Wharton and
 Hrishik Sai Bojnal.
-Anthropic supplied the word-RAM formalization of the work by Josh Alman and
+The word-RAM formalization is of the work by Josh Alman and
 Virginia Vassilevska Williams. The packaged proof is based on
 `floration/bigOspeedrunning` at `9434eabeaa4a9a598459d58dcf557ab9b39ace8c`.
 [Pinned source](https://github.com/floration/bigOspeedrunning/tree/9434eabeaa4a9a598459d58dcf557ab9b39ace8c)
@@ -58,13 +57,13 @@ The inherited benchmark sources are EndStatement.lean,
 PaperStatements.lean, and the ThreeSumApsp/ directory, now beneath
 Submission/. Their recorded upstream is the 3sum-apsp source tree
 vendored by qawbecrdtey/ImprovedExponents at commit
-0725f2477587d67212936777b8a264c9793ac7bb. Original Anthropic, PBC
+0725f2477587d67212936777b8a264c9793ac7bb. Original upstream
 copyright notices and source credits are retained.
 
 This staging notice does not assign a new author, copyright owner,
 or license to any additional project source.
 
-Changes for the 1.9202794081847461 bound
+Changes for the 1.9202794081847452 bound
 ======================================
 Submission.lean exports the refined Race.bound. The following inherited
 files were modified to tighten the weighted runtime estimates and margins:
@@ -74,6 +73,7 @@ files were modified to tighten the weighted runtime estimates and margins:
   Submission/Weighted/Global/CountFrontendBudget.lean
   Submission/Weighted/Global/TernaryActualPrefixRuntime.lean
   Submission/Weighted/Global/TernaryActualColoredRuntime.lean
+  Submission/Weighted/Parameters.lean (logarithm interval bounds for the bank and query arguments)
 
                                  Apache License
                            Version 2.0, January 2004

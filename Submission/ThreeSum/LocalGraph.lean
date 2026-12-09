@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LayerCounts
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Card
@@ -203,3 +204,4 @@ theorem mask_fiber_bound (e : Edge L h) :
 end ConcreteGraph
 
 end ThreeSum.LocalGraph
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

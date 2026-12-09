@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightWeightedScore
 import Submission.ThreeSum.LightMinimum
 
@@ -300,3 +301,4 @@ theorem program_meets
     hA hB hC hread hprime hinj hproduct
 
 end ThreeSum.LightPrimeMinimum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

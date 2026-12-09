@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryAddresses
 import Submission.ThreeSum.TernaryBank
 
@@ -80,3 +81,4 @@ theorem codes_length_gibbs (N T : ℕ) (y : ℝ) (hy : 0 ≤ y) (hy1 : y ≤ 1) 
   exact bank_card_gibbs N T y hy hy1
 
 end ThreeSum.TernaryBankEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

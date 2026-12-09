@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankCosts
 import Submission.ThreeSum.PolynomialResources
 
@@ -203,3 +204,4 @@ theorem resources {lim : Limits} {free h J NB NC g n d : ℕ}
       omega
 
 end ThreeSum.SharedReportingBankResourceBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

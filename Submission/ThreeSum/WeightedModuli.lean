@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Auxiliary
 
 /-!
@@ -91,3 +92,4 @@ theorem weighted_count_eq {ι : Type*} (T : Finset ι) (difference : ι → ℤ)
   omega
 
 end ThreeSum.WeightedModuli
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandRawAScore
 
 /-!
@@ -166,3 +167,4 @@ theorem finiteOwnerProduct_disjoint {nA nB nC g s t : ℕ} {rs : List Record}
     (mem_finiteOwnerProduct.mp hu) (mem_finiteOwnerProduct.mp hv)
 
 end ThreeSum.BandRawA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceBatch
 import Submission.ThreeSum.LightSourceOccurrenceArray
 import Submission.ThreeSum.BlockSourceOccurrenceOrder
@@ -148,3 +149,4 @@ theorem Procs.meets {β γ : Type*} [Fintype β] [Fintype γ] [DecidableEq β] [
     exact (kept' a (by omega)).trans (kept a ha)
 
 end ThreeSum.LightBlockSourceCatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

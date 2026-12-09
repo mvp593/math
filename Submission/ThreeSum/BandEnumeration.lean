@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Bands
 import Submission.ThreeSum.BinarySearch
 import Mathlib.Data.List.FinRange
@@ -217,3 +218,4 @@ theorem total_lookupComparisons_le (A B C : Family) :
   simpa only [owners_length, budget] using hlist (owners A B C)
 
 end ThreeSum.BandEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

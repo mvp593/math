@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryWantedBatch
 import Submission.ThreeSum.TernaryWantedBatchCount
 
@@ -112,3 +113,4 @@ theorem read_rows {μ : ℕ → ℤ} {base : ℕ} (P R S J : ℕ) (raws : List �
   rwa [cells_entries_eq_rows]
 
 end ThreeSum.TernaryWantedBatchIndex
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

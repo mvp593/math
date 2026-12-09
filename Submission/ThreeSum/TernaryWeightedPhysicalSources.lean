@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPhysicalSources
 import Submission.ThreeSum.LightTernaryWeightedHistogram
 
@@ -103,3 +104,4 @@ theorem histogram_eq_machine_total {N bank n r : ℕ}
   simp only [he]
 
 end ThreeSum.TernaryWeightedPhysicalSources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

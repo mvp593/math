@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandWeightedScore
 
 /-!
@@ -145,3 +146,4 @@ theorem modulus_congr {primes : ℕ → ℕ} {s nA nB nC g : ℕ}
   | succ r ih => simp only [modulus,ih,chosenPrime_congr rs hA hB hC]
 
 end ThreeSum.BandPrimeChoice
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

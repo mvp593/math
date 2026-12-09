@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -139,3 +140,4 @@ def Setup.initTime (S : Setup p m F K N E) : ℕ:=
   LightWeightedGlobalPrefixInit.time (config p 0 S.input S.arrays 0) S.rounds S.stepTime
 
 end ThreeSum.WeightedGlobalArenaLoop
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

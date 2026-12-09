@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandPartition
 import Submission.ThreeSum.LightSmallDivide
 import Submission.ThreeSumApsp.Lang.Lib.Copy
@@ -198,3 +199,4 @@ theorem time_bound (n g : ℕ) : time n g ≤ 200*n+200 := by
   omega
 
 end ThreeSum.LightBandPartition
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

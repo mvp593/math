@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Subset
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.Finset.Card
@@ -161,3 +162,4 @@ theorem generated_candidates_length (parents : List (List α)) (children : List 
   | cons pre parents ih => simp [ih, Nat.add_mul, Nat.add_comm]
 
 end ThreeSum.Reporting
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

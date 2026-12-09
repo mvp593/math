@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -121,3 +122,4 @@ theorem ends {lim : Limits} {d : ℕ} (P : Profile κ) (n free menu c : ℕ)
     omega) (fun _ h=>h)
 
 end ThreeSum.WeightedGlobalColoredNonemptyExecution
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

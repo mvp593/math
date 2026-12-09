@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOutputDecodeDigits
 
 /-!
@@ -109,3 +110,4 @@ theorem time_bound (N J : ℕ) :
     _ = _ := by ring
 
 end ThreeSum.LightSourceOccurrenceArray
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedInitial
 
 namespace ThreeSum.TernaryPairedInitialBudget
@@ -41,3 +42,4 @@ theorem target_count_fourth_bound (K Λ b n carries targets C : ℕ)
     (fourth_bound K Λ b n carries C hcarry)
 
 end ThreeSum.TernaryPairedInitialBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

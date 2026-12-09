@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryBankStageModel
 
 /-! One actual compact bank coordinate: construct metadata, then execute its pass. -/
@@ -171,3 +172,4 @@ theorem inverse_meets {N T n pMain pMeta pZero pDigit pErase pPass pCell pSearch
     exact (hpassKeep x hxDst).trans (hkeep x hxMeta)
 
 end ThreeSum.LightTernaryBankCoordinate
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

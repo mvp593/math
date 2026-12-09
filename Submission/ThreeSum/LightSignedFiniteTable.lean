@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightFiniteTable
 
 /-! Literal signed tables are fixed program text, including repeated entries. -/
@@ -80,3 +81,4 @@ theorem program_meets (xs : List ℤ) (base : ℕ) (μ : ℕ → ℤ)
       (fun r ν => r=(xs.length : ℤ) ∧ Seg ν base xs ∧ SameOutside μ ν base xs.length) :=
   meets rfl base μ hw hspace hvalues
 end ThreeSum.LightSignedFiniteTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

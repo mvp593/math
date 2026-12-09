@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColoredTwoSum
 import Submission.ThreeSum.LightOriginalBucketFilter
 
@@ -137,3 +138,4 @@ theorem meets {pMain pTwoSum pLookup pSearch badBase badN valuesBase originalN s
 def program : Program := [body 1,LightColoredTwoSum.body 2,LightBandLookup.body 3,LightBandLookup.searchBody 3]
 
 end ThreeSum.LightDeletedTwoSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

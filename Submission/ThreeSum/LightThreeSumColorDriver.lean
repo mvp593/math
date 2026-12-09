@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColorScanHost
 import Submission.ThreeSum.ReportingHostRelocation
 
@@ -63,3 +64,4 @@ theorem program_meets {lim : Limits} {colorProgram : Program} {pColor : ℕ}
   exact (hcolor i hi ν hkeep hrow dd hdepth).append (extra colorProgram pColor)
 
 end ThreeSum.LightThreeSumColorDriver
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

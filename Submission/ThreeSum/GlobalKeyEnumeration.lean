@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.RadixKeyLists
 import Submission.ThreeSum.LocalMaskGraph
 import Mathlib.Data.List.FinRange
@@ -152,3 +153,4 @@ theorem globalKeys_bounded (h J : ℕ) :
   values_bounded _ _ _ (localKeys_bounded h) J
 
 end ThreeSum.GlobalKeyEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

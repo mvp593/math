@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Card
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -114,3 +115,4 @@ theorem edge_count (output : E → Q) (G : ℕ)
   simpa [hfiber] using h
 
 end ThreeSum.TernaryCoverFibers
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

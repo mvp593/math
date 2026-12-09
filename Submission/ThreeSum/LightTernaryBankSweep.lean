@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryBankCoordinate
 
 /-! Actual ascending coordinate sweep, retaining every compact bank stage. -/
@@ -132,3 +133,4 @@ theorem meets_core {N T n pMain pCoord a powers L keyBase base d : ℕ}
     light_side
 
 end ThreeSum.LightTernaryBankSweep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

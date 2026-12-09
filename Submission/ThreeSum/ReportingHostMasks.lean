@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockMaskLayout
 import Submission.ThreeSum.QueryCoordinates
 
@@ -256,3 +257,4 @@ theorem localChild_validPrefix {h J k : ℕ} (q : GlobalEncoding.GlobalOutput h 
       ((localChildren_mem _ _ _ _).mp hS)))
 
 end ThreeSum.ReportingHostMasks
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedSupportConcrete
 
 /-! Existing tag coordinates suffice: the executable potential does not need
@@ -52,3 +53,4 @@ theorem support (L R : P→Fin Λ→ℤ) (a b : Fin Λ)
   exact he
 
 end ThreeSum.TernaryTaggedMinorSupport
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

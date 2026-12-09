@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 namespace ThreeSum.LightTernaryBudgetStep
@@ -103,3 +104,4 @@ theorem nextValues_budget (p a b s j N U : ℕ) :
   all_goals ring
 
 end ThreeSum.LightTernaryBudgetStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

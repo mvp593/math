@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorPrimeData
 
 /-!
@@ -171,3 +172,4 @@ theorem program_meets (rs : List Record)
     exact (keepChain i (by unfold prefixBase poolBase; omega)).trans (keepPool i (by unfold poolBase; omega))
 
 end ThreeSum.LightEncodedColorPrimeCore
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

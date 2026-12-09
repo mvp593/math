@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 namespace ThreeSum.LightTernaryCommitKeys
@@ -65,3 +66,4 @@ theorem time_eq (nB nC nO : ℕ) : time nB nC nO=16*(nB+nC+nO)+118 := by
   omega
 
 end ThreeSum.LightTernaryCommitKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

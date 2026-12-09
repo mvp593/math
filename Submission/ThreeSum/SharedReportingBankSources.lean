@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankData
 import Submission.ThreeSum.SourceBandBankData
 
@@ -86,3 +87,4 @@ theorem reporting_decoded {β γ : Type*} [Fintype β] [Fintype γ]
   (tables_reuse p shift B C b c (decoded_occurrences houtput) H.tables).reporting p shift B C b c _
 
 end ThreeSum.SharedReportingBankSources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

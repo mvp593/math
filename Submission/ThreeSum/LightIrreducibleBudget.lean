@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightIrreducibleFinder
 
 namespace ThreeSum.LightIrreducibleFinder
@@ -115,3 +116,4 @@ theorem uniformFactorWord_polynomial (d p q : ℕ) (hsize : p^d=q) :
   omega
 
 end ThreeSum.LightIrreducibleFinder
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

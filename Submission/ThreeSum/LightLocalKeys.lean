@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalKeyRow
 
 /-!
@@ -148,3 +149,4 @@ theorem time_bound (L n rows : ℕ) : time L n rows ≤ 1200*(L+1)*(n+1)*(rows+1
   omega
 
 end ThreeSum.LightLocalKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

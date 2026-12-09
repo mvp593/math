@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightHistogram
 
 /-!
@@ -180,3 +181,4 @@ theorem time_bound (n bank : ℕ) : time n bank ≤ 100*(n+bank+1) := by
   omega
 
 end ThreeSum.LightTernaryWeightedHistogram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

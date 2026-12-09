@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernarySignedReduction
 import Mathlib.Data.Int.Lemmas
 
@@ -152,3 +153,4 @@ theorem fieldMode_physical_sound {p U radix J : ℕ} {b c b' c' : ℤ}
   exact intCast_bounded_injective hp (rawMode_abs hb b c k) (rawMode_abs hb b' c' k) (hmode k)
 
 end ThreeSum.TernarySignedModes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

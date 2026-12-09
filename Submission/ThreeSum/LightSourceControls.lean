@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceControlsSpan
 import Submission.ThreeSum.LightDownsetSize
 
@@ -170,3 +171,4 @@ theorem Procs.meets {pMain : ℕ} (C : Procs P pMain)
     exact kept a (by omega)
 
 end ThreeSum.LightSourceControls
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

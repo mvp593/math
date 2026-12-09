@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightMomentDeterminant
 
 namespace ThreeSum.LightMomentZeroDetector
@@ -128,3 +129,4 @@ theorem moment_abs_bound {t H k : ℕ} (v w : Fin t → ℤ) (V : ℤ)
     _ = _ := by rw [Finset.sum_mul]
 
 end ThreeSum.LightMomentZeroDetector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

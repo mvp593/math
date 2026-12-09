@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryStoredSpan
 import Submission.ThreeSumApsp.Lang.Lib.Copy
 
@@ -114,3 +115,4 @@ def program_admissible_meets {catalog n candidate d : ℕ} :=
     (candidate := candidate) (d := d) (pMain := 6) (pEq := 7) rfl rfl
 
 end ThreeSum.LightStoredSpan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

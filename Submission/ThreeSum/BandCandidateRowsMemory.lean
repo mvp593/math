@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandCandidateRows
 import Submission.ThreeSum.LocalKeyArraySemantics
 
@@ -90,3 +91,4 @@ theorem record_fields {μ : ℕ → ℤ} {dst : ℕ} {r : Record}
   simpa [Record.cells,seg_cons,Nat.add_assoc] using H
 
 end ThreeSum.BandCandidateRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

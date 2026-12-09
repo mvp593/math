@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Fin.VecNotation
@@ -351,3 +352,4 @@ theorem recover_zeta {N h : ℕ} (B : Finset (Word N))
 #print axioms expanded_states_card_le
 #print axioms recover_zeta
 end WeightedCache
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

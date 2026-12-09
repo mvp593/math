@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryMomentRow
 
 /-! Actual detector calls over literal wanted records and channel-major outputs. -/
@@ -162,3 +163,4 @@ def procs (H : ℕ) : Procs H (program H) 0 where
   main := rfl
 
 end ThreeSum.LightTernaryMomentBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

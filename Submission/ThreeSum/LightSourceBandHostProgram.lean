@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandHost
 
 /-! # Closed original-array-to-shared-source-bank program -/
@@ -39,3 +40,4 @@ def programProcs : LightSourceBandHost.Procs program 64 := ⟨63,49,pairProcs,ba
 theorem program_length : program.length=65 := rfl
 
 end ThreeSum.LightSourceBandHostProgram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryFrozenQuery
 import Submission.ThreeSum.TernaryFrozenQueryStages
 
@@ -107,3 +108,4 @@ theorem branches_meets {pSelf d : ℕ}
         exact ⟨by simp [inverseDigit],rfl⟩
 
 end ThreeSum.LightTernaryFrozenQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

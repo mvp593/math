@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Submission.ThreeSum.LightMaskBits
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -182,3 +183,4 @@ theorem meets {pMain : ℕ} (hmain : P[pMain]? = some body)
 def program : Program := [body]
 
 end ThreeSum.LightSourceRowScan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

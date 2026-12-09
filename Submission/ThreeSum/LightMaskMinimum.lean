@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightMaskErase
 import Mathlib.Data.Finset.Max
 
@@ -147,3 +148,4 @@ theorem time_bound (L : ℕ) : time L ≤ 500*(L+1)^2 := by
   nlinarith
 
 end ThreeSum.LightMaskMinimum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! Actual column gathering from the channel-major wanted-query matrix. -/
@@ -43,3 +44,4 @@ theorem meets {p matrix count row scratch terms U : ℕ}
 def program : Program := [body]
 
 end ThreeSum.LightTernaryMomentGather
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

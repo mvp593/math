@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSubsetEnumeration
 import Submission.ThreeSum.TernaryAddresses
 
@@ -288,3 +289,4 @@ theorem program_meets {W powers N T pref dst d : ℕ} {μ : ℕ → ℤ}
   meets rfl hw hspace hword N T pref dst μ hN hT hprefix hdst hpowers d hd
 
 end ThreeSum.LightTernaryEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

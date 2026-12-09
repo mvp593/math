@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -122,3 +123,4 @@ theorem affineFiber_card_le_pow_finrank (left right : E → ι → K) (P : ℕ)
     exact (card_le_card (filter_subset ..)).trans (by simpa using hE)
 
 end ThreeSum.TernaryCoverRankFibers
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

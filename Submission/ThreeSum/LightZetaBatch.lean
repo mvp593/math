@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightZetaCell
 import Submission.ThreeSum.MaskDecode
 
@@ -141,3 +142,4 @@ theorem time_bound (L n : ℕ) : time L n ≤ 2100*(L+1)^2*(n+1) := by
   nlinarith
 
 end ThreeSum.LightZetaBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

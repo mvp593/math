@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.GlobalEncoding
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.List.TakeDrop
@@ -127,3 +128,4 @@ theorem values_bounded (p U : ℕ) (base : List ℤ)
       _ = ((U*(p+1)^(j+1) : ℕ) : ℤ) := by push_cast; rw [pow_succ]; ring
 
 end ThreeSum.RadixKeyLists
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

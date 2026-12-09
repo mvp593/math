@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPolynomialCoefficient
 
 namespace ThreeSum.LightPolynomialProductCheck
@@ -123,3 +124,4 @@ theorem meets {proc pCoefficient pRaw pDigit pDivide srcA srcB dst n m len p : �
     exact ⟨rfl,rfl⟩
 
 end ThreeSum.LightPolynomialProductCheck
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

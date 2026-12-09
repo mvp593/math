@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-! Costed zeroing and signed channel accumulation for the moment matrix. -/
@@ -79,3 +80,4 @@ theorem other_row_kept {μ ν : ℕ→ℤ} {matrix count k l : ℕ}
 def program : Program := [body,fillBody]
 
 end ThreeSum.LightTernaryMomentAccumulate
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

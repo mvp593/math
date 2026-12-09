@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -107,3 +108,4 @@ theorem program_meets
   meets rfl key f hw hkeys htable hkey hrange hread hvalue hword
 
 end ThreeSum.LightLookupSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

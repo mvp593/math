@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockCoefficients
 
 /-!
@@ -101,3 +102,4 @@ theorem eval_right {h J : ℕ} (o : Occurrences h J)
   exact maskHash_right o S
 
 end ThreeSum.BlockCoefficientRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

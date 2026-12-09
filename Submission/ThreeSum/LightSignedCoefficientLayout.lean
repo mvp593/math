@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernarySignedLayout
 import Submission.ThreeSum.LightArray
 
@@ -81,3 +82,4 @@ theorem meets {proc src dst J U : ℕ} (hp : P[proc]?=some body) (μ : ℕ → �
       light_side
 
 end ThreeSum.LightSignedCoefficientLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

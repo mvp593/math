@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverLocal
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Tactic
@@ -154,3 +155,4 @@ theorem swapEdge_injective (α π : DigitType) :
   Function.LeftInverse.injective (fun e => swapEdge_swapEdge e)
 
 end ThreeSum.TernaryCoverRegularity
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

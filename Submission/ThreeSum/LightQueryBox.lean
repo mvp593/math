@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightStageLookup
 import Submission.ThreeSum.LightMaskMinimum
 import Submission.ThreeSum.MaskDifference
@@ -157,3 +158,4 @@ theorem time_bound (L : ℕ) : time L ≤ 3500*(L+1)^2 := by
   omega
 
 end ThreeSum.LightQueryBox
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

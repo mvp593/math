@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Lib.MergeSort
 import Mathlib.Data.List.Dedup
 
@@ -193,3 +194,4 @@ theorem time_bound (n : ℕ) : time n ≤ 400*(n+1)*(Nat.clog 2 n+1) := by
   nlinarith
 
 end ThreeSum.LightNormalize
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

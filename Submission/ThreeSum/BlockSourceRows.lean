@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceRowScan
 import Submission.ThreeSum.BlockCoefficientRows
 
@@ -63,3 +64,4 @@ theorem right_hash {h J : ℕ} (S : Finset (Coord J (512*h))) (j : Fin J)
   rw [hash_eq_eval (row S j) (bits S j) _ _ (bits_fin S j),OneHotMask.eval_rawRight]
 
 end ThreeSum.BlockSourceRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPairedPotential
 
 noncomputable section
@@ -155,3 +156,4 @@ theorem meets {lim : Limits} {P : Program} {pMain pPotential pPowers pRow pDigit
     exact ⟨rfl,hkeep⟩
 
 end ThreeSum.LightTernaryPairedPotentialBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

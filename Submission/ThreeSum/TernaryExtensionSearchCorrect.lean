@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryExtensionCheckerSemantics
 import Submission.ThreeSum.LightExtensionQuotientSearch
 import Submission.ThreeSum.LightExtensionFactorSearch
@@ -66,3 +67,4 @@ theorem factor_nohit_iff {d e c : ℕ} (hd : 0<d) (he : 0<e) (hed : e<d)
     exact h _ _ ((factor_check_iff hd hed hc hu hv).mp hg)
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

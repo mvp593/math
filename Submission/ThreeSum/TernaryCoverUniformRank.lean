@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.HashFamily
 import Submission.ThreeSum.TernaryCoverRelations
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -91,3 +92,4 @@ theorem prescribedEvent_rank_bound {d : ℕ} (v : Fin d → σ → K) (target : 
   exact (Nat.mul_le_mul_left _ (card_le_card hsub)).trans_eq hb
 
 end ThreeSum.TernaryCoverUniformRank
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

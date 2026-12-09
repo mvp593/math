@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Weighted.BankEnumeration
 import Submission.Weighted.NearBankEnumeration
 import Submission.ThreeSum.TernaryEuler
@@ -84,3 +85,4 @@ theorem source_rank_bounded (m : ℕ) : sourceRank m≤2*fixedLength m := by
   unfold sourceRank fixedLength; omega
 
 end ThreeSum.WeightedSchedule
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

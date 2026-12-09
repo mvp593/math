@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryWantedBatch
 
 namespace ThreeSum.TernaryWantedBatchCount
@@ -32,3 +33,4 @@ theorem divide_count (p R S J : ℕ) (raws : List ℤ) (words maps : List ℕ)
   rw [rows_length,Nat.mul_div_right _ (by decide : 0<3)]
 
 end ThreeSum.TernaryWantedBatchCount
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

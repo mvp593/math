@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightStoredSpan
 import Submission.ThreeSum.TernaryOriginalRowMenu
 import Submission.ThreeSum.TernarySignedLayout
@@ -139,3 +140,4 @@ theorem admissible_meets {lim : Limits} {P : Program}
   simpa only [Nat.cast_eq_one] using hflag
 
 end ThreeSum.TernaryPhysicalDigitSpan
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

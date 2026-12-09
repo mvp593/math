@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.PrimeChain
 import Submission.ThreeSum.PrimeDensity
 import Mathlib.RingTheory.Coprime.Lemmas
@@ -83,3 +84,4 @@ theorem candidate_pool_separates (y M : ℕ)
   exact separates_nonzero _ hprime (product_gt_of_card _ hprime M hcard) hz hbound
 
 end ThreeSum.Auxiliary
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

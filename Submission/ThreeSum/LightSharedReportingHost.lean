@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSharedReportingBank
 import Submission.ThreeSum.LightSharedReportingCounts
 import Submission.ThreeSum.SharedReportingBankHeader
@@ -213,3 +214,4 @@ theorem program_meets {lim : Limits} {μ : ℕ → ℤ} {fB fC : ℕ → ℤ}
     exact (hkeepBank _ (by unfold records; omega)).trans (hkeptFree a ha)
 
 end ThreeSum.LightSharedReportingHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.OutputDecodeOrder
 import Submission.ThreeSum.BlockCoefficientRows
 
@@ -122,3 +123,4 @@ theorem original_global_key {h J k : ℕ} (hk : k < localCount h^J) :
   exact List.getD_map_of_lt _ (by rwa [globalRecords_length']) (outputDefault h J) 0
 
 end ThreeSum.OutputDecodeRecords
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

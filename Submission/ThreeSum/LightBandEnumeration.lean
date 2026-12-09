@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandTable
 import Submission.ThreeSum.BandEnumeration
 import Submission.ThreeSum.LightCapacity
@@ -383,3 +384,4 @@ theorem time_mono {a b c a' b' c' : ℕ} (ha : a ≤ a') (hb : b ≤ b') (hc : c
   gcongr
 
 end ThreeSum.LightBandEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

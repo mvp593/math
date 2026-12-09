@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryReconstruction
 import Submission.ThreeSum.TernaryTransform
 import Mathlib.Algebra.BigOperators.Finprod
@@ -322,3 +323,4 @@ theorem stages_zero_iff_convolution_zero {N a b : ℕ} (coords : List (Fin N))
   simp [factorial_ne_zero Q]
 
 end ThreeSum.TernaryConvolution
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

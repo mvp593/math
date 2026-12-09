@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverGenericProjection
 import Submission.ThreeSum.TernaryCoverProjection
 import Submission.ThreeSum.TernaryTypeLowerBound
@@ -170,3 +171,4 @@ theorem mixedFiber_uniform_card_le (α π : DigitType)
   exact (mixedFiber_generic_card_le_one α π ha hb h2 hsum heq hhalf hdouble q).trans (by omega)
 
 end ThreeSum.TernaryCoverUniformProjection
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

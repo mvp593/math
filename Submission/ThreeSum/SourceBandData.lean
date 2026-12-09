@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandLayout
 import Submission.ThreeSum.LightBlockSourceRetainedStages
 
@@ -114,3 +115,4 @@ theorem At.nodup_positions {μ : ℕ → ℤ} {f : ℕ → ℤ} {base n g p m i 
   exact Nat.add_left_cancel hxy
 
 end ThreeSum.SourceBandData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

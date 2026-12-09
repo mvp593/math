@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -64,3 +65,4 @@ theorem coefficient_read {base J : ℕ} (hd : 0<d) (μ : ℕ→ℤ)
   exact_mod_cast (by simpa only [degree,hi,functional,hf,pair,LightExtensionBackend.modulusMonic,LightExtensionBackendLayout.factor,Prod.eta] using he)
 
 end ThreeSum.WeightedGlobalComputedExtensionMenu
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

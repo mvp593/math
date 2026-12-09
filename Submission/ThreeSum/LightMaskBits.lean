@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightMaskErase
 import Submission.ThreeSum.MaskDecode
 
@@ -129,3 +130,4 @@ theorem time_bound (L : ℕ) : time L ≤ 300*(L+1)^2 := by
   nlinarith
 
 end ThreeSum.LightMaskBits
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

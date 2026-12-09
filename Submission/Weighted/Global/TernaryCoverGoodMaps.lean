@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -108,3 +109,4 @@ theorem pruned_second_moment (hp : 4 < p)
     (by simpa using actual_high_moment m p hp hP 2 a b)
 
 end ThreeSum.WeightedGlobalCoverGoodMaps
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

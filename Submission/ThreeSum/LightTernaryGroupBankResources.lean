@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryGroupedBanks
 
 namespace ThreeSum.LightTernaryGroupBankStep
@@ -22,3 +23,4 @@ theorem time_bound (groups N L n : ℕ) :
   nlinarith only [hm,hs,hpos]
 
 end ThreeSum.LightTernaryGroupedBanks
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

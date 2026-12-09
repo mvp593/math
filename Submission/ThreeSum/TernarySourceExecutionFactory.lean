@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySourceCountHost
 
 /-! Pure readiness certificates produce actual source execution receipts.
@@ -178,3 +179,4 @@ theorem Ready.transport {N : ℕ} {S : Setup} {lim : Limits} {d keep : ℕ}
     exact (hkeep _ (by omega)).trans (H.hpowers i hi)
 
 end ThreeSum.TernarySourceExecutionFactory
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

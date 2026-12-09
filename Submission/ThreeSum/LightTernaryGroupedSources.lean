@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySourceHistogram
 import Submission.ThreeSum.LightTernaryGroupedSourceKeys
 import Submission.ThreeSum.TernaryWeightedPhysicalSources
@@ -118,3 +119,4 @@ theorem time_bound (L count bank groups : ℕ) :
   nlinarith [Nat.zero_le (L*(groups*bank))]
 
 end ThreeSum.LightTernaryGroupedSources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

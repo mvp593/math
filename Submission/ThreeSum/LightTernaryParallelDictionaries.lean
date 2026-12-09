@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightFixedRadixDictionary
 import Submission.ThreeSum.ReportingHostRelocation
 
@@ -155,3 +156,4 @@ theorem program_meets_records {R : Type*} (records : List R) (raw0 raw1 raw2 : R
   simpa only [output,recordOutput,List.length_map,values_eq_map] using h
 
 end ThreeSum.LightTernaryParallelDictionaries
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

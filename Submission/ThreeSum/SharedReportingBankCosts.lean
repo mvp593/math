@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSharedReportingHost
 import Submission.ThreeSum.LightSwitchCosts
 
@@ -150,3 +151,4 @@ theorem budget_endStatementBigO : EndStatement.BigO budget (981/500 : Rat) := by
 
 end
 end ThreeSum.SharedReportingBankCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

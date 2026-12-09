@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Weighted.BankEnumeration
 import Submission.Weighted.NearBankEnumeration
 import Submission.Weighted.FrozenQueryCost
@@ -37,3 +38,4 @@ theorem nearWords_card_gibbs_counts {N : ℕ} (Q : TritWord N) (D : ℕ)
   rwa [WeightedNearBankEnumeration.codes_length_eq_nearWords_card,
     WeightedFrozenQueryCost.polynomial_product_counts] at h
 end ThreeSum.WeightedGlobalBank
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

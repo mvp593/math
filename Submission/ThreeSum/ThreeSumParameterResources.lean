@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightParameterInit
 import Submission.ThreeSum.EncodedColorPrimeResources
 
@@ -129,3 +130,4 @@ theorem kept_of_post {μ ν : ℕ→ℤ} {dst : ℕ} (H : KeptBut μ ν (work ds
   exact H i ⟨by unfold work; omega,Or.inl hi⟩
 
 end ThreeSum.ThreeSumParameterResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

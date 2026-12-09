@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCodeSemantics
 
 /-! # Actual rank computation from a canonical compressed address -/
@@ -121,3 +122,4 @@ theorem program_meets {N m powers d : ℕ} (μ : ℕ → ℤ)
   meets rfl rfl rfl μ hw hspace hword hscalar hpowers hm hdepth
 
 end ThreeSum.LightTernaryRank
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

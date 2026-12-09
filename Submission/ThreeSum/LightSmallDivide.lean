@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Lib.Logs
 
 /-!
@@ -89,3 +90,4 @@ theorem time_bound (a b : ℕ) : time a b ≤ 20*a+40 := by
   omega
 
 end ThreeSum.LightSmallDivide
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

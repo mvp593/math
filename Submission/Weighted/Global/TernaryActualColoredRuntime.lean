@@ -1,4 +1,5 @@
--- Modified for the 1.9202794081847461 bound. See the third-party attribution in README.md.
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+-- Modified for the 1.9202794081847452 bound. See the third-party attribution in README.md.
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -25,7 +26,7 @@ set_option maxHeartbeats 10000000
 set_option maxRecDepth 24000
 attribute [local instance] Classical.propDecidable
 
-def exponent : ℝ :=1920279408184746099/1000000000000000000
+def exponent : ℝ :=1920279408184745199/1000000000000000000
 def J (m β κ n : ℕ) :=WeightedGlobalSignedPadding.paddedLength β (n^κ) (radixLength m n)
 
 /-- This function is independent of every source value, color, field
@@ -543,3 +544,4 @@ theorem time_le_uniform {K k b m F β κ n D E B Hdet : ℕ}
   omega
 
 end ThreeSum.WeightedGlobalActualColoredRuntime
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

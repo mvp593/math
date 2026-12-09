@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankData
 import Submission.ThreeSum.LightDownsetSize
 
@@ -147,3 +148,4 @@ theorem finish_level (base h J k : ℕ) (boxCut : ℕ → ℕ) :
   omega
 
 end ThreeSum.SharedReportingBankLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

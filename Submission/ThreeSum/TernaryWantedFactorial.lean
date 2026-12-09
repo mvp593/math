@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryConvolution
 import Submission.ThreeSum.TernaryBankEnumeration
 
@@ -40,3 +41,4 @@ theorem factorial_of_canonical_blocks {N L : ℕ} (Q : TritWord N) (π : DigitTy
   simpa using hh
 
 end ThreeSum.TernaryWantedFactorial
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

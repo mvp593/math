@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryFrozenQueryBranches
 
 /-! Actual coordinate preparation and recursive branch composition. -/
@@ -77,3 +78,4 @@ theorem step_meets {pMain pSelf pLookup pDigit pZero pErase d branchTime : ℕ}
         (hbranch.mono le_rfl (fun σ hs => Ends.skip hs))
 
 end ThreeSum.LightTernaryFrozenQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

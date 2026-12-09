@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceRowScan
 import Submission.ThreeSum.LightSourceFlagTest
 import Submission.ThreeSum.LightResidues
@@ -170,3 +171,4 @@ theorem time_bound (L U : ℕ) :
   nlinarith
 
 end ThreeSum.LightSourceRowFlag
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

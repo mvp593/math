@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverSetup
 
 /-!
@@ -279,3 +280,4 @@ def program : Program := [body 1 2,LightNatPower.body,log2Body]
 def programProcs : Procs program 0 := ⟨1,2,rfl,rfl,rfl⟩
 
 end ThreeSum.LightLocalCoverMetadata
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

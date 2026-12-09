@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryBankSweep
 
 /-! Concrete retained-stage sweeps. Every coordinate call uses the actual
@@ -166,3 +167,4 @@ theorem inverse_program_meets {N T n a powers L keyBase base d V : ℕ}
     hH hvalword hL hn hd
 
 end ThreeSum.LightTernaryBankStages
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

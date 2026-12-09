@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverSetup
 import Submission.ThreeSum.LightLocalCoverCost
 import Submission.ThreeSum.LightLocalCoverMagnitude
@@ -222,3 +223,4 @@ theorem meets_search {lim : Limits} {P : Program} {d pMain n base : ℕ}
     ((Int.ofNat_le.mpr (word_le_search hh)).trans hword)).mono_time (time_le_search hh)
 
 end ThreeSum.LightLocalCoverResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

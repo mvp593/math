@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from c0ldzy17/Joshua Wharton, proof-factory/3sum-bound,
 commit 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -162,3 +163,4 @@ theorem meets_core {N pMain pLookup pDigit pZero pErase : ℕ}
       exact hm.mono_time (queryTime_step L T R hK (by omega))
 
 end ThreeSum.LightWeightedFrozenQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

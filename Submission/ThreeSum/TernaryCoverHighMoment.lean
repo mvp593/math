@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverTupleCount
 import Submission.ThreeSum.TernaryCoverUniformRank
 import Submission.ThreeSum.TernaryCoverMoments
@@ -152,3 +153,4 @@ theorem raw_high_moment (left right : E → σ → Fin 3)
   exact h.trans (Nat.mul_le_mul_right _ hC)
 
 end ThreeSum.TernaryCoverHighMoment
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

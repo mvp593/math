@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightHeaderBands
 
 /-!
@@ -259,3 +260,4 @@ theorem program_meets {srcA srcB srcC av ae bv be cv ce work g U d : ℕ}
     hAread hBread hCread hAU hBU hCU
 
 end ThreeSum.LightBandPreprocessing
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryMomentBatch
 import Submission.ThreeSum.TernaryPhysicalMomentSupport
 
@@ -62,3 +63,4 @@ theorem meets {H pMain records count originalA originalCount matrix scratch U : 
   simpa only [he] using hh
 
 end ThreeSum.LightTernaryPhysicalMomentBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

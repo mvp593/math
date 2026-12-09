@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightMaskBits
 
 /-! # Constructing all Boolean coordinate rows for an enumerated mask list -/
@@ -80,3 +81,4 @@ theorem meets {pMain pBits pPowers pErase : ℕ}
 def program : Program := [body 1,LightMaskBits.body 2 3,powTableBody,LightMaskErase.body 3]
 
 end ThreeSum.LightMaskBitTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

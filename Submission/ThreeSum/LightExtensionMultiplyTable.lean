@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionMultiplyCell
 
 noncomputable section
@@ -152,4 +153,4 @@ theorem program_meets {ctx q table depth : ℕ}
   exact ⟨hz,fun a ha => hkeep a (by omega)⟩
 
 end ThreeSum.LightExtensionMultiplyTable
-
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

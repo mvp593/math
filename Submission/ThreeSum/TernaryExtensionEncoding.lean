@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.FieldTheory.PrimitiveElement
 import Mathlib.RingTheory.AdjoinRoot
@@ -111,3 +112,4 @@ def encodedEquiv {f : (ZMod p)[X]} (hf : f.Monic) :
         simpa only [Nat.card_eq_fintype_card,Fintype.card_fin] using extension_card hf⟩)
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

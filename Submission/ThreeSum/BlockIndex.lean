@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.OneHotMask
 import Submission.ThreeSum.BlockEncoding
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -137,3 +138,4 @@ theorem maskHash_right {h J : ℕ} (o : Occurrences h J)
   · simp [coefficient,LocalGraph.rightWord,mem_row,hx]
 
 end ThreeSum.BlockIndex
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

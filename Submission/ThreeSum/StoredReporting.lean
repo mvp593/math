@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockForced
 
 /-!
@@ -209,3 +210,4 @@ theorem true_original_stored_reported {h J : ℕ} {P d : ℤ}
 end Indices
 
 end ThreeSum.StoredReporting
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

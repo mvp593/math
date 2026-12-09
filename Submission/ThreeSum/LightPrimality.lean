@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightResidues
 import Mathlib.Data.Nat.Prime.Basic
 
@@ -189,3 +190,4 @@ theorem program_meets
   program_procs.meets hw hd hn hmax hspace hword
 
 end ThreeSum.LightPrimality
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

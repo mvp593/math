@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPairedPolynomial
 import Submission.ThreeSum.WeightEnumeration
 
@@ -44,3 +45,4 @@ theorem sum_digits_eq_sum_columns {R : Type*} [AddCommMonoid R] (m Λ : ℕ)
   exact (equiv_symm_digit m Λ i r).symm
 
 end ThreeSum.TernaryPairedColumnEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

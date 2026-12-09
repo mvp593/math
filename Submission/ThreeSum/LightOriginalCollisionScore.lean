@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightHistogram
 import Submission.ThreeSum.TernaryOriginalCollisions
 
@@ -153,3 +154,4 @@ def program_meets {lim : Limits} {src n hist q d : ℕ} :=
     (src := src) (n := n) (hist := hist) (q := q) (d := d) rfl rfl rfl rfl
 
 end ThreeSum.LightOriginalCollisionScore
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

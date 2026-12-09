@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverUniformProjection
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic
@@ -78,3 +79,4 @@ theorem fixed_mixedFiber_cap (m p : ℕ) [Fact p.Prime] (hp : 4 < p)
   · exact hab
 
 end ThreeSum.TernaryLocalParameters
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedSelector
 import Submission.ThreeSum.TernaryPairedRecurrence
 
@@ -105,3 +106,4 @@ theorem terminal_zero (K M a b U value r n C : ℕ) (hb : 0<b)
   omega
 
 end ThreeSum.TernaryPairedBudgetSelector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

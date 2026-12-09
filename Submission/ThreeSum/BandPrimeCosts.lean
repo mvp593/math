@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandPrimeSetup
 import Submission.ThreeSum.BandPrimeScales
 
@@ -129,3 +130,4 @@ theorem setup_time_le_budget {n R : ℕ} (k : ℕ) (hn : 0 < n)
     _ = _ := by ring
 
 end ThreeSum.BandPrimeCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

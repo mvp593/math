@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightCoefficientDecode
 
 namespace ThreeSum.LightExtensionSeedRow
@@ -124,3 +125,4 @@ theorem meets {proc pDigit pDivide table q p x y dst len : ℕ}
 def program : Program := [body 1,LightRadixDigit.body 2,LightSmallDivide.body]
 
 end ThreeSum.LightExtensionSeedRow
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

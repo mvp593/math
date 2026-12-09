@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandPartition
 import Submission.ThreeSum.LightSourceBucketOriginal
 import Submission.ThreeSum.SourceBucketView
@@ -123,3 +124,4 @@ theorem key_lt {f : ℕ → ℤ} {g p m : ℕ} {shift : ℤ} (hm : 0 < m) (i j :
     key f g p m shift i j < m := LightSourceResidues.key_lt hm shift _
 
 end ThreeSum.SourceBandLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

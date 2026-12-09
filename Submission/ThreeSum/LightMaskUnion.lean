@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.MaskUnion
 import Submission.ThreeSum.LightMaskErase
 
@@ -179,3 +180,4 @@ theorem time_bound (W : ℕ) : time W ≤ 800*(W+1)^2 := by
   nlinarith
 
 end ThreeSum.LightMaskUnion
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightCoverKeyData
 import Submission.ThreeSum.LightRawAKeys
 import Submission.ThreeSum.LightBalancedWanted
@@ -174,3 +175,4 @@ theorem program_meets {μ : ℕ → ℤ} {a free P M h J U d : ℕ} [NeZero M] (
     exact (hretain i (by omega)).trans (hkeepC i hi)
 
 end ThreeSum.LightGuardedWanted
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

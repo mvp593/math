@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorStageCosts
 import Submission.ThreeSum.LightBandRawAResourcesScales
 import Submission.ThreeSum.LightLocalCoverInitResources
@@ -136,3 +137,4 @@ theorem scale_powerBound : PowerBound scale 2048 := by
 
 end
 end ThreeSum.EncodedColorResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

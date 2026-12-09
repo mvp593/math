@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixQuery
 import Submission.ThreeSum.LightReportingSuffixLower
 
@@ -100,3 +101,4 @@ theorem time_bound {W V c t : ℕ} (hV : V ≤ W) (hc : c ≤ V) (ht : t ≤ c+1
   nlinarith
 
 end ThreeSum.LightReportingSuffixQueryHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSignedRowHash
 
 namespace ThreeSum.LightTernaryAppendKeys
@@ -135,3 +136,4 @@ theorem key_lt (p power len : ℕ) (old : ℕ → ℕ) (z : ℕ → ℕ → ℤ)
   nlinarith
 
 end ThreeSum.LightTernaryAppendKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

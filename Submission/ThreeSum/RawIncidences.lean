@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.GlobalEncoding
 import Submission.ThreeSum.Arithmetic
 import Submission.ThreeSum.Histograms
@@ -471,3 +472,4 @@ theorem productMass_early_yes {h J : ℕ} {P d : ℤ}
 end OriginalIndices
 
 end ThreeSum.RawIncidences
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

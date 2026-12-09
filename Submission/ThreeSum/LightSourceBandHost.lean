@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandPair
 import Submission.ThreeSum.LightSourceBandBanksProgram
 
@@ -137,3 +138,4 @@ theorem Procs.meets {pMain : ℕ} (C : Procs P pMain)
     fun a ha => (keptBanks a (by omega)).trans (keptPair a ha)⟩
 
 end ThreeSum.LightSourceBandHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

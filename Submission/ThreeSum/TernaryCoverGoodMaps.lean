@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverActualMoment
 import Submission.ThreeSum.Cover
 
@@ -101,3 +102,4 @@ theorem pruned_second_moment (hp : 4 < p)
     (by simpa using actual_high_moment m p hp hP 2 a b)
 
 end ThreeSum.TernaryCoverGoodMaps
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

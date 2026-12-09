@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixQueryIndexed
 import Submission.ThreeSum.ReportingHostQueryBounds
 
@@ -73,3 +74,4 @@ theorem prefix_count_le_word {h J k t : ℕ}
   exact hv.trans ((Int.ofNat_le.mpr (hmul.trans hm)).trans hvalueWord)
 
 end ThreeSum.ReportingHostSuffixValueBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

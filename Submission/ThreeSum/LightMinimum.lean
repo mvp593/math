@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Submission.ThreeSum.Balancing
 
@@ -99,3 +100,4 @@ theorem meets {p : ℕ} (hp : P[p]? = some body)
     exact ⟨rfl, rfl⟩
 
 end ThreeSum.LightMinimum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

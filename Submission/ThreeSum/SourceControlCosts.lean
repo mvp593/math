@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceControlsHostProgram
 
 /-! # Finite cost of computed source controls and their full host -/
@@ -76,3 +77,4 @@ theorem space_le_encoderCount {base NL NR n p U D : ℕ} (hn : 0 < n) (hNL : NL 
   · nlinarith
 
 end ThreeSum.SourceControlCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

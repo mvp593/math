@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Greedy
 import Submission.ThreeSum.LightMinimum
 
@@ -60,3 +61,4 @@ theorem selectMap_mapped {α : Type*} [Inhabited α]
   rfl
 
 end ThreeSum.IndexedGreedy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

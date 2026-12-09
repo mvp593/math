@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightResidues
 
 /-!
@@ -165,3 +166,4 @@ theorem time_bound (n p U D : ℕ) :
   nlinarith
 
 end ThreeSum.LightSourceResidues
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

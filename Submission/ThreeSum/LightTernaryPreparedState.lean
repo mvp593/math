@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPreparedWanted
 
 /-! A snapshot of genuine scalar resources and retained-bank memory. Its
@@ -127,3 +128,4 @@ theorem Plan.snapshot {lim : Limits} {N out bankValues caps : ℕ} {f g : Config
   exact { R with bankRead := hbank, Fbank := hF, Gbank := hG, Hbank := hH }
 
 end ThreeSum.LightTernaryPreparedState
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

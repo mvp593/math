@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryMonicCodes
 import Submission.ThreeSum.LightPolynomialQuotientCheck
 
@@ -77,3 +78,4 @@ theorem arrayPolynomial_expected (d : ℕ) (h f r : ℕ → ℕ)
     simp
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

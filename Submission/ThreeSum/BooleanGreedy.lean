@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.IndexedGreedy
 import Submission.ThreeSum.LightCoverScores
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
@@ -122,3 +123,4 @@ theorem choices_succ (matrix : ℕ → ℕ → ℕ) (rows cols t : ℕ) :
     choices matrix rows cols (t+1) = choices matrix rows cols t ++ [choice matrix rows cols t] := rfl
 
 end ThreeSum.BooleanGreedy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

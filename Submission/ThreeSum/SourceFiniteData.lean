@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceFiniteInputs
 import Submission.ThreeSum.LightSourceControlsHostProgram
 
@@ -76,3 +77,4 @@ theorem Normalized.of_output {μ : ℕ → ℤ} {av ae bv be cv ce tables rec va
       Normalized μ av ae bv be cv ce tables rec vals g hg originalA originalB originalC A B C hsA hsB hsC r := H
 
 end ThreeSum.SourceFiniteData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

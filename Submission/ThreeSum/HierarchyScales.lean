@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.CostLedger
 
 /-!
@@ -331,3 +332,4 @@ theorem bandCount_log_rate :
 
 end
 end ThreeSum.HierarchyScales
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

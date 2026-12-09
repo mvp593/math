@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BinomialEntropy
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.NormNum
@@ -516,3 +517,4 @@ theorem all_costs_lt_target : ∀ t ∈ costLedger, t < targetExponent := by
   exact lt_trans (all_costs_lt_certificate t ht) certificate_lt_target
 
 end ThreeSum.TernaryParameters
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

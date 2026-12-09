@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBucketView
 import Submission.ThreeSum.RawAKeyLists
 import Submission.ThreeSum.LightResidues
@@ -181,3 +182,4 @@ theorem selected_join_bound (M : ℕ) [NeZero M] (P : ℤ) (xs : List ℤ) (h J 
   exact RawAKeyLists.selected_guarded_bound M P xs h J
 
 end ThreeSum.WantedPairs
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

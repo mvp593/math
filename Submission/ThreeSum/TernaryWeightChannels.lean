@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWeightedPhysicalSources
 import Submission.ThreeSum.LightFixedArithmetic
 
@@ -91,3 +92,4 @@ theorem fourth_pair_channel {N : ℕ} (S : Finset ι) (T : Finset κ)
   split <;> ring
 
 end ThreeSum.TernaryWeightChannels
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

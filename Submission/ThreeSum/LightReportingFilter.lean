@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingAffine
 
 /-!
@@ -123,3 +124,4 @@ theorem program_meets {n src dst d : ℕ} {μ : ℕ → ℤ} (count : ℕ → �
   meets count rfl hw hsrc hdst hsep hword hread
 
 end ThreeSum.LightReportingFilter
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

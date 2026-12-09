@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryNearBankEnumeration
 import Submission.ThreeSum.TernaryCodeSemantics
 import Submission.ThreeSum.LightTernaryNearPair
@@ -91,3 +92,4 @@ theorem outside_complete {N T : ℕ} (Q R : TritWord N) (hQ : T<rank Q)
   exact complete Q R ((outside_near_iff Q R T hQ).mpr ⟨hRQ,hR⟩)
 
 end ThreeSum.TernaryNearCanonical
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

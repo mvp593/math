@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightRadixDigit
 import Submission.ThreeSum.WeightEnumeration
 import Submission.ThreeSumApsp.Lang.Lib.PowTable
@@ -130,3 +131,4 @@ theorem program_meets
   meets rfl rfl rfl hw hd hp hspace hpowers hsep hword hcoords hread
 
 end ThreeSum.LightWeightRow
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

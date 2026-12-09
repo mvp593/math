@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverHost
 import Submission.ThreeSum.LightSubsetEnumerationSetup
 import Submission.ThreeSum.LightMaskBitTable
@@ -158,3 +159,4 @@ def programProcs : Procs program 0 :=
       ⟨15,22,25,rfl,⟨23,18,24,rfl,rfl,rfl,rfl⟩,rfl,rfl⟩,⟨27,rfl,rfl⟩,rfl⟩,rfl⟩
 
 end ThreeSum.LightLocalCoverBuild
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

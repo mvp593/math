@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySourceHost
 import Submission.ThreeSum.LightTernaryCountFrontend
 import Submission.ThreeSum.TernarySourceHostModel
@@ -278,3 +279,4 @@ theorem physical_count_spec {lim : Limits} {P : Program}
   rw [TernaryWeightedPhysicalSources.convolution_histograms]
 
 end ThreeSum.LightTernarySourceCountHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-!
@@ -84,3 +85,4 @@ theorem meets {pMain left src start n dst previous : ℕ} {μ : ℕ → ℤ}
 def program : Program := [body]
 
 end ThreeSum.LightWantedRow
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionSeedRow
 
 namespace ThreeSum.LightExtensionSeedMatrix
@@ -117,3 +118,4 @@ theorem meets {proc pRow pDigit pDivide table q p dst len : ℕ}
 def program : Program := [body 1 2 3,LightExtensionSeedRow.body 2,LightRadixDigit.body 3,LightSmallDivide.body]
 
 end ThreeSum.LightExtensionSeedMatrix
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

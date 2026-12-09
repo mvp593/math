@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryFrozenQueryPrepare
 import Submission.ThreeSum.TernaryFrozenQueryCost
 
@@ -81,3 +82,4 @@ theorem queryTime_gibbs {N : ℕ} (L T : ℕ) (R : TritWord N)
     full_capWord_digitCount,mul_assoc] using hm
 
 end ThreeSum.LightTernaryFrozenQuery
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

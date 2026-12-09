@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockIndexedQuery
 import Submission.ThreeSum.MaskDifference
 
@@ -80,3 +81,4 @@ theorem packedMasks_take_succ {J L j : ℕ} (rows : Fin J → Finset (Fin L)) (h
   simp [packedMasks]
 
 end ThreeSum.BlockMaskLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

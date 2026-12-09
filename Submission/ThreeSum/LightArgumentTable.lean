@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightFiniteTable
 
 /-! Fixed-length runtime metadata headers are written by actual store instructions. -/
@@ -60,3 +61,4 @@ theorem meets {proc N : ℕ} (hp : P[proc]?=some (stores 0 N))
   rfl
 
 end ThreeSum.LightArgumentTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

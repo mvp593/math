@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandCandidateRows
 
 /-! # Actual four-cell flagged owner records -/
@@ -77,3 +78,4 @@ theorem meets {pMain : ℕ} (mode : Mode)
     light_piece (htail 0 0 (by simp [hr0]) (by simp [hr0]))
 
 end ThreeSum.LightBandCandidatesCell
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

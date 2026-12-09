@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Calls
 
 /-!
@@ -57,3 +58,4 @@ theorem meets {lim : Limits} {P : Program} {p d : ℕ} {vals : List ℤ} {μ : �
   exact ⟨relocate prelude.length body,lookup hbody prelude,ends he prelude⟩
 
 end ThreeSum.ReportingHostRelocation
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceCatalogProgram
 import Submission.ThreeSum.BlockSourceStageCosts
 
@@ -115,3 +116,4 @@ theorem catalogCells_le_encoderCount (n : ℕ) :
     _ ≤ _ := Nat.mul_le_mul_left _ he
 
 end ThreeSum.BlockSourceCatalogCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSumApsp.Lang.Lib.Emod
 
 /-!
@@ -133,3 +134,4 @@ theorem program_meets (F : Pre lim Mo V fr) (haV : a ≤ V) :
       (fun q ν => q = ((a/Mo : ℕ) : ℤ) ∧ Kept μ ν fr) := bounded_meets rfl F haV
 
 end ThreeSum.LightOutputDecodeDivide
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

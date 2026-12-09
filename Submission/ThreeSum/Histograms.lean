@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Balancing
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Finset.Prod
@@ -113,3 +114,4 @@ theorem tripleMass_eq_histogram (A : Finset ι) (B : Finset τ) (C : Finset ν)
   split <;> simp_all [Nat.mul_assoc]
 
 end ThreeSum.Histograms
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

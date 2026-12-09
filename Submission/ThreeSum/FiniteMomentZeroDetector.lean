@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Tactic
@@ -112,3 +113,4 @@ theorem modified_det_zero_iff {t : ℕ} (v w : Fin t → ℤ) (a : ℤ)
     sq_eq_zero_iff,sub_eq_zero]
 
 end ThreeSum.FiniteMomentZeroDetector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

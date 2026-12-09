@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryWeightedSum
 import Submission.ThreeSum.LightTernaryDivide
 
@@ -147,3 +148,4 @@ theorem fill_meets
   exact hkeep a ha
 
 end ThreeSum.LightTernaryEulerRow
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

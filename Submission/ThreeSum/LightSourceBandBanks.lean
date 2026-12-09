@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandBankBatch
 import Submission.ThreeSum.SourceBandBankData
 import Submission.ThreeSum.LightSourceOccurrenceArray
@@ -229,3 +230,4 @@ theorem Procs.meets {pMain : ℕ} (C : Procs P pMain)
       hpair hocc hmaps hcandidates hleft hright hspace hword hcover)
 
 end ThreeSum.LightSourceBandBanks
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

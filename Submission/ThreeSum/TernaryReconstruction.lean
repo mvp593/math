@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryEuler
 
 /-!
@@ -103,3 +104,4 @@ theorem frozenInverse_cons {N : ℕ} (i : Fin N) (rest : List (Fin N))
   inverseDigit_eq_sum _ _
 
 end ThreeSum.TernaryReconstruction
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

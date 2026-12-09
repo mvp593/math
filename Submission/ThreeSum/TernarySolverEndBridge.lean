@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryHybridCosts
 
 /-! The public-model boundary for the ternary solver. All statements consume
@@ -103,3 +104,4 @@ theorem endStatement_of_fast_solvers
     hybrid_solves hexec,hybrid_polyNeed hp κ cutoff,hybrid_timeUpTo ht ha hmargin κ cutoff⟩
 
 end ThreeSum.TernarySolverEndBridge
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

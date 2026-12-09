@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandCandidatesRow
 import Submission.ThreeSum.BandCandidateRowsMemory
 
@@ -107,3 +108,4 @@ def program (mode : Mode) : Program :=
   [body 1,LightBandCandidatesRow.body 2,LightBandCandidatesCell.body mode]
 
 end ThreeSum.LightBandCandidatesTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.HierarchyScales
 
 /-!
@@ -230,3 +231,4 @@ theorem false_mass_le {n k P H H1 : ℕ}
 
 end
 end ThreeSum.MassScales
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

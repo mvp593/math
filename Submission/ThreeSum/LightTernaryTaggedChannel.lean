@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernarySignedLayout
 import Submission.ThreeSum.LightTernaryProductChannel
 
@@ -73,3 +74,4 @@ theorem meets {pMain pOffset pProduct src n J a b dst U : ℕ}
 def program : Program := [body 1 2,offsetBody,LightTernaryProductChannel.body]
 
 end ThreeSum.LightTernaryTaggedChannel
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

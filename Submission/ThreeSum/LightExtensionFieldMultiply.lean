@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionMultiplyTable
 import Submission.ThreeSum.TernaryExtensionSeedSemantics
 
@@ -33,3 +34,4 @@ theorem actual_quotient_spec (C : LightExtensionQuotientPredicate.Layout)
   exact ⟨hs.1,LightPairSearch.first_le _ _,hs.2⟩
 
 end ThreeSum.LightExtensionFieldMultiply
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

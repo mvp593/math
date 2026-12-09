@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColorParameters
 import Submission.ThreeSum.SharedReportingCostBounds
 
@@ -54,3 +55,4 @@ theorem wordBudget_powerBound : PowerBound wordBudget 0 :=
 
 end
 end ThreeSum.LightColorParametersCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -132,3 +133,4 @@ theorem meets {X : Inputs} {C : Config} [Fact C.p.Prime] {D : Family C} {lim : L
   exact ⟨hσ.1,ν,hprepared,hσ.2⟩
 
 end ThreeSum.LightWeightedGlobalPrefixStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

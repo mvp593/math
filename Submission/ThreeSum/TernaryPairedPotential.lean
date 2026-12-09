@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryPairedSupport
 import Submission.ThreeSum.TernaryOriginalRowMenu
 import Submission.ThreeSum.TernaryCoverUniformRank
@@ -139,3 +140,4 @@ theorem rowWeight_le {ι : Type*} [Fintype ι] {Λ : ℕ}
   minorWeight_le _ b (fun i j => hA _ _)
 
 end ThreeSum.TernaryPairedPotential
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

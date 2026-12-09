@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverTransport
 import Submission.ThreeSum.LocalCoverMatrix
 import Submission.ThreeSum.WeightEnumeration
@@ -163,3 +164,4 @@ theorem program_meets {lim : Light.Limits} {d : ℕ}
   simpa only [List.getElem_map,indices] using he
 
 end ThreeSum.LightLocalCoverSchedule
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

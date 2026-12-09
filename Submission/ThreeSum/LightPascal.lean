@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Mathlib.Data.Nat.Choose.Bounds
 
@@ -170,3 +171,4 @@ theorem buildTime_bound (L : ℕ) : buildTime L ≤ 1000*(L+1)^2 := by
   nlinarith
 
 end ThreeSum.LightPascal
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

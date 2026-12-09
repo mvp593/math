@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoefficientCodes
 import Submission.ThreeSum.TernaryExtensionProductSemantics
 
@@ -51,3 +52,4 @@ theorem decode_field_code {f : (ZMod p)[X]} (hf : f.Monic) (code : Fin (p^f.natD
   exact h.symm
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

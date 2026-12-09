@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSubsetEnumerationSetup
 
 /-!
@@ -174,3 +175,4 @@ theorem program_meets {L cut dst powers d : ℕ} {μ : ℕ → ℤ}
   meets rfl rfl hw hspace hword hcut hdst hpowers hd
 
 end ThreeSum.LightDownsetEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

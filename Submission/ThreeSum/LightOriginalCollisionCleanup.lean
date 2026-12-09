@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightDeletedTwoSum
 import Submission.ThreeSum.TernaryOriginalCollisions
 
@@ -255,3 +256,4 @@ def program_meets {lim : Limits} {keyBase n hist q out valuesBase scanBase scanN
     (targetN := targetN) (powers := powers) (W := W) (L := L) (U := U) (d := d) sign rfl rfl rfl rfl rfl rfl
 
 end ThreeSum.LightOriginalCollisionCleanup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

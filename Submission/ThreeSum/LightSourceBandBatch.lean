@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandStep
 
 /-! # Actual once-per-original-band histogram and bucket loop -/
@@ -90,3 +91,4 @@ theorem time_bound (n g p m U D : ℕ) (hg : 0 < g) :
   nlinarith
 
 end ThreeSum.LightSourceBandBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

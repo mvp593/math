@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandCandidateRowsMemory
 import Submission.ThreeSum.BandPartition
 
@@ -180,3 +181,4 @@ theorem three_lifts_bound {A B C : Family} {n g m : ℕ}
   nlinarith
 
 end ThreeSum.BandRawA
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

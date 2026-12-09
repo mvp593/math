@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryWantedCanonical
 
 namespace ThreeSum.LightTernaryWantedBatch
@@ -121,3 +122,4 @@ theorem program_meets {P R S C V work J d targetBase positionBase n dst : ℕ}
     exact ⟨rfl,written,kept⟩
 
 end ThreeSum.LightTernaryWantedBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

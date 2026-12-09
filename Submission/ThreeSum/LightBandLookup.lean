@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BinarySearch
 import Submission.ThreeSum.LightSubsetAddress
 
@@ -209,3 +210,4 @@ theorem program_meets {a b n powers W L d : ℕ} {x : ℤ}
   meets rfl rfl μ lo hi hw ha hb hspace hword hreadLo hreadHi hpowers hsorted hL hn hd
 
 end ThreeSum.LightBandLookup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

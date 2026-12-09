@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.HashFamily
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
@@ -125,3 +126,4 @@ theorem removed_mass_bound (f : Ω → ℕ) (bad : Finset Ω) (B : ℕ)
 end Caps
 
 end ThreeSum.TernaryCoverMoments
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryExtensionDecoded
 
 /-! Literal base-p coefficient codes enumerate every polynomial candidate. -/
@@ -72,3 +73,4 @@ theorem exists_irreducible_code (d : ℕ) (hd : 0<d) :
   simpa only [monicOfCode,coefficientVector_code] using ha
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

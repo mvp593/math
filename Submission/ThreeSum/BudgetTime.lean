@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.UniformStageBounds
 import Submission.EndStatement
 
@@ -116,3 +117,4 @@ theorem solvedInTime_of_program_contract (Q : EndStatement.Problem)
   exact ⟨P, w, T, time_endStatementBigO_of_eventually_le_compiledBudget hcost, hcorrect⟩
 
 end ThreeSum.BudgetTime
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

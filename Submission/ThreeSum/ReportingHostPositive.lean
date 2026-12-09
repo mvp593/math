@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingCatalogExpand
 import Submission.ThreeSum.ReportingHostFrontier
 
@@ -96,3 +97,4 @@ theorem parentWork_le {h J k t : ℕ} (I : Finset (RawItem h J α β γ)) (hk : 
     (LightReportingCatalogExpand.time_bound hk ht)
 
 end ThreeSum.ReportingHostPositive
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

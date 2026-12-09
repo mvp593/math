@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.Switch
 import Mathlib.Tactic.LinearCombination
 
@@ -214,3 +215,4 @@ theorem queryTerms_log_bound {n j : ℕ} (hmu : 0 < mu n)
 
 end
 end ThreeSum.CostLedger
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

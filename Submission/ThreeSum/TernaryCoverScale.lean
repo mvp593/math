@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCoverCapParameters
 import Submission.ThreeSum.LocalCoverBounds
 import Mathlib.Data.Nat.Log
@@ -333,3 +334,4 @@ theorem polynomial_carry_representation (c d b : ℕ)
     (radixLength (scale 40000000000 c d) n) : ℝ)).trans hn
 
 end ThreeSum.TernaryCoverScale
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

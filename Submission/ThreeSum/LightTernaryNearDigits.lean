@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryRank
 
 /-! Actual canonical query digits and all-active Euler flags. -/
@@ -100,3 +101,4 @@ theorem meets {pMain pDigit pErase N m powers caps active d : ℕ}
     light_side
 
 end ThreeSum.LightTernaryNearDigits
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

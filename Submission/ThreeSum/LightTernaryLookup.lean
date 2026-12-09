@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandLookup
 import Submission.ThreeSum.LightTernaryCell
 
@@ -157,3 +158,4 @@ theorem time_bound (L : ℕ) : time L ≤ 600 * (L+1) := by
   omega
 
 end ThreeSum.LightTernaryLookup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

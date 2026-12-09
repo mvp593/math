@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceFiniteInputs
 
 /-! # Read source controls from the actually constructed local-cover header -/
@@ -39,3 +40,4 @@ theorem source_controls {μ : ℕ → ℤ} {free h J : ℕ} (H : LightCoverKeyDa
         LightLocalCoverMetadata.values,maps,candidates,leftCounts,rightCounts] using h 15 (by omega)
 
 end ThreeSum.EncodedColorCoverData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

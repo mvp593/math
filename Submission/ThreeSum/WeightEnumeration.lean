@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LocalHashMoments
 import Mathlib.Data.List.Range
 
@@ -207,3 +208,4 @@ theorem localSchedule_eq_radix (h : ℕ) :
   rw [localWeights_eq_range]
 
 end ThreeSum.WeightEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

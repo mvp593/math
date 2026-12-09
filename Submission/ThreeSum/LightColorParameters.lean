@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ColorParameters
 import Submission.ThreeSum.LightSmallDivide
 import Submission.ThreeSum.LightArray
@@ -144,3 +145,4 @@ theorem parameter_meets (ht : t < count W)
   simpa only [fields_parameter] using program_meets hw hspace hword hd
 
 end ThreeSum.LightColorParameters
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

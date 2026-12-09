@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernarySourceHost
 import Submission.ThreeSum.LightTernaryParallelBudget
 namespace ThreeSum.LightTernarySourceHostBudget
@@ -38,3 +39,4 @@ theorem time_bound (xs ys zs : List ℤ) (hxy : ys.length=xs.length) (hxz : zs.l
   change _≤4000*(J+1)*(xs.length^J+xs.length+1)+_+_+500
   omega
 end ThreeSum.LightTernarySourceHostBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

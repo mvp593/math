@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryExtensionSeedSemantics
 import Submission.ThreeSum.LightTernaryAppendKeys
 import Submission.ThreeSum.TernarySignedLayout
@@ -82,3 +83,4 @@ theorem append_original_key (hf : f.Monic) (hd : 0<f.natDegree) {r J : ℕ}
   rw [physical_original_hash hf hd J x y raw z c hz hzNonneg hc]
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

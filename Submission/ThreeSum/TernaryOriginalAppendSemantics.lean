@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryOriginalKeyCodes
 import Submission.ThreeSum.TernaryOriginalCollisions
 
@@ -67,3 +68,4 @@ theorem collision_count {B : Type*} [Fintype B] [DecidableEq B] {r Λ : ℕ}
   tauto
 
 end ThreeSum.TernaryOriginalAppendSemantics
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixCatalog
 
 /-! # Suffix catalog construction computes its own physical table stride -/
@@ -107,3 +108,4 @@ theorem time_bound {W V cut offset n : ℕ} (hfit : offset+V ≤ W) (hcut : cut 
   nlinarith
 
 end ThreeSum.LightReportingSuffixCatalogSetup
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

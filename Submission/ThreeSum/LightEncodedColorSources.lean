@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorWantedData
 import Submission.ThreeSum.EncodedColorCoverData
 import Submission.ThreeSum.LightSourceFinitePrepared
@@ -159,3 +160,4 @@ theorem program_meets {μ : ℕ → ℤ} {free bv be cv ce g p M h J cut U : ℕ
   exact ⟨sources,cover,EncodedColorWantedData.of_kept hwanted kept le_rfl,kept⟩
 
 end ThreeSum.LightEncodedColorSources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

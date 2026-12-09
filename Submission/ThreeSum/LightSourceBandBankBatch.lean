@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceBandBankStep
 
 /-! # Actual source-bank catalog loop over common padded band indices -/
@@ -118,3 +119,4 @@ theorem Procs.meets {pMain : ℕ} (C : Procs P pMain)
     simp
 
 end ThreeSum.LightSourceBandBankBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

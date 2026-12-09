@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.OutputDecodeRecords
 
 /-! # Occurrence-only source-bank indices, with first block most significant -/
@@ -68,3 +69,4 @@ theorem source_code_coordinate (h J k : ℕ) {j : ℕ} (hj : j < J) :
   rfl
 
 end ThreeSum.OutputDecodeOccurrenceCode
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

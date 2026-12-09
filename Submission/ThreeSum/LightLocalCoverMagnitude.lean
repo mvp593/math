@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverLayout
 import Submission.ThreeSum.LocalParameterBounds
 
@@ -93,3 +94,4 @@ theorem bounds (h : ℕ) : Bounds h (magnitude h) := by
       (raise _ (by nlinarith only [hs]))
 
 end ThreeSum.LightLocalCoverMagnitude
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

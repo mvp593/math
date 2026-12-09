@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColorScan
 import Submission.ThreeSum.LightParameterInit
 
@@ -71,3 +72,4 @@ theorem Procs.meets {pMain src n params free colorTime colorDepth d : ℕ}
   exact ⟨hbool,hresult.trans (ColorScan.hit_complete x (width_sufficient n)),hkeep⟩
 
 end ThreeSum.LightColorScanHost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

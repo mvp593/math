@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -164,3 +165,4 @@ def phase {lim : Limits} {depth K H M b drift scale n U seedCount featureBound t
     exact WeightedGlobalArenaPrefixPrepare.prepared_seed I A Q HP h106 hSeed
 
 end ThreeSum.WeightedGlobalArenaPhase
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

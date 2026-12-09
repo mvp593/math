@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPolynomialProductArray
 import Submission.ThreeSum.LightPolynomialProductCheck
 import Submission.ThreeSum.LightPrimeAddArray
@@ -114,3 +115,4 @@ theorem Procs.meets {main aBase bBase hBase fBase rBase productWork sumWork d p 
   rw [keep₂ _ (Or.inl (by omega)),keep₁ _ (Or.inl hi)]
 
 end ThreeSum.LightPolynomialQuotientCheck
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSharedReportingEntry
 import Submission.ThreeSum.SharedReportingBankLayout
 
@@ -201,3 +202,4 @@ theorem program_meets {lim : Limits} {μ : ℕ → ℤ}
   exact (hkeepEntry a ⟨ha,houtside⟩).trans (hkeepSize a ha)
 
 end ThreeSum.LightSharedReportingCell
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

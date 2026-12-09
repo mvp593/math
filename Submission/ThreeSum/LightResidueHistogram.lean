@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightResidues
 import Submission.ThreeSum.LightHistogram
 import Submission.ThreeSum.CyclicFold
@@ -180,3 +181,4 @@ theorem time_bound (n cap U : ℕ) :
   nlinarith
 
 end ThreeSum.LightResidueHistogram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

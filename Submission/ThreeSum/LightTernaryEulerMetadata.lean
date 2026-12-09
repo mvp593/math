@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPredecessorTable
 
 /-! Complete physical row-major Euler metadata, with a runtime active-coordinate mask. -/
@@ -194,3 +195,4 @@ theorem time_bound (N L rows : ℕ) :
     _ = _ := by ring
 
 end ThreeSum.LightTernaryEulerMetadata
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

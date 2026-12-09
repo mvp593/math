@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightZetaCell
 import Submission.ThreeSum.MaskDecode
 import Mathlib.Data.List.GetD
@@ -151,3 +152,4 @@ theorem tableAt_of_setAt {L cut base : ℕ} {μ : ℕ → ℤ}
   rw [hread _ (subsetRank_lt hS),setAt_subsetRank S hS]
 
 end ThreeSum.SourceTableLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

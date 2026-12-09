@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -102,3 +103,4 @@ def groupEquiv (r : ℕ) := Equiv.ofBijective (group maps τ cap I L R row root 
   ⟨group_injective maps τ cap I L R row root r,group_surjective maps τ cap I L R row root r⟩
 
 end ThreeSum.WeightedGlobalArenaPrefixGroups
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

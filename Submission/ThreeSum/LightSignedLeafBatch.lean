@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSignedLeafCell
 import Submission.ThreeSum.MaskDecode
 
@@ -164,3 +165,4 @@ theorem time_bound (W n : ℕ) : time W n ≤ 9400*(W+1)^2*(n+1) := by
   nlinarith
 
 end ThreeSum.LightSignedLeafBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

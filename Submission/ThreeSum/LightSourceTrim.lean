@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceRowFlag
 import Submission.ThreeSum.SourceFlagProduct
 
@@ -244,3 +245,4 @@ theorem time_bound (J L U : ℕ) :
   exact Nat.add_le_add_right (Nat.mul_le_mul_left J (Nat.add_le_add_right hh 250)) 100
 
 end ThreeSum.LightSourceTrim
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

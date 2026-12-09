@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.KaratsubaBounds
 import Submission.ThreeSum.Histograms
 import Mathlib.Data.ZMod.Basic
@@ -171,3 +172,4 @@ theorem padded_folded_correlation {p : ℕ} [NeZero p]
   exact folded_correlation F H r hr
 
 end ThreeSum.CyclicFold
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

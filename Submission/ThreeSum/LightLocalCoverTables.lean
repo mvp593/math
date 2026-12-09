@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightLocalCoverMatrix
 import Submission.ThreeSum.LightLocalCoverSchedule
 import Submission.ThreeSum.BlockCoefficientRows
@@ -106,3 +107,4 @@ theorem Data.gathered_schedule {μ ν : ℕ → ℤ} {h maps hist0 hist1 matrixP
     exact hc.2
 
 end ThreeSum.LightLocalCoverTables
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

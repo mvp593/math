@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightZetaBatch
 import Submission.ThreeSum.LightSubsetEnumerationSetup
 
@@ -202,3 +203,4 @@ theorem time_bound {L cut : ℕ} (hcut : cut ≤ L) :
     _ = _ := by ring
 
 end ThreeSum.LightZetaPass
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

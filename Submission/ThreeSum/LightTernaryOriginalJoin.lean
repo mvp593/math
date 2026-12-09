@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightWantedSetup
 import Submission.ThreeSum.RadixKeyLists
 
@@ -98,3 +99,4 @@ theorem time_bound_of_cap {M NL U D cap : ℕ} {input : ℕ → ℤ}
   simpa only [hl] using he
 
 end ThreeSum.LightTernaryOriginalJoin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

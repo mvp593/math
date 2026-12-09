@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostSuffix
 
 /-!
@@ -145,3 +146,4 @@ theorem time_bound {W V : ℕ} (hV : V ≤ W) : time W V ≤ 9300*(W+1)^2 := by
   nlinarith
 
 end ThreeSum.LightReportingSuffixCell
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

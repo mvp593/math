@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceControlCosts
 
 /-! # Uniform original-size budgets for the finite normalized source host -/
@@ -53,3 +54,4 @@ theorem word_le {NL NR n p U D : ℕ} (hNL : NL ≤ n) (hNR : NR ≤ n) :
   word_mono hNL hNR
 
 end ThreeSum.SourceFiniteCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

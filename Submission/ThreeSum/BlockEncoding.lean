@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockRows
 import Submission.ThreeSum.RawPrefixCounts
 
@@ -234,3 +235,4 @@ theorem rightWeights_choice {h J : ℕ} (P d : ℤ) (C : Finset γ) (c : γ → 
 end Histograms
 
 end ThreeSum.BlockEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

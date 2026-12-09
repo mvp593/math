@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCodeSemantics
 namespace ThreeSum.TernaryAddressDecode
 open TernaryJointType TernaryCodeSemantics
@@ -12,3 +13,4 @@ theorem word_address {N : ℕ} (W : TritWord N) : word N (address W)=W := by
   exact digit_eq W i
 
 end ThreeSum.TernaryAddressDecode
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

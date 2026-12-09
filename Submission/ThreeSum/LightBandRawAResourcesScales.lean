@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandRawAResources
 import Submission.ThreeSum.SharedReportingBankResourceBoundsPolynomial
 import Submission.ThreeSum.LightColorParametersCosts
@@ -104,3 +105,4 @@ theorem poly_need : Light.PolyNeed need := by
 
 end
 end ThreeSum.LightBandRawAResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

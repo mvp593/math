@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingCatalogBatch
 import Submission.ThreeSum.LightReportingFilter
 
@@ -116,3 +117,4 @@ theorem time_bound {h J k t n : ℕ} (hk : k ≤ J) (ht : t ≤ residualSize h J
   nlinarith [Nat.mul_le_mul_right (n+1) hp]
 
 end ThreeSum.LightReportingCatalogLevel
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

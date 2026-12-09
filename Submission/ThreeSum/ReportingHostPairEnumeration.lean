@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPrefixCatalog
 import Submission.ThreeSum.QueryCoordinates
 
@@ -148,3 +149,4 @@ theorem leftAt_mask {L h i : ℕ} (hi : i < L.choose h) :
     List.getElem?_eq_getElem hiE,Option.map_some,Option.getD_some] using he
 
 end ThreeSum.ReportingHostPairEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

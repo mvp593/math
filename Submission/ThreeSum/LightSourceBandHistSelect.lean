@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandPairSlices
 
 /-! # Actual constant-time retained histogram selection with empty padding -/
@@ -137,3 +138,4 @@ theorem meets {pMain : ℕ} (hmain : P[pMain]?=some body)
 def program : Program := [body]
 
 end ThreeSum.LightSourceBandHistSelect
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

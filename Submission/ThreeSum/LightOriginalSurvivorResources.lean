@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOriginalSurvivorPair
 
 noncomputable section
@@ -93,3 +94,4 @@ theorem Resources.run {c : Layout} {lim : Limits} {d U W : ℕ} {μ : ℕ → �
       R.hvalueWord R.hpowers R.hsortedB R.hsortedC R.hL R.hnB R.hnC R.hd
 
 end ThreeSum.LightOriginalSurvivorPair
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

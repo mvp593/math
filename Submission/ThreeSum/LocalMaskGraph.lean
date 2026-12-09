@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightMaskBits
 import Submission.ThreeSum.LightBooleanDot
 import Submission.ThreeSum.LocalGraph
@@ -92,3 +93,4 @@ theorem indexed_edge_iff {L h i j : ℕ}
   simp only [setAt_card hi,setAt_card hj,true_and]
 
 end ThreeSum.LocalMaskGraph
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

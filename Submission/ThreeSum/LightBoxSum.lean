@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightQueryBox
 import Submission.ThreeSum.BoxBounds
 
@@ -196,3 +197,4 @@ theorem time_bound (L n : ℕ) : time L n ≤ 3600*(L+1)^2*(n+1) := by
   nlinarith
 
 end ThreeSum.LightBoxSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

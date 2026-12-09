@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceResidues
 import Submission.ThreeSum.LightHistogram
 
@@ -112,3 +113,4 @@ theorem time_bound (n p m U D : ℕ) :
   nlinarith
 
 end ThreeSum.LightSourceHistogram
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

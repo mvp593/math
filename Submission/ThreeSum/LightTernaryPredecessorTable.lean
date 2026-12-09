@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryPredecessor
 
 /-! Actual strided Euler weight/address metadata for one coordinate. -/
@@ -231,3 +232,4 @@ theorem time_bound (N L n : ℕ) : time N L n≤4000*(N+L+1)^2*(n+1) := by
   nlinarith [hm,hK]
 
 end ThreeSum.LightTernaryPredecessorTable
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

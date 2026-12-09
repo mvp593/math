@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryFrozenQueryStages
 import Submission.ThreeSum.TernaryTransform
 import Submission.ThreeSum.LightTernaryMetadata
@@ -115,3 +116,4 @@ theorem forwardStage_full {N : ℕ} (F : TritWord N→ℤ) :
     (by simp [coords,ht]) F
 
 end ThreeSum.TernaryBankStageModel
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

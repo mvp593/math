@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryCarryApply
 
 /-! Original signed requester initialization composed with literal carry cells. -/
@@ -90,3 +91,4 @@ def procs : Procs program 0 where
   main := rfl
 
 end ThreeSum.LightTernaryOriginalRequester
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

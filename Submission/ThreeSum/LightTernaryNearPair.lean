@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryNearSourceWords
 
 /-! Two actual homogeneous reconstructions followed by their actual pointwise product. -/
@@ -242,3 +243,4 @@ def program_meets {lim : Limits} {N rows out d : ℕ} :=
   meets (lim := lim) (N := N) (rows := rows) (out := out) (d := d) program_main program_library
 
 end ThreeSum.LightTernaryNearPair
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

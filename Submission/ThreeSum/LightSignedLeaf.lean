@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SignedLeaf
 import Submission.ThreeSum.LightStageLookup
 import Submission.ThreeSum.LightSign
@@ -145,3 +146,4 @@ theorem time_bound (W : ℕ) : time W ≤ 5800*(W+1)^2 := by
   nlinarith
 
 end ThreeSum.LightSignedLeaf
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

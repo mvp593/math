@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 import Submission.ThreeSum.TernaryQuery
 
@@ -124,3 +125,4 @@ theorem program_inverse_meets {μ : ℕ → ℤ} {a0 a1 a2 U : ℕ}
   inverse_meets rfl q f hw h0 h1 h2 hr0 hr1 hr2 hf hword
 
 end ThreeSum.LightTernaryCell
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.HashFamily
 import Submission.ThreeSum.LocalGraph
 import Submission.ThreeSum.LocalCoverBounds
@@ -333,3 +334,4 @@ theorem local_schedule_representation_cap (h : ℕ) (target : LocalField h × Lo
   simpa only [localSchedule_length] using hs (localSchedule h)
 
 end ThreeSum.LocalHashMoments
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

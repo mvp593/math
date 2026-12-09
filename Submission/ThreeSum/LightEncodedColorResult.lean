@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.EncodedColorSourceRetention
 
 /-! # Write the compact selected-color result after all retained source data -/
@@ -77,3 +78,4 @@ theorem program_meets {prime cover wanted controls bank out len p : ℕ} {μ : �
   meets rfl hw hprime hcover hwanted hcontrols hbank hspace hlen hp
 
 end ThreeSum.LightEncodedColorResult
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

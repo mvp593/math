@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryCanonicalDictionaries
 import Submission.ThreeSum.TernaryWantedRadix
 
@@ -147,3 +148,4 @@ theorem source_tuple_fiber_cap (right : Bool)
   TernaryWantedRadix.wantedOutputs_length_le _ _ _ (local_native_cap right maps B hp) J x
 
 end ThreeSum.TernaryCanonicalFibers
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

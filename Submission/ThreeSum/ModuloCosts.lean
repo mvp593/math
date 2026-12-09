@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ModuloRuntime
 import Submission.ThreeSum.LightBalancedOffset
 
@@ -60,3 +61,4 @@ theorem balance_time_bound (p : ℕ) :
     (time_with_linear_bound (Nat.clog 2 p) 226)
 
 end ThreeSum.ModuloCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -105,3 +106,4 @@ theorem query_max_bound {m : ℕ} (f g : Config) (hT : f.T=bankCut m) :
   exact hsup _ (fun Q hQ => (Finset.mem_filter.mp hQ).2)
 
 end ThreeSum.WeightedPreparedBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

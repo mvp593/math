@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SharedReportingBankMemory
 import Submission.ThreeSum.LightSwitchDepth
 
@@ -134,3 +135,4 @@ theorem Built.append {μ ν : ℕ → ℤ} {record base h J i : ℕ}
   · exact ⟨hi,Hnew⟩
 
 end ThreeSum.SharedReportingBankLevels
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

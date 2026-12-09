@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColorIndex
 import Submission.ThreeSum.LightSubsetAddress
 
@@ -117,3 +118,4 @@ theorem time_bound (W n : ℕ) : time W n ≤ 600*(W+1)*(n+1) := by
   nlinarith
 
 end ThreeSum.LightColorArray
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

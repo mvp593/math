@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBalancedOffset
 import Submission.ThreeSum.LightModuloCounts
 
@@ -224,3 +225,4 @@ theorem time_bound (p nLeft nRight U : ℕ) :
     _ = _ := by unfold LightCapacity.time; ring
 
 end ThreeSum.LightOriginalOffset
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

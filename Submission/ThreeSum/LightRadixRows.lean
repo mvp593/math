@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.RadixKeyLists
 import Submission.ThreeSum.LightReportingAffine
 
@@ -145,3 +146,4 @@ theorem time_bound_product (m n : ℕ) (hn : 0 < n) : time m n ≤ 130*m*n+20 :=
   nlinarith
 
 end ThreeSum.LightRadixRows
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

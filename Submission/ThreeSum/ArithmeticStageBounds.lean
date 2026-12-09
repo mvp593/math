@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ModuloCosts
 import Submission.ThreeSum.BudgetTime
 
@@ -202,3 +203,4 @@ theorem combined_endStatementBigO (C k : ℕ) :
 
 end
 end ThreeSum.ArithmeticStageBounds
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

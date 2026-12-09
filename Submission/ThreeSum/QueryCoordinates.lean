@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightWeightedEnumeration
 import Submission.ThreeSum.MaskDifference
 import Submission.ThreeSum.MaskDecode
@@ -256,3 +257,4 @@ theorem output_missingSets {W : ℕ} (Q : Finset (Fin W)) (k : ℕ) :
   exact (List.sum_toFinset (fun a => 2^a) hn).symm
 
 end ThreeSum.QueryCoordinates
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

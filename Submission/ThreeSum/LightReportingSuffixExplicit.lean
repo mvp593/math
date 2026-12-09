@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixSum
 import Submission.ThreeSum.LightExplicitSum
 
@@ -182,3 +183,4 @@ theorem time_bound {W c t : ℕ} (ht : t ≤ W+1) :
   nlinarith
 
 end ThreeSum.LightReportingSuffixExplicit
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

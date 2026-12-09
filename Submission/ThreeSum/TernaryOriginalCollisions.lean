@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryOriginalRowMenu
 
 /-! Literal collisions of ORIGINAL source records. Both orientations of a
@@ -80,3 +81,4 @@ theorem sum_nextCollisions_bound {Λ : ℕ} (ℓ : E →ₗ[K] K) (hℓ : ℓ �
     _ = _ := by simp [S,C,Nat.mul_comm]
 
 end ThreeSum.TernaryOriginalCollisions
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

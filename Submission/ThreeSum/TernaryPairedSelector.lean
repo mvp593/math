@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Tactic
 
 /-! Simultaneous exact normalized selection. A zero upper normalizer is
@@ -82,3 +83,4 @@ theorem exists_cross_multiplied (S : Finset Ω) (hS : S.Nonempty)
   exact_mod_cast hm
 
 end ThreeSum.TernaryPairedSelector
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

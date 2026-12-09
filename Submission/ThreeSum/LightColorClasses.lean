@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightColorArray
 import Submission.ThreeSum.ColorClassLists
 
@@ -159,3 +160,4 @@ theorem time_bound (W n : ℕ) : time W n ≤ 1200*(W+1)*(n+1) := by
   nlinarith
 
 end ThreeSum.LightColorClasses
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

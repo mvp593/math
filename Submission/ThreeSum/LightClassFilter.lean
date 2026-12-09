@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightArray
 
 /-!
@@ -143,3 +144,4 @@ theorem program_meets {src colors dst n want U : ℕ} {scale : ℤ} {μ : ℕ �
   meets rfl x color hw h3 hsrc hcolors hspace hwant hscale hU hread hcolorRead hcolorLt hbound
 
 end ThreeSum.LightClassFilter
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

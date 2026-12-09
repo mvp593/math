@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryEulerMetadata
 import Submission.ThreeSum.LightTernaryEulerMemo
 import Submission.ThreeSum.TernaryPartialEuler
@@ -259,3 +260,4 @@ theorem near_index_correct {N nn T : ℕ} (Q R : TritWord N)
   exact (LightTernaryPredecessor.code_canonical R fi hd).symm
 
 end ThreeSum.TernaryPhysicalEuler
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandRawARow
 
 /-! # Append the actual A band of one flagged owner record -/
@@ -122,3 +123,4 @@ theorem meets {pMain pRow pCopy pFill : ℕ}
     omega
 
 end ThreeSum.LightBandRawAStep
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPolynomialProductCheck
 import Submission.ThreeSum.LightCoefficientDecode
 
@@ -102,3 +103,4 @@ theorem Procs.meets {main d e p u v powers target hBase gBase : ℕ}
   rw [keep₂ _ (Or.inl (by omega)),keep₁ _ (Or.inl hi)]
 
 end ThreeSum.LightExtensionFactorCheck
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightWantedRow
 import Submission.ThreeSum.WantedPairs
 
@@ -150,3 +151,4 @@ theorem program_meets {keys offsets flat NR M dst n d : ℕ} {μ : ℕ → ℤ}
   meets rfl rfl left right hright n d μ hw hkeys hoffsets hflat hspace hd hleft hread H
 
 end ThreeSum.LightWantedJoin
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

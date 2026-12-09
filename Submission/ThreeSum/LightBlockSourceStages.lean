@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceStages
 import Submission.ThreeSum.LightBlockSourceBuild
 import Submission.ThreeSum.BlockSourceTableLayout
@@ -126,3 +127,4 @@ theorem meets_right {β : Type*} [Fintype β] [DecidableEq β] {pMain : ℕ}
   exact run.mono le_rfl (fun _ _ h => ⟨h.1,h.2.2⟩)
 
 end ThreeSum.LightBlockSourceStages
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

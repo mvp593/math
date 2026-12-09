@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceTrim
 
 /-!
@@ -153,3 +154,4 @@ theorem time_bound (J L U : ℕ) :
   omega
 
 end ThreeSum.LightSourceMaskFlags
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

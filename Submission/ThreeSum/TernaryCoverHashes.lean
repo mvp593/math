@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.HashFamily
 import Mathlib.Tactic.LinearCombination
 
@@ -184,3 +185,4 @@ theorem projection_injective_on_sum {a b x y x' y' : K} (hab : a ≠ b)
   exact ⟨hx, by simpa [hx] using hsum⟩
 
 end ThreeSum.TernaryCoverHashes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

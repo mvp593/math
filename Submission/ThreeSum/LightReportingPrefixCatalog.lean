@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingPrefixArrays
 import Submission.ThreeSum.ReportingHostPrefixOrder
 import Submission.ThreeSum.ReportingHostRelocation
@@ -179,3 +180,4 @@ theorem program_meets {μ : ℕ → ℤ}
     exact (hkeepCatalog i (by omega)).trans (hkeepArrays i hi)
 
 end ThreeSum.LightReportingPrefixCatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

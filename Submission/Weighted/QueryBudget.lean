@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Weighted.PreparedWanted
 import Submission.Weighted.Schedule
 import Submission.Weighted.Parameters
@@ -123,3 +124,4 @@ theorem actual_query_time_bound {m L : ℕ} (Q : TritWord (fixedLength m))
       ring
 
 end ThreeSum.WeightedQueryBudget
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

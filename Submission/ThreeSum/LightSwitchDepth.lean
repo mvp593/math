@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSwitch
 import Submission.ThreeSum.LightSmallDivide
 
@@ -46,3 +47,4 @@ theorem time_bound (J : ℕ) : time J ≤ 260*J+90 := by
   omega
 
 end ThreeSum.LightSwitchDepth
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

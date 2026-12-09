@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.WeightedModuli
 import Submission.ThreeSum.ModuloCounts
 
@@ -142,3 +143,4 @@ theorem count_congr {q nA nB nC : ℕ} {a a' b b' c c' : ℕ → ℤ}
   simp only [difference, ha _ ht.1, hb _ ht.2.1, hc _ ht.2.2]
 
 end ThreeSum.WeightedScore
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

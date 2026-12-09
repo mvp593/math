@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryReconstruction
 import Submission.ThreeSum.TernaryNearEnumeration
 import Submission.ThreeSum.TernaryNearBankEnumeration
@@ -130,3 +131,4 @@ theorem work_gibbs_counts {N : ℕ} (T : ℕ) (coords : List (Fin N))
         (1+z+z^2)^digitCount (capWord coords R) 2 := by ring
 
 end ThreeSum.TernaryFrozenQueryCost
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

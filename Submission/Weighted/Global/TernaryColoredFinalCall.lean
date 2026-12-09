@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -94,3 +95,4 @@ theorem final_call {lim : Limits} {d M n Hdet K : ℕ}
   exact ⟨by simpa using hret.1,hret.2⟩
 
 end ThreeSum.WeightedGlobalColoredFinalCall
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

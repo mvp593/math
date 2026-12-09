@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOriginalSurvivors
 import Submission.ThreeSum.LightReportingGather
 
@@ -163,3 +164,4 @@ theorem program_meets {keyBase n hist q out valuesBase scanBase scanN targetBase
     exact H x hf
 
 end ThreeSum.LightOriginalSurvivorStage
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

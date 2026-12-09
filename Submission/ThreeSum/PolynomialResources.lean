@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.StageBounds
 import Submission.ThreeSumApsp.Lang.Tasks
 
@@ -85,3 +86,4 @@ theorem polyNeed_of_separate_envelopes {need : ℕ → ℕ → Light.Need}
 
 end
 end ThreeSum.PolynomialResources
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

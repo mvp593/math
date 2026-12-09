@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceFiniteData
 
 /-! # Preservation of the original finite normalization and incidence data -/
@@ -53,3 +54,4 @@ theorem Normalized.keep {μ ν : ℕ → ℤ} {av ae bv be cv ce tables rec vals
       omega
 
 end ThreeSum.SourceFiniteData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

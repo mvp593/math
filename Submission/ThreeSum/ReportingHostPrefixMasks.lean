@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPairEnumeration
 import Submission.ThreeSum.RadixKeyLists
 import Submission.ThreeSum.BlockMaskLayout
@@ -135,3 +136,4 @@ theorem maskPair_injective {h J k : ℕ} (hk : k ≤ J) :
       dif_pos i.isLt,rightRows,i.isLt,ite_true,dite_true] using hh
 
 end ThreeSum.ReportingHostPrefixMasks
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

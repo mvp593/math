@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightMaskErase
 import Submission.ThreeSum.LightMaskBits
 
@@ -129,3 +130,4 @@ theorem digit_time_bound (W : ℕ) : digitTime W ≤ 400*(W+1) := by
   omega
 
 end ThreeSum.LightTernaryCodes
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryExtensionCandidates
 
 /-! Exact bounded factor and quotient relations used by exhaustive machine searches. -/
@@ -101,3 +102,4 @@ theorem remainderRelation_exists {f : (ZMod p)[X]} (hf : f.Monic)
   exact (modByMonic_add_div z f).symm
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

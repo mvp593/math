@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSubsetSetup
 import Submission.ThreeSum.LocalCoverBounds
 
@@ -198,3 +199,4 @@ theorem time_bound (h : ℕ) : time h ≤ 1700*(512*h+1)^2 := by
   nlinarith
 
 end ThreeSum.LightLocalCounts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

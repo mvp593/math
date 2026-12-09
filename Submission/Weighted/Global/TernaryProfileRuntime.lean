@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -75,3 +76,4 @@ theorem hybrid_time_target (P : Profile κ) :
     (by norm_num [exponent]) (by norm_num [exponent]) κ P.cutoff
 
 end ThreeSum.WeightedGlobalConcreteProfile.Profile
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryExtensionRelations
 
 /-! Physical coefficient decoding agrees with the actual quotient-field basis. -/
@@ -44,3 +45,4 @@ theorem quotient_product_of_relation {f : (ZMod p)[X]} (hf : f.Monic)
     remainderRelation_correct hf (coefficients hf x) (coefficients hf y) h r hr
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

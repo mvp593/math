@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSortedBands
 
 /-!
@@ -86,3 +87,4 @@ theorem program_meets {a b c nA nB nC dst U d : ℕ} {μ : ℕ → ℤ}
   program_procs.meets A B C hw ha hb hc hspace hword hd hA hB hC hAU hBU hCU
 
 end ThreeSum.LightHeaderBands
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

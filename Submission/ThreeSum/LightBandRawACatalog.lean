@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBandCandidates
 import Submission.ThreeSum.LightBandRawA
 import Submission.ThreeSum.LightHeaderBands
@@ -170,3 +171,4 @@ theorem time_bound (a b c g : ℕ) :
   nlinarith
 
 end ThreeSum.LightBandRawACatalog
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

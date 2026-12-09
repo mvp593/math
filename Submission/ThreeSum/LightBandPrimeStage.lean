@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BandPrimeCostBounds
 import Submission.ThreeSum.BandRawAFinite
 import Submission.ThreeSum.SourceBandCosts
@@ -120,3 +121,4 @@ theorem program_meets (A B C : Family)
       hcount hbudget hvaluesA hvaluesB hvaluesC
 
 end ThreeSum.LightBandPrimeStage
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

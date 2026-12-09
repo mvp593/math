@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceRetainedProgram
 import Submission.ThreeSum.BlockSourceSharing
 
@@ -43,3 +44,4 @@ theorem work_le_encoderCount (n : ℕ) :
     _ ≤ _ := Nat.mul_le_mul_left _ he
 
 end ThreeSum.BlockSourceStageCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

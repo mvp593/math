@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSourceRetainedStages
 import Submission.ThreeSum.LightBlockSourceStages
 
@@ -125,3 +126,4 @@ theorem meets_right {β : Type*} [Fintype β] [DecidableEq β] {pMain : ℕ}
   exact run
 
 end ThreeSum.LightBlockSourceRetainedStages
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

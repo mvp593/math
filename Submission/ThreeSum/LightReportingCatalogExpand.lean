@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingCatalogLevel
 import Submission.ThreeSum.LightBlockChildrenIndexed
 
@@ -185,3 +186,4 @@ theorem time_bound {h J k t : ℕ} (hk : k < J) (ht : t ≤ residualSize h J (k+
   nlinarith
 
 end ThreeSum.LightReportingCatalogExpand
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

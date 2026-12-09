@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.ReportingHostPositive
 
 /-! # Exact ordered accumulation for the actual multi-parent reporting loop -/
@@ -61,3 +62,4 @@ theorem parentAt_valid {h J k i : ℕ} (q : GlobalOutput h J)
   exact hp _ (List.getElem_mem hi)
 
 end ThreeSum.ReportingHostPositiveBatch
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightEncodedColorPrime
 
 /-! # Actual finite budgets of the retained common-prime stage -/
@@ -91,3 +92,4 @@ theorem scheduled_modulus_guard {n : ℕ} {A B C : List ℤ}
   exact BandPrimeScales.modulus_guard _ _ _ _ hR
 
 end ThreeSum.EncodedColorPrimeCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

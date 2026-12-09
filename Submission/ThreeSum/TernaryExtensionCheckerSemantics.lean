@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryProductCheckerExact
 import Submission.ThreeSum.LightExtensionQuotientPredicate
 import Submission.ThreeSum.LightExtensionFactorPredicate
@@ -77,3 +78,4 @@ theorem irreducible_code_iff {d c : ℕ} (hd : 0<d) :
     simpa only [monicOfCode,coefficientVector_code] using hh
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryQueryPlan
 import Submission.ThreeSum.TernaryNearCanonical
 
@@ -163,3 +164,4 @@ def program_meets {N out bankValues caps d : ℕ} :=
     (bankValues := bankValues) (caps := caps) (d := d) program_main program_library
 
 end ThreeSum.LightTernaryPreparedWanted
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

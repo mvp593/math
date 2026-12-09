@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSubsetEnumeration
 
 /-!
@@ -214,3 +215,4 @@ theorem program_meets {W powers U L k pref dst d : ℕ} {weights : ℕ → ℕ} 
   meets rfl hw hspace hword L k pref dst μ hL hk hprefix hdst hpowers d hd
 
 end ThreeSum.LightWeightedEnumeration
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

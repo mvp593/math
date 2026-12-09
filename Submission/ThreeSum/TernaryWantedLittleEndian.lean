@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWantedCanonicalPairs
 namespace ThreeSum.TernaryWantedLittleEndian
 open TernaryWantedRadix
@@ -67,3 +68,4 @@ theorem wanted_word_address {p : ℤ} (raws : List ℤ) (localWords : ℕ → Li
   simp
 
 end ThreeSum.TernaryWantedLittleEndian
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

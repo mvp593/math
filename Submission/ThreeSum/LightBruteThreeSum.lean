@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightOriginalTripleScan
 import Submission.ThreeSum.OriginalThreeSum
 
@@ -97,3 +98,4 @@ theorem solves : Solves s3Task program 3 (fun n _ => time n) need := by
   exact he
 
 end ThreeSum.LightBruteThreeSum
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

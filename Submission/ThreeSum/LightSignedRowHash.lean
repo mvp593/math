@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingAffine
 import Submission.ThreeSum.LightNaturalDot
 
@@ -97,3 +98,4 @@ def procs : Procs program 0 where
   divideBody := rfl
 
 end ThreeSum.LightSignedRowHash
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

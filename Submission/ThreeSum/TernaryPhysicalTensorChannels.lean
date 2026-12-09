@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWeightChannels
 import Submission.ThreeSum.TernaryPairedTensor
 
@@ -46,3 +47,4 @@ theorem fourth_tensor_on_physical_records {N : ℕ} (S : Finset ι) (T : Finset 
   exact (sum_records S T left right Q (fun x => L x.1 a*L x.1 b*R x.2 c*R x.2 d)).symm
 
 end ThreeSum.TernaryPhysicalTensorChannels
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

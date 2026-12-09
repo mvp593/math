@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixSetup
 
 /-! # The actual local box construction is charged to the suffix binomial layer -/
@@ -72,3 +73,4 @@ theorem block_setup_time_le_layer {h J k cut : ℕ} (hk : k ≤ J)
     _ = _ := by rw [suffix_width_eq]
 
 end ThreeSum.ReportingHostSuffixCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

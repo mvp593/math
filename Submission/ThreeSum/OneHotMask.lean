@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.GlobalEncoding
 import Submission.ThreeSum.MaskErase
 
@@ -117,3 +118,4 @@ theorem eval_rawRight {h L : ℕ}
   by_cases hi : i ∈ s <;> simp [LocalGraph.rightWord, hi]
 
 end ThreeSum.OneHotMask
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

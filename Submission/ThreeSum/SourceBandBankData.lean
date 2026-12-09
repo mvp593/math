@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.SourceBandBankLayout
 
 /-! # Retained common-band source catalog with one occurrence table -/
@@ -62,3 +63,4 @@ theorem Stored.heads_read {μ : ℕ → ℤ} {fL fR : ℕ → ℤ}
     by simpa [header] using H.heads.getD (i := 4) (by simp [header]) 0⟩
 
 end ThreeSum.SourceBandBankData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

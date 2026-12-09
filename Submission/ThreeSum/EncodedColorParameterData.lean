@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightParameterInit
 import Submission.ThreeSum.ColorParameters
 
@@ -42,3 +43,4 @@ theorem color_reads {μ : ℕ → ℤ} {row W : ℕ} {color : Coloring.Parameter
   · simpa [ColorParameters.fields] using h 5 (by omega)
 
 end ThreeSum.EncodedColorParameterData
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

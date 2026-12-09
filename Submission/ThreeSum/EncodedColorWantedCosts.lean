@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightEncodedColorWantedSources
 
 /-! # Numeric envelopes for the actually balanced wanted records -/
@@ -101,3 +102,4 @@ theorem word_mono {P P' M h J U len len' : ℕ} (hP : P ≤ P') (hlen : len ≤ 
   gcongr
 
 end ThreeSum.EncodedColorWantedCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

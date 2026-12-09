@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightResidues
 import Submission.ThreeSum.LightReportingAffine
 import Submission.ThreeSum.RawAKeyLists
@@ -128,3 +129,4 @@ theorem time_bound (n U : ℕ) : time n U ≤ 220*(n+1)*(Nat.log 2 (U+1)+1) := b
   nlinarith
 
 end ThreeSum.LightRawAKeys
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

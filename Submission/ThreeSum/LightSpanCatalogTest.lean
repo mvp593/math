@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSpanCatalogStep
 import Submission.ThreeSum.TernaryOriginalSpanCatalog
 
@@ -182,3 +183,4 @@ theorem time_bound (J n : ℕ) : time J n≤300*(n+1)*(J+1) := by
 def program : Program := [body 1,LightSpanRowEqual.body]
 
 end ThreeSum.LightSpanCatalogTest
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

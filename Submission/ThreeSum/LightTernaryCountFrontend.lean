@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightTernaryGroupBankResources
 import Submission.ThreeSum.LightTernaryWantedRows
 
@@ -207,3 +208,4 @@ theorem weighted_count_spec {lim : Limits} {P : Program}
   exact LightTernaryFrozenQuery.stageValue_count (f (group j)) (g (group j)) (hf j hj) (hg j hj) (Q j) (hQ j hj)
 
 end ThreeSum.LightTernaryCountFrontend
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

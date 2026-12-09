@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightBlockSourceCatalog
 import Submission.ThreeSum.SourceBandPairSlices
 import Submission.ThreeSum.BlockSourceCatalogCosts
@@ -94,3 +95,4 @@ theorem At.decoded {μ : ℕ → ℤ} {fL fR : ℕ → ℤ} {base NL NR g h J cu
   LightBlockSourceCatalog.Stored.decoded H hk
 
 end ThreeSum.SourceBandBankLayout
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

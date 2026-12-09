@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryWantedCanonical
 import Submission.ThreeSum.TernaryAddresses
 
@@ -75,3 +76,4 @@ theorem encode_append_address (L : ℕ) (localWords : ℕ → List ℕ) (digits 
     simp [blockWords,List.append_assoc]
 
 end ThreeSum.TernaryWantedCanonicalPairs
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

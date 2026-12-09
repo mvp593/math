@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightExtensionFactorCheck
 
 namespace ThreeSum.LightExtensionFactorPredicate
@@ -144,3 +145,4 @@ def procs : Procs program 0 where
     rawBody := rfl,digitBody := rfl,divideBody := rfl }
 
 end ThreeSum.LightExtensionFactorPredicate
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

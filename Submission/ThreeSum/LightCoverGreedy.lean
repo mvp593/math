@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightCoverSelect
 import Submission.ThreeSum.LightCoverUpdate
 import Submission.ThreeSum.BooleanGreedy
@@ -204,3 +205,4 @@ theorem program_meets
   programProcs.meets matrix hw hd hrows hsrc hspace hread hmatrix hword
 
 end ThreeSum.LightCoverGreedy
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

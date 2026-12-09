@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightHistogram
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Card
@@ -188,3 +189,4 @@ theorem Stored.offsets_end {μ : ℕ → ℤ} {key : ℕ → ℕ} {N M offsets f
   · simpa only [offset_total hkey] using H.offsets M le_rfl
 
 end ThreeSum.SourceBuckets
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

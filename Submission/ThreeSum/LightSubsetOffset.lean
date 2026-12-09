@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightSubsetAddress
 
 /-! # The layer-offset scan for compact downset addresses -/
@@ -81,3 +82,4 @@ theorem meets {pOffset table W L k : ℕ}
     exact ⟨rfl,rfl⟩
 
 end ThreeSum.LightSubsetOffset
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.BlockIndexedQuery
 import Submission.ThreeSum.LightZetaStages
 import Submission.ThreeSum.LightSourceGather
@@ -125,3 +126,4 @@ theorem gatherWork_le_encoderCount (n E : ℕ) :
     _ = _ := by unfold encoderCount; ring
 
 end ThreeSum.BlockSourceSharing
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

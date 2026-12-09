@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingSuffixCatalogSetup
 import Submission.ThreeSum.ReportingHostPrefixCatalog
 import Submission.ThreeSum.ReportingHostSuffixCosts
@@ -95,3 +96,4 @@ theorem actual_catalog_time_le_prefixBoxes {n k : ℕ}
   catalog_time_le_prefixBoxes rfl rfl hk
 
 end ThreeSum.ReportingHostCatalogCosts
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

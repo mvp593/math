@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.TernaryExtensionDecoded
 import Submission.ThreeSum.LightPolynomialProductCheck
 
@@ -63,3 +64,4 @@ theorem product_valid_coefficients (a b expected : ℕ → ℕ) (n m len : ℕ)
   exact congrArg (fun z : ℕ => (z : ZMod p)) hh.symm
 
 end ThreeSum.TernaryExtensionEncoding
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

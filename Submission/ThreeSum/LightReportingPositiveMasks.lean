@@ -1,3 +1,4 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightReportingGatherPair
 import Submission.ThreeSum.ReportingHostPositive
 
@@ -102,3 +103,4 @@ theorem program_meets {μ : ℕ → ℤ} {h J k indices srcL srcR dstL dstR d : 
   exact hh
 
 end ThreeSum.LightReportingPositiveMasks
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
