@@ -16,12 +16,12 @@ theorem log_affineProgressionPerturbationKeyWords_le
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card)
     {η : ℝ}
-    (hqLog : Real.log q ≤ (65205989123 / 524288000000 + η) * (k : ℝ) ^
-      (102401 / 204800 : ℝ) * Real.log k) :
+    (hqLog : Real.log q ≤ (130412742403 / 1048576000000 + η) * (k : ℝ) ^
+      (204801 / 409600 : ℝ) * Real.log k) :
     Real.log (((CyclicColoring.affineProgressions q D dilation k).image
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card : ℝ) ≤
-      (65205989123 / 65536000000 + 8 * η) * (k : ℝ) ^ (102401 / 204800 : ℝ) * Real.log k +
+      (130412742403 / 131072000000 + 8 * η) * (k : ℝ) ^ (204801 / 409600 : ℝ) * Real.log k +
         120 * D * Real.log k := by
   apply log_qpow_eight_count_bound hk hDpos hNpos ?_ hqLog
   exact card_affineProgressionPerturbationKeyWords_le_qpow_eight
