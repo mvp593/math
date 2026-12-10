@@ -16,10 +16,10 @@ noncomputable def chenMaxDeficit : ℝ := (t : ℝ) * ((gamma : ℝ) * (kappa : 
 noncomputable def chenPhaseCoeff : ℝ := (1 - (t : ℝ)) * chenMainCoeff
 
 private theorem realB_pos : 0 < (B : ℝ) := by
-  exact_mod_cast ((by norm_num : (0 : ℚ) < 141).trans base_gt)
+  exact_mod_cast ((by norm_num : (0 : ℚ) < 139).trans base_gt)
 
 private theorem realB_one_lt : 1 < (B : ℝ) := by
-  exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt)
+  exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
 
 private theorem realK_pos : 0 < (K : ℝ) := by
   norm_num [K, kappa, nu]

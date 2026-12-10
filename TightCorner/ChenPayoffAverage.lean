@@ -25,7 +25,7 @@ theorem chen_main_payoff_average {α : Type*} [DecidableEq α] (V : Finset α)
   let τ := (t : ℝ) / (K : ℝ)
   let q : α → ℝ := fun _ => (h : ℝ)
   let E := fun f => bitsExpectation q V f
-  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt)
+  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
   have hβ : 0 ≤ β := div_nonneg (sub_pos.mpr hB).le (zero_lt_one.trans hB).le
   have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [t, K, kappa, nu]
   have hL : 0 ≤ (loss B : ℝ) := by

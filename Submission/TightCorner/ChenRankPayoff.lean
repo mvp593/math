@@ -192,7 +192,7 @@ theorem weighted_trueLambda_le_selection (M : Matroid (Fin n)) (hE : M.E = Set.u
     (d : MainMasks n) (w : Fin n → Option ℤ) (analyzed : Finset ℤ) (π : ArrivalOrder n) :
     (((B : ℝ) - 1) / (B : ℝ)) * ∑ i ∈ analyzed, (B : ℝ) ^ i * (trueLambda M hE d w i : ℝ) ≤
       ∑ e ∈ selection M hE d w π, levelWeight (B : ℝ) (w e) := by
-  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt)
+  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
   have hp := zero_lt_one.trans hB
   have hc := sharp_cumulative_option_weight_bound (B : ℝ) hB
     (selection M hE d w π) w analyzed

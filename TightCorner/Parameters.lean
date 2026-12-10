@@ -1,24 +1,34 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+
+set_option maxHeartbeats 16000000
+set_option maxRecDepth 1000000
 
 /-! The rational parameters of Chen §1 and the tight-corner record (352d7251).
 The incumbent decay rate 253/250 is *not* the rate used for the record. -/
 
 namespace TightCorner
 
-def kappa : ℕ := 164
+open Finset
+
+def kappa : ℕ := 165
 def phases : ℕ := 16777216
 def rho : ℚ := 93 / 256
 def h : ℚ := 3 / 4
 def t : ℚ := 23 / 2 ^ 18
-def theta : ℚ := 16777221 / 16777216
+def theta : ℚ := 268435535 / 268435456
 def mu : ℚ := 105 / 8
 def nu : ℚ := 113 / 8
-def u : ℚ := 1 / 867
-def w : ℚ := 1 / 4088
-def v : ℚ := 1 / 624
+def u : ℚ := 1 / 856
+def w : ℚ := 1 / 4036
+def v : ℚ := 1 / 632
 def d : ℚ := 2024848371 / 2000000000
 
 def K : ℚ := kappa + nu
@@ -51,15 +61,85 @@ theorem record_cover_rate_eq_p :
   ring
 
 theorem p_gt : (3 / 4 : ℚ) ^ 4 < p := by decide +kernel
-theorem base_gt : 141 < B := by decide +kernel
-theorem phase_denominator : phases * (theta - 1) = 5 := by decide +kernel
+theorem binom_partial {y : ℚ} (hy : 0 ≤ y) {n K : ℕ} (hK : K ≤ n) :
+    (∑ k ∈ range (K + 1), y ^ k * (Nat.choose n k : ℚ)) ≤ (1 + y) ^ n := by
+  have hsub : range (K + 1) ⊆ range (n + 1) := by
+    intro x hx
+    rw [Finset.mem_range] at hx ⊢
+    omega
+  have hterm : ∀ k ∈ range (n + 1), (0 : ℚ) ≤ y ^ k * 1 ^ (n - k) * (Nat.choose n k : ℚ) := by
+    intro k _
+    positivity
+  have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub (s := range (K + 1))
+    (f := fun k => y ^ k * 1 ^ (n - k) * (Nat.choose n k : ℚ)) (fun x hx _ => hterm x hx)
+  rw [show (1 + y : ℚ) ^ n = ∑ k ∈ range (n + 1), y ^ k * 1 ^ (n - k) * (Nat.choose n k : ℚ) from by
+    rw [add_comm (1 : ℚ) y, add_pow]]
+  refine le_trans ?_ hle
+  apply Finset.sum_le_sum
+  intro k _
+  simp
+
+theorem base_gt_13942 : (13942 / 100 : ℚ) < B := by
+  have hBdef : B = (268435535 / 268435456 : ℚ) ^ 16777216 := rfl
+  rw [hBdef]
+  have hx : (0 : ℚ) ≤ 79 / 268435456 := by norm_num
+  have h1 : (268435535 / 268435456 : ℚ) = 1 + 79 / 268435456 := by norm_num
+  have hblock : (∑ k ∈ range 7, (79 / 268435456 : ℚ) ^ k * (Nat.choose 4096 k : ℚ)) ≤ (1 + 79 / 268435456) ^ 4096 :=
+    binom_partial hx (by norm_num)
+  have hc0 : Nat.choose 4096 0 = 1 := by decide
+  have hc1 : Nat.choose 4096 1 = 4096 := by decide
+  have hc2 : Nat.choose 4096 2 = 8386560 := by decide
+  have hc3 : Nat.choose 4096 3 = 11444858880 := by decide
+  have hc4 : Nat.choose 4096 4 = 11710951848960 := by decide
+  have hc5 : Nat.choose 4096 5 = 9584242993188864 := by decide
+  have hc6 : Nat.choose 4096 6 = 6534856347522607104 := by decide
+  have hs1c : (1 + 42438358943 / 35184372088832 : ℚ) ≤ ∑ k ∈ range 7, (79 / 268435456 : ℚ) ^ k * (Nat.choose 4096 k : ℚ) := by
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hc0, hc1, hc2, hc3, hc4, hc5, hc6]
+    norm_num
+  have hfact : (16777216 : ℕ) = 4096 * 4096 := by norm_num
+  rw [h1, hfact, pow_mul]
+  have h2 := binom_partial (show (0 : ℚ) ≤ 42438358943 / 35184372088832 by norm_num) (n := 4096) (K := 18) (by norm_num)
+  have hd0 : Nat.choose 4096 0 = 1 := hc0
+  have hd1 : Nat.choose 4096 1 = 4096 := hc1
+  have hd2 : Nat.choose 4096 2 = 8386560 := hc2
+  have hd3 : Nat.choose 4096 3 = 11444858880 := hc3
+  have hd4 : Nat.choose 4096 4 = 11710951848960 := hc4
+  have hd5 : Nat.choose 4096 5 = 9584242993188864 := hc5
+  have hd6 : Nat.choose 4096 6 = 6534856347522607104 := hc6
+  have hd7 : Nat.choose 4096 7 = 3818223208766780436480 := by decide
+  have hd8 : Nat.choose 4096 8 = 1951589337580920650595840 := by decide
+  have hd9 : Nat.choose 4096 9 = 886455245781200402181754880 := by decide
+  have hd10 : Nat.choose 4096 10 = 362294258950776604371683219456 := by decide
+  have hd11 : Nat.choose 4096 11 = 134575849279352109587517966790656 := by decide
+  have hd12 : Nat.choose 4096 12 = 45811862025512780638750907861652480 := by decide
+  have hd13 : Nat.choose 4096 13 = 14391972654784168932973746746691440640 := by decide
+  have hd14 : Nat.choose 4096 14 = 4197316024963125839523700569052939438080 := by decide
+  have hd15 : Nat.choose 4096 15 = 1142229600926631978462383048191606585749504 := by decide
+  have hd16 : Nat.choose 4096 16 = 291339937586349069006561576229371654777732864 := by decide
+  have hd17 : Nat.choose 4096 17 = 69921585020723776561574778295049197146655887360 := by decide
+  have hd18 : Nat.choose 4096 18 = 15845008072196238033036862259194759731178298030080 := by decide
+  have hlevel2 : (13942 / 100 : ℚ) < ∑ j ∈ range 19, (42438358943 / 35184372088832 : ℚ) ^ j * (Nat.choose 4096 j : ℚ) := by
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11, hd12,
+        hd13, hd14, hd15, hd16, hd17, hd18]
+    norm_num
+  refine lt_of_lt_of_le hlevel2 (le_trans h2 ?_)
+  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 42438358943 / 35184372088832)
+  refine le_trans hs1c hblock
+
+theorem base_gt : 139 < B := lt_trans (by norm_num) base_gt_13942
+theorem phase_denominator : phases * (theta - 1) = 79 / 16 := by decide +kernel
 theorem generator_power : A ^ 8 * p ^ 105 < (u * v) ^ 8 := by decide +kernel
 theorem witness_power : (1 - p) ^ 8 * p ^ 113 < (w * v) ^ 8 := by decide +kernel
 theorem decay_pos : 0 < d := by decide +kernel
 theorem decay_gt : 4 * bY / rho < d := by decide +kernel
 theorem gamma_pos : 0 < gamma := by decide +kernel
 theorem gamma_le : gamma ≤ rho / 4 := by decide +kernel
-theorem slack_141_pos : 0 < slack 141 := by decide +kernel
+theorem slack_139_pos : 0 < slack 139 := by decide +kernel
 theorem cancel_max_branch : (1 - t) * (gamma * kappa + a0) / K ≤ 1 / 4 := by decide +kernel
 
 theorem parameter_domains :
@@ -106,12 +186,12 @@ theorem beta_sq_strictMono : StrictMonoOn (fun x : ℚ => ((x - 1) / x) ^ 2) (Se
     nlinarith
   exact pow_lt_pow_left₀ hd (div_nonneg (sub_nonneg.mpr hx1.le) hx0.le) (by decide +kernel)
 
-theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 141) := by
+theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 139) := by
   intro x hx y hy hxy
-  have hx1 : x ∈ Set.Ioi (1 : ℚ) := lt_of_lt_of_le (by decide +kernel : (1 : ℚ) < 141) hx
+  have hx1 : x ∈ Set.Ioi (1 : ℚ) := lt_of_lt_of_le (by decide +kernel : (1 : ℚ) < 139) hx
   have hy1 : y ∈ Set.Ioi (1 : ℚ) := lt_trans hx1 hxy
-  have hsx : 0 < slack x := slack_141_pos.trans_le
-    (slack_strictMono.monotoneOn (by decide +kernel : (141 : ℚ) ∈ Set.Ioi 1) hx1 hx)
+  have hsx : 0 < slack x := slack_139_pos.trans_le
+    (slack_strictMono.monotoneOn (by decide +kernel : (139 : ℚ) ∈ Set.Ioi 1) hx1 hx)
   have hc : 0 < (1 - t) * t / (phases * (theta - 1) * K) := by decide +kernel
   have he (z : ℚ) : coeff z = ((1 - t) * t / (phases * (theta - 1) * K)) *
       (((z - 1) / z) ^ 2 * slack z) := by unfold coeff; ring
@@ -120,13 +200,13 @@ theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 141) := by
     (mul_lt_mul'' (beta_sq_strictMono hx1 hy1 hxy) (slack_strictMono hx1 hy1 hxy)
       (sq_nonneg _) hsx.le) hc
 
-theorem slack_B_pos : 0 < slack B := slack_141_pos.trans
-  (slack_strictMono (by decide +kernel : (141 : ℚ) ∈ Set.Ioi 1) (lt_trans (by decide +kernel) base_gt) base_gt)
+theorem slack_B_pos : 0 < slack B := slack_139_pos.trans
+  (slack_strictMono (by decide +kernel : (139 : ℚ) ∈ Set.Ioi 1) (lt_trans (by decide +kernel) base_gt) base_gt)
 
-theorem coeff_gt_141 : coeff 141 < coeff B :=
-  coeff_strictMono (show (141 : ℚ) ≤ 141 from le_rfl) base_gt.le base_gt
+theorem coeff_gt_139 : coeff 139 < coeff B :=
+  coeff_strictMono (show (139 : ℚ) ≤ 139 from le_rfl) base_gt.le base_gt
 
-theorem coeff_gt_incumbent : incumbent < coeff B := lt_trans (by decide +kernel : incumbent < coeff 141) coeff_gt_141
+theorem coeff_gt_incumbent : incumbent < coeff B := lt_trans (by decide +kernel : incumbent < coeff 139) coeff_gt_139
 theorem coeff_gt_shea : shea < coeff B := lt_trans (by decide +kernel : shea < incumbent) coeff_gt_incumbent
 theorem incumbent_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < incumbent := by decide +kernel
 theorem coeff_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < coeff B := incumbent_gt_baseline.trans coeff_gt_incumbent

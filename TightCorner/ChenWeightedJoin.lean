@@ -39,7 +39,7 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
   let fY := fun i => powB i * (y i : ℝ)
   let fU := fun i => powB i * (size i : ℝ)
   let fut := fun i => ∑ j ∈ L with i < j, (size j : ℝ)
-  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt)
+  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
   have hB0 := zero_lt_one.trans hB
   have hβ : 0 ≤ β := div_nonneg (sub_pos.mpr hB).le hB0.le
   have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [t, K, kappa, nu]
