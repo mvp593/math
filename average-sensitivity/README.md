@@ -4,7 +4,7 @@ For every real polynomial `p` in `n ≥ 1` variables of total degree at most
 `d ≥ 1`, its threshold function on the uniform sign cube satisfies
 
 \[
-\operatorname{AS}(\operatorname{sign}p)\le\frac{2992067103010745084549595449507864013569}{1250000000000000000000000000000000000000}\,d\sqrt n.
+\operatorname{AS}(\operatorname{sign}p)\le\frac{2897974596273751591829527916713147278065}{1210690843697024035061543980228025590093}\,d\sqrt n.
 \]
 
 The convention is `sign(0) = 1`. The final theorem covers arbitrary real

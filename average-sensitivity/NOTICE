@@ -18,3 +18,13 @@ extraction are provided under Apache-2.0.
 Definitions/Def_GotsmanLinial.lean is the original platform problem interface
 from OpenAI/math revision adc7f1241b42e322a6451854ab7e4b4c146bf78a,
 as exposed by Prove2Me. Its provenance comments are retained.
+
+MultiAgency swarm (darkhipo / floration) proof lineage: verifier #212
+("floration/bigOspeedrunning@9cfd2bd0", the 106-file AverageSensitivity
+proof) and #49 are the upstream formalizations this package ports and
+extends; the incumbent coefficient-3.83/3.1915... rows credit them
+(MultiAgency swarm) as the original authors, with this package as the
+porter/refiner. Copyright headers in shipped files are kept only on
+files authored or changed for this package (Max Petersen (@mvp593) /
+Anchen0823 where applicable); upstream files retain their original
+headers, per Apache-2.0 s4(c).
