@@ -2,3 +2,7 @@ Catalan irrationality measure bound (13373/50)
 
 Copyright (c) 2026 Max Petersen (@mvp593) and upstream CatalanMeasure authors.
 Released under the Apache License, Version 2.0. See LICENSE.
+
+Upstream CatalanMeasure development: S. Litsey (original Lean
+formalization; this package builds on and extends it, per README
+Attribution). Upstream files retain their original headers.
