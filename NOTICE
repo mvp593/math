@@ -16,6 +16,7 @@ Applies to:
 
 - `Submission.lean`
 - `Submission/BHBLeaderboard.lean`
+- `Submission/Improved/PublicWire.lean` (wiring of the Knausgård 71338/100000 certificate below to the challenge counting functions)
 - the Lean `v4.33.0-rc2` / Mathlib
   `51e6992efd06126df61a496bebf8f49482a4e129` compatibility port edits made
   to the vendored sources in this package
@@ -108,6 +109,11 @@ Adapted from the Apache-2.0 submission
 [`knausgard-rh-localised-simple-71338`](https://github.com/josusanmartin/riemann/tree/9761d1217224bb97841ad74b9dc44481e448d98b/submissions/knausgard-rh-localised-simple-71338)
 by Kristian Muri Knausgård. The port unpacks the original proof source and
 adapts imports and proof scripts to this package's Lean and Mathlib versions.
+This certificate proves that eventually at least `71338/100000` of the
+nontrivial zeros of `ζ` are simple and on the critical line (under RH,
+discharged by `Submission/GRH/Main.riemannHypothesis`); it is the source of
+the improved `Race.bound` constant `276640/392159` in `Submission.lean`
+(via `Submission/Improved/PublicWire.lean`).
 
 ## 6. Lean 4 and Mathlib
 

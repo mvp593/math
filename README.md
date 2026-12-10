@@ -1,17 +1,28 @@
-# Simple critical-line zeros at proportion 19/27
+# Simple critical-line zeros at proportion 276640/392159
 
 This package exports the verifier target
-`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((19 : ℚ) / 27)`. It proves
-unconditionally that for every `ε > 0`, all sufficiently large `T` satisfy
+`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((276640 : ℚ) / 392159)`
+(276640/392159 ≈ 0.705428). It proves unconditionally that for every `ε > 0`,
+all sufficiently large `T` satisfy
 
 ```text
-((19 / 27) - ε) * Ncount(0,T) ≤ N0simple(0,T).
+((276640 / 392159) - ε) * Ncount(0,T) ≤ N0simple(0,T).
 ```
 
-The trusted counting definitions and parameterized target are copied byte for
-byte into `Submission/CriticalLineZerosStatement.lean` from the verifier's
-`challenges/other-critical-line-zeros/Statement.lean`. The proof combines the
-Bui–Heath-Brown lower bound with a formalized proof of the Riemann Hypothesis.
+The trusted counting definitions and parameterized target are in
+`Submission/CriticalLineZerosStatement.lean` (byte-identical to the published
+19/27 package's copy; see `NOTICE` for provenance). The improved bound comes
+from Kristian Muri Knausgård's public Riemann.fail certificate
+`knausgard-rh-localised-simple-71338` (71338/100000 ≈ 0.71338 simple zeros on
+the critical line under RH), vendored as `Submission/PublicKnausgard.lean`
+(split into sequential `Part1`..`PartN` modules to fit the verifier memory
+cap) and wired to the challenge counting functions in
+`Submission/Improved/PublicWire.lean` (`simple_zeta_zeros_improved_cumulative`),
+with the RH premise discharged by the formalized GRH proof in
+`Submission/GRH/`. Since 71338/100000 > 276640/392159, this yields the stated
+bound; the weaker Bui–Heath-Brown 19/27 bound (`Race.bound_19_27`) is retained
+as a corollary. The mixed-moment assembly development toward the same constant is not
+included; only the import closure of `Race.bound` is shipped.
 
 ## Build
 
@@ -30,9 +41,9 @@ GRH development that need extra heartbeat budget set it locally.
 ## Sources and attribution
 
 `Submission/Zeta23/` and the definitions in the trusted statement come from a
-published `zeta23` formalization. `Submission/BHBFull.lean` contains Kristian
-Muri Knausgård's Bui–Heath-Brown proof. `Submission/GRH/` is a Lean
-compatibility port of the compact GRH proof by Levent Alpöge. Max Petersen
+published `zeta23` formalization. `Submission/PublicKnausgard.lean`
+contains Knausgård's 71338/100000 localised simple-zero proof. `Submission/GRH/` is a
+Lean compatibility port of the compact GRH proof by Levent Alpöge. Max Petersen
 (@mvp593) authored the leaderboard adapter, final target wiring, and port
 changes. `NOTICE` records the copyright holders, source links, and license
 details for each part; `LICENSE` contains the Apache-2.0 text for the
