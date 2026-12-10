@@ -86,7 +86,7 @@ theorem word_powerBound {m : ℕ} (hm : 0<m) (F : ℕ) :
     (by simpa using hg)
   have hmask:= ((PowerBound.const 4).mul (full_mask_powerBound hm)).mono_exponent
     (by simpa using hmk)
-  have hh:= (((((((hconst 83713594464237335690).add_same hN).add_same hr).add_same (hconst m)).add_same
+  have hh:= (((((((hconst 83713594464237335818).add_same hN).add_same hr).add_same (hconst m)).add_same
     (hconst F)).add_same hgroups).add_same hmask).add_same (hconst 3000)
   convert hh using 1
   funext n
