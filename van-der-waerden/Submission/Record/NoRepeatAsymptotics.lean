@@ -9,33 +9,33 @@ open Filter Topology
 branches. This verifies the scalar cancellation used by the archived two-case
 rich-event route; it does not provide either combinatorial count. -/
 theorem oneNinth_ranked_split_margin_identity (κ : ℚ) :
-    let θ : ℚ := (κ * (16301242243 / 131072000000 : ℚ) + (127359 / 256000 : ℚ) * (127997 / 256000 : ℚ) -
-      (2 - κ) * (16301242243 / 131072000000 : ℚ)) / (2 * (127997 / 256000 : ℚ))
-    (127997 / 256000 : ℚ) * θ - κ * (16301242243 / 131072000000 : ℚ) =
-        ((127359 / 256000 : ℚ) * (127997 / 256000 : ℚ) - 2 * (16301242243 / 131072000000 : ℚ)) / 2 ∧
-      (127997 / 256000 : ℚ) * ((127359 / 256000 : ℚ) - θ) -
-          (2 - κ) * (16301242243 / 131072000000 : ℚ) =
-        ((127359 / 256000 : ℚ) * (127997 / 256000 : ℚ) - 2 * (16301242243 / 131072000000 : ℚ)) / 2 := by
+    let θ : ℚ := (κ * (32602866563 / 262144000000 : ℚ) + (127359 / 256000 : ℚ) * (255997 / 512000 : ℚ) -
+      (2 - κ) * (32602866563 / 262144000000 : ℚ)) / (2 * (255997 / 512000 : ℚ))
+    (255997 / 512000 : ℚ) * θ - κ * (32602866563 / 262144000000 : ℚ) =
+        ((127359 / 256000 : ℚ) * (255997 / 512000 : ℚ) - 2 * (32602866563 / 262144000000 : ℚ)) / 2 ∧
+      (255997 / 512000 : ℚ) * ((127359 / 256000 : ℚ) - θ) -
+          (2 - κ) * (32602866563 / 262144000000 : ℚ) =
+        ((127359 / 256000 : ℚ) * (255997 / 512000 : ℚ) - 2 * (32602866563 / 262144000000 : ℚ)) / 2 := by
   dsimp
   constructor <;> norm_num <;> ring
 
 theorem oneNinth_ranked_split_margin_pos :
-    0 < ((127359 / 256000 : ℚ) * (127997 / 256000 : ℚ) - 2 * (16301242243 / 131072000000 : ℚ)) / 2 := by
+    0 < ((127359 / 256000 : ℚ) * (255997 / 512000 : ℚ) - 2 * (32602866563 / 262144000000 : ℚ)) / 2 := by
   norm_num
 
 /-- The balanced rich-event split uses a valid tail fraction for every
 normalized digit rank in `[0,1]`. -/
 theorem oneNinth_ranked_split_theta_range (κ : ℚ)
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
-    let θ : ℚ := (κ * (16301242243 / 131072000000 : ℚ) + (127359 / 256000 : ℚ) * (127997 / 256000 : ℚ) -
-      (2 - κ) * (16301242243 / 131072000000 : ℚ)) / (2 * (127997 / 256000 : ℚ))
+    let θ : ℚ := (κ * (32602866563 / 262144000000 : ℚ) + (127359 / 256000 : ℚ) * (255997 / 512000 : ℚ) -
+      (2 - κ) * (32602866563 / 262144000000 : ℚ)) / (2 * (255997 / 512000 : ℚ))
     0 < θ ∧ θ < 127359 / 256000 := by
   dsimp
-  have hθlo : 0 < (127359 / 256000 : ℚ) * (127997 / 256000 : ℚ) - 2 * (16301242243 / 131072000000 : ℚ) := by
+  have hθlo : 0 < (127359 / 256000 : ℚ) * (255997 / 512000 : ℚ) - 2 * (32602866563 / 262144000000 : ℚ) := by
     norm_num
-  have hden : (0 : ℚ) < 2 * (127997 / 256000 : ℚ) := by norm_num
-  have hnum : 0 < κ * (16301242243 / 131072000000 : ℚ) +
-      (127359 / 256000 : ℚ) * (127997 / 256000 : ℚ) - (2 - κ) * (16301242243 / 131072000000 : ℚ) := by
+  have hden : (0 : ℚ) < 2 * (255997 / 512000 : ℚ) := by norm_num
+  have hnum : 0 < κ * (32602866563 / 262144000000 : ℚ) +
+      (127359 / 256000 : ℚ) * (255997 / 512000 : ℚ) - (2 - κ) * (32602866563 / 262144000000 : ℚ) := by
     nlinarith
   constructor
   · exact div_pos hnum hden
@@ -52,8 +52,8 @@ theorem cyclicVolume_mul_bernoulliTail_lt_one
     (hk : 1 < k) (hq : 1 ≤ q) (hp : 0 < p)
     (hβ : 0 ≤ β) (_hγ : 0 < γ) (hτ : 0 ≤ τ)
     (hδγ : δ < γ) (hmargin : 2 * β * α < τ * (γ - δ))
-    (hD : (D : ℝ) ≤ β * (k : ℝ) ^ (51199 / 102400 : ℝ))
-    (hqlog : Real.log (q : ℝ) ≤ α * (k : ℝ) ^ (51201 / 102400 : ℝ) * Real.log k)
+    (hD : (D : ℝ) ≤ β * (k : ℝ) ^ (102399 / 204800 : ℝ))
+    (hqlog : Real.log (q : ℝ) ≤ α * (k : ℝ) ^ (102401 / 204800 : ℝ) * Real.log k)
     (hn : τ * (k : ℝ) ≤ n)
     (hplog : Real.log p ≤ -(γ - δ) * Real.log k) :
     ((q ^ (2 * D) : ℕ) : ℝ) * p ^ n < 1 ∧
@@ -73,28 +73,28 @@ theorem cyclicVolume_mul_bernoulliTail_lt_one
   have hDlog : 2 * (D : ℝ) * Real.log q ≤
       2 * β * α * (k : ℝ) * Real.log k := by
     have hstep1 := mul_le_mul_of_nonneg_right hD hqlog0
-    have hcoef : 0 ≤ 2 * β * (k : ℝ) ^ (51199 / 102400 : ℝ) := by positivity
+    have hcoef : 0 ≤ 2 * β * (k : ℝ) ^ (102399 / 204800 : ℝ) := by positivity
     have hstep2 := mul_le_mul_of_nonneg_left hqlog hcoef
-    have hpow : (k : ℝ) ^ (51199 / 102400 : ℝ) * (k : ℝ) ^ (51201 / 102400 : ℝ) = k := by
+    have hpow : (k : ℝ) ^ (102399 / 204800 : ℝ) * (k : ℝ) ^ (102401 / 204800 : ℝ) = k := by
       rw [← Real.rpow_add hkpos]
       norm_num
     calc
       2 * (D : ℝ) * Real.log q ≤
-          2 * (β * (k : ℝ) ^ (51199 / 102400 : ℝ)) * Real.log q := by
+          2 * (β * (k : ℝ) ^ (102399 / 204800 : ℝ)) * Real.log q := by
         calc
           _ = 2 * ((D : ℝ) * Real.log q) := by ring
-          _ ≤ 2 * (β * (k : ℝ) ^ (51199 / 102400 : ℝ) * Real.log q) :=
+          _ ≤ 2 * (β * (k : ℝ) ^ (102399 / 204800 : ℝ) * Real.log q) :=
             mul_le_mul_of_nonneg_left hstep1 (by norm_num)
           _ = _ := by ring
-      _ ≤ 2 * β * (k : ℝ) ^ (51199 / 102400 : ℝ) *
-          (α * (k : ℝ) ^ (51201 / 102400 : ℝ) * Real.log k) := by
+      _ ≤ 2 * β * (k : ℝ) ^ (102399 / 204800 : ℝ) *
+          (α * (k : ℝ) ^ (102401 / 204800 : ℝ) * Real.log k) := by
         calc
-          _ = 2 * β * (k : ℝ) ^ (51199 / 102400 : ℝ) * Real.log q := by ring
+          _ = 2 * β * (k : ℝ) ^ (102399 / 204800 : ℝ) * Real.log q := by ring
           _ ≤ _ := hstep2
       _ = 2 * β * α * (k : ℝ) * Real.log k := by
         calc
-          _ = 2 * β * α * ((k : ℝ) ^ (51199 / 102400 : ℝ) *
-              (k : ℝ) ^ (51201 / 102400 : ℝ)) * Real.log k := by ring
+          _ = 2 * β * α * ((k : ℝ) ^ (102399 / 204800 : ℝ) *
+              (k : ℝ) ^ (102401 / 204800 : ℝ)) * Real.log k := by ring
           _ = _ := by rw [hpow]
   have hnR : τ * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have htail : (n : ℝ) * Real.log p ≤
@@ -141,8 +141,8 @@ theorem cyclicRankVolume_mul_bernoulliTail_lt_one
     (hk : 1 < k) (hq : 1 ≤ q) (hp : 0 < p)
     (hβ : 0 ≤ β) (hκ : 0 ≤ κ) (hθ : 0 < θ)
     (hδγ : δ < γ) (hmargin : β * α * κ < θ * (γ - δ))
-    (hR : (R : ℝ) ≤ κ * β * (k : ℝ) ^ (51199 / 102400 : ℝ))
-    (hqlog : Real.log (q : ℝ) ≤ α * (k : ℝ) ^ (51201 / 102400 : ℝ) * Real.log k)
+    (hR : (R : ℝ) ≤ κ * β * (k : ℝ) ^ (102399 / 204800 : ℝ))
+    (hqlog : Real.log (q : ℝ) ≤ α * (k : ℝ) ^ (102401 / 204800 : ℝ) * Real.log k)
     (hn : θ * (k : ℝ) ≤ n)
     (hplog : Real.log p ≤ -(γ - δ) * Real.log k) :
     ((q ^ R : ℕ) : ℝ) * p ^ n < 1 ∧
@@ -162,20 +162,20 @@ theorem cyclicRankVolume_mul_bernoulliTail_lt_one
   have hRlog : (R : ℝ) * Real.log q ≤
       κ * β * α * (k : ℝ) * Real.log k := by
     have hstep1 := mul_le_mul_of_nonneg_right hR hqlog0
-    have hcoef : 0 ≤ κ * β * (k : ℝ) ^ (51199 / 102400 : ℝ) := by positivity
+    have hcoef : 0 ≤ κ * β * (k : ℝ) ^ (102399 / 204800 : ℝ) := by positivity
     have hstep2 := mul_le_mul_of_nonneg_left hqlog hcoef
-    have hpow : (k : ℝ) ^ (51199 / 102400 : ℝ) * (k : ℝ) ^ (51201 / 102400 : ℝ) = k := by
+    have hpow : (k : ℝ) ^ (102399 / 204800 : ℝ) * (k : ℝ) ^ (102401 / 204800 : ℝ) = k := by
       rw [← Real.rpow_add hkpos]
       norm_num
     calc
       (R : ℝ) * Real.log q ≤
-          (κ * β * (k : ℝ) ^ (51199 / 102400 : ℝ)) * Real.log q := hstep1
-      _ ≤ κ * β * (k : ℝ) ^ (51199 / 102400 : ℝ) *
-          (α * (k : ℝ) ^ (51201 / 102400 : ℝ) * Real.log k) := hstep2
+          (κ * β * (k : ℝ) ^ (102399 / 204800 : ℝ)) * Real.log q := hstep1
+      _ ≤ κ * β * (k : ℝ) ^ (102399 / 204800 : ℝ) *
+          (α * (k : ℝ) ^ (102401 / 204800 : ℝ) * Real.log k) := hstep2
       _ = κ * β * α * (k : ℝ) * Real.log k := by
         calc
-          _ = κ * β * α * ((k : ℝ) ^ (51199 / 102400 : ℝ) *
-              (k : ℝ) ^ (51201 / 102400 : ℝ)) * Real.log k := by ring
+          _ = κ * β * α * ((k : ℝ) ^ (102399 / 204800 : ℝ) *
+              (k : ℝ) ^ (102401 / 204800 : ℝ)) * Real.log k := by ring
           _ = _ := by rw [hpow]
   have hnR : θ * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have htail : (n : ℝ) * Real.log p ≤
@@ -220,20 +220,20 @@ signatures still require the rank-sensitive certificate count. -/
 theorem eventually_oneNinth_noRepeat_tail_beats_volume :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ((s.q ^ (2 * s.D) : ℕ) : ℝ) *
-        (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)) ^
+        (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)) ^
           Nat.ceil ((127359 / 256000 : ℝ) * (k : ℝ)) < 1 / 8 := by
   have hDscale := Scaling.eventually_le_nat_rpow
-    (by norm_num : (0 : ℝ) < 51199 / 102400) 100000000
+    (by norm_num : (0 : ℝ) < 102399 / 204800) 100000000
   have hlogscale := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
       (eventually_ge_atTop (Real.log 2 / (1 / 100000000 : ℝ)))
   have hpSmall := Scaling.eventually_rpow_le
-    (a := -127997 / 256000) (b := 0) (C := 2) (eps := 1 / 2)
+    (a := -255997 / 512000) (b := 0) (C := 2) (eps := 1 / 2)
     (by norm_num) (by norm_num) (by norm_num)
   have hqLog := OneNinthPrimeScale.eventually_log_upper
     (η := (1 / 100000000 : ℝ)) (by norm_num)
-  let gap : ℝ := (127359 / 256000 : ℝ) * ((127997 / 256000 : ℝ) - 1 / 100000000) -
-    2 * (100000001 / 100000000 : ℝ) * (16301242243 / 131072000000 + 1 / 100000000)
+  let gap : ℝ := (127359 / 256000 : ℝ) * ((255997 / 512000 : ℝ) - 1 / 100000000) -
+    2 * (100000001 / 100000000 : ℝ) * (32602866563 / 262144000000 + 1 / 100000000)
   have hgap : 0 < gap := by norm_num [gap]
   have hlarge := Filter.eventually_ge_atTop (Nat.ceil (1 / gap) + 2)
   filter_upwards [hDscale, hlogscale, hpSmall, hqLog,
@@ -243,26 +243,26 @@ theorem eventually_oneNinth_noRepeat_tail_beats_volume :
   have hkpos : (0 : ℝ) < k := by linarith
   have hklog : 0 < Real.log k := Real.log_pos hkR
   have hq : 1 ≤ s.q := by have hq' := s.two_le; omega
-  have hp : 0 < 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) := by positivity
-  have hp1 : 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) < 1 := by
-    have hsmall : 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) ≤ 1 / 2 := by
+  have hp : 0 < 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) := by positivity
+  have hp1 : 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) < 1 := by
+    have hsmall : 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) ≤ 1 / 2 := by
       simpa only [Real.rpow_zero, mul_one] using hpSmall
     exact lt_of_le_of_lt hsmall (by norm_num)
   have hDceil : (s.D : ℝ) <
-      (k : ℝ) ^ (51199 / 102400 : ℝ) + 1 := by
+      (k : ℝ) ^ (102399 / 204800 : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg (by positivity) _)
-  have hD : (s.D : ℝ) ≤ (100000001 / 100000000 : ℝ) * (k : ℝ) ^ (51199 / 102400 : ℝ) := by
-    have hx : 100000000 ≤ (k : ℝ) ^ (51199 / 102400 : ℝ) := by exact_mod_cast hDscale
+  have hD : (s.D : ℝ) ≤ (100000001 / 100000000 : ℝ) * (k : ℝ) ^ (102399 / 204800 : ℝ) := by
+    have hx : 100000000 ≤ (k : ℝ) ^ (102399 / 204800 : ℝ) := by exact_mod_cast hDscale
     nlinarith
   have hqlog := hqLog s
-  have hplog : Real.log (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)) ≤
-      -((127997 / 256000 : ℝ) - 1 / 100000000) * Real.log k := by
+  have hplog : Real.log (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)) ≤
+      -((255997 / 512000 : ℝ) - 1 / 100000000) * Real.log k := by
     have hfactor : (2 : ℝ) ≠ 0 := by norm_num
-    have hkPow : (k : ℝ) ^ (-127997 / 256000 : ℝ) ≠ 0 :=
+    have hkPow : (k : ℝ) ^ (-255997 / 512000 : ℝ) ≠ 0 :=
       (Real.rpow_pos_of_pos hkpos _).ne'
-    have hlogEq : Real.log (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)) =
-        Real.log 2 + (-127997 / 256000 : ℝ) * Real.log k := by
+    have hlogEq : Real.log (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)) =
+        Real.log 2 + (-255997 / 512000 : ℝ) * Real.log k := by
       rw [Real.log_mul hfactor hkPow, Real.log_rpow hkpos]
     have hlogMargin : Real.log 2 ≤ (1 / 100000000 : ℝ) * Real.log k := by
       have := hlogscale
@@ -272,14 +272,14 @@ theorem eventually_oneNinth_noRepeat_tail_beats_volume :
     nlinarith
   have hn : (127359 / 256000 : ℝ) * (k : ℝ) ≤
       (Nat.ceil ((127359 / 256000 : ℝ) * (k : ℝ)) : ℝ) := Nat.le_ceil _
-  have hmargin : 2 * (100000001 / 100000000 : ℝ) * (16301242243 / 131072000000 + 1 / 100000000) <
-      (127359 / 256000 : ℝ) * ((127997 / 256000 : ℝ) - 1 / 100000000) := by norm_num
+  have hmargin : 2 * (100000001 / 100000000 : ℝ) * (32602866563 / 262144000000 + 1 / 100000000) <
+      (127359 / 256000 : ℝ) * ((255997 / 512000 : ℝ) - 1 / 100000000) := by norm_num
   have hvolume := cyclicVolume_mul_bernoulliTail_lt_one
     (k := k) (D := s.D) (q := s.q)
     (n := Nat.ceil ((127359 / 256000 : ℝ) * (k : ℝ)))
-    (p := 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ))
-    (α := 16301242243 / 131072000000 + 1 / 100000000) (β := 100000001 / 100000000)
-    (γ := 127997 / 256000) (τ := 127359 / 256000) (δ := 1 / 100000000)
+    (p := 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ))
+    (α := 32602866563 / 262144000000 + 1 / 100000000) (β := 100000001 / 100000000)
+    (γ := 255997 / 512000) (τ := 127359 / 256000) (δ := 1 / 100000000)
     (by omega) hq hp (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     hmargin hD hqlog hn hplog
   have hceil : (1 / gap : ℝ) ≤ (Nat.ceil (1 / gap) : ℝ) := Nat.le_ceil _
@@ -326,11 +326,11 @@ theorem eventually_oneNinth_noRepeat_tail_beats_volume :
   have hvolumeHalf := hvolume.2
   have hvolumeHalf' :
       ((s.q ^ (2 * s.D) : ℕ) : ℝ) *
-        (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)) ^
+        (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)) ^
           Nat.ceil ((127359 / 256000 : ℝ) * (k : ℝ)) < 1 / 8 := by
     have hbound :
         ((s.q ^ (2 * s.D) : ℕ) : ℝ) *
-          (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)) ^
+          (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)) ^
             Nat.ceil ((127359 / 256000 : ℝ) * (k : ℝ)) ≤
           Real.exp (-(gap * (k : ℝ) * Real.log k)) := by
       simpa [gap] using hvolumeHalf
@@ -346,23 +346,23 @@ theorem eventually_oneNinth_noRepeat_rich_union_probability_lt_one :
       ∀ hU : 0 < oneNinthSourceUniformCount s, ∀ b : Bool,
       FiniteProbability.prob
         (FiniteProbability.bernoulliWeight
-          (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)))
+          (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)))
         ((oneNinthNoRepeatRichSignatures s o hU (127359 / 256000) b).biUnion
           fun σ => SparsePerturbation.targetEvent σ b) < 1 / 8 := by
   have htail := eventually_oneNinth_noRepeat_tail_beats_volume
   have hpSmall := Scaling.eventually_rpow_le
-    (a := -127997 / 256000) (b := 0) (C := 2) (eps := 1 / 2)
+    (a := -255997 / 512000) (b := 0) (C := 2) (eps := 1 / 2)
     (by norm_num) (by norm_num) (by norm_num)
   filter_upwards [htail, hpSmall, Filter.eventually_ge_atTop (3 : ℕ)]
     with k htail hpSmall hk
   intro s o hU b
-  have hp : 0 ≤ 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) := by positivity
-  have hp1 : 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) ≤ 1 := by
-    have hsmall : 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) ≤ 1 / 2 := by
+  have hp : 0 ≤ 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) := by positivity
+  have hp1 : 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) ≤ 1 := by
+    have hsmall : 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) ≤ 1 / 2 := by
       simpa only [Real.rpow_zero, mul_one] using hpSmall
     exact le_trans hsmall (by norm_num)
   have hbound := oneNinth_noRepeat_rich_signature_probability_le_q_pow_twoD
-    s o hU (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)) (127359 / 256000) hp hp1 b
+    s o hU (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)) (127359 / 256000) hp hp1 b
   exact lt_of_le_of_lt hbound (htail s)
 
 /-- One assignment avoids the no-repeat rich-signature events for both
@@ -380,7 +380,7 @@ theorem eventually_exists_oneNinth_noRepeat_avoider_both_bits :
           fun σ => SparsePerturbation.targetEvent σ true) := by
   have hprob := eventually_oneNinth_noRepeat_rich_union_probability_lt_one
   have hpSmall := Scaling.eventually_rpow_le
-    (a := -127997 / 256000) (b := 0) (C := 2) (eps := 1 / 2)
+    (a := -255997 / 512000) (b := 0) (C := 2) (eps := 1 / 2)
     (by norm_num) (by norm_num) (by norm_num)
   filter_upwards [hprob, hpSmall] with k hprob hpSmall
   intro s o hU
@@ -388,21 +388,21 @@ theorem eventually_exists_oneNinth_noRepeat_avoider_both_bits :
     fun σ => SparsePerturbation.targetEvent σ false
   let E₁ := (oneNinthNoRepeatRichSignatures s o hU (127359 / 256000) true).biUnion
     fun σ => SparsePerturbation.targetEvent σ true
-  have hp : 0 ≤ 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) := by positivity
-  have hp1 : 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) ≤ 1 := by
-    have hsmall : 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ) ≤ 1 / 2 := by
+  have hp : 0 ≤ 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) := by positivity
+  have hp1 : 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) ≤ 1 := by
+    have hsmall : 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ) ≤ 1 / 2 := by
       simpa only [Real.rpow_zero, mul_one] using hpSmall
     exact le_trans hsmall (by norm_num)
   have hw : ∀ ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool,
       0 ≤ FiniteProbability.bernoulliWeight
-        (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)) ξ :=
+        (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)) ξ :=
     fun ξ => FiniteProbability.bernoulliWeight_nonneg hp hp1 ξ
   have h0 := hprob s o hU false
   have h1 := hprob s o hU true
   have hunion := FiniteProbability.prob_union_le hw E₀ E₁
   have htotal : FiniteProbability.prob
-      (FiniteProbability.bernoulliWeight (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)))
+      (FiniteProbability.bernoulliWeight (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)))
       (E₀ ∪ E₁) < 1 := by
     calc
       _ ≤ FiniteProbability.prob _ E₀ + FiniteProbability.prob _ E₁ := hunion
@@ -496,7 +496,7 @@ this polynomial prefactor is dominated by `exp(-k log k / 100000)`. This is the
 analytic aggregation step after a rank-by-rank certificate count. -/
 theorem oneNinth_rank_strata_exponential_sum_lt_eighth
     {k D : ℕ} (hk : 200000000 ≤ k)
-    (hD : (D : ℝ) ≤ 2 * (k : ℝ) ^ (51199 / 102400 : ℝ)) :
+    (hD : (D : ℝ) ≤ 2 * (k : ℝ) ^ (102399 / 204800 : ℝ)) :
     ∑ _i ∈ Finset.range (D + 1),
       Real.exp (-((1 / 100000000 : ℝ) * (k : ℝ) * Real.log k)) < 1 / 8 := by
   let E : ℝ := Real.exp (-((1 / 100000000 : ℝ) * (k : ℝ) * Real.log k))
@@ -504,9 +504,9 @@ theorem oneNinth_rank_strata_exponential_sum_lt_eighth
   have hkpos : 0 < (k : ℝ) := by positivity
   have hkone : (1 : ℝ) ≤ (k : ℝ) := by linarith
   have hlog : 0 ≤ Real.log (k : ℝ) := Real.log_nonneg hkone
-  have hpow : (k : ℝ) ^ (51199 / 102400 : ℝ) ≤ (k : ℝ) := by
+  have hpow : (k : ℝ) ^ (102399 / 204800 : ℝ) ≤ (k : ℝ) := by
     simpa only [Real.rpow_one] using
-      Real.rpow_le_rpow_of_exponent_le hkone (by norm_num : (51199 / 102400 : ℝ) ≤ 1)
+      Real.rpow_le_rpow_of_exponent_le hkone (by norm_num : (102399 / 204800 : ℝ) ≤ 1)
   have hDplus : (D : ℝ) + 1 ≤ 3 * (k : ℝ) := by
     have hD' : (D : ℝ) ≤ 2 * (k : ℝ) := by nlinarith [hD, hpow]
     nlinarith
@@ -554,12 +554,12 @@ theorem oneNinth_actual_rank_strata_exponential_sum_lt_eighth
   apply oneNinth_rank_strata_exponential_sum_lt_eighth hk
   have hkR : (200000000 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hkpos : (0 : ℝ) < (k : ℝ) := by linarith
-  have hpow : 1 ≤ (k : ℝ) ^ (51199 / 102400 : ℝ) :=
+  have hpow : 1 ≤ (k : ℝ) ^ (102399 / 204800 : ℝ) :=
     Real.one_le_rpow (by linarith) (by norm_num)
-  have hceil : (s.D : ℝ) < (k : ℝ) ^ (51199 / 102400 : ℝ) + 1 := by
+  have hceil : (s.D : ℝ) < (k : ℝ) ^ (102399 / 204800 : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg (Nat.cast_nonneg k) _)
-  have hcast : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (51199 / 102400 : ℝ) := by
+  have hcast : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (102399 / 204800 : ℝ) := by
     nlinarith
   exact hcast
 
