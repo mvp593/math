@@ -1,15 +1,4 @@
-Mathematical Discoveries, New Records & Lean 4 Proofs
-Copyright (c) 2026 Max Petersen (@mvp593)
-https://github.com/mvp593/math
+Catalan irrationality measure bound (26747/100)
 
-This repository contains original mathematical bounds, constructions,
-certificates, and Lean 4 formalizations authored by Max Petersen (@mvp593).
-
-Under Section 4(d) of the Apache License, Version 2.0, derivative works and
-redistributions of files from this repository must retain this NOTICE file and
-preserve existing copyright and attribution headers in source files.
-
-Upstream attributions for inherited problem statements, libraries, and prior
-mathematical constructions (including OpenAI's openai/math, Mathlib, and
-community refinement repositories) are preserved in each problem subdirectory's
-README, LICENSE, and NOTICE files.
+Copyright (c) 2026 Max Petersen (@mvp593) and upstream CatalanMeasure authors.
+Released under the Apache License, Version 2.0. See LICENSE.

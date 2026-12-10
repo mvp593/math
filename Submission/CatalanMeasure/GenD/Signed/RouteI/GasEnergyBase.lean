@@ -4159,6 +4159,95 @@ theorem momL_length (V : List (ℤ × ℕ)) : (momL V).length = 256 := by
   unfold momL
   rw [subL_length _ _ (by simp [decP_length]), decP_length]
 
+/-- The first 302 digits of a point. -/
+def dg302 (a : ℕ) : List ℕ := (dL 9 [PN] a).take 302
+
+theorem dg302_getD (a i : ℕ) (hi : i < 302) :
+    (dg302 a).getD i 0 = (dL 9 [PN] a).getD i 0 := by
+  unfold dg302
+  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hi]
+
+theorem dL_succ_getD : ∀ (f : ℕ) (L : List ℕ) (t i : ℕ), i < L.length * 2 ^ f →
+    (dL (f + 1) L t).getD i 0 = (dL f L t).getD i 0 := by
+  intro f
+  induction f with
+  | zero =>
+    intro L t i hi
+    simp only [pow_zero, mul_one] at hi
+    exact List.getD_append L (L.map (nx t)) 0 i hi
+  | succ f ih =>
+    intro L t i hi
+    have hi' : i < (L ++ L.map (nx t)).length * 2 ^ f := by
+      have e : (L ++ L.map (nx t)).length * 2 ^ f = L.length * 2 ^ (f + 1) := by
+        rw [List.length_append, List.length_map, pow_succ]; ring
+      rwa [e]
+    exact ih (L ++ L.map (nx t)) (nx t t) i hi'
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1600000 in
+theorem dg_getD302 (a n : ℕ) (hn : n < 256) : (dg a).getD n 0 = (dg302 a).getD n 0 := by
+  have h2 : n < [PN].length * 2 ^ 8 := by simpa using hn
+  have e1 := dL_succ_getD 8 [PN] a n h2
+  have e9 : (8 + 1 : ℕ) = 9 := rfl
+  rw [e9] at e1
+  unfold dg
+  rw [← e1]
+  exact (dg302_getD a n (by omega)).symm
+
+theorem dg302_all {x δ : ℝ} {G a : ℕ} (hG : 1 ≤ G) (hx : |x| ≤ G) (hδ : 1 / (PN : ℝ) ≤ δ)
+    (ha : a ≤ PN * G) (hc : |(a : ℝ) / PN - x| ≤ δ * (3 * G)) :
+    (dg302 a).length = 302 ∧ ∀ i < 302, (dg302 a).getD i 0 ≤ PN * G ^ i ∧
+      |((dg302 a).getD i 0 : ℝ) / PN - x ^ i| ≤ δ * (3 * (G : ℝ)) ^ i := by
+  have δ0 : 0 ≤ δ := le_trans (by have := PNr_pos; positivity) hδ
+  have h := (dg_start δ0 ha hc).all hG hx hδ 9
+  have hl512 : (dL 9 [PN] a).length = 512 := by simpa using h.1
+  refine ⟨?_, fun i hi => ?_⟩
+  · unfold dg302
+    rw [List.length_take, hl512]; norm_num
+  · rw [dg302_getD a i hi]
+    exact h.2 i (by omega)
+
+/-- The packed upper block of a point: digits 256 to 301. -/
+def pkHi (a : ℕ) : ℕ := pkL (((dL 9 [PN] a).drop 256).take 46)
+
+/-- A list of nonnegative digits times `(2^DW)^i`, 46 digits. -/
+def pkS46 (e : ℕ → ℕ) : ℕ := ∑ i ∈ Finset.range 46, e i * (2 ^ DW) ^ i
+
+theorem pkHi_eq {x δ : ℝ} {G a : ℕ} (hG : 1 ≤ G) (hx : |x| ≤ G) (hδ : 1 / (PN : ℝ) ≤ δ)
+    (ha : a ≤ PN * G) (hc : |(a : ℝ) / PN - x| ≤ δ * (3 * G)) :
+    pkHi a = pkS46 fun j => (dg302 a).getD (256 + j) 0 := by
+  have δ0 : 0 ≤ δ := le_trans (by have := PNr_pos; positivity) hδ
+  have hl512 : (dL 9 [PN] a).length = 512 := by
+    have h := (dg_start δ0 ha hc).all hG hx hδ 9
+    simpa using h.1
+  have hlen : (((dL 9 [PN] a).drop 256).take 46).length = 46 := by
+    rw [List.length_take, List.length_drop, hl512]; norm_num
+  unfold pkHi pkS46
+  rw [pkL_eq_sum, hlen]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [Finset.mem_range] at hj
+  have h1 : (((dL 9 [PN] a).drop 256).take 46).getD j 0 = (dL 9 [PN] a).getD (256 + j) 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hj,
+      List.getElem?_drop]
+  rw [h1, ← dg302_getD a (256 + j) (by omega)]
+
+/-- The accumulators of the positive and negative weights, upper block. -/
+def accP2 : List (ℤ × ℕ) → ℕ × ℕ
+  | [] => (0, 0)
+  | u :: U =>
+    let r := accP2 U
+    let P := pkHi u.2
+    if 0 ≤ u.1 then (r.1 + u.1.toNat * P, r.2) else (r.1, r.2 + (-u.1).toNat * P)
+
+/-- The power sums, 302 digits: `momL` continued by the upper block. -/
+def momL302 (V : List (ℤ × ℕ)) : List ℤ :=
+  momL V ++ subL (decP 46 (accP2 V).1) (decP 46 (accP2 V).2)
+
+theorem momL302_length (V : List (ℤ × ℕ)) : (momL302 V).length = 302 := by
+  unfold momL302
+  rw [List.length_append, momL_length,
+    subL_length _ _ (by simp [decP_length]), decP_length]
+
 /-- The positive part of a weight. -/
 def wP (w : ℤ) : ℕ := if 0 ≤ w then w.toNat else 0
 
@@ -4244,6 +4333,85 @@ theorem momL_getD {G : ℕ} (hG : 1 ≤ G) (hG2 : G ≤ 12) {δ : ℝ} (hδ : 1 
     simp only [List.map_cons, List.sum_cons]
     simp only [Nat.cast_add, Nat.cast_mul]
     linear_combination ih + ((dg a.2).getD n 0 : ℤ) * wP_sub_wM a.1
+
+theorem accP2_eq {G : ℕ} (hG : 1 ≤ G) (hG2 : G ≤ 12) {δ : ℝ} (hδ : 1 / (PN : ℝ) ≤ δ)
+    (V : List (ℤ × ℕ))
+    (hE : ∀ u ∈ V, ∃ x : ℝ, |x| ≤ G ∧ u.2 ≤ PN * G ∧ |(u.2 : ℝ) / PN - x| ≤ δ * (3 * G)) :
+    accP2 V = (pkS46 fun j => (V.map fun u => wP u.1 * (dg302 u.2).getD (256 + j) 0).sum,
+      pkS46 fun j => (V.map fun u => wM u.1 * (dg302 u.2).getD (256 + j) 0).sum) := by
+  induction V with
+  | nil => simp [accP2, pkS46]
+  | cons a V ih =>
+    have i2 := ih (fun u hu => hE u (by simp [hu]))
+    obtain ⟨x, hx, ha, hc⟩ := hE a (by simp)
+    have hr := pkHi_eq hG hx hδ ha hc
+    simp only [accP2, hr, i2]
+    have add : ∀ (w : ℕ) (e f : ℕ → ℕ), pkS46 f + w * pkS46 e = pkS46 fun i => w * e i + f i := by
+      intro w e f
+      unfold pkS46
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      ring
+    split_ifs with c
+    · have e1 : wP a.1 = a.1.toNat := by simp [wP, c]
+      have e2 : wM a.1 = 0 := by simp [wM, c]
+      simp only [List.map_cons, List.sum_cons, e1, e2, add, zero_mul, zero_add]
+    · have e1 : wP a.1 = 0 := by simp [wP, c]
+      have e2 : wM a.1 = (-a.1).toNat := by simp [wM, c]
+      simp only [List.map_cons, List.sum_cons, e1, e2, add, zero_mul, zero_add]
+
+theorem momL302_getD {G : ℕ} (hG : 1 ≤ G) (hG2 : G ≤ 12) {δ : ℝ} (hδ : 1 / (PN : ℝ) ≤ δ)
+    (V : List (ℤ × ℕ))
+    (hE : ∀ u ∈ V, ∃ x : ℝ, |x| ≤ G ∧ u.2 ≤ PN * G ∧ |(u.2 : ℝ) / PN - x| ≤ δ * (3 * G))
+    (ht256 : (V.map fun u => u.1.natAbs).sum * (PN * G ^ 256) < 2 ^ DW)
+    (ht301 : (V.map fun u => u.1.natAbs).sum * (PN * G ^ 301) < 2 ^ DW) (n : ℕ) (hn : n < 302) :
+    (momL302 V).getD n 0 = (V.map fun u => u.1 * ((dg302 u.2).getD n 0 : ℤ)).sum := by
+  have hmlen := momL_length V
+  by_cases hn256 : n < 256
+  · unfold momL302
+    rw [List.getD_append _ _ _ _ (by rw [hmlen]; exact hn256),
+      momL_getD hG hG2 hδ V hE ht256 n hn256]
+    apply congrArg List.sum
+    exact List.map_congr_left fun u _ => by
+      have e2 := dg302_getD u.2 n (by omega)
+      rw [dg_getD302 u.2 n hn256]
+  · obtain ⟨j, rfl⟩ : ∃ j, n = 256 + j := ⟨n - 256, by omega⟩
+    have hj : j < 46 := by omega
+    have dgb : ∀ u ∈ V, ∀ i < 46, (dg302 u.2).getD (256 + i) 0 ≤ PN * G ^ 301 :=
+      fun u hu i hi => by
+        obtain ⟨x, hx, ha, hc⟩ := hE u hu
+        exact ((dg302_all hG hx hδ ha hc).2 (256 + i) (by omega)).1.trans
+          (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hG (by omega)))
+    have sb : ∀ (w : ℤ → ℕ), (∀ z, w z ≤ z.natAbs) → ∀ i < 46,
+        (V.map fun u => w u.1 * (dg302 u.2).getD (256 + i) 0).sum < 2 ^ DW := by
+      intro w hw i hi
+      refine lt_of_le_of_lt ?_ ht301
+      have key : ∀ V' : List (ℤ × ℕ), (∀ u ∈ V', u ∈ V) →
+          (V'.map fun u => w u.1 * (dg302 u.2).getD (256 + i) 0).sum ≤
+            (V'.map fun u => u.1.natAbs).sum * (PN * G ^ 301) := by
+        intro V'
+        induction V' with
+        | nil => simp
+        | cons a V' ih =>
+          intro h
+          simp only [List.map_cons, List.sum_cons, add_mul]
+          exact add_le_add (Nat.mul_le_mul (hw _) (dgb a (h a (by simp)) i hi))
+            (ih fun u hu => h u (by simp [hu]))
+      exact key V fun _ h => h
+    unfold momL302
+    rw [List.getD_append_right _ _ _ _ (by rw [hmlen]; omega), hmlen, Nat.add_sub_cancel_left]
+    rw [subL_getD _ _ _ (by rw [decP_length]; exact hj) (by rw [decP_length]; exact hj)]
+    simp only [accP2_eq hG hG2 hδ V hE]
+    unfold pkS46
+    rw [decP_spec _ _ (sb wP (fun z => by have := wP_add_wM z; omega)) j hj,
+      decP_spec _ _ (sb wM (fun z => by have := wP_add_wM z; omega)) j hj]
+    clear sb dgb hE ht256 ht301 hmlen hn hn256
+    induction V with
+    | nil => simp
+    | cons a V ih =>
+      simp only [List.map_cons, List.sum_cons]
+      simp only [Nat.cast_add, Nat.cast_mul]
+      linear_combination ih + ((dg302 a.2).getD (256 + j) 0 : ℤ) * wP_sub_wM a.1
 
 end CatalanMeasure.GenD.Signed.RouteI.GasEnergy
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

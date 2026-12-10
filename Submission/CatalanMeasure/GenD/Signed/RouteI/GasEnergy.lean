@@ -97,6 +97,82 @@ theorem has_mom {V : List Pt} {x : ℤ → ℝ} {ax : ℤ → ℕ} {G : ℕ} (hG
   push_cast
   ring
 
+theorem has_mom302 {V : List Pt} {x : ℤ → ℝ} {ax : ℤ → ℕ} {G : ℕ} (hG : 1 ≤ G) (hG2 : G ≤ 12)
+    (hx : ∀ u ∈ V, |x u.1| ≤ G) (ha : ∀ u ∈ V, ax u.1 ≤ PN * G)
+    (hc : ∀ u ∈ V, |(ax u.1 : ℝ) / PN - x u.1| ≤ 8 / PN * (3 * G))
+    (ht256 : tvOf V * (PN * G ^ 256) < 2 ^ DW) (ht301 : tvOf V * (PN * G ^ 301) < 2 ^ DW) (n : ℕ) (hn : n < 302) :
+    Bl.Has ((momL302 (fixP ax V)).getD n 0, tvOf V * (8 * (3 * G) ^ n)) (Lw V fun X => x X ^ n) := by
+  have p := PNr_pos
+  have hδ : 1 / (PN : ℝ) ≤ 8 / PN := by
+    rw [div_le_div_iff_of_pos_right p]
+    norm_num
+  have hE : ∀ u ∈ fixP ax V, ∃ x : ℝ, |x| ≤ G ∧ u.2 ≤ PN * G ∧
+      |(u.2 : ℝ) / PN - x| ≤ 8 / PN * (3 * G) := by
+    intro u hu
+    obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hu
+    exact ⟨x v.1, hx v hv, ha v hv, hc v hv⟩
+  have tv : ((fixP ax V).map fun u => u.1.natAbs).sum = tvOf V := by
+    clear hE hx ha hc ht256 ht301
+    induction V with
+    | nil => rfl
+    | cons a V ih =>
+      simp only [fixP, List.map_cons, List.sum_cons, tvOf] at ih ⊢
+      rw [ih]
+  unfold Bl.Has
+  simp only
+  rw [momL302_getD hG hG2 hδ _ hE (by rw [tv]; exact ht256) (by rw [tv]; exact ht301) n hn]
+  set E : ℝ := 8 / PN * (3 * (G : ℝ)) ^ n with hE'
+  have eE : E * PN = ((8 * (3 * G) ^ n : ℕ) : ℝ) := by
+    rw [hE']
+    push_cast
+    field_simp
+  have key : ∀ V' : List Pt, (∀ u ∈ V', u ∈ V) →
+      |(Lw V' fun X => x X ^ n) * PN -
+        (((fixP ax V').map fun u => u.1 * ((dg302 u.2).getD n 0 : ℤ)).sum : ℤ)| ≤
+        (tvOf V' : ℝ) * (E * PN) := by
+    intro V' h'
+    induction V' with
+    | nil => simp [Lw, fixP, tvOf]
+    | cons a V' ih =>
+      have i2 := ih fun u hu => h' u (by simp [hu])
+      have ha' := h' a (by simp)
+      have dd := ((dg302_all hG (hx a ha') hδ (ha a ha') (hc a ha')).2 n hn).2
+      have e1 : Lw (a :: V') (fun X => x X ^ n) =
+          (a.2 : ℝ) * x a.1 ^ n + Lw V' fun X => x X ^ n := by
+        simp [Lw]
+      have e2 : (((fixP ax (a :: V')).map fun u => u.1 * ((dg302 u.2).getD n 0 : ℤ)).sum : ℤ) =
+          a.2 * ((dg302 (ax a.1)).getD n 0 : ℤ) +
+            ((fixP ax V').map fun u => u.1 * ((dg302 u.2).getD n 0 : ℤ)).sum := by
+        simp [fixP]
+      rw [e1, e2]
+      have e3 : ((a.2 : ℝ) * x a.1 ^ n + Lw V' fun X => x X ^ n) * PN -
+          ((a.2 * ((dg302 (ax a.1)).getD n 0 : ℤ) +
+            ((fixP ax V').map fun u => u.1 * ((dg302 u.2).getD n 0 : ℤ)).sum : ℤ) : ℝ) =
+          (-(a.2 : ℝ) * PN) * (((dg302 (ax a.1)).getD n 0 : ℝ) / PN - x a.1 ^ n) +
+          ((Lw V' fun X => x X ^ n) * PN -
+            (((fixP ax V').map fun u => u.1 * ((dg302 u.2).getD n 0 : ℤ)).sum : ℤ)) := by
+        push_cast
+        field_simp
+        ring
+      rw [e3]
+      refine (abs_add_le _ _).trans ?_
+      have s1 : |(-(a.2 : ℝ) * PN) * (((dg302 (ax a.1)).getD n 0 : ℝ) / PN - x a.1 ^ n)| ≤
+          |(a.2 : ℝ)| * (E * PN) := by
+        rw [abs_mul, abs_mul, abs_neg, abs_of_pos p]
+        calc _ ≤ |(a.2 : ℝ)| * PN * E := mul_le_mul_of_nonneg_left dd (by positivity)
+          _ = _ := by ring
+      have tv' : (tvOf (a :: V') : ℝ) = |(a.2 : ℝ)| + tvOf V' := by
+        simp only [tvOf]
+        push_cast
+        rw [Nat.cast_natAbs, Int.cast_abs]
+      rw [tv', add_mul]
+      exact add_le_add s1 i2
+  refine (key V fun _ h => h).trans (le_of_eq ?_)
+  rw [eE]
+  push_cast
+  ring
+
+
 /-! ### Lists of balls -/
 
 /-- The zero ball. -/
@@ -577,7 +653,7 @@ namespace CatalanMeasure.GenD.Signed.RouteI.GasEnergy
 noncomputable section
 
 /-- The truncation order of the auxiliary series. -/
-def KK : ℕ := 250
+def KK : ℕ := 285
 
 /-- The sums of a list of points, as balls. -/
 structure Sl where
@@ -769,13 +845,27 @@ theorem wsum_has (V : List PD) (g : PD → Bl) (c : PD → ℤ) (t : PD → ℝ)
 /-- The record of a slab. -/
 def mkSl (V : List PD) : Sl :=
   let tv := tvD V
-  let MX := balls (momL (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 256).map (tv * ·))
-  let MY := balls (momL (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 256).map (tv * ·))
+  let MX := balls (momL302 (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 302).map (tv * ·))
+  let MY := balls (momL302 (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 302).map (tv * ·))
   let lg := wsum (fun u => u.2.2.2.2) (fun u => u.1) V
   let lX := wsum (fun u => u.2.2.2.2) (fun u => u.1 * (u.2.1 : ℤ)) V
   let sw : ℤ := (V.map fun u => u.1 * (u.2.1 : ℤ)).sum
-  { py := Bl.sub lg (Bl.divN (MY.getD 2 bz) 2) :: pxR 249 0 MY.tail
-    px := Bl.sub (Bl.neg lg) (Bl.divN (MX.getD 2 bz) 2) :: pxR 249 0 MX.tail
+  { py := Bl.sub lg (Bl.divN (MY.getD 2 bz) 2) :: pxR 284 0 MY.tail
+    px := Bl.sub (Bl.neg lg) (Bl.divN (MX.getD 2 bz) 2) :: pxR 284 0 MX.tail
+    c := MY.getD 0 bz
+    pl := Bl.add (Bl.divN lX SS) (Bl.sub (MX.getD 1 bz) (MY.getD 1 bz))
+    sx := Bl.divN (Bl.ofZ sw) SS }
+
+
+def mkSl302 (V : List PD) : Sl :=
+  let tv := tvD V
+  let MX := balls (momL302 (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 302).map (tv * ·))
+  let MY := balls (momL302 (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 302).map (tv * ·))
+  let lg := wsum (fun u => u.2.2.2.2) (fun u => u.1) V
+  let lX := wsum (fun u => u.2.2.2.2) (fun u => u.1 * (u.2.1 : ℤ)) V
+  let sw : ℤ := (V.map fun u => u.1 * (u.2.1 : ℤ)).sum
+  { py := Bl.sub lg (Bl.divN (MY.getD 2 bz) 2) :: pxR 284 0 MY.tail
+    px := Bl.sub (Bl.neg lg) (Bl.divN (MX.getD 2 bz) 2) :: pxR 284 0 MX.tail
     c := MY.getD 0 bz
     pl := Bl.add (Bl.divN lX SS) (Bl.sub (MX.getD 1 bz) (MY.getD 1 bz))
     sx := Bl.divN (Bl.ofZ sw) SS }
@@ -785,13 +875,15 @@ theorem xI_nat (n : ℕ) : xI (n : ℤ) = xZ n := by
   rw [Int.toNat_natCast]
 
 /-- The digits of the sums cannot overflow. -/
-def TvOK (V : List PD) : Prop := tvD V * (PN * 12 ^ 256) < 2 ^ DW
+def TvOK (V : List PD) : Prop := tvD V * (PN * 12 ^ 301) < 2 ^ DW
 
-theorem moms_has {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
-    HasF (balls (momL (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 256).map (tvD V * ·)))
-      (fun n => Lw (ptsD V) fun X => xI X ^ n) 256 ∧
-    HasF (balls (momL (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 256).map (tvD V * ·)))
-      (fun n => Lw (ptsD V) fun X => (1 / xI X) ^ n) 256 := by
+def TvOK302 (V : List PD) : Prop := tvD V * (PN * 12 ^ 301) < 2 ^ DW
+
+theorem moms_has302 {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK302 V) :
+    HasF (balls (momL302 (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 302).map (tvD V * ·)))
+      (fun n => Lw (ptsD V) fun X => xI X ^ n) 302 ∧
+    HasF (balls (momL302 (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 302).map (tvD V * ·)))
+      (fun n => Lw (ptsD V) fun X => (1 / xI X) ^ n) 302 := by
   have pp := PNr_pos
   have mem : ∀ u ∈ ptsD V, ∃ p ∈ V, u = ((p.2.1 : ℤ), p.1) := fun u hu => by
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hu
@@ -806,31 +898,32 @@ theorem moms_has {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
     rw [List.map_map]
     refine List.map_congr_left fun p hp => ?_
     simp [(hV p hp).be]
-  have ht12 : tvOf (ptsD V) * (PN * 12 ^ 256) < 2 ^ DW := by rw [tvOf_ptsD]; exact ht
-  have ht1 : tvOf (ptsD V) * (PN * 1 ^ 256) < 2 ^ DW := by
+  have ht12 : tvOf (ptsD V) * (PN * 12 ^ 301) < 2 ^ DW := by rw [tvOf_ptsD]; exact ht
+  have ht1 : tvOf (ptsD V) * (PN * 1 ^ 301) < 2 ^ DW := by
     refine lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ ?_)) ht12
-    simp
+    exact Nat.one_le_pow _ _ (by norm_num)
   have s3 : (3 : ℝ) / PN ≤ 8 / PN * (3 * ((1 : ℕ) : ℝ)) := by
     rw [show 8 / (PN : ℝ) * (3 * ((1 : ℕ) : ℝ)) = 24 / PN by push_cast; ring]
     exact div_le_div_of_nonneg_right (by norm_num) pp.le
   have s12 : (3 : ℝ) / PN ≤ 8 / PN * (3 * ((12 : ℕ) : ℝ)) := by
     rw [show 8 / (PN : ℝ) * (3 * ((12 : ℕ) : ℝ)) = 288 / PN by push_cast; ring]
     exact div_le_div_of_nonneg_right (by norm_num) pp.le
-  have lenM : ∀ W, (momL W).length = ((powsC 3 8 256).map (tvD V * ·)).length := fun W => by
-    simp [momL_length, powsC_length]
-  have lenM2 : ∀ W, (momL W).length = ((powsC 36 8 256).map (tvD V * ·)).length := fun W => by
-    simp [momL_length, powsC_length]
-  have rg : ∀ c n, n < 256 → ((powsC c 8 256).map (tvD V * ·)).getD n 0 = tvD V * (8 * c ^ n) := by
+  have lenM : ∀ W, (momL302 W).length = ((powsC 3 8 302).map (tvD V * ·)).length := fun W => by
+    simp [momL302_length, powsC_length]
+  have lenM2 : ∀ W, (momL302 W).length = ((powsC 36 8 302).map (tvD V * ·)).length := fun W => by
+    simp [momL302_length, powsC_length]
+  have rg : ∀ c n, n < 302 → ((powsC c 8 302).map (tvD V * ·)).getD n 0 = tvD V * (8 * c ^ n) := by
     intro c n hn
-    have hl : n < (powsC c 8 256).length := by rw [powsC_length]; exact hn
+    have hl : n < (powsC c 8 302).length := by rw [powsC_length]; exact hn
     rw [List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
       ← List.getD_eq_getElem _ 0 hl, powsC_getD _ _ _ _ hn]
   constructor
-  · refine ⟨by rw [balls_length _ _ (lenM _), momL_length], fun n hn => ?_⟩
-    rw [balls_getD _ _ _ (by rw [momL_length]; exact hn) (by simp [powsC_length]; exact hn),
+  · refine ⟨by rw [balls_length _ _ (lenM _), momL302_length], fun n hn => ?_⟩
+    rw [balls_getD _ _ _ (by rw [momL302_length]; exact hn) (by simp [powsC_length]; exact hn),
       rg _ _ hn, ← fx1, ← tvOf_ptsD]
-    have := has_mom (V := ptsD V) (x := xI) (ax := fun X => axF X.toNat) (G := 1) le_rfl
-      (by norm_num) ?_ ?_ ?_ ht1 n hn
+    have ht1b : tvOf (ptsD V) * (PN * (1:ℕ) ^ 256) < 2 ^ DW := ht1
+    have := has_mom302 (V := ptsD V) (x := xI) (ax := fun X => axF X.toNat) (G := 1) le_rfl
+      (by norm_num) ?_ ?_ ?_ ht1b ht1 n hn
     · simpa using this
     · intro u hu
       obtain ⟨p, hp, rfl⟩ := mem u hu
@@ -850,11 +943,12 @@ theorem moms_has {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
       simp only [Int.toNat_natCast, xI_nat]
       rw [← o.ae]
       exact o.ok.acl.trans s3
-  · refine ⟨by rw [balls_length _ _ (lenM2 _), momL_length], fun n hn => ?_⟩
-    rw [balls_getD _ _ _ (by rw [momL_length]; exact hn) (by simp [powsC_length]; exact hn),
+  · refine ⟨by rw [balls_length _ _ (lenM2 _), momL302_length], fun n hn => ?_⟩
+    rw [balls_getD _ _ _ (by rw [momL302_length]; exact hn) (by simp [powsC_length]; exact hn),
       rg _ _ hn, ← fx2, ← tvOf_ptsD]
-    have := has_mom (V := ptsD V) (x := fun X => 1 / xI X) (ax := fun X => byF X.toNat) (G := 12)
-      (by norm_num) le_rfl ?_ ?_ ?_ ht12 n hn
+    have ht12a : tvOf (ptsD V) * (PN * (12:ℕ) ^ 256) < 2 ^ DW := lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) (by norm_num : 256 ≤ 301)))) ht12
+    have := has_mom302 (V := ptsD V) (x := fun X => 1 / xI X) (ax := fun X => byF X.toNat) (G := 12)
+      (by norm_num) le_rfl ?_ ?_ ?_ ht12a ht12 n hn
     · simpa using this
     · intro u hu
       obtain ⟨p, hp, rfl⟩ := mem u hu
@@ -875,11 +969,104 @@ theorem moms_has {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
       rw [← o.be]
       exact o.ok.bcl.trans s12
 
+
+theorem moms_has {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
+    HasF (balls (momL302 (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 302).map (tvD V * ·)))
+      (fun n => Lw (ptsD V) fun X => xI X ^ n) 302 ∧
+    HasF (balls (momL302 (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 302).map (tvD V * ·)))
+      (fun n => Lw (ptsD V) fun X => (1 / xI X) ^ n) 302 := by
+  have pp := PNr_pos
+  have mem : ∀ u ∈ ptsD V, ∃ p ∈ V, u = ((p.2.1 : ℤ), p.1) := fun u hu => by
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hu
+    exact ⟨p, hp, rfl⟩
+  have fx1 : fixP (fun X => axF X.toNat) (ptsD V) = V.map fun u => (u.1, u.2.2.1) := by
+    unfold fixP ptsD
+    rw [List.map_map]
+    refine List.map_congr_left fun p hp => ?_
+    simp [(hV p hp).ae]
+  have fx2 : fixP (fun X => byF X.toNat) (ptsD V) = V.map fun u => (u.1, u.2.2.2.1) := by
+    unfold fixP ptsD
+    rw [List.map_map]
+    refine List.map_congr_left fun p hp => ?_
+    simp [(hV p hp).be]
+  have ht12 : tvOf (ptsD V) * (PN * 12 ^ 301) < 2 ^ DW := by rw [tvOf_ptsD]; exact ht
+  have ht1 : tvOf (ptsD V) * (PN * 1 ^ 301) < 2 ^ DW := by
+    refine lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ ?_)) ht12
+    exact Nat.one_le_pow _ _ (by norm_num)
+  have s3 : (3 : ℝ) / PN ≤ 8 / PN * (3 * ((1 : ℕ) : ℝ)) := by
+    rw [show 8 / (PN : ℝ) * (3 * ((1 : ℕ) : ℝ)) = 24 / PN by push_cast; ring]
+    exact div_le_div_of_nonneg_right (by norm_num) pp.le
+  have s12 : (3 : ℝ) / PN ≤ 8 / PN * (3 * ((12 : ℕ) : ℝ)) := by
+    rw [show 8 / (PN : ℝ) * (3 * ((12 : ℕ) : ℝ)) = 288 / PN by push_cast; ring]
+    exact div_le_div_of_nonneg_right (by norm_num) pp.le
+  have lenM : ∀ W, (momL302 W).length = ((powsC 3 8 302).map (tvD V * ·)).length := fun W => by
+    simp [momL302_length, powsC_length]
+  have lenM2 : ∀ W, (momL302 W).length = ((powsC 36 8 302).map (tvD V * ·)).length := fun W => by
+    simp [momL302_length, powsC_length]
+  have rg : ∀ c n, n < 302 → ((powsC c 8 302).map (tvD V * ·)).getD n 0 = tvD V * (8 * c ^ n) := by
+    intro c n hn
+    have hl : n < (powsC c 8 302).length := by rw [powsC_length]; exact hn
+    rw [List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
+      ← List.getD_eq_getElem _ 0 hl, powsC_getD _ _ _ _ hn]
+  constructor
+  · refine ⟨by rw [balls_length _ _ (lenM _), momL302_length], fun n hn => ?_⟩
+    rw [balls_getD _ _ _ (by rw [momL302_length]; exact hn) (by simp [powsC_length]; exact hn),
+      rg _ _ hn, ← fx1, ← tvOf_ptsD]
+    have ht1b : tvOf (ptsD V) * (PN * (1:ℕ) ^ 256) < 2 ^ DW := ht1
+    have := has_mom302 (V := ptsD V) (x := xI) (ax := fun X => axF X.toNat) (G := 1) le_rfl
+      (by norm_num) ?_ ?_ ?_ ht1b ht1 n hn
+    · simpa using this
+    · intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem u hu
+      have o := (hV p hp).ok
+      simp only [xI_nat]
+      rw [abs_of_pos o.x0]
+      simpa using o.x1
+    · intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem u hu
+      have o := (hV p hp)
+      simp only [Int.toNat_natCast]
+      rw [← o.ae]
+      exact o.ok.ale
+    · intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem u hu
+      have o := (hV p hp)
+      simp only [Int.toNat_natCast, xI_nat]
+      rw [← o.ae]
+      exact o.ok.acl.trans s3
+  · refine ⟨by rw [balls_length _ _ (lenM2 _), momL302_length], fun n hn => ?_⟩
+    rw [balls_getD _ _ _ (by rw [momL302_length]; exact hn) (by simp [powsC_length]; exact hn),
+      rg _ _ hn, ← fx2, ← tvOf_ptsD]
+    have ht12a : tvOf (ptsD V) * (PN * (12:ℕ) ^ 256) < 2 ^ DW := lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) (by norm_num : 256 ≤ 301)))) ht12
+    have := has_mom302 (V := ptsD V) (x := fun X => 1 / xI X) (ax := fun X => byF X.toNat) (G := 12)
+      (by norm_num) le_rfl ?_ ?_ ?_ ht12a ht12 n hn
+    · simpa using this
+    · intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem u hu
+      have o := (hV p hp).ok
+      simp only [xI_nat]
+      rw [abs_of_pos (by have := o.x0; positivity)]
+      simpa using o.y12
+    · intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem u hu
+      have o := (hV p hp)
+      simp only [Int.toNat_natCast]
+      rw [← o.be]
+      exact o.ok.ble
+    · intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem u hu
+      have o := (hV p hp)
+      simp only [Int.toNat_natCast, xI_nat]
+      rw [← o.be]
+      exact o.ok.bcl.trans s12
+
+
+
 theorem mkSl_ok {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
     (mkSl V).Ok (ptsD V) := by
   obtain ⟨hX, hY⟩ := moms_has hV ht
-  set MX := balls (momL (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 256).map (tvD V * ·)) with hMX
-  set MY := balls (momL (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 256).map (tvD V * ·))
+  set MX := balls (momL302 (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 302).map (tvD V * ·)) with hMX
+  set MY := balls (momL302 (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 302).map (tvD V * ·))
     with hMY
   set R := ptsD V with hR
   have hlg : Bl.Has (wsum (fun u => u.2.2.2.2) (fun u => u.1) V)
@@ -900,9 +1087,9 @@ theorem mkSl_ok {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
     rw [this, Lw_mul]
     ring
   have PY : HasF (Bl.sub (wsum (fun u => u.2.2.2.2) (fun u => u.1) V) (Bl.divN (MY.getD 2 bz) 2) ::
-      pxR 249 0 MY.tail) (fun k => Lw R fun X => primX k (1 / xI X)) KK := by
+      pxR 284 0 MY.tail) (fun k => Lw R fun X => primX k (1 / xI X)) KK := by
     have h0 := Bl.has_sub hlg (Bl.has_divN (hY.2 2 (by norm_num)) (n := 2) (by norm_num))
-    have h1 := pxR_has (fun n => Lw R fun X => (1 / xI X) ^ n) 249 0 MY.tail fun i hi => by
+    have h1 := pxR_has (fun n => Lw R fun X => (1 / xI X) ^ n) 284 0 MY.tail fun i hi => by
       rw [getD_tail, show 0 + 1 + i = i + 1 by ring]
       exact hY.2 (i + 1) (by omega)
     refine (HasF.cons h0 h1).congr fun i _ => ?_
@@ -913,11 +1100,108 @@ theorem mkSl_ok {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK V) :
       simp only [PXs]
       simp
   have PX : HasF (Bl.sub (Bl.neg (wsum (fun u => u.2.2.2.2) (fun u => u.1) V))
-      (Bl.divN (MX.getD 2 bz) 2) :: pxR 249 0 MX.tail)
+      (Bl.divN (MX.getD 2 bz) 2) :: pxR 284 0 MX.tail)
       (fun k => Lw R fun X => primX k (xI X)) KK := by
     have h0 := Bl.has_sub (Bl.has_neg hlg)
       (Bl.has_divN (hX.2 2 (by norm_num)) (n := 2) (by norm_num))
-    have h1 := pxR_has (fun n => Lw R fun X => xI X ^ n) 249 0 MX.tail fun i hi => by
+    have h1 := pxR_has (fun n => Lw R fun X => xI X ^ n) 284 0 MX.tail fun i hi => by
+      rw [getD_tail, show 0 + 1 + i = i + 1 by ring]
+      exact hX.2 (i + 1) (by omega)
+    refine (HasF.cons h0 h1).congr fun i _ => ?_
+    rw [Lw_primX R xI i]
+    cases i with
+    | zero =>
+      simp only [PXs]
+      rw [hlog]
+      simp
+    | succ n =>
+      simp only [PXs]
+      simp
+  have key : ∀ V' : List PD, (∀ p ∈ V', p.Good) →
+      (Lw (ptsD V') fun X => primL (xI X)) =
+        (V'.map fun u => Real.log (1 / xZ u.2.1) * ((u.1 * (u.2.1 : ℤ) : ℤ) : ℝ)).sum / SS +
+          ((Lw (ptsD V') fun X => xI X ^ 1) - Lw (ptsD V') fun X => (1 / xI X) ^ 1) ∧
+      (Lw (ptsD V') fun X => xI X + 1 / xI X) =
+        (((V'.map fun u => u.1 * (u.2.1 : ℤ)).sum : ℤ) : ℝ) / SS := by
+    intro V' h'
+    have S0 := SSr_pos
+    induction V' with
+    | nil => simp [Lw, ptsD]
+    | cons a V' ih =>
+      obtain ⟨i1, i2⟩ := ih fun u hu => h' u (by simp [hu])
+      have o := (h' a (by simp)).ok
+      have ls : ∀ f : ℤ → ℝ, Lw (ptsD (a :: V')) f =
+          (a.1 : ℝ) * f (a.2.1 : ℤ) + Lw (ptsD V') f := fun f => by
+        simp [Lw, ptsD]
+      constructor
+      · rw [ls, ls, ls, i1]
+        simp only [List.map_cons, List.sum_cons, xI_nat, primL]
+        have e : Real.log (1 / xZ a.2.1) = -Real.log (xZ a.2.1) := by
+          rw [one_div, Real.log_inv]
+        rw [e, o.sum]
+        push_cast
+        field_simp
+        ring
+      · rw [ls, i2]
+        simp only [List.map_cons, List.sum_cons, xI_nat]
+        rw [o.sum]
+        push_cast
+        field_simp
+  obtain ⟨k1, k2⟩ := key V hV
+  have SSp : 0 < SS := by unfold SS; norm_num
+  refine ⟨PY, PX, ?_, ?_, ?_⟩
+  · have := hY.2 0 (by norm_num)
+    simp only [pow_zero] at this
+    exact this
+  · rw [hR, k1]
+    exact Bl.has_add (Bl.has_divN hlX SSp) (Bl.has_sub (hX.2 1 (by norm_num)) (hY.2 1 (by norm_num)))
+  · rw [hR, k2]
+    exact Bl.has_divN (Bl.has_ofZ _) SSp
+
+
+theorem mkSl_ok302 {V : List PD} (hV : ∀ p ∈ V, p.Good) (ht : TvOK302 V) :
+    (mkSl302 V).Ok (ptsD V) := by
+  obtain ⟨hX, hY⟩ := moms_has302 hV ht
+  set MX := balls (momL302 (V.map fun u => (u.1, u.2.2.1))) ((powsC 3 8 302).map (tvD V * ·)) with hMX
+  set MY := balls (momL302 (V.map fun u => (u.1, u.2.2.2.1))) ((powsC 36 8 302).map (tvD V * ·))
+    with hMY
+  set R := ptsD V with hR
+  have hlg : Bl.Has (wsum (fun u => u.2.2.2.2) (fun u => u.1) V)
+      (Lw R fun X => Real.log (1 / xI X)) := by
+    have := wsum_has V (fun u => u.2.2.2.2) (fun u => u.1)
+      (fun u => Real.log (1 / xZ u.2.1)) fun u hu => (hV u hu).ok.lg
+    rw [hR, Lw_ptsD]
+    refine Bl.has_congr this (congrArg List.sum (List.map_congr_left fun u _ => ?_))
+    rw [xI_nat]
+    ring
+  have hlX := wsum_has V (fun u => u.2.2.2.2) (fun u => u.1 * (u.2.1 : ℤ))
+      (fun u => Real.log (1 / xZ u.2.1)) fun u hu => (hV u hu).ok.lg
+  have hlog : (Lw R fun X => Real.log (xI X)) = -Lw R fun X => Real.log (1 / xI X) := by
+    have : (fun X => Real.log (xI X)) = fun X => (-1) * Real.log (1 / xI X) := by
+      funext X
+      rw [one_div, Real.log_inv]
+      ring
+    rw [this, Lw_mul]
+    ring
+  have PY : HasF (Bl.sub (wsum (fun u => u.2.2.2.2) (fun u => u.1) V) (Bl.divN (MY.getD 2 bz) 2) ::
+      pxR 284 0 MY.tail) (fun k => Lw R fun X => primX k (1 / xI X)) KK := by
+    have h0 := Bl.has_sub hlg (Bl.has_divN (hY.2 2 (by norm_num)) (n := 2) (by norm_num))
+    have h1 := pxR_has (fun n => Lw R fun X => (1 / xI X) ^ n) 284 0 MY.tail fun i hi => by
+      rw [getD_tail, show 0 + 1 + i = i + 1 by ring]
+      exact hY.2 (i + 1) (by omega)
+    refine (HasF.cons h0 h1).congr fun i _ => ?_
+    rw [Lw_primX R (fun X => 1 / xI X) i]
+    cases i with
+    | zero => simp [PXs]
+    | succ n =>
+      simp only [PXs]
+      simp
+  have PX : HasF (Bl.sub (Bl.neg (wsum (fun u => u.2.2.2.2) (fun u => u.1) V))
+      (Bl.divN (MX.getD 2 bz) 2) :: pxR 284 0 MX.tail)
+      (fun k => Lw R fun X => primX k (xI X)) KK := by
+    have h0 := Bl.has_sub (Bl.has_neg hlg)
+      (Bl.has_divN (hX.2 2 (by norm_num)) (n := 2) (by norm_num))
+    have h1 := pxR_has (fun n => Lw R fun X => xI X ^ n) 284 0 MX.tail fun i hi => by
       rw [getD_tail, show 0 + 1 + i = i + 1 by ring]
       exact hX.2 (i + 1) (by omega)
     refine (HasF.cons h0 h1).congr fun i _ => ?_
@@ -1060,7 +1344,7 @@ def ringV (μ : Bool) (ce : List Bl) (tot : Sl) (g : Rg) (Pm : ℤ) (V : List Bl
   let rc := Bl.sub g.ri g.r
   let rcc := Bl.mul rc O.c
   let br0 := zw Bl.add (zw Bl.mul g.rP O.py) (zw Bl.mul g.iP I.px)
-  let br1 := zw Bl.add br0 (Bl.mul (ringG0 g) O.c :: (hkL 249 1).map (Bl.mul rcc))
+  let br1 := zw Bl.add br0 (Bl.mul (ringG0 g) O.c :: (hkL 284 1).map (Bl.mul rcc))
   let br := if μ then zw Bl.add br1 (zw Bl.mul g.rP tot.px) else br1
   Bl.add (Bl.mulZ (Bl.add (Bl.add O.pl rcc) (Bl.mul g.sg I.sx)) Pm)
     (sumL (zw Bl.mul (zw Bl.mul ce V) br))
@@ -1126,16 +1410,16 @@ theorem ringV_has {μ : Bool} {ce V : List Bl} {tot O I : Sl} {g : Rg} {σ : ℝ
     have a := Bl.has_add (Bl.has_neg (Bl.has_mul hg.sg (Bl.has_add hg.ri hg.r)))
       (Bl.has_divN rc (n := 2) (by norm_num))
     exact Bl.has_congr a (by simp only [Gf, Nat.cast_ofNat]; rfl)
-  have hk : HasF ((hkL 249 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c)))
-      (fun j => Gf ρ σ (j + 1) * Lw Ro fun _ => 1) 249 := by
-    have h1 := (hkL_has 249 1 (by norm_num)).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c))
+  have hk : HasF ((hkL 284 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c)))
+      (fun j => Gf ρ σ (j + 1) * Lw Ro fun _ => 1) 284 := by
+    have h1 := (hkL_has 284 1 (by norm_num)).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c))
       (fun s => ((1 / ρ - ρ) * Lw Ro fun _ => 1) * s)
       (fun a s h => Bl.has_mul rcc h)
     refine h1.congr fun i _ => ?_
     simp only [Gf]
     ring
   have G := HasF.cons g0 hk
-  have G' : HasF (Bl.mul (ringG0 g) O.c :: (hkL 249 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c)))
+  have G' : HasF (Bl.mul (ringG0 g) O.c :: (hkL 284 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c)))
       (fun k => Gf ρ σ k * Lw Ro fun _ => 1) KK := by
     refine G.congr fun i _ => ?_
     cases i <;> rfl
@@ -1143,10 +1427,10 @@ theorem ringV_has {μ : Bool} {ce V : List Bl} {tot O I : Sl} {g : Rg} {σ : ℝ
   have D := hce.mul hV
   have br : HasF (if μ then zw Bl.add
         (zw Bl.add (zw Bl.add (zw Bl.mul g.rP O.py) (zw Bl.mul g.iP I.px))
-          (Bl.mul (ringG0 g) O.c :: (hkL 249 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c))))
+          (Bl.mul (ringG0 g) O.c :: (hkL 284 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c))))
         (zw Bl.mul g.rP tot.px)
       else zw Bl.add (zw Bl.add (zw Bl.mul g.rP O.py) (zw Bl.mul g.iP I.px))
-          (Bl.mul (ringG0 g) O.c :: (hkL 249 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c))))
+          (Bl.mul (ringG0 g) O.c :: (hkL 284 1).map (Bl.mul (Bl.mul (Bl.sub g.ri g.r) O.c))))
       (fun k => (Lw (Ro ++ Ri) fun X => HP ρ k (xI X)) +
         (if μ then 1 else 0) * (ρ ^ (k + 1) * Lw Rt fun X => primX k (xI X))) KK := by
     have ek : ∀ k, (Lw (Ro ++ Ri) fun X => HP ρ k (xI X)) =
@@ -1442,6 +1726,123 @@ theorem radial_has {s : Spec} {μ : Bool} {ce : List Bl} {R : List Rg} {Pm : Lis
   refine ⟨T', ?_⟩
   have one : ∀ i < 16, Bl.Has (ringV μ ce (sufL s.sl).1 (R.getD i rg0) (Pm.getD i 0) (V.getD i [])
       ((preL slZero s.sl).getD i slZero) ((sufL s.sl).2.getD i slZero))
+      ((Lw (ptsD s.U) fun X => HL (Real.exp (-σ i)) (xI X)) * (Pm.getD i 0) +
+        ∑ k ∈ Finset.range KK, (cE k * Vf i k) *
+          ((Lw (ptsD s.U) fun X => HP (Real.exp (-σ i)) k (xI X)) +
+            (if μ then 1 else 0) * (Real.exp (-σ i) ^ (k + 1) *
+              Lw (ptsD s.U) fun X => primX k (xI X)))) := by
+    intro i hi
+    have hO := preL_ok F slZero_ok i (by omega)
+    have hI := (sufL_ok F).2 i (by omega)
+    have mem : ∀ u ∈ ptsD (Vs.take (i + 1)).flatten, ∃ p ∈ (Vs.take (i + 1)).flatten,
+        u = ((p.2.1 : ℤ), p.1) := fun u hu => by
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hu
+      exact ⟨p, hp, rfl⟩
+    have mem' : ∀ u ∈ ptsD (Vs.drop (i + 1)).flatten, ∃ p ∈ (Vs.drop (i + 1)).flatten,
+        u = ((p.2.1 : ℤ), p.1) := fun u hu => by
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hu
+      exact ⟨p, hp, rfl⟩
+    have hout : ∀ u ∈ ([] : List Pt) ++ ptsD (Vs.take (i + 1)).flatten,
+        Real.exp (-σ i) < xI u.1 := by
+      intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem u (by simpa using hu)
+      obtain ⟨j, hj, hm⟩ := mem_take_flatten hp
+      have a1 := slab_hi s.ts s.U j (by omega) hm
+      have a2 := hlo j (by omega) p (slab_sub _ _ j hm) a1
+      show Real.exp (-σ i) < xI (p.2.1 : ℤ)
+      rw [xI_nat]
+      exact lt_of_le_of_lt (hanti j i (by omega) hi) a2
+    have hin : ∀ u ∈ ptsD (Vs.drop (i + 1)).flatten, xI u.1 ≤ Real.exp (-σ i) := by
+      intro u hu
+      obtain ⟨p, hp, rfl⟩ := mem' u hu
+      obtain ⟨j, hj, hm⟩ := mem_drop_flatten hp
+      have a1 := slab_lo s.ts s.U i j (by omega) (by omega) hm
+      show xI (p.2.1 : ℤ) ≤ Real.exp (-σ i)
+      rw [xI_nat]
+      exact hhi i hi p (slab_sub _ _ j hm) a1
+    have main := ringV_has (μ := μ) (Pm := Pm.getD i 0) (hR i hi) hce (hV i hi) T' hO hI hout hin
+    have eL : ∀ f, Lw (([] : List Pt) ++ ptsD (Vs.take (i + 1)).flatten ++
+        ptsD (Vs.drop (i + 1)).flatten) f = Lw (ptsD s.U) f := by
+      intro f
+      rw [List.nil_append, ← ptsD_append, ← List.flatten_append, List.take_append_drop]
+      exact Lw_slabs _ _ f
+    simp only [eL] at main
+    exact main
+  exact (HasF_range one).sum
+
+
+def Spec.sl302 (s : Spec) : List Sl := (slabs s.ts s.U).map mkSl302
+
+theorem forall₂_map302 {Vs : List (List PD)} (h : ∀ V ∈ Vs, (mkSl302 V).Ok (ptsD V)) :
+    List.Forall₂ (fun s V => s.Ok (ptsD V)) (Vs.map mkSl302) Vs := by
+  induction Vs with
+  | nil => exact .nil
+  | cons a Vs ih =>
+    exact .cons (h a (by simp)) (ih fun V hV => h V (by simp [hV]))
+
+theorem Sl.Ok.congr302 {s : Sl} {R R' : List Pt} (h : s.Ok R) (e : ∀ f, Lw R f = Lw R' f) :
+    s.Ok R' := by
+  refine ⟨h.py.congr fun i _ => e _, h.px.congr fun i _ => e _, ?_, ?_, ?_⟩
+  · rw [← e]; exact h.c
+  · rw [← e]; exact h.pl
+  · rw [← e]; exact h.sx
+
+theorem tvD_filter302 (U : List PD) (p : PD → Bool) : tvD (U.filter p) ≤ tvD U := by
+  induction U with
+  | nil => simp [tvD]
+  | cons a U ih =>
+    by_cases h : p a
+    · rw [List.filter_cons_of_pos h]
+      simp only [tvD, List.map_cons, List.sum_cons] at ih ⊢
+      omega
+    · rw [List.filter_cons_of_neg h]
+      simp only [tvD, List.map_cons, List.sum_cons] at ih ⊢
+      omega
+
+theorem slabs_sub302 (Ts : List ℕ) (U : List PD) (V : List PD) (h : V ∈ slabs Ts U) :
+    (∀ p ∈ V, p ∈ U) ∧ tvD V ≤ tvD U := by
+  induction Ts generalizing U with
+  | nil =>
+    simp only [slabs, List.mem_singleton] at h
+    subst h
+    exact ⟨fun _ h => h, le_rfl⟩
+  | cons T Ts ih =>
+    simp only [slabs, List.mem_cons] at h
+    rcases h with h | h
+    · subst h
+      exact ⟨fun p hp => (List.mem_filter.mp hp).1, tvD_filter302 _ _⟩
+    · obtain ⟨h1, h2⟩ := ih _ h
+      exact ⟨fun p hp => (List.mem_filter.mp (h1 p hp)).1, h2.trans (tvD_filter302 _ _)⟩
+
+/-- **The radial sum.** -/
+theorem radial_has302 {s : Spec} {μ : Bool} {ce : List Bl} {R : List Rg} {Pm : List ℤ}
+    {V : List (List Bl)} {σ : ℕ → ℝ} {cE : ℕ → ℝ} {Vf : ℕ → ℕ → ℝ}
+    (hlen : s.ts.length = 16)
+    (hU : ∀ p ∈ s.U, p.Good) (ht : TvOK302 s.U)
+    (hR : ∀ i < 16, (R.getD i rg0).Ok (σ i)) (hce : HasF ce cE KK)
+    (hV : ∀ i < 16, HasF (V.getD i []) (Vf i) KK)
+    (hanti : ∀ i j, i ≤ j → j < 16 → Real.exp (-σ j) ≤ Real.exp (-σ i))
+    (hlo : ∀ i < 16, ∀ p ∈ s.U, p.2.1 < s.ts.getD i 0 → Real.exp (-σ i) < xZ p.2.1)
+    (hhi : ∀ i < 16, ∀ p ∈ s.U, ¬ p.2.1 < s.ts.getD i 0 → xZ p.2.1 ≤ Real.exp (-σ i)) :
+    (sufL s.sl302).1.Ok (ptsD s.U) ∧
+    Bl.Has (radial μ ce (sufL s.sl302).1 R Pm V (preL slZero s.sl302) (sufL s.sl302).2)
+      (∑ i ∈ Finset.range 16, ((Lw (ptsD s.U) fun X => HL (Real.exp (-σ i)) (xI X)) * (Pm.getD i 0) +
+        ∑ k ∈ Finset.range KK, (cE k * Vf i k) *
+          ((Lw (ptsD s.U) fun X => HP (Real.exp (-σ i)) k (xI X)) +
+            (if μ then 1 else 0) * (Real.exp (-σ i) ^ (k + 1) *
+              Lw (ptsD s.U) fun X => primX k (xI X))))) := by
+  set Vs := slabs s.ts s.U with hVs
+  have hs : ∀ W ∈ Vs, (mkSl302 W).Ok (ptsD W) := fun W hW => by
+    obtain ⟨h1, h2⟩ := slabs_sub302 _ _ _ hW
+    exact mkSl_ok302 (fun p hp => hU p (h1 p hp))
+      (show tvD W * _ < _ from lt_of_le_of_lt (Nat.mul_le_mul_right _ h2) ht)
+  have F := forall₂_map302 hs
+  have hl : Vs.length = 17 := by rw [hVs, slabs_length, hlen]
+  have T := (sufL_ok F).1
+  have T' : (sufL s.sl302).1.Ok (ptsD s.U) := T.congr fun f => Lw_slabs _ _ f
+  refine ⟨T', ?_⟩
+  have one : ∀ i < 16, Bl.Has (ringV μ ce (sufL s.sl302).1 (R.getD i rg0) (Pm.getD i 0) (V.getD i [])
+      ((preL slZero s.sl302).getD i slZero) ((sufL s.sl302).2.getD i slZero))
       ((Lw (ptsD s.U) fun X => HL (Real.exp (-σ i)) (xI X)) * (Pm.getD i 0) +
         ∑ k ∈ Finset.range KK, (cE k * Vf i k) *
           ((Lw (ptsD s.U) fun X => HP (Real.exp (-σ i)) k (xI X)) +
@@ -1999,8 +2400,12 @@ theorem pkB_lin {α : Type} (b : ℕ) (L : List α) (p : α → ℕ) (g : α →
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
 
+
+
 end
+
 end CatalanMeasure.GenD.Signed.RouteI.GasEnergy
+
 
 /-!
 # Balls of the constants of `capSource`: `q`, `strength`, `curvature`, cubes, coefficients, rings
@@ -2527,42 +2932,61 @@ theorem Vring_has (L : List Tr) (hL : ∀ t ∈ L, TrOk t)
       Int.cast_ofNat, Int.cast_one]
   · simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one]
 
-def extV (L : List Bl) : List Bl := L ++ (L.reverse.tail ++ L.tail)
+def extV (L : List Bl) : List Bl := L ++ (L.reverse.tail ++ L.tail) ++ L.reverse.tail
 
-theorem extV_get {L : List Bl} (hl : L.length = 94) {m : ℕ} (hm : m < 280) :
-    (extV L)[m]? = L[if m < 94 then m else if m < 187 then 186 - m else m - 186]? := by
-  unfold extV
+set_option maxRecDepth 8192 in
+theorem extV_get {L : List Bl} (hl : L.length = 94) {m : ℕ} (hm : m < 373) :
+    (extV L)[m]? = L[if m < 94 then m else if m < 187 then 186 - m else if m < 280 then m - 186 else 372 - m]? := by
+  have hlen280 : (L ++ (L.reverse.tail ++ L.tail)).length = 280 := by simp [hl]
+  have hlen93 : L.reverse.tail.length = 93 := by simp [hl]
+  show ((L ++ (L.reverse.tail ++ L.tail)) ++ L.reverse.tail)[m]? = _
   by_cases h1 : m < 94
-  · rw [if_pos h1, List.getElem?_append_left (by omega)]
-  · rw [if_neg h1, List.getElem?_append_right (by omega), hl]
-    by_cases h2 : m < 187
-    · rw [if_pos h2, List.getElem?_append_left (by simp [hl]; omega), List.getElem?_tail,
-        List.getElem?_reverse (by omega), hl]
+  · rw [if_pos h1, List.getElem?_append_left (by rw [hlen280]; omega),
+      List.getElem?_append_left (by omega)]
+  · by_cases h280 : m < 280
+    · rw [if_neg h1, if_pos h280,
+        List.getElem?_append_left (by rw [hlen280]; exact h280),
+        List.getElem?_append_right (by omega)]
+      by_cases h2 : m < 187
+      · rw [if_pos h2, List.getElem?_append_left (by rw [hlen93]; omega), List.getElem?_tail,
+          List.getElem?_reverse (by omega), hl]
+        congr 1
+        omega
+      · rw [if_neg h2, List.getElem?_append_right (by rw [hlen93]; omega), List.getElem?_tail,
+          hl, hlen93]
+        congr 1
+        omega
+    · have h2 : ¬ m < 187 := by omega
+      rw [if_neg h1, if_neg h2, if_neg h280,
+        List.getElem?_append_right (by rw [hlen280]; omega), hlen280,
+        List.getElem?_tail, List.getElem?_reverse (by omega), hl]
       congr 1
       omega
-    · have hlen : L.reverse.tail.length = 93 := by simp [hl]
-      rw [if_neg h2, List.getElem?_append_right (by omega), hlen, List.getElem?_tail,
-        show m - 94 - 93 + 1 = m - 186 by omega]
 
 theorem extV_has {L : List Bl} {F : ℕ → ℝ} (h : HasF L F nAng)
     (s1 : ∀ n, n ≤ 186 → F (186 - n) = F n) (s2 : ∀ n, F (n + 186) = F n) :
     HasF ((extV L).tail.take KK) (fun k => F (k + 1)) KK := by
   have hl : L.length = 94 := h.1
-  have hE : (extV L).length = 280 := by simp [extV, hl]
+  have hE : (extV L).length = 373 := by simp [extV, hl]
   refine ⟨by simp [hE, KK], fun i hi => ?_⟩
-  have hi' : i < 250 := hi
+  have hi' : i < 300 := by simp only [KK] at hi; omega
   have e : ((extV L).tail.take KK).getD i bz =
-      L.getD (if i + 1 < 94 then i + 1 else if i + 1 < 187 then 186 - (i + 1) else i + 1 - 186) bz := by
+      L.getD (if i + 1 < 94 then i + 1 else if i + 1 < 187 then 186 - (i + 1) else if i + 1 < 280 then i + 1 - 186 else 372 - (i + 1)) bz := by
     simp only [List.getD_eq_getElem?_getD]
     rw [List.getElem?_take_of_lt hi, List.getElem?_tail, extV_get hl (by omega)]
   rw [e]
-  split_ifs with c1 c2
+  split_ifs with c1 c2 c3
   · exact h.2 _ (by simp only [nAng]; omega)
   · have := h.2 (186 - (i + 1)) (by simp only [nAng]; omega)
     rwa [s1 _ (by omega)] at this
   · have := h.2 (i + 1 - 186) (by simp only [nAng]; omega)
     rw [← s2, show i + 1 - 186 + 186 = i + 1 by omega] at this
     exact this
+  · have hF : F (372 - (i + 1)) = F (i + 1) := by
+      rw [show 372 - (i + 1) = 186 - (i + 1 - 186) by omega, s1 _ (by omega),
+        ← s2 (i + 1 - 186), show i + 1 - 186 + 186 = i + 1 by omega]
+    have := h.2 (372 - (i + 1)) (by simp only [nAng]; omega)
+    rwa [hF] at this
 
 def Vs (C : List ℕ) (E : List Tr) : List (List Bl) :=
   (List.range 16).map fun i : ℕ =>
@@ -4036,6 +4460,38 @@ theorem PP_radialA_neg (K : ℕ) :
 
 /-! ### A crude bound of the field -/
 
+theorem ball_hi_div {b : Bl} {t : ℝ} (h : b.Has t) {d : ℕ} (hd : 0 < d)
+    (hc : b.1 + (b.2 : ℤ) ≤ (PN : ℤ) / d) : t ≤ 1 / (d : ℝ) := by
+  have h1 := Bl.le_hi h
+  have hcR : ((b.1 + (b.2 : ℤ) : ℤ) : ℝ) ≤ (((PN : ℤ) / d : ℤ) : ℝ) := by exact_mod_cast hc
+  have hd0 : (d : ℤ) ≠ 0 := by exact_mod_cast hd.ne'
+  have hmul : ((PN : ℤ) / d) * (d : ℤ) ≤ (PN : ℤ) := Int.ediv_mul_le _ hd0
+  have hmulR : (((PN : ℤ) / d : ℤ) : ℝ) * (d : ℝ) ≤ (PN : ℝ) := by
+    have h' : ((((PN : ℤ) / d) * (d : ℤ) : ℤ) : ℝ) ≤ ((PN : ℤ) : ℝ) := by exact_mod_cast hmul
+    push_cast at h'
+    simpa using h'
+  have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
+  have h2 : ((b.1 + (b.2 : ℤ) : ℤ) : ℝ) * (d : ℝ) ≤ (PN : ℝ) :=
+    (mul_le_mul_of_nonneg_right hcR hdR.le).trans hmulR
+  have h3 : ((b.1 + (b.2 : ℤ) : ℤ) : ℝ) / (PN : ℝ) ≤ 1 / (d : ℝ) := by
+    rw [div_le_iff₀ PNr_pos]
+    calc ((b.1 + (b.2 : ℤ) : ℤ) : ℝ) ≤ (PN : ℝ) / (d : ℝ) := by
+          rw [le_div_iff₀ hdR]; exact h2
+      _ = (1 : ℝ) / (d : ℝ) * (PN : ℝ) := by ring
+  exact h1.trans h3
+
+theorem AB_sharp : capSource.strength ≤ 1 / 10 := by
+  have hc : AB.1 + (AB.2 : ℤ) ≤ (PN : ℤ) / 10 := by decide +kernel
+  have h := ball_hi_div AB_has (by norm_num) hc
+  norm_num at h ⊢
+  exact h
+
+theorem BB_sharp : capSource.curvature ≤ 1 / 100 := by
+  have hc : BB.1 + (BB.2 : ℤ) ≤ (PN : ℤ) / 100 := by decide +kernel
+  have h := ball_hi_div BB_has (by norm_num) hc
+  norm_num at h ⊢
+  exact h
+
 theorem AB_le : capSource.strength ≤ 1 := by
   have h := Bl.le_hi AB_has
   have c : AB.1 + (AB.2 : ℤ) ≤ (PN : ℤ) := by decide +kernel
@@ -4060,31 +4516,31 @@ theorem BB_nn : 0 ≤ capSource.curvature := by
   have cr : (0 : ℝ) ≤ ((BB.1 - (BB.2 : ℤ) : ℤ) : ℝ) := by exact_mod_cast c
   exact (div_nonneg cr PNr_pos.le).trans h
 
-theorem coef_le {k : ℕ} (h1 : 1 ≤ k) (h2 : k ≤ 250) : |capSource.coef k| ≤ 62751 := by
+theorem coef_le {k : ℕ} (h1 : 1 ≤ k) (h2 : k ≤ 300) : |capSource.coef k| ≤ 62751 := by
   have k1 : (1 : ℝ) ≤ k := by exact_mod_cast h1
-  have k2 : (k : ℝ) ≤ 250 := by exact_mod_cast h2
+  have k2 : (k : ℝ) ≤ 300 := by exact_mod_cast h2
   have q0 : 0 ≤ capSource.q ^ k := pow_nonneg qR_pos.le _
   have q1 : capSource.q ^ k ≤ 1 := pow_le_one₀ qR_pos.le qR_lt.le
   have a0 := AB_nn
-  have a1 := AB_le
+  have a1 := AB_sharp
   have b0 := BB_nn
-  have b1 := BB_le
+  have b1 := BB_sharp
   have m0 : 0 ≤ capSource.strength * k := by positivity
-  have m1 : capSource.strength * k ≤ 250 := by nlinarith
-  have kk : (k : ℝ) ^ 2 ≤ 62500 := by nlinarith
+  have m1 : capSource.strength * k ≤ 30 := by nlinarith
+  have kk : (k : ℝ) ^ 2 ≤ 90000 := by nlinarith
   have n0 : 0 ≤ capSource.curvature * (k : ℝ) ^ 2 := by positivity
-  have n1 : capSource.curvature * (k : ℝ) ^ 2 ≤ 62500 := by nlinarith [sq_nonneg (k : ℝ)]
+  have n1 : capSource.curvature * (k : ℝ) ^ 2 ≤ 900 := by nlinarith [sq_nonneg (k : ℝ)]
   obtain ⟨P, hP⟩ : ∃ P : ℝ, P = 1 + capSource.strength * k + capSource.curvature * (k : ℝ) ^ 2 :=
     ⟨_, rfl⟩
   have P0 : 0 ≤ P := by rw [hP]; linarith
-  have P1 : P ≤ 62751 := by rw [hP]; linarith
+  have P1 : P ≤ 62751 := by rw [hP]; have := add_le_add m1 n1; linarith
   simp only [CapSource.coef]
   rw [← hP, abs_neg, abs_of_nonneg (by positivity), div_le_iff₀ (by linarith)]
   have : capSource.q ^ k * P ≤ 1 * P := mul_le_mul_of_nonneg_right q1 P0
   nlinarith
 
 theorem trunc_bound {g : ℕ → ℝ} (h : ∀ k < KK, |g (k + 1)| ≤ 62751) :
-    |(Trunc.finite KK).sum g| ≤ 15687750 := by
+    |(Trunc.finite KK).sum g| ≤ 17884035 := by
   simp only [Trunc.sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   have := Finset.sum_le_card_nsmul (Finset.range KK) (fun k => |g (k + 1)|) 62751
@@ -4136,7 +4592,7 @@ theorem log_term {r x : ℝ} (i : ℕ) (hi : i < 16) (hr : r = capSource.rad i) 
   linarith [sig_le hi]
 
 /-- The bound of the field. -/
-def G0 : ℝ := 31375504
+def G0 : ℝ := 35768074
 
 theorem radialA_bound (σ : Sign) {x : ℝ} (h0 : x ≠ 0) (h1 : |x| ≤ 1) :
     |capSource.radialA (Trunc.finite KK) σ x| ≤ G0 := by
@@ -4149,11 +4605,11 @@ theorem radialA_bound (σ : Sign) {x : ℝ} (h0 : x ≠ 0) (h1 : |x| ≤ 1) :
     have hr : e.rad < 16 := capSource_admissible.aux_rad σ e he
     have l := log_term (x := x) e.rad hr rfl h1
     have t1 : |(Trunc.finite KK).sum (fun k => capSource.coef k *
-        (CapSource.psi (capSource.rad e.rad) x) ^ k * Real.cos (k * e.phase))| ≤ 15687750 :=
+        (CapSource.psi (capSource.rad e.rad) x) ^ k * Real.cos (k * e.phase))| ≤ 17884035 :=
       trunc_bound fun k hk => term_bound (coef_le (by omega) (by simp only [KK] at hk; omega))
         (psi_abs_le (rad_pos' _) h0) (Real.abs_cos_le_one _) _
     have t2 : |(if σ = Sign.neg then (Trunc.finite KK).sum (fun k => capSource.coef k *
-        (capSource.rad e.rad * x) ^ k * Real.cos (k * e.phase)) else 0)| ≤ 15687750 := by
+        (capSource.rad e.rad * x) ^ k * Real.cos (k * e.phase)) else 0)| ≤ 17884035 := by
       split_ifs
       · refine trunc_bound fun k hk => term_bound (coef_le (by omega)
           (by simp only [KK] at hk; omega)) ?_ (Real.abs_cos_le_one _) _
@@ -4424,6 +4880,11 @@ def totOf (U : List PD) : Sl := (sufL (slOf U)).1
 def radOf (μ : Bool) (ce : List Bl) (U : List PD) (E : List Tr) : Bl :=
   radial μ ce (totOf U) rings (Ps E) (Vs Cs E) (preL slZero (slOf U)) (sufL (slOf U)).2
 
+def slOf302 (U : List PD) : List Sl := (Spec.mk tsL U).sl302
+def totOf302 (U : List PD) : Sl := (sufL (slOf302 U)).1
+def radOf302 (μ : Bool) (ce : List Bl) (U : List PD) (E : List Tr) : Bl :=
+  radial μ ce (totOf302 U) rings (Ps E) (Vs Cs E) (preL slZero (slOf302 U)) (sufL (slOf302 U)).2
+
 /-- The ring sum of a species. -/
 def Ysum (μ : ℝ) (cE : ℕ → ℝ) (U : List Pt) (E : List Tr) : ℝ :=
   ∑ i ∈ Finset.range 16, ((Lw U fun X => HL (rr i) (xI X)) * Pr E i +
@@ -4431,6 +4892,22 @@ def Ysum (μ : ℝ) (cE : ℕ → ℝ) (U : List Pt) (E : List Tr) : ℝ :=
       ((Lw U fun X => HP (rr i) k (xI X)) +
         μ * (rr i ^ (k + 1) * Lw U fun X => primX k (xI X))))
 
+theorem spec_has302 (μ : Bool) {U : List PD} (hU : ∀ p ∈ U, p.Good) (ht : TvOK302 U) {E : List Tr}
+    (hE : ∀ t ∈ E, TrOk t) (hP : (E.map fun t => t.2.2.toNat).sum * 2 ^ 132 < 2 ^ 192)
+    {ce : List Bl} {cE : ℕ → ℝ} (hce : HasF ce cE KK) :
+    (totOf302 U).Ok (ptsD U) ∧
+      Bl.Has (radOf302 μ ce U E) (Ysum (if μ then 1 else 0) cE (ptsD U) E) := by
+  have h := radial_has302 (s := Spec.mk tsL U) (μ := μ) (ce := ce) (R := rings) (Pm := Ps E)
+    (V := Vs Cs E) (σ := capSource.sigma) (cE := cE) (Vf := Vf E) rfl hU ht
+    (fun i hi => rings_ok hi) hce (fun i hi => Vs_has hE hP hi)
+    (fun i j hij _ => rr_anti hij) (fun i hi p hp hx => pt_lo (hU p hp).ok hi hx)
+    (fun i hi p hp hx => pt_hi (hU p hp).ok hi hx)
+  refine ⟨h.1, Bl.has_congr h.2 ?_⟩
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Ps_cast E (Finset.mem_range.mp hi)]
+  rfl
+
+/-- The ring sum of a species. -/
 theorem spec_has (μ : Bool) {U : List PD} (hU : ∀ p ∈ U, p.Good) (ht : TvOK U) {E : List Tr}
     (hE : ∀ t ∈ E, TrOk t) (hP : (E.map fun t => t.2.2.toNat).sum * 2 ^ 132 < 2 ^ 192)
     {ce : List Bl} {cE : ℕ → ℝ} (hce : HasF ce cE KK) :
@@ -4477,6 +4954,27 @@ theorem radP_link (hU : ∀ p ∈ Up, p.Good) (ht : TvOK Up) :
   rw [e] at l
   exact l
 
+
+theorem radP_link302 (hU : ∀ p ∈ Up, p.Good) (ht : TvOK302 Up) :
+    (totOf302 Up).Ok (ptsD Up) ∧ Bl.Has (radOf302 false coefs Up paT) (Ysum 0 cP1 (ptsD Up) paT) ∧
+      |physL (capSource.gas Sign.pos) (capSource.radialA (Trunc.finite KK) Sign.pos) -
+        kap * (cS Sign.pos * Ysum 0 cP1 (ptsD Up) paT)| ≤
+        kap * G0 * lenL (capSource.gas Sign.pos) := by
+  obtain ⟨h1, h2⟩ := spec_has302 false hU ht (aux_trok Sign.pos) aux_small.1
+    (coefs_has.congr fun k _ => by
+      show capSource.coef (k + 1) = capSource.coef (k + 1) * (1 : ℝ) ^ (k + 1)
+      rw [one_pow, mul_one] : HasF coefs cP1 KK)
+  refine ⟨h1, Bl.has_congr h2 (by simp; rfl), ?_⟩
+  have l := link_pos (PP_radialA_pos KK) (Gs := G0) fun c hc Y hY => by
+    have l2 := capSource_admissible.gas_pos c hc
+    have y2 : 2 ≤ |Y| := by
+      rw [abs_of_nonneg (by linarith [hY.1])]
+      linarith [hY.1]
+    exact radialA_bound _ (physX_spec y2).1 (physX_spec y2).2.1
+  have e := Lw_radH Sign.pos 1 0 KK (ptsD Up)
+  rw [e] at l
+  exact l
+
 theorem radN_link (hU : ∀ p ∈ Un, p.Good) (ht : TvOK Un) :
     (totOf Un).Ok (ptsD Un) ∧
       Bl.Has (radOf true (altS true coefs) Un naT) (Ysum 1 cN1 (ptsD Un) naT) ∧
@@ -4484,6 +4982,26 @@ theorem radN_link (hU : ∀ p ∈ Un, p.Good) (ht : TvOK Un) :
         kap * (cS Sign.neg * Ysum 1 cN1 (ptsD Un) naT)| ≤
         kap * G0 * lenL (capSource.gas Sign.neg) := by
   obtain ⟨h1, h2⟩ := spec_has true hU ht (aux_trok Sign.neg) aux_small.2
+    ((altS_has true coefs_has).congr fun k _ => by simp : HasF (altS true coefs) cN1 KK)
+  refine ⟨h1, Bl.has_congr h2 (by simp; rfl), ?_⟩
+  have l := link_neg (PP_radialA_neg KK) (Gs := G0) fun c hc Y hY => by
+    have l2 := capSource_admissible.gas_neg c hc
+    have y2 : 2 ≤ |Y| := by
+      rw [abs_of_nonpos (by linarith [hY.2])]
+      linarith [hY.2]
+    exact radialA_bound _ (physX_spec y2).1 (physX_spec y2).2.1
+  have e := Lw_radH Sign.neg (-1) 1 KK (ptsD Un)
+  rw [e] at l
+  exact l
+
+
+theorem radN_link302 (hU : ∀ p ∈ Un, p.Good) (ht : TvOK302 Un) :
+    (totOf302 Un).Ok (ptsD Un) ∧
+      Bl.Has (radOf302 true (altS true coefs) Un naT) (Ysum 1 cN1 (ptsD Un) naT) ∧
+      |physL (capSource.gas Sign.neg) (capSource.radialA (Trunc.finite KK) Sign.neg) +
+        kap * (cS Sign.neg * Ysum 1 cN1 (ptsD Un) naT)| ≤
+        kap * G0 * lenL (capSource.gas Sign.neg) := by
+  obtain ⟨h1, h2⟩ := spec_has302 true hU ht (aux_trok Sign.neg) aux_small.2
     ((altS_has true coefs_has).congr fun k _ => by simp : HasF (altS true coefs) cN1 KK)
   refine ⟨h1, Bl.has_congr h2 (by simp; rfl), ?_⟩
   have l := link_neg (PP_radialA_neg KK) (Gs := G0) fun c hc Y hY => by
@@ -4637,7 +5155,7 @@ theorem sq_ge {m a e : ℝ} (h : |m - a| ≤ e) (ha : |a| ≤ 2) : a ^ 2 - 4 * e
 theorem reflY_ge {y : ℕ → ℝ} {e : ℝ} (he : 0 ≤ e)
     (h : ∀ k < KK, |physL (capSource.gas Sign.pos) (fun u => u ^ (k + 1)) - kap * y k| ≤ e)
     (hy : ∀ k < KK, |kap * y k| ≤ 2) :
-    kap ^ 2 * (∑ k ∈ Finset.range KK, y k ^ 2 / ((1 + k : ℕ) : ℝ)) - 1000 * e ≤
+    kap ^ 2 * (∑ k ∈ Finset.range KK, y k ^ 2 / ((1 + k : ℕ) : ℝ)) - 1140 * e ≤
       ∑ k ∈ Finset.range KK,
         physL (capSource.gas Sign.pos) (fun u => u ^ (k + 1)) ^ 2 / ((k : ℝ) + 1) := by
   have one : ∀ k ∈ Finset.range KK, kap ^ 2 * (y k ^ 2 / ((1 + k : ℕ) : ℝ)) - 4 * e ≤
@@ -4656,7 +5174,7 @@ theorem reflY_ge {y : ℕ → ℝ} {e : ℝ} (he : 0 ≤ e)
     nlinarith
   have := Finset.sum_le_sum one
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at this
-  have c : ∑ _k ∈ Finset.range KK, 4 * e = 1000 * e := by
+  have c : ∑ _k ∈ Finset.range KK, 4 * e = 1140 * e := by
     simp [KK]
     ring
   rw [c] at this
@@ -4870,18 +5388,18 @@ theorem auxLog_form : auxLog capSource = -(cS Sign.neg * ((SlinZ naT : ℝ) / 10
 /-- The per-unit tail constant as a ball. -/
 def tailB : Bl :=
   let u := invB (Bl.sub (Bl.ofZ 1) qB)
-  Bl.mul ((powB qB 251 (Bl.ofZ 1)).getD 250 (0, 0))
-    (Bl.add (Bl.mul (Bl.add (Bl.divN (Bl.ofZ 1) 251) AB) u)
-      (Bl.mul BB (Bl.add (Bl.mulZ u 251) (Bl.mul qB (sq u)))))
+  Bl.mul ((powB qB 286 (Bl.ofZ 1)).getD 285 (0, 0))
+    (Bl.add (Bl.mul (Bl.add (Bl.divN (Bl.ofZ 1) 286) AB) u)
+      (Bl.mul BB (Bl.add (Bl.mulZ u 286) (Bl.mul qB (sq u)))))
 
 theorem tailB_has (h0 : 0 < (Bl.sub (Bl.ofZ 1) qB).1)
     (h1 : 2 * (Bl.sub (Bl.ofZ 1) qB).2 ≤ (Bl.sub (Bl.ofZ 1) qB).1.toNat) :
     Bl.Has tailB (tailUnit capSource KK) := by
   have one := Bl.has_one
   have u := has_inv (Bl.has_sub one qB_has) h0 h1
-  have p := (powB_has qB_has one 251).2 250 (by norm_num)
-  have h := Bl.has_mul p (Bl.has_add (Bl.has_mul (Bl.has_add (Bl.has_divN one (n := 251)
-    (by norm_num)) AB_has) u) (Bl.has_mul BB_has (Bl.has_add (Bl.has_mulZ u 251)
+  have p := (powB_has qB_has one 286).2 285 (by norm_num)
+  have h := Bl.has_mul p (Bl.has_add (Bl.has_mul (Bl.has_add (Bl.has_divN one (n := 286)
+    (by norm_num)) AB_has) u) (Bl.has_mul BB_has (Bl.has_add (Bl.has_mulZ u 286)
       (Bl.has_mul qB_has (has_sq u)))))
   refine Bl.has_congr h ?_
   simp only [tailUnit, KK, qR]
@@ -5869,7 +6387,7 @@ theorem pos_out {cR cL cF cA eps : ℤ} (hb : boxPos cR cL cF cA eps = true)
         (eps : ℝ) / 10 ^ 14 + kap * G0 * lenL gP ∧
     |physL gP (fun u => Real.log |u|) - (cL : ℝ) / 10 ^ 14| ≤
         (eps : ℝ) / 10 ^ 14 + kap * 13 * lenL gP ∧
-    ((cF : ℝ) - eps) / 10 ^ 14 - 1000 * (kap * 1 * lenL gP) ≤
+    ((cF : ℝ) - eps) / 10 ^ 14 - 1140 * (kap * 1 * lenL gP) ≤
       ∑ k ∈ Finset.range KK, physL gP (fun u => u ^ (k + 1)) ^ 2 / ((k : ℝ) + 1) ∧
     |cS Sign.pos * cS Sign.pos * aqV false paT - (cA : ℝ) / 10 ^ 14| ≤ (eps : ℝ) / 10 ^ 14 := by
   simp only [boxPos, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hb
@@ -5926,6 +6444,71 @@ theorem pos_out {cR cL cF cA eps : ℤ} (hb : boxPos cR cL cF cA eps = true)
     rw [← cS_pos_eq] at a
     exact a
 
+
+set_option maxRecDepth 8192 in set_option maxHeartbeats 6400000 in
+theorem pos_out302 {cR cL cF cA eps : ℤ} (hb : boxPos cR cL cF cA eps = true)
+    (hU : ∀ p ∈ Up, p.Good) (ht : TvOK302 Up) :
+    |physL gP (capSource.radialA (Trunc.finite KK) Sign.pos) - (cR : ℝ) / 10 ^ 14| ≤
+        (eps : ℝ) / 10 ^ 14 + kap * G0 * lenL gP ∧
+    |physL gP (fun u => Real.log |u|) - (cL : ℝ) / 10 ^ 14| ≤
+        (eps : ℝ) / 10 ^ 14 + kap * 13 * lenL gP ∧
+    ((cF : ℝ) - eps) / 10 ^ 14 - 1140 * (kap * 1 * lenL gP) ≤
+      ∑ k ∈ Finset.range KK, physL gP (fun u => u ^ (k + 1)) ^ 2 / ((k : ℝ) + 1) ∧
+    |cS Sign.pos * cS Sign.pos * aqV false paT - (cA : ℝ) / 10 ^ 14| ≤ (eps : ℝ) / 10 ^ 14 := by
+  simp only [boxPos, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hb
+  obtain ⟨⟨⟨⟨b1, b2⟩, b3⟩, b4⟩, b5⟩ := hb
+  obtain ⟨o, hr, lr⟩ := radP_link302 hU ht
+  have o' : (totOf302 Up).Ok (ptsD Up) := o
+  have l0 : 0 ≤ lenL gP := by
+    unfold lenL
+    apply List.sum_nonneg
+    intro x hx
+    obtain ⟨c, _, rfl⟩ := List.mem_map.mp hx
+    linarith [c.lo_lt]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have a := box_kapc hr b1
+    rw [← cS_pos_eq] at a
+    exact Ttri lr a
+  · exact Ttri logP_link (box_kap o'.pl b2)
+  · have hs := (reflT_has KK 1 (by norm_num) o'.px).sum
+    have a := ballBox_le hs b3
+    have e0 : (0 : ℝ) ≤ kap * 1 * lenL gP := mul_nonneg (by linarith [kap_pos]) l0
+    have hy : ∀ k < KK, |kap * (Lw (ptsD Up) fun X => primX k (xI X))| ≤ 2 := fun k hk => by
+      have hk' := o'.px.2 k hk
+      have hl : k < (totOf302 Up).px.length := by rw [o'.px.1]; exact hk
+      have m := b4 _ (List.getElem_mem hl)
+      rw [List.getD_eq_getElem _ _ hl] at hk'
+      set b := (totOf302 Up).px[k]
+      have hb : |(Lw (ptsD Up) fun X => primX k (xI X)) * PN - b.1| ≤ b.2 := hk'
+      have mr : |(b.1 : ℝ)| + (b.2 : ℝ) ≤ 2 * PN * 2 ^ 72 := by
+        have : ((|b.1| + (b.2 : ℤ) : ℤ) : ℝ) ≤ ((2 * (PN : ℤ) * 2 ^ 72 : ℤ) : ℝ) := by
+          exact_mod_cast m
+        push_cast at this
+        have n72 : (2 : ℝ) ^ 72 = 4722366482869645213696 := by norm_num
+        rw [n72]
+        exact this
+      have pp := PNr_pos
+      have t1 : |(Lw (ptsD Up) fun X => primX k (xI X)) * PN| ≤ 2 * PN * 2 ^ 72 := by
+        have := abs_sub_abs_le_abs_sub ((Lw (ptsD Up) fun X => primX k (xI X)) * PN) (b.1 : ℝ)
+        linarith
+      rw [abs_mul, abs_of_pos pp] at t1
+      have t2 : |Lw (ptsD Up) fun X => primX k (xI X)| ≤ 2 * 2 ^ 72 := by
+        have : |Lw (ptsD Up) fun X => primX k (xI X)| * PN ≤ (2 * 2 ^ 72) * PN := by linarith
+        exact le_of_mul_le_mul_right this pp
+      rw [abs_mul, abs_of_pos kap_pos]
+      calc kap * _ ≤ kap * (2 * 2 ^ 72) := mul_le_mul_of_nonneg_left t2 kap_pos.le
+        _ = 2 := by norm_num [kap]
+    have r := reflY_ge e0 (fun k _ => powP_link k) hy
+    have e : (((1 : ℤ) : ℝ) / ((2 ^ 144 : ℤ) : ℝ)) = kap ^ 2 := by norm_num [kap]
+    rw [e] at a
+    beta_reduce at a
+    have a2 := (abs_le.mp a).1
+    have e3 := sub_div (cF : ℝ) (eps : ℝ) (10 ^ 14)
+    linarith
+  · have a := box_sq (aq_has false paT aux_tP aux_sP) b5
+    rw [← cS_pos_eq] at a
+    exact a
+
 /-- What the negative check gives. -/
 theorem neg_out {cR cL cA eps : ℤ} (hb : boxNeg cR cL cA eps = true)
     (hU : ∀ p ∈ Un, p.Good) (ht : TvOK Un) :
@@ -5938,6 +6521,45 @@ theorem neg_out {cR cL cA eps : ℤ} (hb : boxNeg cR cL cA eps = true)
   obtain ⟨⟨b1, b2⟩, b3⟩ := hb
   obtain ⟨o, hr, lr⟩ := radN_link hU ht
   have o' : (totOf Un).Ok (ptsD Un) := o
+  refine ⟨?_, ?_, ?_⟩
+  · have a := box_kapc hr b1
+    rw [← cS_neg_eq] at a
+    have := abs_add_le (physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) +
+      kap * (cS Sign.neg * Ysum 1 cN1 (ptsD Un) naT))
+      (-(kap * (cS Sign.neg * Ysum 1 cN1 (ptsD Un) naT) - (cR : ℝ) / 10 ^ 14))
+    have e : physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) +
+        kap * (cS Sign.neg * Ysum 1 cN1 (ptsD Un) naT) +
+        -(kap * (cS Sign.neg * Ysum 1 cN1 (ptsD Un) naT) - (cR : ℝ) / 10 ^ 14) =
+        physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) + (cR : ℝ) / 10 ^ 14 := by ring
+    rw [e, abs_neg] at this
+    linarith
+  · have a := box_kap o'.pl b2
+    have := abs_add_le (physL gN (fun u => Real.log |u|) +
+      kap * Lw (ptsD Un) (fun X => primL (xI X)))
+      (-(kap * Lw (ptsD Un) (fun X => primL (xI X)) - (cL : ℝ) / 10 ^ 14))
+    have e : physL gN (fun u => Real.log |u|) + kap * Lw (ptsD Un) (fun X => primL (xI X)) +
+        -(kap * Lw (ptsD Un) (fun X => primL (xI X)) - (cL : ℝ) / 10 ^ 14) =
+        physL gN (fun u => Real.log |u|) + (cL : ℝ) / 10 ^ 14 := by ring
+    rw [e, abs_neg] at this
+    have l := logN_link
+    linarith
+  · have a := box_sq (aq_has true naT aux_tN aux_sN) b3
+    rw [← cS_neg_eq] at a
+    exact a
+
+
+set_option maxRecDepth 8192 in set_option maxHeartbeats 6400000 in
+theorem neg_out302 {cR cL cA eps : ℤ} (hb : boxNeg cR cL cA eps = true)
+    (hU : ∀ p ∈ Un, p.Good) (ht : TvOK302 Un) :
+    |physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) + (cR : ℝ) / 10 ^ 14| ≤
+        (eps : ℝ) / 10 ^ 14 + kap * G0 * lenL gN ∧
+    |physL gN (fun u => Real.log |u|) + (cL : ℝ) / 10 ^ 14| ≤
+        (eps : ℝ) / 10 ^ 14 + kap * 13 * lenL gN ∧
+    |cS Sign.neg * cS Sign.neg * aqV true naT - (cA : ℝ) / 10 ^ 14| ≤ (eps : ℝ) / 10 ^ 14 := by
+  simp only [boxNeg, Bool.and_eq_true] at hb
+  obtain ⟨⟨b1, b2⟩, b3⟩ := hb
+  obtain ⟨o, hr, lr⟩ := radN_link302 hU ht
+  have o' : (totOf302 Un).Ok (ptsD Un) := o
   refine ⟨?_, ?_, ?_⟩
   · have a := box_kapc hr b1
     rw [← cS_neg_eq] at a
