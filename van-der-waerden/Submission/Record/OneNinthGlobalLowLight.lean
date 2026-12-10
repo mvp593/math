@@ -163,7 +163,7 @@ theorem eventually_oneNinth_globalRunCode_period_margin :
     (by norm_num) (by norm_num) (by norm_num)
   have hent := OneNinthPrimeScale.eventually_actual_keyWord_entropy_runCode_dilation
   have hsource := eventually_oneNinth_source_runCode_entropy_eight
-    (C := 120) (η := (1 / 409600 : ℝ)) (by norm_num) (by norm_num)
+    (C := 120) (η := (1 / 819200 : ℝ)) (by norm_num) (by norm_num)
   have hscale := OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k
   filter_upwards [hlog, hsmall, hent, hsource, hscale,
       eventually_ge_atTop (3 : ℕ)] with k hlog hsmall hent hsource hscale hk
@@ -221,7 +221,7 @@ theorem eventually_oneNinth_globalRunCode_period_margin :
     exact hNposRaw
   have hNentropyRaw := hent s
   have hNentropy : Real.log (keyWords.card : ℝ) ≤
-      (32602866563 / 32768000000 + 8 * (1 / 409600 : ℝ)) * (k : ℝ) ^ (102401 / 204800 : ℝ) *
+      (65205989123 / 65536000000 + 8 * (1 / 819200 : ℝ)) * (k : ℝ) ^ (102401 / 204800 : ℝ) *
         Real.log k + 120 * s.D * Real.log k := by
     change Real.log ((oneNinthGlobalRunCodeKeyWords k s).card : ℝ) ≤ _
     rw [oneNinthGlobalRunCodeKeyWords, ← hglobalCard]
@@ -812,7 +812,7 @@ theorem exists_ambient_assignment_avoiding_low_and_high_signatures
     (havoid : ∀ w,
       IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms)
         (D := D) (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w →
-      ω ∉ shortBad w Ms (1 / 409600 : ℝ))
+      ω ∉ shortBad w Ms (1 / 819200 : ℝ))
     (hmult : ∀ key ∈ keyWords, ∀ a : Key,
       (Finset.univ.filter fun j : Fin k => key j = a).card ≤ 2)
     (hlow : prob (bernoulliWeight p) lowEvents ≤ lowBudget)
@@ -857,7 +857,7 @@ theorem exists_ambient_assignment_avoiding_low_high_rich_signatures
     (havoid : ∀ w,
       IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms)
         (D := D) (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w →
-      ω ∉ shortBad w Ms (1 / 409600 : ℝ))
+      ω ∉ shortBad w Ms (1 / 819200 : ℝ))
     (hmult : ∀ key ∈ keyWords, ∀ a : Key,
       (Finset.univ.filter fun j : Fin k => key j = a).card ≤ 2)
     (hrich : ∀ w ∈ richWords, ∀ b : Bool,
