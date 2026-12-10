@@ -60,24 +60,24 @@ theorem hi_alg {EPP ENN EPN ECC EPD END p m Ap An L2 t Lp Ln RP RN Rf uP uN sP s
       2 * (RN - m * (An * (t * 2)) - An * (m * L2 + Ln) - m * aL) ≤ LM) :
     -((EPP + ENN + 2 * EPN) / 2 + ECC - (EPD + END)) +
       (κp + 53 / 58 * (κn - (Ln + aL)) - (53 / 58) ^ 2 / 2 * L2 - (LP + LM) / 2 -
-        tau / (2 * 58 ^ 2)) ≤ 2366991 / 1000000 := by
+        tau / (2 * 58 ^ 2)) ≤ 2366990 / 1000000 := by
   have u : ∀ {a : ℝ}, -1 ≤ a → a ≤ 1 → |a| ≤ 1 := fun h1 h2 => abs_le.mpr ⟨h1, h2⟩
-  have b1 := mul1 (g := 1 / 10 ^ 8) hp hLp (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b2 := mul1 (g := 1 / 10 ^ 8) hAp hAp (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b3 := mul1 (g := 1 / 10 ^ 7) b2 ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b4 := mul1 (g := 1 / 10 ^ 8) hAp ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b5 := mul1 (g := 1 / 10 ^ 7) hp b4 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b6 := mul1 (g := 1 / 10 ^ 8) hm hm (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b7 := mul1 (g := 1 / 10 ^ 7) b6 hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b8 := mul1 (g := 1 / 10 ^ 8) hAn hAn (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b9 := mul1 (g := 1 / 10 ^ 7) b8 hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b10 := mul1 (g := 1 / 10 ^ 7) b8 ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b11 := mul1 (g := 1 / 10 ^ 8) hAn ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b12 := mul1 (g := 1 / 10 ^ 7) hm b11 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b13 := mul1 (g := 1 / 10 ^ 8) hm hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b14 := mul1 (g := 1 / 10 ^ 7) hAn b13 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b15 := mul1 (g := 1 / 10 ^ 8) hAn hLn (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b16 := mul1 (g := 1 / 10 ^ 8) hm haL (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b1 := mul1 (g := 21 / 10 ^ 10) hp hLp (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b2 := mul1 (g := 21 / 10 ^ 10) hAp hAp (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b3 := mul1 (g := 32 / 10 ^ 10) b2 ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b4 := mul1 (g := 21 / 10 ^ 10) hAp ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b5 := mul1 (g := 32 / 10 ^ 10) hp b4 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b6 := mul1 (g := 21 / 10 ^ 10) hm hm (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b7 := mul1 (g := 32 / 10 ^ 10) b6 hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b8 := mul1 (g := 21 / 10 ^ 10) hAn hAn (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b9 := mul1 (g := 32 / 10 ^ 10) b8 hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b10 := mul1 (g := 32 / 10 ^ 10) b8 ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b11 := mul1 (g := 21 / 10 ^ 10) hAn ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b12 := mul1 (g := 32 / 10 ^ 10) hm b11 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b13 := mul1 (g := 21 / 10 ^ 10) hm hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b14 := mul1 (g := 32 / 10 ^ 10) hAn b13 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b15 := mul1 (g := 21 / 10 ^ 10) hAn hLn (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b16 := mul1 (g := 21 / 10 ^ 10) hm haL (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
   obtain ⟨c1, d1⟩ := abs_le.mp b1
   obtain ⟨c3, d3⟩ := abs_le.mp b3
   obtain ⟨c5, d5⟩ := abs_le.mp b5
@@ -310,9 +310,9 @@ theorem mass_aux (σ : Sign) : cS σ * (sumP (auxT σ) : ℝ) = capSource.auxMas
     · exact_mod_cast pa_tot.ne'
   rw [auxMass_eq, cS, div_mul_cancel₀ _ h]
 
-/-- The target bound `hi` (design C: 2366991 / 1000000). -/
+/-- The target bound `hi` (design C: 2366990 / 1000000). -/
 theorem hi_final :
-    -InterceptSource.refQuad capSource 0 + CompletedGas.gasConst capSource ≤ 2366991 / 1000000 := by
+    -InterceptSource.refQuad capSource 0 + CompletedGas.gasConst capSource ≤ 2366990 / 1000000 := by
   have hU : ∀ p ∈ Up, p.Good := good_of pts_okP
   have hN : ∀ p ∈ Un, p.Good := good_of pts_okN
   obtain ⟨r1, l1, f1, a1⟩ := pos_out302 box_pos hU tv_up302

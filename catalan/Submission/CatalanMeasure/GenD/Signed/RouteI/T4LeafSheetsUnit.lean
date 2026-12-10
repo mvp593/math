@@ -9,85 +9,85 @@ open CatalanMeasure.GenD.Signed.RouteI.T4Instance
 noncomputable section
 
 /-- Unit-circle slope certificate: the largeW cell 0, with the 5/4 rate reduction. -/
-theorem largeW_unit_0 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-2992221769 / 1225000000 : ℚ), (5482893 / 9800000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (51 / 500 : ℚ) (1 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (4857806488602500000000000000 : ℚ)) (zs := [6666224349384693090275423, 32987324216281211608634254, 58440483979530556799995323]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_unit_0 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-2992221769 / 1225000000 : ℚ), (5482893 / 9800000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (51 / 500 : ℚ) (1 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (4857806488602500000000000000 : ℚ)) (zs := [6542350283925329340275423, 32868307957310450358634254, 58440483979530556799995323]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the largeW cell 1, with the 5/4 rate reduction. -/
-theorem largeW_unit_1 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-122133697 / 50000000 : ℚ), (1119397 / 2000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (1 / 5 : ℚ) (3 / 10 : ℚ) := by
-  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [39237613018078584599562, 61136591232693457927602, 24344327499915813235123]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_unit_1 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-122133697 / 50000000 : ℚ), (1119397 / 2000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (1 / 5 : ℚ) (3 / 10 : ℚ) := by
+  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [39140456888306534599562, 61088013167807432927602, 24344327499915813235123]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the largeW cell 2, with the 5/4 rate reduction. -/
-theorem largeW_unit_2 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-48852457 / 20000000 : ℚ), (2797641 / 5000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [124718531750687855762287, 109848410196985336558848, 24341018362135777212123]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_unit_2 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-48852457 / 20000000 : ℚ), (2797641 / 5000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [124572797556029780762287, 109799832132099311558848, 24341018362135777212123]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the largeW cell 3, with the 5/4 rate reduction. -/
-theorem largeW_unit_3 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265443 / 100000000 : ℚ), (11192143 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [129453980154904484766629, 158521242349522286966094, 48685104914849755763246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_unit_3 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265443 / 100000000 : ℚ), (11192143 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [129356824025132434766629, 158472664284636261966094, 48685104914849755763246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the largeW cell 4, with the 5/4 rate reduction. -/
-theorem largeW_unit_4 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265737 / 100000000 : ℚ), (11192241 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [336660327419276527495969, 255891071327193092056586, 48685295340864108981246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_unit_4 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265737 / 100000000 : ℚ), (11192241 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [336514593224618452495969, 255842493262307067056586, 48685295340864108981246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the largeW cell 5, with the 5/4 rate reduction. -/
-theorem largeW_unit_5 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244267229 / 100000000 : ℚ), (5596307 / 10000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
-  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [641236694087333728533801, 353260937224193210526078, 48686020125592208474246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_unit_5 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244267229 / 100000000 : ℚ), (5596307 / 10000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [641042381827789628533801, 353212359159307185526078, 48686020125592208474246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the firstW cell 0, with the 5/4 rate reduction. -/
-theorem firstW_unit_0 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(67761 / 100000 : ℚ), (-10354269 / 27500000 : ℚ), (4096781 / 48400000 : ℚ)] [(-49767 / 20000 : ℚ), (16973379 / 22000000 : ℚ)] [(1096 / 3125 : ℚ), (223 / 22000 : ℚ)] [(1096 / 3125 : ℚ), (223 / 22000 : ℚ)]) (0 / 1 : ℚ) (11 / 50 : ℚ) := by
-  refine polyNonneg_of_ints (D := (21025000000000000 : ℚ)) (zs := [789274337808750, -2058363889568950, 1394007462265083]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_unit_0 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(67761 / 100000 : ℚ), (-10354269 / 27500000 : ℚ), (4096781 / 48400000 : ℚ)] [(-49767 / 20000 : ℚ), (16973379 / 22000000 : ℚ)] [(1096 / 3125 : ℚ), (223 / 22000 : ℚ)] [(1096 / 3125 : ℚ), (223 / 22000 : ℚ)]) (0 / 1 : ℚ) (11 / 50 : ℚ) := by
+  refine polyNonneg_of_ints (D := (21025000000000000 : ℚ)) (zs := [789274337808750, -2059520264568950, 1394007462265083]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the firstW cell 1, with the 5/4 rate reduction. -/
-theorem firstW_unit_1 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-953609 / 390625 : ℚ), (1114753 / 2000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (11 / 50 : ℚ) (3 / 10 : ℚ) := by
-  refine polyNonneg_of_ints (D := (21025000000000000 : ℚ)) (zs := [124917910504883, -20638660461376, 168270466421168]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_unit_1 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-953609 / 390625 : ℚ), (1114753 / 2000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (11 / 50 : ℚ) (3 / 10 : ℚ) := by
+  refine polyNonneg_of_ints (D := (21025000000000000 : ℚ)) (zs := [123761535504883, -21059160461376, 168270466421168]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the firstW cell 2, with the 5/4 rate reduction. -/
-theorem firstW_unit_2 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-24418439 / 10000000 : ℚ), (5593927 / 10000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (841000000000000 : ℚ)) (zs := [10901988658587, 15676419925048, 10533860393323]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_unit_2 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-24418439 / 10000000 : ℚ), (5593927 / 10000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (841000000000000 : ℚ)) (zs := [10838913658587, 15655394925048, 10533860393323]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the firstW cell 3, with the 5/4 rate reduction. -/
-theorem firstW_unit_3 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-122096657 / 50000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [18556134488479, 36732883085694, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_unit_3 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-122096657 / 50000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [18514084488479, 36711858085694, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the firstW cell 4, with the 5/4 rate reduction. -/
-theorem firstW_unit_4 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193317 / 100000000 : ℚ), (11192317 / 20000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [76360490902819, 78875828060986, 21071474169646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_unit_4 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193317 / 100000000 : ℚ), (11192317 / 20000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [76297415902819, 78854803060986, 21071474169646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
 /-- Unit-circle slope certificate: the firstW cell 5, with the 5/4 rate reduction. -/
-theorem firstW_unit_5 : PolyNonneg (wPq ((33710 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193313 / 100000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
-  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [176307793133451, 121018777241278, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_unit_5 : PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193313 / 100000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [176223693133451, 120997752241278, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
