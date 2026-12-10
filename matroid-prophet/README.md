@@ -2,17 +2,17 @@
 
 For an arbitrary finite matroid, one sample per element suffices to guarantee
 the [exact fraction](improved_fraction.txt) of expected offline optimum,
-approximately 5.16349113214 × 10⁻¹⁰. This is the
+approximately 5.16349186053 × 10⁻¹⁰. This is the
 [original leaderboard fraction](reference/matroid-prophet-tight-corner-352d725190832358c125dca80350d7baa899317d/exact_fraction.txt)
-(net of the branch factor) about 0.92% above that fraction (with `kappa = 164`, 8388608 phases at ratio `8388613/8388608`, and a 1-of-2³ fine-grid branch on the first 400 phases).
+(net of the branch factor) about 0.92% above that fraction (with `kappa = 164`, 16777216 phases at ratio `16777221/16777216`, and a 1-of-2² fine-grid branch on the first 400 phases).
 The arrival order may depend on the samples, live values, and entire random
 seed. The policy uses exactly 47n+27 independent fair bits.
 
-The maximum branch uses the fine grid with ratio `8388613/8388608` on the first 400 phases (branch probability `1/8` there, `0` elsewhere). The sum of coarse-grid maxima across phases is at most
+The maximum branch uses the fine grid with ratio `16777221/16777216` on the first 400 phases (branch probability `1/4` there, `0` elsewhere). The sum of coarse-grid maxima across phases is at most
 `261/5` times the fine-grid maximum, by monotonicity and a geometric sum.
 The quarter guarantee on the fine grid therefore pays the main branch's
-maximum-label deficit after averaging over phases. This weighted branch probability (total `400/8`) permits the threshold
-of just 1 out of `2^3` codes on those phases, without changing any main-branch
+maximum-label deficit after averaging over phases. This weighted branch probability (total `400/4`) permits the threshold
+of just 1 out of `2^2` codes on those phases, without changing any main-branch
 mask rates. The group-size threshold is `kappa = 165` (one above the record's 164, which is optimal among integers for the shipped tuple).
 
 Lean verifies the cancellation and the
