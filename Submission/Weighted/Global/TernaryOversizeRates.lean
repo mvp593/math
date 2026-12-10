@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184742863492797424878 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184742858267075504420 bound. See the third-party attribution in README.md.
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -159,7 +159,7 @@ theorem incidence_charge_tendsto {K : ℕ} (hK : 0 < K) :
   · rfl
   · field_simp [Hpi_pos.ne'] <;> ring
 
-def softCertificate : ℝ := 1920279408184742863492797424873/1000000000000000000000000000000
+def softCertificate : ℝ := 1920279408184742858267075504415/1000000000000000000000000000000
 def GoodBlock (K m : ℕ) : Prop := 0 < m ∧ bankCharge K m<softCertificate ∧
   queryCharge K m<softCertificate ∧ endpointCharge K m<softCertificate ∧
   histogramCharge K m<softCertificate ∧ incidenceCharge K m<softCertificate
@@ -186,7 +186,7 @@ theorem goodBlock_eventually {K : ℕ} (hK : 10000000000000000000000000000000 �
     (incidence_charge_tendsto hk).eventually (gt_mem_nhds hi)] with m hm hB hQ hA hP hI
   exact ⟨hm,hB,hQ,hA,hP,hI⟩
 
-theorem soft_certificate_margin : targetExponent-softCertificate=(178136507202575127/1000000000000000000000000000000 : ℝ) := by
+theorem soft_certificate_margin : targetExponent-softCertificate=(178141732924495585/1000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent,softCertificate]
 
 end ThreeSum.WeightedGlobalOversizeRates
