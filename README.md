@@ -1,8 +1,8 @@
 # Deterministic integer 3SUM
 
 The Lean theorem `Race.bound` proves the Big O Speedrun word-RAM bound
-$O(n^{1.920279408184742855312518188851})$. The exact exponent is
-`1920279408184742855312518188851/1000000000000000000000000000000` (= $1.920279408184742855312518188851$). This improves the previous published exponent $1.920279408184742858267075504420$ by $2954557315569/1000000000000000000000000000000\approx2.95\times10^{-18}$.
+$O(n^{1.920279408184742855312518187615727357})$. The exact exponent is
+`1920279408184742855312518187615727357/1000000000000000000000000000000000000` (= $1.920279408184742855312518187615727357$). This improves the previous published exponent $1.920279408184742855312518188851$ by $1235272643/1000000000000000000000000000000000000\approx1.24\times10^{-27}$.
 Max Petersen tightened the weighted bank and query estimates and carried the
 new margins through the deterministic solver's running-time proof.
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
@@ -63,15 +63,15 @@ copyright notices and source credits are retained.
 This staging notice does not assign a new author, copyright owner,
 or license to any additional project source.
 
-Changes for the 1.920279408184742855312518188851 bound
+Changes for the 1.920279408184742855312518187615727357 bound
 =================================================
 Submission.lean exports the refined Race.bound. The following inherited
 files were modified to tighten the weighted runtime estimates and margins.
 The ternary profile counts (on the 300000000000000000 grid), the cut slope,
 and the Gibbs roots were retuned at fixed digit costs 1369/2740, all
 logarithm interval bounds in Parameters.lean were regenerated at a
-$10^{-30}$ grid, the slack-chain unit was shrunk to $2\times10^{-30}$ by
-raising the profile threshold to $K\ge10^{31}$, and the derived schedule
+$10^{-36}$ grid, the slack-chain unit was shrunk to $2\times10^{-36}$ by
+raising the profile threshold to $K\ge10^{37}$, and the derived schedule
 numerals were updated accordingly:
 
   Submission/Weighted/Parameters.lean

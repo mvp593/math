@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184742855312518188851 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184742855312518187615727357 bound. See the third-party attribution in README.md.
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -159,20 +159,20 @@ theorem incidence_charge_tendsto {K : ℕ} (hK : 0 < K) :
   · rfl
   · field_simp [Hpi_pos.ne'] <;> ring
 
-def softCertificate : ℝ := 1920279408184742855312518188846/1000000000000000000000000000000
+def softCertificate : ℝ := 1920279408184742855312518187615727352/1000000000000000000000000000000000000
 def GoodBlock (K m : ℕ) : Prop := 0 < m ∧ bankCharge K m<softCertificate ∧
   queryCharge K m<softCertificate ∧ endpointCharge K m<softCertificate ∧
   histogramCharge K m<softCertificate ∧ incidenceCharge K m<softCertificate
 
-theorem goodBlock_eventually {K : ℕ} (hK : 10000000000000000000000000000000 ≤ K) :
+theorem goodBlock_eventually {K : ℕ} (hK : 10000000000000000000000000000000000000 ≤ K) :
     ∀ᶠ m : ℕ in atTop, GoodBlock K m := by
   have hk : 0 < K := by omega
   have hkR : (0 : ℝ) < K := by exact_mod_cast hk
-  have hkR' : (10000000000000000000000000000000 : ℝ) ≤ K := by exact_mod_cast hK
-  have h8 : 8/(K : ℝ) < (1/500000000000000000000000000000 : ℝ) := (div_lt_iff₀ hkR).mpr (by linarith)
-  have h10 : 10/(K : ℝ) < (1/500000000000000000000000000000 : ℝ) := (div_lt_iff₀ hkR).mpr (by linarith)
+  have hkR' : (10000000000000000000000000000000000000 : ℝ) ≤ K := by exact_mod_cast hK
+  have h8 : 8/(K : ℝ) < (1/500000000000000000000000000000000000 : ℝ) := (div_lt_iff₀ hkR).mpr (by linarith)
+  have h10 : 10/(K : ℝ) < (1/500000000000000000000000000000000000 : ℝ) := (div_lt_iff₀ hkR).mpr (by linarith)
   obtain ⟨hB,hQ,hA,hP,hI⟩ := ledger_individual_bounds
-  have he : certificateExponent+(1/500000000000000000000000000000 : ℝ)=softCertificate := by norm_num [certificateExponent,softCertificate]
+  have he : certificateExponent+(1/500000000000000000000000000000000000 : ℝ)=softCertificate := by norm_num [certificateExponent,softCertificate]
   have hb : 2*bankEntropy/Hpi+8/K<softCertificate := by linarith
   have hq : 2-partitionEntropy/Hpi+2*queryEntropy/Hpi+10/K<softCertificate := by linarith
   have ha : 2*Halpha/Hpi+8/K<softCertificate := by linarith
@@ -186,7 +186,7 @@ theorem goodBlock_eventually {K : ℕ} (hK : 10000000000000000000000000000000 �
     (incidence_charge_tendsto hk).eventually (gt_mem_nhds hi)] with m hm hB hQ hA hP hI
   exact ⟨hm,hB,hQ,hA,hP,hI⟩
 
-theorem soft_certificate_margin : targetExponent-softCertificate=(178144687481811154/1000000000000000000000000000000 : ℝ) := by
+theorem soft_certificate_margin : targetExponent-softCertificate=(178144687481812384272648/1000000000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent,softCertificate]
 
 end ThreeSum.WeightedGlobalOversizeRates
