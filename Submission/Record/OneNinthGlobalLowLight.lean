@@ -149,17 +149,17 @@ unused half of the low-light entropy budget by doubling the Bernoulli rate. -/
 theorem eventually_oneNinth_globalRunCode_period_margin :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       let keyWords := oneNinthGlobalRunCodeKeyWords k s
-      0 ≤ 2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ) ∧
-      2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ) ≤ 1 / 2 ∧
+      0 ≤ 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) ∧
+      2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) ≤ 1 / 2 ∧
       Real.log ((keyWords.card * (2 * k + 1) : ℕ) : ℝ) +
         (shortRunCodeScale k : ℝ) *
           Real.log ((4 * k * k * k + 1 : ℕ) : ℝ) ≤
-        (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8 := by
+        (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8 := by
   have hlog := Scaling.eventually_rpow_log_le
-    (a := 0) (b := 1024003 / 2048000) (C := 2) (eps := 1 / 8)
+    (a := 0) (b := 2048003 / 4096000) (C := 2) (eps := 1 / 8)
     (by norm_num) (by norm_num) (by norm_num)
   have hsmall := Scaling.eventually_rpow_le
-    (a := -1023997 / 2048000) (b := 0) (C := 1) (eps := 1 / 4)
+    (a := -2047997 / 4096000) (b := 0) (C := 1) (eps := 1 / 4)
     (by norm_num) (by norm_num) (by norm_num)
   have hent := OneNinthPrimeScale.eventually_actual_keyWord_entropy_runCode_dilation
   have hsource := eventually_oneNinth_source_runCode_entropy_eight
@@ -171,41 +171,41 @@ theorem eventually_oneNinth_globalRunCode_period_margin :
   let keyWords := oneNinthGlobalRunCodeKeyWords k s
   have hkR : (3 : ℝ) ≤ k := by exact_mod_cast hk
   have hkpos : (0 : ℝ) < k := by linarith
-  have hp0 : 0 ≤ (k : ℝ) ^ (-1023997 / 2048000 : ℝ) := Real.rpow_nonneg (by positivity) _
-  have hp0small : (k : ℝ) ^ (-1023997 / 2048000 : ℝ) ≤ 1 / 4 := by
+  have hp0 : 0 ≤ (k : ℝ) ^ (-2047997 / 4096000 : ℝ) := Real.rpow_nonneg (by positivity) _
+  have hp0small : (k : ℝ) ^ (-2047997 / 4096000 : ℝ) ≤ 1 / 4 := by
     simpa only [Real.rpow_zero, one_mul, mul_one] using hsmall
-  have hprate : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ) := by positivity
-  have hprateHalf : 2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ) ≤ 1 / 2 := by
+  have hprate : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) := by positivity
+  have hprateHalf : 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) ≤ 1 / 2 := by
     calc
       _ ≤ 2 * (1 / 4 : ℝ) := mul_le_mul_of_nonneg_left hp0small (by norm_num)
       _ = 1 / 2 := by norm_num
-  have hlogsmall : 2 * Real.log k ≤ (k : ℝ) ^ (1024003 / 2048000 : ℝ) / 8 := by
-    have hh : 2 * Real.log k ≤ (1 / 8 : ℝ) * (k : ℝ) ^ (1024003 / 2048000 : ℝ) := by
+  have hlogsmall : 2 * Real.log k ≤ (k : ℝ) ^ (2048003 / 4096000 : ℝ) / 8 := by
+    have hh : 2 * Real.log k ≤ (1 / 8 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by
       simpa [Real.rpow_zero] using hlog
     calc
-      _ ≤ (1 / 8 : ℝ) * (k : ℝ) ^ (1024003 / 2048000 : ℝ) := hh
-      _ = (k : ℝ) ^ (1024003 / 2048000 : ℝ) / 8 := by ring
+      _ ≤ (1 / 8 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := hh
+      _ = (k : ℝ) ^ (2048003 / 4096000 : ℝ) / 8 := by ring
   have hnat : 2 * k + 1 ≤ k * k := by nlinarith
   have hlogperiod : Real.log ((2 * k + 1 : ℕ) : ℝ) ≤
-      (k : ℝ) ^ (-1023997 / 2048000 : ℝ) * k / 8 := by
+      (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 8 := by
     have hreal : (2 * k + 1 : ℝ) ≤ (k : ℝ) ^ 2 := by
       calc
         _ ≤ (k : ℝ) * k := by exact_mod_cast hnat
         _ = (k : ℝ) ^ 2 := by ring
     have hlogs := Real.log_le_log (by positivity : (0 : ℝ) < (2 * k + 1 : ℝ)) hreal
     rw [Real.log_pow] at hlogs
-    have hpow : (k : ℝ) ^ (-1023997 / 2048000 : ℝ) * k =
-        (k : ℝ) ^ (1024003 / 2048000 : ℝ) := by
+    have hpow : (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k =
+        (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by
       calc
-        _ = (k : ℝ) ^ (-1023997 / 2048000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-        _ = (k : ℝ) ^ ((-1023997 / 2048000 : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
+        _ = (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+        _ = (k : ℝ) ^ ((-2047997 / 4096000 : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
         _ = _ := by norm_num
     have hlogs' : Real.log ((2 * k + 1 : ℕ) : ℝ) ≤ 2 * Real.log k := by
       exact_mod_cast hlogs
     calc
       Real.log ((2 * k + 1 : ℕ) : ℝ) ≤ 2 * Real.log k := hlogs'
-      _ ≤ (k : ℝ) ^ (1024003 / 2048000 : ℝ) / 8 := hlogsmall
-      _ = (k : ℝ) ^ (-1023997 / 2048000 : ℝ) * k / 8 := by rw [hpow]
+      _ ≤ (k : ℝ) ^ (2048003 / 4096000 : ℝ) / 8 := hlogsmall
+      _ = (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 8 := by rw [hpow]
   have hNposRaw : 0 < ((CyclicColoring.affineProgressions s.q s.D
       (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k).image
       (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D
@@ -221,17 +221,17 @@ theorem eventually_oneNinth_globalRunCode_period_margin :
     exact hNposRaw
   have hNentropyRaw := hent s
   have hNentropy : Real.log (keyWords.card : ℝ) ≤
-      (1043308067843 / 1048576000000 + 8 * (1 / 3276800 : ℝ)) * (k : ℝ) ^ (409601 / 819200 : ℝ) *
+      (2086619192323 / 2097152000000 + 8 * (1 / 3276800 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) *
         Real.log k + 120 * s.D * Real.log k := by
     change Real.log ((oneNinthGlobalRunCodeKeyWords k s).card : ℝ) ≤ _
     rw [oneNinthGlobalRunCodeKeyWords, ← hglobalCard]
     exact hNentropyRaw
-  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (409599 / 819200 : ℝ) + 1 := by
+  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (819199 / 1638400 : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg (by positivity) _)
-  have hDpow1 : 1 ≤ (k : ℝ) ^ (409599 / 819200 : ℝ) :=
+  have hDpow1 : 1 ≤ (k : ℝ) ^ (819199 / 1638400 : ℝ) :=
     Real.one_le_rpow (by linarith) (by norm_num)
-  have hDupper : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (409599 / 819200 : ℝ) := by nlinarith
+  have hDupper : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (819199 / 1638400 : ℝ) := by nlinarith
   have hNrun := hsource (keyWords.card) s.D (2 * k) (shortRunCodeScale k)
     (by exact_mod_cast hDupper) (by omega) (by rfl) hNentropy
   have hlogprod : Real.log ((keyWords.card * (2 * k + 1) : ℕ) : ℝ) =
@@ -531,11 +531,11 @@ theorem oneNinth_heavyReturn_monochromatic_mem_periodWord
 low-light probability estimate at the one-ninth scale. -/
 theorem eventually_oneNinth_global_lowLight_period_union :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
-      prob (bernoulliWeight (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)))
+      prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)))
         (runCodePositionFlipPeriodFamily (H := 2 * k)
           (M := shortRunCodeScale k)
           (oneNinthGlobalRunCodeKeyWords k s) false) ≤
-        Real.exp (-(2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8) := by
+        Real.exp (-(2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8) := by
   filter_upwards [eventually_oneNinth_globalRunCode_period_margin,
       OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k] with k hmargin hscale
   intro s
@@ -543,13 +543,13 @@ theorem eventually_oneNinth_global_lowLight_period_union :
   rcases hmargin with ⟨hp, hpHalf, hm⟩
   have hm' : Real.log (((oneNinthGlobalRunCodeKeyWords k s).card * (2 * k + 1) : ℕ) : ℝ) +
       (shortRunCodeScale k : ℝ) * Real.log ((2 * (2 * k) * k * k + 1 : ℕ) : ℝ) ≤
-      (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8 := by
+      (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8 := by
     convert hm using 1
     push_cast
     ring_nf
   exact oneNinthGlobalRunCode_lowLight_period_union s
     (oneNinthGlobalRunCodeKeyWords k s) rfl hscale false
-    (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) hp hpHalf hm'
+    (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) hp hpHalf hm'
 
 /-- The checked low-light union bound is strictly below one, so a single
 ambient key assignment avoids every low-light monochromatic run-code event
@@ -564,17 +564,17 @@ theorem eventually_oneNinth_global_lowLight_avoided :
           (oneNinthGlobalRunCodeKeyWords k s) false := by
   filter_upwards [eventually_oneNinth_global_lowLight_period_union] with k hunion
   intro s
-  let p : ℝ := 2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)
+  let p : ℝ := 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)
   have hkpos : (0 : ℝ) < k := by
     have h := s.k_lower
     exact_mod_cast (show 0 < k by omega)
   have hp : 0 < p := by
     dsimp [p]
     exact mul_pos (by norm_num) (Real.rpow_pos_of_pos hkpos _)
-  have hexp' : Real.exp (-(2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8) < 1 := by
+  have hexp' : Real.exp (-(2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8) < 1 := by
     rw [← Real.exp_zero]
     apply Real.exp_lt_exp.mpr
-    have hrpow : 0 < (k : ℝ) ^ (-1023997 / 2048000 : ℝ) :=
+    have hrpow : 0 < (k : ℝ) ^ (-2047997 / 4096000 : ℝ) :=
       Real.rpow_pos_of_pos (by exact_mod_cast hkpos) _
     nlinarith [hrpow]
   have hprob : prob (bernoulliWeight p)
@@ -691,18 +691,18 @@ theorem eventually_oneNinth_actual_low_high_budget :
         (Fin (oneNinthSourceUniformCount s)) s.mesh.Label),
       0 < words.card →
       words.card ≤ oneNinthSourceWordBound s →
-      Real.exp (-(2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8) < 1 / 4 ∧
+      Real.exp (-(2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8) < 1 / 4 ∧
       2 * ((words.card * (oneNinthGlobalRunCodeKeyWords k s).card : ℕ) : ℝ) *
-          (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) ^ (k / 9) < 1 / 4 ∧
+          (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) ^ (k / 9) < 1 / 4 ∧
       2 * ((words.card * (oneNinthGlobalRunCodeKeyWords k s).card : ℕ) : ℝ) *
-          (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) ^ (k / 400) < 1 / 4 := by
+          (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) ^ (k / 400) < 1 / 4 := by
   have hwordSmall := eventually_oneNinthOuterWord_log_small
   have hkeySmall := eventually_oneNinth_globalRunCode_period_margin
   have hpowerSmall := Scaling.eventually_rpow_le
-    (a := 1024003 / 2048000) (b := 1) (C := 1 / 4) (eps := 1 / 1280)
+    (a := 2048003 / 4096000) (b := 1) (C := 1 / 4) (eps := 1 / 1280)
     (by norm_num) (by norm_num) (by norm_num)
   have hpowerLarge := Scaling.eventually_le_nat_rpow
-    (t := 1024003 / 2048000) (by norm_num) 8
+    (t := 2048003 / 4096000) (by norm_num) 8
   filter_upwards [hwordSmall, hkeySmall, hpowerSmall, hpowerLarge,
       OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k,
       Filter.eventually_ge_atTop (40000 : ℕ)] with k hwordSmall hkeySmall hpowerSmall hpowerLarge hscale hk
@@ -719,11 +719,11 @@ theorem eventually_oneNinth_actual_low_high_budget :
       Real.log (keyWords.card : ℝ) + Real.log ((2 * k + 1 : ℕ) : ℝ) := by
     rw [Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
   have hkeyLog : Real.log (keyWords.card : ℝ) ≤
-      (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8 := by
+      (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8 := by
     have hlogPeriodNonneg : 0 ≤ Real.log ((2 * k + 1 : ℕ) : ℝ) :=
       Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ 2 * k + 1))
     have hproductBound : Real.log ((keyWords.card * (2 * k + 1) : ℕ) : ℝ) ≤
-        (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8 := by
+        (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8 := by
       have hdescriptor : 0 ≤ (shortRunCodeScale k : ℝ) *
           Real.log ((4 * k * k * k + 1 : ℕ) : ℝ) := by
         have hlogNonneg : 0 ≤ Real.log ((4 * k * k * k + 1 : ℕ) : ℝ) :=
@@ -732,16 +732,16 @@ theorem eventually_oneNinth_actual_low_high_budget :
       nlinarith [hm, hdescriptor]
     rw [hlogProduct] at hproductBound
     linarith
-  have hpowIdentity : (k : ℝ) ^ (-1023997 / 2048000 : ℝ) * k =
-      (k : ℝ) ^ (1024003 / 2048000 : ℝ) := by
+  have hpowIdentity : (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k =
+      (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by
     calc
-      _ = (k : ℝ) ^ (-1023997 / 2048000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = (k : ℝ) ^ ((-1023997 / 2048000 : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
+      _ = (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = (k : ℝ) ^ ((-2047997 / 4096000 : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
       _ = _ := by norm_num
   have hkeyLogSmall : Real.log (keyWords.card : ℝ) ≤ (k : ℝ) / 1280 := by
     calc
-      _ ≤ (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8 := hkeyLog
-      _ = (1 / 4 : ℝ) * (k : ℝ) ^ (1024003 / 2048000 : ℝ) := by rw [← hpowIdentity]; ring
+      _ ≤ (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8 := hkeyLog
+      _ = (1 / 4 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by rw [← hpowIdentity]; ring
       _ ≤ (1 / 1280 : ℝ) * (k : ℝ) := by
         simpa [div_eq_mul_inv, mul_comm] using hpowerSmall
       _ = (k : ℝ) / 1280 := by ring
@@ -752,16 +752,16 @@ theorem eventually_oneNinth_actual_low_high_budget :
   have hwordLogSmall : Real.log (words.card : ℝ) ≤ (k : ℝ) / 1280 := by
     exact (Real.log_le_log (by exact_mod_cast hwordsPos) hwordsCardR).trans
       (hwordSmall s)
-  have hp : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ) := by positivity
-  have hpHalf : 2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ) ≤ 1 / 2 := (hkeySmall s).2.1
+  have hp : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) := by positivity
+  have hpHalf : 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) ≤ 1 / 2 := (hkeySmall s).2.1
   have hkHigh : 40 ≤ k := le_trans (by norm_num) hk
   have hhigh := oneNinth_highLight_entropy_budget hkHigh words.card keyWords.card
     hwordsPos hkeypos hwordLogSmall hkeyLogSmall
-    (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) hp hpHalf
-  have hlowArg : 2 ≤ (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8 := by
+    (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) hp hpHalf
+  have hlowArg : 2 ≤ (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8 := by
     calc
-      _ = (1 / 4 : ℝ) * ((k : ℝ) ^ (-1023997 / 2048000 : ℝ) * k) := by ring
-      _ = (1 / 4 : ℝ) * (k : ℝ) ^ (1024003 / 2048000 : ℝ) := by rw [hpowIdentity]
+      _ = (1 / 4 : ℝ) * ((k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k) := by ring
+      _ = (1 / 4 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by rw [hpowIdentity]
       _ ≥ 2 := by nlinarith [hpowerLarge]
   have hloghi : Real.log 2 < 1 := by
     have := Real.log_two_lt_d9
@@ -778,19 +778,19 @@ theorem eventually_oneNinth_actual_low_high_budget :
         rw [show -2 * Real.log 2 = -Real.log 4 by rw [hlog4]; ring,
           Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 4)]
         norm_num
-  have hlow : Real.exp (-(2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8) < 1 / 4 := by
+  have hlow : Real.exp (-(2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8) < 1 / 4 := by
     calc
       _ ≤ Real.exp (-2) := Real.exp_le_exp.mpr (by linarith [hlowArg])
       _ < 1 / 4 := hexpQuarter
   have hrich := oneNinth_rich_entropy_budget hk words.card keyWords.card
     hwordsPos hkeypos hwordLogSmall hkeyLogSmall
-    (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) hp hpHalf
+    (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) hp hpHalf
   have hsum := add_lt_add (add_lt_add hlow hhigh) hrich
-  have hsum' : Real.exp (-(2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) * k / 8) +
+  have hsum' : Real.exp (-(2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) * k / 8) +
       2 * ((words.card * keyWords.card : ℕ) : ℝ) *
-        (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) ^ (k / 9) +
+        (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) ^ (k / 9) +
       2 * ((words.card * keyWords.card : ℕ) : ℝ) *
-        (2 * (k : ℝ) ^ (-1023997 / 2048000 : ℝ)) ^ (k / 400) < 1 := by
+        (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) ^ (k / 400) < 1 := by
     norm_num at hsum
     linarith
   refine ⟨?_, ?_, ?_⟩

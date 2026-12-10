@@ -141,7 +141,7 @@ abbrev OneNinthSharpLabel {k : ℕ} (s : OneNinthPrimeScale k) :=
 
 /-- Integral heavy threshold for the sharp route, independent of the short
 family's existing threshold and run-code scale. -/
-def oneNinthSharpThreshold (k : ℕ) : ℕ := ⌈(k : ℝ) ^ (819199 / 819200 : ℝ)⌉₊
+def oneNinthSharpThreshold (k : ℕ) : ℕ := ⌈(k : ℝ) ^ (1638399 / 1638400 : ℝ)⌉₊
 
 def oneNinthSharpHeavy {k : ℕ} {L : Type*} [DecidableEq L]
     (M : ℕ) (word : Fin k → L) (j : Fin k) : Prop :=
