@@ -9,11 +9,11 @@ The incumbent decay rate 253/250 is *not* the rate used for the record. -/
 namespace TightCorner
 
 def kappa : ℕ := 164
-def phases : ℕ := 4194304
+def phases : ℕ := 8388608
 def rho : ℚ := 93 / 256
 def h : ℚ := 3 / 4
 def t : ℚ := 23 / 2 ^ 18
-def theta : ℚ := 4194309 / 4194304
+def theta : ℚ := 8388613 / 8388608
 def mu : ℚ := 105 / 8
 def nu : ℚ := 113 / 8
 def u : ℚ := 1 / 867
@@ -76,7 +76,7 @@ theorem parameter_domains :
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
     rho = 93 / 2 ^ 8 ∧ h = 3 / 2 ^ 2 ∧ t = 23 / 2 ^ 18 ∧ 1 - t = 262121 / 2 ^ 18 ∧
-    (8 + 2 + 2 * 18 + 1) * n + (22 + 4 + 1) = 47 * n + 27 := by
+    (8 + 2 + 2 * 18 + 1) * n + (23 + 3 + 1) = 47 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
 
