@@ -178,7 +178,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_sharp_outer
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (31819423 / 256000000 : ℝ) :=
+    UniformTarget (63646843 / 512000000 : ℝ) :=
   uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer oneNinth_repeatedRichBudget houter
 
 end OAI.QuantitativeVanDerWaerden
