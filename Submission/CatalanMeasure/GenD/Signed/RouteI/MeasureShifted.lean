@@ -14,7 +14,7 @@ open Filter CatalanMeasure.GenD CatalanMeasure.GenD.D58
 
 noncomputable section
 
-def exponent : ℚ := 26747 / 100
+def exponent : ℚ := 13373 / 50
 
 def rho : ℝ := 58 * costC + ShiftedWeights.psi
 
