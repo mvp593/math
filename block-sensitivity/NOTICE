@@ -30,3 +30,10 @@ This package (block-sensitivity) additionally incorporates, with attribution:
   13efa201-..., 06deb432-...); upstream provenance headers are retained
   in-file. Result: SensitivityCampaign.reach_21303_gamma,
   AchievesExponent 2.1303, axioms [propext, Classical.choice, Quot.sound].
+- prove2.me SensitivityCampaign 2.144 construction (Robin Kothari):
+  five-stage rank-profile construction, Paley tournament on 2659 vertices
+  + signed cyclic tournaments. Files: Submission/Campaign2144/*.lean
+  (DefPaired, DefUnary, PairedFirst/Second, UnaryNumerics, PaleyBounds,
+  SignedOrd/Src 145/181, Reach2144), adapted (namespacing, Mathlib 4.34
+  fixes). Result: Coupled2144B.SensitivityCampaign.reach_2144,
+  AchievesExponent 2.144.
