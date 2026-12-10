@@ -1,11 +1,11 @@
-# Uniform van der Waerden lower bound at 130412742403/1048576000000
+# Uniform van der Waerden lower bound at 260825996803/2097152000000
 
 This package exports the verifier target `Race.bound` for
-`BigOSpeedrun.VanDerWaerden.Bound ((130412742403 : ℚ) / 1048576000000)`. It proves that one threshold
+`BigOSpeedrun.VanDerWaerden.Bound ((260825996803 : ℚ) / 2097152000000)`. It proves that one threshold
 `K` works for every `k ≥ K` and every number of colors `r ≥ 2`:
 
 ```text
-k ^ ((130412742403 / 1048576000000) * k * floor(log₂ r)) < W_r(k).
+k ^ ((260825996803 / 2097152000000) * k * floor(log₂ r)) < W_r(k).
 ```
 
 The trusted `Bound` statement and the definitions of monochromatic arithmetic
