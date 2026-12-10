@@ -6,9 +6,9 @@ namespace OAI.QuantitativeVanDerWaerden
 
 /-- The uniform van der Waerden lower bound at coefficient `247251/2000000`.
 The threshold is independent of the number of colors. -/
-theorem uniform_lower_bound_260825996803_over_2097152000000 :
+theorem uniform_lower_bound_521653521923_over_4194304000000 :
     ∃ K : ℕ, ∀ k ≥ K, ∀ r ≥ 2,
-      (k : ℝ) ^ ((260825996803 / 2097152000000 : ℝ) * k * (Nat.log 2 r : ℝ)) < (W r k : ℝ) :=
+      (k : ℝ) ^ ((521653521923 / 4194304000000 : ℝ) * k * (Nat.log 2 r : ℝ)) < (W r k : ℝ) :=
   uniformTarget_fortySevenOverFourHundred_of_sharp_outer eventually_oneNinth_sharp_outer
 
 end OAI.QuantitativeVanDerWaerden
