@@ -13,7 +13,7 @@ theorem cyclicLowerBound_fortySevenOverFourHundred_of_finite_blocks
     (hblocks : ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ∃ C : ZMod (s.q ^ s.D) → Bool, ∀ a d, d ≠ 0 →
         ¬ ∀ j : Fin k, C (a + (j.val : ZMod (s.q ^ s.D)) * d) = C a) :
-    CyclicLowerBound (509350003 / 4096000000 : ℝ) := by
+    CyclicLowerBound (1018732003 / 8192000000 : ℝ) := by
   obtain ⟨K, hK⟩ := eventually_atTop.mp hblocks
   refine ⟨max K 3, ?_⟩
   intro k hk
@@ -25,7 +25,7 @@ theorem cyclicLowerBound_fortySevenOverFourHundred_of_finite_blocks
     apply Nat.ceil_pos.mpr
     exact Real.rpow_pos_of_pos (by exact_mod_cast (show 0 < k by omega)) _
   refine ⟨s.q ^ s.D, s.two_le.trans (Nat.le_self_pow hD.ne' s.q), ?_, C, ?_⟩
-  · rw [show (509350003 / 4096000000 : ℝ) * k = 509350003 * k / 4096000000 by ring]
+  · rw [show (1018732003 / 8192000000 : ℝ) * k = 1018732003 * k / 8192000000 by ring]
     exact s.groupSize_lower
   · intro a d hd hmono
     exact hC a d hd (fun j => hmono j.val j.isLt)
@@ -36,7 +36,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_finite_blocks
     (hblocks : ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ∃ C : ZMod (s.q ^ s.D) → Bool, ∀ a d, d ≠ 0 →
         ¬ ∀ j : Fin k, C (a + (j.val : ZMod (s.q ^ s.D)) * d) = C a) :
-    UniformTarget (509350003 / 4096000000 : ℝ) :=
+    UniformTarget (1018732003 / 8192000000 : ℝ) :=
   uniformTarget_of_cyclic (cyclicLowerBound_fortySevenOverFourHundred_of_finite_blocks hblocks)
 
 end OAI.QuantitativeVanDerWaerden
