@@ -50,7 +50,7 @@ any outer coloring satisfying the short-word condition. -/
 theorem eventually_oneNinth_joint_ambient_choice_with_extra :
     ∀ᶠ k : ℕ in atTop, ∀ (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s),
       OneNinthShortAvoids s o → ∀ extraEvents : Finset (OneNinthAmbientAssignment s),
-      prob (bernoulliWeight (2 * (k : ℝ) ^ (-127997 / 256000 : ℝ))) extraEvents ≤ 1 / 4 →
+      prob (bernoulliWeight (2 * (k : ℝ) ^ (-255997 / 512000 : ℝ))) extraEvents ≤ 1 / 4 →
       ∃ ξ : OneNinthAmbientAssignment s, OneNinthJointAvoids s o ξ ∧ ξ ∉ extraEvents := by
   have hbudget := eventually_oneNinth_actual_low_high_budget
   have hnoRepeatProb := eventually_oneNinth_noRepeat_rich_union_probability_lt_one
@@ -58,7 +58,7 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
   have hscaleEvent := OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k
   have hmarginEvent := eventually_oneNinth_globalRunCode_period_margin
   have hlarge := Scaling.eventually_le_nat_rpow
-    (t := 128003 / 256000) (by norm_num) 16
+    (t := 256003 / 512000) (by norm_num) 16
   filter_upwards [hbudget, hnoRepeatProb, hlow, hscaleEvent, hmarginEvent,
       hlarge, Filter.eventually_ge_atTop (40000 : ℕ)]
     with k hbudget hnoRepeatProb hlow hscale hmargin hlarge hk
@@ -75,7 +75,7 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
   let noRepeatTrue := (oneNinthNoRepeatRichSignatures s o hn (127359 / 256000) true).biUnion
     fun σ => SparsePerturbation.targetEvent σ true
   let noRepeatEvents := noRepeatFalse ∪ noRepeatTrue
-  let p : ℝ := 2 * (k : ℝ) ^ (-127997 / 256000 : ℝ)
+  let p : ℝ := 2 * (k : ℝ) ^ (-255997 / 512000 : ℝ)
   have hp0 : 0 ≤ p := by dsimp [p]; positivity
   have hpHalf : p ≤ 1 / 2 := (hmargin s).2.1
   have hp1 : p ≤ 1 := hpHalf.trans (by norm_num)
@@ -109,16 +109,16 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
     exact Finset.card_pos.mpr ⟨_, o.word_mem 0 1⟩
   have hrichBudgetStrict := (hbudget s words hwordpos o.card_le).2.2
   -- Reserve a quarter for the new family without spending the no-repeat budget.
-  have hpow : (k : ℝ) ^ (-127997 / 256000 : ℝ) * k =
-      (k : ℝ) ^ (128003 / 256000 : ℝ) := by
+  have hpow : (k : ℝ) ^ (-255997 / 512000 : ℝ) * k =
+      (k : ℝ) ^ (256003 / 512000 : ℝ) := by
     have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
     calc
-      _ = (k : ℝ) ^ (-127997 / 256000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = (k : ℝ) ^ ((-127997 / 256000 : ℝ) + 1) := by rw [Real.rpow_add hkpos]
+      _ = (k : ℝ) ^ (-255997 / 512000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = (k : ℝ) ^ ((-255997 / 512000 : ℝ) + 1) := by rw [Real.rpow_add hkpos]
       _ = _ := by norm_num
   have hlowSmall : Real.exp (-p * k / 8) < 1 / 8 := by
     have harg : (4 : ℝ) ≤ p * k / 8 := by
-      have hl : (16 : ℝ) ≤ (k : ℝ) ^ (128003 / 256000 : ℝ) := by simpa using hlarge
+      have hl : (16 : ℝ) ≤ (k : ℝ) ^ (256003 / 512000 : ℝ) := by simpa using hlarge
       dsimp [p]
       nlinarith only [hpow, hl]
     have hlog : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
