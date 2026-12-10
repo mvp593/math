@@ -105,7 +105,7 @@ theorem eventually_oneNinthOuterWord_log_small :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ s : OneNinthPrimeScale k,
       Real.log (oneNinthSourceWordBoundReal s) ≤ (k : ℝ) / 1280 := by
   have hsmall := Scaling.eventually_rpow_log_le
-    (a := 2047993 / 2048000) (b := 1) (C := 280) (eps := 1 / 1280)
+    (a := 4095993 / 4096000) (b := 1) (C := 280) (eps := 1 / 1280)
     (by norm_num) (by norm_num) (by norm_num)
   filter_upwards [hsmall,
       OneNinthPrimeScale.eventually_mesh_label_card_le,
@@ -118,13 +118,13 @@ theorem eventually_oneNinthOuterWord_log_small :
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
   have hk2R : (2 : ℝ) ≤ k := by exact_mod_cast (by omega : 2 ≤ k)
   have hlogk : 1 ≤ Real.log (k : ℝ) := by simpa using hlog
-  have hD : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (204799 / 409600 : ℝ) := by
+  have hD : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (409599 / 819200 : ℝ) := by
     rw [s.hD]
     have hceil := Nat.ceil_lt_add_one
-      (Real.rpow_nonneg (Nat.cast_nonneg k) (204799 / 409600 : ℝ))
-    have hone : 1 ≤ (k : ℝ) ^ (204799 / 409600 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
-    exact_mod_cast (show (⌈(k : ℝ) ^ (204799 / 409600 : ℝ)⌉₊ : ℝ) ≤
-      2 * (k : ℝ) ^ (204799 / 409600 : ℝ) by linarith)
+      (Real.rpow_nonneg (Nat.cast_nonneg k) (409599 / 819200 : ℝ))
+    have hone : 1 ≤ (k : ℝ) ^ (409599 / 819200 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
+    exact_mod_cast (show (⌈(k : ℝ) ^ (409599 / 819200 : ℝ)⌉₊ : ℝ) ≤
+      2 * (k : ℝ) ^ (409599 / 819200 : ℝ) by linarith)
   have hlabelN : (Fintype.card s.mesh.Label : ℝ) ≤ (k : ℝ) ^ 4 := by
     exact_mod_cast hlabels s
   have hlam : 1 ≤ (oneNinthSourceDilation k : ℝ) := by
@@ -237,35 +237,35 @@ theorem eventually_oneNinthOuterWord_log_small :
           (by exact_mod_cast (Nat.zero_le (2 * s.D)))
       _ = _ := by ring
   have hprod : 2 * (s.D : ℝ) * (58 + 12 * shortRunCodeScale k) * Real.log k ≤
-      280 * (k : ℝ) ^ (2047993 / 2048000 : ℝ) * Real.log k := by
+      280 * (k : ℝ) ^ (4095993 / 4096000 : ℝ) * Real.log k := by
     have hcoef : (58 + 12 * (shortRunCodeScale k : ℝ)) ≤
         70 * (shortRunCodeScale k : ℝ) := by
       have hscale_pos : 1 ≤ (shortRunCodeScale k : ℝ) := by
         have hp := OAI.QuantitativeVanDerWaerden.shortRunCodeScale_ge_dimension k hlogk
-        have hone : (1 : ℝ) ≤ (k : ℝ) ^ (204799 / 409600 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
+        have hone : (1 : ℝ) ≤ (k : ℝ) ^ (409599 / 819200 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
         linarith
       nlinarith
     have hbound : 2 * (s.D : ℝ) * (shortRunCodeScale k : ℝ) ≤
-        4 * (k : ℝ) ^ (2047993 / 2048000 : ℝ) := by
-      have hpower : (k : ℝ) ^ (204799 / 409600 : ℝ) *
-          (k : ℝ) ^ (511999 / 1024000 : ℝ) = (k : ℝ) ^ (2047993 / 2048000 : ℝ) := by
+        4 * (k : ℝ) ^ (4095993 / 4096000 : ℝ) := by
+      have hpower : (k : ℝ) ^ (409599 / 819200 : ℝ) *
+          (k : ℝ) ^ (1023999 / 2048000 : ℝ) = (k : ℝ) ^ (4095993 / 4096000 : ℝ) := by
         rw [← Real.rpow_add hkpos]
         norm_num
       calc
-        _ ≤ 2 * (2 * (k : ℝ) ^ (204799 / 409600 : ℝ)) * (k : ℝ) ^ (511999 / 1024000 : ℝ) := by
+        _ ≤ 2 * (2 * (k : ℝ) ^ (409599 / 819200 : ℝ)) * (k : ℝ) ^ (1023999 / 2048000 : ℝ) := by
           gcongr
-        _ = 4 * ((k : ℝ) ^ (204799 / 409600 : ℝ) *
-            (k : ℝ) ^ (511999 / 1024000 : ℝ)) := by ring
-        _ = 4 * (k : ℝ) ^ (2047993 / 2048000 : ℝ) := by rw [hpower]
+        _ = 4 * ((k : ℝ) ^ (409599 / 819200 : ℝ) *
+            (k : ℝ) ^ (1023999 / 2048000 : ℝ)) := by ring
+        _ = 4 * (k : ℝ) ^ (4095993 / 4096000 : ℝ) := by rw [hpower]
     calc
       2 * (s.D : ℝ) * (58 + 12 * (shortRunCodeScale k : ℝ)) * Real.log k
           ≤ 70 * (2 * (s.D : ℝ) * (shortRunCodeScale k : ℝ) * Real.log k) := by
             have hmul := mul_le_mul_of_nonneg_right hcoef hlogk_nonneg
             nlinarith [hmul]
-      _ ≤ 70 * (4 * (k : ℝ) ^ (2047993 / 2048000 : ℝ) * Real.log k) := by
+      _ ≤ 70 * (4 * (k : ℝ) ^ (4095993 / 4096000 : ℝ) * Real.log k) := by
             gcongr
-      _ = 280 * (k : ℝ) ^ (2047993 / 2048000 : ℝ) * Real.log k := by ring
-  have hsmall' : 280 * (k : ℝ) ^ (2047993 / 2048000 : ℝ) * Real.log k ≤ k / 1280 := by
+      _ = 280 * (k : ℝ) ^ (4095993 / 4096000 : ℝ) * Real.log k := by ring
+  have hsmall' : 280 * (k : ℝ) ^ (4095993 / 4096000 : ℝ) * Real.log k ≤ k / 1280 := by
     simpa [div_eq_mul_inv, mul_comm] using hsmall
   exact hwordlog.trans (hprod.trans hsmall')
 
@@ -278,9 +278,9 @@ theorem eventually_oneNinthOuter_local_budget :
         (((16005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
           Real.exp (-(h : ℝ) / 64)) ≤ 1 / (8 * k) := by
   have hdecay := Scaling.tendsto_rpow_mul_exp_neg_rpow
-    (a := 2) (b := 1 / 128) (t := 204799 / 409600) (by norm_num) (by norm_num)
+    (a := 2) (b := 1 / 128) (t := 409599 / 819200) (by norm_num) (by norm_num)
   have htail : ∀ᶠ k : ℕ in Filter.atTop,
-      16 * (k : ℝ) ^ 2 * Real.exp (-(k : ℝ) ^ (204799 / 409600 : ℝ) / 128) < 1 := by
+      16 * (k : ℝ) ^ 2 * Real.exp (-(k : ℝ) ^ (409599 / 819200 : ℝ) / 128) < 1 := by
     have h := (hdecay.const_mul (16 : ℝ)).eventually
       (Iio_mem_nhds (by norm_num : (16 : ℝ) * 0 < 1))
     filter_upwards [h] with k hk
@@ -313,7 +313,7 @@ theorem eventually_oneNinthOuter_local_budget :
   have hscaleFloor : (s.D : ℝ) * (Real.log k) ^ 2 ≤ shortRunCodeScale k := by
     rw [hscaleEq]
     exact mul_le_mul_of_nonneg_left hceilSq (by positivity)
-  have hscalePow : (k : ℝ) ^ (204799 / 409600 : ℝ) ≤ shortRunCodeScale k :=
+  have hscalePow : (k : ℝ) ^ (409599 / 819200 : ℝ) ≤ shortRunCodeScale k :=
     shortRunCodeScale_ge_dimension k hlogk1
   have hscalePos : (0 : ℝ) < shortRunCodeScale k :=
     lt_of_lt_of_le (Real.rpow_pos_of_pos (by exact_mod_cast (by omega : 0 < k)) _) hscalePow
@@ -410,9 +410,9 @@ theorem eventually_oneNinthOuter_local_budget :
       nlinarith
     _ = ((Finset.Ioc (shortRunCodeScale k) (2 * k)).card : ℝ) *
         Real.exp (-(shortRunCodeScale k : ℝ) / 128) := by simp
-    _ ≤ 2 * (k : ℝ) * Real.exp (-(k : ℝ) ^ (204799 / 409600 : ℝ) / 128) := by
+    _ ≤ 2 * (k : ℝ) * Real.exp (-(k : ℝ) ^ (409599 / 819200 : ℝ) / 128) := by
       have hexp : Real.exp (-(shortRunCodeScale k : ℝ) / 128) ≤
-          Real.exp (-(k : ℝ) ^ (204799 / 409600 : ℝ) / 128) := by
+          Real.exp (-(k : ℝ) ^ (409599 / 819200 : ℝ) / 128) := by
         apply Real.exp_le_exp.mpr
         nlinarith
       gcongr

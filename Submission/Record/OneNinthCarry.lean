@@ -4243,8 +4243,8 @@ theorem secondBox_return_ranked_rich_split
               secondBox mesh q D dilation (a + (x.2.val : CyclicGroup q D) * d)
         then x.2.val - x.1.val else 0) ∧
       let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-      let θ : ℚ := (κ * (260825996803 / 2097152000000 : ℚ) + (509439 / 1024000 : ℚ) * (511997 / 1024000 : ℚ) -
-        (2 - κ) * (260825996803 / 2097152000000 : ℚ)) / (2 * (511997 / 1024000 : ℚ))
+      let θ : ℚ := (κ * (521653521923 / 4194304000000 : ℚ) + (509439 / 1024000 : ℚ) * (1023997 / 2048000 : ℚ) -
+        (2 - κ) * (521653521923 / 4194304000000 : ℚ)) / (2 * (1023997 / 2048000 : ℚ))
       (∃ S : Finset Key,
         S ⊆ collisionOppositeKeys σ b
           (collisionPositionKeys σ (residueCollisionPositions
@@ -4275,8 +4275,8 @@ theorem secondBox_return_ranked_rich_split
     (DigitRank.digitRank_upper_bounds V).2
   have hmargin := DigitRank.oneNinth_rich_rank_margin hD hR
   let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-  let θ : ℚ := (κ * (260825996803 / 2097152000000 : ℚ) + (509439 / 1024000 : ℚ) * (511997 / 1024000 : ℚ) -
-    (2 - κ) * (260825996803 / 2097152000000 : ℚ)) / (2 * (511997 / 1024000 : ℚ))
+  let θ : ℚ := (κ * (521653521923 / 4194304000000 : ℚ) + (509439 / 1024000 : ℚ) * (1023997 / 2048000 : ℚ) -
+    (2 - κ) * (521653521923 / 4194304000000 : ℚ)) / (2 * (1023997 / 2048000 : ℚ))
   have hθ0 : 0 ≤ ((θ : ℚ) : ℝ) := by
     dsimp [θ, κ]
     exact_mod_cast hmargin.2.1.le
