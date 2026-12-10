@@ -17,9 +17,9 @@ theorem pts_okP : ptsPos.all (fun u => ptOK u.1.natAbs) = true := by decide +ker
 -- kcost: 1 s measured with the next three, 6 Nov
 theorem pts_okN : ptsNeg.all (fun u => ptOK u.1.natAbs) = true := by decide +kernel
 -- kcost: as above
-theorem tv_up : tvD Up * (PN * 12 ^ 256) < 2 ^ DW := by decide +kernel
+theorem tv_up302 : tvD Up * (PN * 12 ^ 301) < 2 ^ DW := by decide +kernel
 -- kcost: as above
-theorem tv_un : tvD Un * (PN * 12 ^ 256) < 2 ^ DW := by decide +kernel
+theorem tv_un302 : tvD Un * (PN * 12 ^ 301) < 2 ^ DW := by decide +kernel
 -- kcost: as above
 
 end CatalanMeasure.GenD.Signed.RouteI.GasEnergy
@@ -44,7 +44,7 @@ theorem box_scal : qBox (sumP gasPosT) (sumP row0) 63489562168082 = true ∧
     qBox (cNn * SlinZ naT) (cNd * 10 ^ 17) 53351287497253 = true ∧
     qBox L2c (2 ^ 96) 69314718055994 = true := by decide +kernel
 -- kcost: as above
-theorem box_tail : ballBox tailB 1 1 788755782 2 = true ∧ 0 < (Bl.sub (Bl.ofZ 1) qB).1 ∧
+theorem box_tail : ballBox tailB 1 1 131663434 2 = true ∧ 0 < (Bl.sub (Bl.ofZ 1) qB).1 ∧
     2 * (Bl.sub (Bl.ofZ 1) qB).2 ≤ (Bl.sub (Bl.ofZ 1) qB).1.toNat := by decide +kernel
 -- kcost: as above
 
@@ -54,7 +54,8 @@ namespace CatalanMeasure.GenD.Signed.RouteI.GasEnergy
 
 open CatalanMeasure.GenD.Signed.RouteI.CapSourceData
 
-theorem box_pos : boxPos (-853339519085) (-39541675682036) 23239004899126 (-3944317782559) 2 = true := by
+
+theorem box_pos : boxPos (-853339519113) (-39541675682036) 23239016377730 (-3944317782559) 2 = true := by
   decide +kernel
 -- kcost: 58 s measured, 8.3 GB, 6 Nov
 
@@ -64,7 +65,7 @@ namespace CatalanMeasure.GenD.Signed.RouteI.GasEnergy
 
 open CatalanMeasure.GenD.Signed.RouteI.CapSourceData
 
-theorem box_neg : boxNeg 1357201154220 29512640381580 (-5869925662132) 2 = true := by decide +kernel
+theorem box_neg : boxNeg 1357201154219 29512640381580 (-5869925662132) 2 = true := by decide +kernel
 -- kcost: 56 s measured, 8.1 GB, 6 Nov
 
 end CatalanMeasure.GenD.Signed.RouteI.GasEnergy

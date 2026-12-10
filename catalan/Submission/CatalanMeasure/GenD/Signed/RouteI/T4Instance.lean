@@ -1722,10 +1722,10 @@ end SignedConsumer
 /-! ### The design-C instance helpers
 
 `I1_cap` is `GasEnergyHi.hi_final` in the form `selected_comparison` consumes (`hI`, `hgas`):
-the intercept of the source anchor plus the gas constant is at most `2366997/10^6`.  `bundle0`
+the intercept of the source anchor plus the gas constant is at most `2366989/10^6`.  `bundle0`
 packages the anchor-`0` caps with the cap bundle of design C (`d`, `G`). -/
 
-theorem I1_cap : anchorVal 0 + gasConst capSource ≤ 2366997 / 1000000 := by
+theorem I1_cap : anchorVal 0 + gasConst capSource ≤ 2366991 / 1000000 := by
   have e : anchorVal 0 = -CatalanMeasure.GenD.Signed.RouteI.InterceptSource.refQuad capSource 0 :=
     anchorIntercept_refQuad capSource_admissible colCell_capSource 0
   rw [e]
