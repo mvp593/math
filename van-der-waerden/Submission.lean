@@ -1,13 +1,13 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.VanDerWaerdenStatement
-import Submission.Record.OneZeroOneEightSevenThreeTwoZeroZeroThreeOverEightOneNineTwoMillion
+import Submission.Record.TwoZeroThreeSevenFiveFiveNineFiveTwoThreeOverOneSixThreeEightFourMillion
 
 namespace Race
 
-/-- Uniform van der Waerden lower bound at coefficient 1018732003/8192000000. -/
-theorem bound : BigOSpeedrun.VanDerWaerden.Bound ((1018732003 : ℚ) / 8192000000) := by
+/-- Uniform van der Waerden lower bound at coefficient 2037559523/16384000000. -/
+theorem bound : BigOSpeedrun.VanDerWaerden.Bound ((2037559523 : ℚ) / 16384000000) := by
   simpa [BigOSpeedrun.VanDerWaerden.Bound] using
-    OAI.QuantitativeVanDerWaerden.uniform_lower_bound_1018732003_over_8192000000
+    OAI.QuantitativeVanDerWaerden.uniform_lower_bound_2037559523_over_16384000000
 
 end Race
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
