@@ -6,14 +6,14 @@ import Submission.TightCorner.RecordSeed
 branch coin changes: one code out of its 12-bit block, on the first 400 of
 32768 phases, selects the fine-grid maximum branch, which pays the
 maximum-label deficit after phase averaging. The branch probability is
-phase-dependent: 1/16 on those phases, 0 elsewhere (total 400/2048). -/
+phase-dependent: 1/8 on those phases, 0 elsewhere (total 400/2048). -/
 
 namespace TightCorner
 
 /-- The number of codes that select the maximum branch. -/
 def improvedBranchCut : ℕ := 1
 
-def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 4
+def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 3
 
 /-- Phases whose branch coin is active. -/
 def branchPhaseCut : ℕ := 400
@@ -54,7 +54,7 @@ theorem sum_pbQ_eq {L cut : ℕ} (hcut : cut ≤ L) (p : ℚ) :
   rw [Finset.sum_const, hcard]
   simp [nsmul_eq_mul]
 
-/-- Total branch probability over all phases: `400 * (1/16)`. -/
+/-- Total branch probability over all phases: `400 * (1/8)`. -/
 def branchProbTotal : ℚ := (branchPhaseCut : ℚ) * improvedBranchProb
 
 /-- The weighted phase factor `pf - E` with `pf = (1 - B⁻¹)/(θ - 1)` and
@@ -64,13 +64,13 @@ def exactImprovedRatio : ℚ :=
   recordRatio * (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
     ((1 - t) * ((1 - B⁻¹) / (theta - 1))))
 
-/-- The claimed ratio: the 12-significant-digit decimal 5.16348967536e-10,
+/-- The claimed ratio: the 12-significant-digit decimal 5.16349113214e-10,
 in particular a short rational (12-digit numerator). It is ≤ the exact
-4194304-phase weighted coefficient `exactImprovedRatio` (proved below by kernel
+8388608-phase weighted coefficient `exactImprovedRatio` (proved below by kernel
 computation on the defining expression, never by expansion), and > the
 previously published ratios. This short constant — not an expansion — is
 what the main theorem and `Race.bound` state, so editing it breaks the proof. -/
-def improvedRatio : ℚ := 32271810471 / 62500000000000000000
+def improvedRatio : ℚ := 258174556607 / 500000000000000000000
 
 theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRatio := by
   unfold improvedRatio exactImprovedRatio recordRatio branchProbTotal
@@ -81,20 +81,20 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
 theorem recordRatio_lt_exactImprovedRatio : recordRatio < exactImprovedRatio := by
   have hp : 0 < recordRatio := lt_trans (by positivity) recordRatio_gt_legacySharp
   have hB : (141 : ℚ) < B := base_gt
-  have hpf_big : (512000 : ℚ) < (1 - B⁻¹) / (theta - 1) := by
-    have htheta : theta - 1 = (5 : ℚ) / 4194304 := by norm_num [theta]
-    rw [htheta, lt_div_iff₀ (by norm_num : (0 : ℚ) < 5 / 4194304)]
+  have hpf_big : (1024000 : ℚ) < (1 - B⁻¹) / (theta - 1) := by
+    have htheta : theta - 1 = (5 : ℚ) / 8388608 := by norm_num [theta]
+    rw [htheta, lt_div_iff₀ (by norm_num : (0 : ℚ) < 5 / 8388608)]
     have hinv : B⁻¹ < (141 : ℚ)⁻¹ := inv_strictAnti₀ (by norm_num : (0:ℚ) < 141) hB
     nlinarith [hinv]
   have hfactor : (1 : ℚ) < (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
       ((1 - t) * ((1 - B⁻¹) / (theta - 1)))) := by
-    have hE : branchProbTotal = (25 : ℚ) / 1 := by
+    have hE : branchProbTotal = (50 : ℚ) / 1 := by
       norm_num [branchProbTotal, improvedBranchProb, improvedBranchCut, branchPhaseCut]
     have ht1 : (1 : ℚ) - t = 262121 / 262144 := by norm_num [t]
     rw [hE, ht1, lt_div_iff₀ (by positivity : (0 : ℚ) < (262121 / 262144 : ℚ) * ((1 - B⁻¹) / (theta - 1)))]
     have hX : (0 : ℚ) < (1 - B⁻¹) / (theta - 1) := by linarith [hpf_big]
     have hmul := mul_pos (show (0:ℚ) < 23 / 262144 by norm_num) hX
-    have h400 : (512000 : ℚ) ≤ (1 - B⁻¹) / (theta - 1) := hpf_big.le
+    have h400 : (1024000 : ℚ) ≤ (1 - B⁻¹) / (theta - 1) := hpf_big.le
     have hscaled := mul_le_mul_of_nonneg_left h400 (show (0:ℚ) ≤ 23 / 262144 by norm_num)
     nlinarith [hmul, hscaled]
   unfold exactImprovedRatio
@@ -102,7 +102,7 @@ theorem recordRatio_lt_exactImprovedRatio : recordRatio < exactImprovedRatio := 
     _ < recordRatio * (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
         ((1 - t) * ((1 - B⁻¹) / (theta - 1)))) := mul_lt_mul_of_pos_left hfactor hp
 
-theorem previousRatio_lt_improvedRatio : (25817433809 : ℚ) / 50000000000000000000 < improvedRatio := by
+theorem previousRatio_lt_improvedRatio : (32271810471 : ℚ) / 62500000000000000000 < improvedRatio := by
   unfold improvedRatio
   norm_num
 
