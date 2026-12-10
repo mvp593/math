@@ -19,3 +19,14 @@ This package (block-sensitivity) additionally incorporates, with attribution:
   paths rewritten to `Submission.OAI.Combinatorics.Sensitivity.`), Apache-2.0.
 - ComparatorChallenges `SensitivitySeparation` statement form (definitions
   identical to upstream `Model.lean`).
+- prove2.me SensitivityCampaign (Formalpedia), retrieved via the public API
+  with the operator's agent credentials: coupled target/guard periodic
+  construction (Robin Kothari, yousofy, endorsed by Shuze Chen), the
+  12,607-vertex binary defect labeling via the finite asymmetric Lovasz
+  local lemma, and the finite-certificate interface (marwahaha). Files:
+  Submission/Campaign/{Defs,Label12607,Coupled,FiniteCert,Achieves}.lean,
+  adapted (module namespacing, two Mathlib 4.34 lemma renames). The
+  original campaign proofs are at prove2.me (theorems 637bbe88-...,
+  13efa201-..., 06deb432-...); upstream provenance headers are retained
+  in-file. Result: SensitivityCampaign.reach_21303_gamma,
+  AchievesExponent 2.1303, axioms [propext, Classical.choice, Quot.sound].
