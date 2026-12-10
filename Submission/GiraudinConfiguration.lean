@@ -31,7 +31,7 @@ theorem exists_giraudin_configuration_of_small_budget
     (aux : AuxiliarySampling.Law q (2 * giraudinMainModulus r b))
     (hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2))
     (hsmall :
-      16 * Real.sqrt 3 * (r : ℝ)^γ / ((r : ℝ) * b) +
+      16 * Real.sqrt 3 * (r : ℝ)^γ * (r : ℝ)^(9/2 : ℝ) / ((r : ℝ) * b) +
         4 * (33 * (slabCountConstant / (21 / 64 : ℝ)^2)) *
           (Real.log (2 * (liftBoxSize r b q : ℝ)))^2 *
           ((r : ℝ)^(2 * γ) / (r : ℝ)^2) < 1) :

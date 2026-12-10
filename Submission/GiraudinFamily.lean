@@ -12,15 +12,15 @@ open Heilbronn.Interpolation OAI.Problem355 BigOSpeedrun.HeilbronnTriangle
 
 /-- Any nonnegative rational saving strictly below the limiting exponent
 is attained by Giraudin's construction. -/
-theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 309763) :
+theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 4 / 619517) :
     Bound η := by
   have hηR : 0 ≤ (η : ℝ) := by exact_mod_cast hη
-  have hlim : (η : ℝ) < 2 / 309763 := by
+  have hlim : (η : ℝ) < 4 / 619517 := by
     have hh := (Rat.cast_lt (K := ℝ)).mpr hηlim
     simpa using hh
-  have hmul : (η : ℝ) * 309763 < 2 := (lt_div_iff₀ (by norm_num)).mp hlim
-  let γ : ℝ := 309762 * (η : ℝ) / (2 - (η : ℝ))
-  have hden : 0 < 2 - (η : ℝ) := by linarith
+  have hmul : (η : ℝ) * 619517 < 4 := (lt_div_iff₀ (by norm_num)).mp hlim
+  let γ : ℝ := 619515 * (η : ℝ) / (4 - 2 * (η : ℝ))
+  have hden : 0 < 4 - 2 * (η : ℝ) := by linarith
   have hγ : 0 ≤ γ := by dsimp [γ]; positivity
   have hγ₁ : γ < 1 := by
     dsimp [γ]
@@ -28,9 +28,14 @@ theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 3097
     linarith
   have hprod : giraudinAlpha γ * (η : ℝ) = 2 * γ := by
     rw [giraudinAlpha_eq]
-    dsimp [γ]
-    field_simp
-    ring
+    have hne : (4 : ℝ) - 2 * (η : ℝ) ≠ 0 := ne_of_gt hden
+    have hγdef : γ = 619515 * (η : ℝ) / (4 - 2 * (η : ℝ)) := rfl
+    rw [hγdef]
+    have hgoal : ((619515 : ℝ) / 2 + 619515 * (η : ℝ) / (4 - 2 * (η : ℝ))) * (η : ℝ) =
+        2 * (619515 * (η : ℝ) / (4 - 2 * (η : ℝ))) := by
+      field_simp
+      ring
+    linarith [hgoal]
   have hC : 0 ≤ 33 * (slabCountConstant / (21 / 64 : ℝ)^2) := by
     have hn := slabCountConstant_nonneg
     positivity
@@ -58,7 +63,7 @@ theorem giraudin_bound_of_lt (η : ℚ) (hη : 0 ≤ η) (hηlim : η < 2 / 3097
   · simpa [hcard] using hsize.2
   · simpa [hcard] using harea
 
-theorem giraudin_bound : Bound ((1 : ℚ) / 154882) :=
+theorem giraudin_bound : Bound ((4 : ℚ) / 619519) :=
   giraudin_bound_of_lt _ (by norm_num) (by norm_num)
 
 #print axioms giraudin_bound_of_lt

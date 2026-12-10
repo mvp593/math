@@ -57,10 +57,10 @@ into powers of `r`. -/
 theorem volume_cutoff_ratio_bounds {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
     (hqlo : giraudinMainModulus r b ^ 6 ≤ q)
     (hqhi : q ≤ 2 * giraudinMainModulus r b ^ 6) :
-    (r : ℝ)^84 * ((r : ℝ) * b)^103240 ≤
+    (r : ℝ)^84 * ((r : ℝ) * b)^103240 / (r : ℝ)^9 ≤
         (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) ∧
       (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) ≤
-        (3 * 2^12) * (r : ℝ)^84 * ((r : ℝ) * b)^103240 := by
+        (3 * 2^12) * ((r : ℝ)^84 * ((r : ℝ) * b)^103240 / (r : ℝ)^9) := by
   let B : ℝ := (r : ℝ) * b
   let h : ℝ := giraudinMainModulus r b
   let N : ℝ := liftBoxSize r b q
@@ -84,13 +84,13 @@ theorem volume_cutoff_ratio_bounds {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
     calc
       (h * q)^12 ≤ (2 * h^7)^12 := pow_le_pow_left₀ (by positivity) hq 12
       _ = 2^12 * h^84 := by rw [mul_pow, ← pow_mul]
-  have hcube : N^3 * B^1257 = (h * q)^12 := by
+  have hcube : N^3 * B^1257 * (r : ℝ)^9 = (h * q)^12 := by
     have hh := scale_identity_cube r b q
     simpa [N, B, h] using hh
   have hratio : N^3 / (cutoff r b : ℝ) =
-      (h * q)^12 / (B^1257 * (cutoff r b : ℝ)) := by
+      (h * q)^12 / (B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ)) := by
     rw [div_eq_div_iff (by positivity : (cutoff r b : ℝ) ≠ 0)
-      (by positivity : B^1257 * (cutoff r b : ℝ) ≠ 0)]
+      (by positivity : B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ) ≠ 0)]
     nlinarith [hcube]
   have hdenlo : B^2516 / 3 ≤ B^1257 * (cutoff r b : ℝ) := by
     have hc := mul_le_mul_of_nonneg_left hcut.1 (by positivity : 0 ≤ B^1257)
@@ -101,36 +101,48 @@ theorem volume_cutoff_ratio_bounds {r b q : ℕ} (hr : 2 ≤ r) (hb : 1 ≤ b)
     dsimp [B] at hc ⊢
     nlinarith [hc, hBpos]
   have hdenpos : 0 < B^1257 * (cutoff r b : ℝ) := by positivity
+  have hdenhi' : B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ) ≤ B^2516 * (r : ℝ)^9 := by
+    have hmul := mul_le_mul_of_nonneg_right hdenhi (show (0:ℝ) ≤ (r : ℝ)^9 by positivity)
+    nlinarith [hmul]
   have hbase : h^84 / B^2516 = (r : ℝ)^84 * B^103240 := by
     rw [hmod, mul_pow, ← pow_mul]
     rw [show 1259 * 84 = 2516 + 103240 by norm_num, pow_add]
     field_simp
-  have hlow : h^84 / B^2516 ≤ (h * q)^12 / (B^1257 * (cutoff r b : ℝ)) := by
+  have hrpos : 0 < (r : ℝ) := by exact_mod_cast (by omega : 0 < r)
+  have hr9 : (1 : ℝ) ≤ (r : ℝ)^9 := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ r))
+  have hdenlo' : B^2516 * (r : ℝ)^9 / 3 ≤ B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ) := by
+    have hc := mul_le_mul_of_nonneg_left hcut.1
+      (show (0:ℝ) ≤ B^1257 * (r : ℝ)^9 by positivity)
+    dsimp [B] at hc ⊢
+    nlinarith [hc]
+  have hlow : (r : ℝ)^84 * B^103240 / (r : ℝ)^9 ≤
+      (h * q)^12 / (B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ)) := by
+    have hbase' : (r : ℝ)^84 * B^103240 / (r : ℝ)^9 = h^84 / (B^2516 * (r : ℝ)^9) := by
+      rw [← hbase]; field_simp
+    rw [hbase']
     calc
-      h^84 / B^2516 ≤ h^84 / (B^1257 * (cutoff r b : ℝ)) :=
-        div_le_div_of_nonneg_left (by positivity) (by positivity) hdenhi
-      _ ≤ (h * q)^12 / (B^1257 * (cutoff r b : ℝ)) :=
+      h^84 / (B^2516 * (r : ℝ)^9) ≤ h^84 / (B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ)) :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) hdenhi'
+      _ ≤ (h * q)^12 / (B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ)) :=
         div_le_div_of_nonneg_right hqpowlo (by positivity)
-  have hupp : (h * q)^12 / (B^1257 * (cutoff r b : ℝ)) ≤
-      3 * 2^12 * (h^84 / B^2516) := by
+  have hupp : (h * q)^12 / (B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ)) ≤
+      3 * 2^12 * ((r : ℝ)^84 * B^103240 / (r : ℝ)^9) := by
+    have hbase' : (r : ℝ)^84 * B^103240 / (r : ℝ)^9 = h^84 / (B^2516 * (r : ℝ)^9) := by
+      rw [← hbase]; field_simp
+    rw [hbase']
     calc
-      (h * q)^12 / (B^1257 * (cutoff r b : ℝ)) ≤
-          (2^12 * h^84) / (B^1257 * (cutoff r b : ℝ)) :=
+      (h * q)^12 / (B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ)) ≤
+          (2^12 * h^84) / (B^1257 * (r : ℝ)^9 * (cutoff r b : ℝ)) :=
         div_le_div_of_nonneg_right hqpowhi (by positivity)
-      _ ≤ (2^12 * h^84) / (B^2516 / 3) :=
-        div_le_div_of_nonneg_left (by positivity) (by positivity) hdenlo
-      _ = 3 * 2^12 * (h^84 / B^2516) := by ring
+      _ ≤ (2^12 * h^84) / (B^2516 * (r : ℝ)^9 / 3) :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) hdenlo'
+      _ = 3 * 2^12 * (h^84 / (B^2516 * (r : ℝ)^9)) := by
+        field_simp
   have hfinal :
-      (r : ℝ)^84 * B^103240 ≤ N^3 / (cutoff r b : ℝ) ∧
-        N^3 / (cutoff r b : ℝ) ≤ 3 * 2^12 * (r : ℝ)^84 * B^103240 := by
+      (r : ℝ)^84 * B^103240 / (r : ℝ)^9 ≤ N^3 / (cutoff r b : ℝ) ∧
+        N^3 / (cutoff r b : ℝ) ≤ 3 * 2^12 * ((r : ℝ)^84 * B^103240 / (r : ℝ)^9) := by
     rw [hratio]
-    constructor
-    · rw [← hbase]
-      exact hlow
-    · calc
-        (h * q)^12 / (B^1257 * (cutoff r b : ℝ)) ≤
-            3 * 2^12 * (h^84 / B^2516) := hupp
-        _ = 3 * 2^12 * (r : ℝ)^84 * B^103240 := by rw [hbase]; ring
+    exact ⟨hlow, hupp⟩
   simpa [N, B] using hfinal
 
 /-- The full two-sided volume/cutoff estimate, with all three prime
@@ -141,11 +153,11 @@ theorem giraudin_volume_cutoff_prime_power_bounds {r b q : ℕ}
     (hbu : b ≤ 2 * giraudinPrimeSearchBound r)
     (hqlo : giraudinMainModulus r b ^ 6 ≤ q)
     (hqhi : q ≤ 2 * giraudinMainModulus r b ^ 6) :
-    (giraudinPrimeConstant : ℝ)^103240 * (r : ℝ)^619524 ≤
+    (giraudinPrimeConstant : ℝ)^103240 * (r : ℝ)^619515 ≤
         (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) ∧
       (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) ≤
         (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^103240) *
-          (r : ℝ)^619524 := by
+          (r : ℝ)^619515 := by
   have hratio := volume_cutoff_ratio_bounds hr hb hqlo hqhi
   have hB := giraudin_r_times_b_sixth_power_bounds hbl hbu
   have hrpow : 0 < (r : ℝ)^84 := by positivity
@@ -153,19 +165,25 @@ theorem giraudin_volume_cutoff_prime_power_bounds {r b q : ℕ}
   have hpowhi := pow_le_pow_left₀ (by positivity) hB.2 103240
   constructor
   · calc
-      (giraudinPrimeConstant : ℝ)^103240 * (r : ℝ)^619524 =
-          (r : ℝ)^84 * ((giraudinPrimeConstant : ℝ) * (r : ℝ)^6)^103240 := by ring
-      _ ≤ (r : ℝ)^84 * ((r : ℝ) * b)^103240 :=
+      (giraudinPrimeConstant : ℝ)^103240 * (r : ℝ)^619515 =
+          ((r : ℝ)^84 / (r : ℝ)^9) * ((giraudinPrimeConstant : ℝ) * (r : ℝ)^6)^103240 := by
+        rw [show (619515 : ℕ) = 84 - 9 + 6 * 103240 by norm_num]
+        field_simp
+      _ ≤ ((r : ℝ)^84 / (r : ℝ)^9) * ((r : ℝ) * b)^103240 :=
         mul_le_mul_of_nonneg_left hpowlo (by positivity)
+      _ = (r : ℝ)^84 * ((r : ℝ) * b)^103240 / (r : ℝ)^9 := by ring
       _ ≤ (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := hratio.1
   · calc
       (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) ≤
-          (3 * 2^12) * (r : ℝ)^84 * ((r : ℝ) * b)^103240 := hratio.2
-      _ ≤ (3 * 2^12) * (r : ℝ)^84 *
-          ((2 * (giraudinPrimeConstant : ℝ)) * (r : ℝ)^6)^103240 := by
+          (3 * 2^12) * ((r : ℝ)^84 * ((r : ℝ) * b)^103240 / (r : ℝ)^9) := hratio.2
+      _ ≤ (3 * 2^12) * ((r : ℝ)^84 *
+          ((2 * (giraudinPrimeConstant : ℝ)) * (r : ℝ)^6)^103240 / (r : ℝ)^9) := by
         gcongr
       _ = (3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^103240) *
-          (r : ℝ)^619524 := by ring
+          (r : ℝ)^619515 := by
+        rw [show (619515 : ℕ) = 84 - 9 + 6 * 103240 by norm_num, pow_add, pow_mul]
+        field_simp
+        ring
 
 /-- The exact volume bounds imply constant-factor bounds for the real
 sampling scale at the interpolation exponent. -/
@@ -183,18 +201,20 @@ theorem realSampleSize_fixed_factor_bounds {r b q : ℕ}
   have hX := giraudin_volume_cutoff_prime_power_bounds (by omega) hb hbl hbu hqlo hqhi
   have hrpos : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
   have halpha : (r : ℝ)^(giraudinAlpha γ) =
-      (r : ℝ)^γ * (r : ℝ)^309762 := by
+      (r : ℝ)^γ * (r : ℝ)^(619515/2 : ℝ) := by
     rw [giraudinAlpha_eq, Real.rpow_add hrpos]
+  have hpow : (r : ℝ)^(619515 : ℝ) = ((r : ℝ)^(619515/2 : ℝ))^2 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hrpos.le]
     norm_num
-  have hpow : (r : ℝ)^619524 = ((r : ℝ)^309762)^2 := by
-    rw [show 619524 = 309762 * 2 by norm_num, ← pow_mul]
+  have hpow' : (r : ℝ)^619515 = (r : ℝ)^(619515 : ℝ) := by norm_num
   have hCpow : (giraudinPrimeConstant : ℝ)^103240 =
       ((giraudinPrimeConstant : ℝ)^51620)^2 := by
     rw [show 103240 = 51620 * 2 by norm_num, ← pow_mul]
-  have hlowroot : (giraudinPrimeConstant : ℝ)^51620 * (r : ℝ)^309762 ≤
+  have hlowroot : (giraudinPrimeConstant : ℝ)^51620 * (r : ℝ)^(619515/2 : ℝ) ≤
       Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) := by
     apply Real.le_sqrt_of_sq_le
     rw [mul_pow, ← hCpow, ← hpow]
+    rw [← hpow']
     exact hX.1
   let K : ℝ := 3 * 2^12 * (2 * (giraudinPrimeConstant : ℝ))^103240
   have hCpos : 0 < (giraudinPrimeConstant : ℝ) := by norm_num [giraudinPrimeConstant]
@@ -202,20 +222,21 @@ theorem realSampleSize_fixed_factor_bounds {r b q : ℕ}
     dsimp [K]
     exact mul_nonneg (by positivity) (pow_nonneg (mul_nonneg (by norm_num) hCpos.le) _)
   have hupproot : Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) ≤
-      Real.sqrt K * (r : ℝ)^309762 := by
+      Real.sqrt K * (r : ℝ)^(619515/2 : ℝ) := by
     rw [Real.sqrt_le_iff]
     constructor
-    · exact mul_nonneg (Real.sqrt_nonneg _) (pow_nonneg (by positivity : (0 : ℝ) ≤ (r : ℝ)) _)
-    · rw [mul_pow, Real.sq_sqrt hK, ← hpow]
+    · exact mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ (r : ℝ)) _)
+    · rw [mul_pow, Real.sq_sqrt hK]
+      rw [← hpow, ← hpow']
       simpa [K] using hX.2
   unfold realSampleSize
   constructor
   · rw [halpha]
     calc
       (giraudinPrimeConstant : ℝ)^51620 *
-          ((r : ℝ)^γ * (r : ℝ)^309762) =
+          ((r : ℝ)^γ * (r : ℝ)^(619515/2 : ℝ)) =
           (r : ℝ)^γ *
-            ((giraudinPrimeConstant : ℝ)^51620 * (r : ℝ)^309762) := by ring
+            ((giraudinPrimeConstant : ℝ)^51620 * (r : ℝ)^(619515/2 : ℝ)) := by ring
       _ ≤ (r : ℝ)^γ *
           Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) :=
         mul_le_mul_of_nonneg_left hlowroot
@@ -223,11 +244,11 @@ theorem realSampleSize_fixed_factor_bounds {r b q : ℕ}
   · calc
       (r : ℝ)^γ *
           Real.sqrt ((liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ)) ≤
-          (r : ℝ)^γ * (Real.sqrt K * (r : ℝ)^309762) :=
+          (r : ℝ)^γ * (Real.sqrt K * (r : ℝ)^(619515/2 : ℝ)) :=
         mul_le_mul_of_nonneg_left hupproot
           (Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ r) γ)
       _ = Real.sqrt K *
-          ((r : ℝ)^γ * (r : ℝ)^309762) := by ring
+          ((r : ℝ)^γ * (r : ℝ)^(619515/2 : ℝ)) := by ring
       _ = Real.sqrt K * (r : ℝ)^(giraudinAlpha γ) := by rw [← halpha]
 
 /-- Flooring preserves fixed-factor growth once the real scale exceeds two. -/
@@ -271,7 +292,7 @@ theorem realSampleSize_ge_two {r b q : ℕ} (hγ : 0 ≤ γ)
   have hCpow : (4 : ℝ) ≤ (giraudinPrimeConstant : ℝ)^103240 :=
     hpc.trans hCpow'
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast (by omega : 1 ≤ r)
-  have hr708 : (1 : ℝ) ≤ (r : ℝ)^619524 := one_le_pow₀ hrR
+  have hr708 : (1 : ℝ) ≤ (r : ℝ)^619515 := one_le_pow₀ hrR
   have hvol : 4 ≤ (liftBoxSize r b q : ℝ)^3 / (cutoff r b : ℝ) := by
     have hmul := mul_le_mul hCpow hr708 (by norm_num : (0 : ℝ) ≤ 1) (by positivity)
     nlinarith [hX.1]
