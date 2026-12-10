@@ -21,5 +21,6 @@ payment inequality at `B = 13373/50`.
 ## Attribution
 
 Based on the design-C formalization by Max Petersen (@mvp593) and the
-upstream CatalanMeasure development.  Released under Apache-2.0; see
-`LICENSE` and `NOTICE`.
+upstream CatalanMeasure development by S. Litsey, whose Lean
+development this work builds on and extends (see `NOTICE` for per-file
+copyright).  Released under Apache-2.0; see `LICENSE` and `NOTICE`.
