@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184743502419904 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184743502419752736278 bound. See the third-party attribution in README.md.
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -332,7 +332,7 @@ theorem volume_bundle_bound {K k b m n j : ℕ}
       rw [Real.rpow_add hn0]
       ring
 
-theorem full_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000≤K) (c d : ℕ)
+theorem full_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000000000≤K) (c d : ℕ)
     (hgood : GoodBlock K m)
     (hover : overheadCharge (selectedMoment K) c d m<microAllowance K) :
     fullExponent K (selectedMoment K) c d m<WeightedGlobalCountFrontendBudget.frontendExponent :=by
@@ -341,9 +341,9 @@ theorem full_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000≤K) (c d 
     exact max_lt (by norm_num [softCertificate])
       (max_lt hgood.2.1 (max_lt hgood.2.2.1
         (max_lt hgood.2.2.2.1 (max_lt hgood.2.2.2.2.1 hgood.2.2.2.2.2))))
-  have hkr : (10000000000000000000000000:ℝ)≤K:=by exact_mod_cast hK
+  have hkr : (10000000000000000000000000000000:ℝ)≤K:=by exact_mod_cast hK
   have hkp : (0:ℝ)<K:=by linarith
-  have hmicro : microAllowance K<(1/500000000000000000000000 : ℝ):=by
+  have hmicro : microAllowance K<(1/500000000000000000000000000000 : ℝ):=by
     unfold microAllowance
     apply (div_lt_iff₀ (by positivity)).mpr
     nlinarith
