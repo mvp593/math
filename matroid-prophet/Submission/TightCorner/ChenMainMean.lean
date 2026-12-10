@@ -98,7 +98,7 @@ theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n
       (fun H => chenMainAverage H (rankPayoff M hE (fun e => roundedLevel (B : ℝ) (x e)))) := by
   let w := fun e => roundedLevel (B : ℝ) (x e)
   let y := fun e => roundedWeight (B : ℝ) (x e)
-  have hb : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt)
+  have hb : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
   apply chen_main_payoff_average univ (fun H => ∑ e ∈ positiveGreedy M w \ H, y e)
     (fun H => ∑ e ∈ candidateLabels M w H, y e)
   · rw [biased_expected_sdiff_mass univ _ (subset_univ _) y (h : ℝ)]

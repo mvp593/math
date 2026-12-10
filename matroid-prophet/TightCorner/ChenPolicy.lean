@@ -32,7 +32,7 @@ noncomputable def rounded (q : ℕ) (x : ℝ) : ℝ :=
 
 theorem rounded_le (q : ℕ) {x : ℝ} (hx : 0 ≤ x) : rounded q x ≤ x := by
   have hθ : 0 < (theta : ℝ) := by norm_num [theta]
-  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 141).trans base_gt)
+  have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
   have hq : 0 < (theta : ℝ) ^ q := pow_pos hθ _
   have hr := roundedWeight_le hB (div_nonneg hx hq.le)
   change levelWeight (B : ℝ) (level q x) ≤ x / (theta : ℝ) ^ q at hr
