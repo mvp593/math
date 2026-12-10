@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184743502419904 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184743502419752736278 bound. See the third-party attribution in README.md.
 -- Handwritten weighted budget bridge, generated from checked local contracts.
 import Submission.Weighted.PreparedBudget
 import Submission.Weighted.GlobalBank
@@ -381,20 +381,20 @@ theorem all_prefix_time_bound {K k m b C A degree : ℕ}
   change _≤((A : ℝ)*D*(C : ℝ)^3)*R^(degree+4)*E
   exact htotal.trans_eq (by rw [pow_add]; ring)
 
-def frontendExponent : ℝ :=1920279408184743502419901/1000000000000000000000000
+def frontendExponent : ℝ :=1920279408184743502419752736275/1000000000000000000000000000000
 
-theorem frontend_margin : targetExponent-frontendExponent=(177497580099/1000000000000000000000000 : ℝ) := by
+theorem frontend_margin : targetExponent-frontendExponent=(177497580247263725/1000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent,frontendExponent]
 
-theorem principal_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000≤K) (c d : ℕ)
+theorem principal_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000000000≤K) (c d : ℕ)
     (hgood : GoodBlock K m)
     (hover : overheadCharge (selectedMoment K) c d m<microAllowance K) :
     principalExponent K (selectedMoment K) c d m<frontendExponent := by
   have hmax : max (WeightedGlobalOversizeRates.bankCharge K m) (WeightedGlobalOversizeRates.queryCharge K m)<softCertificate :=
     max_lt hgood.2.1 hgood.2.2.1
-  have hkr : (10000000000000000000000000 : ℝ)≤K := by exact_mod_cast hK
+  have hkr : (10000000000000000000000000000000 : ℝ)≤K := by exact_mod_cast hK
   have hkp : (0 : ℝ)<K := by linarith
-  have hmicro : microAllowance K<(1/500000000000000000000000 : ℝ) := by
+  have hmicro : microAllowance K<(1/500000000000000000000000000000 : ℝ) := by
     unfold microAllowance
     apply (div_lt_iff₀ (by positivity)).mpr
     nlinarith
@@ -407,7 +407,7 @@ theorem principal_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000≤K) 
 /-- Uniform, genuine all-prefix natural time bound for the physical frontend,
 including polynomial channel overhead, strictly below the requested 1.921. -/
 theorem all_prefix_eventually {K m b C A degree : ℕ}
-    (hK : 10000000000000000000000000≤K) (c d : ℕ) (hb : b≤c*(fixedLength m+1)^d)
+    (hK : 10000000000000000000000000000000≤K) (c d : ℕ) (hb : b≤c*(fixedLength m+1)^d)
     (hgood : GoodBlock K m)
     (hover : overheadCharge (selectedMoment K) c d m<microAllowance K)
     (f g : ℕ→ℕ→Config) (groups wanted : ℕ→ℕ→ℕ) (channels : ℕ→ℕ)
@@ -437,7 +437,7 @@ theorem all_prefix_eventually {K m b C A degree : ℕ}
 
 /-- The same fixed block satisfies the actual cardinality rates and the
 small repeated-family overhead required above. -/
-theorem exists_fixed_block {K : ℕ} (hK : 10000000000000000000000000≤K) (c d minimum : ℕ) :
+theorem exists_fixed_block {K : ℕ} (hK : 10000000000000000000000000000000≤K) (c d minimum : ℕ) :
     ∃ m, minimum≤m ∧ GoodBlock K m ∧
       overheadCharge (selectedMoment K) c d m<microAllowance K ∧
       principalExponent K (selectedMoment K) c d m<frontendExponent := by
