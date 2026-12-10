@@ -15,8 +15,8 @@ def fixedPi (m : ℕ) : DigitType :=
 def fixedAlpha (m : ℕ) : DigitType :=
   ![270343740881915881*m,26726960889168448*m,2929298228915671*m]
 def sourceRank (m : ℕ) : ℕ := 32585557346999790*m
-def bankCut (m : ℕ) : ℕ := 83713594151307284819*m
-def dropBudget (m : ℕ) : ℕ := 5523237654151634227*m
+def bankCut (m : ℕ) : ℕ := 83713594151307284768*m
+def dropBudget (m : ℕ) : ℕ := 5523237654151634278*m
 def treeBudget (m : ℕ) : ℕ := dropBudget m+2739
 
 theorem fixedPi_total (m : ℕ) : ∑ d : Fin 3, fixedPi m d = fixedLength m := by

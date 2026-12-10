@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184742863492797424878 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184742858267075504420 bound. See the third-party attribution in README.md.
 import Submission.Weighted.Parameters
 import Submission.ThreeSum.BinomialEntropy
 noncomputable section
@@ -13,9 +13,9 @@ def pi2 : ℝ := (2929298228915671 / 100000000000000000 : ℝ)
 def alpha0 : ℝ := (270343740881915881 / 300000000000000000 : ℝ)
 def alpha1 : ℝ := (417608763893257 / 4687500000000000 : ℝ)
 def alpha2 : ℝ := (2929298228915671 / 300000000000000000 : ℝ)
-def deficit : ℝ := (5523237654151634227 / 410700000000000000000 : ℝ)
-def cutSlope : ℝ := (83713594151307284819 / 300000000000000000 : ℝ)
-def dropSlope : ℝ := (5523237654151634227 / 300000000000000000 : ℝ)
+def deficit : ℝ := (2761618827075817139 / 205350000000000000000 : ℝ)
+def cutSlope : ℝ := (2616049817228352649 / 9375000000000000 : ℝ)
+def dropSlope : ℝ := (2761618827075817139 / 150000000000000000 : ℝ)
 
 def y : ℝ := WeightedCacheParameters.yRoot
 def z : ℝ := WeightedCacheParameters.zRoot
@@ -29,7 +29,7 @@ def Halpha : ℝ := WeightedCacheParameters.An/Real.log 2
 def partitionEntropy : ℝ := WeightedCacheParameters.Gn/Real.log 2
 def bankEntropy : ℝ := WeightedCacheParameters.Bn/Real.log 2
 def queryEntropy : ℝ := WeightedCacheParameters.Qn/Real.log 2
-def certificateExponent : ℝ := 1920279408184742863492797424871/1000000000000000000000000000000
+def certificateExponent : ℝ := 1920279408184742858267075504413/1000000000000000000000000000000
 def targetExponent : ℝ := 1920279408184921/1000000000000000
 theorem log_two_pos : 0<Real.log 2 := Real.log_pos (by norm_num)
 
@@ -250,7 +250,7 @@ theorem all_costs_lt_certificate : ∀ t ∈ costLedger, t < certificateExponent
   · exact h5
   · norm_num [certificateExponent]
 
-theorem certificate_margin : targetExponent - certificateExponent = (178136507202575129/1000000000000000000000000000000 : ℝ) := by
+theorem certificate_margin : targetExponent - certificateExponent = (178141732924495587/1000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent, certificateExponent]
 theorem certificate_lt_target : certificateExponent < targetExponent := by
   norm_num [targetExponent, certificateExponent]
