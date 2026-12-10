@@ -5,14 +5,13 @@ import Submission.SharpSeed
 import Submission.SharpSeed2
 import Submission.SharpSeed3
 import Submission.Campaign.Achieves
-import Submission.Campaign2144.Reach2144
+import Submission.Campaign2144.Improved
 
 open OAI.Paper320
 
 /-- Upstream OAI baseline: the depth-nine seed gives a fixed exponent
-`alpha = log B / log A > 2` (numerically `≈ 2.00025240714`), not yet `2.144`.
-This re-exports the upstream theorem; improving the exponent to `2.144`
-is the open target of the `block-sensitivity` problem. -/
+`alpha = log B / log A > 2` (numerically `≈ 2.00025240714`).
+The stronger all-false bound is `BlockSensitivity.bound_3201_1493`. -/
 theorem BlockSensitivity.baseline_alpha_gt_two :
     ∃ α : ℝ, 2 < α ∧
       ∃ (n : ℕ → ℕ) (F : ∀ m : ℕ, (Fin (n m) → Bool) → Bool),
