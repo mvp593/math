@@ -577,6 +577,306 @@ theorem positional_arithmetic30 {ms : List Nat} (h : Profile searchOrder ms)
     have hqInt : (q : Int) + n₁ + n = 2 * m := by exact_mod_cast hq
     linarith
 
+
+/-- Combined positional value: subtracts the cumulated double-defect count
+on strictly earlier pairs (in placement order) from the positional cap. -/
+def combinedValue (q p : Nat) (e : Pair) : Nat :=
+  min (value e) (value e + precedingSlots e - p - q)
+
+theorem le_combinedValue_add (q p : Nat) (e : Pair) (charge own : Nat)
+    (hcharge : charge ≤ value e + q + own)
+    (hposition : charge + p ≤ value e + precedingSlots e + own) :
+    charge ≤ combinedValue q p e + q + own := by
+  unfold combinedValue
+  omega
+
+theorem combinedValue_le_positionalValue (q p : Nat) (e : Pair) :
+    combinedValue q p e ≤ positionalValue q e := by
+  unfold combinedValue positionalValue
+  omega
+
+theorem combinedValue_mono (q : Nat) {p₁ p₂ : Nat} (h : p₁ ≤ p₂) (e : Pair) :
+    combinedValue q p₂ e ≤ combinedValue q p₁ e := by
+  unfold combinedValue; omega
+
+def gainP (q : Nat) (load : Loads) (p : Nat) (e : Pair) (m : Nat) : Int :=
+  (m : Int) * combinedValue q p e - m * (load e.1 + load e.2 : Nat) -
+    (if m = 2 then 3 else 0)
+
+def scoreP (q : Nat) (load : Loads) (p : Nat) : List Pair → List Nat → Int
+  | e :: es, m :: ms => gainP q load p e m + scoreP q (bump load e m) (p + m) es ms
+  | _, _ => 0
+
+def bestValueP (q p : Nat) : List Pair → Nat
+  | [] => 0
+  | e :: es => max (combinedValue q p e) (bestValueP q p es)
+
+theorem bestValueP_mono (q : Nat) {p₁ p₂ : Nat} (h : p₁ ≤ p₂) (es : List Pair) :
+    bestValueP q p₂ es ≤ bestValueP q p₁ es := by
+  induction es generalizing p₁ p₂ with
+  | nil => simp [bestValueP]
+  | cons e es ih =>
+    simp only [bestValueP]
+    exact max_le_max (combinedValue_mono q h e) (ih h)
+
+theorem bestValueP_cons_le (q p : Nat) (e : Pair) (es : List Pair) :
+    bestValueP q p (e :: es) = max (combinedValue q p e) (bestValueP q p es) := rfl
+
+theorem scoreP_le (q : Nat) {es : List Pair} {ms : List Nat} (h : Profile es ms)
+    (load : Loads) (p : Nat) :
+    scoreP q load p es ms ≤ (ms.sum : Int) * bestValueP q p es := by
+  induction h generalizing load p with
+  | nil => simp [scoreP]
+  | @cons e es m ms hm hp ih =>
+    have htailmono : bestValueP q (p + m) es ≤ bestValueP q p es :=
+      bestValueP_mono q (by omega) es
+    have htaille : bestValueP q (p + m) es ≤ bestValueP q p (e :: es) := by
+      simp only [bestValueP]
+      exact htailmono.trans (le_max_right _ _)
+    have hgain : gainP q load p e m ≤ (m : Int) * bestValueP q p (e :: es) := by
+      unfold gainP
+      have hh : (0 : Int) ≤ m * (load e.1 + load e.2 : Nat) := by positivity
+      have hcv : combinedValue q p e ≤ bestValueP q p (e :: es) := by
+        simp [bestValueP]
+      have hmul : (m : Int) * (combinedValue q p e : Int) ≤
+          (m : Int) * (bestValueP q p (e :: es) : Int) :=
+        Int.mul_le_mul_of_nonneg_left (by exact_mod_cast hcv) (by omega)
+      split <;> omega
+    have ht := ih (bump load e m) (p + m)
+    have ht2 : scoreP q (bump load e m) (p + m) es ms ≤
+        (ms.sum : Int) * (bestValueP q p (e :: es) : Int) := by
+      refine ht.trans ?_
+      exact Int.mul_le_mul_of_nonneg_left (by exact_mod_cast htaille) (by omega)
+    simp only [scoreP, List.sum_cons, Nat.cast_add, add_mul]
+    omega
+
+def combinedGross (q : Nat) (p : Nat) : List Pair → List Nat → Int
+  | e :: es, m :: ms =>
+      (m : Int) * combinedValue q p e + combinedGross q (p + m) es ms
+  | _, _ => 0
+
+theorem scoreP_eq_combinedGross_sub (q : Nat) {es : List Pair} {ms : List Nat}
+    (h : Profile es ms) (load : Loads) (p : Nat) :
+    scoreP q load p es ms = combinedGross q p es ms -
+      (profileEndpointLoadPenalty load es ms : Int) -
+      3 * (doubleMultiplicityCount ms : Int) := by
+  induction h generalizing load p with
+  | nil => simp [scoreP, combinedGross, profileEndpointLoadPenalty, doubleMultiplicityCount]
+  | @cons e es m ms hm hp ih =>
+    simp only [scoreP, combinedGross, profileEndpointLoadPenalty,
+      doubleMultiplicityCount, List.countP_cons]
+    rw [ih]
+    by_cases hm2 : m = 2
+    · subst m
+      simp [gainP, doubleMultiplicityCount]
+      omega
+    · have hbool : (m == 2) = false := by
+        cases h : (m == 2) with
+        | false => rfl
+        | true => exact False.elim (hm2 (beq_iff_eq.mp h))
+      simp [gainP, doubleMultiplicityCount, hbool]
+      omega
+
+def checkP (q : Nat) : List Pair → Loads → Nat → Nat → Int → Bool
+  | [], _, _, n, budget => n != 0 || decide (0 ≤ budget)
+  | e :: es, load, p, n, budget =>
+    if 2 * (n : Int) * bestValueP q p (e :: es) ≤ budget then true
+    else ([0,1,2] : List Nat).all fun m => m > n ||
+        checkP q es (bump load e m) (p + m) (n - m) (budget - 2 * gainP q load p e m)
+
+theorem checkP_sound (q : Nat) {es : List Pair} {ms : List Nat} (h : Profile es ms)
+    (load : Loads) (p : Nat) (budget : Int)
+    (hc : checkP q es load p ms.sum budget = true) :
+    2 * scoreP q load p es ms ≤ budget := by
+  induction h generalizing load p budget with
+  | nil => simpa [checkP, scoreP] using hc
+  | @cons e es m ms hm hp ih =>
+    simp only [checkP] at hc
+    split at hc
+    next hb =>
+      have hs := scoreP_le q (Profile.cons (e := e) hm hp) load p
+      rw [mul_assoc] at hb
+      omega
+    next hb =>
+      have hm' : m ∈ ([0,1,2] : List Nat) := by
+        have : m = 0 ∨ m = 1 ∨ m = 2 := by omega
+        rcases this with rfl | rfl | rfl <;> simp
+      have hc' := List.all_eq_true.mp hc m hm'
+      simp at hc'
+      have := ih (bump load e m) (p + m) (budget - 2 * gainP q load p e m) hc'
+      simp only [scoreP]
+      omega
+
+theorem scoreP_of_sum_zero (q : Nat) {es : List Pair} {ms : List Nat}
+    (h : Profile es ms) (hn : ms.sum = 0) (load : Loads) (p : Nat) :
+    scoreP q load p es ms = 0 := by
+  induction h generalizing load p with
+  | nil => rfl
+  | @cons e es m ms hm h ih =>
+    simp only [List.sum_cons, Nat.add_eq_zero_iff] at hn
+    obtain ⟨rfl, hzero⟩ := hn
+    simp [scoreP, gainP, ih hzero]
+
+private def combinedBudget (q n : Nat) : Int :=
+  min (112 * (n : Int) - 4) (116 * (n : Int) - 18) - 2 * (q : Int) * (n : Int) +
+    2 * (((q + n + 1) / 2 : Nat) : Int)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 6000000 in
+private theorem combined_certificate30b : ((List.range 13).all fun i =>
+    let q := 43 + i
+    (List.range (56 - q)).all fun j =>
+      checkP q searchOrder (fun _ => 0) 0 (j + 1)
+        (positionalBudget30 q (j + 1))) = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 6000000 in
+private theorem combined_certificate : ((List.range 13).all fun i =>
+    let q := 43 + i
+    (List.range (56 - q)).all fun j =>
+      checkP q searchOrder (fun _ => 0) 0 (j + 1)
+        (combinedBudget q (j + 1))) = true := by decide
+
+private theorem combined_small_q : ((List.range 43).all fun q =>
+    (List.range 57).all fun n =>
+      n == 0 || 56 < q + n ||
+        n * (bestValue (positionalValue q) searchOrder + q) + 10 * q + 2 ≤
+          21 * ((q + n + 1) / 2) + 46 * n) = true := by decide
+
+private theorem combined_small_q29 : ((List.range 43).all fun q =>
+    (List.range 57).all fun n =>
+      n == 0 || 56 < q + n ||
+        n * (bestValue (positionalValue q) searchOrder + q) + 11 * q + 9 ≤
+          23 * ((q + n + 1) / 2) + 47 * n) = true := by decide
+
+theorem positionalValue_le_bestValue {e : Pair} (he : e ∈ searchOrder) (q : Nat) :
+    positionalValue q e ≤ bestValue (positionalValue q) searchOrder := by
+  have aux : ∀ (es : List Pair), e ∈ es →
+      positionalValue q e ≤ bestValue (positionalValue q) es := by
+    intro es
+    induction es with
+    | nil => intro hmem; simp at hmem
+    | cons f fs ih =>
+      intro hmem
+      show positionalValue q e ≤ max (positionalValue q f) (bestValue (positionalValue q) fs)
+      rcases List.mem_cons.mp hmem with rfl | hmem
+      · exact le_max_left _ _
+      · exact (ih hmem).trans (le_max_right _ _)
+  exact aux searchOrder he
+
+theorem combinedValue_le_at (q p : Nat) {e : Pair} (he : e ∈ searchOrder) :
+    combinedValue q p e ≤ bestValue (positionalValue q) searchOrder :=
+  (combinedValue_le_positionalValue q p e).trans (positionalValue_le_bestValue he q)
+
+theorem combined_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
+    (m n₁ q : Nat) (hm : m ≤ 28) (hq : q + n₁ + ms.sum = 2 * m) (R : Int)
+    (hR : R ≤ -(m : Int) + scoreP q (fun _ => 0) 0 searchOrder ms + (ms.sum : Int) * q +
+      18 * n₁) :
+    let d := (n₁ : Int) + 2 * (ms.sum : Int)
+    1 ≤ d → R ≤ 28 * d - 2 ∧ R ≤ 29 * d - 9 ∧ R ≤ 30 * d - 13 := by
+  let n := ms.sum
+  show 1 ≤ (n₁ : Int) + 2 * (n : Int) →
+    R ≤ 28 * ((n₁ : Int) + 2 * (n : Int)) - 2 ∧
+    R ≤ 29 * ((n₁ : Int) + 2 * (n : Int)) - 9 ∧
+    R ≤ 30 * ((n₁ : Int) + 2 * (n : Int)) - 13
+  intro hd
+  by_cases hz : n = 0
+  · rw [scoreP_of_sum_zero q h hz (fun _ => 0) 0] at hR
+    rw [show ms.sum = 0 from hz] at hR
+    have hm1 : 1 ≤ m := by omega
+    have hn₁ : 1 ≤ n₁ := by omega
+    simp only [Nat.cast_zero, mul_zero, add_zero] at hR ⊢
+    refine ⟨by omega, by omega, by omega⟩
+  have hn1 : (0 : Int) ≤ n := by omega
+  have hn0 : 1 ≤ n := by omega
+  change R ≤ -(m : Int) + _ + (n : Int) * q + 18 * n₁ at hR
+  by_cases hlo : q < 43
+  · have hv : ∀ e ∈ searchOrder, combinedValue q 0 e ≤
+        bestValue (positionalValue q) searchOrder := fun e he =>
+      combinedValue_le_at q 0 he
+    have hscore : scoreP q (fun _ => 0) 0 searchOrder ms ≤
+        (n : Int) * bestValue (positionalValue q) searchOrder := by
+      have hs := scoreP_le q h (fun _ => 0) 0
+      refine hs.trans ?_
+      have hbest : bestValueP q 0 searchOrder ≤
+          bestValue (positionalValue q) searchOrder := by
+        have aux : ∀ es : List Pair,
+            bestValueP q 0 es ≤ bestValue (positionalValue q) es := by
+          intro es
+          induction es with
+          | nil => simp [bestValueP, bestValue]
+          | cons e es ih =>
+            show bestValueP q 0 (e :: es) ≤ bestValue (positionalValue q) (e :: es)
+            simp only [bestValueP, bestValue]
+            refine max_le_max ?_ ih
+            exact combinedValue_le_positionalValue q 0 e
+        exact aux searchOrder
+      exact Int.mul_le_mul_of_nonneg_left (show (bestValueP q 0 searchOrder : Int) ≤ (bestValue (positionalValue q) searchOrder : Int) from by exact_mod_cast hbest) hn1
+    set v := bestValue (positionalValue q) searchOrder with hvdef
+    have hqmem : q ∈ List.range 43 := List.mem_range.mpr hlo
+    have hfact := List.all_eq_true.mp combined_small_q q hqmem
+    have hnmem : n ∈ List.range 57 := List.mem_range.mpr (by omega)
+    have hfn := List.all_eq_true.mp hfact n hnmem
+    have hle : q + n ≤ 56 := by omega
+    have hfn' : n * (v + q) + 10 * q + 2 ≤ 21 * ((q + n + 1) / 2) + 46 * n := by
+      have h1 : (n == 0) = false := by simp [show n ≠ 0 by omega]
+      have h2 : decide (56 < q + n) = false := by simp [hle]
+      simp [h1, h2] at hfn
+      exact hfn
+    have hceil : ((q + n + 1) / 2 : Nat) ≤ m := by omega
+    have hqInt : (q : Int) + n₁ + n = 2 * m := by exact_mod_cast hq
+    have hcast : ((n * (v + q) + 10 * q + 2 : Nat) : Int) ≤
+        ((21 * ((q + n + 1) / 2) + 46 * n : Nat) : Int) := by exact_mod_cast hfn'
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcast
+    have hfact29 := List.all_eq_true.mp combined_small_q29 q hqmem
+    have hfn29 := List.all_eq_true.mp hfact29 n hnmem
+    have hfn29' : n * (v + q) + 11 * q + 9 ≤ 23 * ((q + n + 1) / 2) + 47 * n := by
+      have h1 : (n == 0) = false := by simp [show n ≠ 0 by omega]
+      have h2 : decide (56 < q + n) = false := by simp [hle]
+      simp [h1, h2] at hfn29
+      exact hfn29
+    have hcast29 : ((n * (v + q) + 11 * q + 9 : Nat) : Int) ≤
+        ((23 * ((q + n + 1) / 2) + 47 * n : Nat) : Int) := by exact_mod_cast hfn29'
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcast29
+    have hfact30 := List.all_eq_true.mp positional_small_q30 q hqmem
+    have hfn30 := List.all_eq_true.mp hfact30 n hnmem
+    have hfn30' : n * (v + q) + 12 * q + 13 ≤ 25 * ((q + n + 1) / 2) + 48 * n := by
+      have h1 : (n == 0) = false := by simp [show n ≠ 0 by omega]
+      have h2 : decide (56 < q + n) = false := by simp [hle]
+      simp [h1, h2] at hfn30
+      exact hfn30
+    have hcast30 : ((n * (v + q) + 12 * q + 13 : Nat) : Int) ≤
+        ((25 * ((q + n + 1) / 2) + 48 * n : Nat) : Int) := by exact_mod_cast hfn30'
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcast30
+    refine ⟨by linarith, by linarith, by linarith⟩
+  · have hi : q - 43 ∈ List.range 13 := List.mem_range.mpr (by omega)
+    have hqcheck := List.all_eq_true.mp combined_certificate (q - 43) hi
+    rw [show 43 + (q - 43) = q by omega] at hqcheck
+    have hj : n - 1 ∈ List.range (56 - q) := List.mem_range.mpr (by omega)
+    have hcheck := List.all_eq_true.mp hqcheck (n - 1) hj
+    rw [show n - 1 + 1 = n by omega] at hcheck
+    have hbudget := checkP_sound q h (fun _ => 0) 0 (combinedBudget q n) hcheck
+    have hactive : (((q + n + 1) / 2 : Nat) : Int) ≤ m := by omega
+    unfold combinedBudget at hbudget
+    have hqInt : (q : Int) + n₁ + n = 2 * m := by exact_mod_cast hq
+    have hmin1 : min (112 * (n : Int) - 4) (116 * (n : Int) - 18) ≤
+        112 * (n : Int) - 4 := min_le_left ..
+    have hmin2 : min (112 * (n : Int) - 4) (116 * (n : Int) - 18) ≤
+        116 * (n : Int) - 18 := min_le_right ..
+    have hqcheck30 := List.all_eq_true.mp combined_certificate30b (q - 43) hi
+    rw [show 43 + (q - 43) = q by omega] at hqcheck30
+    have hcheck30 := List.all_eq_true.mp hqcheck30 (n - 1) hj
+    rw [show n - 1 + 1 = n by omega] at hcheck30
+    have hbudget30 := checkP_sound q h (fun _ => 0) 0 (positionalBudget30 q n) hcheck30
+    unfold positionalBudget30 at hbudget30
+    refine ⟨by linarith, by linarith, by linarith⟩
+
+theorem exponent_transfer_26 (D d R : Int) (hD : 28 ≤ D) (hd : 1 ≤ d)
+    (hR : R ≤ 28 * d - 2) : -D * d + R ≤ -D + 26 := by
+  have h : 0 ≤ (D - 28) * (d - 1) := mul_nonneg (by omega) (by omega)
+  nlinarith only [h, hR]
+
+
 theorem exponent_transfer_22 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
     (hR : R ≤ 29 * d - 7) : -D * d + R ≤ -D + 22 := by
   have h : 0 ≤ (D - 29) * (d - 1) := mul_nonneg (by omega) (by omega)

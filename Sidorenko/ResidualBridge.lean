@@ -1191,6 +1191,101 @@ private theorem double_placement_caps (basis : Pair → Option (V × V))
   unfold placedSingleBothCredit
   split <;> constructor <;> omega
 
+/-- Strengthened placement cap: prefix rank also absorbs both-slots on other
+pairs in the base prefix. -/
+private theorem double_placement_capsP (basis : Pair → Option (V × V))
+    (e : Pair) (x : V) (base later : List (Entry V))
+    (hseq : later ++ (e,x) :: base = placed basis)
+    (hk : (termOf K e x base).step.kind = .both) :
+    (termOf K e x base).w +
+      ((stepsAfter K [] base).countP
+        (fun s => s.kind.bothBit == 1 && !(s.edge == e))) ≤
+      2 * allowed.idxOf e + placedSingleBothCredit (K := K) basis e ∧
+      ((stepsAfter K ((e,x) :: base) later).map
+        (eligibleOwn (termOf K e x base).step)).sum ≤ placedSingleBothCredit (K := K) basis e := by
+  let pre := stepsAfter K [] base
+  let post := stepsAfter K ((e,x) :: base) later
+  have hel (ctx xs : List (Entry V)) :
+      (stepsAfter K ctx xs).countP (fun s => s.edge == e) =
+        xs.countP (fun ex => ex.1 == e) := by
+    simpa only [List.countP_map, Function.comp_def] using
+      congrArg (List.countP (fun f => f == e)) (stepsAfter_edge_map (K := K) ctx xs)
+  have hs := earlier_slots_of_split basis e x base later hseq
+  have hr := prefix_rank_add_both_le_length (K := K) base
+  have hpre := own_counts e pre
+  have hpost := own_counts e post
+  have hsum := both_count_le_sum e pre
+  have hall := split_own_counts (K := K) basis e x base later hseq
+  have hb := split_both_count (K := K) basis e x base later hseq hk
+  have hsplitboth : (pre.map fun s => s.kind.bothBit).sum =
+      pre.countP (fun s => s.kind.bothBit == 1 && s.edge == e) +
+      pre.countP (fun s => s.kind.bothBit == 1 && !(s.edge == e)) := by
+    have h1 : (pre.map fun s => s.kind.bothBit).sum =
+        pre.countP (fun s => s.kind.bothBit == 1) := by
+      rw [countP_eq_map_indicator]
+      apply congrArg List.sum
+      apply List.map_congr_left
+      intro s _
+      cases s.kind <;> simp [Kind.bothBit]
+    rw [h1]
+    have key : ∀ (l : List Step) (p : Step → Bool),
+        l.countP p + l.countP (fun s => !p s) = l.length := by
+      intro l p
+      induction l with
+      | nil => rfl
+      | cons s ss ih => cases hp : p s <;> simp [List.countP_cons, hp] at * <;> omega
+    have h2 := key (pre.filter (fun s => s.kind.bothBit == 1)) (fun s => s.edge == e)
+    have hlen : (pre.filter (fun s => s.kind.bothBit == 1)).length =
+        pre.countP (fun s => s.kind.bothBit == 1) := by
+      rw [List.countP_eq_length_filter]
+    have hA : (pre.filter (fun s => s.kind.bothBit == 1)).countP (fun s => s.edge == e) =
+        pre.countP (fun s => s.kind.bothBit == 1 && s.edge == e) := by
+      rw [List.countP_filter]
+      apply List.countP_congr
+      intro s _
+      simp [Bool.and_comm]
+    have hB : (pre.filter (fun s => s.kind.bothBit == 1)).countP (fun s => !(s.edge == e)) =
+        pre.countP (fun s => s.kind.bothBit == 1 && !(s.edge == e)) := by
+      rw [List.countP_filter]
+      apply List.countP_congr
+      intro s _
+      simp [Bool.and_comm]
+    omega
+  have hown : (post.map (eligibleOwn (termOf K e x base).step)).sum ≤
+      post.countP (fun s => s.edge == e && !(s.kind.bothBit == 1)) := by
+    rw [countP_eq_map_indicator]
+    apply map_sum_le
+    intro s _
+    change (if s.kind.nondef then own e s.edge else 0) ≤ _
+    have h : own e s.edge = if s.edge == e then 1 else 0 := by
+      by_cases he : s.edge = e
+      · simp only [own, he, ite_true, beq_self_eq_true]
+      · have hne : e ≠ s.edge := Ne.symm he
+        simp only [own, hne, ite_false, beq_eq_false_iff_ne.mpr he, Bool.false_eq_true]
+    rw [h]
+    cases hkind : s.kind <;> cases he : s.edge == e <;>
+      simp [Kind.nondef, Kind.bothBit, hkind, he]
+  change (termOf K e x base).w + (pre.map fun s => s.kind.bothBit).sum ≤ base.length at hr
+  rw [← hel [] base] at hs
+  change base.length ≤ 2 * allowed.idxOf e + pre.countP (fun s => s.edge == e) at hs
+  change pre.countP (fun s => s.edge == e) + post.countP (fun s => s.edge == e) + 1 ≤ 2 at hall
+  change placedBothCount (K := K) basis e =
+    pre.countP (fun s => s.edge == e && s.kind.bothBit == 1) +
+      post.countP (fun s => s.edge == e && s.kind.bothBit == 1) + 1 at hb
+  rw [hsplitboth] at hr
+  have hpart : pre.countP (fun s => s.kind.bothBit == 1 && s.edge == e) =
+      pre.countP (fun s => s.edge == e && s.kind.bothBit == 1) := by
+    apply List.countP_congr
+    intro s _
+    simp [Bool.and_comm]
+  rw [hpart] at hr
+  have hpart2 : pre.countP (fun s => s.kind.bothBit == 1 && !(s.edge == e)) =
+      (stepsAfter K [] base).countP (fun s => s.kind.bothBit == 1 && !(s.edge == e)) := rfl
+  rw [hpart2] at hr
+  change _ ∧ (post.map _).sum ≤ _
+  unfold placedSingleBothCredit
+  split <;> constructor <;> omega
+
 /-- A later slot can contribute its endpoint weight through the outgoing sum
 or through the double-defect load. -/
 private theorem both_weight_add_endpointLoad_le (y : Step) (hy : y.kind = .both)
@@ -1303,6 +1398,43 @@ private theorem termOf_both_charge_with_position (basis : Pair → Option (V × 
   exact le_positionalValue_add usePosition (placedNondefSlots (K := K) basis) e _ _
     (hold.trans (Nat.add_le_add_left hcaps.2 _)) hcap
 
+private theorem termOf_both_charge_with_positionP (basis : Pair → Option (V × V))
+    (e : Pair) (x : V) (base later : List (Entry V))
+    (p : Nat)
+    (hp : ((stepsAfter K [] base).countP
+      (fun s => s.kind.bothBit == 1 && !(s.edge == e))) = p)
+    (hseq : later ++ (e,x) :: base = placed basis)
+    (hk : (termOf K e x base).step.kind = .both) :
+    (termOf K e x base).w + (termOf K e x base).v₁ +
+      (termOf K e x base).v₂ +
+      ((stepsAfter K ((e,x) :: base) later).map
+        (weight (termOf K e x base).step)).sum +
+      bothEndpointLoad e (stepsAfter K ((e,x) :: base) later) ≤
+      combinedValue (placedNondefSlots (K := K) basis) p e +
+        placedNondefSlots (K := K) basis +
+        placedSingleBothCredit (K := K) basis e := by
+  have hold := termOf_both_active_load_charge_exact (K := K) basis e x base later hseq hk
+  change _ ≤ value e + placedNondefSlots (K := K) basis + _ at hold
+  have hlocal := termOf_local_split_caps (K := K) basis e x base later hseq
+  have hload := both_weight_add_endpointLoad_le (termOf K e x base).step hk
+    (stepsAfter K ((e,x) :: base) later)
+  change _ + bothEndpointLoad e (stepsAfter K ((e,x) :: base) later) ≤
+      ((stepsAfter K ((e,x) :: base) later).map fun s => incident e.1 s.edge).sum +
+        ((stepsAfter K ((e,x) :: base) later).map fun s => incident e.2 s.edge).sum at hload
+  have hcaps := double_placement_capsP (K := K) basis e x base later hseq hk
+  have hwP := hcaps.1
+  rw [hp] at hwP
+  have hcap : (termOf K e x base).w + (termOf K e x base).v₁ +
+      (termOf K e x base).v₂ +
+      ((stepsAfter K ((e,x) :: base) later).map
+        (weight (termOf K e x base).step)).sum +
+      bothEndpointLoad e (stepsAfter K ((e,x) :: base) later) + p ≤
+      value e + precedingSlots e + placedSingleBothCredit (K := K) basis e := by
+    unfold value precedingSlots
+    omega
+  exact le_combinedValue_add (placedNondefSlots (K := K) basis) p e _ _
+    (hold.trans (Nat.add_le_add_left hcaps.2 _)) hcap
+
 theorem termOf_both_active_load_charge (basis : Pair → Option (V × V))
     (e : Pair) (x : V) (base later : List (Entry V))
     (hseq : later ++ (e,x) :: base = placed basis)
@@ -1377,6 +1509,22 @@ theorem bothChargeAfter_le (basis : Pair → Option (V × V))
       rw [Nat.add_mul]
       omega
 
+/-- Combined value over a placed suffix: at an entry on pair `e`, the
+cumulated count `p` is the number of both-steps later in the suffix on
+pairs other than `e`. On the full placed list this is exactly the count
+of boths on pairs preceding `e` in `allowed` order (the Certificate
+cumulation), since within-pair slots are excluded. -/
+noncomputable def bothValueSuffix (K : Type*) [Field K] [Module K V]
+    (q : Nat) (base : List (Entry V)) : List (Entry V) → Nat
+  | [] => 0
+  | (e,x) :: xs =>
+      (if (termOf K e x (xs ++ base)).step.kind.bothBit = 1 then
+        combinedValue q
+          ((stepsAfter K [] (xs ++ base)).countP
+            (fun s => s.kind.bothBit == 1 && !(s.edge == e))) e
+      else 0) +
+        bothValueSuffix K q base xs
+
 theorem bothChargeAfter_load_le_exact (basis : Pair → Option (V × V))
     (usePosition : Bool) (base pref xs : List (Entry V))
     (hfull : pref ++ xs ++ base = placed basis) :
@@ -1418,6 +1566,59 @@ theorem bothChargeAfter_load_le_exact (basis : Pair → Option (V × V))
       omega
 
 
+theorem bothChargeAfter_load_le_exactP (basis : Pair → Option (V × V))
+    (base pref xs : List (Entry V))
+    (hfull : pref ++ xs ++ base = placed basis) :
+    bothChargeAfter K base pref xs + bothLoadAfter K base pref xs ≤
+      bothValueSuffix K (placedNondefSlots (K := K) basis) base xs +
+        bothCountAfter K base xs *
+          (2 * placedActiveCount basis -
+            (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+              (searchOrder.map (placedBothCount (K := K) basis)).sum)) +
+        bothValueAfter K (placedSingleBothCredit (K := K) basis) base xs := by
+  induction xs generalizing pref with
+  | nil => simp [bothChargeAfter, bothLoadAfter, bothValueSuffix, bothCountAfter]
+  | cons ex xs ih =>
+    obtain ⟨e,x⟩ := ex
+    let suffix := xs ++ base
+    have hcurr : pref ++ (e,x) :: suffix = placed basis := by
+      simpa [suffix] using hfull
+    have htail : (pref ++ [(e,x)]) ++ xs ++ base = placed basis := by
+      simpa [List.append_assoc] using hfull
+    have hrec := ih (pref := pref ++ [(e,x)]) htail
+    cases hk : (termOf K e x suffix).step.kind with
+    | global =>
+      simpa [bothChargeAfter, bothLoadAfter, bothValueSuffix, bothValueAfter, bothCountAfter,
+        suffix, Kind.bothBit, hk] using hrec
+    | quiet =>
+      simpa [bothChargeAfter, bothLoadAfter, bothValueSuffix, bothValueAfter, bothCountAfter,
+        suffix, Kind.bothBit, hk] using hrec
+    | left =>
+      simpa [bothChargeAfter, bothLoadAfter, bothValueSuffix, bothValueAfter, bothCountAfter,
+        suffix, Kind.bothBit, hk] using hrec
+    | right =>
+      simpa [bothChargeAfter, bothLoadAfter, bothValueSuffix, bothValueAfter, bothCountAfter,
+        suffix, Kind.bothBit, hk] using hrec
+    | both =>
+      have hp : ((stepsAfter K [] suffix).countP
+          (fun s => s.kind.bothBit == 1 && !(s.edge == e))) =
+        (stepsAfter K [] (xs ++ base)).countP
+          (fun s => s.kind.bothBit == 1 && !(s.edge == e)) := rfl
+      have hb := termOf_both_charge_with_positionP (K := K) basis e x suffix pref
+        ((stepsAfter K [] (xs ++ base)).countP
+          (fun s => s.kind.bothBit == 1 && !(s.edge == e))) hp hcurr hk
+      simp only [suffix] at hb
+      have hbit : (termOf K e x suffix).step.kind.bothBit = 1 := by simp [Kind.bothBit, hk]
+      simp only [bothChargeAfter, bothLoadAfter, bothValueSuffix, bothValueAfter, bothCountAfter,
+        suffix, hbit, if_true]
+      rw [Nat.add_mul]
+      rw [show (2 * placedActiveCount basis -
+          (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+            (searchOrder.map (placedBothCount (K := K) basis)).sum)) =
+        placedNondefSlots (K := K) basis from rfl] at hrec ⊢
+      simp only [one_mul] at hrec ⊢
+      omega
+
 theorem placed_both_value_eq_edges (basis : Pair → Option (V × V))
     (edgeValue : Pair → Nat) :
     bothValueAfter K edgeValue [] (placed basis) =
@@ -1434,6 +1635,395 @@ theorem placed_both_value_eq_edges (basis : Pair → Option (V × V))
       by_cases hb : t.step.kind.bothBit = 1 <;> simp [hb, ih]
   simpa [stepsAfter, List.map_map, Function.comp_def, List.filter_map] using
     hfilter (termsAfter K [] (placed basis))
+
+theorem bothValueSuffix_append (Kx : Type*) [Field Kx] [Module Kx V]
+    (q : Nat) (base xs ys : List (Entry V)) :
+    bothValueSuffix Kx q base (xs ++ ys) =
+      bothValueSuffix Kx q (ys ++ base) xs +
+        bothValueSuffix Kx q base ys := by
+  induction xs generalizing base with
+  | nil => simp [bothValueSuffix]
+  | cons ex xs ih =>
+    obtain ⟨e,x⟩ := ex
+    show (if (termOf Kx e x ((xs ++ ys) ++ base)).step.kind.bothBit = 1 then
+        combinedValue q
+          ((stepsAfter Kx [] ((xs ++ ys) ++ base)).countP
+            (fun s => s.kind.bothBit == 1 && !(s.edge == e))) e
+      else 0) + bothValueSuffix Kx q base (xs ++ ys) =
+      (if (termOf Kx e x (xs ++ (ys ++ base))).step.kind.bothBit = 1 then
+        combinedValue q
+          ((stepsAfter Kx [] (xs ++ (ys ++ base))).countP
+            (fun s => s.kind.bothBit == 1 && !(s.edge == e))) e
+      else 0) + bothValueSuffix Kx q (ys ++ base) xs +
+        bothValueSuffix Kx q base ys
+    rw [ih]
+    have h1 : (xs ++ ys) ++ base = xs ++ (ys ++ base) := List.append_assoc xs ys base
+    rw [h1, Nat.add_assoc]
+
+/-- Gross sum peeling from the head of a reversed pair list: the head pair
+`e` (allowed-last) is charged at cumulation `p₀ +` (boths of the tail),
+the tail recursion keeps the same `p₀`. -/
+def grossAuxFrom (q p₀ : Nat) (cnt : Pair → Nat) : List Pair → Int
+  | [] => 0
+  | e :: es => (cnt e : Int) * combinedValue q (p₀ + (es.map cnt).sum) e +
+      grossAuxFrom q p₀ cnt es
+
+theorem grossAuxFrom_append (q p₀ : Nat) (cnt : Pair → Nat) (l₁ l₂ : List Pair) :
+    grossAuxFrom q p₀ cnt (l₁ ++ l₂) =
+      grossAuxFrom q (p₀ + (l₂.map cnt).sum) cnt l₁ + grossAuxFrom q p₀ cnt l₂ := by
+  induction l₁ generalizing p₀ with
+  | nil => simp [grossAuxFrom]
+  | cons e es ih =>
+    simp only [List.cons_append, grossAuxFrom, List.map_append, List.sum_append]
+    rw [ih]
+    have harg : p₀ + ((es.map cnt).sum + (l₂.map cnt).sum) =
+        p₀ + (l₂.map cnt).sum + (es.map cnt).sum := by omega
+    rw [harg]
+    ring
+
+theorem grossAuxFrom_reverse_eq_combinedGross (q p₀ : Nat) (cnt : Pair → Nat)
+    (es : List Pair) :
+    grossAuxFrom q p₀ cnt es.reverse =
+      combinedGross q p₀ es (es.map cnt) := by
+  induction es generalizing p₀ with
+  | nil => rfl
+  | cons e es ih =>
+    rw [List.reverse_cons, grossAuxFrom_append, ih]
+    simp only [combinedGross, List.map_cons, grossAuxFrom, List.map_cons, List.sum_cons,
+      List.map_nil, List.sum_nil, zero_add, Nat.cast_ofNat]
+    ring
+
+/-- Block both-count of pair `e` with entry context `ctx`, and the excluded
+both-count of `ctx` itself. -/
+private noncomputable def blockBothCount (basis : Pair → Option (V × V))
+    (ctx : List (Entry V)) (e : Pair) : Nat :=
+  (stepsAfter K ctx ((pairSlots basis e).reverse)).countP
+    (fun s => s.kind.bothBit == 1)
+
+private noncomputable def ctxBothExcl (ctx : List (Entry V)) (e : Pair) : Nat :=
+  (stepsAfter K [] ctx).countP (fun s => s.kind.bothBit == 1 && !(s.edge == e))
+
+/-- Gross sum over a reversed-fragment pair list, peeling head blocks. -/
+noncomputable def grossSteps (q : Nat) (basis : Pair → Option (V × V))
+    (B : List (Entry V)) : List Pair → Int
+  | [] => 0
+  | e :: es => (blockBothCount (K := K) basis (reversePairEntries basis es ++ B) e : Int) *
+        combinedValue q (ctxBothExcl (K := K) (reversePairEntries basis es ++ B) e) e +
+      grossSteps q basis B es
+
+theorem countP_excl_append_ctx (ctx xs : List (Entry V)) (e : Pair) :
+    (stepsAfter K [] (xs ++ ctx)).countP
+        (fun s => s.kind.bothBit == 1 && !(s.edge == e)) =
+      (stepsAfter K ctx xs).countP
+          (fun s => s.kind.bothBit == 1 && !(s.edge == e)) +
+        ctxBothExcl (K := K) ctx e := by
+  unfold ctxBothExcl
+  rw [stepsAfter_append, List.countP_append]
+  simp
+
+theorem countP_excl_eq_zero_of_all_edge (ctx xs : List (Entry V)) (e : Pair)
+    (hall : ∀ ex ∈ xs, ex.1 = e) :
+    (stepsAfter K ctx xs).countP
+      (fun s => s.kind.bothBit == 1 && !(s.edge == e)) = 0 := by
+  apply List.countP_eq_zero.mpr
+  intro s hs hp
+  have hm : s.edge ∈ (stepsAfter K ctx xs).map Step.edge :=
+    List.mem_map.mpr ⟨s, hs, rfl⟩
+  rw [stepsAfter_edge_map] at hm
+  rcases List.mem_map.mp hm with ⟨ex, hex, hedge⟩
+  have he : ex.1 = e := hall ex hex
+  have hse : s.edge = e := hedge.symm.trans he
+  rw [hse] at hp
+  simp at hp
+
+theorem bothValueSuffix_block (basis : Pair → Option (V × V)) (q : Nat)
+    (ctx : List (Entry V)) (e : Pair) :
+    (bothValueSuffix K q ctx ((pairSlots basis e).reverse) : Int) =
+      (blockBothCount (K := K) basis ctx e : Int) *
+        combinedValue q (ctxBothExcl (K := K) ctx e) e := by
+  have hall : ∀ ex ∈ (pairSlots basis e).reverse, ex.1 = e := by
+    intro ex hex
+    cases hb : basis e with
+    | none => simp [pairSlots, hb] at hex
+    | some uw =>
+      obtain ⟨u,w⟩ := uw
+      simp [pairSlots, hb] at hex
+      rcases hex with h | h <;> rw [h]
+  have hown0 : (stepsAfter K ctx ((pairSlots basis e).reverse)).countP
+        (fun s => s.kind.bothBit == 1 && !(s.edge == e)) = 0 :=
+    countP_excl_eq_zero_of_all_edge (K := K) ctx _ e hall
+  cases hb : basis e with
+  | none =>
+    have h1 : (pairSlots basis e).reverse = ([] : List (Entry V)) := by
+      simp [pairSlots, hb]
+    rw [h1]
+    have h2 : blockBothCount (K := K) basis ctx e = 0 := by
+      unfold blockBothCount
+      rw [h1]
+      rfl
+    rw [h2]
+    simp [bothValueSuffix]
+  | some uw =>
+    obtain ⟨u,w⟩ := uw
+    have hslots : (pairSlots basis e).reverse = [(e,w),(e,u)] := by
+      simp [pairSlots, hb]
+    have hterm : ∀ (y : V) (xs : List (Entry V)), (∀ ex ∈ xs, ex.1 = e) →
+        (if (termOf K e y (xs ++ ctx)).step.kind.bothBit = 1 then
+          combinedValue q
+            ((stepsAfter K [] (xs ++ ctx)).countP
+              (fun s => s.kind.bothBit == 1 && !(s.edge == e))) e
+        else 0) =
+          (termOf K e y (xs ++ ctx)).step.kind.bothBit *
+            combinedValue q (ctxBothExcl (K := K) ctx e) e := by
+      intro y xs hxs
+      rw [countP_excl_append_ctx (K := K) ctx xs e,
+        countP_excl_eq_zero_of_all_edge (K := K) ctx xs e hxs, zero_add]
+      cases hk : (termOf K e y (xs ++ ctx)).step.kind <;> simp [Kind.bothBit, hk]
+    rw [hslots]
+    show (((if (termOf K e w ([(e,u)] ++ ctx)).step.kind.bothBit = 1 then
+          combinedValue q
+            ((stepsAfter K [] ([(e,u)] ++ ctx)).countP
+              (fun s => s.kind.bothBit == 1 && !(s.edge == e))) e
+        else 0) +
+        (if (termOf K e u ([] ++ ctx)).step.kind.bothBit = 1 then
+          combinedValue q
+            ((stepsAfter K [] ([] ++ ctx)).countP
+              (fun s => s.kind.bothBit == 1 && !(s.edge == e))) e
+        else 0) +
+        bothValueSuffix K q ctx []) : Int) = _
+    rw [hterm w [(e,u)] (by simp), hterm u [] (by simp)]
+    simp only [bothValueSuffix, Nat.cast_add, Nat.cast_mul, Nat.cast_zero, add_zero]
+    have hcnt : blockBothCount (K := K) basis ctx e =
+        (termOf K e w ([(e,u)] ++ ctx)).step.kind.bothBit +
+          (termOf K e u ([] ++ ctx)).step.kind.bothBit := by
+      unfold blockBothCount
+      rw [hslots]
+      have hsteps : stepsAfter K ctx ([(e,w),(e,u)] : List (Entry V)) =
+          (termOf K e w ([(e,u)] ++ ctx)).step ::
+            (termOf K e u ([] ++ ctx)).step :: [] := by
+        simp [stepsAfter, termsAfter]
+      rw [hsteps]
+      simp only [List.countP_cons, List.countP_nil, add_zero]
+      cases hk1 : (termOf K e w ([(e,u)] ++ ctx)).step.kind <;>
+        cases hk2 : (termOf K e u ([] ++ ctx)).step.kind <;>
+        simp [Kind.bothBit, hk1, hk2]
+    rw [hcnt]
+    push_cast
+    ring
+
+theorem bothValueSuffix_reversePairEntries (basis : Pair → Option (V × V)) (q : Nat)
+    (B : List (Entry V)) (es : List Pair) :
+    (bothValueSuffix K q B (reversePairEntries basis es) : Int) =
+      grossSteps (K := K) q basis B es := by
+  induction es generalizing B with
+  | nil => simp [reversePairEntries, bothValueSuffix, grossSteps]
+  | cons e es ih =>
+    have hdecomp : reversePairEntries basis (e :: es) =
+        (pairSlots basis e).reverse ++ reversePairEntries basis es := by
+      simp [reversePairEntries]
+    rw [hdecomp, bothValueSuffix_append (Kx := K) q B
+      ((pairSlots basis e).reverse) (reversePairEntries basis es), Nat.cast_add, ih]
+    have hblock := bothValueSuffix_block (K := K) basis q
+      (reversePairEntries basis es ++ B) e
+    rw [hblock]
+    rfl
+
+theorem countP_both_excl_eq_sum (l : List Step) (es : List Pair) (e : Pair)
+    (hnodup : es.Nodup) (he : e ∉ es)
+    (hcover : ∀ s ∈ l, s.kind.bothBit == 1 → s.edge ∈ es) :
+    l.countP (fun s => s.kind.bothBit == 1 && !(s.edge == e)) =
+      (es.map fun f => l.countP (fun s => s.edge == f && s.kind.bothBit == 1)).sum := by
+  induction l with
+  | nil => simp
+  | cons s ss ih =>
+    have hcover' : ∀ t ∈ ss, t.kind.bothBit == 1 → t.edge ∈ es :=
+      fun t ht hb => hcover t (List.mem_cons_of_mem s ht) hb
+    simp only [List.countP_cons]
+    rw [ih hcover']
+    have hsumind : (es.map fun f =>
+          (if s.edge == f && s.kind.bothBit == 1 then 1 else 0)).sum =
+        (if s.kind.bothBit == 1 && !(s.edge == e) then 1 else 0) := by
+      by_cases hb : s.kind.bothBit == 1
+      · have hmem : s.edge ∈ es := hcover s (by simp) hb
+        have hne : s.edge ≠ e := fun hEq => he (hEq ▸ hmem)
+        have hcount : (es.map fun f =>
+              (if s.edge == f && s.kind.bothBit == 1 then 1 else 0)).sum =
+            es.countP (fun f => s.edge == f) := by
+          rw [Sidorenko.countP_eq_map_indicator]
+          congr 1
+          apply List.map_congr_left
+          intro f _
+          by_cases hf : s.edge == f <;> simp [hf, hb]
+        have hone : es.countP (fun f => s.edge == f) = 1 := by
+          have hcong : es.countP (fun f => s.edge == f) =
+              es.countP (fun f => f == s.edge) := by
+            apply List.countP_congr
+            intro f _
+            rw [beq_iff_eq, beq_iff_eq]
+            exact eq_comm
+          rw [hcong, ← List.count_eq_countP]
+          exact List.count_eq_one_of_mem hnodup hmem
+        rw [hcount, hone]
+        simp [hb, hne]
+      · have hz : ∀ f ∈ es, (if s.edge == f && s.kind.bothBit == 1 then 1 else 0) = 0 := by
+          intro f _
+          simp [hb]
+        have hmap0 : (es.map fun f =>
+              (if s.edge == f && s.kind.bothBit == 1 then 1 else 0)).sum = 0 := by
+          apply List.sum_eq_zero
+          intro x hx
+          rcases List.mem_map.mp hx with ⟨f, hf, rfl⟩
+          exact hz f hf
+        rw [hmap0]
+        simp [hb]
+    rw [List.sum_map_add, hsumind]
+
+theorem grossSteps_eq_grossAuxFrom (basis : Pair → Option (V × V)) (q : Nat)
+    (es : List Pair) (hnodup : es.Nodup)
+    (hcnt : ∀ f ∈ es, placedBothCount (K := K) basis f =
+      (stepsAfter K [] (reversePairEntries basis es)).countP
+        (fun s => s.edge == f && s.kind.bothBit == 1)) :
+    grossSteps (K := K) q basis [] es =
+      grossAuxFrom q 0 (placedBothCount (K := K) basis) es := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    have hnodup' : es.Nodup := (List.nodup_cons.mp hnodup).2
+    have henot : e ∉ es := (List.nodup_cons.mp hnodup).1
+    have hdecomp : reversePairEntries basis (e :: es) =
+        (pairSlots basis e).reverse ++ reversePairEntries basis es := by
+      simp [reversePairEntries]
+    have hsteps : stepsAfter K [] (reversePairEntries basis (e :: es)) =
+        stepsAfter K (reversePairEntries basis es) ((pairSlots basis e).reverse) ++
+          stepsAfter K [] (reversePairEntries basis es) := by
+      rw [hdecomp, stepsAfter_append]
+      simp
+    have hcnt' : ∀ f ∈ es, placedBothCount (K := K) basis f =
+        (stepsAfter K [] (reversePairEntries basis es)).countP
+          (fun s => s.edge == f && s.kind.bothBit == 1) := by
+      intro f hf
+      have h1 := hcnt f (List.mem_cons_of_mem e hf)
+      rw [hsteps, List.countP_append] at h1
+      have hzero : (stepsAfter K (reversePairEntries basis es)
+            ((pairSlots basis e).reverse)).countP
+          (fun s => s.edge == f && s.kind.bothBit == 1) = 0 := by
+        apply List.countP_eq_zero.mpr
+        intro s hs hp
+        have hm : s.edge ∈ (stepsAfter K (reversePairEntries basis es)
+            ((pairSlots basis e).reverse)).map Step.edge :=
+          List.mem_map.mpr ⟨s, hs, rfl⟩
+        rw [stepsAfter_edge_map] at hm
+        have hall : ∀ ex ∈ (pairSlots basis e).reverse, ex.1 = e := by
+          intro ex hex
+          cases hb : basis e with
+          | none => simp [pairSlots, hb] at hex
+          | some uw =>
+            obtain ⟨u,w⟩ := uw
+            simp [pairSlots, hb] at hex
+            rcases hex with h | h <;> rw [h]
+        rcases List.mem_map.mp hm with ⟨ex, hex, hedge⟩
+        have hse : s.edge = e := hedge.symm.trans (hall ex hex)
+        rw [hse] at hp
+        have hne : e ≠ f := fun hEq => henot (hEq ▸ hf)
+        simp [hne] at hp
+      rw [hzero, zero_add] at h1
+      exact h1
+    have hblock : blockBothCount (K := K) basis (reversePairEntries basis es ++ []) e =
+        placedBothCount (K := K) basis e := by
+      have h1 := hcnt e (by simp)
+      rw [hsteps, List.countP_append] at h1
+      have hzero : (stepsAfter K [] (reversePairEntries basis es)).countP
+          (fun s => s.edge == e && s.kind.bothBit == 1) = 0 := by
+        apply List.countP_eq_zero.mpr
+        intro s hs hp
+        have hm : s.edge ∈ (stepsAfter K [] (reversePairEntries basis es)).map Step.edge :=
+          List.mem_map.mpr ⟨s, hs, rfl⟩
+        rw [stepsAfter_edge_map] at hm
+        rcases List.mem_map.mp hm with ⟨ex, hex, hedge⟩
+        have hef : ex.1 ∈ es := reversePairEntries_edges_mem basis hex
+        have hse : s.edge = e := by
+          have h2 : (s.edge == e) = true := by
+            cases h3 : (s.edge == e) with
+            | false => simp [h3] at hp
+            | true => rfl
+          exact beq_iff_eq.mp h2
+        have h1 : e ∈ es := by
+          rw [← hse, ← hedge]
+          exact hef
+        exact henot h1
+      rw [hzero, add_zero] at h1
+      have hcong : blockBothCount (K := K) basis (reversePairEntries basis es ++ []) e =
+          (stepsAfter K (reversePairEntries basis es)
+            ((pairSlots basis e).reverse)).countP
+            (fun s => s.edge == e && s.kind.bothBit == 1) := by
+        unfold blockBothCount
+        rw [List.append_nil]
+        apply List.countP_congr
+        intro s hs
+        have hm : s.edge ∈ (stepsAfter K (reversePairEntries basis es)
+            ((pairSlots basis e).reverse)).map Step.edge :=
+          List.mem_map.mpr ⟨s, hs, rfl⟩
+        rw [stepsAfter_edge_map] at hm
+        have hall : ∀ ex ∈ (pairSlots basis e).reverse, ex.1 = e := by
+          intro ex hex
+          cases hb : basis e with
+          | none => simp [pairSlots, hb] at hex
+          | some uw =>
+            obtain ⟨u,w⟩ := uw
+            simp [pairSlots, hb] at hex
+            rcases hex with h | h <;> rw [h]
+        have hse : s.edge = e := by
+          rcases List.mem_map.mp hm with ⟨ex, hex, hedge⟩
+          exact hedge.symm.trans (hall ex hex)
+        simp [hse]
+      rw [hcong]
+      exact h1.symm
+    have hP : ctxBothExcl (K := K) (reversePairEntries basis es ++ []) e =
+        (es.map (placedBothCount (K := K) basis)).sum := by
+      unfold ctxBothExcl
+      rw [List.append_nil]
+      have hcover : ∀ s ∈ stepsAfter K [] (reversePairEntries basis es),
+          s.kind.bothBit == 1 → s.edge ∈ es := by
+        intro s hs _
+        have hm : s.edge ∈ (stepsAfter K [] (reversePairEntries basis es)).map Step.edge :=
+          List.mem_map.mpr ⟨s, hs, rfl⟩
+        rw [stepsAfter_edge_map] at hm
+        rcases List.mem_map.mp hm with ⟨ex, hex, hedge⟩
+        rw [← hedge]
+        exact reversePairEntries_edges_mem basis hex
+      rw [countP_both_excl_eq_sum _ es e hnodup' henot hcover]
+      apply congrArg List.sum
+      apply List.map_congr_left
+      intro f hf
+      exact (hcnt' f hf).symm
+    show (blockBothCount (K := K) basis (reversePairEntries basis es ++ []) e : Int) *
+        combinedValue q (ctxBothExcl (K := K) (reversePairEntries basis es ++ []) e) e +
+        grossSteps (K := K) q basis [] es =
+      (placedBothCount (K := K) basis e : Int) *
+        combinedValue q (0 + (es.map (placedBothCount (K := K) basis)).sum) e +
+        grossAuxFrom q 0 (placedBothCount (K := K) basis) es
+    rw [hblock, hP, ih hnodup' hcnt']
+    simp
+
+theorem placed_bothValueSuffix_eq_combinedGross (basis : Pair → Option (V × V))
+    (q : Nat) :
+    (bothValueSuffix K q [] (placed basis) : Int) =
+      combinedGross q 0 searchOrder
+        (searchOrder.map (placedBothCount (K := K) basis)) := by
+  have hplaced : placed basis = reversePairEntries basis allowed.reverse :=
+    (reversePairEntries_reverse_eq_placed basis).symm
+  rw [hplaced]
+  rw [bothValueSuffix_reversePairEntries (K := K) basis q [] allowed.reverse]
+  have hnodup : allowed.reverse.Nodup := by
+    simpa using (List.nodup_reverse.mpr allowed_nodup)
+  have hcnt : ∀ f ∈ allowed.reverse, placedBothCount (K := K) basis f =
+      (stepsAfter K [] (reversePairEntries basis allowed.reverse)).countP
+        (fun s => s.edge == f && s.kind.bothBit == 1) := by
+    intro f _
+    unfold placedBothCount
+    rw [hplaced]
+  rw [grossSteps_eq_grossAuxFrom (K := K) basis q allowed.reverse hnodup hcnt]
+  rw [grossAuxFrom_reverse_eq_combinedGross]
 
 theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V))
     (edgeValue : Pair → Nat) :
@@ -1834,6 +2424,124 @@ theorem placed_centered_residual_le_mixed_profile_of_penalty_identity
 /-- The sequential terms reassemble Arun's remainder exactly: the nondefective
 pi terms are precisely the global and quiet classes, while the defect terms
 are the left, right, and both classes. -/
+theorem placed_both_charge_load_profile_boundP (basis : Pair → Option (V × V)) :
+    bothChargeAfter K [] [] (placed basis) + bothLoadAfter K [] [] (placed basis) ≤
+      bothValueSuffix K (placedNondefSlots (K := K) basis) [] (placed basis) +
+        (searchOrder.map (placedBothCount (K := K) basis)).sum *
+          (2 * placedActiveCount basis -
+            (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+              (searchOrder.map (placedBothCount (K := K) basis)).sum)) +
+        bothValueAfter K (placedSingleBothCredit (K := K) basis) [] (placed basis) := by
+  have h := bothChargeAfter_load_le_exactP (K := K) basis [] [] (placed basis) (by simp)
+  rw [placed_both_count_after_eq_profile (K := K) basis] at h
+  exact h
+
+theorem placed_defect_charge_load_boundP (basis : Pair → Option (V × V)) :
+    singleChargeAfter K [] [] (placed basis) +
+        bothChargeAfter K [] [] (placed basis) +
+        bothLoadAfter K [] [] (placed basis) ≤
+      bothValueSuffix K (placedNondefSlots (K := K) basis) [] (placed basis) +
+        18 * ((stepsAfter K [] (placed basis)).map
+          fun s => s.kind.singleBit).sum +
+        (searchOrder.map (placedBothCount (K := K) basis)).sum *
+          (2 * placedActiveCount basis -
+            (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+              (searchOrder.map (placedBothCount (K := K) basis)).sum)) +
+        bothValueAfter K (placedSingleBothCredit (K := K) basis) [] (placed basis) := by
+  have hs := placed_single_charge_bound (K := K) basis
+  have hb := placed_both_charge_load_profile_boundP (K := K) basis
+  omega
+
+theorem placed_centered_residual_le_double_penalized_profileP
+    (basis : Pair → Option (V × V)) :
+    -2 * (placedActiveCount basis : Int) +
+        ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
+      -(placedActiveCount basis : Int) +
+        (bothValueSuffix K (placedNondefSlots (K := K) basis) [] (placed basis) : Int) +
+        ((18 * ((stepsAfter K [] (placed basis)).map
+          fun s => s.kind.singleBit).sum : Nat) : Int) +
+        (((searchOrder.map (placedBothCount (K := K) basis)).sum *
+          (2 * placedActiveCount basis -
+            (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+              (searchOrder.map (placedBothCount (K := K) basis)).sum : Nat)) : Nat) : Int) -
+        (bothLoadAfter K [] [] (placed basis) : Int) -
+        (bothDoubleBlocks (contextualPairStepBlocks (K := K) basis
+          allowed.reverse []) : Int) := by
+  have hc := placed_centered_residual_le_charges (K := K) basis
+  have hcharge := placed_defect_charge_load_boundP (K := K) basis
+  have hchargeInt :
+      (singleChargeAfter K [] [] (placed basis) : Int) +
+        (bothChargeAfter K [] [] (placed basis) : Int) +
+        (bothLoadAfter K [] [] (placed basis) : Int) ≤
+      (bothValueSuffix K (placedNondefSlots (K := K) basis) [] (placed basis) : Int) +
+        ((18 * ((stepsAfter K [] (placed basis)).map
+          fun s => s.kind.singleBit).sum : Nat) : Int) +
+        (((searchOrder.map (placedBothCount (K := K) basis)).sum *
+          (2 * placedActiveCount basis -
+            (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+              (searchOrder.map (placedBothCount (K := K) basis)).sum : Nat)) : Nat) : Int) +
+        (bothValueAfter K (placedSingleBothCredit (K := K) basis) [] (placed basis) : Int) := by
+    exact_mod_cast hcharge
+  have hbudget := placed_single_both_credit_and_double_budget (K := K) basis
+  have hbudgetInt :
+      (bothValueAfter K (placedSingleBothCredit (K := K) basis) [] (placed basis) : Int) +
+        (bothDoubleBlocks (contextualPairStepBlocks (K := K) basis
+          allowed.reverse []) : Int) ≤
+      (placedDefectPairCount (K := K) basis : Int) := by
+    exact_mod_cast hbudget
+  linarith
+
+theorem placed_centered_residual_le_mixed_profile_of_penalty_identityP
+    (basis : Pair → Option (V × V)) :
+    -2 * (placedActiveCount basis : Int) +
+        ((termsAfter K [] (placed basis)).map Term.residual).sum ≤
+      -(placedActiveCount basis : Int) +
+        scoreP (placedNondefSlots (K := K) basis) (fun _ => 0) 0 searchOrder
+          (searchOrder.map (placedBothCount (K := K) basis)) +
+        (((searchOrder.map (placedBothCount (K := K) basis)).sum *
+          (2 * placedActiveCount basis -
+            (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum +
+              (searchOrder.map (placedBothCount (K := K) basis)).sum : Nat)) : Nat) : Int) +
+        (18 * ((stepsAfter K [] (placed basis)).map
+          fun s => s.kind.singleBit).sum : Nat) := by
+  have hvalue := placed_bothValueSuffix_eq_combinedGross (K := K) basis
+    (placedNondefSlots (K := K) basis)
+  have hprofile := placed_profile (K := K) basis
+  have hscore := scoreP_eq_combinedGross_sub (placedNondefSlots (K := K) basis)
+    hprofile (fun _ => 0) 0
+  have hbound := placed_centered_residual_le_double_penalized_profileP (K := K) basis
+  have hprofilePenalty := placed_both_profile_penalty_identity (K := K) basis
+  have hpenalty : profileEndpointLoadPenalty (fun _ => 0) searchOrder
+        (searchOrder.map (placedBothCount (K := K) basis)) +
+        3 * doubleMultiplicityCount
+          (searchOrder.map (placedBothCount (K := K) basis)) =
+      bothLoadAfter K [] [] (placed basis) +
+        bothDoubleBlocks (contextualPairStepBlocks (K := K) basis allowed.reverse []) := by
+    rw [hprofilePenalty, placed_both_profile_double_count_eq (K := K) basis,
+      placed_both_load_eq_reverse_profilePenalty (K := K) basis]
+    omega
+  have hpenaltyInt :
+      (profileEndpointLoadPenalty (fun _ => 0) searchOrder
+          (searchOrder.map (placedBothCount (K := K) basis)) : Int) +
+        3 * (doubleMultiplicityCount
+          (searchOrder.map (placedBothCount (K := K) basis)) : Int) =
+      (bothLoadAfter K [] [] (placed basis) : Int) +
+        (bothDoubleBlocks (contextualPairStepBlocks (K := K) basis allowed.reverse []) : Int) := by
+    exact_mod_cast hpenalty
+  have hscore' :
+      scoreP (placedNondefSlots (K := K) basis) (fun _ => 0) 0 searchOrder
+          (searchOrder.map (placedBothCount (K := K) basis)) =
+        combinedGross (placedNondefSlots (K := K) basis) 0 searchOrder
+            (searchOrder.map (placedBothCount (K := K) basis)) -
+          (bothLoadAfter K [] [] (placed basis) : Int) -
+          (bothDoubleBlocks (contextualPairStepBlocks (K := K) basis
+            allowed.reverse []) : Int) := by
+    rw [hscore]
+    linarith [hpenaltyInt]
+  have hbound' := hbound
+  rw [hvalue] at hbound'
+  linarith [hbound', hscore']
+
 theorem placed_arun_remainder_identity (basis : Pair → Option (V × V)) :
     -2 * (placedActiveCount basis : Int) +
         ((termsAfter K [] (placed basis)).map Term.residual).sum =
@@ -1861,7 +2569,7 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
     let d := (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum : Int) +
       2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)
     2 * R ≤ (if usePosition then 56 else 66) * d ∧
-      (usePosition = true → 1 ≤ d → R ≤ 28 * d - 1 ∧ R ≤ 29 * d - 9 ∧
+      (usePosition = true → 1 ≤ d → R ≤ 28 * d - 2 ∧ R ≤ 29 * d - 9 ∧
         R ≤ 30 * d - 13) := by
   let ms := searchOrder.map (placedBothCount (K := K) basis)
   let m := placedActiveCount basis
@@ -1916,6 +2624,26 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
     rw [hpos] at hbound''
     have hd1 : (1 : Int) ≤ (n₁ : Int) + 2 * (ms.sum : Int) := by omega
     exact positional_arithmetic30 hprof m n₁ q hm hq R hbound'' hd1
+  have hboundP := placed_centered_residual_le_mixed_profile_of_penalty_identityP
+    (K := K) basis
+  have hboundP' := hboundP
+  change R ≤ -(m : Int) + scoreP q (fun _ => 0) 0 searchOrder ms +
+      ((ms.sum * (2 * m - (n₁ + ms.sum)) : Nat) : Int) +
+      ((18 * n₁ : Nat) : Int) at hboundP'
+  have hcombined : (1 : Int) ≤ (n₁ : Int) + 2 * (ms.sum : Int) →
+      usePosition = true → R ≤ 28 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 2 ∧
+        R ≤ 29 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 9 ∧
+        R ≤ 30 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 13 := by
+    intro hd1 _hpos
+    have hboundP'' : R ≤ -(m : Int) + scoreP q (fun _ => 0) 0 searchOrder ms +
+        (ms.sum : Int) * q + 18 * (n₁ : Int) := by
+      have hqeq : (2 * m - (n₁ + ms.sum) : Nat) = q := by omega
+      rw [hqeq] at hboundP'
+      have hcast : ((ms.sum * q : Nat) : Int) = (ms.sum : Int) * (q : Int) := by
+        rw [Nat.cast_mul]
+      rw [hcast, h18] at hboundP'
+      exact hboundP'
+    exact combined_arithmetic hprof m n₁ q hm hq R hboundP'' hd1
   have hcastn₁ : (n₁ : Int) =
       ((stepsAfter K [] (placed basis)).map
         fun s => (s.kind.singleBit : Int)).sum := by
@@ -1924,7 +2652,7 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
     | nil => rfl
     | cons s ss ih => simp [ih]
   rw [← hcastn₁]
-  exact ⟨hmixed.1, fun hpos hd => ⟨(hmixed.2 hpos hd).1, (hmixed.2 hpos hd).2, h30 hd hpos⟩⟩
+  exact ⟨hmixed.1, fun hpos hd => ⟨(hcombined hd hpos).1, (hcombined hd hpos).2.1, (hcombined hd hpos).2.2⟩⟩
 
 set_option maxHeartbeats 2000000 in
 theorem placed_residual_constant_33 (basis : Pair → Option (V × V)) :
@@ -2054,7 +2782,22 @@ theorem placed_nondirect_exponent_transfer_27
         (-2 * (placedActiveCount basis : Int) +
           ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
       -D + 27 := by
-  exact exponent_transfer_27 D _ _ hD hd
+  have h28 := ((placed_residual_constant (K := K) basis true).2 rfl hd).1
+  exact exponent_transfer_27 D _ _ hD hd (by linarith)
+
+theorem placed_nondirect_exponent_transfer_26
+    (basis : Pair → Option (V × V)) (D : Int) (hD : 28 ≤ D)
+    (hd : 1 ≤
+      (((stepsAfter K [] (placed basis)).map
+        fun s => s.kind.singleBit).sum : Int) +
+        2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) :
+    -D * ((((stepsAfter K [] (placed basis)).map
+      fun s => s.kind.singleBit).sum : Int) +
+      2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) +
+        (-2 * (placedActiveCount basis : Int) +
+          ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
+      -D + 26 := by
+  exact exponent_transfer_26 D _ _ hD hd
     ((placed_residual_constant (K := K) basis true).2 rfl hd).1
 
 theorem placed_nondirect_exponent_transfer_17
