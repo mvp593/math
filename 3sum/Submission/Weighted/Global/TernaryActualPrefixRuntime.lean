@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184743502419752736278 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184742863492797424878 bound. See the third-party attribution in README.md.
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -511,12 +511,12 @@ theorem wanted_entries_cap {p m F j : ℕ} [Fact p.Prime]
   intro x
   simpa using WeightedGlobalGoodOutputCatalog.localBucket_cap maps τ x
 
-def localFactor (m : ℕ) : ℕ :=17+2*WeightedGlobalPartitionCount.partitionLoss (23797661802468177*m) (2929298583414071*m)
+def localFactor (m : ℕ) : ℕ :=17+2*WeightedGlobalPartitionCount.partitionLoss (23797662660252777*m) (2929298228915671*m)
 
 theorem local_factor_polynomial (m : ℕ) : localFactor m≤19*(fixedLength m+1)^3 :=by
-  have h1 : 2*(23797661802468177*m)+1≤fixedLength m+1:=by unfold fixedLength; omega
-  have h2 : 3*(2929298583414071*m)+1≤fixedLength m+1:=by unfold fixedLength; omega
-  have h3 : 2*(2929298583414071*m)+1≤fixedLength m+1:=by unfold fixedLength; omega
+  have h1 : 2*(23797662660252777*m)+1≤fixedLength m+1:=by unfold fixedLength; omega
+  have h2 : 3*(2929298228915671*m)+1≤fixedLength m+1:=by unfold fixedLength; omega
+  have h3 : 2*(2929298228915671*m)+1≤fixedLength m+1:=by unfold fixedLength; omega
   have hh:=Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
   have hpow : 1≤(fixedLength m+1)^3:=Nat.one_le_pow _ _ (by omega)
   unfold localFactor WeightedGlobalPartitionCount.partitionLoss
@@ -535,7 +535,7 @@ theorem wanted_native_count {K k b m n j F carries : ℕ}
       (carries:ℝ)*(n:ℝ)*((nativePrime K m:ℝ)/(partitionCap m:ℝ))^j*(nativeFactor K k b m:ℝ)^j :=by
   let P:=nativePrime K m
   let τ:=WeightedGlobalCoverCapParameters.rawThreshold P (WeightedGlobalCoverCapParameters.sourceCap m P) k
-  let loss:=WeightedGlobalPartitionCount.partitionLoss (23797661802468177*m) (2929298583414071*m)
+  let loss:=WeightedGlobalPartitionCount.partitionLoss (23797662660252777*m) (2929298228915671*m)
   have hτ : 0<τ:=WeightedGlobalCoverCapParameters.rawThreshold_pos _ _ _
   have hcap:=WeightedGlobalGoodOutputCatalog.cap_real_le_native (m:=m) (p:=P) τ hτ
     (nativePrime_base_lower hK m)

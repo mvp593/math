@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184743502419752736278 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184742863492797424878 bound. See the third-party attribution in README.md.
 -- Handwritten weighted budget bridge, generated from checked local contracts.
 import Submission.Weighted.PreparedBudget
 import Submission.Weighted.GlobalBank
@@ -381,9 +381,9 @@ theorem all_prefix_time_bound {K k m b C A degree : ℕ}
   change _≤((A : ℝ)*D*(C : ℝ)^3)*R^(degree+4)*E
   exact htotal.trans_eq (by rw [pow_add]; ring)
 
-def frontendExponent : ℝ :=1920279408184743502419752736275/1000000000000000000000000000000
+def frontendExponent : ℝ :=1920279408184742863492797424875/1000000000000000000000000000000
 
-theorem frontend_margin : targetExponent-frontendExponent=(177497580247263725/1000000000000000000000000000000 : ℝ) := by
+theorem frontend_margin : targetExponent-frontendExponent=(178136507202575125/1000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent,frontendExponent]
 
 theorem principal_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000000000≤K) (c d : ℕ)
