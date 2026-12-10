@@ -1,8 +1,8 @@
 # Deterministic integer 3SUM
 
 The Lean theorem `Race.bound` proves the Big O Speedrun word-RAM bound
-$O(n^{1.920279408184742858267075504420})$. The exact exponent is
-`96013970409237142913353775221/50000000000000000000000000000` (= $1.920279408184742858267075504420$). This improves the previous published exponent $1.920279408184742863492797424878$ by $2612860960229/500000000000000000000000000000\approx5.23\times10^{-18}$.
+$O(n^{1.920279408184742855312518188851})$. The exact exponent is
+`1920279408184742855312518188851/1000000000000000000000000000000` (= $1.920279408184742855312518188851$). This improves the previous published exponent $1.920279408184742858267075504420$ by $2954557315569/1000000000000000000000000000000\approx2.95\times10^{-18}$.
 Max Petersen tightened the weighted bank and query estimates and carried the
 new margins through the deterministic solver's running-time proof.
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
@@ -63,7 +63,7 @@ copyright notices and source credits are retained.
 This staging notice does not assign a new author, copyright owner,
 or license to any additional project source.
 
-Changes for the 1.920279408184742858267075504420 bound
+Changes for the 1.920279408184742855312518188851 bound
 =================================================
 Submission.lean exports the refined Race.bound. The following inherited
 files were modified to tighten the weighted runtime estimates and margins.

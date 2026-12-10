@@ -11,12 +11,12 @@ open TernaryJointType WeightedBankEnumeration
 
 def fixedLength (m : ℕ) : ℕ := 300000000000000000*m
 def fixedPi (m : ℕ) : DigitType :=
-  ![243616779992747433*m,47595325320505554*m,8787894686747013*m]
+  ![243616779804761123*m,47595325449840676*m,8787894745398201*m]
 def fixedAlpha (m : ℕ) : DigitType :=
-  ![270343740881915881*m,26726960889168448*m,2929298228915671*m]
-def sourceRank (m : ℕ) : ℕ := 32585557346999790*m
-def bankCut (m : ℕ) : ℕ := 83713594151307284768*m
-def dropBudget (m : ℕ) : ℕ := 5523237654151634278*m
+  ![270343740778147528*m,26726960973386405*m,2929298248466067*m]
+def sourceRank (m : ℕ) : ℕ := 32585557470318539*m
+def bankCut (m : ℕ) : ℕ := 83713594464237335690*m
+def dropBudget (m : ℕ) : ℕ := 5523237678985620494*m
 def treeBudget (m : ℕ) : ℕ := dropBudget m+2739
 
 theorem fixedPi_total (m : ℕ) : ∑ d : Fin 3, fixedPi m d = fixedLength m := by
