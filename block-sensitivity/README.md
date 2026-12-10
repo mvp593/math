@@ -1,14 +1,19 @@
-# Block sensitivity vs. sensitivity: exponent 2.144
+# Block sensitivity vs. sensitivity: exponent 3201/1493
 
-This package formalizes Boolean functions separating block sensitivity from
-sensitivity: for every constant `C` there is a nonconstant `f` with
-`bs(f) > C * s(f)^2` (upstream), and the target is a family with
-`s(f)^2.144 ≤ bs(f, 0)` at the all-false input and unbounded block sensitivity.
+`BlockSensitivity.bound_3201_1493` proves that a family of total Boolean
+functions satisfies `s(f)^(3201/1493) ≤ bs(f, 0)` at the all-false input,
+with block sensitivity tending to infinity. The exponent is approximately
+2.144005358, strictly above 2.144. The proof uses the existing ten-stage
+cycle but checks the stronger power inequality `R^3201 < B^1493` between
+its sensitivity and block-sensitivity growth factors. The campaign form is
+`Coupled2144B.SensitivityCampaign.reach_3201_1493`.
 
 ## Files
 
-- `Submission.lean` — entry point; re-exports the upstream baseline theorem.
+- `Submission.lean` — entry point.
 - `Submission/Statement.lean` — the `Bound alpha` statement form.
+- `Submission/Campaign2144/Improved.lean` — stronger power comparison and
+  all-false bound, using the stages in `Reach2144.lean`.
 - `Submission/OAI/Combinatorics/Sensitivity/` — verbatim copy (only import paths
   rewritten `OAI.` → `Submission.OAI.`) of the minimal import closure of upstream
   `OAI.Combinatorics.Sensitivity.Main` from openai/math (51 files, no changes to
