@@ -19,11 +19,11 @@ namespace TightCorner
 open Finset
 
 def kappa : ℕ := 165
-def phases : ℕ := 16777216
+def phases : ℕ := 33554432
 def rho : ℚ := 93 / 256
 def h : ℚ := 3 / 4
 def t : ℚ := 46 / 2 ^ 18
-def theta : ℚ := 268435535 / 268435456
+def theta : ℚ := 536870991 / 536870912
 def mu : ℚ := 105 / 8
 def nu : ℚ := 113 / 8
 def u : ℚ := 29 / 24807
@@ -84,12 +84,12 @@ theorem binom_partial {y : ℚ} (hy : 0 ≤ y) {n K : ℕ} (hK : K ≤ n) :
   intro k _
   simp
 
-theorem base_gt_1394211 : (1394211 / 10000 : ℚ) < B := by
-  have hBdef : B = (268435535 / 268435456 : ℚ) ^ 16777216 := rfl
+theorem base_gt_13942120 : (13942120 / 100000 : ℚ) < B := by
+  have hBdef : B = (536870991 / 536870912 : ℚ) ^ 33554432 := rfl
   rw [hBdef]
-  have hx : (0 : ℚ) ≤ 79 / 268435456 := by norm_num
-  have h1 : (268435535 / 268435456 : ℚ) = 1 + 79 / 268435456 := by norm_num
-  have hblock : (∑ k ∈ range 7, (79 / 268435456 : ℚ) ^ k * (Nat.choose 4096 k : ℚ)) ≤ (1 + 79 / 268435456) ^ 4096 :=
+  have hx : (0 : ℚ) ≤ 79 / 536870912 := by norm_num
+  have h1 : (536870991 / 536870912 : ℚ) = 1 + 79 / 536870912 := by norm_num
+  have hblock : (∑ k ∈ range 7, (79 / 536870912 : ℚ) ^ k * (Nat.choose 4096 k : ℚ)) ≤ (1 + 79 / 536870912) ^ 4096 :=
     binom_partial hx (by norm_num)
   have hc0 : Nat.choose 4096 0 = 1 := by decide
   have hc1 : Nat.choose 4096 1 = 4096 := by decide
@@ -98,46 +98,42 @@ theorem base_gt_1394211 : (1394211 / 10000 : ℚ) < B := by
   have hc4 : Nat.choose 4096 4 = 11710951848960 := by decide
   have hc5 : Nat.choose 4096 5 = 9584242993188864 := by decide
   have hc6 : Nat.choose 4096 6 = 6534856347522607104 := by decide
-  have hs1c : (1 + 42438369210 / 35184372088832 : ℚ) ≤ ∑ k ∈ range 7, (79 / 268435456 : ℚ) ^ k * (Nat.choose 4096 k : ℚ) := by
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hc0, hc1, hc2, hc3, hc4, hc5, hc6]
+  have hs1c : (1 + 10606395765 / 17592186044416 : ℚ) ≤ ∑ k ∈ range 7, (79 / 536870912 : ℚ) ^ k * (Nat.choose 4096 k : ℚ) := by
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hc0, hc1, hc2, hc3, hc4, hc5, hc6]
     norm_num
-  have hfact : (16777216 : ℕ) = 4096 * 4096 := by norm_num
+  have hfact : (33554432 : ℕ) = 4096 * 8192 := by norm_num
   rw [h1, hfact, pow_mul]
-  have h2 := binom_partial (show (0 : ℚ) ≤ 42438369210 / 35184372088832 by norm_num) (n := 4096) (K := 19) (by norm_num)
-  have hd0 : Nat.choose 4096 0 = 1 := hc0
-  have hd1 : Nat.choose 4096 1 = 4096 := hc1
-  have hd2 : Nat.choose 4096 2 = 8386560 := hc2
-  have hd3 : Nat.choose 4096 3 = 11444858880 := hc3
-  have hd4 : Nat.choose 4096 4 = 11710951848960 := hc4
-  have hd5 : Nat.choose 4096 5 = 9584242993188864 := hc5
-  have hd6 : Nat.choose 4096 6 = 6534856347522607104 := hc6
-  have hd7 : Nat.choose 4096 7 = 3818223208766780436480 := by decide
-  have hd8 : Nat.choose 4096 8 = 1951589337580920650595840 := by decide
-  have hd9 : Nat.choose 4096 9 = 886455245781200402181754880 := by decide
-  have hd10 : Nat.choose 4096 10 = 362294258950776604371683219456 := by decide
-  have hd11 : Nat.choose 4096 11 = 134575849279352109587517966790656 := by decide
-  have hd12 : Nat.choose 4096 12 = 45811862025512780638750907861652480 := by decide
-  have hd13 : Nat.choose 4096 13 = 14391972654784168932973746746691440640 := by decide
-  have hd14 : Nat.choose 4096 14 = 4197316024963125839523700569052939438080 := by decide
-  have hd15 : Nat.choose 4096 15 = 1142229600926631978462383048191606585749504 := by decide
-  have hd16 : Nat.choose 4096 16 = 291339937586349069006561576229371654777732864 := by decide
-  have hd17 : Nat.choose 4096 17 = 69921585020723776561574778295049197146655887360 := by decide
-  have hd18 : Nat.choose 4096 18 = 15845008072196238033036862259194759731178298030080 := by decide
-  have hd19 : Nat.choose 4096 19 = 3400839100969276773617069699631380535986584177192960 := by decide
-  have hlevel2 : (1394211 / 10000 : ℚ) < ∑ j ∈ range 20, (42438369210 / 35184372088832 : ℚ) ^ j * (Nat.choose 4096 j : ℚ) := by
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11, hd12,
-        hd13, hd14, hd15, hd16, hd17, hd18, hd19]
+  have h2 := binom_partial (show (0 : ℚ) ≤ 10606395765 / 17592186044416 by norm_num) (n := 8192) (K := 21) (by norm_num)
+  have hd0 : Nat.choose 8192 0 = 1 := by decide
+  have hd1 : Nat.choose 8192 1 = 8192 := by decide
+  have hd2 : Nat.choose 8192 2 = 33550336 := by decide
+  have hd3 : Nat.choose 8192 3 = 91592417280 := by decide
+  have hd4 : Nat.choose 8192 4 = 187512576276480 := by decide
+  have hd5 : Nat.choose 8192 5 = 307070594910363648 := by decide
+  have hd6 : Nat.choose 8192 6 = 418997826755191197696 := by decide
+  have hd7 : Nat.choose 8192 7 = 489988029973999306334208 := by decide
+  have hd8 : Nat.choose 8192 8 = 501319003167148040293186560 := by decide
+  have hd9 : Nat.choose 8192 9 = 455866080213326617973270978560 := by decide
+  have hd10 : Nat.choose 8192 10 = 373035213438565171487527641755648 := by decide
+  have hd11 : Nat.choose 8192 11 = 277470374214030930282813742258610176 := by decide
+  have hd12 : Nat.choose 8192 12 = 189165427620415586720308268784807487488 := by decide
+  have hd13 : Nat.choose 8192 13 = 119028707533461499951701664512286557511680 := by decide
+  have hd14 : Nat.choose 8192 14 = 69538271351155829150354851003285125277716480 := by decide
+  have hd15 : Nat.choose 8192 15 = 37912265540650158052773464766991050301411024896 := by decide
+  have hd16 : Nat.choose 8192 16 = 19375537207868521399845538837480363644664871910912 := by decide
+  have hd17 : Nat.choose 8192 17 = 9318493659501942997949242678543497244634117220212736 := by decide
+  have hd18 : Nat.choose 8192 18 = 4232149203690465778235281049838504998604661570846617600 := by decide
+  have hd19 : Nat.choose 8192 19 = 1820715136366624593226062489546312624136552825268434329600 := by decide
+  have hd20 : Nat.choose 8192 20 = 744035240476221140021830436353100653853402312045945688791040 := by decide
+  have hd21 : Nat.choose 8192 21 = 289535999293889483631352301232263740156666842573308008038113280 := by decide
+  have hlevel2 : (13942120 / 100000 : ℚ) < ∑ j ∈ range 22, (10606395765 / 17592186044416 : ℚ) ^ j * (Nat.choose 8192 j : ℚ) := by
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11, hd12, hd13, hd14, hd15, hd16, hd17, hd18, hd19, hd20, hd21]
     norm_num
   refine lt_of_lt_of_le hlevel2 (le_trans h2 ?_)
-  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 42438369210 / 35184372088832)
+  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 10606395765 / 17592186044416)
   refine le_trans hs1c hblock
 
-theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 1394211 / 10000 by norm_num) base_gt_1394211
+theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 13942120 / 100000 by norm_num) base_gt_13942120
 theorem phase_denominator : phases * (theta - 1) = 79 / 16 := by decide +kernel
 theorem generator_power : A ^ 8 * p ^ 105 < (u * v) ^ 8 := by decide +kernel
 theorem witness_power : (1 - p) ^ 8 * p ^ 113 < (w * v) ^ 8 := by decide +kernel
@@ -162,7 +158,7 @@ theorem parameter_domains :
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
     rho = 93 / 2 ^ 8 ∧ h = 3 / 2 ^ 2 ∧ t = 46 / 2 ^ 18 ∧ 1 - t = 262098 / 2 ^ 18 ∧
-    (8 + 2 + 2 * 18 + 1) * n + (24 + 2 + 1) = 47 * n + 27 := by
+    (8 + 2 + 2 * 18 + 1) * n + (25 + 1 + 1) = 47 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
 
