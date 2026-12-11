@@ -220,6 +220,20 @@ theorem rotating_breakpoint_factorization_1000000 (D : ℕ) (hD : 0 < D) (u v : 
   exact A.truncatedBreakpoints_determine_label _ u v hx hy hs
 
 
+theorem rotating_breakpoint_factorization_10000000 (D : ℕ) (hD : 0 < D) (u v : ℝ)
+    (huv : u ≤ v) (hlen : v - u ≤ 4 * A.H) :
+    ∃ B : Finset ℝ, B.card ≤ 160000004 * D ∧
+      ∀ x y : ℝ, u ≤ x ∧ x ≤ v → u ≤ y ∧ y ≤ v →
+        (∀ b ∈ B, ternarySign (x - b) = ternarySign (y - b)) →
+        A.truncatedLabel (1 / (10000000 * (D : ℝ))) x =
+          A.truncatedLabel (1 / (10000000 * (D : ℝ))) y := by
+  refine ⟨A.truncatedBreakpoints (1 / (10000000 * (D : ℝ))) u v,
+    A.truncatedBreakpoints_card_10000000 D hD u v huv hlen, ?_⟩
+  intro x y hx hy hs
+  exact A.truncatedBreakpoints_determine_label _ u v hx hy hs
+
+
+
 end AdaptiveMesh
 end QuantitativeVanDerWaerden
 
