@@ -38,9 +38,9 @@ theorem eventually_oneNinth_mesh_third_family_incidence :
   have hmargin' := hmargin (2 * k) s.D h0pos h0le (by
     have hk3 : 3 ≤ k := s.k_lower
     have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
-    have hpow : 1 ≤ (k : ℝ) ^ (52428799 / 104857600 : ℝ) :=
+    have hpow : 1 ≤ (k : ℝ) ^ (104857599 / 209715200 : ℝ) :=
       Real.one_le_rpow hk1 (by norm_num)
-    have hceil : (s.D : ℝ) < (k : ℝ) ^ (52428799 / 104857600 : ℝ) + 1 := by
+    have hceil : (s.D : ℝ) < (k : ℝ) ^ (104857599 / 209715200 : ℝ) + 1 := by
       rw [s.hD]
       exact Nat.ceil_lt_add_one (Real.rpow_nonneg (Nat.cast_nonneg k) _)
     linarith)
