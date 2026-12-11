@@ -99,14 +99,14 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
       (univ.filter (fun a => groupLabel U a ∈ Y))) (chenFocalRoleEvent b)
   let err := fun x : ChenGroupDraw n => E x.2 (focalCoordinates U x.1).2 (focalCoordinates U x.1).1
   have each (s : (Fin n → Fin 18 → Bool) × Bool) (o : {e // e ∉ U} → ChenDCSeed) :
-      uniformAverage (E s o) ≤ ((u : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
+      uniformAverage (E s o) ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
     dsimp only [E]
     generalize hbase : masks (chenFocalSeed (groupDrawTop H s) U o b₀) = base
     rw [← focal_card hY]
     exact chen_fixed_family_mean M hE fallback _ _ (groupLabel U) (groupLabel_inj U)
       (Finset.univ.filter (fun a => groupLabel U a ∈ Y))
-  have htail : uniformAverage err ≤ ((u : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
-    let rhs := ((u : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ)
+  have htail : uniformAverage err ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
+    let rhs := ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ)
     have h := uniformAverage_adaptive_focal_bound (fun _ : (Fin n → Fin 18 → Bool) × Bool => U)
       (fun x s => E s (focalCoordinates U x).2 (focalCoordinates U x).1) (fun _ => rhs) (by
         intro s o

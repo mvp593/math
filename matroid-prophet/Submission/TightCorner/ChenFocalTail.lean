@@ -13,7 +13,7 @@ theorem chen_fixed_family_mean {n k : ℕ} {a : ℤ} {e : Fin 2}
     (F : ℤ → Set (Fin n)) (L : ParityWindow a e → Set (Fin n))
     (label : Fin k → Fin n) (hl : Function.Injective label) (Y : Finset (Fin k)) :
     uniformAverage (fun b => chenResidualExcess (chenFixedRoleFamily M F L label Y)
-      (chenFocalRoleEvent b)) ≤ ((u : ℝ) * k + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
+      (chenFocalRoleEvent b)) ≤ ((alpha : ℝ) * k + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
   obtain ⟨vfun, cfun, ha⟩ := chenFixedRoleFamily_affine M hE fallback F L label hl Y
   refine chen_frozen_family_mean Y _ (chen_frozen_family_tail Y _ ?_ vfun cfun ha)
   intro r R hR

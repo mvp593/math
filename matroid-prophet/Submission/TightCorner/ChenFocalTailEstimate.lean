@@ -41,7 +41,7 @@ theorem chen_frozen_family_tail {k : ℕ} (Y : Finset (Fin k))
     (∫ b, if x < chenResidualExcess Q
       (chenFocalRoleEvent (recordDCLayoutEquiv k (recordSeedEquiv k b)).1)
         then (1 : ℝ) else 0 ∂recordFairSeedMeasure k) ≤
-      Real.exp (-(d : ℝ) * x + (u : ℝ) * k + (bY : ℝ) * Y.card) := by
+      Real.exp (-(d : ℝ) * x + (alpha : ℝ) * k + (bY : ℝ) * Y.card) := by
   classical
   have hbound := recordFairSeed_six_role_affine_event_bound_filter_excess k Y Q x hx
     (by intro r R hR; first | exact (hvalid r R hR).1 | intro _; exact (hvalid r R hR).1)
@@ -81,15 +81,15 @@ theorem chen_frozen_family_mean {k : ℕ} (Y : Finset (Fin k))
       (∫ b, if x < chenResidualExcess Q
         (chenFocalRoleEvent (recordDCLayoutEquiv k (recordSeedEquiv k b)).1)
           then (1 : ℝ) else 0 ∂recordFairSeedMeasure k) ≤
-        Real.exp (-(d : ℝ) * x + (u : ℝ) * k + (bY : ℝ) * Y.card)) :
+        Real.exp (-(d : ℝ) * x + (alpha : ℝ) * k + (bY : ℝ) * Y.card)) :
     uniformAverage (fun b => chenResidualExcess Q (chenFocalRoleEvent b)) ≤
-      ((u : ℝ) * k + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
+      ((alpha : ℝ) * k + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
   classical
   rw [uniformAverage_dc_eq_recordFairSeed]
   apply integral_le_of_exponential_indicator_tail Integrable.of_finite (measurable_of_countable _)
     (by norm_num [d]) (by
-      have hu : 0 ≤ (u : ℝ) := by norm_num [u]
-      have hbY : 0 ≤ (bY : ℝ) := by norm_num [bY, u, w, v, rho]
+      have hu : 0 ≤ (alpha : ℝ) := by norm_num [alpha, u]
+      have hbY : 0 ≤ (bY : ℝ) := by norm_num [bY, cub, u, w, v, rho]
       positivity)
   intro x hx
   rw [← add_assoc]

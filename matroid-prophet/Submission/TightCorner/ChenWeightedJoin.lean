@@ -44,7 +44,7 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
   have hβ : 0 ≤ β := div_nonneg (sub_pos.mpr hB).le hB0.le
   have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [t, K, kappa, nu]
   have hγ : 0 ≤ (gamma : ℝ) := by exact_mod_cast gamma_pos.le
-  have h₁ : 0 ≤ c₁ := by dsimp [c₁]; norm_num [epsilon, mu, rho, kappa, u, d, K, nu, t]
+  have h₁ : 0 ≤ c₁ := by dsimp [c₁]; norm_num [epsilon, alpha, cub, mu, rho, kappa, u, d, K, nu, t]
   have h₂ : 0 ≤ c₂ := by dsimp [c₂]; norm_num [K, kappa, nu, rho, t]
   have h₀ : 0 ≤ (a0 : ℝ) := by norm_num [a0, d]
   have hp (i : ℤ) : 0 ≤ powB i := (zpow_pos hB0 i).le
