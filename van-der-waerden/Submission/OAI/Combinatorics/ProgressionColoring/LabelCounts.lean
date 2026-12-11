@@ -151,6 +151,33 @@ theorem anchored_polynomial_estimate (D h : ℕ) (hD : 0 < D) (hh : 0 < h) :
       rw [h₁, h₂, mul_pow 16005 (D * h)]
     _ = (16005 * D * h) ^ (14 * D) := by rw [Nat.mul_assoc]
 
+/-- The polynomial estimate with the `160004 * D * h` breakpoint base. -/
+theorem anchored_polynomial_estimate_10000 (D h : ℕ) (hD : 0 < D) (hh : 0 < h) :
+    h ^ (D + 1) * (16 * (160004 * D * h + 1) ^ 6) ^ (2 * D) ≤
+      (160005 * D * h) ^ (14 * D) := by
+  have hDh : 0 < D * h := Nat.mul_pos hD hh
+  have hbase : 160004 * D * h + 1 ≤ 160005 * (D * h) := by nlinarith
+  have hscalar : 16 * (160004 * D * h + 1) ^ 6 ≤ 160005 ^ 7 * (D * h) ^ 6 := by
+    calc
+      _ ≤ 160005 * (160005 * (D * h)) ^ 6 :=
+        Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left hbase 6)
+      _ = 160005 ^ 7 * (D * h) ^ 6 := by ring
+  have hanchor : h ^ (D + 1) ≤ (D * h) ^ (2 * D) := by
+    calc
+      _ ≤ (D * h) ^ (D + 1) := Nat.pow_le_pow_left (by nlinarith) _
+      _ ≤ (D * h) ^ (2 * D) := Nat.pow_le_pow_right hDh (by omega)
+  calc
+    _ ≤ (D * h) ^ (2 * D) * (160005 ^ 7 * (D * h) ^ 6) ^ (2 * D) :=
+      Nat.mul_le_mul hanchor (Nat.pow_le_pow_left hscalar _)
+    _ = 160005 ^ (7 * (2 * D)) * (D * h) ^ (2 * D + 6 * (2 * D)) := by
+      rw [mul_pow (160005 ^ 7) ((D * h) ^ 6), ← pow_mul, ← pow_mul,
+        mul_left_comm, ← pow_add]
+    _ = (160005 * (D * h)) ^ (14 * D) := by
+      have h₁ : 7 * (2 * D) = 14 * D := by omega
+      have h₂ : 2 * D + 6 * (2 * D) = 14 * D := by omega
+      rw [h₁, h₂, mul_pow 160005 (D * h)]
+    _ = (160005 * D * h) ^ (14 * D) := by rw [Nat.mul_assoc]
+
 end QuantitativeVanDerWaerden
 
 end OAI

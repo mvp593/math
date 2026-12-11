@@ -182,7 +182,7 @@ theorem eventually_oneNinth_sharp_word_log_small :
 theorem eventually_oneNinth_sharp_local_budget :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ s : OneNinthPrimeScale k,
       (∑ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
-        (((16005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
+        (((160005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
           Real.exp (-(h : ℝ) / 85899345920000)) ≤ 1 / (8 * k) := by
   have hdecay := Scaling.tendsto_rpow_mul_exp_neg_rpow
     (a := 2) (b := 1 / 171798691840000) (t := 819199 / 1638400) (by norm_num) (by norm_num)
@@ -198,10 +198,10 @@ theorem eventually_oneNinth_sharp_local_budget :
   have hlog1 := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
       (eventually_ge_atTop (1 : ℝ))
-  filter_upwards [htail, hlog, hlog1, Filter.eventually_ge_atTop (64020 : ℕ),
+  filter_upwards [htail, hlog, hlog1, Filter.eventually_ge_atTop (640200 : ℕ),
       OneNinthPrimeScale.eventually_dimension_le_k] with k htail hlog hlog1 hk hD
   intro s
-  have hkR : (64020 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (640200 : ℝ) ≤ k := by exact_mod_cast hk
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
   have hlogk : 7215545057280000 ≤ Real.log (k : ℝ) := by simpa using hlog
   have hlogk1 : 1 ≤ Real.log (k : ℝ) := by simpa using hlog1
@@ -225,7 +225,7 @@ theorem eventually_oneNinth_sharp_local_budget :
   have hscalePos : (0 : ℝ) < shortRunCodeScale k :=
     lt_of_lt_of_le (Real.rpow_pos_of_pos (by exact_mod_cast (by omega : 0 < k)) _) hscalePow
   have hlocalTerm : ∀ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
-      (((16005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
+      (((160005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
         Real.exp (-(h : ℝ) / 85899345920000) ≤ Real.exp (-(h : ℝ) / 171798691840000) := by
     intro h hh
     have hh' := Finset.mem_Ioc.mp hh
@@ -239,21 +239,21 @@ theorem eventually_oneNinth_sharp_local_budget :
     have hhPos : (0 : ℝ) < h := by
       have hhlo : (shortRunCodeScale k : ℝ) < h := by exact_mod_cast hh'.1
       linarith
-    have hbasePos : (0 : ℝ) < 16005 * s.D * h := by positivity
-    have hbaseUpper : (16005 * (s.D : ℝ) * h : ℝ) ≤ 64020 * (k : ℝ) ^ 2 := by
+    have hbasePos : (0 : ℝ) < 160005 * s.D * h := by positivity
+    have hbaseUpper : (160005 * (s.D : ℝ) * h : ℝ) ≤ 640200 * (k : ℝ) ^ 2 := by
       have hhR : (h : ℝ) ≤ 2 * k := hhUpper
       calc
-        _ ≤ 16005 * (k : ℝ) * (2 * k) := by gcongr
-        _ = 32010 * (k : ℝ) ^ 2 := by ring
-        _ ≤ 64020 * (k : ℝ) ^ 2 := by nlinarith [sq_nonneg (k : ℝ)]
-    have hlogBase : Real.log (16005 * (s.D : ℝ) * h) ≤ 3 * Real.log k := by
-      have hupper : 16005 * (s.D : ℝ) * h ≤ 64020 * (k : ℝ) ^ 2 := hbaseUpper
-      have hlogk64020 : Real.log 64020 ≤ Real.log k :=
+        _ ≤ 160005 * (k : ℝ) * (2 * k) := by gcongr
+        _ = 320010 * (k : ℝ) ^ 2 := by ring
+        _ ≤ 640200 * (k : ℝ) ^ 2 := by nlinarith [sq_nonneg (k : ℝ)]
+    have hlogBase : Real.log (160005 * (s.D : ℝ) * h) ≤ 3 * Real.log k := by
+      have hupper : 160005 * (s.D : ℝ) * h ≤ 640200 * (k : ℝ) ^ 2 := hbaseUpper
+      have hlogk640200 : Real.log 640200 ≤ Real.log k :=
         Real.log_le_log (by norm_num) hkR
       calc
-        _ ≤ Real.log (64020 * (k : ℝ) ^ 2) := Real.log_le_log hbasePos hupper
-        _ = Real.log 64020 + 2 * Real.log k := by
-          rw [Real.log_mul (by norm_num : (64020 : ℝ) ≠ 0)
+        _ ≤ Real.log (640200 * (k : ℝ) ^ 2) := Real.log_le_log hbasePos hupper
+        _ = Real.log 640200 + 2 * Real.log k := by
+          rw [Real.log_mul (by norm_num : (640200 : ℝ) ≠ 0)
             (by positivity : (k : ℝ) ^ 2 ≠ 0), Real.log_pow]
           norm_num
         _ ≤ 3 * Real.log k := by linarith
@@ -264,13 +264,13 @@ theorem eventually_oneNinth_sharp_local_budget :
     have hlogFactor : 42 * Real.log k ≤ (Real.log k) ^ 2 / 171798691840000 := by
       have h := hlogk
       nlinarith
-    have hcount : (14 * (s.D : ℝ)) * Real.log (16005 * (s.D : ℝ) * h) ≤
+    have hcount : (14 * (s.D : ℝ)) * Real.log (160005 * (s.D : ℝ) * h) ≤
         (h : ℝ) / 171798691840000 := by
       calc
         _ ≤ 42 * (s.D : ℝ) * Real.log k := by
           have hc : 0 ≤ (14 : ℝ) * (s.D : ℝ) := by positivity
           calc
-            _ = (14 * (s.D : ℝ)) * Real.log (16005 * (s.D : ℝ) * h) := by ring
+            _ = (14 * (s.D : ℝ)) * Real.log (160005 * (s.D : ℝ) * h) := by ring
             _ ≤ (14 * (s.D : ℝ)) * (3 * Real.log k) :=
               mul_le_mul_of_nonneg_left hlogBase hc
             _ = _ := by ring
@@ -283,14 +283,14 @@ theorem eventually_oneNinth_sharp_local_budget :
             _ = ((s.D : ℝ) * (Real.log k) ^ 2) / 171798691840000 := by ring
             _ ≤ (h : ℝ) / 171798691840000 :=
               (div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 171798691840000)).2 hhh
-    have hpowcast : (((16005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) =
-        (16005 * (s.D : ℝ) * h) ^ ((14 * s.D : ℕ) : ℝ) := by
+    have hpowcast : (((160005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) =
+        (160005 * (s.D : ℝ) * h) ^ ((14 * s.D : ℕ) : ℝ) := by
       rw [Nat.cast_pow, ← Real.rpow_natCast]
       norm_num [Nat.cast_mul]
     rw [hpowcast, Real.rpow_def_of_pos hbasePos, ← Real.exp_add]
     apply Real.exp_le_exp.mpr
     calc
-      _ = (14 * (s.D : ℝ)) * Real.log (16005 * (s.D : ℝ) * h) -
+      _ = (14 * (s.D : ℝ)) * Real.log (160005 * (s.D : ℝ) * h) -
           (h : ℝ) / 85899345920000 := by norm_num [Nat.cast_mul]; ring
       _ ≤ -(h : ℝ) / 171798691840000 := by nlinarith [hcount]
   have hcard : (Finset.Ioc (shortRunCodeScale k) (2 * k)).card ≤ 2 * k := by
