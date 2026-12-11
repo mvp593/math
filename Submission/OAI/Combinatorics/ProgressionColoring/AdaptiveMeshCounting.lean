@@ -390,6 +390,22 @@ theorem truncatedBreakpoints_card_10000000 (D : ℕ) (hD : 0 < D) (u v : ℝ)
 
 
 
+theorem truncatedBreakpoints_card_100000000 (D : ℕ) (hD : 0 < D) (u v : ℝ)
+    (huv : u ≤ v) (hlen : v - u ≤ 4 * A.H) :
+    (A.truncatedBreakpoints (1 / (100000000 * (D : ℝ))) u v).card ≤ 1600000004 * D := by
+  have hDp : (0 : ℝ) < D := by exact_mod_cast hD
+  have hc := A.truncatedBreakpoints_card_bound (1 / (100000000 * (D : ℝ))) u v
+    (by positivity) huv hlen
+  have he : (16 : ℝ) / (1 / (100000000 * (D : ℝ))) = 1600000000 * D := by
+    field_simp
+    ring
+  rw [he] at hc
+  have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast hD
+  have hb : ((A.truncatedBreakpoints (1 / (100000000 * (D : ℝ))) u v).card : ℝ) ≤
+      1600000004 * D := by linarith
+  exact_mod_cast hb
+
+
 end AdaptiveMesh
 end QuantitativeVanDerWaerden
 
