@@ -1,5 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.Parameters
+import Submission.TightCorner.ChenResidualExcessM
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
 
@@ -15,19 +16,21 @@ private theorem realK_pos_group : 0 < (K : ℝ) := by norm_num [K, kappa, nu]
 with the exact coefficient `gamma`, without discarding the activation charge. -/
 theorem chen_group_rank_lower (y size sigma j0 j1 z zfull err : ℝ)
     (hsafe : (rho : ℝ) * y / 4 - j0 / 4 ≤ sigma)
-    (hcount : sigma + j0 / 4 ≤ (K : ℝ) * z + (mu : ℝ) * (j0 + j1) + err)
+    (hcount : sigma + j0 / 4 ≤ (K : ℝ) * z + (mGen : ℝ) * (j0 + j1) + err)
     (hdraw : (kappa : ℝ) * (j0 + j1) ≤ (rho : ℝ) * size)
     (htail : err ≤ ((alpha : ℝ) * size + (bY : ℝ) * y + 1) / (d : ℝ))
     (hz : z ≤ zfull) :
     ((gamma : ℝ) * y - (epsilon : ℝ) * size - (a0 : ℝ)) / (K : ℝ) ≤ zfull := by
   have hk : 0 < (kappa : ℝ) := by norm_num [kappa]
-  have hmu : 0 ≤ (mu : ℝ) := by norm_num [mu]
+  have hmu : 0 ≤ (mGen : ℝ) := by exact_mod_cast mGen_pos.le
   have hj : j0 + j1 ≤ ((rho : ℝ) * size) / (kappa : ℝ) :=
     (le_div_iff₀ hk).mpr (by simpa only [mul_comm] using hdraw)
   have hcharge := mul_le_mul_of_nonneg_left hj hmu
   have hzm := mul_le_mul_of_nonneg_left hz realK_pos_group.le
   apply (div_le_iff₀ realK_pos_group).mpr
-  rw [gamma, epsilon, a0]
+  have heps : (epsilon : ℝ) = (mGen : ℝ) * rho / kappa + alpha / d := by
+    exact_mod_cast epsilon_eq
+  rw [gamma, heps, a0]
   push_cast
   -- Normalize products and divisions, keeping the parameters symbolic.
   simp only [div_eq_mul_inv] at hcharge htail ⊢

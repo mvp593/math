@@ -1,5 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenGroupAccounting
+import Submission.TightCorner.ChenResidualExcessM
 import Submission.TightCorner.FocalAverage
 
 namespace TightCorner
@@ -10,7 +11,7 @@ theorem chen_projected_rank_mean {Ω : Type*} [Fintype Ω]
     (y size : ℝ) (sigma j₀ z zfull draw err : Ω → ℝ)
     (hsafe : (rho : ℝ) * y / 4 - uniformAverage j₀ / 4 ≤ uniformAverage sigma)
     (hresource : ∀ b, sigma b + j₀ b / 4 ≤ (K : ℝ) * z b +
-      (mu : ℝ) * (draw b / (kappa : ℝ)) + err b)
+      (mGen : ℝ) * (draw b / (kappa : ℝ)) + err b)
     (hdraw : uniformAverage draw = (rho : ℝ) * size)
     (htail : uniformAverage err ≤ ((alpha : ℝ) * size + (bY : ℝ) * y + 1) / (d : ℝ))
     (hz : ∀ b, z b ≤ zfull b) :

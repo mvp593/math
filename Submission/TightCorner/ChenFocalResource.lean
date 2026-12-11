@@ -32,7 +32,7 @@ theorem chen_focal_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
   classical
   intro a label Yloc Q err sigma j₀ z
   have hU : D h ⊆ (U : Set (Fin n)) := fun x hx => (Finset.mem_inter.mp (hD hx)).2
-  obtain ⟨r, R, hR, hgen, hw, hres, _, hbudget, hactivation, hwcard, hsafe⟩ :=
+  obtain ⟨G, r, R, hR, hgen, hw, hres, _, hbudget, hactivation, hwcard, hsafe, _⟩ :=
     chen_actual_focal_certificate M hE kappa (by norm_num [kappa]) D C T h U Y hYU hY hU
       (D h) Subset.rfl ε
   rw [hF, hL] at hR

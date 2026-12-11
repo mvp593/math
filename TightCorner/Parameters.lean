@@ -43,7 +43,10 @@ def cub (z : ℚ) : ℚ := z - z ^ 2 / 2 + z ^ 3 / 3
 def bY : ℚ := cub (((2 / 3) * u * (1 / p - 1) + w) / (1 + u)) + 2 * cub v
 def gamma : ℚ := rho / 4 - bY / d
 def a0 : ℚ := 1 / d
-def epsilon : ℚ := mu * rho / kappa + alpha / d
+-- `65/8` is `mGen = mu - 5` (see `ChenResidualExcessM.mGen`, which imports this
+-- file, so the literal is used here to avoid a cycle).  `epsilon_eq` in
+-- `ChenResidualExcessM` identifies `epsilon` with `mGen * rho / kappa + alpha / d`.
+def epsilon : ℚ := (65 / 8) * rho / kappa + alpha / d
 def loss (x : ℚ) : ℚ := epsilon + K * t / 2 + (K * t / 2 + K * rho / kappa) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
 def coeff (x : ℚ) : ℚ := (1 - t) * ((x - 1) / x) ^ 2 * t * slack x / (phases * (theta - 1) * K)

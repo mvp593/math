@@ -4,6 +4,7 @@ import Submission.TightCorner.ChenFocalTail
 import Submission.TightCorner.ChenRankMean
 import Submission.TightCorner.ChenMaskLaw
 import Submission.TightCorner.ChenRankPayoff
+import Submission.TightCorner.ChenResidualExcessM
 
 namespace TightCorner.ChenPolicy
 open Finset Set OAI.MatroidProphet OAI.MatroidProphet.Pivots OAI.MatroidProphet.MainAlgorithm
@@ -95,7 +96,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
     let F := guardedPath M hE kappa (groupMask M r w r.D) (groupMask M r w r.C) j
     let L := fun a : ParityWindow (activation j) (boolParity base.odd) => lowerCompetition M hE kappa
       (groupMask M r w r.D) (groupMask M r w r.C) (groupMask M r w r.T) a.val.val j
-    chenResidualExcess (chenFixedRoleFamily M F L (groupLabel U)
+    chenMultiplicityExcess (chenFixedRoleFamily M F L (groupLabel U)
       (univ.filter (fun a => groupLabel U a ∈ Y))) (chenFocalRoleEvent b)
   let err := fun x : ChenGroupDraw n => E x.2 (focalCoordinates U x.1).2 (focalCoordinates U x.1).1
   have each (s : (Fin n → Fin 18 → Bool) × Bool) (o : {e // e ∉ U} → ChenDCSeed) :
@@ -114,7 +115,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
         exact each s o)
     rwa [uniformAverage_const] at h
   have hresource (x : ChenGroupDraw n) : σ x + j₀ x / 4 ≤
-      (K : ℝ) * z x + (mu : ℝ) * (draw x / kappa) + err x := by
+      (K : ℝ) * z x + (mGen : ℝ) * (draw x / kappa) + err x := by
     let b := (focalCoordinates U x.1).1
     let o := (focalCoordinates U x.1).2
     have hb : masks (chenFocalSeed (groupDrawTop H x.2) U o b) = md x := by
