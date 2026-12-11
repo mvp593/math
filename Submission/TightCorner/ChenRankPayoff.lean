@@ -186,6 +186,35 @@ theorem expected_listedZ_to_listedLambda (M : Matroid (Fin n)) (hE : M.E = Set.u
   have hm (T S : Finset (Fin n)) : groupMask M {d with T := T} w S = groupMask M d w S := rfl
   simpa only [listedZ, listedLambda, hmask, hm, hg, pathGroups_coe, hfinal, later] using hb
 
+/-- Own-guard variant: the own group is charged only `ownGuardCost` (parity-restricted),
+not the full `|C_j|`. Later groups unchanged. -/
+theorem expected_listedZ_to_listedLambda_own (M : Matroid (Fin n)) (hE : M.E = Set.univ)
+    (d : MainMasks n) (w : Fin n → Option ℤ) (h : ℕ) (hh : h < (groups M d w).length)
+    (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    (kappa : ℝ) * p * bitsExpectation (fun _ : Fin n => p) univ
+      (fun T => (listedZ M hE {d with T := T} w h : ℝ)) ≤
+    (kappa : ℝ) * bitsExpectation (fun _ : Fin n => p) univ
+      (fun T => (listedLambda M hE {d with T := T} w h : ℝ)) +
+    p * (kappa * ownGuardCost M hE kappa (groupMask M d w d.D) (groupMask M d w d.C) h
+        (boolParity d.odd) +
+      ∑ j ∈ range ((groups M d w).length - (h+1)),
+        (kappa * (groupMask M d w d.C (h+1+j)).ncard +
+          (groupMask M d w d.D (h+1+j)).ncard) : ℕ) := by
+  let later := (groups M d w).length - (h+1)
+  have hfinal : h+1+later = (groups M d w).length := by dsimp [later]; omega
+  have hb := expected_nominal_to_final_own M hE kappa (by norm_num [kappa])
+    (groupMask M d w d.D) (groupMask M d w d.C) (pathGroups M d w)
+    (pathGroups_disjoint M d w) h later
+    ((d.H ∪ d.D ∪ d.C : Finset (Fin n)) : Set (Fin n)) (boolParity d.odd) p hp0 hp1
+  have hmask (T : Finset (Fin n)) :
+      groupMask M {d with T := T} w T =
+        fun j => (T : Set (Fin n)) ∩ (pathGroups M d w j : Set (Fin n)) := by
+    funext j
+    exact groupMask_eq_inter M d w T j
+  have hg (T : Finset (Fin n)) : groups M {d with T := T} w = groups M d w := rfl
+  have hm (T S : Finset (Fin n)) : groupMask M {d with T := T} w S = groupMask M d w S := rfl
+  simpa only [listedZ, listedLambda, hmask, hm, hg, pathGroups_coe, hfinal, later] using hb
+
 /-- At the exact geometric base, the final-layer ranks are paid out at factor
 `(B-1)/B`, uniformly for every permutation. -/
 theorem weighted_trueLambda_le_selection (M : Matroid (Fin n)) (hE : M.E = Set.univ)

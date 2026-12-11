@@ -20,7 +20,7 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
     (hy : ∀ i ∈ L, y i ≤ size i)
     (h27 : ∀ i ∈ chenLargeLevels L size,
       (t : ℝ) / (K : ℝ) * ((gamma : ℝ) * (y i : ℝ) -
-        ((epsilon : ℝ) + (K : ℝ) * (t : ℝ)) * (size i : ℝ) -
+        ((epsilon : ℝ) + (K : ℝ) * (t : ℝ) / 2) * (size i : ℝ) -
         ((K : ℝ) * (t : ℝ) + (K : ℝ) * (rho : ℝ) / (kappa : ℝ)) *
           (∑ j ∈ L with i < j, (size j : ℝ)) - (a0 : ℝ)) ≤ rank i) :
     (t : ℝ) / (K : ℝ) *
@@ -34,7 +34,7 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
   let powB := fun i : ℤ => (B : ℝ) ^ i
   let β := ((B : ℝ) - 1) / B
   let τ := (t : ℝ) / (K : ℝ)
-  let c₁ := (epsilon : ℝ) + (K : ℝ) * t
+  let c₁ := (epsilon : ℝ) + (K : ℝ) * t / 2
   let c₂ := (K : ℝ) * t + (K : ℝ) * rho / kappa
   let fY := fun i => powB i * (y i : ℝ)
   let fU := fun i => powB i * (size i : ℝ)

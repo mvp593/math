@@ -39,7 +39,7 @@ def bY : ℚ := ((2 / 3) * u * (1 / rho - 1) + w) / (1 + u) + 2 * v
 def gamma : ℚ := rho / 4 - bY / d
 def a0 : ℚ := 1 / d
 def epsilon : ℚ := mu * rho / kappa + u / d
-def loss (x : ℚ) : ℚ := epsilon + K * t + (K * t + K * rho / kappa) / (x - 1)
+def loss (x : ℚ) : ℚ := epsilon + K * t / 2 + (K * t + K * rho / kappa) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
 def coeff (x : ℚ) : ℚ := (1 - t) * ((x - 1) / x) ^ 2 * t * slack x / (phases * (theta - 1) * K)
 
@@ -171,7 +171,7 @@ theorem slack_strictMono : StrictMonoOn slack (Set.Ioi 1) := by
     div_lt_div_of_pos_left mass_pos hx' (sub_lt_sub_right hxy 1)
   have hl : loss y < loss x := by
     unfold loss
-    exact add_lt_add_right hdiv (epsilon + K * t) |>.trans_le (by rw [add_comm])
+    exact add_lt_add_right hdiv (epsilon + K * t / 2) |>.trans_le (by rw [add_comm])
   exact mul_lt_mul_of_pos_left (sub_lt_sub_left
     (div_lt_div_of_pos_right hl h_pos) gamma) one_sub_h_pos
 
