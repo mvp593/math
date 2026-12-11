@@ -93,7 +93,7 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
     (hrowBudget : ∀ T : ℕ, (T : ℝ) ≤ oneNinthSourceWordBoundReal s →
       ((k * T : ℕ) : ℝ) * Real.exp (-(((k / 2 : ℕ) : ℝ) / 10 - 1) / 32) ≤ 1 / (8 * k))
     (hlocalBudget : (∑ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
-      (((160005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) * Real.exp (-(h : ℝ) / 85899345920000)) ≤ 1 / (8 * k))
+      (((1600005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) * Real.exp (-(h : ℝ) / 85899345920000)) ≤ 1 / (8 * k))
     (houtBudget : ∀ T : ℕ, (T : ℝ) ≤ oneNinthSourceWordBoundReal s →
       ((2 * (k : ℝ) + 1) * (T : ℝ)) * Real.exp (-(oneNinthSharpThreshold k : ℝ) / 281474976710656000000) ≤ 1 / (8 * k))
     (hthird : (((2 * k + 1) * (2 * k) ^ s.D * k *
@@ -108,7 +108,7 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
   let n := oneNinthSourceUniformCount s
   let hn := oneNinthSourceUniformCount_pos s
   let lam := oneNinthSourceDilation k
-  let eta : ℝ := 1 / (10000 * (s.D : ℝ))
+  let eta : ℝ := 1 / (100000 * (s.D : ℝ))
   let periods := Finset.Ioc (shortRunCodeScale k) (2 * k)
   have hk : 0 < k := by omega
   have hD : 0 < s.D := by
@@ -188,10 +188,10 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
       (hrowBudget words.card hcardR)
   have hPinc (β : L) : ∑ i ∈ Finset.univ.filter (fun i : P => β ∈ ps i), pz i ≤ T := by
     have hthrough (h : ℕ) (hh : h ∈ periods) (β : L) :
-        (through (h := h) n hn s.mesh eta lam β).card ≤ (160005 * s.D * h) ^ (14 * s.D) :=
-      card_through_le_10000 _ hn s.mesh lam β hD (by have := (Finset.mem_Ioc.mp hh).1; omega)
+        (through (h := h) n hn s.mesh eta lam β).card ≤ (1600005 * s.D * h) ^ (14 * s.D) :=
+      card_through_le_100000 _ hn s.mesh lam β hD (by have := (Finset.mem_Ioc.mp hh).1; omega)
     exact (sharp_local_incident ps EligiblePatternTests.period periods
-      (fun h => (160005 * s.D * h) ^ (14 * s.D)) EligiblePatternTests.period_mem
+      (fun h => (1600005 * s.D * h) ^ (14 * s.D)) EligiblePatternTests.period_mem
       EligiblePatternTests.period_le_two_support_card
       (EligiblePatternTests.incident_card_le_of_through _ hthrough) β).trans hlocalBudget
   have hOinc (β : L) : ∑ i ∈ Finset.univ.filter (fun i : O => β ∈ (os i).image (ow i)),
