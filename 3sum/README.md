@@ -1,9 +1,9 @@
 # Deterministic integer 3SUM
 
 The Lean theorem `Race.bound` proves the Big O Speedrun word-RAM bound
-$O(n^{1.92027940818474284691570261657151109})$. The exact exponent is
-`192027940818474284691570261657151109/100000000000000000000000000000000000` (= $1.92027940818474284691570261657151109$). This improves the previous published exponent $1.920279408184742849641292904807179067$ by $2725590288235667977/1000000000000000000000000000000000000\approx2.73\times10^{-18}$.
-Continuation of the same retune sequence: the Gibbs roots and cut slope were re-balanced at the current ternary profile counts (joint continuous optimum, bank/query balanced), with all logarithm intervals regenerated at the $10^{-36}$ grid, and the margins carried through the deterministic solver's running-time proof.
+$O(n^{1.920279408184742846885400872459526381})$. The exact exponent is
+`1920279408184742846885400872459526381/1000000000000000000000000000000000000` (= $1.920279408184742846885400872459526381$). This improves the previous published exponent $1.92027940818474284691570261657151109$ by $30301744111984709/1000000000000000000000000000000000000\approx3.03\times10^{-20}$.
+Continuation of the same retune sequence: the ternary profile counts and cut slope were re-optimised at the current Gibbs roots (continuous counts optimum, bank/query balanced), with all logarithm intervals regenerated at the $10^{-36}$ grid, and the margins carried through the deterministic solver's running-time proof.
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
 
 ## Build
@@ -62,7 +62,7 @@ copyright notices and source credits are retained.
 This staging notice does not assign a new author, copyright owner,
 or license to any additional project source.
 
-Changes for the 1.92027940818474284691570261657151109 bound
+Changes for the 1.920279408184742846885400872459526381 bound
 =================================================
 Submission.lean exports the refined Race.bound. The following inherited
 files were modified to tighten the weighted runtime estimates and margins.

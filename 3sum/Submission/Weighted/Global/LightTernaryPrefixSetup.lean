@@ -20,7 +20,7 @@ set_option maxHeartbeats 6000000
 set_option maxRecDepth 18000
 
 def N (m j : ℕ) : ℕ := 300000000000000000*(j*m)
-def T (m j : ℕ) : ℕ := 83713594769100206372*(j*m)
+def T (m j : ℕ) : ℕ := 83713594770759770688*(j*m)
 def nb (m j : ℕ) : ℕ := (codes (N m j) (T m j)).length
 
 def header (m j F bank work : ℕ) : List ℤ :=
@@ -29,7 +29,7 @@ def header (m j F bank work : ℕ) : List ℤ :=
 def body (pPower pSetup : ℕ) : Stmt :=
   .set 6 (v 0 *' v 1) ;;
   .set 7 (k 300000000000000000 *' v 6) ;;
-  .set 8 (k 83713594769100206372 *' v 6) ;;
+  .set 8 (k 83713594770759770688 *' v 6) ;;
   .set 9 (k 2 *' v 7) ;;
   .call pPower [v 2,v 0] 10 ;;
   .call pSetup [v 7,v 8,v 4,v 5] 11 ;;
@@ -44,7 +44,7 @@ def body (pPower pSetup : ℕ) : Stmt :=
   .set 0 (v 3)
 
 def word (m j F : ℕ) : ℕ :=
-  83713594769100206372+2740*N m j+j+m+F+(F+1)^(j+1)+4^(N m j+1)+3000
+  83713594770759770688+2740*N m j+j+m+F+(F+1)^(j+1)+4^(N m j+1)+3000
 def time (m j : ℕ) : ℕ := LightNatPower.time j+LightWeightedEnumerationSetup.time (N m j) (T m j)+500
 
 theorem dimensions (m j : ℕ) :
@@ -85,7 +85,7 @@ theorem meets {pMain pPower pSetup pPowers pEnum m j F dst bank work d : ℕ}
   have hM:= hbudget m (by unfold word; generalize 4^(N m j+1)=q; omega)
   have hF:= hbudget F (by unfold word; generalize 4^(N m j+1)=q; omega)
   have hconstant:= hbudget 300000000000000000 (by unfold word; generalize 4^(N m j+1)=q; omega)
-  have hconstantT := hbudget 83713594769100206372 (by unfold word; generalize 4^(N m j+1)=q; omega)
+  have hconstantT := hbudget 83713594770759770688 (by unfold word; generalize 4^(N m j+1)=q; omega)
   have hprod : j*m≤ N m j := by unfold N; omega
   have hjm:= hbudget (j*m) (by unfold word; generalize 4^(N m j+1)=q; omega)
   have hcut:= (dimensions m j).2.2
@@ -104,7 +104,7 @@ theorem meets {pMain pPower pSetup pPowers pEnum m j F dst bank work d : ℕ}
   have hNN : (300000000000000000:ℤ)*((j:ℤ)*(m:ℤ))≤ lim.word := by
     have hh:= hbudget (N m j) (by unfold word; generalize 4^(N m j+1)=q; omega)
     simpa [N,mul_assoc] using hh
-  have hTT : (83713594769100206372:ℤ)*((j:ℤ)*(m:ℤ))≤ lim.word := by
+  have hTT : (83713594770759770688:ℤ)*((j:ℤ)*(m:ℤ))≤ lim.word := by
     simpa [T,mul_assoc] using hT
   have hNP : LightNatPower.time j+LightWeightedEnumerationSetup.time (N m j) (T m j)+500=time m j:= rfl
   apply Meets.of_body hmain
