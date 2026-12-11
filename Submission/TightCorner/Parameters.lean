@@ -35,10 +35,15 @@ def K : ℚ := kappa + nu
 def B : ℚ := theta ^ phases
 def p : ℚ := rho + (1 - rho) * t
 def A : ℚ := rho * (3 + 4 * v / 3)
-def bY : ℚ := ((2 / 3) * u * (1 / rho - 1) + w) / (1 + u) + 2 * v
+/-- Cubic-upper-bound refinement of the log prefactor coefficient:
+`alpha = cub(u)` bounds `log (1 + u)`, and `bY = cub(δρ/(1+u)) + 2·cub(v)` bounds the
+focal log excess, where `cub z = z - z²/2 + z³/3 ≥ log (1 + z)` (see `log_one_add_le`). -/
+def alpha : ℚ := u - u ^ 2 / 2 + u ^ 3 / 3
+def cub (z : ℚ) : ℚ := z - z ^ 2 / 2 + z ^ 3 / 3
+def bY : ℚ := cub (((2 / 3) * u * (1 / rho - 1) + w) / (1 + u)) + 2 * cub v
 def gamma : ℚ := rho / 4 - bY / d
 def a0 : ℚ := 1 / d
-def epsilon : ℚ := mu * rho / kappa + u / d
+def epsilon : ℚ := mu * rho / kappa + alpha / d
 def loss (x : ℚ) : ℚ := epsilon + K * t + (K * t + K * rho / kappa) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
 def coeff (x : ℚ) : ℚ := (1 - t) * ((x - 1) / x) ^ 2 * t * slack x / (phases * (theta - 1) * K)
