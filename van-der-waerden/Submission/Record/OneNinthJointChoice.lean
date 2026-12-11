@@ -42,7 +42,7 @@ structure OneNinthJointAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinth
       ξ ∉ SparsePerturbation.targetEvent (fun j => (o.color (w j), key j)) target
   noRepeat : ∀ b : Bool,
     ξ ∉ ((oneNinthNoRepeatRichSignatures s o (oneNinthSourceUniformCount_pos s)
-      (2047997499 / 4096000000) b).biUnion fun σ => SparsePerturbation.targetEvent σ b)
+      (2047998487 / 4096000000) b).biUnion fun σ => SparsePerturbation.targetEvent σ b)
 
 /-- Reserve a quarter of the Bernoulli mass for an additional bad-event
 family. Avoid it with the same assignment as the existing families, for
@@ -70,9 +70,9 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
   let keyWords := oneNinthGlobalRunCodeKeyWords k s
   let lowEvents := runCodePositionFlipPeriodFamily (H := 2 * k)
     (M := shortRunCodeScale k) keyWords false
-  let noRepeatFalse := (oneNinthNoRepeatRichSignatures s o hn (2047997499 / 4096000000) false).biUnion
+  let noRepeatFalse := (oneNinthNoRepeatRichSignatures s o hn (2047998487 / 4096000000) false).biUnion
     fun σ => SparsePerturbation.targetEvent σ false
-  let noRepeatTrue := (oneNinthNoRepeatRichSignatures s o hn (2047997499 / 4096000000) true).biUnion
+  let noRepeatTrue := (oneNinthNoRepeatRichSignatures s o hn (2047998487 / 4096000000) true).biUnion
     fun σ => SparsePerturbation.targetEvent σ true
   let noRepeatEvents := noRepeatFalse ∪ noRepeatTrue
   let p : ℝ := 2 * (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ)
@@ -256,11 +256,11 @@ theorem eventually_oneNinth_joint_ambient_choice :
                 (fun j : Fin k => (o.color (w j), key j)) target) ∧
           ξ ∉ ((oneNinthNoRepeatRichSignatures s o (by
             have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047997499 / 4096000000) false).biUnion
+            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047998487 / 4096000000) false).biUnion
               fun σ => SparsePerturbation.targetEvent σ false) ∧
           ξ ∉ ((oneNinthNoRepeatRichSignatures s o (by
             have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047997499 / 4096000000) true).biUnion
+            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047998487 / 4096000000) true).biUnion
               fun σ => SparsePerturbation.targetEvent σ true) ∧
           (∀ a d : CyclicGroup s.q s.D,
             (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
@@ -679,7 +679,7 @@ theorem eventually_oneNinth_joint_ambient_choice_noRepeat_mismatch :
               (oneNinthProgressionSignature s o (by
                 have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
                 exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) a d j).2 = key).card ≤ 1) →
-            (∀ b : Bool, (2047997499 / 4096000000 : ℝ) * (k : ℝ) ≤
+            (∀ b : Bool, (2047998487 / 4096000000 : ℝ) * (k : ℝ) ≤
               (SparsePerturbation.oppositePositions
                 (oneNinthProgressionSignature s o (by
                   have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
@@ -716,15 +716,15 @@ theorem oneNinth_joint_noRepeat_assignment_mismatch
     (hU : 0 < oneNinthSourceUniformCount s)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool)
-    (hfalse : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047997499 / 4096000000) false).biUnion
+    (hfalse : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047998487 / 4096000000) false).biUnion
       fun σ => SparsePerturbation.targetEvent σ false)
-    (htrue : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047997499 / 4096000000) true).biUnion
+    (htrue : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047998487 / 4096000000) true).biUnion
       fun σ => SparsePerturbation.targetEvent σ true)
     (a d : CyclicGroup s.q s.D)
     (hmult : ∀ key,
       (Finset.univ.filter fun j : Fin k =>
         (oneNinthProgressionSignature s o hU a d j).2 = key).card ≤ 1)
-    (hrich : ∀ b : Bool, (2047997499 / 4096000000 : ℝ) * (k : ℝ) ≤
+    (hrich : ∀ b : Bool, (2047998487 / 4096000000 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions
         (oneNinthProgressionSignature s o hU a d) b).card) :
     ∀ b : Bool, ∃ j, Bool.xor

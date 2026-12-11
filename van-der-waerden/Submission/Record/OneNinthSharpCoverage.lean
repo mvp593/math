@@ -88,7 +88,7 @@ theorem oneNinth_sharp_cover_balance {k M h : ℕ} (word : Fin k → L) (color :
     (hout : (1 / 13107200 : ℝ) * k ≤ (oneNinthSharpOutside M h word).card → ∀ c : Bool,
       (6553599/13107200 : ℝ) * (oneNinthSharpOutside M h word).card ≤
         (((oneNinthSharpOutside M h word).filter fun j => color (word j) = c).card : ℝ))
-    (c : Bool) : (2047997499 / 4096000000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => color (word z)) c : ℝ) := by
+    (c : Bool) : (2047998487 / 4096000000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => color (word z)) c : ℝ) := by
   let used := BlockCoverage.usedBlocks k h (oneNinthSharpHeavy M word)
   let E := BlockCoverage.blockUnion k h used
   let F := BlockCoverage.blockUnion k h Finset.univ
@@ -184,7 +184,7 @@ theorem oneNinth_sharp_outer_of_tests {k : ℕ} (s : OneNinthPrimeScale k) (o : 
       (6553599/13107200 : ℝ) * (oneNinthSharpOutside M h word).card ≤
         (((oneNinthSharpOutside M h word).filter fun j => o.color (word j) = c).card : ℝ) :=
     fun hS c => sharp_position_balance_of_avoid _ _ _ (houtside word hWM h hh hS) c
-  have hgoal : (2047997499 / 4096000000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => o.color (word z)) (!b) : ℝ) := by
+  have hgoal : (2047998487 / 4096000000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => o.color (word z)) (!b) : ℝ) := by
     by_cases hExists : ∃ i : Fin k, oneNinthSharpHeavy M word i
     · obtain ⟨i, hi⟩ := hExists
       have hBeta : k < M * (oneNinthLabelFiber s a d (word i)).card := by
@@ -209,7 +209,7 @@ theorem oneNinth_sharp_outer_of_tests {k : ℕ} (s : OneNinthPrimeScale k) (o : 
       simp only [Finset.card_univ, Fintype.card_fin] at h
       change _ ≤ ((_ : ℕ) : ℝ)
       have hkR : (0 : ℝ) ≤ k := by positivity
-      exact (show (2047997499 / 4096000000 : ℝ) * k ≤ (6553599/13107200 : ℝ) * k by linarith).trans h
+      exact (show (2047998487 / 4096000000 : ℝ) * k ≤ (6553599/13107200 : ℝ) * k by linarith).trans h
   unfold OneNinthTargetRich
   have hpos : SparsePerturbation.oppositePositions
       (oneNinthProgressionSignature s o (oneNinthSourceUniformCount_pos s) a d) b =
