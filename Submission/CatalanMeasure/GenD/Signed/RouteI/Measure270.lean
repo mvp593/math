@@ -125,7 +125,7 @@ theorem first_hPoly' : ∀ k : Fin 6, PolyNonneg (wPq sigQ lC.η 0 (firstNC k) (
   exact this
 
 theorem first_hPoly_unit : ∀ k : Fin 6,
-    PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) lC.η 0
+    PolyNonneg (wPq ((33680 / 100000 : ℚ) - 5 / 232) lC.η 0
       (firstNC k) (firstFC k) (firstRs k) (firstRs k)) (firstA k) (firstB k) := by
   intro k
   fin_cases k
@@ -345,7 +345,7 @@ theorem large_hPoly' : ∀ k : Fin 6, PolyNonneg (wPq sigQ lC.η 0 (largeNC k) (
   exact this
 
 theorem large_hPoly_unit : ∀ k : Fin 6,
-    PolyNonneg (wPq ((33685 / 100000 : ℚ) - 5 / 232) lC.η 0
+    PolyNonneg (wPq ((33680 / 100000 : ℚ) - 5 / 232) lC.η 0
       (largeNC k) (largeFC k) (largeRs k) (largeNp k)) (largeA k) (largeB k) := by
   intro k
   fin_cases k
@@ -368,7 +368,7 @@ def firstData : FirstData :=
 
 def unitSigma : ℚ := sigQ - (5 / 4) / 58
 
-theorem unitSigma_eq : unitSigma = (33685 / 100000 : ℚ) - 5 / 232 := by
+theorem unitSigma_eq : unitSigma = (33680 / 100000 : ℚ) - 5 / 232 := by
   norm_num [unitSigma, sigQ]
 
 theorem first_hPoly_unit' : ∀ k : Fin 6,
