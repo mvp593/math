@@ -55,12 +55,12 @@ theorem hi_alg {EPP ENN EPN ECC EPD END p m Ap An L2 t Lp Ln RP RN Rf uP uN sP s
     (hAp : |Ap - 36510437831917 / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (hAn : |An - 54868872512909 / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (hL2 : |L2 - 69314718055994 / 10 ^ 14| ≤ 1 / 10 ^ 9)
-    (ht : |t - 131663434 / 10 ^ 14| ≤ 1 / 10 ^ 9)
+    (ht : |t - 82965864 / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (hLp : |Lp - (-39541675682036) / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (hLn : |Ln - (-29512640381580) / 10 ^ 14| ≤ 1 / 10 ^ 9)
-    (hRP : |RP - (-853339519113) / 10 ^ 14| ≤ 1 / 10 ^ 9)
-    (hRN : |RN - (-1357201154219) / 10 ^ 14| ≤ 1 / 10 ^ 9)
-    (hRf : 23239016377730 / 10 ^ 14 - 1 / 10 ^ 9 ≤ Rf)
+    (hRP : |RP - (-853339519104) / 10 ^ 14| ≤ 1 / 10 ^ 9)
+    (hRN : |RN - (-1357201154215) / 10 ^ 14| ≤ 1 / 10 ^ 9)
+    (hRf : 23239018047489 / 10 ^ 14 - 1 / 10 ^ 9 ≤ Rf)
     (huP : |uP - (-3944317782559) / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (huN : |uN - (-5869925662132) / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (hsP : |sP - 6880564215755 / 10 ^ 14| ≤ 1 / 10 ^ 9)
@@ -72,7 +72,7 @@ theorem hi_alg {EPP ENN EPN ECC EPD END p m Ap An L2 t Lp Ln RP RN Rf uP uN sP s
       2 * (RN - m * (An * (t * 2)) - An * (m * L2 + Ln) - m * aL) ≤ LM) :
     -((EPP + ENN + 2 * EPN) / 2 + ECC - (EPD + END)) +
       (κp + 53 / 58 * (κn - (Ln + aL)) - (53 / 58) ^ 2 / 2 * L2 - (LP + LM) / 2 -
-        tau / (2 * 58 ^ 2)) ≤ 2366989 / 1000000 := by
+        tau / (2 * 58 ^ 2)) ≤ 23669886 / 10000000 := by
   have u : ∀ {a : ℝ}, -1 ≤ a → a ≤ 1 → |a| ≤ 1 := fun h1 h2 => abs_le.mpr ⟨h1, h2⟩
   have b1 := mul2 (g := 11 / 10 ^ 10) (A := 635 / 1000) (B := 396 / 1000) hp hLp (by norm_num) (by norm_num) (by norm_num)
   have b2 := mul2 (g := 8 / 10 ^ 10) (A := 366 / 1000) (B := 366 / 1000) hAp hAp (by norm_num) (by norm_num) (by norm_num)
@@ -270,13 +270,13 @@ theorem log2_box : |Real.log 2 - 69314718055994 / 10 ^ 14| ≤ 1 / 10 ^ 9 := by
   have := Ttri l h
   exact this.trans (by norm_num)
 
-theorem tail_box : |tailUnit capSource KK - 131663434 / 10 ^ 14| ≤ 1 / 10 ^ 9 := by
+theorem tail_box : |tailUnit capSource KK - 82965864 / 10 ^ 14| ≤ 1 / 10 ^ 9 := by
   obtain ⟨b0, b1, b2⟩ := box_tail
   have h := ballBox_le (tailB_has b1 b2) b0
   have e : ((1 : ℤ) : ℝ) / ((1 : ℤ) : ℝ) * tailUnit capSource KK = tailUnit capSource KK := by
     norm_num
   rw [e] at h
-  have := cast_lit h (r := 131663434) (by norm_num)
+  have := cast_lit h (r := 82965864) (by norm_num)
   exact this.trans (by norm_num)
 
 theorem sP_box : |cS Sign.pos * cS Sign.pos * ((SminZ paT : ℝ) / 10 ^ 17) -
@@ -322,9 +322,9 @@ theorem mass_aux (σ : Sign) : cS σ * (sumP (auxT σ) : ℝ) = capSource.auxMas
     · exact_mod_cast pa_tot.ne'
   rw [auxMass_eq, cS, div_mul_cancel₀ _ h]
 
-/-- The target bound `hi` (design C: 2366989 / 1000000). -/
+/-- The target bound `hi` (design C: 23669886 / 10000000). -/
 theorem hi_final :
-    -InterceptSource.refQuad capSource 0 + CompletedGas.gasConst capSource ≤ 2366989 / 1000000 := by
+    -InterceptSource.refQuad capSource 0 + CompletedGas.gasConst capSource ≤ 23669886 / 10000000 := by
   have hU : ∀ p ∈ Up, p.Good := good_of pts_okP
   have hN : ∀ p ∈ Un, p.Good := good_of pts_okN
   obtain ⟨r1, l1, f1, a1⟩ := pos_out302 box_pos hU tv_up302
@@ -348,8 +348,8 @@ theorem hi_final :
     linarith
   have lN' : lenL gN ≤ 26 * 427 := lenN_le.trans (by norm_num)
   have hRP : |physL gP (capSource.radialA (Trunc.finite KK) Sign.pos) -
-      (-853339519113) / 10 ^ 14| ≤ 1 / 10 ^ 9 := by
-    have h := cast_lit r1 (r := -853339519113) (by norm_num)
+      (-853339519104) / 10 ^ 14| ≤ 1 / 10 ^ 9 := by
+    have h := cast_lit r1 (r := -853339519104) (by norm_num)
     have g := sG lP lenP_le le_rfl
     refine h.trans ?_
     have : ((2 : ℤ) : ℝ) / 10 ^ 14 ≤ 1 / 10 ^ 10 := by norm_num
@@ -361,9 +361,9 @@ theorem hi_final :
     have : ((2 : ℤ) : ℝ) / 10 ^ 14 ≤ 1 / 10 ^ 10 := by norm_num
     linarith [show (1 : ℝ) / 10 ^ 10 + 1 / 10 ^ 10 ≤ 1 / 10 ^ 9 by norm_num]
   have hRN : |physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) -
-      (-1357201154219) / 10 ^ 14| ≤ 1 / 10 ^ 9 := by
-    have e : physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) - (-1357201154219) / 10 ^ 14 =
-        physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) + ((1357201154219 : ℤ) : ℝ) / 10 ^ 14 := by
+      (-1357201154215) / 10 ^ 14| ≤ 1 / 10 ^ 9 := by
+    have e : physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) - (-1357201154215) / 10 ^ 14 =
+        physL gN (capSource.radialA (Trunc.finite KK) Sign.neg) + ((1357201154215 : ℤ) : ℝ) / 10 ^ 14 := by
       push_cast
       ring
     rw [e]
@@ -381,7 +381,7 @@ theorem hi_final :
     refine l2.trans ?_
     have : ((2 : ℤ) : ℝ) / 10 ^ 14 ≤ 1 / 10 ^ 10 := by norm_num
     linarith [show (1 : ℝ) / 10 ^ 10 + 1 / 10 ^ 10 ≤ 1 / 10 ^ 9 by norm_num]
-  have hRf : 23239016377730 / 10 ^ 14 - 1 / 10 ^ 9 ≤
+  have hRf : 23239018047489 / 10 ^ 14 - 1 / 10 ^ 9 ≤
       ∑ k ∈ Finset.range KK, physL gP (fun u => u ^ (k + 1)) ^ 2 / ((k : ℝ) + 1) := by
     have g := s1 lenP_le
     refine le_trans ?_ f1

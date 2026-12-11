@@ -17,18 +17,18 @@ noncomputable section
 needs `σ ≥ 0.338704` with the certified intercept cap `2366997/10^6` (`GasEnergyHi.hi_final`).  The
 active constant is `sigmaC = 33871/10^5`; `Literals.sigma296 = 33814269/10^8` is kept only for the
 295/296 modules. -/
-def sigmaC : ℝ := 33658 / 100000
+def sigmaC : ℝ := 336450 / 1000000
 def costC : ℝ := 3596893 / 1000000 + sigmaC
 def rhoC : ℝ := 58 * costC + psi296
 
-theorem rhoC_eq : rhoC = (139126386789 / 500000000 : ℝ) := by
+theorem rhoC_eq : rhoC = (139122616789 / 500000000 : ℝ) := by
   norm_num [rhoC, costC, sigmaC, psi296]
 
 /-- **Payment at an exponent `B`** with `rhoC`: the six real inequalities of `PayW'` hold for every
 `B` in `[269.787, 400]` (lower end: the root `269.78697` of `53 ρ + 212 δ B = η B`). -/
 theorem pay_designC {B : ℝ} (hB1 : (269787 / 1000 : ℝ) ≤ B) (hB2 : B ≤ 400) :
     PayW' (3/5) (dc58.d0 : ℝ) rhoC eta295 (B/rhoC) delta296 B := by
-  have hr : rhoC = (139126386789 / 500000000 : ℝ) := rhoC_eq
+  have hr : rhoC = (139122616789 / 500000000 : ℝ) := rhoC_eq
   have he : eta295 = (1093749 / 20000 : ℝ) := eta295_eq
   apply Signed.Generic.payB' dc58 (3/5) rhoC eta295 delta296 B
   all_goals norm_num [hr, he, delta296, dc58_d0]

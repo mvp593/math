@@ -65,13 +65,13 @@ theorem unit_effective_log_cap_upper :
   · contradiction
 
 theorem unit_rho_upper :
-    58 * costC + 8263 / 250 + Real.log (unitCap : ℝ) < 137326717 / 500000 := by
+    58 * costC + 8263 / 250 + Real.log (unitCap : ℝ) < 137322947 / 500000 := by
   calc
     _ < 58 * costC + 8263 / 250 + 1346 / 100 := by linarith [unit_log_cap_26630]
-    _ = 137326717 / 500000 := by norm_num [costC, sigmaC]
+    _ = 137322947 / 500000 := by norm_num [costC, sigmaC]
 
 theorem stepped_rho_eq :
-    58 * costC + 8263 / 250 + 12692 / 1000 = 136942717 / 500000 := by
+    58 * costC + 8263 / 250 + 12692 / 1000 = 136938947 / 500000 := by
   norm_num [costC, sigmaC]
 
 private abbrev pot := ivlL ivlLo ivlHi
