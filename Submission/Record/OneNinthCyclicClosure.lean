@@ -172,7 +172,7 @@ def OneNinthRepeatedRichBudget : Prop :=
     prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)))
       (oneNinthRepeatedRichEvents s o) ≤ 1 / 8
 
-/-- Conditional all-step closure at exponent `4194187345959/33554432000000`. The rank input is a
+/-- Conditional all-step closure at exponent `20971339382979/167772160000000`. The rank input is a
 probability budget only for non-affine rich repeated-key events. The outer
 input chooses a short-word-avoiding coloring and must supply both the sharp
 classification and a budget for underdense non-dividing return events. -/
@@ -183,7 +183,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_nondividing_return
         OneNinthUnderdenseHasReturn s o ∧
         prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)))
           (oneNinthUnderdenseNondivEvents s o) ≤ 1 / 8) :
-    UniformTarget (4194187345959 / 33554432000000 : ℝ) := by
+    UniformTarget (20971339382979 / 167772160000000 : ℝ) := by
   apply uniformTarget_fortySevenOverFourHundred_of_finite_blocks
   unfold OneNinthRepeatedRichBudget at hrank
   filter_upwards [eventually_oneNinth_joint_ambient_choice_with_extra, hrank, houter,
@@ -224,7 +224,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (4194187345959 / 33554432000000 : ℝ) := by
+    UniformTarget (20971339382979 / 167772160000000 : ℝ) := by
   apply uniformTarget_fortySevenOverFourHundred_of_rank_and_nondividing_return hrank
   filter_upwards [houter] with k houter
   intro s
