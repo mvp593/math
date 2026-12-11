@@ -133,7 +133,7 @@ theorem preprocessing_congr (M : Matroid (Fin n)) (hE : M.E = Set.univ)
   cases w <;> simp only [assignAt, hel, hb]
 
 noncomputable def mainCore (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ) :
-    OnlineRule n (47 * n + 27) :=
+    OnlineRule n (53 * n + 27) :=
   layerOnlineRule M (level q) (measurable_level q)
     (fun r s b => finalFlat M hE (masks (recordSeedEquiv n r)) s (b - 2))
     (fun r s => assignAt M hE (masks (recordSeedEquiv n r)) s)
@@ -145,12 +145,12 @@ theorem mainCore_feasible (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ) 
   exact assigned_lower_in_finalFlat M hE (masks (recordSeedEquiv n r)) s w e he f hf hlt
 
 noncomputable def mainHidden (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ) :
-    HiddenRule n (47 * n + 27) where
+    HiddenRule n (53 * n + 27) where
   mask r := let d := masks (recordSeedEquiv n r); d.H ∪ d.D ∪ d.C
   core := mainCore M hE q
 
 theorem observed_preprocessing (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ)
-    (r : Seed (47 * n + 27)) (w : Weights n) :
+    (r : Seed (53 * n + 27)) (w : Weights n) :
     let d := masks (recordSeedEquiv n r)
     let s := fun e => level q (observed (mainHidden M hE q) r w e)
     let s' := fun e => level q (w e)
@@ -163,7 +163,7 @@ theorem observed_preprocessing (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : 
   rw [ite_eq_left hm]
 
 theorem mainHidden_feasible (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ)
-    (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : Seed (47 * n + 27))
+    (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : Seed (53 * n + 27))
     (π : ArrivalOrder n) (k : ℕ) :
     M.Indep (hiddenAcceptedThrough (mainHidden M hE q) r w π k : Set (Fin n)) := by
   have hobs : ∀ e, 0 ≤ observed (mainHidden M hE q) r w e := by
@@ -190,7 +190,7 @@ theorem selection_not_sacrificed (M : Matroid (Fin n)) (hE : M.E = Set.univ)
   exact hei.1
 
 theorem mainHidden_accepted_eq_selection (M : Matroid (Fin n)) (hE : M.E = Set.univ)
-    (q : ℕ) (r : Seed (47 * n + 27)) (w : Weights n) (π : ArrivalOrder n) :
+    (q : ℕ) (r : Seed (53 * n + 27)) (w : Weights n) (π : ArrivalOrder n) :
     hiddenAcceptedThrough (mainHidden M hE q) r w π n =
       selection M hE (masks (recordSeedEquiv n r)) (fun e => level q (w e)) π := by
   classical
@@ -212,26 +212,26 @@ theorem mainHidden_accepted_eq_selection (M : Matroid (Fin n)) (hE : M.E = Set.u
     exact ⟨he, selection_not_sacrificed M hE (masks (recordSeedEquiv n r)) _ π e he⟩
 
 theorem rounded_selection_le_mainReward (M : Matroid (Fin n)) (hE : M.E = Set.univ)
-    (q : ℕ) (r : Seed (47 * n + 27)) (w : Weights n) (hw : ∀ e, 0 ≤ w e)
+    (q : ℕ) (r : Seed (53 * n + 27)) (w : Weights n) (hw : ∀ e, 0 ≤ w e)
     (π : ArrivalOrder n) :
     (∑ e ∈ selection M hE (masks (recordSeedEquiv n r)) (fun e => level q (w e)) π,
       rounded q (w e)) ≤ hiddenReward (mainHidden M hE q) r w π := by
   rw [hiddenReward, mainHidden_accepted_eq_selection]
   exact Finset.sum_le_sum (fun e _ => rounded_le q (hw e))
 
-noncomputable def maxHidden (M : Matroid (Fin n)) : HiddenRule n (47 * n + 27) :=
+noncomputable def maxHidden (M : Matroid (Fin n)) : HiddenRule n (53 * n + 27) :=
   Maximum.maximumHidden M (fun x => Priority.asLevel (roundedLevel (theta : ℝ) (x / 1)))
     ((measurable_of_countable Priority.asLevel).comp
       ((measurable_roundedLevel (theta : ℝ)).comp (measurable_id.div_const (1 : ℝ))))
     (fun a => a ≠ ⊥) (fun r => maxMask (recordSeedEquiv n r))
 
 noncomputable def phaseHidden (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ) :
-    HiddenRule n (47 * n + 27) :=
+    HiddenRule n (53 * n + 27) :=
   branchHiddenRule (fun r => improvedBranch (recordSeedEquiv n r))
     (maxHidden M) (mainHidden M hE q)
 
 theorem phaseHidden_feasible (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : ℕ)
-    (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : Seed (47 * n + 27))
+    (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : Seed (53 * n + 27))
     (π : ArrivalOrder n) (k : ℕ) :
     M.Indep (hiddenAcceptedThrough (phaseHidden M hE q) r w π k : Set (Fin n)) :=
   branchHiddenRule_feasible M _ _ _ (Maximum.maximumHidden_feasible M _ _ _ _)
@@ -239,7 +239,7 @@ theorem phaseHidden_feasible (M : Matroid (Fin n)) (hE : M.E = Set.univ) (q : �
 
 /-- Dispatch on a seed coordinate before any observations; no online decisions select the phase. -/
 noncomputable def hidden (M : Matroid (Fin n)) (hE : M.E = Set.univ) :
-    HiddenRule n (47 * n + 27) where
+    HiddenRule n (53 * n + 27) where
   mask r := (phaseHidden M hE (recordPhaseCode (recordSeedEquiv n r))).mask r
   core := {
     decide := fun k r s hist =>
@@ -270,20 +270,20 @@ private theorem hiddenAcceptedThrough_congr_seed {bits : ℕ} (A A' : HiddenRule
   simp only [hiddenAcceptedThrough, hc, hm]
 
 theorem hidden_acceptedThrough (M : Matroid (Fin n)) (hE : M.E = Set.univ)
-    (r : Seed (47 * n + 27)) (w : Weights n) (π : ArrivalOrder n) (k : ℕ) :
+    (r : Seed (53 * n + 27)) (w : Weights n) (π : ArrivalOrder n) (k : ℕ) :
     hiddenAcceptedThrough (hidden M hE) r w π k =
       hiddenAcceptedThrough (phaseHidden M hE (recordPhaseCode (recordSeedEquiv n r))) r w π k :=
   hiddenAcceptedThrough_congr_seed _ _ r w π k rfl (fun _ _ _ => rfl)
 
 theorem hidden_worstReward (M : Matroid (Fin n)) (hE : M.E = Set.univ)
-    (r : Seed (47 * n + 27)) (w : Weights n) :
+    (r : Seed (53 * n + 27)) (w : Weights n) :
     hiddenWorstReward (hidden M hE) w r =
       hiddenWorstReward (phaseHidden M hE (recordPhaseCode (recordSeedEquiv n r))) w r := by
   unfold hiddenWorstReward hiddenReward
   simp only [hidden_acceptedThrough]
 
 theorem hidden_feasible (M : Matroid (Fin n)) (hE : M.E = Set.univ)
-    (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : Seed (47 * n + 27))
+    (w : Weights n) (hw : ∀ e, 0 ≤ w e) (r : Seed (53 * n + 27))
     (π : ArrivalOrder n) (k : ℕ) :
     M.Indep (hiddenAcceptedThrough (hidden M hE) r w π k : Set (Fin n)) := by
   rw [hidden_acceptedThrough]
@@ -295,7 +295,7 @@ theorem fixedVectorAt_of_reward_bound {c : ℝ}
         c * optimum M w ≤ ∫ r, hiddenWorstReward (hidden M hE) w r ∂recordFairSeedMeasure n) :
     FixedVectorAt c := by
   intro n M hE
-  exact ⟨47 * n + 27, recordFairSeedMeasure n, rfl,
+  exact ⟨53 * n + 27, recordFairSeedMeasure n, rfl,
     recordFairSeedMeasure_eq_explicit n, inferInstance, hidden M hE,
     fun w hw r π k => hidden_feasible M hE w hw r π k, hpay n M hE⟩
 

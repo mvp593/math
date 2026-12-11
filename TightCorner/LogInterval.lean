@@ -3,6 +3,8 @@ import TightCorner.Parameters
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 namespace TightCorner
 
@@ -76,6 +78,69 @@ theorem decay_lt_log : (d : ℝ) < -Real.log (p : ℝ) :=
   lt_of_lt_of_le (by exact_mod_cast (show d < logPartial zeta 24 by decide +kernel)) decay_interval.1
 
 theorem decay_lt_partial20 : d < logPartial zeta 20 := by decide +kernel
+
+/-- Cubic upper bound for `log (1 + x)` on `x ≥ 0`, sharper than `log (1 + x) ≤ x`:
+the alternating-series truncation `x - x²/2 + x³/3` (integrate `1/(1+t) ≤ 1 - t + t²`). -/
+theorem log_one_add_le {x : ℝ} (hx : 0 ≤ x) :
+    Real.log (1 + x) ≤ x - x ^ 2 / 2 + x ^ 3 / 3 := by
+  have hmem : ∀ t ∈ Set.uIcc (0 : ℝ) x, 0 ≤ t := by
+    intro t ht
+    rcases Set.mem_uIcc.mp ht with h | h
+    · exact h.1
+    · linarith [h.2]
+  have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) x,
+      HasDerivAt (fun t => Real.log (1 + t)) ((1 + t)⁻¹) t := by
+    intro t ht
+    have ht0 : 0 ≤ t := hmem t ht
+    have h1 : (1 + t) ≠ 0 := by positivity
+    have h := ((hasDerivAt_const t (1:ℝ)).add (hasDerivAt_id t)).log h1
+    simpa using h
+  have hcont : ContinuousOn (fun t => (1 + t)⁻¹) (Set.uIcc 0 x) := by
+    apply ContinuousOn.inv₀
+    · fun_prop
+    · intro t ht
+      have ht0 : 0 ≤ t := hmem t ht
+      positivity
+  have hlog : Real.log (1 + x) = ∫ t in (0:ℝ)..x, (1 + t)⁻¹ := by
+    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
+    simp only [add_zero, Real.log_one, sub_zero] at h
+    exact h.symm
+  have hle : ∀ t ∈ Set.Icc (0 : ℝ) x, (1 + t)⁻¹ ≤ 1 - t + t ^ 2 := by
+    intro t ht
+    have ht0 : 0 ≤ t := ht.1
+    have hpos : (0:ℝ) < 1 + t := by linarith
+    rw [inv_le_iff_one_le_mul₀ hpos]
+    nlinarith [pow_nonneg ht0 3]
+  have hpoly_int : IntervalIntegrable (fun t : ℝ => 1 - t + t ^ 2)
+      MeasureTheory.volume 0 x := by
+    apply ContinuousOn.intervalIntegrable
+    fun_prop
+  have hint : (∫ t in (0:ℝ)..x, (1 - t + t ^ 2)) = x - x ^ 2 / 2 + x ^ 3 / 3 := by
+    have h1 : IntervalIntegrable (fun t : ℝ => (1:ℝ)) MeasureTheory.volume 0 x :=
+      continuous_const.intervalIntegrable 0 x
+    have h2 : IntervalIntegrable (fun t : ℝ => t) MeasureTheory.volume 0 x :=
+      continuous_id.intervalIntegrable 0 x
+    have h3 : IntervalIntegrable (fun t : ℝ => t ^ 2) MeasureTheory.volume 0 x :=
+      (continuous_id.pow 2).intervalIntegrable 0 x
+    rw [intervalIntegral.integral_add (h1.sub h2) h3,
+      intervalIntegral.integral_sub h1 h2]
+    simp [integral_id, integral_pow]
+    ring
+  rw [hlog, ← hint]
+  exact intervalIntegral.integral_mono_on hx hcont.intervalIntegrable hpoly_int hle
+
+/-- The cubic log bound is monotone on `[0, 1]`: if `0 ≤ x ≤ y ≤ 1` then
+`cub x ≤ cub y` for `cub z = z - z²/2 + z³/3`. -/
+theorem cub_mono {x y : ℝ} (hx : 0 ≤ x) (hy1 : y ≤ 1) (hxy : x ≤ y) :
+    x - x ^ 2 / 2 + x ^ 3 / 3 ≤ y - y ^ 2 / 2 + y ^ 3 / 3 := by
+  have hfact : (y - y ^ 2 / 2 + y ^ 3 / 3) - (x - x ^ 2 / 2 + x ^ 3 / 3) =
+      (y - x) * (1 - (x + y) / 2 + (x ^ 2 + x * y + y ^ 2) / 3) := by ring
+  have hpos : (0:ℝ) ≤ 1 - (x + y) / 2 + (x ^ 2 + x * y + y ^ 2) / 3 := by
+    nlinarith [sq_nonneg (x - y), sq_nonneg x, sq_nonneg y, hx, hy1, hxy,
+      mul_nonneg hx (show (0:ℝ) ≤ y by linarith [hx, hxy])]
+  have hnonneg := mul_nonneg (by linarith : (0:ℝ) ≤ y - x) hpos
+  rw [← hfact] at hnonneg
+  linarith
 
 end TightCorner
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

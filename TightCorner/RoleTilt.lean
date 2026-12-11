@@ -8,45 +8,55 @@ namespace TightCorner
 prefactor with `n` ground labels and `y` focal labels costs at most `u*n + bY*y` in log scale.
 This is the scalar estimate needed before integrating the excess tail. -/
 theorem recordTail_log_prefactor_bound
-    (n y : ℕ) (hy : y ≤ n) (u w v p rho bY : ℝ)
+    (n y : ℕ) (hy : y ≤ n) (u w v p rho bY alpha : ℝ)
     (hu : 0 ≤ u) (hw : 0 ≤ w) (hv : 0 ≤ v)
     (hrho : 0 < rho) (hpr : rho ≤ p) (hp : p ≤ 1)
-    (hbY : bY = (((2 / 3 : ℝ) * u * (1 / rho - 1) + w) / (1 + u) + 2 * v)) :
+    (hδρ1 : ((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u) ≤ 1)
+    (halpha : alpha = u - u ^ 2 / 2 + u ^ 3 / 3)
+    (hbY : bY = (((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u) -
+        (((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u)) ^ 2 / 2 +
+        (((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u)) ^ 3 / 3) +
+      2 * (v - v ^ 2 / 2 + v ^ 3 / 3)) :
     Real.log ((1 + u) ^ (n - y) *
       (1 + u + (2 / 3 : ℝ) * u * (1 / p - 1) + w) ^ y *
-      (1 + v) ^ (2 * y)) ≤ u * n + bY * y := by
+      (1 + v) ^ (2 * y)) ≤ alpha * n + bY * y := by
   have hp0 : 0 < p := lt_of_lt_of_le hrho hpr
   have hA : 0 < 1 + u := by linarith
   have hC : 0 < 1 + v := by linarith
   have hδ : 0 ≤ (2 / 3 : ℝ) * u * (1 / p - 1) + w := by
     have : 0 ≤ 1 / p - 1 := by rw [sub_nonneg]; exact (le_div_iff₀ hp0).2 (by linarith)
     positivity
-  have hδρ : 0 ≤ (2 / 3 : ℝ) * u * (1 / rho - 1) + w := by
-    have : 0 ≤ 1 / rho - 1 := by rw [sub_nonneg]; exact (le_div_iff₀ hrho).2 (by linarith)
-    positivity
+  have hδρ : 0 ≤ (2 / 3 : ℝ) * u * (1 / p - 1) + w := hδ
   have hinv : 1 / p - 1 ≤ 1 / rho - 1 := by
     have h : 1 / p ≤ 1 / rho := one_div_le_one_div_of_le hrho hpr
     linarith
   let δ : ℝ := (2 / 3 : ℝ) * u * (1 / p - 1) + w
-  let δρ : ℝ := (2 / 3 : ℝ) * u * (1 / rho - 1) + w
+  let δρ : ℝ := (2 / 3 : ℝ) * u * (1 / p - 1) + w
   have hδle : δ ≤ δρ := by dsimp [δ, δρ]; nlinarith [hu, hinv]
   have hB : 0 < 1 + u + δ := by dsimp [δ]; linarith
   have hBsplit : 1 + u + δ = (1 + u) * (1 + δ / (1 + u)) := by
     dsimp [δ]; field_simp
-  have hlogA : Real.log (1 + u) ≤ u := by
-    have h := Real.log_le_sub_one_of_pos hA
-    linarith
-  have hlogC : Real.log (1 + v) ≤ v := by
-    have h := Real.log_le_sub_one_of_pos hC
-    linarith
-  have hlogB : Real.log (1 + u + δ) ≤ Real.log (1 + u) + δ / (1 + u) := by
+  have hlogA : Real.log (1 + u) ≤ alpha := by
+    rw [halpha]
+    exact log_one_add_le hu
+  have hlogC : Real.log (1 + v) ≤ v - v ^ 2 / 2 + v ^ 3 / 3 :=
+    log_one_add_le hv
+  have hlogB : Real.log (1 + u + δ) ≤ Real.log (1 + u) +
+      (δρ / (1 + u) - (δρ / (1 + u)) ^ 2 / 2 + (δρ / (1 + u)) ^ 3 / 3) := by
     rw [hBsplit, Real.log_mul hA.ne' (by positivity)]
     have hx : 0 ≤ δ / (1 + u) := div_nonneg hδ hA.le
-    have h := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + δ / (1 + u))
-    linarith
-  have hratio : δ / (1 + u) ≤ δρ / (1 + u) := div_le_div_of_nonneg_right hδle hA.le
-  have hlogB' : Real.log (1 + u + δ) ≤ u + δρ / (1 + u) := by
-    linarith [hlogA, hlogB, hratio]
+    have hxρ : 0 ≤ δρ / (1 + u) := div_nonneg hδρ hA.le
+    have hratio : δ / (1 + u) ≤ δρ / (1 + u) := div_le_div_of_nonneg_right hδle hA.le
+    have hcubδ : δ / (1 + u) - (δ / (1 + u)) ^ 2 / 2 + (δ / (1 + u)) ^ 3 / 3 ≤
+        δρ / (1 + u) - (δρ / (1 + u)) ^ 2 / 2 + (δρ / (1 + u)) ^ 3 / 3 := by
+      apply cub_mono hx
+      · exact hδρ1
+      · exact hratio
+    have hlogδ := log_one_add_le hx
+    linarith [hlogδ, hcubδ]
+  have hlogB' : Real.log (1 + u + δ) ≤ alpha +
+      (δρ / (1 + u) - (δρ / (1 + u)) ^ 2 / 2 + (δρ / (1 + u)) ^ 3 / 3) := by
+    linarith [hlogA, hlogB]
   have hlogM : Real.log ((1 + u) ^ (n - y) *
       (1 + u + δ) ^ y * (1 + v) ^ (2 * y)) =
       ((n - y : ℕ) : ℝ) * Real.log (1 + u) +
@@ -60,10 +70,11 @@ theorem recordTail_log_prefactor_bound
   have h2y : ((2 * y : ℕ) : ℝ) = 2 * (y : ℝ) := by norm_num
   rw [h2y]
   calc
-    _ ≤ ((n - y : ℕ) : ℝ) * u + (y : ℝ) * (u + δρ / (1 + u)) +
-          2 * (y : ℝ) * v := by
+    _ ≤ ((n - y : ℕ) : ℝ) * alpha + (y : ℝ) * (alpha +
+          (δρ / (1 + u) - (δρ / (1 + u)) ^ 2 / 2 + (δρ / (1 + u)) ^ 3 / 3)) +
+          2 * (y : ℝ) * (v - v ^ 2 / 2 + v ^ 3 / 3) := by
       gcongr
-    _ = u * n + bY * y := by rw [← hny, hbY]; ring
+    _ = alpha * n + bY * y := by rw [← hny, hbY]; dsimp [δρ]; ring
 
 /-- Instantiation of the focal-set logarithmic prefactor estimate at the record's exact
 rational parameter tuple. -/
@@ -71,16 +82,18 @@ theorem recordTail_log_prefactor_bound_exact (n y : ℕ) (hy : y ≤ n) :
     Real.log ((1 + (u : ℝ)) ^ (n - y) *
       (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
       (1 + (v : ℝ)) ^ (2 * y)) ≤
-      (u : ℝ) * n + (bY : ℝ) * y := by
+      (alpha : ℝ) * n + (bY : ℝ) * y := by
   apply recordTail_log_prefactor_bound n y hy (u : ℝ) (w : ℝ) (v : ℝ)
-    (p : ℝ) (rho : ℝ) (bY : ℝ)
+    (p : ℝ) (rho : ℝ) (bY : ℝ) (alpha : ℝ)
   · exact_mod_cast (by norm_num [u])
   · exact_mod_cast (by norm_num [w])
   · exact_mod_cast (by norm_num [v])
   · exact_mod_cast (by norm_num [rho])
   · exact_mod_cast (by norm_num [rho, p, t])
   · exact_mod_cast (by norm_num [p, rho, t])
-  · norm_num [bY, u, w, v, rho]
+  · norm_num [u, w, rho, p, t]
+  · norm_num [alpha, u]
+  · norm_num [bY, cub, u, w, v, rho, p, t]
 
 /-- The exact record prefactor combined with the certified decay rate gives the exponential
 log-tail bound used in resource accounting. -/
@@ -89,7 +102,7 @@ theorem recordTail_log_decay_bound_exact (n y x : ℕ) (hy : y ≤ n) :
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
         (1 + (v : ℝ)) ^ (2 * y))) ≤
-      -(d : ℝ) * x + (u : ℝ) * n + (bY : ℝ) * y := by
+      -(d : ℝ) * x + (alpha : ℝ) * n + (bY : ℝ) * y := by
   have hp0 : 0 < (p : ℝ) := by exact_mod_cast (by norm_num [p, rho, t])
   have hu : 0 < (u : ℝ) := by exact_mod_cast (by norm_num [u])
   have hw : 0 < (w : ℝ) := by exact_mod_cast (by norm_num [w])
@@ -114,7 +127,7 @@ theorem recordTail_log_decay_bound_exact (n y x : ℕ) (hy : y ≤ n) :
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
         (1 + (v : ℝ)) ^ (2 * y))
-        ≤ -(d : ℝ) * x + ((u : ℝ) * n + (bY : ℝ) * y) := by
+        ≤ -(d : ℝ) * x + ((alpha : ℝ) * n + (bY : ℝ) * y) := by
           apply add_le_add
           · nlinarith [mul_le_mul_of_nonneg_left hdecay hx]
           · exact recordTail_log_prefactor_bound_exact n y hy
@@ -127,7 +140,7 @@ theorem recordTail_prefactor_decay_bound_exact (n y x : ℕ) (hy : y ≤ n) :
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
         (1 + (v : ℝ)) ^ (2 * y)) ≤
-      Real.exp (-(d : ℝ) * x + (u : ℝ) * n + (bY : ℝ) * y) := by
+      Real.exp (-(d : ℝ) * x + (alpha : ℝ) * n + (bY : ℝ) * y) := by
   have hpos : 0 < (p : ℝ) ^ x *
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
@@ -154,7 +167,7 @@ theorem recordTail_log_decay_bound_real_exact (n y : ℕ) (x : ℝ) (hy : y ≤ 
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
         (1 + (v : ℝ)) ^ (2 * y)) ) ≤
-      -(d : ℝ) * x + (u : ℝ) * n + (bY : ℝ) * y := by
+      -(d : ℝ) * x + (alpha : ℝ) * n + (bY : ℝ) * y := by
   have hp0 : 0 < (p : ℝ) := by exact_mod_cast (by norm_num [p, rho, t])
   have hu : 0 < (u : ℝ) := by exact_mod_cast (by norm_num [u])
   have hw : 0 < (w : ℝ) := by exact_mod_cast (by norm_num [w])
@@ -175,7 +188,7 @@ theorem recordTail_log_decay_bound_real_exact (n y : ℕ) (x : ℝ) (hy : y ≤ 
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) *
           (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y * (1 + (v : ℝ)) ^ (2 * y))
-        ≤ -(d : ℝ) * x + ((u : ℝ) * n + (bY : ℝ) * y) := by
+        ≤ -(d : ℝ) * x + ((alpha : ℝ) * n + (bY : ℝ) * y) := by
           apply add_le_add
           · nlinarith [mul_le_mul_of_nonneg_left hdecay hx]
           · exact recordTail_log_prefactor_bound_exact n y hy
@@ -188,7 +201,7 @@ theorem recordTail_prefactor_decay_bound_real_exact (n y : ℕ) (x : ℝ) (hy : 
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
         (1 + (v : ℝ)) ^ (2 * y)) ≤
-      Real.exp (-(d : ℝ) * x + (u : ℝ) * n + (bY : ℝ) * y) := by
+      Real.exp (-(d : ℝ) * x + (alpha : ℝ) * n + (bY : ℝ) * y) := by
   have hp0 : 0 < (p : ℝ) := by exact_mod_cast (by norm_num [p, rho, t])
   have hu : 0 < (u : ℝ) := by exact_mod_cast (by norm_num [u])
   have hw : 0 < (w : ℝ) := by exact_mod_cast (by norm_num [w])
@@ -215,7 +228,7 @@ theorem recordTail_probability_exp_bound_real_exact {n y : ℕ} (x q : ℝ)
       ((1 + (u : ℝ)) ^ (n - y) *
         (1 + (u : ℝ) + (2 / 3 : ℝ) * (u : ℝ) * (1 / (p : ℝ) - 1) + (w : ℝ)) ^ y *
         (1 + (v : ℝ)) ^ (2 * y))) :
-    q ≤ Real.exp (-(d : ℝ) * x + (u : ℝ) * n + (bY : ℝ) * y) :=
+    q ≤ Real.exp (-(d : ℝ) * x + (alpha : ℝ) * n + (bY : ℝ) * y) :=
   hq.trans (recordTail_prefactor_decay_bound_real_exact n y x hy hx)
 
 /-- The exact rational tilt certificate supplies the generator and witness weights in the

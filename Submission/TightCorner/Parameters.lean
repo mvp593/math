@@ -21,7 +21,7 @@ open Finset
 def kappa : ℕ := 165
 def phases : ℕ := 33554432
 def rho : ℚ := 93 / 256
-def h : ℚ := 3 / 4
+def h : ℚ := 193 / 256
 def t : ℚ := 46 / 2 ^ 18
 def theta : ℚ := 536870991 / 536870912
 def mu : ℚ := 105 / 8
@@ -157,8 +157,8 @@ theorem parameter_domains :
 
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
-    rho = 93 / 2 ^ 8 ∧ h = 3 / 2 ^ 2 ∧ t = 46 / 2 ^ 18 ∧ 1 - t = 262098 / 2 ^ 18 ∧
-    (8 + 2 + 2 * 18 + 1) * n + (25 + 1 + 1) = 47 * n + 27 := by
+    rho = 93 / 2 ^ 8 ∧ h = 193 / 2 ^ 8 ∧ t = 46 / 2 ^ 18 ∧ 1 - t = 262098 / 2 ^ 18 ∧
+    (8 + 8 + 2 * 18 + 1) * n + (25 + 1 + 1) = 53 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
 

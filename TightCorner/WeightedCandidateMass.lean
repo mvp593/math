@@ -1,5 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import OAI.Probability.MatroidProphet.Candidates
+import TightCorner.Parameters
 
 open Finset
 open OAI.MatroidProphet
@@ -133,31 +134,44 @@ theorem biased_candidate_mass_eq_greedy {n : ℕ} (M : Matroid (Fin n))
     simp [test, Candidates.prior_insert_self]
   exact biased_coordinate_balance V e he test hinv (w e) q
 
-/-- With a 3/4 inclusion mask, candidate mass is at most one third of the offline
+/-- With an `h` inclusion mask, candidate mass is at most `(1 - h) / h` times the offline
 optimum. The bound is independent of the priority order; no sign assumption on the weights
 is needed for this one-sided inequality. -/
-theorem candidate_mass_three_quarters_le_optimum {n : ℕ} (M : Matroid (Fin n))
+theorem candidate_mass_h_le_optimum {n : ℕ} (M : Matroid (Fin n))
     (time : Fin n → ℕ) (ht : Function.Injective time) (V : Finset (Fin n))
     (hground : ∀ e ∈ V, e ∈ M.E) (w : Weights n) :
-    bitsExpectation (fun _ : Fin n => (3 / 4 : ℝ)) V
+    bitsExpectation (fun _ : Fin n => (h : ℝ)) V
         (fun H => ∑ e ∈ Candidates.candidates M time V H, w e) ≤
-      (1 / 3 : ℝ) * optimum M w := by
-  have hrel := biased_candidate_mass_eq_greedy M time V w (3 / 4 : ℝ)
-  have hgreedy : bitsExpectation (fun _ : Fin n => (3 / 4 : ℝ)) V
+      ((1 - (h : ℝ)) / (h : ℝ)) * optimum M w := by
+  have hpos : (0 : ℝ) < (h : ℝ) := by norm_num [h]
+  have hrel := biased_candidate_mass_eq_greedy M time V w (h : ℝ)
+  have hgreedy : bitsExpectation (fun _ : Fin n => (h : ℝ)) V
       (fun H => ∑ e ∈ Candidates.greedy M time H, w e) ≤ optimum M w := by
     calc
-      _ ≤ bitsExpectation (fun _ : Fin n => (3 / 4 : ℝ)) V (fun _ => optimum M w) := by
-        apply bitsExpectation_mono (q := fun _ : Fin n => (3 / 4 : ℝ))
-          (hq0 := by intro e; norm_num) (hq1 := by intro e; norm_num) V
+      _ ≤ bitsExpectation (fun _ : Fin n => (h : ℝ)) V (fun _ => optimum M w) := by
+        apply bitsExpectation_mono (q := fun _ : Fin n => (h : ℝ))
+          (hq0 := by intro e; norm_num [h]) (hq1 := by intro e; norm_num [h]) V
         intro H hH
         exact sum_le_optimum M w _
           (Candidates.greedy_indep M time ht H (fun e he => hground e (hH he)))
       _ = optimum M w := bitsExpectation_const _ _ _
-  norm_num at hrel
-  have hscale := mul_le_mul_of_nonneg_left hgreedy (by norm_num : 0 ≤ (1 / 4 : ℝ))
-  rw [← hrel] at hscale
-  norm_num at hscale ⊢
-  linarith
+  have hscale := mul_le_mul_of_nonneg_left hgreedy
+    (show (0 : ℝ) ≤ 1 - (h : ℝ) by norm_num [h])
+  -- hscale : (1-h) * greedyExpect ≤ (1-h) * optimum; hrel : h * cand = (1-h) * greedyExpect
+  have hkey : (1 - (h : ℝ)) * bitsExpectation (fun _ : Fin n => (h : ℝ)) V
+        (fun H => ∑ e ∈ Candidates.greedy M time H, w e) ≤
+      (1 - (h : ℝ)) * optimum M w := hscale
+  rw [← hrel] at hkey
+  have hcan : (h : ℝ) * bitsExpectation (fun _ : Fin n => (h : ℝ)) V
+        (fun H => ∑ e ∈ Candidates.candidates M time V H, w e) ≤
+      (1 - (h : ℝ)) * optimum M w := hkey
+  rw [show ((1 - (h : ℝ)) / (h : ℝ)) * optimum M w =
+      ((h : ℝ)⁻¹) * ((1 - (h : ℝ)) * optimum M w) by rw [div_eq_mul_inv]; ring]
+  have h2 : (h : ℝ) * bitsExpectation (fun _ : Fin n => (h : ℝ)) V
+        (fun H => ∑ e ∈ Candidates.candidates M time V H, w e) ≤
+      (h : ℝ) * (((h : ℝ)⁻¹) * ((1 - (h : ℝ)) * optimum M w)) := by
+    rw [← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul]; exact hcan
+  exact le_of_mul_le_mul_left h2 hpos
 
 /-- A fixed set retains exactly its non-membership probability in expected weight
 under a product mask. This is the first equality in the manuscript's candidate-mass
@@ -185,15 +199,14 @@ theorem biased_expected_sdiff_mass {n : ℕ} (V I : Finset (Fin n))
       simp only [qfun]
       rw [← Finset.mul_sum]
 
-/-- Specialization to the manuscript's 3/4 inclusion mask: the hidden optimum's
-surviving part has expected weight one quarter of its weight. -/
-theorem hidden_optimum_mass_three_quarters {n : ℕ} (V I : Finset (Fin n))
+/-- Specialization to the manuscript's `h` inclusion mask: the hidden optimum's
+surviving part has expected weight `1 - h` of its weight. -/
+theorem hidden_optimum_mass_h {n : ℕ} (V I : Finset (Fin n))
     (hIV : I ⊆ V) (w : Weights n) :
-    bitsExpectation (fun _ : Fin n => (3 / 4 : ℝ)) V
+    bitsExpectation (fun _ : Fin n => (h : ℝ)) V
         (fun H => ∑ e ∈ I \ H, w e) =
-      (1 / 4 : ℝ) * ∑ e ∈ I, w e := by
-  rw [biased_expected_sdiff_mass V I hIV w (3 / 4 : ℝ)]
-  norm_num
+      (1 - (h : ℝ)) * ∑ e ∈ I, w e := by
+  rw [biased_expected_sdiff_mass V I hIV w (h : ℝ)]
 
 /-- Under `bitsExpectation`, the membership indicator of a sampled coordinate has its
 specified Bernoulli mean. -/

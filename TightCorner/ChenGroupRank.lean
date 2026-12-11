@@ -8,14 +8,14 @@ import TightCorner.ChenRankPayoff
 namespace TightCorner.ChenPolicy
 open Finset Set OAI.MatroidProphet OAI.MatroidProphet.Pivots OAI.MatroidProphet.MainAlgorithm
 
-private def groupDrawTop {n : ℕ} (H : Fin n → Fin 2 → Bool)
+private def groupDrawTop {n : ℕ} (H : Fin n → Fin 8 → Bool)
     (s : (Fin n → Fin 18 → Bool) × Bool) : ChenDCTop n :=
   (fun e => (false, (H e, s.1 e)), (fun _ => false, (fun _ => false, s.2)))
 
-noncomputable def observedMask {n : ℕ} (H : Fin n → Fin 2 → Bool) : Finset (Fin n) :=
-  localMask (fun _ b => b 0 = false ∨ b 1 = false) H
+noncomputable def observedMask {n : ℕ} (H : Fin n → Fin 8 → Bool) : Finset (Fin n) :=
+  localMask (fun _ b => recordBitCode b < 193) H
 
-private theorem groupDraw_masks {n : ℕ} (H : Fin n → Fin 2 → Bool) (x : ChenGroupDraw n) :
+private theorem groupDraw_masks {n : ℕ} (H : Fin n → Fin 8 → Bool) (x : ChenGroupDraw n) :
     masks ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
     ⟨observedMask H,
       localMask (fun _ b => recordBitCode b < 93) (fun i => (x.1 i).1),
@@ -69,7 +69,7 @@ private theorem rho_mask_inter {n : ℕ} (Y : Finset (Fin n)) :
 The frozen family changes with the outside coordinates, but its bound does not. -/
 theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
     (M : Matroid (Fin n)) (hE : M.E = Set.univ)
-    (H : Fin n → Fin 2 → Bool) (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n))
+    (H : Fin n → Fin 8 → Bool) (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n))
     (hY : Y ⊆ trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i) (hI : M.Indep (Y : Set (Fin n))) :
     let ED := bitsExpectation (fun _ : Fin n => (rho : ℝ)) Finset.univ
     let ET := bitsExpectation (fun _ : Fin n => (t : ℝ)) Finset.univ
@@ -99,14 +99,14 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
       (univ.filter (fun a => groupLabel U a ∈ Y))) (chenFocalRoleEvent b)
   let err := fun x : ChenGroupDraw n => E x.2 (focalCoordinates U x.1).2 (focalCoordinates U x.1).1
   have each (s : (Fin n → Fin 18 → Bool) × Bool) (o : {e // e ∉ U} → ChenDCSeed) :
-      uniformAverage (E s o) ≤ ((u : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
+      uniformAverage (E s o) ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
     dsimp only [E]
     generalize hbase : masks (chenFocalSeed (groupDrawTop H s) U o b₀) = base
     rw [← focal_card hY]
     exact chen_fixed_family_mean M hE fallback _ _ (groupLabel U) (groupLabel_inj U)
       (Finset.univ.filter (fun a => groupLabel U a ∈ Y))
-  have htail : uniformAverage err ≤ ((u : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
-    let rhs := ((u : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ)
+  have htail : uniformAverage err ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ) := by
+    let rhs := ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 1) / (d : ℝ)
     have h := uniformAverage_adaptive_focal_bound (fun _ : (Fin n → Fin 18 → Bool) × Bool => U)
       (fun x s => E s (focalCoordinates U x).2 (focalCoordinates U x).1) (fun _ => rhs) (by
         intro s o

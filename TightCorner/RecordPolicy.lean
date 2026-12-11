@@ -14,16 +14,16 @@ open OAI.MatroidProphet MeasureTheory OAI.MatroidProphet.MainAlgorithm
 
 /-- Run the upstream hidden rule after deterministically decoding the record seed. -/
 noncomputable def recordHiddenRule {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ) :
-    HiddenRule n (47 * n + 27) := by
+    HiddenRule n (53 * n + 27) := by
   let A := completeHiddenRule M hE
-  let decode : Seed (47 * n + 27) → Seed (mainSeedBits n) :=
+  let decode : Seed (53 * n + 27) → Seed (mainSeedBits n) :=
     fun r => recordSourceSeed (recordSeedEquiv n r)
   exact {
     mask := fun r => A.mask (decode r)
     core := {
       decide := fun k r s h => A.core.decide k (decode r) s h
       measurable_decide := fun k => by
-        have hm : Measurable (fun x : Seed (47 * n + 27) ×
+        have hm : Measurable (fun x : Seed (53 * n + 27) ×
             (Weights n × History n k) => (decode x.1, x.2)) :=
           ((measurable_of_countable decode).comp measurable_fst).prodMk measurable_snd
         convert (A.core.measurable_decide k).comp hm using 1
@@ -32,7 +32,7 @@ noncomputable def recordHiddenRule {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = S
   }
 
 @[simp] theorem recordHiddenRule_acceptedThrough {n : ℕ} (M : Matroid (Fin n))
-    (hE : M.E = Set.univ) (r : Seed (47 * n + 27)) (w : Weights n)
+    (hE : M.E = Set.univ) (r : Seed (53 * n + 27)) (w : Weights n)
     (π : ArrivalOrder n) (t : ℕ) :
     hiddenAcceptedThrough (recordHiddenRule M hE) r w π t =
       hiddenAcceptedThrough (completeHiddenRule M hE)
@@ -40,7 +40,7 @@ noncomputable def recordHiddenRule {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = S
   rfl
 
 @[simp] theorem recordHiddenRule_worstReward {n : ℕ} (M : Matroid (Fin n))
-    (hE : M.E = Set.univ) (r : Seed (47 * n + 27)) (w : Weights n) :
+    (hE : M.E = Set.univ) (r : Seed (53 * n + 27)) (w : Weights n) :
     hiddenWorstReward (recordHiddenRule M hE) w r =
       hiddenWorstReward (completeHiddenRule M hE) w
         (recordSourceSeed (recordSeedEquiv n r)) := by
@@ -50,7 +50,7 @@ noncomputable def recordHiddenRule {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = S
 projecting its seed. Unlike a distributional transfer, this is valid for every seed value. -/
 theorem recordHiddenRule_branch_lower {n : ℕ} (M : Matroid (Fin n))
     (hE : M.E = Set.univ) (w : Weights n) (hw : ∀ e, 0 ≤ w e)
-    (r : Seed (47 * n + 27)) :
+    (r : Seed (53 * n + 27)) :
     (if mainBranch (recordSourceSeed (recordSeedEquiv n r)) then
       mainWorstRounded M hE (mainMasks (recordSourceSeed (recordSeedEquiv n r)))
         (fun e => roundedLevel weightBase (w e))
@@ -92,9 +92,9 @@ theorem recordHiddenRule_reward_integral_eq_pushforward {n : ℕ} (M : Matroid (
     (hE : M.E = Set.univ) (w : Weights n) :
     (∫ r, hiddenWorstReward (recordHiddenRule M hE) w r ∂recordFairSeedMeasure n) =
       ∫ r, hiddenWorstReward (completeHiddenRule M hE) w r ∂
-        Measure.map (fun s : Seed (47 * n + 27) =>
+        Measure.map (fun s : Seed (53 * n + 27) =>
           recordSourceSeed (recordSeedEquiv n s)) (recordFairSeedMeasure n) := by
-  let g : Seed (47 * n + 27) → Seed (mainSeedBits n) := fun s =>
+  let g : Seed (53 * n + 27) → Seed (mainSeedBits n) := fun s =>
     recordSourceSeed (recordSeedEquiv n s)
   let f : Seed (mainSeedBits n) → ℝ :=
     fun r => hiddenWorstReward (completeHiddenRule M hE) w r
@@ -111,7 +111,7 @@ feasibility at every prefix. -/
 theorem recordHiddenRule_feasible {n : ℕ} (M : Matroid (Fin n))
     (hE : M.E = Set.univ) :
     ∀ (w : Weights n) (hw : ∀ e, 0 ≤ w e)
-      (r : Seed (47 * n + 27)) (π : ArrivalOrder n) (t : ℕ),
+      (r : Seed (53 * n + 27)) (π : ArrivalOrder n) (t : ℕ),
       M.Indep (hiddenAcceptedThrough (recordHiddenRule M hE) r w π t : Set (Fin n)) := by
   intro w _hw r π t
   rw [recordHiddenRule_acceptedThrough]
@@ -123,14 +123,14 @@ policy: exact seed length and fair product law, and prefix feasibility. The rema
 the expected worst-order reward inequality. -/
 theorem recordHiddenRule_fixedVector_setup {n : ℕ} (M : Matroid (Fin n))
     (hE : M.E = Set.univ) :
-    ∃ (bits : ℕ) (ν : Measure (Seed bits)), bits = 47 * n + 27 ∧
+    ∃ (bits : ℕ) (ν : Measure (Seed bits)), bits = 53 * n + 27 ∧
       ν = bernoulliSeedLaw (fun _ : Fin bits => (1 / 2 : ℝ))
         (by intro; norm_num) (by intro; norm_num) ∧ IsProbabilityMeasure ν ∧
       ∃ (A : HiddenRule n bits),
         (∀ (w : Weights n), (∀ e, 0 ≤ w e) →
           ∀ (r : Seed bits) (π : ArrivalOrder n) (t : ℕ),
             M.Indep (hiddenAcceptedThrough A r w π t : Set (Fin n))) := by
-  refine ⟨47 * n + 27, recordFairSeedMeasure n, rfl,
+  refine ⟨53 * n + 27, recordFairSeedMeasure n, rfl,
     recordFairSeedMeasure_eq_explicit n, inferInstance,
     recordHiddenRule M hE, ?_⟩
   intro w hw r π t
@@ -147,7 +147,7 @@ theorem fixedVectorAt_of_recordHiddenRule_reward_bound {c : ℝ}
             ∂recordFairSeedMeasure n) :
     FixedVectorAt c := by
   intro n M hE
-  refine ⟨47 * n + 27, recordFairSeedMeasure n, rfl,
+  refine ⟨53 * n + 27, recordFairSeedMeasure n, rfl,
     recordFairSeedMeasure_eq_explicit n, inferInstance, recordHiddenRule M hE, ?_, ?_⟩
   · intro w hw r π t
     exact recordHiddenRule_feasible M hE w hw r π t
@@ -162,7 +162,7 @@ theorem fixedVectorAt_of_recordHiddenRule_pushforward_reward_bound {c : ℝ}
       ∀ (w : Weights n), (∀ e, 0 ≤ w e) →
         c * optimum M w ≤
           ∫ r, hiddenWorstReward (completeHiddenRule M hE) w r ∂
-            Measure.map (fun s : Seed (47 * n + 27) =>
+            Measure.map (fun s : Seed (53 * n + 27) =>
               recordSourceSeed (recordSeedEquiv n s)) (recordFairSeedMeasure n)) :
     FixedVectorAt c := by
   apply fixedVectorAt_of_recordHiddenRule_reward_bound

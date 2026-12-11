@@ -41,7 +41,7 @@ private theorem expectation_parity {n : ℕ} (q : ℝ) (f : Finset (Fin n) → B
 
 /-- The conditional final-rank estimate, including all unlisted outcomes. -/
 theorem chen_group_final_mean {n : ℕ} (hn : Nonempty (Fin n))
-    (M : Matroid (Fin n)) (hE : M.E = Set.univ) (H : Fin n → Fin 2 → Bool)
+    (M : Matroid (Fin n)) (hE : M.E = Set.univ) (H : Fin n → Fin 8 → Bool)
     (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n))
     (hY : Y ⊆ trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i) (hI : M.Indep (Y : Set (Fin n))) :
     let d₀ : MainMasks n := ⟨observedMask H, ∅, ∅, ∅, false⟩

@@ -10,11 +10,20 @@ namespace TightCorner.ChenPolicy
 open Finset OAI.MatroidProphet OAI.MatroidProphet.MainAlgorithm
 
 private theorem observedMask_onto {n : ℕ} (H : Finset (Fin n)) :
-    ∃ r : Fin n → Fin 2 → Bool, observedMask r = H := by
+    ∃ r : Fin n → Fin 8 → Bool, observedMask r = H := by
   classical
-  refine ⟨fun i _ => decide (i ∉ H), ?_⟩
+  refine ⟨fun i => if i ∈ H then (recordBitCodeEquiv 8).symm ⟨0, by norm_num⟩
+    else (recordBitCodeEquiv 8).symm ⟨255, by norm_num⟩, ?_⟩
   ext i
-  simp [observedMask, localMask]
+  by_cases hi : i ∈ H
+  · simp only [observedMask, localMask, Finset.mem_filter, Finset.mem_univ, true_and, hi,
+      if_true]
+    simp only [recordBitCode, Equiv.apply_symm_apply]
+    norm_num
+  · simp only [observedMask, localMask, Finset.mem_filter, Finset.mem_univ, true_and, hi,
+      if_false]
+    simp only [recordBitCode, Equiv.apply_symm_apply]
+    norm_num
 
 /-- Rounded payoff certified from the final ranks, before the phase scaling. -/
 noncomputable def rankPayoff {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
@@ -87,7 +96,7 @@ private theorem conditional_rankPayoff {n : ℕ} (hn : Nonempty (Fin n))
   · intro d hd
     simp only [hd, L, U, trueGroup_eq_candidate_filter, d₀]
 
-/-- Average the main-branch rank payoff over the exact 3/4 observed mask. -/
+/-- Average the main-branch rank payoff over the exact `h` observed mask. -/
 theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n))
     (hE : M.E = Set.univ) (x : Weights n) (m : ℝ) (hm : 0 ≤ m)
     (hmx : ∀ e i, M.Indep ({e} : Set (Fin n)) → roundedLevel (B : ℝ) (x e) = some i → (B : ℝ)^i ≤ m) :
@@ -110,8 +119,8 @@ theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n
         (fun H => ∑ e ∈ Candidates.candidates M (Priority.time w) univ H, y e) :=
       bitsExpectation_congr _ _ (fun H _ => sum_candidateLabels M w H _)
     rw [he]
-    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (3 / 4 : ℝ)) / (3 / 4) = 1 / 3 by norm_num]
-      using candidate_mass_three_quarters_le_optimum M _ (Priority.time_injective w) univ
+    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (193 / 256 : ℝ)) / (193 / 256) = 63 / 193 by norm_num]
+      using candidate_mass_h_le_optimum M _ (Priority.time_injective w) univ
         (fun e _ => by simp [hE]) y
   · intro H _
     exact conditional_rankPayoff hn M hE w H m hm hmx

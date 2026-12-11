@@ -10,7 +10,7 @@ theorem exact_scalar_certificate :
     coeff B = recordRatio ∧
     (2 : ℚ)⁻¹ ^ 293 < coeff B ∧
     coeff B > shea ∧
-    (∀ n : ℕ, (8 + 2 + 2 * 18 + 1) * n + (8 + 18 + 1) = 47 * n + 27) ∧
+    (∀ n : ℕ, (8 + 8 + 2 * 18 + 1) * n + (8 + 18 + 1) = 53 * n + 27) ∧
     ScalarPremises ∧
     0 < d ∧ d < logPartial zeta 20 ∧
     Real.log ((A / (u * v) : ℚ) : ℝ) < (mu : ℝ) * (-Real.log (p : ℝ)) ∧

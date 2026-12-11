@@ -234,7 +234,7 @@ theorem weighted_trueLambda_le_selection (M : Matroid (Fin n)) (hE : M.E = Set.u
 
 /-- Pointwise in the full seed: enough for an adversary inspecting every bit. -/
 theorem weighted_trueLambda_le_mainWorstReward (M : Matroid (Fin n)) (hE : M.E = Set.univ)
-    (q : ℕ) (r : Seed (47 * n + 27)) (w : Weights n) (hw : ∀ e, 0 ≤ w e)
+    (q : ℕ) (r : Seed (53 * n + 27)) (w : Weights n) (hw : ∀ e, 0 ≤ w e)
     (analyzed : Finset ℤ) :
     (theta : ℝ) ^ q * ((((B : ℝ) - 1) / (B : ℝ)) * ∑ i ∈ analyzed,
       (B : ℝ) ^ i * (trueLambda M hE (masks (recordSeedEquiv n r)) (fun e => level q (w e)) i : ℝ)) ≤
