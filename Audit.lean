@@ -18,5 +18,6 @@ import Sidorenko.ResidualBridge
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 #print axioms Sidorenko.placed_nondirect_exponent_transfer_26
 #print axioms Sidorenko.placed_nondirect_exponent_transfer_24
+#print axioms Sidorenko.placed_nondirect_exponent_transfer_29_17
 #print axioms Sidorenko.combined_arithmetic
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

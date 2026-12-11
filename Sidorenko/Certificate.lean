@@ -718,7 +718,7 @@ theorem scoreP_of_sum_zero (q : Nat) {es : List Pair} {ms : List Nat}
     simp [scoreP, gainP, ih hzero]
 
 private def combinedBudget (q n : Nat) : Int :=
-  min (112 * (n : Int) - 4) (116 * (n : Int) - 18) - 2 * (q : Int) * (n : Int) +
+  min (112 * (n : Int) - 4) (116 * (n : Int) - 20) - 2 * (q : Int) * (n : Int) +
     2 * (((q + n + 1) / 2 : Nat) : Int) - 4
 
 set_option maxRecDepth 8192 in
@@ -746,7 +746,7 @@ private theorem combined_small_q : ((List.range 43).all fun q =>
 private theorem combined_small_q29 : ((List.range 43).all fun q =>
     (List.range 57).all fun n =>
       n == 0 || 56 < q + n ||
-        n * (bestValue (positionalValue q) searchOrder + q) + 11 * q + 9 ≤
+        n * (bestValue (positionalValue q) searchOrder + q) + 11 * q + 12 ≤
           23 * ((q + n + 1) / 2) + 47 * n) = true := by decide
 
 theorem positionalValue_le_bestValue {e : Pair} (he : e ∈ searchOrder) (q : Nat) :
@@ -773,11 +773,11 @@ theorem combined_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
     (hR : R ≤ -(m : Int) + scoreP q (fun _ => 0) 0 searchOrder ms + (ms.sum : Int) * q +
       18 * n₁) :
     let d := (n₁ : Int) + 2 * (ms.sum : Int)
-    1 ≤ d → R ≤ 28 * d - 4 ∧ R ≤ 29 * d - 9 ∧ R ≤ 30 * d - 13 := by
+    1 ≤ d → R ≤ 28 * d - 4 ∧ R ≤ 29 * d - 12 ∧ R ≤ 30 * d - 13 := by
   let n := ms.sum
   show 1 ≤ (n₁ : Int) + 2 * (n : Int) →
     R ≤ 28 * ((n₁ : Int) + 2 * (n : Int)) - 4 ∧
-    R ≤ 29 * ((n₁ : Int) + 2 * (n : Int)) - 9 ∧
+    R ≤ 29 * ((n₁ : Int) + 2 * (n : Int)) - 12 ∧
     R ≤ 30 * ((n₁ : Int) + 2 * (n : Int)) - 13
   intro hd
   by_cases hz : n = 0
@@ -830,12 +830,12 @@ theorem combined_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcast
     have hfact29 := List.all_eq_true.mp combined_small_q29 q hqmem
     have hfn29 := List.all_eq_true.mp hfact29 n hnmem
-    have hfn29' : n * (v + q) + 11 * q + 9 ≤ 23 * ((q + n + 1) / 2) + 47 * n := by
+    have hfn29' : n * (v + q) + 11 * q + 12 ≤ 23 * ((q + n + 1) / 2) + 47 * n := by
       have h1 : (n == 0) = false := by simp [show n ≠ 0 by omega]
       have h2 : decide (56 < q + n) = false := by simp [hle]
       simp [h1, h2] at hfn29
       exact hfn29
-    have hcast29 : ((n * (v + q) + 11 * q + 9 : Nat) : Int) ≤
+    have hcast29 : ((n * (v + q) + 11 * q + 12 : Nat) : Int) ≤
         ((23 * ((q + n + 1) / 2) + 47 * n : Nat) : Int) := by exact_mod_cast hfn29'
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcast29
     have hfact30 := List.all_eq_true.mp positional_small_q30 q hqmem
@@ -859,10 +859,10 @@ theorem combined_arithmetic {ms : List Nat} (h : Profile searchOrder ms)
     have hactive : (((q + n + 1) / 2 : Nat) : Int) ≤ m := by omega
     unfold combinedBudget at hbudget
     have hqInt : (q : Int) + n₁ + n = 2 * m := by exact_mod_cast hq
-    have hmin1 : min (112 * (n : Int) - 4) (116 * (n : Int) - 18) ≤
+    have hmin1 : min (112 * (n : Int) - 4) (116 * (n : Int) - 20) ≤
         112 * (n : Int) - 4 := min_le_left ..
-    have hmin2 : min (112 * (n : Int) - 4) (116 * (n : Int) - 18) ≤
-        116 * (n : Int) - 18 := min_le_right ..
+    have hmin2 : min (112 * (n : Int) - 4) (116 * (n : Int) - 20) ≤
+        116 * (n : Int) - 20 := min_le_right ..
     have hqcheck30 := List.all_eq_true.mp combined_certificate30b (q - 43) hi
     rw [show 43 + (q - 43) = q by omega] at hqcheck30
     have hcheck30 := List.all_eq_true.mp hqcheck30 (n - 1) hj
@@ -889,6 +889,11 @@ theorem exponent_transfer_22 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
 
 theorem exponent_transfer_20 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
     (hR : R ≤ 29 * d - 9) : -D * d + R ≤ -D + 20 := by
+  have h : 0 ≤ (D - 29) * (d - 1) := mul_nonneg (by omega) (by omega)
+  nlinarith only [h, hR]
+
+theorem exponent_transfer_29_17 (D d R : Int) (hD : 29 ≤ D) (hd : 1 ≤ d)
+    (hR : R ≤ 29 * d - 12) : -D * d + R ≤ -D + 17 := by
   have h : 0 ≤ (D - 29) * (d - 1) := mul_nonneg (by omega) (by omega)
   nlinarith only [h, hR]
 
