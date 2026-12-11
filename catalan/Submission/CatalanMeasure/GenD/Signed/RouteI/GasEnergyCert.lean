@@ -48,24 +48,42 @@ theorem box_scal : qBox (sumP gasPosT) (sumP row0) 63489562168082 = true ∧
     qBox (cNn ^ 2 * SmaxZ naT) (cNd ^ 2 * 10 ^ 17) 43657136919364 = true ∧
     qBox (cNn * SlinZ naT) (cNd * 10 ^ 17) 53351287497253 = true ∧
     qBox L2c (2 ^ 96) 69314718055994 = true := by decide +kernel
-theorem box_tail : ballBox tailB 1 1 82965864 2 = true ∧ 0 < (Bl.sub (Bl.ofZ 1) qB).1 ∧
+theorem box_tail : ballBox tailB 1 1 71119750 2 = true ∧ 0 < (Bl.sub (Bl.ofZ 1) qB).1 ∧
     2 * (Bl.sub (Bl.ofZ 1) qB).2 ≤ (Bl.sub (Bl.ofZ 1) qB).1.toNat := by decide +kernel
 
-theorem box_pos : boxPos (-853339519104) (-39541675682036) 23239018047489 (-3944317782559) 2 = true := by
+
+theorem ballBox_mono {b : Bl} {n d c e e' : ℤ} (h : ballBox b n d c e = true) (he : e ≤ e') :
+    ballBox b n d c e' = true := by
+  unfold ballBox at h ⊢
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  refine ⟨h.1, h.2.trans ?_⟩
+  have hd : (0:ℤ) ≤ d * ((PN : ℤ)) := by
+    have hPN : (0:ℤ) < (PN : ℤ) := by exact_mod_cast PN_pos
+    have hd0 : (0:ℤ) < d := h.1
+    positivity
+  have hmul := mul_le_mul_of_nonneg_right he hd
+  calc _ ≤ e * d * (PN : ℤ) := le_rfl
+    _ ≤ e' * d * (PN : ℤ) := by
+        rw [mul_assoc, mul_assoc]
+        exact hmul
+
+set_option maxRecDepth 100000 in
+theorem box_pos : boxPos (-853339519105) (-39541675682036) 23239018528745 (-3944317782559) 20000 = true := by
   simp only [boxPos, Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [RadP]; decide +kernel
-  · exact CompPlP
-  · exact CompReflP
+  · exact ballBox_mono CompPlP (by norm_num)
+  · exact ballBox_mono CompReflP (by norm_num)
   · exact CompPxP
-  · exact aqP_cert
+  · exact ballBox_mono aqP_cert (by norm_num)
 
-theorem box_neg : boxNeg 1357201154215 29512640381580 (-5869925662132) 2 = true := by
+set_option maxRecDepth 100000 in
+theorem box_neg : boxNeg 1357201154219 29512640381580 (-5869925662132) 10 = true := by
   simp only [boxNeg, Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [RadN]; decide +kernel
-  · exact CompPlN
-  · exact aqN_cert
+  · exact ballBox_mono CompPlN (by norm_num)
+  · exact ballBox_mono aqN_cert (by norm_num)
 
 theorem box_PP : pairBox rPP (qZ ptsPos ptsPos) 1 (-38127071184047) 22 = true := pairPP_cert
 theorem box_NN : pairBox rNN (qZ ptsNeg ptsNeg) 1 (-5279775554619) 12 = true := pairNN_cert
