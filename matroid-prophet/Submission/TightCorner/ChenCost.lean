@@ -10,12 +10,10 @@ variable {n : ℕ}
 `1/κ` instead of the exact mean `ρ/κ` for every later label. -/
 theorem chen_listed_cost_le_masks (M : Matroid (Fin n)) (d : MainMasks n)
     (w : Fin n → Option ℤ) {j : ℕ} {i : ℤ} (hi : (groups M d w)[j]? = some i) :
-    kappa * (groupMask M d w d.C j).ncard +
-      ∑ k ∈ range ((groups M d w).length - (j+1)),
+    ∑ k ∈ range ((groups M d w).length - (j+1)),
         (kappa * (groupMask M d w d.C (j+1+k)).ncard +
           (groupMask M d w d.D (j+1+k)).ncard) ≤
-    kappa * (d.C ∩ trueGroup M d w i).card +
-      kappa * (d.C ∩ higherTrueGroups M d w i).card +
+    kappa * (d.C ∩ higherTrueGroups M d w i).card +
       (d.D ∩ higherTrueGroups M d w i).card := by
   classical
   let J := range ((groups M d w).length - (j+1))
@@ -27,21 +25,57 @@ theorem chen_listed_cost_le_masks (M : Matroid (Fin n)) (d : MainMasks n)
     intro k hk
     have hk' := mem_range.mp hk
     exact groupMask_later_subset M d w A hi (by omega) (by omega)
-  have hf : (groupMask M d w d.C j).ncard = (d.C ∩ trueGroup M d w i).card := by
-    rw [groupMask_at_key M d w d.C j i hi, Set.ncard_coe_finset]
-  rw [hf, sum_add_distrib, ← mul_sum]
+  rw [sum_add_distrib, ← mul_sum]
   have hC := Nat.mul_le_mul_left kappa (h d.C)
   have hD := h d.D
   change _ ≤ _ at hC hD
   dsimp only [J, high] at hC hD
   omega
 
+/-- Own guards entering layer bases of the listed group of `i`, at the
+TightCorner density charge `kappa` (not upstream `ruleKappa`). Zero if unlisted. -/
+noncomputable def chenTrueOwn (M : Matroid (Fin n)) (hE : M.E = Set.univ)
+    (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) : ℕ := by
+  classical
+  exact if i ∈ groups M d w then
+    ownGuardCost M hE kappa (groupMask M d w d.D) (groupMask M d w d.C)
+      ((groups M d w).idxOf i) (boolParity d.odd) else 0
+
+lemma chenTrueOwn_parity (M : Matroid (Fin n)) (hE : M.E = Set.univ)
+    (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) :
+    fairParityExpectation (fun p => (chenTrueOwn M hE {d with odd := p} w i : ℝ)) ≤
+      ((d.C ∩ trueGroup M d w i).card : ℝ) / 2 := by
+  classical
+  have hsum : chenTrueOwn M hE {d with odd := false} w i + chenTrueOwn M hE {d with odd := true} w i ≤
+      (d.C ∩ trueGroup M d w i).card := by
+    by_cases hi : i ∈ groups M d w
+    · have hb := ownGuardCost_both M hE kappa (groupMask M d w d.D) (groupMask M d w d.C)
+        ((groups M d w).idxOf i)
+      have hc : (groupMask M d w d.C ((groups M d w).idxOf i)).ncard =
+          (d.C ∩ trueGroup M d w i).card := by
+        rw [groupMask_at_key M d w d.C _ i (groups_get?_idxOf M d w i hi), Set.ncard_coe_finset]
+      have h0 : chenTrueOwn M hE {d with odd := false} w i = ownGuardCost M hE kappa
+          (groupMask M d w d.D) (groupMask M d w d.C) ((groups M d w).idxOf i) 0 := by
+        unfold chenTrueOwn; exact ite_eq_left hi
+      have h1 : chenTrueOwn M hE {d with odd := true} w i = ownGuardCost M hE kappa
+          (groupMask M d w d.D) (groupMask M d w d.C) ((groups M d w).idxOf i) 1 := by
+        unfold chenTrueOwn; exact ite_eq_left hi
+      rw [h0, h1]; omega
+    · have h0 : ∀ p : Bool, chenTrueOwn M hE {d with odd := p} w i = 0 := by
+        intro p; unfold chenTrueOwn; exact ite_eq_right hi
+      rw [h0, h0]; omega
+  have hR : ((chenTrueOwn M hE {d with odd := false} w i : ℕ) : ℝ) +
+      (chenTrueOwn M hE {d with odd := true} w i : ℕ) ≤ (d.C ∩ trueGroup M d w i).card := by
+    exact_mod_cast hsum
+  unfold fairParityExpectation
+  linarith
+
 /-- The exact test marginal can now be averaged before the two other masks. -/
 theorem chen_true_expected_nominal_to_final (M : Matroid (Fin n)) (hE : M.E = Set.univ)
     (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) :
     (t : ℝ) * (bitsExpectation (fun _ : Fin n => (t : ℝ)) univ
         (fun T => (trueZ M hE {d with T := T} w i : ℝ)) -
-      ((d.C ∩ trueGroup M d w i).card + (d.C ∩ higherTrueGroups M d w i).card +
+      ((chenTrueOwn M hE d w i : ℝ) + (d.C ∩ higherTrueGroups M d w i).card +
         ((d.D ∩ higherTrueGroups M d w i).card : ℝ) / kappa)) ≤
     bitsExpectation (fun _ : Fin n => (t : ℝ)) univ
       (fun T => (trueLambda M hE {d with T := T} w i : ℝ)) := by
@@ -52,15 +86,41 @@ theorem chen_true_expected_nominal_to_final (M : Matroid (Fin n)) (hE : M.E = Se
   by_cases hi : i ∈ groups M d w
   · let j := (groups M d w).idxOf i
     have hj : j < (groups M d w).length := List.idxOf_lt_length_of_mem hi
-    have H := expected_listedZ_to_listedLambda M hE d w j hj (t : ℝ) ht0 ht1
+    have H := expected_listedZ_to_listedLambda_own M hE d w j hj (t : ℝ) ht0 ht1
     have hc := chen_listed_cost_le_masks M d w (groups_get?_idxOf M d w i hi)
-    have hc' : ((kappa * (groupMask M d w d.C j).ncard +
+    have hown : chenTrueOwn M hE d w i = ownGuardCost M hE kappa (groupMask M d w d.D)
+        (groupMask M d w d.C) j (boolParity d.odd) := by
+      unfold chenTrueOwn; rw [ite_eq_left hi]
+    have hc' : ((kappa * ownGuardCost M hE kappa (groupMask M d w d.D) (groupMask M d w d.C) j
+        (boolParity d.odd) +
       ∑ k ∈ range ((groups M d w).length - (j+1)),
         (kappa * (groupMask M d w d.C (j+1+k)).ncard +
           (groupMask M d w d.D (j+1+k)).ncard) : ℕ) : ℝ) ≤
-      ((kappa * (d.C ∩ trueGroup M d w i).card +
+      ((kappa * chenTrueOwn M hE d w i +
         kappa * (d.C ∩ higherTrueGroups M d w i).card +
-        (d.D ∩ higherTrueGroups M d w i).card : ℕ) : ℝ) := by exact_mod_cast hc
+        (d.D ∩ higherTrueGroups M d w i).card : ℕ) : ℝ) := by
+      rw [hown]
+      have hcN : kappa * ownGuardCost M hE kappa (groupMask M d w d.D) (groupMask M d w d.C) j
+            (boolParity d.odd) +
+          ∑ k ∈ range ((groups M d w).length - (j+1)),
+            (kappa * (groupMask M d w d.C (j+1+k)).ncard +
+              (groupMask M d w d.D (j+1+k)).ncard) ≤
+          kappa * ownGuardCost M hE kappa (groupMask M d w d.D) (groupMask M d w d.C) j
+            (boolParity d.odd) +
+            (kappa * (d.C ∩ higherTrueGroups M d w i).card +
+              (d.D ∩ higherTrueGroups M d w i).card) :=
+        Nat.add_le_add_left hc _
+      have hcR : ((kappa * ownGuardCost M hE kappa (groupMask M d w d.D) (groupMask M d w d.C) j
+            (boolParity d.odd) +
+          ∑ k ∈ range ((groups M d w).length - (j+1)),
+            (kappa * (groupMask M d w d.C (j+1+k)).ncard +
+              (groupMask M d w d.D (j+1+k)).ncard) : ℕ) : ℝ) ≤
+          ((kappa * ownGuardCost M hE kappa (groupMask M d w d.D) (groupMask M d w d.C) j
+            (boolParity d.odd) +
+            (kappa * (d.C ∩ higherTrueGroups M d w i).card +
+              (d.D ∩ higherTrueGroups M d w i).card) : ℕ) : ℝ) := by exact_mod_cast hcN
+      push_cast at hcR ⊢
+      linarith only [hcR]
     have H' := H.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hc' ht0))
     have hz (T : Finset (Fin n)) : trueZ M hE {d with T := T} w i =
         listedZ M hE {d with T := T} w j := by

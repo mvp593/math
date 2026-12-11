@@ -65,7 +65,7 @@ private theorem conditional_rankPayoff {n : ℕ} (hn : Nonempty (Fin n))
     exact hmx e i (candidate_singleton_indep M hE d₀ w e (w e) (mem_filter.mp he).2) hw
   have hgroup (i : ℤ) (_hi : i ∈ chenLargeLevels L (fun j => (U j).card)) :
       (t : ℝ) / (K : ℝ) * ((gamma : ℝ) * ((Y i).card : ℝ) -
-        ((epsilon : ℝ) + (K : ℝ) * t) * ((U i).card : ℝ) -
+        ((epsilon : ℝ) + (K : ℝ) * t / 2) * ((U i).card : ℝ) -
         ((K : ℝ) * t + (K : ℝ) * rho / kappa) *
           (∑ j ∈ L with i < j, ((U j).card : ℝ)) - (a0 : ℝ)) ≤
         chenMainAverage H (fun d => (trueLambda M hE d w i : ℝ)) := by
