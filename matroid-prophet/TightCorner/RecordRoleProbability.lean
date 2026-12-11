@@ -270,7 +270,7 @@ theorem recordFairSeed_finite_union_bound {ι : Type*} [Fintype ι]
       ∑ i ∈ I, (∫ r, if E i (recordSeedEquiv n r) then (1 : ℝ) else 0
         ∂recordFairSeedMeasure n) := by
   classical
-  let k := 47 * n + 27
+  let k := 53 * n + 27
   have hcard :
       ((Finset.univ.filter (fun b : Fin k → Bool =>
         ∃ i ∈ I, E i (recordSeedEquiv n b))).card : ℝ) ≤

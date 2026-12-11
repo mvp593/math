@@ -62,7 +62,7 @@ theorem recordSourceSeed_local_coin_marginals (n : ℕ) (e : Fin (n + 1)) :
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (46 : ℝ) / 262144 := by
   have hHcard : (Fintype.card {x : RecordLocalSeed // x.1 = true} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) = 1 / 2 := by
-    let γ : Type := (Fin 2 → Bool) × ((Fin 8 → Bool) ×
+    let γ : Type := (Fin 8 → Bool) × ((Fin 8 → Bool) ×
       ((Fin 18 → Bool) × (Fin 18 → Bool)))
     change (Fintype.card {x : Bool × γ // x.1 = true} : ℝ) /
       (Fintype.card (Bool × γ) : ℝ) = 1 / 2
@@ -162,7 +162,7 @@ record-layout threshold count. -/
 theorem recordProjection_C_marginal (n : ℕ) (e : Fin (n + 1)) :
     (∫ r, if e ∈ (mainMasks (recordSourceSeed (recordSeedEquiv (n + 1) r))).C
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (46 : ℝ) / 262144 := by
-  have heq : ∀ r : Seed (47 * (n + 1) + 27),
+  have heq : ∀ r : Seed (53 * (n + 1) + 27),
       (if e ∈ (mainMasks (recordSourceSeed (recordSeedEquiv (n + 1) r))).C
         then (1 : ℝ) else 0) =
       (if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46
@@ -189,11 +189,11 @@ theorem recordProjection_C_marginal_ne_source (n : ℕ) (e : Fin (n + 1)) :
 /-- The full pushforward seed law of the deterministic projection is not the upstream
 biased seed law. The differing C-coordinate statistic witnesses this directly. -/
 theorem recordSourceSeed_map_ne_sourceSeedLaw (n : ℕ) :
-    Measure.map (fun r : Seed (47 * (n + 1) + 27) =>
+    Measure.map (fun r : Seed (53 * (n + 1) + 27) =>
       recordSourceSeed (recordSeedEquiv (n + 1) r)) (recordFairSeedMeasure (n + 1)) ≠
       sourceSeedLaw (n + 1) := by
   intro hmap
-  let g : Seed (47 * (n + 1) + 27) → Seed (mainSeedBits (n + 1)) := fun r =>
+  let g : Seed (53 * (n + 1) + 27) → Seed (mainSeedBits (n + 1)) := fun r =>
     recordSourceSeed (recordSeedEquiv (n + 1) r)
   let f : Seed (mainSeedBits (n + 1)) → ℝ := fun r =>
     if (0 : Fin (n + 1)) ∈ (mainMasks r).C then 1 else 0

@@ -53,7 +53,7 @@ private theorem scaled_round_eq_phase (q : ℕ) (x : ℝ) :
   simp only [rounded, phaseRound, roundedWeight, level, he]
 
 private noncomputable def decodeMain {n : ℕ} (x : ChenMainDraw n) : MainMasks n :=
-  ⟨localMask (fun _ b => b 0 = false ∨ b 1 = false) x.1,
+  ⟨localMask (fun _ b => recordBitCode b < 193) x.1,
     localMask (fun _ b => recordBitCode b < 93) x.2.1,
     localMask (fun _ b => recordBitCode b < 46) x.2.2.1,
     localMask (fun _ b => recordBitCode b < 46) x.2.2.2.1, x.2.2.2.2⟩
@@ -249,7 +249,7 @@ end TightCorner.ChenPolicy
 namespace OAI.MatroidProphet
 
 /-- The improved exact coefficient, with one independent sample per element and
-47n+27 fair bits, all visible to the adversarial arrival-order function. -/
+53n+27 fair bits, all visible to the adversarial arrival-order function. -/
 theorem oneSample_matroid_prophet_improved : OneSampleAt (TightCorner.improvedRatio : ℝ) :=
   oneSampleAt_of_fixedVectorAt (TightCorner.ChenPolicy.fixedVectorAt_of_reward_bound
     (fun _ M hE w hw => TightCorner.ChenPolicy.improved_fixed_vector_reward M hE w hw))

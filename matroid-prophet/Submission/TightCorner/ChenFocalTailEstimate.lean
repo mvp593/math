@@ -50,7 +50,7 @@ theorem chen_frozen_family_tail {k : ℕ} (Y : Finset (Fin k))
     vfun cfun (by intro r R hR; first | exact ha r R hR | intro _; exact ha r R hR)
   refine recordTail_probability_exp_bound_real_exact (n := k) x _
     (by simpa only [Fintype.card_fin] using Finset.card_le_univ Y) hx ?_
-  have hiff (b : Seed (47 * k + 27)) : (x < chenResidualExcess Q
+  have hiff (b : Seed (53 * k + 27)) : (x < chenResidualExcess Q
       (chenFocalRoleEvent (recordDCLayoutEquiv k (recordSeedEquiv k b)).1)) ↔
       ∃ q ∈ recordSixRoleFlatten Q, x < chenRoleExcess q.1 q.2 ∧
         ∀ i, recordRoleConstraint (chenRoleGenerators q.1)

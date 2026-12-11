@@ -14,7 +14,8 @@ theorem coeff_eq_recordRatio : coeff B = recordRatio := rfl
 certificate, so that weaker bound cannot discharge the exact target by monotonicity. -/
 theorem recordRatio_gt_legacySharp : ((2 : ℚ) ^ 38)⁻¹ < recordRatio := by
   unfold recordRatio
-  decide +kernel
+  refine lt_trans ?_ coeff_gt_139
+  norm_num [coeff, slack, loss, gamma, epsilon, bY, alpha, cub, p, h, phases, K, nu, t, theta, kappa, rho, mu, u, w, v, d]
 
 end TightCorner
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

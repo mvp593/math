@@ -81,9 +81,9 @@ import OAI.Probability.MatroidProphet.Main
 #print axioms TightCorner.record_local_d_dc_threshold_probability
 #print axioms TightCorner.record_branch_block_count
 #print axioms TightCorner.biased_candidate_mass_eq_greedy
-#print axioms TightCorner.candidate_mass_three_quarters_le_optimum
+#print axioms TightCorner.candidate_mass_h_le_optimum
 #print axioms TightCorner.biased_expected_sdiff_mass
-#print axioms TightCorner.hidden_optimum_mass_three_quarters
+#print axioms TightCorner.hidden_optimum_mass_h
 #print axioms TightCorner.bitsExpectation_mem_pair
 #print axioms TightCorner.fair_pair_not_both_probability
 #print axioms TightCorner.marginal_rank_exchange

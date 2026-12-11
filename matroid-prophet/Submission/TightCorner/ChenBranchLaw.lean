@@ -7,7 +7,7 @@ import Submission.TightCorner.BranchRetune
 namespace TightCorner
 open Finset OAI.MatroidProphet
 
-abbrev ChenMainDraw (n : ℕ) := (Fin n → Fin 2 → Bool) × ((Fin n → Fin 8 → Bool) ×
+abbrev ChenMainDraw (n : ℕ) := (Fin n → Fin 8 → Bool) × ((Fin n → Fin 8 → Bool) ×
   ((Fin n → Fin 18 → Bool) × ((Fin n → Fin 18 → Bool) × Bool)))
 
 abbrev ChenPhaseLayout (n : ℕ) := Fin phases × ((Fin 1 → Bool) × (ChenMainDraw n × (Fin n → Bool)))
@@ -37,7 +37,7 @@ def mainDraw {n : ℕ} (r : RecordSeed n) : ChenMainDraw n :=
   (recordHBits r, recordDBits r, recordCBits r, recordTBits r, recordParityBit r)
 
 theorem recordHMask_local {n : ℕ} (r : RecordSeed n) :
-    recordHMask r = localMask (fun _ b => b 0 = false ∨ b 1 = false) (recordHBits r) := by
+    recordHMask r = localMask (fun _ b => recordBitCode b < 193) (recordHBits r) := by
   unfold recordHMask localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 

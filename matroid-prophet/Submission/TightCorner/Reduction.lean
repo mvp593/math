@@ -11,7 +11,7 @@ open MeasureTheory ProbabilityTheory
 /-- The exact leaderboard output uses the prescribed number of independent fair seed bits. -/
 def OneSampleAt.{u} (c : ℝ) : Prop :=
   ∀ (n : ℕ) (M : Matroid (Fin n)), M.E = Set.univ →
-    ∃ (bits : ℕ) (ν : Measure (Seed bits)), bits = 47 * n + 27 ∧
+    ∃ (bits : ℕ) (ν : Measure (Seed bits)), bits = 53 * n + 27 ∧
       ν = bernoulliSeedLaw (fun _ : Fin bits => (1 / 2 : ℝ))
         (by intro; norm_num) (by intro; norm_num) ∧ IsProbabilityMeasure ν ∧
     ∃ (A : OnlineRule n bits), Feasible M A ∧
@@ -46,7 +46,7 @@ product law of independent fair bits (not an arbitrary probability measure), and
 minimum is inside the seed expectation. -/
 def FixedVectorAt (c : ℝ) : Prop :=
   ∀ (n : ℕ) (M : Matroid (Fin n)), M.E = Set.univ →
-    ∃ (bits : ℕ) (ν : Measure (Seed bits)), bits = 47 * n + 27 ∧
+    ∃ (bits : ℕ) (ν : Measure (Seed bits)), bits = 53 * n + 27 ∧
       ν = bernoulliSeedLaw (fun _ : Fin bits => (1 / 2 : ℝ))
         (by intro; norm_num) (by intro; norm_num) ∧ IsProbabilityMeasure ν ∧
     ∃ (A : HiddenRule n bits),

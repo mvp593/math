@@ -10,12 +10,12 @@ namespace TightCorner
 /-- Reorder the local block so that its C and T 18-bit coordinates are explicit factors. -/
 def recordLocalCTTranspose : RecordLocalSeed ≃
     (Fin 18 → Bool) × ((Fin 18 → Bool) ×
-      (Bool × ((Fin 2 → Bool) × (Fin 8 → Bool)))) := by
+      (Bool × ((Fin 8 → Bool) × (Fin 8 → Bool)))) := by
   exact recordLocalCTranspose.trans
     (Equiv.prodCongr (Equiv.refl _) {
       toFun := fun c : RecordLocalCTComplement =>
         (c.2.2.2, (c.1, (c.2.1, c.2.2.1)))
-      invFun := fun x : (Fin 18 → Bool) × (Bool × ((Fin 2 → Bool) × (Fin 8 → Bool))) =>
+      invFun := fun x : (Fin 18 → Bool) × (Bool × ((Fin 8 → Bool) × (Fin 8 → Bool))) =>
         (x.2.1, (x.2.2.1, (x.2.2.2, x.1)))
       left_inv := by intro c; cases c; rfl
       right_inv := by intro x; cases x; rfl })

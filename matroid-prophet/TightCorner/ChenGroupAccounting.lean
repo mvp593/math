@@ -17,7 +17,7 @@ theorem chen_group_rank_lower (y size sigma j0 j1 z zfull err : ℝ)
     (hsafe : (rho : ℝ) * y / 4 - j0 / 4 ≤ sigma)
     (hcount : sigma + j0 / 4 ≤ (K : ℝ) * z + (mu : ℝ) * (j0 + j1) + err)
     (hdraw : (kappa : ℝ) * (j0 + j1) ≤ (rho : ℝ) * size)
-    (htail : err ≤ ((u : ℝ) * size + (bY : ℝ) * y + 1) / (d : ℝ))
+    (htail : err ≤ ((alpha : ℝ) * size + (bY : ℝ) * y + 1) / (d : ℝ))
     (hz : z ≤ zfull) :
     ((gamma : ℝ) * y - (epsilon : ℝ) * size - (a0 : ℝ)) / (K : ℝ) ≤ zfull := by
   have hk : 0 < (kappa : ℝ) := by norm_num [kappa]

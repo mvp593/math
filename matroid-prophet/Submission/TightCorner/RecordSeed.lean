@@ -2,18 +2,18 @@
 import Submission.OAI.Probability.MatroidProphet.Candidates
 import Submission.OAI.Probability.MatroidProphet.SeedLaw
 
-/-! An exact layout of the record's 47 unbiased bits per element and 27 shared
+/-! An exact layout of the record's 53 unbiased bits per element and 27 shared
 unbiased bits. Each threshold coordinate is represented by its constituent bits. -/
 
 namespace TightCorner
 
 open OAI.MatroidProphet MeasureTheory
 
-abbrev RecordLocalSeed := Bool × ((Fin 2 → Bool) × ((Fin 8 → Bool) ×
+abbrev RecordLocalSeed := Bool × ((Fin 8 → Bool) × ((Fin 8 → Bool) ×
   ((Fin 18 → Bool) × (Fin 18 → Bool))))
-abbrev RecordLocalDComplement := Bool × ((Fin 2 → Bool) × ((Fin 18 → Bool) × (Fin 18 → Bool)))
-abbrev RecordLocalCTComplement := Bool × ((Fin 2 → Bool) × ((Fin 8 → Bool) × (Fin 18 → Bool)))
-abbrev RecordLocalDCTail := Bool × ((Fin 2 → Bool) × (Fin 18 → Bool))
+abbrev RecordLocalDComplement := Bool × ((Fin 8 → Bool) × ((Fin 18 → Bool) × (Fin 18 → Bool)))
+abbrev RecordLocalCTComplement := Bool × ((Fin 8 → Bool) × ((Fin 8 → Bool) × (Fin 18 → Bool)))
+abbrev RecordLocalDCTail := Bool × ((Fin 8 → Bool) × (Fin 18 → Bool))
 abbrev RecordSharedSeed := (Fin 25 → Bool) × ((Fin 1 → Bool) × Bool)
 abbrev RecordSeed (n : ℕ) := (Fin n → RecordLocalSeed) × RecordSharedSeed
 
@@ -43,7 +43,7 @@ def recordLocalDCTranspose : RecordLocalSeed ≃
   right_inv := by intro x; cases x; rfl
 
 def recordLocalCTTranspose : RecordLocalSeed ≃
-    (Fin 18 → Bool) × ((Fin 18 → Bool) × (Bool × ((Fin 2 → Bool) × (Fin 8 → Bool)))) where
+    (Fin 18 → Bool) × ((Fin 18 → Bool) × (Bool × ((Fin 8 → Bool) × (Fin 8 → Bool)))) where
   toFun r := (r.2.2.2.1, (r.2.2.2.2, (r.1, (r.2.1, r.2.2.1))))
   invFun x := (x.2.2.1, (x.2.2.2.1, (x.2.2.2.2, (x.1, x.2.1))))
   left_inv := by intro r; cases r; rfl
@@ -106,7 +106,7 @@ noncomputable def recordSeedReindexEquiv (n : ℕ) (σ : Fin n ≃ Fin n) :
 
 def recordMaxBit {n : ℕ} (r : RecordSeed n) (e : Fin n) : Bool := (r.1 e).1
 
-def recordHBits {n : ℕ} (r : RecordSeed n) (e : Fin n) : Fin 2 → Bool :=
+def recordHBits {n : ℕ} (r : RecordSeed n) (e : Fin n) : Fin 8 → Bool :=
   (r.1 e).2.1
 
 def recordDBits {n : ℕ} (r : RecordSeed n) (e : Fin n) : Fin 8 → Bool :=
@@ -284,8 +284,8 @@ theorem fair_recordBitCode_threshold (k m : ℕ) (hm : m ≤ 2 ^ k) :
       simp
       ring
 
-def recordHMask {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
-  Finset.univ.filter (fun e => recordHBits r e 0 = false ∨ recordHBits r e 1 = false)
+noncomputable def recordHMask {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
+  Finset.univ.filter (fun e => recordBitCode (recordHBits r e) < 193)
 
 noncomputable def recordDMask {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
   Finset.univ.filter (fun e => recordBitCode (recordDBits r e) < 93)
@@ -302,15 +302,15 @@ noncomputable def recordBranch {n : ℕ} (r : RecordSeed n) : Bool :=
   recordBitCode r.2.2.1 < 46
 
 theorem record_h_block_count :
-    (Finset.univ.filter (fun b : Fin 2 → Bool => b 0 = false ∨ b 1 = false)).card = 3 := by
-  decide
+    (Finset.univ.filter (fun b : Fin 8 → Bool => recordBitCode b < 193)).card = 193 := by
+  exact recordBitCode_lt_card 8 193 (by norm_num)
 
 theorem fair_h_block_probability :
-    bitsExpectation (fun _ : Fin 2 => (1 / 2 : ℝ)) Finset.univ
-      (fun S => if recordBitsOfSet S 0 = false ∨ recordBitsOfSet S 1 = false then 1 else 0) =
-        (3 : ℝ) / 4 := by
-  rw [fair_bitBlock_event_probability 2
-    (fun b : Fin 2 → Bool => b 0 = false ∨ b 1 = false)]
+    bitsExpectation (fun _ : Fin 8 => (1 / 2 : ℝ)) Finset.univ
+      (fun S => if recordBitCode (recordBitsOfSet S) < 193 then 1 else 0) =
+        (193 : ℝ) / 256 := by
+  rw [fair_bitBlock_event_probability 8
+    (fun b : Fin 8 → Bool => recordBitCode b < 193)]
   rw [record_h_block_count]
   norm_num
 
@@ -699,10 +699,10 @@ theorem record_local_d_c_cover_probability :
   rw [record_local_d_c_avoid_probability] at h
   exact h
 
- theorem record_local_card : Fintype.card RecordLocalSeed = 2 ^ 47 := by
+ theorem record_local_card : Fintype.card RecordLocalSeed = 2 ^ 53 := by
   simp only [RecordLocalSeed, Fintype.card_prod]
   rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
-  -- The five independent blocks have 1, 2, 8, 18, and 18 bits.
+  -- The five independent blocks have 1, 8, 8, 18, and 18 bits.
   norm_num [← Nat.pow_add]
 
 theorem record_shared_card : Fintype.card RecordSharedSeed = 2 ^ 27 := by
@@ -710,25 +710,25 @@ theorem record_shared_card : Fintype.card RecordSharedSeed = 2 ^ 27 := by
   rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
   norm_num [← Nat.pow_add]
 
-theorem record_seed_card (n : ℕ) : Fintype.card (RecordSeed n) = 2 ^ (47 * n + 27) := by
+theorem record_seed_card (n : ℕ) : Fintype.card (RecordSeed n) = 2 ^ (53 * n + 27) := by
   rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin,
     record_local_card, record_shared_card, ← Nat.pow_mul, ← Nat.pow_add]
 
 
 /-- The exact fair-bit seed is bijective with the block layout. -/
 noncomputable def recordSeedEquiv (n : ℕ) :
-    Seed (47 * n + 27) ≃ RecordSeed n :=
+    Seed (53 * n + 27) ≃ RecordSeed n :=
   Fintype.equivOfCardEq (by
     rw [record_seed_card]
     simp [Seed])
 
-noncomputable def recordFairSeedMeasure (n : ℕ) : Measure (Seed (47 * n + 27)) :=
+noncomputable def recordFairSeedMeasure (n : ℕ) : Measure (Seed (53 * n + 27)) :=
   bernoulliSeedLaw (fun _ => (1 / 2 : ℝ)) (by intro; norm_num) (by intro; norm_num)
 
 /-- The leaderboard's explicit fair-bit law is exactly the record seed product law. -/
 theorem recordFairSeedMeasure_eq_explicit (n : ℕ) :
     recordFairSeedMeasure n =
-      bernoulliSeedLaw (fun _ : Fin (47 * n + 27) => (1 / 2 : ℝ))
+      bernoulliSeedLaw (fun _ : Fin (53 * n + 27) => (1 / 2 : ℝ))
         (by intro; norm_num) (by intro; norm_num) := rfl
 
 instance recordFairSeedMeasure_probability (n : ℕ) :
@@ -738,32 +738,32 @@ instance recordFairSeedMeasure_probability (n : ℕ) :
 
 theorem recordFairSeed_integral (n : ℕ) (f : RecordSeed n → ℝ) :
     (∫ r, f (recordSeedEquiv n r) ∂recordFairSeedMeasure n) =
-      bitsExpectation (fun _ : Fin (47 * n + 27) => (1 / 2 : ℝ)) Finset.univ
+      bitsExpectation (fun _ : Fin (53 * n + 27) => (1 / 2 : ℝ)) Finset.univ
         (fun S => f (recordSeedEquiv n (setSeed S))) := by
-  exact integral_bernoulliSeedLaw (fun _ : Fin (47 * n + 27) => (1 / 2 : ℝ))
+  exact integral_bernoulliSeedLaw (fun _ : Fin (53 * n + 27) => (1 / 2 : ℝ))
     (by intro; norm_num) (by intro; norm_num) (fun r => f (recordSeedEquiv n r))
 
 theorem recordFairSeed_event_probability (n : ℕ) (event : RecordSeed n → Prop)
     [DecidablePred event] :
     (∫ r, if event (recordSeedEquiv n r) then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-      ((Finset.univ.filter (fun b : Fin (47 * n + 27) → Bool =>
-        event (recordSeedEquiv n b))).card : ℝ) / (2 ^ (47 * n + 27)) := by
+      ((Finset.univ.filter (fun b : Fin (53 * n + 27) → Bool =>
+        event (recordSeedEquiv n b))).card : ℝ) / (2 ^ (53 * n + 27)) := by
   rw [recordFairSeed_integral n (fun x => if event x then (1 : ℝ) else 0)]
-  have hset (S : Finset (Fin (47 * n + 27))) :
+  have hset (S : Finset (Fin (53 * n + 27))) :
       setSeed S = recordBitsOfSet S := by
     funext i
     simp [setSeed, recordBitsOfSet, recordSetSeedEquiv]
-  convert (fair_bitBlock_event_probability (47 * n + 27)
-    (fun b : Fin (47 * n + 27) → Bool => event (recordSeedEquiv n b))) using 1
+  convert (fair_bitBlock_event_probability (53 * n + 27)
+    (fun b : Fin (53 * n + 27) → Bool => event (recordSeedEquiv n b))) using 1
   · congr 2
 
 theorem recordFairSeed_singleton_probability (n : ℕ) (x : RecordSeed n)
     [DecidableEq (RecordSeed n)] :
     (∫ r, if recordSeedEquiv n r = x then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-      1 / (2 ^ (47 * n + 27) : ℝ) := by
+      1 / (2 ^ (53 * n + 27) : ℝ) := by
   classical
   rw [recordFairSeed_event_probability n (fun y => y = x)]
-  have hc : (Finset.univ.filter (fun b : Fin (47 * n + 27) → Bool =>
+  have hc : (Finset.univ.filter (fun b : Fin (53 * n + 27) → Bool =>
       recordSeedEquiv n b = x)).card = ({()} : Finset Unit).card := by
     apply Finset.card_bij (fun _ _ => ())
     · intro b hb
@@ -798,7 +798,7 @@ theorem uniform_product_event_probability {α β : Type*} [Fintype α] [Fintype 
   norm_cast
   <;> ring
 
-/-- A predicate on all per-label 47-bit blocks is independent of an arbitrary event on the
+/-- A predicate on all per-label 53-bit blocks is independent of an arbitrary event on the
 27 shared bits: the exact frequency factors between the local-layout and shared-seed spaces. -/
 theorem record_seed_local_shared_independent (n : ℕ)
     (pLocal : (Fin n → RecordLocalSeed) → Prop) [DecidablePred pLocal]
@@ -818,7 +818,7 @@ theorem recordFairSeed_integral_uniform_layout (n : ℕ) (f : RecordSeed n → �
     (∫ r, f (recordSeedEquiv n r) ∂recordFairSeedMeasure n) =
       (∑ x : RecordSeed n, f x) / (Fintype.card (RecordSeed n) : ℝ) := by
   rw [recordFairSeed_integral]
-  let k := 47 * n + 27
+  let k := 53 * n + 27
   have hw (S : Finset (Fin k)) (hS : S ∈ Finset.univ.powerset) :
       bitsWeight (fun _ : Fin k => (1 / 2 : ℝ)) Finset.univ S = (1 / 2 : ℝ) ^ k := by
     unfold bitsWeight
@@ -943,7 +943,7 @@ theorem recordFairSeed_shared_event_slice_average (n : ℕ)
   exact recordFairSeed_local_shared_slice_average n
     (fun x y => if event y then payoff x y else 0)
 
-/-- Under the exact fair `47n+27`-bit layout, every event on all local blocks factors from an
+/-- Under the exact fair `53n+27`-bit layout, every event on all local blocks factors from an
 arbitrary event on the shared phase/branch/parity block. -/
 theorem recordFairSeed_local_shared_independent (n : ℕ)
     (pLocal : (Fin n → RecordLocalSeed) → Prop) [DecidablePred pLocal]
