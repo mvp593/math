@@ -307,7 +307,7 @@ theorem eventually_outer_cutoff_third_family_incidence_bound :
     ∀ᶠ k : ℕ in atTop,
       ∀ hk : 3 ≤ k, ∀ s : OAI.QuantitativeVanDerWaerden.ConstructionModel.Data k,
         ∀ h₀ D : ℕ, 0 < h₀ → h₀ ≤ k ^ 4 →
-          (D : ℝ) ≤ 2 * (k : ℝ) ^ (819199 / 1638400 : ℝ) →
+          (D : ℝ) ≤ 2 * (k : ℝ) ^ (1638399 / 3276800 : ℝ) →
           (((h₀ + 1) * h₀ ^ D * k *
             coordinateBudget
               (OAI.QuantitativeVanDerWaerden.ConstructionModel.mesh s hk)
