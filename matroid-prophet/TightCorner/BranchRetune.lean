@@ -64,13 +64,13 @@ def exactImprovedRatio : ℚ :=
   recordRatio * (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
     ((1 - t) * ((1 - B⁻¹) / (theta - 1))))
 
-/-- The claimed ratio: the 12-significant-digit decimal 1.033035050304e-9,
+/-- The claimed ratio: the decimal 1.735764e-9,
 in particular a short rational (12-digit numerator). It is ≤ the exact
 33554432-phase weighted coefficient `exactImprovedRatio` (proved below by monotonicity from the
 139.42120 anchor, never by expanding B), and > the
 previously published ratios. This short constant — not an expansion — is
 what the main theorem and `Race.bound` state, so editing it breaks the proof. -/
-def improvedRatio : ℚ := 16141172661 / 15625000000000000000
+def improvedRatio : ℚ := 433941 / 250000000000000
 
 theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRatio := by
   set E : ℚ := branchProbTotal with hEdef
@@ -139,7 +139,7 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
       exact div_nonneg h2 ht1.le
     rw [hphi x hx1, hphi y hy1]
     exact mul_le_mul hcoeff hfac hfac0 (le_trans hc0 hcoeff)
-  have hanchor : (16141172661 : ℚ) / 15625000000000000000 ≤
+  have hanchor : (433941 : ℚ) / 250000000000000 ≤
       coeff (13942120 / 100000) * (((1 - (13942120 / 100000 : ℚ)⁻¹) / (theta - 1) - E) /
         ((1 - t) * ((1 - (13942120 / 100000 : ℚ)⁻¹) / (theta - 1)))) := by
     unfold coeff slack loss gamma epsilon bY

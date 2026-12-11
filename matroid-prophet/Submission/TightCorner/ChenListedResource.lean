@@ -1,6 +1,7 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenFocalMasks
-import Submission.TightCorner.ChenFocalResource
+import Submission.TightCorner.ChenFocalResourceM
+import Submission.TightCorner.ChenResidualExcessM
 import Submission.TightCorner.ChenProjectionCompare
 import Submission.OAI.Probability.MatroidProphet.FocalTransfer
 
@@ -32,12 +33,12 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     let L := fun a : ParityWindow (activation j) ε => lowerCompetition M hE kappa
       (groupMask M r w r.D) (groupMask M r w r.C) (groupMask M r w r.T) a.val.val j
     let Q := chenFixedRoleFamily M F L label Yloc
-    let err := chenResidualExcess Q (chenFocalRoleEvent b)
+    let err := chenMultiplicityExcess Q (chenFocalRoleEvent b)
     let d := masks (chenFocalSeed s U o b)
     (listedSafeStatistic M hE kappa d w i (Y : Set (Fin n)) ε : ℝ) +
         (listedActivationRank M hE d w i : ℝ) / 4 ≤
       (K : ℝ) * listedRankStatistic M hE kappa d w i ε +
-      (mu : ℝ) * ((d.D ∩ U).card / (kappa : ℝ)) + err := by
+      (mGen : ℝ) * ((d.D ∩ U).card / (kappa : ℝ)) + err := by
   classical
   intro d₀ r j ε label Yloc F L Q err d
   let A := d.D ∩ U
@@ -81,7 +82,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       rcases Finset.mem_union.mp hobs with h | h
       · exact Or.inl (Finset.mem_inter.mpr ⟨h, hYU hx⟩)
       · exact Or.inr (Finset.mem_inter.mpr ⟨h, hYU hx⟩)
-    have hc := chen_focal_resource M hE s U Y hYU hY o b D C P j ε
+    have hc := chen_focal_resourceM M hE s U Y hYU hY o b D C P j ε
       (by rw [hD]; exact Subset.rfl) (by rw [hC]; exact fun _ hx => (Finset.mem_inter.mp hx).1)
       hAvoid F L hF hL
     dsimp only at hc
@@ -122,9 +123,9 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       exact hne
     simp only [listedSafeStatistic, listedActivationRank, listedRankStatistic, if_neg hlisted,
       Nat.cast_zero, zero_div, add_zero, mul_zero, zero_add]
-    exact add_nonneg (mul_nonneg (by norm_num [mu])
+    exact add_nonneg (mul_nonneg (by exact_mod_cast mGen_pos.le)
       (div_nonneg (Nat.cast_nonneg _) (by norm_num [kappa])))
-      (chenResidualExcess_nonneg _ _)
+      (chenMultiplicityExcess_nonneg _ _)
 
 end TightCorner.ChenPolicy
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
