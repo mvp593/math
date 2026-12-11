@@ -221,7 +221,7 @@ theorem eventually_oneNinth_globalRunCode_period_margin :
     exact hNposRaw
   have hNentropyRaw := hent s
   have hNentropy : Real.log (keyWords.card : ℝ) ≤
-      (4193994834241 / 4194304000000 + 8 * (1 / 6553600 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) *
+      (4194187345959 / 4194304000000 + 8 * (1 / 6553600 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) *
         Real.log k + 120 * s.D * Real.log k := by
     change Real.log ((oneNinthGlobalRunCodeKeyWords k s).card : ℝ) ≤ _
     rw [oneNinthGlobalRunCodeKeyWords, ← hglobalCard]

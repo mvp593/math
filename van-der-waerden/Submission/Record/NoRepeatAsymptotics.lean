@@ -9,33 +9,33 @@ open Filter Topology
 branches. This verifies the scalar cancellation used by the archived two-case
 rich-event route; it does not provide either combinatorial count. -/
 theorem oneNinth_ranked_split_margin_identity (κ : ℚ) :
-    let θ : ℚ := (κ * (4193994834241 / 33554432000000 : ℚ) + (2047893 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) -
-      (2 - κ) * (4193994834241 / 33554432000000 : ℚ)) / (2 * (2047997 / 4096000 : ℚ))
-    (2047997 / 4096000 : ℚ) * θ - κ * (4193994834241 / 33554432000000 : ℚ) =
-        ((2047893 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4193994834241 / 33554432000000 : ℚ)) / 2 ∧
-      (2047997 / 4096000 : ℚ) * ((2047893 / 4096000 : ℚ) - θ) -
-          (2 - κ) * (4193994834241 / 33554432000000 : ℚ) =
-        ((2047893 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4193994834241 / 33554432000000 : ℚ)) / 2 := by
+    let θ : ℚ := (κ * (4194187345959 / 33554432000000 : ℚ) + (2047987 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) -
+      (2 - κ) * (4194187345959 / 33554432000000 : ℚ)) / (2 * (2047997 / 4096000 : ℚ))
+    (2047997 / 4096000 : ℚ) * θ - κ * (4194187345959 / 33554432000000 : ℚ) =
+        ((2047987 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4194187345959 / 33554432000000 : ℚ)) / 2 ∧
+      (2047997 / 4096000 : ℚ) * ((2047987 / 4096000 : ℚ) - θ) -
+          (2 - κ) * (4194187345959 / 33554432000000 : ℚ) =
+        ((2047987 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4194187345959 / 33554432000000 : ℚ)) / 2 := by
   dsimp
   constructor <;> norm_num <;> ring
 
 theorem oneNinth_ranked_split_margin_pos :
-    0 < ((2047893 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4193994834241 / 33554432000000 : ℚ)) / 2 := by
+    0 < ((2047987 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4194187345959 / 33554432000000 : ℚ)) / 2 := by
   norm_num
 
 /-- The balanced rich-event split uses a valid tail fraction for every
 normalized digit rank in `[0,1]`. -/
 theorem oneNinth_ranked_split_theta_range (κ : ℚ)
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) :
-    let θ : ℚ := (κ * (4193994834241 / 33554432000000 : ℚ) + (2047893 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) -
-      (2 - κ) * (4193994834241 / 33554432000000 : ℚ)) / (2 * (2047997 / 4096000 : ℚ))
-    0 < θ ∧ θ < 2047893 / 4096000 := by
+    let θ : ℚ := (κ * (4194187345959 / 33554432000000 : ℚ) + (2047987 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) -
+      (2 - κ) * (4194187345959 / 33554432000000 : ℚ)) / (2 * (2047997 / 4096000 : ℚ))
+    0 < θ ∧ θ < 2047987 / 4096000 := by
   dsimp
-  have hθlo : 0 < (2047893 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4193994834241 / 33554432000000 : ℚ) := by
+  have hθlo : 0 < (2047987 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - 2 * (4194187345959 / 33554432000000 : ℚ) := by
     norm_num
   have hden : (0 : ℚ) < 2 * (2047997 / 4096000 : ℚ) := by norm_num
-  have hnum : 0 < κ * (4193994834241 / 33554432000000 : ℚ) +
-      (2047893 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - (2 - κ) * (4193994834241 / 33554432000000 : ℚ) := by
+  have hnum : 0 < κ * (4194187345959 / 33554432000000 : ℚ) +
+      (2047987 / 4096000 : ℚ) * (2047997 / 4096000 : ℚ) - (2 - κ) * (4194187345959 / 33554432000000 : ℚ) := by
     nlinarith
   constructor
   · exact div_pos hnum hden
@@ -221,7 +221,7 @@ theorem eventually_oneNinth_noRepeat_tail_beats_volume :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ((s.q ^ (2 * s.D) : ℕ) : ℝ) *
         (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) ^
-          Nat.ceil ((2047893 / 4096000 : ℝ) * (k : ℝ)) < 1 / 8 := by
+          Nat.ceil ((2047987 / 4096000 : ℝ) * (k : ℝ)) < 1 / 8 := by
   have hDscale := Scaling.eventually_le_nat_rpow
     (by norm_num : (0 : ℝ) < 819199 / 1638400) 100000000
   have hlogscale := (Real.tendsto_log_atTop.comp
@@ -232,8 +232,8 @@ theorem eventually_oneNinth_noRepeat_tail_beats_volume :
     (by norm_num) (by norm_num) (by norm_num)
   have hqLog := OneNinthPrimeScale.eventually_log_upper
     (η := (1 / 100000000 : ℝ)) (by norm_num)
-  let gap : ℝ := (2047893 / 4096000 : ℝ) * ((2047997 / 4096000 : ℝ) - 1 / 100000000) -
-    2 * (100000001 / 100000000 : ℝ) * (4193994834241 / 33554432000000 + 1 / 100000000)
+  let gap : ℝ := (2047987 / 4096000 : ℝ) * ((2047997 / 4096000 : ℝ) - 1 / 100000000) -
+    2 * (100000001 / 100000000 : ℝ) * (4194187345959 / 33554432000000 + 1 / 100000000)
   have hgap : 0 < gap := by norm_num [gap]
   have hlarge := Filter.eventually_ge_atTop (Nat.ceil (1 / gap) + 2)
   filter_upwards [hDscale, hlogscale, hpSmall, hqLog,
@@ -270,16 +270,16 @@ theorem eventually_oneNinth_noRepeat_tail_beats_volume :
       nlinarith
     rw [hlogEq]
     nlinarith
-  have hn : (2047893 / 4096000 : ℝ) * (k : ℝ) ≤
-      (Nat.ceil ((2047893 / 4096000 : ℝ) * (k : ℝ)) : ℝ) := Nat.le_ceil _
-  have hmargin : 2 * (100000001 / 100000000 : ℝ) * (4193994834241 / 33554432000000 + 1 / 100000000) <
-      (2047893 / 4096000 : ℝ) * ((2047997 / 4096000 : ℝ) - 1 / 100000000) := by norm_num
+  have hn : (2047987 / 4096000 : ℝ) * (k : ℝ) ≤
+      (Nat.ceil ((2047987 / 4096000 : ℝ) * (k : ℝ)) : ℝ) := Nat.le_ceil _
+  have hmargin : 2 * (100000001 / 100000000 : ℝ) * (4194187345959 / 33554432000000 + 1 / 100000000) <
+      (2047987 / 4096000 : ℝ) * ((2047997 / 4096000 : ℝ) - 1 / 100000000) := by norm_num
   have hvolume := cyclicVolume_mul_bernoulliTail_lt_one
     (k := k) (D := s.D) (q := s.q)
-    (n := Nat.ceil ((2047893 / 4096000 : ℝ) * (k : ℝ)))
+    (n := Nat.ceil ((2047987 / 4096000 : ℝ) * (k : ℝ)))
     (p := 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ))
-    (α := 4193994834241 / 33554432000000 + 1 / 100000000) (β := 100000001 / 100000000)
-    (γ := 2047997 / 4096000) (τ := 2047893 / 4096000) (δ := 1 / 100000000)
+    (α := 4194187345959 / 33554432000000 + 1 / 100000000) (β := 100000001 / 100000000)
+    (γ := 2047997 / 4096000) (τ := 2047987 / 4096000) (δ := 1 / 100000000)
     (by omega) hq hp (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     hmargin hD hqlog hn hplog
   have hceil : (1 / gap : ℝ) ≤ (Nat.ceil (1 / gap) : ℝ) := Nat.le_ceil _
@@ -327,11 +327,11 @@ theorem eventually_oneNinth_noRepeat_tail_beats_volume :
   have hvolumeHalf' :
       ((s.q ^ (2 * s.D) : ℕ) : ℝ) *
         (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) ^
-          Nat.ceil ((2047893 / 4096000 : ℝ) * (k : ℝ)) < 1 / 8 := by
+          Nat.ceil ((2047987 / 4096000 : ℝ) * (k : ℝ)) < 1 / 8 := by
     have hbound :
         ((s.q ^ (2 * s.D) : ℕ) : ℝ) *
           (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) ^
-            Nat.ceil ((2047893 / 4096000 : ℝ) * (k : ℝ)) ≤
+            Nat.ceil ((2047987 / 4096000 : ℝ) * (k : ℝ)) ≤
           Real.exp (-(gap * (k : ℝ) * Real.log k)) := by
       simpa [gap] using hvolumeHalf
     exact lt_of_le_of_lt hbound hexpEighth
@@ -347,7 +347,7 @@ theorem eventually_oneNinth_noRepeat_rich_union_probability_lt_one :
       FiniteProbability.prob
         (FiniteProbability.bernoulliWeight
           (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)))
-        ((oneNinthNoRepeatRichSignatures s o hU (2047893 / 4096000) b).biUnion
+        ((oneNinthNoRepeatRichSignatures s o hU (2047987 / 4096000) b).biUnion
           fun σ => SparsePerturbation.targetEvent σ b) < 1 / 8 := by
   have htail := eventually_oneNinth_noRepeat_tail_beats_volume
   have hpSmall := Scaling.eventually_rpow_le
@@ -362,7 +362,7 @@ theorem eventually_oneNinth_noRepeat_rich_union_probability_lt_one :
       simpa only [Real.rpow_zero, mul_one] using hpSmall
     exact le_trans hsmall (by norm_num)
   have hbound := oneNinth_noRepeat_rich_signature_probability_le_q_pow_twoD
-    s o hU (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) (2047893 / 4096000) hp hp1 b
+    s o hU (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)) (2047987 / 4096000) hp hp1 b
   exact lt_of_le_of_lt hbound (htail s)
 
 /-- One assignment avoids the no-repeat rich-signature events for both
@@ -374,9 +374,9 @@ theorem eventually_exists_oneNinth_noRepeat_avoider_both_bits :
       ∀ hU : 0 < oneNinthSourceUniformCount s,
       ∃ ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool,
-        ξ ∉ ((oneNinthNoRepeatRichSignatures s o hU (2047893 / 4096000) false).biUnion
+        ξ ∉ ((oneNinthNoRepeatRichSignatures s o hU (2047987 / 4096000) false).biUnion
           fun σ => SparsePerturbation.targetEvent σ false) ∧
-        ξ ∉ ((oneNinthNoRepeatRichSignatures s o hU (2047893 / 4096000) true).biUnion
+        ξ ∉ ((oneNinthNoRepeatRichSignatures s o hU (2047987 / 4096000) true).biUnion
           fun σ => SparsePerturbation.targetEvent σ true) := by
   have hprob := eventually_oneNinth_noRepeat_rich_union_probability_lt_one
   have hpSmall := Scaling.eventually_rpow_le
@@ -384,9 +384,9 @@ theorem eventually_exists_oneNinth_noRepeat_avoider_both_bits :
     (by norm_num) (by norm_num) (by norm_num)
   filter_upwards [hprob, hpSmall] with k hprob hpSmall
   intro s o hU
-  let E₀ := (oneNinthNoRepeatRichSignatures s o hU (2047893 / 4096000) false).biUnion
+  let E₀ := (oneNinthNoRepeatRichSignatures s o hU (2047987 / 4096000) false).biUnion
     fun σ => SparsePerturbation.targetEvent σ false
-  let E₁ := (oneNinthNoRepeatRichSignatures s o hU (2047893 / 4096000) true).biUnion
+  let E₁ := (oneNinthNoRepeatRichSignatures s o hU (2047987 / 4096000) true).biUnion
     fun σ => SparsePerturbation.targetEvent σ true
   have hp : 0 ≤ 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) := by positivity
   have hp1 : 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ) ≤ 1 := by
@@ -423,7 +423,7 @@ theorem eventually_exists_oneNinth_noRepeat_avoider_for_bit :
       ∀ hU : 0 < oneNinthSourceUniformCount s, ∀ b : Bool,
       ∃ ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool,
-        ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047893 / 4096000) b).biUnion
+        ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047987 / 4096000) b).biUnion
           fun σ => SparsePerturbation.targetEvent σ b := by
   have hprob := eventually_oneNinth_noRepeat_rich_union_probability_lt_one
   filter_upwards [hprob] with k hprob
@@ -445,7 +445,7 @@ theorem eventually_exists_oneNinth_noRepeat_coloring_for_bit :
         ∀ a d : CyclicGroup s.q s.D,
           (∀ key, (Finset.univ.filter fun j : Fin k =>
             (oneNinthProgressionSignature s o hU a d j).2 = key).card ≤ 1) →
-          (2047893 / 4096000 : ℝ) * (k : ℝ) ≤
+          (2047987 / 4096000 : ℝ) * (k : ℝ) ≤
             (SparsePerturbation.oppositePositions
               (oneNinthProgressionSignature s o hU a d) b).card →
           ∃ j, Bool.xor
@@ -472,7 +472,7 @@ theorem eventually_exists_oneNinth_noRepeat_coloring_both_bits :
         ∀ b : Bool, ∀ a d : CyclicGroup s.q s.D,
           (∀ key, (Finset.univ.filter fun j : Fin k =>
             (oneNinthProgressionSignature s o hU a d j).2 = key).card ≤ 1) →
-          (2047893 / 4096000 : ℝ) * (k : ℝ) ≤
+          (2047987 / 4096000 : ℝ) * (k : ℝ) ≤
             (SparsePerturbation.oppositePositions
               (oneNinthProgressionSignature s o hU a d) b).card →
           ∃ j, Bool.xor
