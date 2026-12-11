@@ -83,12 +83,12 @@ short final remainder can contain uncovered heavy positions. -/
 theorem oneNinth_sharp_cover_balance {k M h : ℕ} (word : Fin k → L) (color : L → Bool)
     (hh : 0 < h) (hsize : 52428800 * h ≤ k)
     (hblock : ∀ b ∈ BlockCoverage.usedBlocks k h (oneNinthSharpHeavy M word), ∀ c : Bool,
-      (652083001 / 1310720000 : ℝ) * h ≤
+      (6550321201 / 13107200000 : ℝ) * h ≤
         (BlockCoverage.blockColorCount k h (fun z => color (word z)) c b : ℝ))
     (hout : (1 / 6553600 : ℝ) * k ≤ (oneNinthSharpOutside M h word).card → ∀ c : Bool,
       (3276799 / 6553600 : ℝ) * (oneNinthSharpOutside M h word).card ≤
         (((oneNinthSharpOutside M h word).filter fun j => color (word j) = c).card : ℝ))
-    (c : Bool) : (2037759 / 4096000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => color (word z)) c : ℝ) := by
+    (c : Bool) : (2046973 / 4096000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => color (word z)) c : ℝ) := by
   let used := BlockCoverage.usedBlocks k h (oneNinthSharpHeavy M word)
   let E := BlockCoverage.blockUnion k h used
   let F := BlockCoverage.blockUnion k h Finset.univ
@@ -109,7 +109,7 @@ theorem oneNinth_sharp_cover_balance {k M h : ℕ} (word : Fin k → L) (color :
     have hn : k ≤ h + E.card + S.card := by omega
     have hr : (k : ℝ) ≤ (h : ℝ) + E.card + S.card := by exact_mod_cast hn
     linarith
-  have hsum : (652083001 / 1310720000 : ℝ) * E.card ≤ ((E.filter good).card : ℝ) := by
+  have hsum : (6550321201 / 13107200000 : ℝ) * E.card ≤ ((E.filter good).card : ℝ) := by
     have heq : (E.filter good).card = ∑ b ∈ used,
         BlockCoverage.blockColorCount k h (fun z => color (word z)) c b := by
       change ((used.biUnion (BlockCoverage.blockPositions k h)).filter good).card = _
@@ -120,7 +120,7 @@ theorem oneNinth_sharp_cover_balance {k M h : ℕ} (word : Fin k → L) (color :
           (Finset.filter_subset _ _) (Finset.filter_subset _ _)
     rw [heq, Nat.cast_sum, hcardE, Nat.cast_mul]
     calc
-      _ = ∑ _b ∈ used, (652083001 / 1310720000 : ℝ) * h := by simp; ring
+      _ = ∑ _b ∈ used, (6550321201 / 13107200000 : ℝ) * h := by simp; ring
       _ ≤ _ := Finset.sum_le_sum (fun b hb => hblock b hb c)
   have hdisj : Disjoint (E.filter good) (S.filter good) := by
     apply Finset.disjoint_left.mpr
@@ -147,10 +147,10 @@ theorem oneNinth_sharp_cover_balance {k M h : ℕ} (word : Fin k → L) (color :
 def OneNinthSharpPatterns {k : ℕ} (s : OneNinthPrimeScale k) (color : OneNinthSharpLabel s → Bool) : Prop :=
   ∀ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k), ∀ (t : Fin s.D → Fin h) (R : Realization s.D),
     EligibleRealization (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s) s.mesh
-      (1 / (1000 * (s.D : ℝ))) (oneNinthSourceDilation k) t R → ∀ c : Bool,
-    (3276799 / 6553600 : ℝ) * (regularPositions (1 / (1000 * (s.D : ℝ))) R
+      (1 / (10000 * (s.D : ℝ))) (oneNinthSourceDilation k) t R → ∀ c : Bool,
+    (3276799 / 6553600 : ℝ) * (regularPositions (1 / (10000 * (s.D : ℝ))) R
       (oneNinthSourceDilation k) t).card ≤
-      (((regularPositions (1 / (1000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).filter
+      (((regularPositions (1 / (10000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).filter
         fun z => color (fullLabel (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s)
           s.mesh R (oneNinthSourceDilation k) t z) = c).card : ℝ)
 
@@ -167,7 +167,7 @@ def OneNinthSharpOutsideAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNint
 scale. The heavy threshold, short run-code threshold and final remainder are
 kept separate. -/
 theorem oneNinth_sharp_outer_of_tests {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
-    (hk : 1001 ≤ k) (hDk : s.D ≤ k) (hcut : 1000 * s.D ≤ shortRunCodeScale k)
+    (hk : 10001 ≤ k) (hDk : s.D ≤ k) (hcut : 10000 * s.D ≤ shortRunCodeScale k)
     (hMk : 104857600 * oneNinthSharpThreshold k ≤ k)
     (hpattern : OneNinthSharpPatterns s o.color) (houtside : OneNinthSharpOutsideAvoids s o) :
     ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
@@ -184,7 +184,7 @@ theorem oneNinth_sharp_outer_of_tests {k : ℕ} (s : OneNinthPrimeScale k) (o : 
       (3276799 / 6553600 : ℝ) * (oneNinthSharpOutside M h word).card ≤
         (((oneNinthSharpOutside M h word).filter fun j => o.color (word j) = c).card : ℝ) :=
     fun hS c => sharp_position_balance_of_avoid _ _ _ (houtside word hWM h hh hS) c
-  have hgoal : (2037759 / 4096000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => o.color (word z)) (!b) : ℝ) := by
+  have hgoal : (2046973 / 4096000 : ℝ) * k ≤ (BlockCoverage.colorCount (fun z => o.color (word z)) (!b) : ℝ) := by
     by_cases hExists : ∃ i : Fin k, oneNinthSharpHeavy M word i
     · obtain ⟨i, hi⟩ := hExists
       have hBeta : k < M * (oneNinthLabelFiber s a d (word i)).card := by
@@ -209,7 +209,7 @@ theorem oneNinth_sharp_outer_of_tests {k : ℕ} (s : OneNinthPrimeScale k) (o : 
       simp only [Finset.card_univ, Fintype.card_fin] at h
       change _ ≤ ((_ : ℕ) : ℝ)
       have hkR : (0 : ℝ) ≤ k := by positivity
-      exact (show (2037759 / 4096000 : ℝ) * k ≤ (3276799 / 6553600 : ℝ) * k by linarith).trans h
+      exact (show (2046973 / 4096000 : ℝ) * k ≤ (3276799 / 6553600 : ℝ) * k by linarith).trans h
   unfold OneNinthTargetRich
   have hpos : SparsePerturbation.oppositePositions
       (oneNinthProgressionSignature s o (oneNinthSourceUniformCount_pos s) a d) b =
