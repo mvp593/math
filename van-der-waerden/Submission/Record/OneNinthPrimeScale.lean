@@ -6,13 +6,13 @@ namespace OAI.QuantitativeVanDerWaerden
 
 open Filter Topology
 
-/-- Prime-power scale for the `4194301994270746219/33554432000000000000` construction, with dimension
+/-- Prime-power scale for the `4194302154014733193/33554432000000000000` construction, with dimension
 `ceil(k^(49/100))`. This deliberately does not reuse the baseline
 `c = 1/100000` scale record. -/
 structure OneNinthPrimeScale (k : ℕ) where
   k_lower : 3 ≤ k
   D : ℕ
-  hD : D = ⌈(k : ℝ) ^ (13107199 / 26214400 : ℝ)⌉₊
+  hD : D = ⌈(k : ℝ) ^ (26214399 / 52428800 : ℝ)⌉₊
   P : ℕ
   e : ℕ
   prime : P.Prime
@@ -20,20 +20,20 @@ structure OneNinthPrimeScale (k : ℕ) where
   prime_upper : P ≤ 8 * k ^ 2
   exponent_pos : 0 < e
   qD_nonzero : (P ^ e) ^ D ≠ 0
-  q_lower : (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * D)) ≤ (P ^ e : ℕ)
+  q_lower : (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * D)) ≤ (P ^ e : ℕ)
   q_upper : ((P ^ e : ℕ) : ℝ) ≤
-    8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * D))
+    8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * D))
 
 theorem exists_oneNinthPrimeScale {k : ℕ} (hk : 3 ≤ k) :
     Nonempty (OneNinthPrimeScale k) := by
   have hkR : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
-  let D := ⌈(k : ℝ) ^ (13107199 / 26214400 : ℝ)⌉₊
+  let D := ⌈(k : ℝ) ^ (26214399 / 52428800 : ℝ)⌉₊
   have hDpos : 0 < D := by
-    have hpow : (1 : ℝ) ≤ (k : ℝ) ^ (13107199 / 26214400 : ℝ) :=
+    have hpow : (1 : ℝ) ≤ (k : ℝ) ^ (26214399 / 52428800 : ℝ) :=
       Real.one_le_rpow hkR (by norm_num)
     have hceil : (1 : ℝ) ≤ (D : ℝ) := le_trans hpow (Nat.le_ceil _)
     exact_mod_cast hceil
-  have hx : 1 ≤ (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * D)) := by
+  have hx : 1 ≤ (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * D)) := by
     apply Real.one_le_rpow hkR
     positivity
   have hk2 : 2 ≤ k := by omega
@@ -58,10 +58,10 @@ theorem exists_oneNinthPrimeScale {k : ℕ} (hk : 3 ≤ k) :
   }⟩
   · simpa only [Nat.cast_pow] using helow
   · calc
-      ((P ^ e : ℕ) : ℝ) ≤ (P : ℝ) * ((k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * D))) := heup
-      _ ≤ (8 * (k : ℝ) ^ 2) * ((k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * D))) := by
+      ((P ^ e : ℕ) : ℝ) ≤ (P : ℝ) * ((k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * D))) := heup
+      _ ≤ (8 * (k : ℝ) ^ 2) * ((k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * D))) := by
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hPk') (by positivity)
-      _ = 8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * D)) := by ring
+      _ = 8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * D)) := by ring
 
 namespace OneNinthPrimeScale
 
@@ -80,7 +80,7 @@ theorem two_le : 2 ≤ s.q := by
 /-- The selected modulus has the exact group-size lower bound needed by the
 cyclic transfer. -/
 theorem groupSize_lower :
-    (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / 33554432000000000000) ≤ (s.q ^ s.D : ℕ) := by
+    (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / 33554432000000000000) ≤ (s.q ^ s.D : ℕ) := by
   have hk : 2 ≤ k := Nat.le_trans (by decide) s.k_lower
   have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   have hDpos : 0 < s.D := by
@@ -88,8 +88,8 @@ theorem groupSize_lower :
     exact_mod_cast (Nat.ceil_pos.mpr (Real.rpow_pos_of_pos hkpos _))
   have hraise := Real.rpow_le_rpow (Real.rpow_nonneg hkpos.le _) s.q_lower
     (show (0 : ℝ) ≤ s.D by positivity)
-  have hleft : ((k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D))) ^ (s.D : ℝ) =
-      (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / 33554432000000000000) := by
+  have hleft : ((k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D))) ^ (s.D : ℝ) =
+      (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / 33554432000000000000) := by
     rw [← Real.rpow_mul hkpos.le]
     congr 1
     field_simp [hDpos.ne']
@@ -97,11 +97,11 @@ theorem groupSize_lower :
   simpa only [Real.rpow_natCast, Nat.cast_pow, q_eq_pow] using hraise
 
 theorem log_upper :
-    Real.log (s.q : ℝ) ≤ (4194301994270746219 / 33554432000000000000) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) * Real.log k +
+    Real.log (s.q : ℝ) ≤ (4194302154014733193 / 33554432000000000000) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k +
       5 * Real.log k := by
   have hk : 2 ≤ k := Nat.le_trans (by decide) s.k_lower
   have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  have hDpow : (k : ℝ) ^ (13107199 / 26214400 : ℝ) ≤ s.D := by
+  have hDpow : (k : ℝ) ^ (26214399 / 52428800 : ℝ) ≤ s.D := by
     rw [s.hD]
     exact Nat.le_ceil _
   have hqNat : 0 < s.q := by have := s.two_le; omega
@@ -111,14 +111,14 @@ theorem log_upper :
   have hD0 : (0 : ℝ) < s.D := by
     rw [s.hD]
     exact_mod_cast (Nat.ceil_pos.mpr (Real.rpow_pos_of_pos hkpos _))
-  have hrpowpos : 0 < (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D)) :=
+  have hrpowpos : 0 < (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D)) :=
     Real.rpow_pos_of_pos hkpos _
-  have hsecond : (k : ℝ) ^ 2 * (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D)) ≠ 0 :=
+  have hsecond : (k : ℝ) ^ 2 * (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D)) ≠ 0 :=
     mul_ne_zero (pow_ne_zero 2 hkne) hrpowpos.ne'
-  have hupper : Real.log (8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D))) =
-      Real.log 8 + 2 * Real.log k + (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D)) * Real.log k := by
-    rw [show 8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D)) =
-        8 * ((k : ℝ) ^ 2 * (k : ℝ) ^ (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D))) by ring,
+  have hupper : Real.log (8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D))) =
+      Real.log 8 + 2 * Real.log k + (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D)) * Real.log k := by
+    rw [show 8 * (k : ℝ) ^ 2 * (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D)) =
+        8 * ((k : ℝ) ^ 2 * (k : ℝ) ^ (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D))) by ring,
       Real.log_mul (by norm_num) hsecond,
       Real.log_mul (pow_ne_zero 2 hkne) hrpowpos.ne',
       Real.log_pow (k : ℝ) 2, Real.log_rpow hkpos]
@@ -132,45 +132,45 @@ theorem log_upper :
     have h := Real.log_le_log (by norm_num) hk8
     rw [Real.log_pow] at h
     exact h
-  have hratio : 4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D) ≤ (4194301994270746219 / 33554432000000000000) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) := by
-    have hpow : (k : ℝ) ^ (13107199 / 26214400 : ℝ) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) = k := by
+  have hratio : 4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D) ≤ (4194302154014733193 / 33554432000000000000) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) := by
+    have hpow : (k : ℝ) ^ (26214399 / 52428800 : ℝ) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) = k := by
       rw [← Real.rpow_add hkpos]
       norm_num
     have hmul := mul_le_mul_of_nonneg_right hDpow
-      (Real.rpow_nonneg (show (0 : ℝ) ≤ k by positivity) (13107201 / 26214400 : ℝ))
+      (Real.rpow_nonneg (show (0 : ℝ) ≤ k by positivity) (26214401 / 52428800 : ℝ))
     apply (div_le_iff₀ (mul_pos (by norm_num) hD0)).2
     nlinarith [hpow, hmul]
   have hterm := mul_le_mul_of_nonneg_right hratio hklog
   calc
     Real.log (s.q : ℝ) ≤ Real.log 8 + 2 * Real.log k +
-        (4194301994270746219 * (k : ℝ) / (33554432000000000000 * s.D)) * Real.log k := hqlog
-    _ ≤ 5 * Real.log k + (4194301994270746219 / 33554432000000000000) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) * Real.log k := by
+        (4194302154014733193 * (k : ℝ) / (33554432000000000000 * s.D)) * Real.log k := hqlog
+    _ ≤ 5 * Real.log k + (4194302154014733193 / 33554432000000000000) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k := by
       have hsmall : Real.log 8 + 2 * Real.log k ≤ 5 * Real.log k := by linarith
       nlinarith [hsmall, hterm]
-    _ = (4194301994270746219 / 33554432000000000000) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) * Real.log k +
+    _ = (4194302154014733193 / 33554432000000000000) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k +
         5 * Real.log k := by ring
 
 /-- The additive prime-factor overhead is absorbed into any fixed positive
 fraction of the `k^(51/100) log k` scale. -/
 theorem eventually_log_upper {η : ℝ} (hη : 0 < η) :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
-      Real.log (s.q : ℝ) ≤ (4194301994270746219 / 33554432000000000000 + η) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) * Real.log k := by
+      Real.log (s.q : ℝ) ≤ (4194302154014733193 / 33554432000000000000 + η) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k := by
   have hpow := OAI.QuantitativeVanDerWaerden.Scaling.eventually_rpow_le
-    (a := 0) (b := 13107201 / 26214400) (C := 5) (eps := η)
+    (a := 0) (b := 26214401 / 52428800) (C := 5) (eps := η)
     (by norm_num) (by norm_num) hη
   filter_upwards [hpow] with k hpow
   intro s
   have hk : 2 ≤ k := Nat.le_trans (by decide) s.k_lower
   have hkR : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
   have hklog : 0 ≤ Real.log k := Real.log_nonneg hkR
-  have hsmall : 5 ≤ η * (k : ℝ) ^ (13107201 / 26214400 : ℝ) := by
+  have hsmall : 5 ≤ η * (k : ℝ) ^ (26214401 / 52428800 : ℝ) := by
     simpa only [Real.rpow_zero, mul_one] using hpow
   have hadd := mul_le_mul_of_nonneg_right hsmall hklog
   have hbase := s.log_upper
   calc
-    Real.log (s.q : ℝ) ≤ (4194301994270746219 / 33554432000000000000) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) * Real.log k +
+    Real.log (s.q : ℝ) ≤ (4194302154014733193 / 33554432000000000000) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k +
         5 * Real.log k := hbase
-    _ ≤ (4194301994270746219 / 33554432000000000000 + η) * (k : ℝ) ^ (13107201 / 26214400 : ℝ) * Real.log k := by
+    _ ≤ (4194302154014733193 / 33554432000000000000 + η) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k := by
       nlinarith [hadd]
 
 end OneNinthPrimeScale
