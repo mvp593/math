@@ -307,12 +307,12 @@ theorem eventually_outer_cutoff_third_family_incidence_bound :
     ∀ᶠ k : ℕ in atTop,
       ∀ hk : 3 ≤ k, ∀ s : OAI.QuantitativeVanDerWaerden.ConstructionModel.Data k,
         ∀ h₀ D : ℕ, 0 < h₀ → h₀ ≤ k ^ 4 →
-          (D : ℝ) ≤ 2 * (k : ℝ) ^ (209715199 / 419430400 : ℝ) →
+          (D : ℝ) ≤ 2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) →
           (((h₀ + 1) * h₀ ^ D * k *
             coordinateBudget
               (OAI.QuantitativeVanDerWaerden.ConstructionModel.mesh s hk)
               (2 * OAI.QuantitativeVanDerWaerden.Parameters.cutoff k) k ^ (2 * D) : ℕ) : ℝ) ≤
-            Real.exp ((OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 703687441776640000) := by
+            Real.exp ((OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 45035996273704960000) := by
   filter_upwards [eventually_outer_cutoff_coordinateBudget,
       OAI.QuantitativeVanDerWaerden.eventually_oneNinth_third_family_incidence_margin]
       with k hcoord hmargin
@@ -334,7 +334,7 @@ theorem eventually_outer_cutoff_third_family_incidence_bound :
   calc
     _ ≤ (((h₀ + 1) * h₀ ^ D * k * (k ^ 42) ^ (2 * D) : ℕ) : ℝ) := by
       exact_mod_cast hprod
-    _ ≤ Real.exp ((OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 703687441776640000) :=
+    _ ≤ Real.exp ((OAI.QuantitativeVanDerWaerden.shortRunCodeScale k : ℝ) / 45035996273704960000) :=
       hmargin h₀ D hh₀ hh₀k hD
 
 /-- For fixed period, numerator and anchor, combine the independent scalar covers.

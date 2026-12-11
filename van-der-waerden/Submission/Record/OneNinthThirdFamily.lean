@@ -13,7 +13,7 @@ theorem eventually_oneNinth_mesh_third_family_incidence :
       (((2 * k + 1) * (2 * k) ^ s.D * k *
         ShortPeriodIncidence.coordinateBudget s.mesh (2 * k) k ^
           (2 * s.D) : ℕ) : ℝ) ≤
-        Real.exp ((shortRunCodeScale k : ℝ) / 703687441776640000) := by
+        Real.exp ((shortRunCodeScale k : ℝ) / 45035996273704960000) := by
   have hlabels := OneNinthPrimeScale.eventually_mesh_label_card_le
   have hmargin := eventually_oneNinth_third_family_incidence_margin
   filter_upwards [hlabels, hmargin, eventually_ge_atTop (10 : ℕ)]
@@ -38,9 +38,9 @@ theorem eventually_oneNinth_mesh_third_family_incidence :
   have hmargin' := hmargin (2 * k) s.D h0pos h0le (by
     have hk3 : 3 ≤ k := s.k_lower
     have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
-    have hpow : 1 ≤ (k : ℝ) ^ (209715199 / 419430400 : ℝ) :=
+    have hpow : 1 ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) :=
       Real.one_le_rpow hk1 (by norm_num)
-    have hceil : (s.D : ℝ) < (k : ℝ) ^ (209715199 / 419430400 : ℝ) + 1 := by
+    have hceil : (s.D : ℝ) < (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 1 := by
       rw [s.hD]
       exact Nat.ceil_lt_add_one (Real.rpow_nonneg (Nat.cast_nonneg k) _)
     linarith)
@@ -62,7 +62,7 @@ theorem eventually_oneNinth_mesh_third_family_avoids :
             (M := k) (Ms := shortRunCodeScale k)
             (D := s.D) (k := k) (h₀ := 2 * k)
             (hn := hn) (δ := (1 / 2 : ℝ)) w →
-          ω ∉ shortBad w (shortRunCodeScale k) (1 / 419430400 : ℝ) := by
+          ω ∉ shortBad w (shortRunCodeScale k) (1 / 3355443200 : ℝ) := by
   have hinc := eventually_oneNinth_mesh_third_family_incidence
   have hscalar := eventually_oneNinth_third_family_scalar_margins
   filter_upwards [hinc, hscalar] with k hinc hscalar
@@ -70,32 +70,32 @@ theorem eventually_oneNinth_mesh_third_family_avoids :
   have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
   have hMsReal : (0 : ℝ) < shortRunCodeScale k := by
     have hA : 1 + Real.log 2 ≤
-        (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by
+        (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by
       calc
-        _ ≤ (shortRunCodeScale k : ℝ) / 351843720888320000 := hscalar.1
-        _ = (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by norm_num; ring
+        _ ≤ (shortRunCodeScale k : ℝ) / 22517998136852480000 := hscalar.1
+        _ = (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by norm_num; ring
     have hleft : (0 : ℝ) < 1 + Real.log 2 := by positivity
-    have hcoef : (0 : ℝ) < (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) := by positivity
-    have hprod : 0 < ((1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ)) * shortRunCodeScale k :=
+    have hcoef : (0 : ℝ) < (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) := by positivity
+    have hprod : 0 < ((1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ)) * shortRunCodeScale k :=
       lt_of_lt_of_le hleft hA
     exact (mul_pos_iff_of_pos_left hcoef).mp hprod
   have hMs : 0 < shortRunCodeScale k := by exact_mod_cast hMsReal
   have hA : 1 + Real.log 2 ≤
-      (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by
+      (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by
     calc
-      _ ≤ (shortRunCodeScale k : ℝ) / 351843720888320000 := hscalar.1
-      _ = (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by norm_num; ring
+      _ ≤ (shortRunCodeScale k : ℝ) / 22517998136852480000 := hscalar.1
+      _ = (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by norm_num; ring
   have hneighbor : 2 * (k : ℝ) * Real.exp
-      (-((1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k) / 2) ≤ 1 := by
-    have hexp : -(((1 / 419430400 : ℝ) ^ 2) * (1 / 2 : ℝ) * shortRunCodeScale k) / 2 =
-        -(shortRunCodeScale k : ℝ) / 703687441776640000 := by norm_num; ring
+      (-((1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k) / 2) ≤ 1 := by
+    have hexp : -(((1 / 3355443200 : ℝ) ^ 2) * (1 / 2 : ℝ) * shortRunCodeScale k) / 2 =
+        -(shortRunCodeScale k : ℝ) / 45035996273704960000 := by norm_num; ring
     rw [hexp]
     nlinarith [hscalar.2]
   have hT : (((2 * k + 1) * (2 * k) ^ s.D * k *
       ShortPeriodIncidence.coordinateBudget s.mesh (2 * k) k ^ (2 * s.D) : ℕ) : ℝ) ≤
-      Real.exp ((shortRunCodeScale k : ℝ) / 703687441776640000) := hinc s
-  have hAsT : Real.exp ((shortRunCodeScale k : ℝ) / 703687441776640000) =
-      Real.exp ((1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k / 2) := by
+      Real.exp ((shortRunCodeScale k : ℝ) / 45035996273704960000) := hinc s
+  have hAsT : Real.exp ((shortRunCodeScale k : ℝ) / 45035996273704960000) =
+      Real.exp ((1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k / 2) := by
     congr 1
     norm_num
     ring
@@ -104,7 +104,7 @@ theorem eventually_oneNinth_mesh_third_family_avoids :
     (mesh := s.mesh) (n := n) (M := k)
     (Ms := shortRunCodeScale k) (D := s.D) (k := k)
     (h₀ := 2 * k) (hn := hn) hMs hk
-    (1 / 419430400) (1 / 2) (by norm_num) hT hA hneighbor
+    (1 / 3355443200) (1 / 2) (by norm_num) hT hA hneighbor
 
 end OAI.QuantitativeVanDerWaerden
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

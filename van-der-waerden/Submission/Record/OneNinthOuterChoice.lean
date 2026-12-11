@@ -105,7 +105,7 @@ theorem eventually_oneNinthOuterWord_log_small :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ s : OneNinthPrimeScale k,
       Real.log (oneNinthSourceWordBoundReal s) ≤ (k : ℝ) / 1280 := by
   have hsmall := Scaling.eventually_rpow_log_le
-    (a := 262143999171 / 262144000000) (b := 1) (C := 280) (eps := 1 / 1280)
+    (a := 2097151999089 / 2097152000000) (b := 1) (C := 280) (eps := 1 / 1280)
     (by norm_num) (by norm_num) (by norm_num)
   filter_upwards [hsmall,
       OneNinthPrimeScale.eventually_mesh_label_card_le,
@@ -118,13 +118,13 @@ theorem eventually_oneNinthOuterWord_log_small :
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
   have hk2R : (2 : ℝ) ≤ k := by exact_mod_cast (by omega : 2 ≤ k)
   have hlogk : 1 ≤ Real.log (k : ℝ) := by simpa using hlog
-  have hD : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (209715199 / 419430400 : ℝ) := by
+  have hD : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := by
     rw [s.hD]
     have hceil := Nat.ceil_lt_add_one
-      (Real.rpow_nonneg (Nat.cast_nonneg k) (209715199 / 419430400 : ℝ))
-    have hone : 1 ≤ (k : ℝ) ^ (209715199 / 419430400 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
-    exact_mod_cast (show (⌈(k : ℝ) ^ (209715199 / 419430400 : ℝ)⌉₊ : ℝ) ≤
-      2 * (k : ℝ) ^ (209715199 / 419430400 : ℝ) by linarith)
+      (Real.rpow_nonneg (Nat.cast_nonneg k) (1677721599 / 3355443200 : ℝ))
+    have hone : 1 ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
+    exact_mod_cast (show (⌈(k : ℝ) ^ (1677721599 / 3355443200 : ℝ)⌉₊ : ℝ) ≤
+      2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) by linarith)
   have hlabelN : (Fintype.card s.mesh.Label : ℝ) ≤ (k : ℝ) ^ 4 := by
     exact_mod_cast hlabels s
   have hlam : 1 ≤ (oneNinthSourceDilation k : ℝ) := by
@@ -237,35 +237,35 @@ theorem eventually_oneNinthOuterWord_log_small :
           (by exact_mod_cast (Nat.zero_le (2 * s.D)))
       _ = _ := by ring
   have hprod : 2 * (s.D : ℝ) * (58 + 12 * shortRunCodeScale k) * Real.log k ≤
-      280 * (k : ℝ) ^ (262143999171 / 262144000000 : ℝ) * Real.log k := by
+      280 * (k : ℝ) ^ (2097151999089 / 2097152000000 : ℝ) * Real.log k := by
     have hcoef : (58 + 12 * (shortRunCodeScale k : ℝ)) ≤
         70 * (shortRunCodeScale k : ℝ) := by
       have hscale_pos : 1 ≤ (shortRunCodeScale k : ℝ) := by
         have hp := OAI.QuantitativeVanDerWaerden.shortRunCodeScale_ge_dimension k hlogk
-        have hone : (1 : ℝ) ≤ (k : ℝ) ^ (209715199 / 419430400 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
+        have hone : (1 : ℝ) ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
         linarith
       nlinarith
     have hbound : 2 * (s.D : ℝ) * (shortRunCodeScale k : ℝ) ≤
-        4 * (k : ℝ) ^ (262143999171 / 262144000000 : ℝ) := by
-      have hpower : (k : ℝ) ^ (209715199 / 419430400 : ℝ) *
-          (k : ℝ) ^ (32767999949 / 65536000000 : ℝ) = (k : ℝ) ^ (262143999171 / 262144000000 : ℝ) := by
+        4 * (k : ℝ) ^ (2097151999089 / 2097152000000 : ℝ) := by
+      have hpower : (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) *
+          (k : ℝ) ^ (524287999857 / 1048576000000 : ℝ) = (k : ℝ) ^ (2097151999089 / 2097152000000 : ℝ) := by
         rw [← Real.rpow_add hkpos]
         norm_num
       calc
-        _ ≤ 2 * (2 * (k : ℝ) ^ (209715199 / 419430400 : ℝ)) * (k : ℝ) ^ (32767999949 / 65536000000 : ℝ) := by
+        _ ≤ 2 * (2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ)) * (k : ℝ) ^ (524287999857 / 1048576000000 : ℝ) := by
           gcongr
-        _ = 4 * ((k : ℝ) ^ (209715199 / 419430400 : ℝ) *
-            (k : ℝ) ^ (32767999949 / 65536000000 : ℝ)) := by ring
-        _ = 4 * (k : ℝ) ^ (262143999171 / 262144000000 : ℝ) := by rw [hpower]
+        _ = 4 * ((k : ℝ) ^ (1677721599 / 3355443200 : ℝ) *
+            (k : ℝ) ^ (524287999857 / 1048576000000 : ℝ)) := by ring
+        _ = 4 * (k : ℝ) ^ (2097151999089 / 2097152000000 : ℝ) := by rw [hpower]
     calc
       2 * (s.D : ℝ) * (58 + 12 * (shortRunCodeScale k : ℝ)) * Real.log k
           ≤ 70 * (2 * (s.D : ℝ) * (shortRunCodeScale k : ℝ) * Real.log k) := by
             have hmul := mul_le_mul_of_nonneg_right hcoef hlogk_nonneg
             nlinarith [hmul]
-      _ ≤ 70 * (4 * (k : ℝ) ^ (262143999171 / 262144000000 : ℝ) * Real.log k) := by
+      _ ≤ 70 * (4 * (k : ℝ) ^ (2097151999089 / 2097152000000 : ℝ) * Real.log k) := by
             gcongr
-      _ = 280 * (k : ℝ) ^ (262143999171 / 262144000000 : ℝ) * Real.log k := by ring
-  have hsmall' : 280 * (k : ℝ) ^ (262143999171 / 262144000000 : ℝ) * Real.log k ≤ k / 1280 := by
+      _ = 280 * (k : ℝ) ^ (2097151999089 / 2097152000000 : ℝ) * Real.log k := by ring
+  have hsmall' : 280 * (k : ℝ) ^ (2097151999089 / 2097152000000 : ℝ) * Real.log k ≤ k / 1280 := by
     simpa [div_eq_mul_inv, mul_comm] using hsmall
   exact hwordlog.trans (hprod.trans hsmall')
 
@@ -278,9 +278,9 @@ theorem eventually_oneNinthOuter_local_budget :
         (((16000000005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) *
           Real.exp (-(h : ℝ) / 64)) ≤ 1 / (8 * k) := by
   have hdecay := Scaling.tendsto_rpow_mul_exp_neg_rpow
-    (a := 2) (b := 1 / 128) (t := 209715199 / 419430400) (by norm_num) (by norm_num)
+    (a := 2) (b := 1 / 128) (t := 1677721599 / 3355443200) (by norm_num) (by norm_num)
   have htail : ∀ᶠ k : ℕ in Filter.atTop,
-      16 * (k : ℝ) ^ 2 * Real.exp (-(k : ℝ) ^ (209715199 / 419430400 : ℝ) / 128) < 1 := by
+      16 * (k : ℝ) ^ 2 * Real.exp (-(k : ℝ) ^ (1677721599 / 3355443200 : ℝ) / 128) < 1 := by
     have h := (hdecay.const_mul (16 : ℝ)).eventually
       (Iio_mem_nhds (by norm_num : (16 : ℝ) * 0 < 1))
     filter_upwards [h] with k hk
@@ -313,7 +313,7 @@ theorem eventually_oneNinthOuter_local_budget :
   have hscaleFloor : (s.D : ℝ) * (Real.log k) ^ 2 ≤ shortRunCodeScale k := by
     rw [hscaleEq]
     exact mul_le_mul_of_nonneg_left hceilSq (by positivity)
-  have hscalePow : (k : ℝ) ^ (209715199 / 419430400 : ℝ) ≤ shortRunCodeScale k :=
+  have hscalePow : (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) ≤ shortRunCodeScale k :=
     shortRunCodeScale_ge_dimension k hlogk1
   have hscalePos : (0 : ℝ) < shortRunCodeScale k :=
     lt_of_lt_of_le (Real.rpow_pos_of_pos (by exact_mod_cast (by omega : 0 < k)) _) hscalePow
@@ -410,9 +410,9 @@ theorem eventually_oneNinthOuter_local_budget :
       nlinarith
     _ = ((Finset.Ioc (shortRunCodeScale k) (2 * k)).card : ℝ) *
         Real.exp (-(shortRunCodeScale k : ℝ) / 128) := by simp
-    _ ≤ 2 * (k : ℝ) * Real.exp (-(k : ℝ) ^ (209715199 / 419430400 : ℝ) / 128) := by
+    _ ≤ 2 * (k : ℝ) * Real.exp (-(k : ℝ) ^ (1677721599 / 3355443200 : ℝ) / 128) := by
       have hexp : Real.exp (-(shortRunCodeScale k : ℝ) / 128) ≤
-          Real.exp (-(k : ℝ) ^ (209715199 / 419430400 : ℝ) / 128) := by
+          Real.exp (-(k : ℝ) ^ (1677721599 / 3355443200 : ℝ) / 128) := by
         apply Real.exp_le_exp.mpr
         nlinarith
       gcongr
@@ -582,9 +582,9 @@ theorem exists_oneNinthOuterChoice_and_short_of_margins {k : ℕ}
         Real.exp (-(h : ℝ) / 64)) ≤ 1 / (8 * k))
     (hthird : (((2 * k + 1) * (2 * k) ^ s.D * k *
       ShortPeriodIncidence.coordinateBudget s.mesh (2 * k) k ^ (2 * s.D) : ℕ) : ℝ) ≤
-        Real.exp ((shortRunCodeScale k : ℝ) / 703687441776640000))
-    (hscalar : 1 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 351843720888320000 ∧
-      8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 703687441776640000) ≤ 1)
+        Real.exp ((shortRunCodeScale k : ℝ) / 45035996273704960000))
+    (hscalar : 1 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 22517998136852480000 ∧
+      8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 45035996273704960000) ≤ 1)
     (hlarge : 250 ≤ k) :
     ∃ o : OneNinthOuterChoice s,
       ∀ w : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label,
@@ -595,7 +595,7 @@ theorem exists_oneNinthOuterChoice_and_short_of_margins {k : ℕ}
             have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
             exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
           (1 / 2 : ℝ) w →
-        o.color ∉ shortBad w (shortRunCodeScale k) (1 / 419430400 : ℝ) := by
+        o.color ∉ shortBad w (shortRunCodeScale k) (1 / 3355443200 : ℝ) := by
   have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
   have hD : 0 < s.D := by
     rw [s.hD]
@@ -624,7 +624,7 @@ theorem exists_oneNinthOuterChoice_and_short_of_margins {k : ℕ}
       (oneNinthSourceDilation k) beta hD
       (lt_of_lt_of_le (by decide : 0 < 200) (hperiodLower h hh))
   let t : ℝ := 1 / (8 * (k : ℝ))
-  let z : ℝ := Real.exp (-(shortRunCodeScale k : ℝ) / 703687441776640000)
+  let z : ℝ := Real.exp (-(shortRunCodeScale k : ℝ) / 45035996273704960000)
   let BG : ℝ := 2 * t
   let B : ℝ := 4 * t
   have hzle : z ≤ t := by
@@ -656,13 +656,13 @@ theorem exists_oneNinthOuterChoice_and_short_of_margins {k : ℕ}
     norm_num
     nlinarith [hkR]
   have hA : 1 + Real.log 2 ≤
-      (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by
+      (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by
     calc
-      _ ≤ (shortRunCodeScale k : ℝ) / 351843720888320000 := hscalar.1
-      _ = (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by norm_num; ring
+      _ ≤ (shortRunCodeScale k : ℝ) / 22517998136852480000 := hscalar.1
+      _ = (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k := by norm_num; ring
   have hMsReal : (0 : ℝ) < shortRunCodeScale k := by
     have hpositive : (0 : ℝ) < 1 + Real.log 2 := by positivity
-    have hcoef : (0 : ℝ) < (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) := by positivity
+    have hcoef : (0 : ℝ) < (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) := by positivity
     exact (mul_pos_iff_of_pos_left hcoef).mp (lt_of_lt_of_le hpositive hA)
   have hMs : 0 < shortRunCodeScale k := by exact_mod_cast hMsReal
   have h2kB : 2 * (k : ℝ) * B = 1 := by
@@ -671,11 +671,11 @@ theorem exists_oneNinthOuterChoice_and_short_of_margins {k : ℕ}
     field_simp [ne_of_gt hkpos]
     ring_nf
   have hgap : Real.log 2 ≤
-      (1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k - 2 * k * B := by
+      (1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k - 2 * k * B := by
     rw [h2kB]
     nlinarith [hA]
   have hmargin : 2 ≤ Real.exp
-      ((1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k - 2 * k * B) := by
+      ((1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k - 2 * k * B) := by
     calc
       2 = Real.exp (Real.log 2) := (Real.exp_log (by norm_num : (0 : ℝ) < 2)).symm
       _ ≤ _ := Real.exp_le_exp.mpr hgap
@@ -695,14 +695,14 @@ theorem exists_oneNinthOuterChoice_and_short_of_margins {k : ℕ}
     exact_mod_cast hincNat
   have hincBase : (((2 * k + 1) * (2 * k) ^ s.D * k *
       ShortPeriodIncidence.coordinateBudget s.mesh (2 * (k / 2)) k ^ (2 * s.D) : ℕ) : ℝ) ≤
-      Real.exp ((shortRunCodeScale k : ℝ) / 703687441776640000) := hincNatR.trans hthird
+      Real.exp ((shortRunCodeScale k : ℝ) / 45035996273704960000) := hincNatR.trans hthird
   have hinc : (((2 * k + 1) * (2 * k) ^ s.D * k *
       ShortPeriodIncidence.coordinateBudget s.mesh (2 * (k / 2)) k ^ (2 * s.D) : ℕ) : ℝ) *
-      Real.exp (-((1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k)) ≤ z := by
+      Real.exp (-((1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k)) ≤ z := by
     dsimp [z]
     calc
-      _ ≤ Real.exp ((shortRunCodeScale k : ℝ) / 703687441776640000) *
-          Real.exp (-((1 / 419430400 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k)) :=
+      _ ≤ Real.exp ((shortRunCodeScale k : ℝ) / 45035996273704960000) *
+          Real.exp (-((1 / 3355443200 : ℝ) ^ 2 * (1 / 2 : ℝ) * shortRunCodeScale k)) :=
         mul_le_mul_of_nonneg_right hincBase (Real.exp_pos _).le
       _ = _ := by rw [← Real.exp_add]; congr 1; norm_num; ring
   obtain ⟨color, hbalanced, havoid⟩ :=
@@ -712,7 +712,7 @@ theorem exists_oneNinthOuterChoice_and_short_of_margins {k : ℕ}
       (k / 2) hMpos hMk words (Finset.Ioc (shortRunCodeScale k) (2 * k))
       (fun h => (16000000005 * s.D * h) ^ (14 * s.D)) hrow hperiodLower hthrough
       houter hbudget hBR hB (shortRunCodeScale k) (2 * k) (k / 2)
-      (1 / 419430400) (1 / 2) (by norm_num) hMs (by positivity) hinc hmargin
+      (1 / 3355443200) (1 / 2) (by norm_num) hMs (by positivity) hinc hmargin
   refine ⟨⟨words, color, ?_, ?_, hbalanced⟩, ?_⟩
   · intro a d
     exact hwords a d
@@ -735,7 +735,7 @@ theorem eventually_exists_oneNinthOuterChoice_and_short :
               have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
               exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
             (1 / 2 : ℝ) w →
-          o.color ∉ shortBad w (shortRunCodeScale k) (1 / 419430400 : ℝ) := by
+          o.color ∉ shortBad w (shortRunCodeScale k) (1 / 3355443200 : ℝ) := by
   have hrow : ∀ᶠ k : ℕ in Filter.atTop,
       (100 : ℝ) ≤ ((k / 2 : ℕ) : ℝ) / 10 - 1 := by
     filter_upwards [eventually_ge_atTop (2020 : ℕ)] with k hk
