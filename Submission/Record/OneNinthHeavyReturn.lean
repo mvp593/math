@@ -786,7 +786,7 @@ theorem OneNinthOuterChoice.heavyReturn_rich_of_light {k : ℕ}
       IsEligibleActualShortWord s.mesh (n := oneNinthSourceUniformCount s)
         (M := k / 2) (Ms := shortRunCodeScale k) (D := s.D) (k := k)
         (h₀ := 2 * k) (hn := hU) (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 104857600 : ℝ))
+      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 209715200 : ℝ))
     {a d : CyclicGroup s.q s.D}
     {beta : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label}
     {j h : ℕ}
@@ -831,7 +831,7 @@ theorem OneNinthOuterChoice.nonrich_has_short_return {k : ℕ}
           have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
           exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
         (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 104857600 : ℝ))
+      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 209715200 : ℝ))
     (hMs : 0 < shortRunCodeScale k)
     (h2Ms : 2 * shortRunCodeScale k ≤ k)
     (hMsSq : shortRunCodeScale k ^ 2 ≤ k)
@@ -920,7 +920,7 @@ theorem OneNinthOuterChoice.rich_or_affine_of_avoid {k : ℕ}
           have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
           exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
         (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 104857600 : ℝ))
+      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 209715200 : ℝ))
     (hMs : 0 < shortRunCodeScale k)
     (h2Ms : 2 * shortRunCodeScale k ≤ k)
     (hMsSq : shortRunCodeScale k ^ 2 ≤ k) :
