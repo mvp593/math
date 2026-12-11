@@ -863,6 +863,33 @@ private theorem rotating_scalar_family_100000000 (A : AdaptiveMesh) (hD : 0 < D)
 step vector, and anchor position, not on a realizing path. -/
 
 
+private theorem rotating_scalar_family_1000000000 (A : AdaptiveMesh) (hD : 0 < D)
+    (anchor : A.Label) (c tau : Fin h → ℝ) (hc : ∀ z, |c z| ≤ 1) :
+    ∃ S : Finset (Fin h → Option A.Label),
+      (∀ w, w ∈ S ↔ ∃ p ∈ scalarDomain (A.left anchor) (A.right anchor) A.H,
+        (fun z => A.truncatedLabel (1 / (1000000000 * (D : ℝ))) (scalarValue c tau p z)) = w) ∧
+      S.card ≤ 16 * (16000000004 * D * h + 1) ^ 6 := by
+  classical
+  let lo := fun z => A.left anchor + tau z - A.H
+  let hi := fun z => A.right anchor + tau z + A.H
+  have hlen : ∀ z, lo z ≤ hi z ∧ hi z - lo z ≤ 4 * A.H := by
+    intro z
+    have hw := A.width_le_two_H anchor
+    have hwpos := A.width_pos anchor
+    dsimp [lo, hi]
+    change A.left anchor + tau z - A.H ≤ A.right anchor + tau z + A.H ∧ _
+    constructor <;> linarith [A.H_pos, show A.width anchor =
+      A.right anchor - A.left anchor from rfl]
+  choose B hB hfactor using (fun z =>
+    A.rotating_breakpoint_factorization_1000000000 D hD (lo z) (hi z) (hlen z).1 (hlen z).2)
+  apply scalar_family c tau _ (fun _ => A.truncatedLabel (1 / (1000000000 * (D : ℝ)))) B hB
+  intro p hp q hq z hs
+  exact hfactor z _ _ (scalarValue_mem _ _ _ c tau hc p hp z)
+    (scalarValue_mem _ _ _ c tau hc q hq z) hs
+
+/-- The first-coordinate family depends only on the fixed literal anchor,
+step vector, and anchor position, not on a realizing path. -/
+
 theorem first_anchored_family_10000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh)
     (lambda : ℕ) (beta : FullLabel D (Fin n) A.Label) (hD : 0 < D) (hh : 0 < h)
     (t : Fin D → Fin h) (z0 : Fin h) (i : Fin D) :
@@ -922,6 +949,36 @@ theorem first_anchored_family_100000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh
 /-- Stationary coordinates use an untruncated mesh label; rotating coordinates
 use the actual distance-to-cut truncation. Both have the same uniform bound. -/
 
+
+theorem first_anchored_family_1000000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh)
+    (lambda : ℕ) (beta : FullLabel D (Fin n) A.Label) (hD : 0 < D) (hh : 0 < h)
+    (t : Fin D → Fin h) (z0 : Fin h) (i : Fin D) :
+    ∃ S : Finset (Fin h → Fin n),
+      S.card ≤ 16 * (16000000004 * D * h + 1) ^ 6 ∧
+      ∀ R : Realization D,
+        EligibleRealization n hn A (1 / (1000000000 * (D : ℝ))) lambda t R →
+        recordedWord n hn A (1 / (1000000000 * (D : ℝ))) R lambda t z0 = some beta →
+        (fun z => UniformMesh.label n hn (firstPath R t z i)) ∈ S := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := uniform_scalar_family n hn hD (beta.1 i)
+    (anchorCoefficient z0) (fun z => anchorCoefficient z0 z * (t i).val)
+    (fun z => (abs_anchorCoefficient_lt_one hh z0 z).le)
+  have hcard' : S.card ≤ 16 * (16000000004 * D * h + 1) ^ 6 :=
+    hcard.trans (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (by nlinarith [Nat.zero_le (16000000004 * D * h)]) 6))
+  refine ⟨S, hcard', ?_⟩
+  intro R hR hanchor
+  obtain ⟨_, hlabel⟩ := (recordedWord_eq_some_iff n hn A _ R lambda t z0 beta).mp hanchor
+  have hlabeli : UniformMesh.label n hn (firstPath R t z0 i) = beta.1 i :=
+    congrArg (fun label => label.1 i) hlabel
+  have ha := (UniformMesh.label_mem_iff n hn (firstPath R t z0 i) (beta.1 i)).mp hlabeli
+  let p : Fin 2 → ℝ := ![Int.fract (firstPath R t z0 i), R.u i]
+  apply (hS _).mpr
+  refine ⟨p, ⟨ha.1, ha.2.le, hR.first_drift i⟩, ?_⟩
+  funext z
+  exact (firstLabel_reanchor n hn R t z0 z i).symm
+
+/-- Stationary coordinates use an untruncated mesh label; rotating coordinates
+use the actual distance-to-cut truncation. Both have the same uniform bound. -/
 
 theorem second_anchored_family_10000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh)
     (lambda : ℕ) (beta : FullLabel D (Fin n) A.Label) (hD : 0 < D) (hh : 0 < h)
@@ -1045,6 +1102,67 @@ No family-cardinality, label-factorization, or independent-mask premise occurs
 in this theorem. -/
 
 
+theorem second_anchored_family_1000000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh)
+    (lambda : ℕ) (beta : FullLabel D (Fin n) A.Label) (hD : 0 < D) (hh : 0 < h)
+    (t : Fin D → Fin h) (z0 : Fin h) (i : Fin D) :
+    ∃ S : Finset (Fin h → Option A.Label),
+      S.card ≤ 16 * (16000000004 * D * h + 1) ^ 6 ∧
+      ∀ R : Realization D,
+        EligibleRealization n hn A (1 / (1000000000 * (D : ℝ))) lambda t R →
+        recordedWord n hn A (1 / (1000000000 * (D : ℝ))) R lambda t z0 = some beta →
+        secondOutput A (1 / (1000000000 * (D : ℝ))) R lambda t i ∈ S := by
+  classical
+  by_cases hi : stationary lambda t i
+  · choose m hm using (fun z => stationary_translation_integer lambda t hh i hi z0 z)
+    obtain ⟨S, hS, hcard⟩ := stationary_scalar_family A hD (beta.2 i)
+      (anchorCoefficient z0) m (fun z => (abs_anchorCoefficient_lt_one hh z0 z).le)
+    have hcard' : S.card ≤ 16 * (16000000004 * D * h + 1) ^ 6 :=
+      hcard.trans (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (by nlinarith [Nat.zero_le (16000000004 * D * h)]) 6))
+    refine ⟨S, hcard', ?_⟩
+    intro R hR hanchor
+    obtain ⟨hz0, hlabel⟩ :=
+      (recordedWord_eq_some_iff n hn A _ R lambda t z0 beta).mp hanchor
+    have hlabeli : A.meshLabel (secondPath R lambda t z0 i) = beta.2 i :=
+      congrArg (fun label => label.2 i) hlabel
+    have ha := (A.meshLabel_eq_iff (secondPath R lambda t z0 i) (beta.2 i)).mp hlabeli
+    have hb : |R.v i| ≤ A.width (beta.2 i) := by
+      rw [← hlabeli]
+      exact hR.stationary_drift i hi z0 hz0
+    let p : Fin 2 → ℝ := ![centered (secondPath R lambda t z0 i), R.v i]
+    apply (hS _).mpr
+    refine ⟨p, ⟨ha.1, ha.2.le, hb⟩, ?_⟩
+    funext z
+    have he : scalarValue (anchorCoefficient z0) (fun z => (m z : ℝ)) p z =
+        anchoredSecond R lambda t z0 z i := by
+      dsimp [scalarValue, p, anchoredSecond]
+      rw [hm z]
+    rw [he, secondOutput, ite_eq_left hi, secondLabel_reanchor A R lambda t z0 z i]
+  · obtain ⟨S, hS, hcard⟩ := rotating_scalar_family_1000000000 A hD (beta.2 i)
+      (anchorCoefficient z0)
+      (fun z => anchorCoefficient z0 z * ((lambda : ℝ) * (t i).val))
+      (fun z => (abs_anchorCoefficient_lt_one hh z0 z).le)
+    refine ⟨S, hcard, ?_⟩
+    intro R hR hanchor
+    obtain ⟨_, hlabel⟩ :=
+      (recordedWord_eq_some_iff n hn A _ R lambda t z0 beta).mp hanchor
+    have hlabeli : A.meshLabel (secondPath R lambda t z0 i) = beta.2 i :=
+      congrArg (fun label => label.2 i) hlabel
+    have ha := (A.meshLabel_eq_iff (secondPath R lambda t z0 i) (beta.2 i)).mp hlabeli
+    let p : Fin 2 → ℝ := ![centered (secondPath R lambda t z0 i), R.v i]
+    apply (hS _).mpr
+    refine ⟨p, ⟨ha.1, ha.2.le, hR.rotating_drift i hi⟩, ?_⟩
+    funext z
+    change A.truncatedLabel _ (anchoredSecond R lambda t z0 z i) =
+      secondOutput A _ R lambda t i z
+    simp only [secondOutput, ite_eq_right hi, AdaptiveMesh.truncatedLabel,
+      rho_reanchor R lambda t z0 z i, secondLabel_reanchor A R lambda t z0 z i]
+
+/-- The actual union incidence count. The literal eligibility predicate is
+filtered before counting. Its pairwise distinctness and half-regular conditions
+are retained in the family, although this bound only needs a regular anchor.
+No family-cardinality, label-factorization, or independent-mask premise occurs
+in this theorem. -/
+
 theorem card_through_le_10000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh) (lambda : ℕ)
     (beta : FullLabel D (Fin n) A.Label) (hD : 0 < D) (hh : 0 < h) :
     (through (h := h) n hn A (1 / (10000000 * (D : ℝ))) lambda beta).card ≤
@@ -1099,6 +1217,32 @@ theorem card_through_le_100000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh) (lam
     (recordedWord_eq_assembleWord n hn A _ R lambda p.1).symm.trans hword
   simpa only [heq, Prod.eta] using hmem
 
+
+theorem card_through_le_1000000000 (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh) (lambda : ℕ)
+    (beta : FullLabel D (Fin n) A.Label) (hD : 0 < D) (hh : 0 < h) :
+    (through (h := h) n hn A (1 / (1000000000 * (D : ℝ))) lambda beta).card ≤
+      (16000000005 * D * h) ^ (14 * D) := by
+  classical
+  choose firstS hfirstcard hfirstmem using
+    (fun t z0 i => first_anchored_family_1000000000 n hn A lambda beta hD hh t z0 i)
+  choose secondS hsecondcard hsecondmem using
+    (fun t z0 i => second_anchored_family_1000000000 n hn A lambda beta hD hh t z0 i)
+  refine (Finset.card_le_card (t := anchoredIncidences firstS secondS) ?_).trans
+    (card_anchoredIncidences_polynomial_le_1000000000 hD hh firstS secondS hfirstcard hsecondcard)
+  intro p hp
+  obtain ⟨⟨R, hR, hword⟩, z0, hz0⟩ :=
+    (mem_through n hn A _ lambda beta p).mp hp
+  have hanchor : recordedWord n hn A (1 / (1000000000 * (D : ℝ))) R lambda p.1 z0 =
+      some beta := by rw [hword]; exact hz0
+  have hmem := mem_anchoredIncidences_of_mem firstS secondS p.1 z0
+    (fun i z => UniformMesh.label n hn (firstPath R p.1 z i))
+    (secondOutput A (1 / (1000000000 * (D : ℝ))) R lambda p.1)
+    (fun i => hfirstmem p.1 z0 i R hR hanchor)
+    (fun i => hsecondmem p.1 z0 i R hR hanchor)
+  have heq : assembleWord (fun i z => UniformMesh.label n hn (firstPath R p.1 z i))
+      (secondOutput A (1 / (1000000000 * (D : ℝ))) R lambda p.1) = p.2 :=
+    (recordedWord_eq_assembleWord n hn A _ R lambda p.1).symm.trans hword
+  simpa only [heq, Prod.eta] using hmem
 
 end QuantitativeVanDerWaerden.AnchoredPatterns
 
