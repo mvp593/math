@@ -65,15 +65,15 @@ theorem sharp_long_block_regular_card {D h B : ℕ} (hh : 0 < h) (hB : 0 < B)
 /-- The logarithm-squared factor in the inherited dilation yields the exact
 regular-grid scale required by the sharp outer test. -/
 theorem eventually_oneNinth_sharp_denominator :
-    ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k, 100000000 * s.D ≤ shortRunCodeScale k := by
+    ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k, 1000000000 * s.D ≤ shortRunCodeScale k := by
   have hlog := (Real.tendsto_log_atTop.comp
-    (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually_ge_atTop 10000
+    (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually_ge_atTop 31623
   filter_upwards [hlog] with k hk
   intro s
-  have hc : 10000 ≤ ⌈Real.log (k : ℝ)⌉₊ := by
+  have hc : 31623 ≤ ⌈Real.log (k : ℝ)⌉₊ := by
     exact_mod_cast hk.trans (Nat.le_ceil _)
-  rw [shortRunCodeScale, ← s.hD, mul_comm 100000000]
-  exact Nat.mul_le_mul_left _ ((by decide : 100000000 ≤ 10000 ^ 2).trans (Nat.pow_le_pow_left hc 2))
+  rw [shortRunCodeScale, ← s.hD, mul_comm 1000000000]
+  exact Nat.mul_le_mul_left _ ((by decide : 1000000000 ≤ 31623 ^ 2).trans (Nat.pow_le_pow_left hc 2))
 
 /-- All non-stationary coordinates have reduced denominator above the full
 run-code cutoff, not just above its fixed multiple-of-dimension corollary. -/
@@ -99,19 +99,19 @@ theorem oneNinth_moving_denominator_gt_cutoff {k h : ℕ}
     exact Nat.gcd_dvd_right h m
   · exact hBig
 
-/-- At the sharp scale at least `19999999/20000000` of every full return block is
+/-- At the sharp scale at least `199999999/200000000` of every full return block is
 regular. This does not require a heavy position in the block. -/
 theorem oneNinth_sharp_regular_card {k h : ℕ} (s : OneNinthPrimeScale k)
     (hh : 0 < h) (hmax : h ≤ 2 * k) (hD : 0 < s.D)
-    (hcut : 100000000 * s.D ≤ shortRunCodeScale k) (R : Realization s.D) (t : Fin s.D → Fin h)
+    (hcut : 1000000000 * s.D ≤ shortRunCodeScale k) (R : Realization s.D) (t : Fin s.D → Fin h)
     (hnear : ∀ i, ¬ stationary (oneNinthSourceDilation k) t i →
-      |R.v i| < 1 / (100000000 * (s.D : ℝ))) :
-    (19999999 / 20000000 : ℝ) * h ≤
-      ((regularPositions (1 / (100000000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).card : ℝ) := by
+      |R.v i| < 1 / (1000000000 * (s.D : ℝ))) :
+    (199999999 / 200000000 : ℝ) * h ≤
+      ((regularPositions (1 / (1000000000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).card : ℝ) := by
   let lam := oneNinthSourceDilation k
-  let η : ℝ := 1 / (100000000 * (s.D : ℝ))
+  let η : ℝ := 1 / (1000000000 * (s.D : ℝ))
   let rotating : Finset (Fin s.D) := Finset.univ.filter fun i => ¬ stationary lam t i
-  have hregular := sharp_long_block_regular_card (B := 100000000 * s.D) hh (by omega) rotating
+  have hregular := sharp_long_block_regular_card (B := 1000000000 * s.D) hh (by omega) rotating
     (fun z i => secondPath R lam t z i) R.y R.v (fun i => lam * (t i).val)
     η (by dsimp [η]; positivity)
     (by
@@ -128,7 +128,7 @@ theorem oneNinth_sharp_regular_card {k h : ℕ} (s : OneNinthPrimeScale k)
     ext z
     simp [regularPositions, regular, rotating]
   have hDR : (0 : ℝ) < s.D := by exact_mod_cast hD
-  have heq : (1 - (s.D : ℝ) * (4 * η + 1 / ((100000000 * s.D : ℕ) : ℝ))) = 19999999 / 20000000 := by
+  have heq : (1 - (s.D : ℝ) * (4 * η + 1 / ((1000000000 * s.D : ℕ) : ℝ))) = 199999999 / 200000000 := by
     dsimp [η]
     push_cast
     field_simp
@@ -164,21 +164,21 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
     {a d : CyclicGroup s.q s.D} {beta : OneNinthSharpLabel s}
     (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) k M (oneNinthSourceUniformCount_pos s) a d beta j h)
-    (hM : 0 < M) (hMsmall : 32 * M ≤ k) (hk : 100000001 ≤ k) (hDk : s.D ≤ k)
-    (hcut : 100000000 * s.D ≤ shortRunCodeScale k) (hnd : ¬ h ∣ oneNinthSourceDilation k)
+    (hM : 0 < M) (hMsmall : 32 * M ≤ k) (hk : 1000000001 ≤ k) (hDk : s.D ≤ k)
+    (hcut : 1000000000 * s.D ≤ shortRunCodeScale k) (hnd : ¬ h ∣ oneNinthSourceDilation k)
     (hbalance : ∀ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k), ∀ (t : Fin s.D → Fin h)
       (R : Realization s.D), EligibleRealization (oneNinthSourceUniformCount s)
-        (oneNinthSourceUniformCount_pos s) s.mesh (1 / (100000000 * (s.D : ℝ)))
+        (oneNinthSourceUniformCount_pos s) s.mesh (1 / (1000000000 * (s.D : ℝ)))
         (oneNinthSourceDilation k) t R → ∀ c : Bool,
-      (52428799/104857600 : ℝ) * (regularPositions (1 / (100000000 * (s.D : ℝ))) R
+      (52428799/104857600 : ℝ) * (regularPositions (1 / (1000000000 * (s.D : ℝ))) R
         (oneNinthSourceDilation k) t).card ≤
-        (((regularPositions (1 / (100000000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).filter
+        (((regularPositions (1 / (1000000000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).filter
           fun z => color (fullLabel (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s)
             s.mesh R (oneNinthSourceDilation k) t z) = c).card : ℝ)) :
     let word := oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s) a d
     ∀ b ∈ BlockCoverage.usedBlocks k h (oneNinthSharpHeavy M word), ∀ c : Bool,
-      (1048575927571201/2097152000000000 : ℝ) * h ≤
+      (10485759747571201/20971520000000000 : ℝ) * h ≤
         (BlockCoverage.blockColorCount k h (fun z => color (word z)) c b : ℝ) := by
   let hU := oneNinthSourceUniformCount_pos s
   have hq : 0 < s.q := by have := s.two_le; omega
@@ -187,7 +187,7 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
   have hgap := R.gap_le
   have hhR : (1 : ℝ) ≤ h := by exact_mod_cast hh
   have hgapR : (h : ℝ) ≤ 2 * (M : ℝ) := by exact_mod_cast hgap
-  have hkR : (100000001 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (1000000001 : ℝ) ≤ k := by exact_mod_cast hk
   have hkpos : (0 : ℝ) < k := by linarith
   have hDR : (s.D : ℝ) ≤ k := by exact_mod_cast hDk
   have hD : 0 < s.D := by
@@ -223,11 +223,11 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
     refine (R.y_rate i).trans ((div_le_iff₀ hkpos).mpr ?_)
     simpa only [mul_comm s.mesh.H (k : ℝ)] using
       mul_le_mul_of_nonneg_right (by linarith : (4 : ℝ) * M ≤ k) hHP.le
-  have hnear (i : Fin s.D) : |v i| < 1 / (100000000 * (s.D : ℝ)) := by
+  have hnear (i : Fin s.D) : |v i| < 1 / (1000000000 * (s.D : ℝ)) := by
     refine (hrotating i).trans_lt ?_
     rw [hH]
     apply one_div_lt_one_div_of_lt (by positivity)
-    have hprod := mul_nonneg hkpos.le (show (k : ℝ) - 100000001 ≥ 0 by linarith)
+    have hprod := mul_nonneg hkpos.le (show (k : ℝ) - 1000000001 ≥ 0 by linarith)
     nlinarith
   have hcoef : 2 * (M : ℝ) / (k : ℝ) ≤ 1 / 16 := by
     apply (div_le_iff₀ hkpos).mpr
@@ -276,7 +276,7 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
     unfold oneNinthSharpHeavy at hanchor
     simp only [oneNinthFullLabelWord, ← nsmul_eq_mul] at hanchor
     exact_mod_cast hanchor
-  have heligible := heavy_long_block_eligible_at_four_dimension_100000000 (oneNinthSourceUniformCount s)
+  have heligible := heavy_long_block_eligible_at_four_dimension_1000000000 (oneNinthSourceUniformCount s)
     hU s.mesh A lam t hh hD hprimitive hfirst hscale (fun i _ => hrotating i) (fun i _ => hnear i)
     (fun i hi => (oneNinth_moving_denominator_gt_four_dimension s hh hmax (by omega) t i hi).le)
     anchor M k hcoef hanchorWidth
@@ -287,7 +287,7 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
     color (oneNinthFullLabelWord s s.mesh lam (oneNinthSourceUniformCount s) hU a d
       (BlockCoverage.blockIndex k h b z)) = c).card : ℝ)
   simp only [hlabels]
-  have hsub : ((regularPositions (1 / (100000000 * (s.D : ℝ))) A lam t).filter fun z =>
+  have hsub : ((regularPositions (1 / (1000000000 * (s.D : ℝ))) A lam t).filter fun z =>
       color (fullLabel (oneNinthSourceUniformCount s) hU s.mesh A lam t z) = c) ⊆
       Finset.univ.filter (fun z => color (fullLabel (oneNinthSourceUniformCount s) hU s.mesh A lam t z) = c) :=
     Finset.filter_subset_filter _ (Finset.subset_univ _)
