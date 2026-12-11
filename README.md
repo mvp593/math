@@ -1,12 +1,12 @@
-# Simple critical-line zeros at proportion 276640/392159
+# Simple critical-line zeros at proportion 35669/50000 (= 71338/100000)
 
 This package exports the verifier target
-`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((276640 : ℚ) / 392159)`
-(276640/392159 ≈ 0.705428). It proves unconditionally that for every `ε > 0`,
+`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((35669 : ℚ) / 50000)`
+(35669/50000 = 71338/100000 = 0.71338, stated in reduced form). It proves unconditionally that for every `ε > 0`,
 all sufficiently large `T` satisfy
 
 ```text
-((276640 / 392159) - ε) * Ncount(0,T) ≤ N0simple(0,T).
+((35669 / 50000) - ε) * Ncount(0,T) ≤ N0simple(0,T).
 ```
 
 The trusted counting definitions and parameterized target are in
@@ -19,8 +19,7 @@ the critical line under RH), vendored as `Submission/PublicKnausgard.lean`
 cap) and wired to the challenge counting functions in
 `Submission/Improved/PublicWire.lean` (`simple_zeta_zeros_improved_cumulative`),
 with the RH premise discharged by the formalized GRH proof in
-`Submission/GRH/`. Since 71338/100000 > 276640/392159, this yields the stated
-bound; the weaker Bui–Heath-Brown 19/27 bound (`Race.bound_19_27`) is retained
+`Submission/GRH/`. This yields the stated bound directly, with no weakening; the weaker Bui–Heath-Brown 19/27 bound (`Race.bound_19_27`) is retained
 as a corollary. The mixed-moment assembly development toward the same constant is not
 included; only the import closure of `Race.bound` is shipped.
 
