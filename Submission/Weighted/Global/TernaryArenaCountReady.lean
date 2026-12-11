@@ -166,9 +166,9 @@ theorem ready {lim : Limits} {d : ℕ} (maps : Fin F→Weight m p) (τ cap : ℕ
     have hFend := (grouped_end (base := S.fbase) (N := n) (nb := nb m r) hg).trans hstageF
     have hGend := (grouped_end (base := S.gbase) (N := n) (nb := nb m r) hg).trans hstageG
     have hHend := (grouped_end (base := S.hbase) (N := n) (nb := nb m r) hg).trans hstageH
-    have ha : alphaRank m=32585557470318539*m := by
+    have ha : alphaRank m=32585557590484692*m := by
       unfold alphaRank fixedAlpha
-      change 26726960973386405*m+2*(2929298248466067*m)=32585557470318539*m
+      change 26726961056480942*m+2*(2929298267001875*m)=32585557590484692*m
       ring
     have hs : 2740*(r*alphaRank m)≤2*cut m r := by
       rw [ha]
