@@ -200,6 +200,29 @@ theorem exists_outer_balanced_10000000 {D k : ℕ} (n : ℕ) (hn : 0 < n)
 
 
 
+theorem exists_outer_balanced_100000000 {D k : ℕ} (n : ℕ) (hn : 0 < n)
+    (A : AdaptiveMesh) (lambda M : ℕ) (hD : 0 < D) (hM : 0 < M) (hMk : M ≤ k)
+    (words : Finset (Fin k → FullLabel D (Fin n) A.Label)) (periods : Finset ℕ)
+    (hrow : (100 : ℝ) ≤ (M : ℝ) / 10 - 1)
+    (hperiodLower : ∀ h ∈ periods, 200 ≤ h)
+    (hbudget : ((k * words.card : ℕ) : ℝ) * Real.exp (-((M : ℝ) / 10 - 1) / 32) +
+      (∑ h ∈ periods, (((1600000005 * D * h) ^ (14 * D) : ℕ) : ℝ) *
+        Real.exp (-(h : ℝ) / 64)) ≤ 1 / 500) :
+    ∃ color : FullLabel D (Fin n) A.Label → Bool,
+      OuterBalanced n hn A (1 / (100000000 * (D : ℝ))) lambda M words periods color := by
+  classical
+  have hthrough : ∀ h ∈ periods, ∀ beta : FullLabel D (Fin n) A.Label,
+      (AnchoredPatterns.through (h := h) n hn A (1 / (100000000 * (D : ℝ))) lambda beta).card ≤
+        (1600000005 * D * h) ^ (14 * D) := by
+    intro h hh beta
+    exact AnchoredPatterns.card_through_le_100000000 n hn A lambda beta hD
+      (lt_of_lt_of_le (by decide : 0 < 200) (hperiodLower h hh))
+  obtain ⟨color, hglobal, hlocal⟩ := exists_outer_coloring_of_eligible_counts
+    n hn A (1 / (100000000 * (D : ℝ))) lambda M hM hMk words periods
+    (fun h => (1600000005 * D * h) ^ (14 * D)) hrow hperiodLower hthrough hbudget
+  exact ⟨color, ⟨hglobal, hlocal⟩⟩
+
+
 end QuantitativeVanDerWaerden
 
 end OAI
