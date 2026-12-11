@@ -69,7 +69,7 @@ theorem scalar_premises : ScalarPremises := by
   · exact_mod_cast gamma_pos
   · exact_mod_cast gamma_le
   · exact_mod_cast slack_B_pos
-  · norm_num [t, gamma, kappa, a0, K, bY, cub, d, rho, mu, nu, u, w, v]
+  · norm_num [t, gamma, kappa, a0, K, bY, cub, d, rho, mu, nu, u, w, v, p]
 
 end TightCorner
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -11,11 +11,11 @@ theorem recordTail_log_prefactor_bound
     (n y : ℕ) (hy : y ≤ n) (u w v p rho bY alpha : ℝ)
     (hu : 0 ≤ u) (hw : 0 ≤ w) (hv : 0 ≤ v)
     (hrho : 0 < rho) (hpr : rho ≤ p) (hp : p ≤ 1)
-    (hδρ1 : ((2 / 3 : ℝ) * u * (1 / rho - 1) + w) / (1 + u) ≤ 1)
+    (hδρ1 : ((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u) ≤ 1)
     (halpha : alpha = u - u ^ 2 / 2 + u ^ 3 / 3)
-    (hbY : bY = (((2 / 3 : ℝ) * u * (1 / rho - 1) + w) / (1 + u) -
-        (((2 / 3 : ℝ) * u * (1 / rho - 1) + w) / (1 + u)) ^ 2 / 2 +
-        (((2 / 3 : ℝ) * u * (1 / rho - 1) + w) / (1 + u)) ^ 3 / 3) +
+    (hbY : bY = (((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u) -
+        (((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u)) ^ 2 / 2 +
+        (((2 / 3 : ℝ) * u * (1 / p - 1) + w) / (1 + u)) ^ 3 / 3) +
       2 * (v - v ^ 2 / 2 + v ^ 3 / 3)) :
     Real.log ((1 + u) ^ (n - y) *
       (1 + u + (2 / 3 : ℝ) * u * (1 / p - 1) + w) ^ y *
@@ -26,14 +26,12 @@ theorem recordTail_log_prefactor_bound
   have hδ : 0 ≤ (2 / 3 : ℝ) * u * (1 / p - 1) + w := by
     have : 0 ≤ 1 / p - 1 := by rw [sub_nonneg]; exact (le_div_iff₀ hp0).2 (by linarith)
     positivity
-  have hδρ : 0 ≤ (2 / 3 : ℝ) * u * (1 / rho - 1) + w := by
-    have : 0 ≤ 1 / rho - 1 := by rw [sub_nonneg]; exact (le_div_iff₀ hrho).2 (by linarith)
-    positivity
+  have hδρ : 0 ≤ (2 / 3 : ℝ) * u * (1 / p - 1) + w := hδ
   have hinv : 1 / p - 1 ≤ 1 / rho - 1 := by
     have h : 1 / p ≤ 1 / rho := one_div_le_one_div_of_le hrho hpr
     linarith
   let δ : ℝ := (2 / 3 : ℝ) * u * (1 / p - 1) + w
-  let δρ : ℝ := (2 / 3 : ℝ) * u * (1 / rho - 1) + w
+  let δρ : ℝ := (2 / 3 : ℝ) * u * (1 / p - 1) + w
   have hδle : δ ≤ δρ := by dsimp [δ, δρ]; nlinarith [hu, hinv]
   have hB : 0 < 1 + u + δ := by dsimp [δ]; linarith
   have hBsplit : 1 + u + δ = (1 + u) * (1 + δ / (1 + u)) := by
@@ -93,9 +91,9 @@ theorem recordTail_log_prefactor_bound_exact (n y : ℕ) (hy : y ≤ n) :
   · exact_mod_cast (by norm_num [rho])
   · exact_mod_cast (by norm_num [rho, p, t])
   · exact_mod_cast (by norm_num [p, rho, t])
-  · norm_num [u, w, rho]
+  · norm_num [u, w, rho, p, t]
   · norm_num [alpha, u]
-  · norm_num [bY, cub, u, w, v, rho]
+  · norm_num [bY, cub, u, w, v, rho, p, t]
 
 /-- The exact record prefactor combined with the certified decay rate gives the exponential
 log-tail bound used in resource accounting. -/
