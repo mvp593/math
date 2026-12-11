@@ -211,6 +211,85 @@ theorem heavy_long_block_eligible_at_four_dimension_10000 {D h : ℕ}
         (A.width_pos (A.meshLabel (secondPath R lambda t anchor i))).le hsmall (hheavy i hi)
 
 
+/-- Finer-truncation variants at `1 / (100000 * D)`. -/
+theorem long_block_regular_card_at_four_dimension_100000 {D h : ℕ} (hh : 0 < h) (hD : 0 < D)
+    (rotating : Finset (Fin D)) (Y : Fin h → Fin D → ℝ)
+    (y v : Fin D → ℝ) (a : Fin D → ℕ)
+    (hpath : ∀ i ∈ rotating, ∀ z, ∃ e : ℤ,
+      Y z i - y i - (z.val : ℝ) / h * ((a i : ℝ) + v i) = e)
+    (hdrift : ∀ i ∈ rotating, |v i| < 1 / (100000 * (D : ℝ)))
+    (hperiod : ∀ i ∈ rotating, 4 * D ≤ h / Nat.gcd h (a i)) :
+    (h : ℝ) / 2 ≤
+      ((Finset.univ.filter fun z => ∀ i ∈ rotating,
+        1 / (100000 * (D : ℝ)) ≤ rho (Y z i)).card : ℝ) := by
+  apply long_block_regular_card_of_denominator (B := 4 * D) hh (by omega)
+    rotating Y y v a _ (by positivity) hpath hdrift hperiod
+  have hDR : (0 : ℝ) < D := by exact_mod_cast hD
+  push_cast
+  have heq : (D : ℝ) * (4 * (1 / (100000 * (D : ℝ))) + 1 / (4 * (D : ℝ))) =
+      4 / 100000 + 1 / 4 := by field_simp
+  rw [heq]
+  norm_num
+
+/-- Every actual block satisfying the return-path bounds and containing a
+heavy anchor is eligible for the recorded-pattern family. Neither half-block
+regularity, distinct labels, nor stationary widths are assumed. -/
+theorem heavy_long_block_eligible_at_four_dimension_100000 {D h : ℕ}
+    (n : ℕ) (hn : 0 < n) (A : AdaptiveMesh) (R : Realization D)
+    (lambda : ℕ) (t : Fin D → Fin h) (hh : 0 < h) (hD : 0 < D)
+    (hprimitive : PrimitiveVector h (fun i => ((t i).val : ℤ)))
+    (hfirst : ∀ i, |R.u i| ≤ 1 / (n : ℝ))
+    (hscale : 2 * (h : ℝ) * (1 / (n : ℝ)) < 1)
+    (hrotating : ∀ i, ¬ stationary lambda t i → |R.v i| ≤ A.H)
+    (hnear : ∀ i, ¬ stationary lambda t i → |R.v i| < 1 / (100000 * (D : ℝ)))
+    (hperiod : ∀ i, ¬ stationary lambda t i →
+      4 * D ≤ h / Nat.gcd h (lambda * (t i).val))
+    (anchor : Fin h) (M k : ℝ) (hsmall : 2 * M / k ≤ 1 / 16)
+    (hheavy : ∀ i, stationary lambda t i → |R.v i| ≤
+      (2 * M / k) * A.width (A.meshLabel (secondPath R lambda t anchor i))) :
+    EligibleRealization n hn A (1 / (100000 * (D : ℝ))) lambda t R := by
+  classical
+  let rotating : Finset (Fin D) := Finset.univ.filter fun i => ¬ stationary lambda t i
+  have hregular := long_block_regular_card_at_four_dimension_100000 hh hD rotating
+    (fun z i => secondPath R lambda t z i) R.y R.v
+    (fun i => lambda * (t i).val)
+    (by
+      intro i _ z
+      refine ⟨0, ?_⟩
+      simp only [secondPath, Nat.cast_mul, Int.cast_zero]
+      ring)
+    (by intro i hi; exact hnear i (Finset.mem_filter.mp hi).2)
+    (by intro i hi; exact hperiod i (Finset.mem_filter.mp hi).2)
+  have hregular' : (h : ℝ) / 2 ≤
+      ((regularPositions (1 / (100000 * (D : ℝ))) R lambda t).card : ℝ) := by
+    have hpositions : regularPositions (1 / (100000 * (D : ℝ))) R lambda t =
+        Finset.univ.filter (fun z : Fin h => ∀ i ∈ rotating,
+          1 / (100000 * (D : ℝ)) ≤ rho (secondPath R lambda t z i)) := by
+      ext z
+      simp [regularPositions, regular, rotating]
+    rw [hpositions]
+    exact hregular
+  refine ⟨?_, ?_, hfirst, hrotating, ?_⟩
+  · have hr : (h : ℝ) ≤ 2 *
+        ((regularPositions (1 / (100000 * (D : ℝ))) R lambda t).card : ℝ) := by
+      linarith
+    exact_mod_cast hr
+  · intro z w _ _ heq
+    exact full_block_fullLabel_injective n hn A R lambda t hh hprimitive hfirst hscale heq
+  · intro i hi z _
+    have hstationary : (h : ℤ) ∣ ((lambda * (t i).val : ℕ) : ℤ) := by
+      exact_mod_cast hi
+    apply stationary_full_block_width A (fun z => secondPath R lambda t z i)
+      hh hstationary (y := R.y i) (v := R.v i) ?_ anchor ?_ z
+    · intro w
+      refine ⟨0, ?_⟩
+      simp only [secondPath, Nat.cast_mul, Int.cast_natCast, Int.cast_mul, Int.cast_zero]
+      ring
+    · exact stationary_relative_width_threshold
+        (A.width_pos (A.meshLabel (secondPath R lambda t anchor i))).le hsmall (hheavy i hi)
+
+
+
 /-- Balance of the actual cyclic pullback coloring at the linear cutoff.
 Half-block regularity and eligibility are proved by the preceding grid and
 mesh lemmas. Full blocks are counted through literal indices. -/
@@ -369,6 +448,85 @@ theorem literal_long_period_balanced_at_four_dimension_10000
   exact BlockCoverage.colorCount_tenth k h hh heavy color hlight hblocksmall hblocks
 
 
+theorem literal_long_period_balanced_at_four_dimension_100000
+    (mesh : AdaptiveMesh) (q D lambda n k h : ℕ) (hn : 0 < n)
+    (a d : CyclicGroup q D) (M : ℝ) (u v : Fin D → ℝ)
+    (t : Fin D → Fin h) (hh : 0 < h) (hD : 0 < D)
+    (cstar : FullLabel D (Fin n) mesh.Label → Bool)
+    (hprimitive : PrimitiveVector h (fun i => ((t i).val : ℤ)))
+    (hX : ∀ j, j < k → ∀ i : Fin D, ∃ e : ℤ,
+      xRep q D (a + j • d) i - xRep q D a i -
+        (j : ℝ) / h * ((t i).val + u i) = e)
+    (hY : ∀ j, j < k → ∀ i : Fin D, ∃ e : ℤ,
+      yRep q D lambda (a + j • d) i - yRep q D lambda a i -
+        (j : ℝ) / h * ((lambda : ℝ) * (t i).val + v i) = e)
+    (hfirst : ∀ i, |u i| ≤ 1 / (n : ℝ))
+    (hscale : 2 * (h : ℝ) * (1 / (n : ℝ)) < 1)
+    (hrotating : ∀ i, ¬ stationary lambda t i → |v i| ≤ mesh.H)
+    (hnear : ∀ i, ¬ stationary lambda t i → |v i| < 1 / (100000 * (D : ℝ)))
+    (hperiod : ∀ i, ¬ stationary lambda t i →
+      4 * D ≤ h / Nat.gcd h (lambda * (t i).val))
+    (hcoef : 2 * M / (k : ℝ) ≤ 1 / 16)
+    (hheavy : ∀ j : Fin k, literalProgressionHeavy mesh q D lambda n k hn a d M j →
+      ∀ i, |v i| ≤ (2 * M / (k : ℝ)) *
+        mesh.width (mesh.meshLabel (yRep q D lambda (a + j.val • d) i)))
+    (hlight : (BlockCoverage.lightCount
+      (literalProgressionHeavy mesh q D lambda n k hn a d M) : ℝ) ≤ (k : ℝ) / 10)
+    (hblocksmall : (h : ℝ) ≤ (k : ℝ) / 10)
+    (hbalance : ∀ R : Realization D,
+      EligibleRealization n hn mesh (1 / (100000 * (D : ℝ))) lambda t R → ∀ c : Bool,
+      (regularPositions (1 / (100000 * (D : ℝ))) R lambda t).card ≤
+        4 * ((regularPositions (1 / (100000 * (D : ℝ))) R lambda t).filter
+          fun z => cstar (fullLabel n hn mesh R lambda t z) = c).card) :
+    ∀ c : Bool, (k : ℝ) / 10 ≤
+      ((Finset.univ.filter fun j : Fin k =>
+        cstar (literalFullLabel mesh q D lambda n hn (a + j.val • d)) = c).card : ℝ) := by
+  classical
+  let heavy := literalProgressionHeavy mesh q D lambda n k hn a d M
+  let color : Fin k → Bool := fun j =>
+    cstar (literalFullLabel mesh q D lambda n hn (a + j.val • d))
+  have hblocks : ∀ b ∈ BlockCoverage.usedBlocks k h heavy, ∀ c : Bool,
+      (h : ℝ) / 8 ≤ (BlockCoverage.blockColorCount k h color c b : ℝ) := by
+    intro b hb c
+    obtain ⟨anchor, hanchor⟩ := (BlockCoverage.mem_usedBlocks k h heavy b).mp hb
+    let R := CyclicBlockLabels.cyclicBlockRealization q D lambda k h a d u v b
+    have hlabels : ∀ z : Fin h,
+        literalFullLabel mesh q D lambda n hn
+          (a + (BlockCoverage.blockIndex k h b z).val • d) =
+        fullLabel n hn mesh R lambda t z :=
+      fun z => CyclicBlockLabels.literalFullLabel_block_eq mesh q D lambda n k h hn hh
+        a d u v t hX hY b z
+    have hanchorWidth : ∀ i, stationary lambda t i → |R.v i| ≤
+        (2 * M / (k : ℝ)) *
+          mesh.width (mesh.meshLabel (secondPath R lambda t anchor i)) := by
+      intro i _
+      have hi : mesh.meshLabel
+          (yRep q D lambda (a + (BlockCoverage.blockIndex k h b anchor).val • d) i) =
+          mesh.meshLabel (secondPath R lambda t anchor i) :=
+        congrArg (fun L => L.2 i) (hlabels anchor)
+      rw [← hi]
+      exact hheavy (BlockCoverage.blockIndex k h b anchor) hanchor i
+    have heligible : EligibleRealization n hn mesh (1 / (100000 * (D : ℝ))) lambda t R :=
+      heavy_long_block_eligible_at_four_dimension_100000 n hn mesh R lambda t hh hD hprimitive hfirst hscale
+        hrotating hnear hperiod anchor M (k : ℝ) hcoef hanchorWidth
+    have hlocal := block_color_count_of_regular_balance
+      (regularPositions (1 / (100000 * (D : ℝ))) R lambda t)
+      (fun z => cstar (fullLabel n hn mesh R lambda t z)) c
+      heligible.regular_many (hbalance R heligible c)
+    have hsets :
+        (Finset.univ.filter fun z : Fin h => color (BlockCoverage.blockIndex k h b z) = c) =
+        Finset.univ.filter (fun z : Fin h => cstar (fullLabel n hn mesh R lambda t z) = c) := by
+      ext z
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      change (cstar (literalFullLabel mesh q D lambda n hn
+        (a + (BlockCoverage.blockIndex k h b z).val • d)) = c) ↔ _
+      rw [hlabels z]
+    rw [CyclicBlockLabels.blockColorCount_eq_local, hsets]
+    exact hlocal
+  exact BlockCoverage.colorCount_tenth k h hh heavy color hlight hblocksmall hblocks
+
+
+
 /-- The source dilation kills every primary part through the run-code cutoff.
 Consequently *each* moving finite-numerator coordinate (not merely one such
 coordinate) has reduced denominator larger than `4 * D`. -/
@@ -436,7 +594,7 @@ theorem OneNinthOuterChoice.longReturn_rich_at_small_threshold {k M j h : ℕ}
     (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) k M hU a d beta j h)
     (hM : 0 < M) (hMsmall : 32 * M ≤ k)
-    (hk : 10001 ≤ k) (hDk : s.D ≤ k) (hcut : 4 * s.D ≤ shortRunCodeScale k)
+    (hk : 100001 ≤ k) (hDk : s.D ≤ k) (hcut : 4 * s.D ≤ shortRunCodeScale k)
     (hnd : ¬ h ∣ oneNinthSourceDilation k)
     (hlight : (BlockCoverage.lightCount
       (literalProgressionHeavy s.mesh s.q s.D (oneNinthSourceDilation k)
@@ -451,7 +609,7 @@ theorem OneNinthOuterChoice.longReturn_rich_at_small_threshold {k M j h : ℕ}
   have hgap := R.gap_le
   have hhR : (1 : ℝ) ≤ h := by exact_mod_cast hh
   have hgapR : (h : ℝ) ≤ 2 * (M : ℝ) := by exact_mod_cast hgap
-  have hkR : (10001 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (100001 : ℝ) ≤ k := by exact_mod_cast hk
   have hkpos : (0 : ℝ) < k := by linarith
   have hDR : (s.D : ℝ) ≤ k := by exact_mod_cast hDk
   have hD : 0 < s.D := by
@@ -483,11 +641,11 @@ theorem OneNinthOuterChoice.longReturn_rich_at_small_threshold {k M j h : ℕ}
     refine (R.y_rate i).trans ((div_le_iff₀ hkpos).mpr ?_)
     simpa only [mul_comm s.mesh.H (k : ℝ)] using
       mul_le_mul_of_nonneg_right (by linarith : (4 : ℝ) * M ≤ k) hHP.le
-  have hnear (i : Fin s.D) : |v i| < 1 / (10000 * (s.D : ℝ)) := by
+  have hnear (i : Fin s.D) : |v i| < 1 / (100000 * (s.D : ℝ)) := by
     refine (hrotating i).trans_lt ?_
     rw [hH]
     apply one_div_lt_one_div_of_lt (by positivity)
-    have hprod := mul_nonneg hkpos.le (show (k : ℝ) - 10001 ≥ 0 by linarith)
+    have hprod := mul_nonneg hkpos.le (show (k : ℝ) - 100001 ≥ 0 by linarith)
     nlinarith
   have hcoef : 2 * (M : ℝ) / (k : ℝ) ≤ 1 / 16 := by
     apply (div_le_iff₀ hkpos).mpr
@@ -509,7 +667,7 @@ theorem OneNinthOuterChoice.longReturn_rich_at_small_threshold {k M j h : ℕ}
     refine Finset.mem_Ioc.mpr ⟨?_, hmax⟩
     by_contra hle
     exact hnd (short_period_dvd_dilation hh (Nat.le_of_not_gt hle) hmax)
-  have hlong := literal_long_period_balanced_at_four_dimension_10000 s.mesh s.q s.D
+  have hlong := literal_long_period_balanced_at_four_dimension_100000 s.mesh s.q s.D
     (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) k h hU a d M u v t
     hh hD o.color hprimitive (fun z _ i => hX z i) (fun z _ i => hY z i) hfirst hscale
     (fun i _ => hrotating i) (fun i _ => hnear i)
