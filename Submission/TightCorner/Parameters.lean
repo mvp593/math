@@ -84,7 +84,7 @@ theorem binom_partial {y : ℚ} (hy : 0 ≤ y) {n K : ℕ} (hK : K ≤ n) :
   intro k _
   simp
 
-theorem base_gt_13942 : (13942 / 100 : ℚ) < B := by
+theorem base_gt_1394211 : (1394211 / 10000 : ℚ) < B := by
   have hBdef : B = (268435535 / 268435456 : ℚ) ^ 16777216 := rfl
   rw [hBdef]
   have hx : (0 : ℚ) ≤ 79 / 268435456 := by norm_num
@@ -98,13 +98,13 @@ theorem base_gt_13942 : (13942 / 100 : ℚ) < B := by
   have hc4 : Nat.choose 4096 4 = 11710951848960 := by decide
   have hc5 : Nat.choose 4096 5 = 9584242993188864 := by decide
   have hc6 : Nat.choose 4096 6 = 6534856347522607104 := by decide
-  have hs1c : (1 + 42438358943 / 35184372088832 : ℚ) ≤ ∑ k ∈ range 7, (79 / 268435456 : ℚ) ^ k * (Nat.choose 4096 k : ℚ) := by
+  have hs1c : (1 + 42438369210 / 35184372088832 : ℚ) ≤ ∑ k ∈ range 7, (79 / 268435456 : ℚ) ^ k * (Nat.choose 4096 k : ℚ) := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
         Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hc0, hc1, hc2, hc3, hc4, hc5, hc6]
     norm_num
   have hfact : (16777216 : ℕ) = 4096 * 4096 := by norm_num
   rw [h1, hfact, pow_mul]
-  have h2 := binom_partial (show (0 : ℚ) ≤ 42438358943 / 35184372088832 by norm_num) (n := 4096) (K := 18) (by norm_num)
+  have h2 := binom_partial (show (0 : ℚ) ≤ 42438369210 / 35184372088832 by norm_num) (n := 4096) (K := 19) (by norm_num)
   have hd0 : Nat.choose 4096 0 = 1 := hc0
   have hd1 : Nat.choose 4096 1 = 4096 := hc1
   have hd2 : Nat.choose 4096 2 = 8386560 := hc2
@@ -124,19 +124,20 @@ theorem base_gt_13942 : (13942 / 100 : ℚ) < B := by
   have hd16 : Nat.choose 4096 16 = 291339937586349069006561576229371654777732864 := by decide
   have hd17 : Nat.choose 4096 17 = 69921585020723776561574778295049197146655887360 := by decide
   have hd18 : Nat.choose 4096 18 = 15845008072196238033036862259194759731178298030080 := by decide
-  have hlevel2 : (13942 / 100 : ℚ) < ∑ j ∈ range 19, (42438358943 / 35184372088832 : ℚ) ^ j * (Nat.choose 4096 j : ℚ) := by
+  have hd19 : Nat.choose 4096 19 = 3400839100969276773617069699631380535986584177192960 := by decide
+  have hlevel2 : (1394211 / 10000 : ℚ) < ∑ j ∈ range 20, (42438369210 / 35184372088832 : ℚ) ^ j * (Nat.choose 4096 j : ℚ) := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
         Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
         Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
         Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11, hd12,
-        hd13, hd14, hd15, hd16, hd17, hd18]
+        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11, hd12,
+        hd13, hd14, hd15, hd16, hd17, hd18, hd19]
     norm_num
   refine lt_of_lt_of_le hlevel2 (le_trans h2 ?_)
-  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 42438358943 / 35184372088832)
+  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 42438369210 / 35184372088832)
   refine le_trans hs1c hblock
 
-theorem base_gt : 139 < B := lt_trans (by norm_num) base_gt_13942
+theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 1394211 / 10000 by norm_num) base_gt_1394211
 theorem phase_denominator : phases * (theta - 1) = 79 / 16 := by decide +kernel
 theorem generator_power : A ^ 8 * p ^ 105 < (u * v) ^ 8 := by decide +kernel
 theorem witness_power : (1 - p) ^ 8 * p ^ 113 < (w * v) ^ 8 := by decide +kernel
