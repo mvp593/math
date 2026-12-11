@@ -2569,7 +2569,7 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
     let d := (((stepsAfter K [] (placed basis)).map fun s => s.kind.singleBit).sum : Int) +
       2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)
     2 * R ≤ (if usePosition then 56 else 66) * d ∧
-      (usePosition = true → 1 ≤ d → R ≤ 28 * d - 2 ∧ R ≤ 29 * d - 9 ∧
+      (usePosition = true → 1 ≤ d → R ≤ 28 * d - 4 ∧ R ≤ 29 * d - 9 ∧
         R ≤ 30 * d - 13) := by
   let ms := searchOrder.map (placedBothCount (K := K) basis)
   let m := placedActiveCount basis
@@ -2631,7 +2631,7 @@ private theorem placed_residual_constant (basis : Pair → Option (V × V))
       ((ms.sum * (2 * m - (n₁ + ms.sum)) : Nat) : Int) +
       ((18 * n₁ : Nat) : Int) at hboundP'
   have hcombined : (1 : Int) ≤ (n₁ : Int) + 2 * (ms.sum : Int) →
-      usePosition = true → R ≤ 28 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 2 ∧
+      usePosition = true → R ≤ 28 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 4 ∧
         R ≤ 29 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 9 ∧
         R ≤ 30 * ((n₁ : Int) + 2 * (ms.sum : Int)) - 13 := by
     intro hd1 _hpos
@@ -2797,7 +2797,21 @@ theorem placed_nondirect_exponent_transfer_26
         (-2 * (placedActiveCount basis : Int) +
           ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
       -D + 26 := by
-  exact exponent_transfer_26 D _ _ hD hd
+  exact exponent_transfer_26 D _ _ hD hd (by linarith [((placed_residual_constant (K := K) basis true).2 rfl hd).1])
+
+theorem placed_nondirect_exponent_transfer_24
+    (basis : Pair → Option (V × V)) (D : Int) (hD : 28 ≤ D)
+    (hd : 1 ≤
+      (((stepsAfter K [] (placed basis)).map
+        fun s => s.kind.singleBit).sum : Int) +
+        2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) :
+    -D * ((((stepsAfter K [] (placed basis)).map
+      fun s => s.kind.singleBit).sum : Int) +
+      2 * ((searchOrder.map (placedBothCount (K := K) basis)).sum : Int)) +
+        (-2 * (placedActiveCount basis : Int) +
+          ((termsAfter K [] (placed basis)).map Term.residual).sum) ≤
+      -D + 24 := by
+  exact exponent_transfer_24 D _ _ hD hd
     ((placed_residual_constant (K := K) basis true).2 rfl hd).1
 
 theorem placed_nondirect_exponent_transfer_17
