@@ -1955,7 +1955,7 @@ theorem eventually_selected_third_family_avoids :
     ∀ᶠ k : ℕ in Filter.atTop,
       ∀ hk : 3 ≤ k, ∀ s : OAI.QuantitativeVanDerWaerden.ConstructionModel.Data k,
         ∀ n : ℕ, ∀ hn : 0 < n, ∀ h₀ D : ℕ, 0 < h₀ → h₀ ≤ k ^ 4 →
-          (D : ℝ) ≤ 2 * (k : ℝ) ^ (6553599 / 13107200 : ℝ) →
+          (D : ℝ) ≤ 2 * (k : ℝ) ^ (13107199 / 26214400 : ℝ) →
           ∃ ω : FullLabel D (Fin n)
               (OAI.QuantitativeVanDerWaerden.ConstructionModel.mesh s hk).Label → Bool,
             ∀ w : Fin k → FullLabel D (Fin n)
