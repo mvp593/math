@@ -51,7 +51,7 @@ theorem chenFocalRoleEvent_of_masks {n : ℕ} (s : ChenDCTop n) (U : Finset (Fin
     simp only [recordDMask, mem_filter, mem_univ, true_and, ← congrArg Prod.fst hDC]
   have hc : roleC (recordLocalDCBlockEquiv.symm (b i, (false, fun _ => false, fun _ => false))) ↔
       l ∈ recordCMask z := by
-    change recordBitCode (b i).2 < 23 ↔ _
+    change recordBitCode (b i).2 < 46 ↔ _
     simp only [recordCMask, mem_filter, mem_univ, true_and, ← congrArg Prod.snd hDC]
   unfold recordRoleConstraint
   rw [hd, hc]

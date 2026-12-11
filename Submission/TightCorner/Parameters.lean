@@ -22,14 +22,14 @@ def kappa : ℕ := 165
 def phases : ℕ := 16777216
 def rho : ℚ := 93 / 256
 def h : ℚ := 3 / 4
-def t : ℚ := 23 / 2 ^ 18
+def t : ℚ := 46 / 2 ^ 18
 def theta : ℚ := 268435535 / 268435456
 def mu : ℚ := 105 / 8
 def nu : ℚ := 113 / 8
-def u : ℚ := 40 / 34243
-def w : ℚ := 1 / 4036
-def v : ℚ := 15 / 9481
-def d : ℚ := 2024848371 / 2000000000
+def u : ℚ := 29 / 24807
+def w : ℚ := 8 / 32261
+def v : ℚ := 25 / 15782
+def d : ℚ := 10122704427 / 10000000000
 
 def K : ℚ := kappa + nu
 def B : ℚ := theta ^ phases
@@ -44,24 +44,24 @@ def bY : ℚ := cub (((2 / 3) * u * (1 / p - 1) + w) / (1 + u)) + 2 * cub v
 def gamma : ℚ := rho / 4 - bY / d
 def a0 : ℚ := 1 / d
 def epsilon : ℚ := mu * rho / kappa + alpha / d
-def loss (x : ℚ) : ℚ := epsilon + K * t / 2 + (K * t + K * rho / kappa) / (x - 1)
+def loss (x : ℚ) : ℚ := epsilon + K * t / 2 + (K * t / 2 + K * rho / kappa) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
 def coeff (x : ℚ) : ℚ := (1 - t) * ((x - 1) / x) ^ 2 * t * slack x / (phases * (theta - 1) * K)
 
 def incumbent : ℚ := 165971304277649481670619 / 324956758716416046811841770291200
 def shea : ℚ := 4084754449786906742230661 / 8009094702029267287249256448000000
 
-theorem p_eq : p = 24383141 / 67108864 := by decide +kernel
+theorem p_eq : p = 12193445 / 33554432 := by decide +kernel
 
 /-- The exact local D/C avoidance probability is the complement of the scalar residual-cover
 probability `p`; this identifies the seed-law rates with the analytic tilt parameters. -/
 theorem record_avoid_rate_eq_one_sub_p :
-    (163 : ℚ) / 256 * (262121 / 262144) = 1 - p := by
+    (163 : ℚ) / 256 * (262098 / 262144) = 1 - p := by
   rw [p_eq]
   norm_num
 
 theorem record_cover_rate_eq_p :
-    1 - (163 : ℚ) / 256 * (262121 / 262144) = p := by
+    1 - (163 : ℚ) / 256 * (262098 / 262144) = p := by
   rw [record_avoid_rate_eq_one_sub_p]
   ring
 
@@ -160,19 +160,19 @@ theorem parameter_domains :
 
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
-    rho = 93 / 2 ^ 8 ∧ h = 3 / 2 ^ 2 ∧ t = 23 / 2 ^ 18 ∧ 1 - t = 262121 / 2 ^ 18 ∧
+    rho = 93 / 2 ^ 8 ∧ h = 3 / 2 ^ 2 ∧ t = 46 / 2 ^ 18 ∧ 1 - t = 262098 / 2 ^ 18 ∧
     (8 + 2 + 2 * 18 + 1) * n + (24 + 2 + 1) = 47 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
 
-private theorem mass_pos : 0 < K * t + K * rho / kappa := by decide +kernel
+private theorem mass_pos : 0 < K * t / 2 + K * rho / kappa := by decide +kernel
 private theorem one_sub_h_pos : 0 < 1 - h := by decide +kernel
 private theorem h_pos : 0 < h := by decide +kernel
 
 theorem slack_strictMono : StrictMonoOn slack (Set.Ioi 1) := by
   intro x hx y hy hxy
   have hx' : 0 < x - 1 := sub_pos.mpr hx
-  have hdiv : (K * t + K * rho / kappa) / (y - 1) < (K * t + K * rho / kappa) / (x - 1) :=
+  have hdiv : (K * t / 2 + K * rho / kappa) / (y - 1) < (K * t / 2 + K * rho / kappa) / (x - 1) :=
     div_lt_div_of_pos_left mass_pos hx' (sub_lt_sub_right hxy 1)
   have hl : loss y < loss x := by
     unfold loss

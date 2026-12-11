@@ -47,12 +47,12 @@ theorem recordDMask_local {n : ℕ} (r : RecordSeed n) :
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
 theorem recordCMask_local {n : ℕ} (r : RecordSeed n) :
-    recordCMask r = localMask (fun _ b => recordBitCode b < 23) (recordCBits r) := by
+    recordCMask r = localMask (fun _ b => recordBitCode b < 46) (recordCBits r) := by
   unfold recordCMask localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
 theorem recordTMask_local {n : ℕ} (r : RecordSeed n) :
-    recordTMask r = localMask (fun _ b => recordBitCode b < 23) (recordTBits r) := by
+    recordTMask r = localMask (fun _ b => recordBitCode b < 46) (recordTBits r) := by
   unfold recordTMask localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
