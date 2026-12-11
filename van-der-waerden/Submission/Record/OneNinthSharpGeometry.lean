@@ -170,7 +170,7 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
       (R : Realization s.D), EligibleRealization (oneNinthSourceUniformCount s)
         (oneNinthSourceUniformCount_pos s) s.mesh (1 / (100000000 * (s.D : ℝ)))
         (oneNinthSourceDilation k) t R → ∀ c : Bool,
-      (26214399/52428800 : ℝ) * (regularPositions (1 / (100000000 * (s.D : ℝ))) R
+      (52428799/104857600 : ℝ) * (regularPositions (1 / (100000000 * (s.D : ℝ))) R
         (oneNinthSourceDilation k) t).card ≤
         (((regularPositions (1 / (100000000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).filter
           fun z => color (fullLabel (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s)
@@ -178,7 +178,7 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
     let word := oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s) a d
     ∀ b ∈ BlockCoverage.usedBlocks k h (oneNinthSharpHeavy M word), ∀ c : Bool,
-      (524287953785601/1048576000000000 : ℝ) * h ≤
+      (1048575927571201/2097152000000000 : ℝ) * h ≤
         (BlockCoverage.blockColorCount k h (fun z => color (word z)) c b : ℝ) := by
   let hU := oneNinthSourceUniformCount_pos s
   have hq : 0 < s.q := by have := s.two_le; omega
