@@ -36,18 +36,18 @@ private theorem sharp_lll_margin {A B l : ℝ} (h : Real.log 2 + 2 * l * B ≤ A
     _ = _ := by rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
 
 private theorem sharp_pattern_tail {L : Type*} [Fintype L] [DecidableEq L] (S : Finset L) :
-    prob (bernoulliWeight (1 / 2)) (weightedBad S (fun _ => 1) (1 / 26214400)) ≤
-      2 * Real.exp (-(2 * ((S.card : ℝ) / 687194767360000))) := by
-  convert weightedBad_tail S (fun _ => 1) (1 / 26214400) 1
+    prob (bernoulliWeight (1 / 2)) (weightedBad S (fun _ => 1) (1 / 52428800)) ≤
+      2 * Real.exp (-(2 * ((S.card : ℝ) / 2748779069440000))) := by
+  convert weightedBad_tail S (fun _ => 1) (1 / 52428800) 1
     (by norm_num) (by norm_num) (fun _ _ => by norm_num) using 1
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one, div_one]
   congr 2
   ring
 
 private theorem sharp_pattern_balance {L : Type*} [Fintype L] [DecidableEq L] (S : Finset L)
-    (color : L → Bool) (h : color ∉ weightedBad S (fun _ => 1) (1 / 26214400)) (c : Bool) :
-    (13107199/26214400 : ℝ) * S.card ≤ ((S.filter fun b => color b = c).card : ℝ) := by
-  have hh := light_weight_color_gt S (fun _ => 1) (1 / 26214400) color h c
+    (color : L → Bool) (h : color ∉ weightedBad S (fun _ => 1) (1 / 52428800)) (c : Bool) :
+    (26214399/52428800 : ℝ) * S.card ≤ ((S.filter fun b => color b = c).card : ℝ) := by
+  have hh := light_weight_color_gt S (fun _ => 1) (1 / 52428800) color h c
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at hh
   linarith
 
@@ -56,8 +56,8 @@ private theorem sharp_local_incident {I L : Type*} [Fintype I] [DecidableEq I] [
     (hperiod : ∀ i, period i ∈ periods) (hsize : ∀ i, period i ≤ 2 * (support i).card)
     (hcount : ∀ b h,
       (Finset.univ.filter (fun i => b ∈ support i ∧ period i = h)).card ≤ countBound h) (b : L) :
-    (∑ i ∈ Finset.univ.filter (fun i => b ∈ support i), Real.exp (-((support i).card : ℝ) / 687194767360000)) ≤
-      ∑ h ∈ periods, (countBound h : ℝ) * Real.exp (-(h : ℝ) / 1374389534720000) := by
+    (∑ i ∈ Finset.univ.filter (fun i => b ∈ support i), Real.exp (-((support i).card : ℝ) / 2748779069440000)) ≤
+      ∑ h ∈ periods, (countBound h : ℝ) * Real.exp (-(h : ℝ) / 5497558138880000) := by
   let incident := Finset.univ.filter (fun i => b ∈ support i)
   have hmap : ∀ i ∈ incident, period i ∈ periods := fun i _ => hperiod i
   rw [← Finset.sum_fiberwise_of_maps_to hmap]
@@ -66,7 +66,7 @@ private theorem sharp_local_incident {I L : Type*} [Fintype I] [DecidableEq I] [
   have hcard : (incident.filter (fun i => period i = h)).card ≤ countBound h := by
     simpa only [incident, Finset.filter_filter] using hcount b h
   calc
-    _ ≤ ∑ _i ∈ incident.filter (fun i => period i = h), Real.exp (-(h : ℝ) / 1374389534720000) := by
+    _ ≤ ∑ _i ∈ incident.filter (fun i => period i = h), Real.exp (-(h : ℝ) / 5497558138880000) := by
       apply Finset.sum_le_sum
       intro i hi
       have hih := (Finset.mem_filter.mp hi).2
@@ -75,13 +75,13 @@ private theorem sharp_local_incident {I L : Type*} [Fintype I] [DecidableEq I] [
         exact_mod_cast hsize i
       exact Real.exp_le_exp.mpr (by linarith)
     _ = ((incident.filter (fun i => period i = h)).card : ℝ) *
-        Real.exp (-(h : ℝ) / 1374389534720000) := by simp
+        Real.exp (-(h : ℝ) / 5497558138880000) := by simp
     _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (Real.exp_pos _).le
 
 private abbrev SharpOutsideIndex {k : ℕ} {L : Type*} [DecidableEq L]
     (words : Finset (Fin k → L)) :=
   {i : ↥words × Fin (2 * k + 1) //
-    (1 / 26214400 : ℝ) * k ≤ (oneNinthSharpOutside (oneNinthSharpThreshold k) i.2.val i.1.val).card}
+    (1 / 52428800 : ℝ) * k ≤ (oneNinthSharpOutside (oneNinthSharpThreshold k) i.2.val i.1.val).card}
 
 set_option maxHeartbeats 0 in
 /-- All four compatible tests, on one and the same assignment of outer bits:
@@ -89,19 +89,19 @@ legacy global rows, sharp eligible supports, sharp exterior positions, and
 inherited eligible short words. Sharp eligible supports also imply the legacy
 quarter test, so no second coloring or transfer of short avoidance is used. -/
 theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k)
-    (hkLarge : 1374389534720000 ≤ k) (hrow : (100 : ℝ) ≤ ((k / 2 : ℕ) : ℝ) / 10 - 1)
+    (hkLarge : 5497558138880000 ≤ k) (hrow : (100 : ℝ) ≤ ((k / 2 : ℕ) : ℝ) / 10 - 1)
     (hrowBudget : ∀ T : ℕ, (T : ℝ) ≤ oneNinthSourceWordBoundReal s →
       ((k * T : ℕ) : ℝ) * Real.exp (-(((k / 2 : ℕ) : ℝ) / 10 - 1) / 32) ≤ 1 / (8 * k))
     (hlocalBudget : (∑ h ∈ Finset.Ioc (shortRunCodeScale k) (2 * k),
-      (((1600000005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) * Real.exp (-(h : ℝ) / 1374389534720000)) ≤ 1 / (8 * k))
+      (((1600000005 * s.D * h) ^ (14 * s.D) : ℕ) : ℝ) * Real.exp (-(h : ℝ) / 5497558138880000)) ≤ 1 / (8 * k))
     (houtBudget : ∀ T : ℕ, (T : ℝ) ≤ oneNinthSourceWordBoundReal s →
-      ((2 * (k : ℝ) + 1) * (T : ℝ)) * Real.exp (-(oneNinthSharpThreshold k : ℝ) / 18014398509481984000000) ≤ 1 / (8 * k))
+      ((2 * (k : ℝ) + 1) * (T : ℝ)) * Real.exp (-(oneNinthSharpThreshold k : ℝ) / 144115188075855872000000) ≤ 1 / (8 * k))
     (hthird : (((2 * k + 1) * (2 * k) ^ s.D * k *
       ShortPeriodIncidence.coordinateBudget s.mesh (2 * k) k ^ (2 * s.D) : ℕ) : ℝ) ≤
-        Real.exp ((shortRunCodeScale k : ℝ) / 2748779069440000))
-    (hthirdScalar : 8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 2748779069440000) ≤ 1)
-    (hmS : 2 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 1374389534720000)
-    (hmO : 2 + Real.log 2 ≤ (oneNinthSharpThreshold k : ℝ) / 18014398509481984000000) :
+        Real.exp ((shortRunCodeScale k : ℝ) / 10995116277760000))
+    (hthirdScalar : 8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 10995116277760000) ≤ 1)
+    (hmS : 2 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 5497558138880000)
+    (hmO : 2 + Real.log 2 ≤ (oneNinthSharpThreshold k : ℝ) / 144115188075855872000000) :
     ∃ o : OneNinthOuterChoice s, OneNinthShortAvoids s o ∧
       OneNinthSharpPatterns s o.color ∧ OneNinthSharpOutsideAvoids s o := by
   let L := OneNinthSharpLabel s
@@ -125,8 +125,8 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
     exact_mod_cast hcard
   let B : ℝ := 1 / (2 * (k : ℝ))
   let T : ℝ := 1 / (8 * (k : ℝ))
-  let AO : ℝ := (oneNinthSharpThreshold k : ℝ) / 18014398509481984000000
-  let AS : ℝ := (shortRunCodeScale k : ℝ) / 1374389534720000
+  let AO : ℝ := (oneNinthSharpThreshold k : ℝ) / 144115188075855872000000
+  let AS : ℝ := (shortRunCodeScale k : ℝ) / 5497558138880000
   have hB0 : 0 ≤ B := by dsimp [B]; positivity
   have hB : B ≤ 1 / 500 := by
     dsimp [B]
@@ -152,14 +152,14 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
   let support : (G ⊕ P) ⊕ (O ⊕ S) → Finset L := Sum.elim (Sum.elim gs ps)
     (Sum.elim (fun i => (os i).image (ow i)) ss)
   let gz (i : G) := Real.exp (-((gs i).card : ℝ) / 32)
-  let pz (i : P) := Real.exp (-((ps i).card : ℝ) / 687194767360000)
+  let pz (i : P) := Real.exp (-((ps i).card : ℝ) / 2748779069440000)
   let z : (G ⊕ P) ⊕ (O ⊕ S) → ℝ := Sum.elim (Sum.elim gz pz)
     (Sum.elim (fun _ => Real.exp (-AO)) (fun _ => Real.exp (-AS)))
   let bad : (G ⊕ P) ⊕ (O ⊕ S) → Finset (L → Bool) := Sum.elim
-    (Sum.elim (fun i => fairBalancingBad (gs i)) (fun i => weightedBad (ps i) (fun _ => 1) (1 / 26214400)))
-    (Sum.elim (fun i => weightedBad ((os i).image (ow i)) (sharpPositionWeight (ow i) (os i)) (1 / 26214400))
-      (fun i => shortBad i.val (shortRunCodeScale k) (1 / 26214400)))
-  have hPsize (i : P) : (shortRunCodeScale k : ℝ) / 1374389534720000 ≤ ((ps i).card : ℝ) / 687194767360000 := by
+    (Sum.elim (fun i => fairBalancingBad (gs i)) (fun i => weightedBad (ps i) (fun _ => 1) (1 / 52428800)))
+    (Sum.elim (fun i => weightedBad ((os i).image (ow i)) (sharpPositionWeight (ow i) (os i)) (1 / 52428800))
+      (fun i => shortBad i.val (shortRunCodeScale k) (1 / 52428800)))
+  have hPsize (i : P) : (shortRunCodeScale k : ℝ) / 5497558138880000 ≤ ((ps i).card : ℝ) / 2748779069440000 := by
     have hh := (Finset.mem_Ioc.mp (EligiblePatternTests.period_mem i)).1.le
     have hl := EligiblePatternTests.period_le_two_support_card i
     have hp : shortRunCodeScale k ≤ 2 * (ps i).card := hh.trans hl
@@ -178,7 +178,7 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
   have hzhalf (i : (G ⊕ P) ⊕ (O ⊕ S)) : z i ≤ 1 / 2 := by
     rcases i with (i | i) | (i | i)
     · exact (outer_weight_lt_half (hGsize i)).le
-    · change Real.exp (-((ps i).card : ℝ) / 687194767360000) ≤ 1 / 2
+    · change Real.exp (-((ps i).card : ℝ) / 2748779069440000) ≤ 1 / 2
       rw [neg_div]
       exact sharp_exp_half (by linarith [hPsize i])
     · exact sharp_exp_half (A := AO) (by dsimp [AO]; linarith)
@@ -228,7 +228,7 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
       (fun _ => Real.exp (-AS)) (Real.exp (-AS)) (Real.exp_pos _).le (fun _ => le_rfl) β
     refine hgeom.trans ((mul_le_mul_of_nonneg_right hT (Real.exp_pos _).le).trans ?_)
     rw [← Real.exp_add]
-    have heq : AS / 2 + -AS = -(shortRunCodeScale k : ℝ) / 2748779069440000 := by dsimp [AS]; ring
+    have heq : AS / 2 + -AS = -(shortRunCodeScale k : ℝ) / 10995116277760000 := by dsimp [AS]; ring
     rw [heq]
     exact (le_div_iff₀ (by positivity)).2 (by nlinarith [hthirdScalar])
   have hinc (β : L) : ∑ i ∈ Finset.univ.filter (fun i => β ∈ support i), z i ≤ B := by
@@ -250,11 +250,11 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
         change _ ≤ Real.exp (-((gs i).card : ℝ) / 32) * Real.exp (-2 * ((gs i).card * B))
         rw [neg_div, ← mul_assoc]
         simpa only [neg_div] using hh)
-    · have hBp : 2 * B ≤ 1 / 1374389534720000 := by
+    · have hBp : 2 * B ≤ 1 / 5497558138880000 := by
         dsimp [B]
         rw [show 2 * (1 / (2 * (k : ℝ))) = 1 / k by field_simp]
         exact one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hkLarge)
-      change prob _ _ ≤ Real.exp (-((ps i).card : ℝ) / 687194767360000) * Real.exp (-2 * ((ps i).card * B))
+      change prob _ _ ≤ Real.exp (-((ps i).card : ℝ) / 2748779069440000) * Real.exp (-2 * ((ps i).card * B))
       rw [neg_div]
       exact (sharp_pattern_tail (ps i)).trans (sharp_lll_margin (B := B) (l := (ps i).card) (by
         have hab := mul_le_mul_of_nonneg_right hBp (Nat.cast_nonneg (α := ℝ) (ps i).card)
@@ -267,8 +267,8 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
           (by have hh := hlarge _ hcardO; dsimp [AO]; linarith))
     · have hel := i.property.2
       rw [← light_positions_count] at hel
-      have htail := shortBad_tail i.val hk hMs (1 / 26214400) (1 / 2) (by norm_num) hel
-      have heq : 2 * (1 / 26214400 : ℝ) ^ 2 * (1 / 2) * (shortRunCodeScale k : ℝ) = 2 * AS := by
+      have htail := shortBad_tail i.val hk hMs (1 / 52428800) (1 / 2) (by norm_num) hel
+      have heq : 2 * (1 / 52428800 : ℝ) ^ 2 * (1 / 2) * (shortRunCodeScale k : ℝ) = 2 * AS := by
         dsimp [AS]
         ring
       rw [heq] at htail
@@ -289,7 +289,7 @@ theorem exists_oneNinthSharpOuter_of_budgets {k : ℕ} (s : OneNinthPrimeScale k
       (mem_eligiblePairs n hn s.mesh eta lam (t, p)).mpr ⟨R, hR, rfl⟩
     let i : P := ⟨⟨h, hh⟩, ⟨(t, p), hp⟩⟩
     have hc := sharp_pattern_balance (ps i) color (hcolor (.inl (.inr i))) b
-    change (13107199/26214400 : ℝ) * (RecordedSupport.support p).card ≤
+    change (26214399/52428800 : ℝ) * (RecordedSupport.support p).card ≤
       (((RecordedSupport.support p).filter fun β => color β = b).card : ℝ) at hc
     rw [RecordedSupport.support_card_eq p hR.recordedWord_labelsInjective,
       RecordedSupport.support_color_card_eq p hR.recordedWord_labelsInjective] at hc

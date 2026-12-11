@@ -25,7 +25,7 @@ positions of outer color `!b`. The rank and no-repeat estimates both use this
 threshold, not the one-percent notion in the affine dichotomy. -/
 def OneNinthTargetRich {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
     (a d : CyclicGroup s.q s.D) (b : Bool) : Prop :=
-  (2047999653 / 4096000000 : ℝ) * (k : ℝ) ≤ (SparsePerturbation.oppositePositions (signature s o a d) b).card
+  (2047999773 / 4096000000 : ℝ) * (k : ℝ) ≤ (SparsePerturbation.oppositePositions (signature s o a d) b).card
 
 /-- Fiber multiplicity one for the actual ambient key, not for full labels. -/
 def OneNinthDistinctKeys {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
@@ -172,7 +172,7 @@ def OneNinthRepeatedRichBudget : Prop :=
     prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047999687 / 4096000000 : ℝ)))
       (oneNinthRepeatedRichEvents s o) ≤ 1 / 8
 
-/-- Conditional all-step closure at exponent `4194301306142828611/33554432000000000000`. The rank input is a
+/-- Conditional all-step closure at exponent `4194301551902791051/33554432000000000000`. The rank input is a
 probability budget only for non-affine rich repeated-key events. The outer
 input chooses a short-word-avoiding coloring and must supply both the sharp
 classification and a budget for underdense non-dividing return events. -/
@@ -183,7 +183,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_nondividing_return
         OneNinthUnderdenseHasReturn s o ∧
         prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047999687 / 4096000000 : ℝ)))
           (oneNinthUnderdenseNondivEvents s o) ≤ 1 / 8) :
-    UniformTarget (4194301306142828611 / 33554432000000000000 : ℝ) := by
+    UniformTarget (4194301551902791051 / 33554432000000000000 : ℝ) := by
   apply uniformTarget_fortySevenOverFourHundred_of_finite_blocks
   unfold OneNinthRepeatedRichBudget at hrank
   filter_upwards [eventually_oneNinth_joint_ambient_choice_with_extra, hrank, houter,
@@ -224,7 +224,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (4194301306142828611 / 33554432000000000000 : ℝ) := by
+    UniformTarget (4194301551902791051 / 33554432000000000000 : ℝ) := by
   apply uniformTarget_fortySevenOverFourHundred_of_rank_and_nondividing_return hrank
   filter_upwards [houter] with k houter
   intro s
