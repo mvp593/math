@@ -38,8 +38,8 @@ public import Submission.CatalanMeasure.GenD.Signed.RouteI.GasCert.SlabEqN16
 namespace CatalanMeasure.GenD.Signed.RouteI.GasEnergy
 open CatalanMeasure.GenD.Signed.RouteI.CapSourceData
 set_option maxHeartbeats 0 in set_option maxRecDepth 100000 in
-theorem CompReflP : ballBox (sumL (reflT 1 (totOf Up).px)) 1 (2 ^ 144) 23239018047489 2 = true := by
-  show ballBox (sumL (reflT 1 (sufL ((slabs tsL Up).map mkSl)).1.px)) 1 (2 ^ 144) 23239018047489 2 = true
+theorem CompReflP : ballBox (sumL (reflT 1 (totOf Up).px)) 1 (2 ^ 144) 23239018528745 2 = true := by
+  show ballBox (sumL (reflT 1 (sufL ((slabs tsL Up).map mkSl)).1.px)) 1 (2 ^ 144) 23239018528745 2 = true
   rw [show slabs tsL Up = [(slabs tsL Up).getD 0 [], (slabs tsL Up).getD 1 [], (slabs tsL Up).getD 2 [], (slabs tsL Up).getD 3 [], (slabs tsL Up).getD 4 [], (slabs tsL Up).getD 5 [], (slabs tsL Up).getD 6 [], (slabs tsL Up).getD 7 [], (slabs tsL Up).getD 8 [], (slabs tsL Up).getD 9 [], (slabs tsL Up).getD 10 [], (slabs tsL Up).getD 11 [], (slabs tsL Up).getD 12 [], (slabs tsL Up).getD 13 [], (slabs tsL Up).getD 14 [], (slabs tsL Up).getD 15 [], (slabs tsL Up).getD 16 []] from by
       have hlen : (slabs tsL Up).length = 17 := by rw [slabs_length]; rfl
       apply List.ext_getElem

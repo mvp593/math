@@ -1725,7 +1725,7 @@ end SignedConsumer
 the intercept of the source anchor plus the gas constant is at most `23669886/10^7`.  `bundle0`
 packages the anchor-`0` caps with the cap bundle of design C (`d`, `G`). -/
 
-theorem I1_cap : anchorVal 0 + gasConst capSource ≤ 23669886 / 10000000 := by
+theorem I1_cap : anchorVal 0 + gasConst capSource ≤ 23669884 / 10000000 := by
   have e : anchorVal 0 = -CatalanMeasure.GenD.Signed.RouteI.InterceptSource.refQuad capSource 0 :=
     anchorIntercept_refQuad capSource_admissible colCell_capSource 0
   rw [e]
