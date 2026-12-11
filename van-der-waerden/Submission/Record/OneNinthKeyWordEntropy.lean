@@ -7,7 +7,7 @@ namespace OAI.QuantitativeVanDerWaerden
 
 open Filter
 
-/-- For the 12582907907276809717/100663296000000000000 prime scale, the actual affine key-word
+/-- For the 12582908140748805043/100663296000000000000 prime scale, the actual affine key-word
 family satisfies the logarithmic budget required by the run-code union bound.
 The only remaining inputs here are the source mesh-label bound, the geometric
 `D ≤ k` range, and nonemptiness of the actual affine family. -/
@@ -21,7 +21,7 @@ theorem eventually_oneNinth_actual_keyWord_entropy :
       Real.log (((CyclicColoring.affineProgressions s.q s.D dilation k).image
         (fun ad (j : Fin k) => perturbationKey mesh s.q s.D dilation
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (12582907907276809717 / 12582912000000000000 + 8 * (1 / 209715200 : ℝ)) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k +
+        (12582908140748805043 / 12582912000000000000 + 8 * (1 / 209715200 : ℝ)) * (k : ℝ) ^ (52428801 / 104857600 : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   have hq := OneNinthPrimeScale.eventually_log_upper
     (η := (1 / 209715200 : ℝ)) (by norm_num)
@@ -63,13 +63,13 @@ theorem log_affineProgression_globalKeyWords_le (mesh : AdaptiveMesh)
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card)
     {η : ℝ}
-    (hqLog : Real.log q ≤ (12582907907276809717 / 100663296000000000000 + η) * (k : ℝ) ^
-      (26214401 / 52428800 : ℝ) * Real.log k) :
+    (hqLog : Real.log q ≤ (12582908140748805043 / 100663296000000000000 + η) * (k : ℝ) ^
+      (52428801 / 104857600 : ℝ) * Real.log k) :
     Real.log (((CyclicColoring.affineProgressions q D dilation k).image
       (fun ad => globalKeyWord (fun x : CyclicGroup q D =>
         perturbationKey mesh q D dilation x)
         (fun j : Fin k => ad.1 + (j.val : CyclicGroup q D) * ad.2))).card : ℝ) ≤
-      (12582907907276809717 / 12582912000000000000 + 8 * η) * (k : ℝ) ^ (26214401 / 52428800 : ℝ) * Real.log k +
+      (12582908140748805043 / 12582912000000000000 + 8 * η) * (k : ℝ) ^ (52428801 / 104857600 : ℝ) * Real.log k +
         120 * D * Real.log k := by
   have hcard := affineProgression_globalKeyWord_card_eq (mesh := mesh)
     (q := q) (D := D) (dilation := dilation) (k := k)
