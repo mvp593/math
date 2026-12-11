@@ -29,15 +29,27 @@ theorem mul1 {x y a b e f g : ℝ} (hx : |x - a| ≤ e) (hy : |y - b| ≤ f) (ha
   have m2 : |a| * f ≤ f := by nlinarith [abs_nonneg a]
   linarith
 
+theorem mul2 {x y a b e f A B g : ℝ} (hx : |x - a| ≤ e) (hy : |y - b| ≤ f)
+    (ha : |a| ≤ A) (hb : |b| ≤ B) (hg : A * f + B * e + e * f ≤ g) :
+    |x * y - a * b| ≤ g := by
+  have m := mul_box hx hy
+  have m1 : e * |b| ≤ B * e := by
+    have e0 : 0 ≤ e := (abs_nonneg _).trans hx
+    rw [mul_comm e |b|]; exact mul_le_mul_of_nonneg_right hb e0
+  have m2 : |a| * f ≤ A * f := by
+    have f0 : 0 ≤ f := (abs_nonneg _).trans hy
+    exact mul_le_mul_of_nonneg_right ha f0
+  linarith
+
 theorem hi_alg {EPP ENN EPN ECC EPD END p m Ap An L2 t Lp Ln RP RN Rf uP uN sP sN aL LP LM tau
       κp κn : ℝ}
     (k1 : κp = 14762657 / 100000000) (k2 : κn = 5463909 / 100000000)
-    (hPP : |EPP - (-38127071179348) / 10 ^ 14| ≤ 1 / 10 ^ 7)
-    (hNN : |ENN - (-5279775549395) / 10 ^ 14| ≤ 1 / 10 ^ 7)
-    (hCC : |ECC - (-147373193052358) / 10 ^ 14| ≤ 1 / 10 ^ 7)
-    (hPN : |EPN - 40455650519392 / 10 ^ 14| ≤ 1 / 10 ^ 7)
-    (hPD : |EPD - (-5925935229269) / 10 ^ 14| ≤ 1 / 10 ^ 7)
-    (hND : |END - 51466727869246 / 10 ^ 14| ≤ 1 / 10 ^ 7)
+    (hPP : |EPP - (-38127071184047) / 10 ^ 14| ≤ 31 / 10 ^ 12)
+    (hNN : |ENN - (-5279775554619) / 10 ^ 14| ≤ 50 / 10 ^ 10)
+    (hCC : |ECC - (-147373193059940) / 10 ^ 14| ≤ 30 / 10 ^ 12)
+    (hPN : |EPN - 40455650519263 / 10 ^ 14| ≤ 39 / 10 ^ 10)
+    (hPD : |EPD - (-5925935229336) / 10 ^ 14| ≤ 17 / 10 ^ 12)
+    (hND : |END - 51466727869199 / 10 ^ 14| ≤ 29 / 10 ^ 10)
     (hp : |p - 63489562168082 / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (hm : |m - 36510437831917 / 10 ^ 14| ≤ 1 / 10 ^ 9)
     (hAp : |Ap - 36510437831917 / 10 ^ 14| ≤ 1 / 10 ^ 9)
@@ -60,24 +72,24 @@ theorem hi_alg {EPP ENN EPN ECC EPD END p m Ap An L2 t Lp Ln RP RN Rf uP uN sP s
       2 * (RN - m * (An * (t * 2)) - An * (m * L2 + Ln) - m * aL) ≤ LM) :
     -((EPP + ENN + 2 * EPN) / 2 + ECC - (EPD + END)) +
       (κp + 53 / 58 * (κn - (Ln + aL)) - (53 / 58) ^ 2 / 2 * L2 - (LP + LM) / 2 -
-        tau / (2 * 58 ^ 2)) ≤ 2366990 / 1000000 := by
+        tau / (2 * 58 ^ 2)) ≤ 2366989 / 1000000 := by
   have u : ∀ {a : ℝ}, -1 ≤ a → a ≤ 1 → |a| ≤ 1 := fun h1 h2 => abs_le.mpr ⟨h1, h2⟩
-  have b1 := mul1 (g := 21 / 10 ^ 10) hp hLp (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b2 := mul1 (g := 21 / 10 ^ 10) hAp hAp (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b3 := mul1 (g := 32 / 10 ^ 10) b2 ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b4 := mul1 (g := 21 / 10 ^ 10) hAp ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b5 := mul1 (g := 32 / 10 ^ 10) hp b4 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b6 := mul1 (g := 21 / 10 ^ 10) hm hm (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b7 := mul1 (g := 32 / 10 ^ 10) b6 hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b8 := mul1 (g := 21 / 10 ^ 10) hAn hAn (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b9 := mul1 (g := 32 / 10 ^ 10) b8 hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b10 := mul1 (g := 32 / 10 ^ 10) b8 ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b11 := mul1 (g := 21 / 10 ^ 10) hAn ht (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b12 := mul1 (g := 32 / 10 ^ 10) hm b11 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b13 := mul1 (g := 21 / 10 ^ 10) hm hL2 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b14 := mul1 (g := 32 / 10 ^ 10) hAn b13 (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b15 := mul1 (g := 21 / 10 ^ 10) hAn hLn (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
-  have b16 := mul1 (g := 21 / 10 ^ 10) hm haL (u (by norm_num) (by norm_num)) (u (by norm_num) (by norm_num)) (by norm_num)
+  have b1 := mul2 (g := 11 / 10 ^ 10) (A := 635 / 1000) (B := 396 / 1000) hp hLp (by norm_num) (by norm_num) (by norm_num)
+  have b2 := mul2 (g := 8 / 10 ^ 10) (A := 366 / 1000) (B := 366 / 1000) hAp hAp (by norm_num) (by norm_num) (by norm_num)
+  have b3 := mul2 (g := 2 / 10 ^ 10) (A := 1334 / 10000) (B := 2 / 1000000) b2 ht (by norm_num) (by norm_num) (by norm_num)
+  have b4 := mul2 (g := 4 / 10 ^ 10) (A := 366 / 1000) (B := 2 / 1000000) hAp ht (by norm_num) (by norm_num) (by norm_num)
+  have b5 := mul2 (g := 3 / 10 ^ 10) (A := 635 / 1000) (B := 482 / 1000000000) hp b4 (by norm_num) (by norm_num) (by norm_num)
+  have b6 := mul2 (g := 8 / 10 ^ 10) (A := 366 / 1000) (B := 366 / 1000) hm hm (by norm_num) (by norm_num) (by norm_num)
+  have b7 := mul2 (g := 7 / 10 ^ 10) (A := 1334 / 10000) (B := 694 / 1000) b6 hL2 (by norm_num) (by norm_num) (by norm_num)
+  have b8 := mul2 (g := 11 / 10 ^ 10) (A := 549 / 1000) (B := 549 / 1000) hAn hAn (by norm_num) (by norm_num) (by norm_num)
+  have b9 := mul2 (g := 11 / 10 ^ 10) (A := 3011 / 10000) (B := 694 / 1000) b8 hL2 (by norm_num) (by norm_num) (by norm_num)
+  have b10 := mul2 (g := 4 / 10 ^ 10) (A := 3011 / 10000) (B := 2 / 1000000) b8 ht (by norm_num) (by norm_num) (by norm_num)
+  have b11 := mul2 (g := 6 / 10 ^ 10) (A := 549 / 1000) (B := 2 / 1000000) hAn ht (by norm_num) (by norm_num) (by norm_num)
+  have b12 := mul2 (g := 3 / 10 ^ 10) (A := 366 / 1000) (B := 724 / 1000000000) hm b11 (by norm_num) (by norm_num) (by norm_num)
+  have b13 := mul2 (g := 11 / 10 ^ 10) (A := 366 / 1000) (B := 694 / 1000) hm hL2 (by norm_num) (by norm_num) (by norm_num)
+  have b14 := mul2 (g := 9 / 10 ^ 10) (A := 549 / 1000) (B := 2531 / 10000) hAn b13 (by norm_num) (by norm_num) (by norm_num)
+  have b15 := mul2 (g := 9 / 10 ^ 10) (A := 549 / 1000) (B := 296 / 1000) hAn hLn (by norm_num) (by norm_num) (by norm_num)
+  have b16 := mul2 (g := 10 / 10 ^ 10) (A := 366 / 1000) (B := 534 / 1000) hm haL (by norm_num) (by norm_num) (by norm_num)
   obtain ⟨c1, d1⟩ := abs_le.mp b1
   obtain ⟨c3, d3⟩ := abs_le.mp b3
   obtain ⟨c5, d5⟩ := abs_le.mp b5
@@ -142,42 +154,42 @@ theorem tvC : tvR (ptsOf LCq) ≤ 5402 * 2 ^ 72 :=
 theorem tvD' : tvR (ptsOf LDq) ≤ 5402 * 2 ^ 72 :=
   (tvOf_spec _).trans (by exact_mod_cast tv_bd.2.2.2)
 
-theorem E_PP : |energy gP gP - (-38127071179348) / 10 ^ 14| ≤ 1 / 10 ^ 7 := by
+theorem E_PP : |energy gP gP - (-38127071184047) / 10 ^ 14| ≤ 31 / 10 ^ 12 := by
   have h := pair_link c1 (by norm_num) rep_P (one_rep rep_P) gas_end_pos gas_end_pos (r := rPP)
     (encl_sym ptsPos) (q := qZ ptsPos ptsPos) rfl box_PP tvP tvP
   rw [len_P] at h
   refine (cast_lit h (by norm_num)).trans ?_
   norm_num [linkC, kap]
 
-theorem E_NN : |energy gN gN - (-5279775549395) / 10 ^ 14| ≤ 1 / 10 ^ 7 := by
+theorem E_NN : |energy gN gN - (-5279775554619) / 10 ^ 14| ≤ 50 / 10 ^ 10 := by
   have h := pair_link c1 (by norm_num) rep_N (one_rep rep_N) gas_end_neg gas_end_neg (r := rNN)
     (encl_sym ptsNeg) (q := qZ ptsNeg ptsNeg) rfl box_NN tvN tvN
   rw [len_N] at h
   refine (cast_lit h (by norm_num)).trans ?_
   norm_num [linkC, kap]
 
-theorem E_CC : |energy cC cC - (-147373193052358) / 10 ^ 14| ≤ 1 / 10 ^ 7 := by
+theorem E_CC : |energy cC cC - (-147373193059940) / 10 ^ 14| ≤ 30 / 10 ^ 12 := by
   have h := pair_link c1 (by norm_num) rep_C (one_rep rep_C) colE colE (r := rCC)
     (encl_sym ptsC) (q := qZ ptsC ptsC) rfl box_CC tvC tvC
   rw [len_C] at h
   refine (cast_lit h (by norm_num)).trans ?_
   norm_num [linkC, kap]
 
-theorem E_PN : |energy gP gN - 40455650519392 / 10 ^ 14| ≤ 1 / 10 ^ 7 := by
+theorem E_PN : |energy gP gN - 40455650519263 / 10 ^ 14| ≤ 39 / 10 ^ 10 := by
   have h := pair_link c1 (by norm_num) rep_P (one_rep rep_N) gas_end_pos gas_end_neg (r := rPN)
     (encl_chk ptsPos ptsNeg) (q := qZ ptsPos ptsNeg) rfl box_PN tvP tvN
   rw [len_P, len_N] at h
   refine (cast_lit h (by norm_num)).trans ?_
   norm_num [linkC, kap]
 
-theorem E_PD : |energy gP dC - (-5925935229269) / 10 ^ 14| ≤ 1 / 10 ^ 7 := by
+theorem E_PD : |energy gP dC - (-5925935229336) / 10 ^ 14| ≤ 17 / 10 ^ 12 := by
   have h := pair_link c2 (by norm_num) rep_P (half_rep rep_D) gas_end_pos dilE (r := rPD)
     (encl_chk ptsPos ptsDl) (q := qZ ptsPos ptsDl) rfl box_PD tvP tvD'
   rw [len_P, len_D] at h
   refine (cast_lit h (by norm_num)).trans ?_
   norm_num [linkC, kap]
 
-theorem E_ND : |energy gN dC - 51466727869246 / 10 ^ 14| ≤ 1 / 10 ^ 7 := by
+theorem E_ND : |energy gN dC - 51466727869199 / 10 ^ 14| ≤ 29 / 10 ^ 10 := by
   have h := pair_link c2 (by norm_num) rep_N (half_rep rep_D) gas_end_neg dilE (r := rND)
     (encl_chk ptsNeg ptsDl) (q := qZ ptsNeg ptsDl) rfl box_ND tvN tvD'
   rw [len_N, len_D] at h
@@ -310,9 +322,9 @@ theorem mass_aux (σ : Sign) : cS σ * (sumP (auxT σ) : ℝ) = capSource.auxMas
     · exact_mod_cast pa_tot.ne'
   rw [auxMass_eq, cS, div_mul_cancel₀ _ h]
 
-/-- The target bound `hi` (design C: 2366990 / 1000000). -/
+/-- The target bound `hi` (design C: 2366989 / 1000000). -/
 theorem hi_final :
-    -InterceptSource.refQuad capSource 0 + CompletedGas.gasConst capSource ≤ 2366990 / 1000000 := by
+    -InterceptSource.refQuad capSource 0 + CompletedGas.gasConst capSource ≤ 2366989 / 1000000 := by
   have hU : ∀ p ∈ Up, p.Good := good_of pts_okP
   have hN : ∀ p ∈ Un, p.Good := good_of pts_okN
   obtain ⟨r1, l1, f1, a1⟩ := pos_out302 box_pos hU tv_up302

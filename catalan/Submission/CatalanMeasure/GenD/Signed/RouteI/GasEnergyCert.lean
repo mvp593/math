@@ -67,12 +67,12 @@ theorem box_neg : boxNeg 1357201154219 29512640381580 (-5869925662132) 2 = true 
   · exact CompPlN
   · exact aqN_cert
 
-theorem box_PP : pairBox rPP (qZ ptsPos ptsPos) 1 (-38127071179348) 5234518 = true := pairPP_cert
-theorem box_NN : pairBox rNN (qZ ptsNeg ptsNeg) 1 (-5279775549395) 3645099 = true := pairNN_cert
-theorem box_CC : pairBox rCC (qZ ptsC ptsC) 1 (-147373193052358) 7763421 = true := pairCC_cert
-theorem box_PN : pairBox rPN (qZ ptsPos ptsNeg) 1 40455650519392 186639 = true := pairPN_cert
-theorem box_PD : pairBox rPD (qZ ptsPos ptsDl) 2 (-5925935229269) 639216 = true := pairPD_cert
-theorem box_ND : pairBox rND (qZ ptsNeg ptsDl) 2 51466727869246 90606 = true := pairND_cert
+theorem box_PP : pairBox rPP (qZ ptsPos ptsPos) 1 (-38127071184047) 22 = true := pairPP_cert
+theorem box_NN : pairBox rNN (qZ ptsNeg ptsNeg) 1 (-5279775554619) 12 = true := pairNN_cert
+theorem box_CC : pairBox rCC (qZ ptsC ptsC) 1 (-147373193059940) 26 = true := pairCC_cert
+theorem box_PN : pairBox rPN (qZ ptsPos ptsNeg) 1 40455650519263 2 = true := pairPN_cert
+theorem box_PD : pairBox rPD (qZ ptsPos ptsDl) 2 (-5925935229336) 6 = true := pairPD_cert
+theorem box_ND : pairBox rND (qZ ptsNeg ptsDl) 2 51466727869199 1 = true := pairND_cert
 
 end CatalanMeasure.GenD.Signed.RouteI.GasEnergy
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
