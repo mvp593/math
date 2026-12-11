@@ -15,22 +15,22 @@ private theorem eighth_pow {x s : ℝ} (hx : 0 ≤ x) (n : ℕ) (hn : 8 * s = n)
   rw [← Real.rpow_natCast, ← Real.rpow_mul hx, mul_comm, Nat.cast_ofNat, hn, Real.rpow_natCast]
 
 /-- The `p^(-1/4)` correction needed by the activation term. -/
-theorem activation_correction : (p : ℝ) ^ (-(1 / 4) : ℝ) < 4 / 3 := by
-  have hp4 : (81 / 256 : ℝ) < (p : ℝ) := by rw [p_eq]; norm_num
-  have hroot : (3 / 4 : ℝ) < (p : ℝ) ^ (1 / 4 : ℝ) := by
-    rw [← Real.rpow_lt_rpow_iff (by norm_num : (0 : ℝ) ≤ 3 / 4)
+theorem activation_correction : (p : ℝ) ^ (-(1 / 4) : ℝ) < 1289 / 1000 := by
+  have hp4 : ((1000 : ℝ) / 1289) ^ 4 < (p : ℝ) := by rw [p_eq]; norm_num
+  have hroot : (1000 : ℝ) / 1289 < (p : ℝ) ^ (1 / 4 : ℝ) := by
+    rw [← Real.rpow_lt_rpow_iff (by norm_num : (0 : ℝ) ≤ 1000 / 1289)
       (Real.rpow_nonneg p_pos.le _) (by norm_num : (0 : ℝ) < 4)]
     rw [← Real.rpow_mul p_pos.le]
     norm_num [Real.rpow_one, Real.rpow_ofNat]
-    exact hp4
+    convert hp4 using 2 <;> norm_num
   rw [Real.rpow_neg p_pos.le]
-  calc ((p : ℝ) ^ (1 / 4 : ℝ))⁻¹ < (3 / 4 : ℝ)⁻¹ := inv_strictAnti₀ (by norm_num) hroot
-    _ = 4 / 3 := by norm_num
+  calc ((p : ℝ) ^ (1 / 4 : ℝ))⁻¹ < (1000 / 1289 : ℝ)⁻¹ := inv_strictAnti₀ (by norm_num) hroot
+    _ = 1289 / 1000 := by norm_num
 
 /-- Generator tilt, Chen (3), deduced from the exact integer-power certificate. -/
 theorem generator_tilt :
     (rho : ℝ) * ((p : ℝ) ^ ((mu : ℝ) - 1 / 4) + 3 * (p : ℝ) ^ (mu : ℝ) / (v : ℝ)) < (u : ℝ) := by
-  have ha : (A : ℝ) = (rho : ℝ) * (3 + 4 * (v : ℝ) / 3) := by norm_cast
+  have ha : (A : ℝ) = (rho : ℝ) * (3 + 1289 * (v : ℝ) / 1000) := by norm_cast
   have hpw : (A : ℝ) ^ (8 : ℕ) * (p : ℝ) ^ (105 : ℕ) < ((u : ℝ) * (v : ℝ)) ^ (8 : ℕ) := by
     exact_mod_cast generator_power
   rw [← eighth_pow (s := (mu : ℝ)) p_pos.le 105 (by norm_num [mu]), ← mul_pow] at hpw
@@ -42,7 +42,7 @@ theorem generator_tilt :
   rw [← Real.rpow_add p_pos] at h1
   rw [show (mu : ℝ) + -(1 / 4 : ℝ) = (mu : ℝ) - 1 / 4 by ring] at h1
   calc (rho : ℝ) * ((p : ℝ) ^ ((mu : ℝ) - 1 / 4) + 3 * (p : ℝ) ^ (mu : ℝ) / (v : ℝ))
-      < (rho : ℝ) * ((p : ℝ) ^ (mu : ℝ) * (4 / 3) + 3 * (p : ℝ) ^ (mu : ℝ) / (v : ℝ)) :=
+      < (rho : ℝ) * ((p : ℝ) ^ (mu : ℝ) * (1289 / 1000 : ℝ) + 3 * (p : ℝ) ^ (mu : ℝ) / (v : ℝ)) :=
         mul_lt_mul_of_pos_left (add_lt_add_left h1 _) rho_pos
     _ = (A : ℝ) * (p : ℝ) ^ (mu : ℝ) / (v : ℝ) := by rw [ha]; field_simp; ring
     _ < (u : ℝ) := (div_lt_iff₀ hv).2 hprod

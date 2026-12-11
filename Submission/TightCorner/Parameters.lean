@@ -26,7 +26,7 @@ def t : ℚ := 23 / 2 ^ 18
 def theta : ℚ := 268435535 / 268435456
 def mu : ℚ := 105 / 8
 def nu : ℚ := 113 / 8
-def u : ℚ := 18 / 15409
+def u : ℚ := 40 / 34243
 def w : ℚ := 1 / 4036
 def v : ℚ := 15 / 9481
 def d : ℚ := 2024848371 / 2000000000
@@ -34,7 +34,7 @@ def d : ℚ := 2024848371 / 2000000000
 def K : ℚ := kappa + nu
 def B : ℚ := theta ^ phases
 def p : ℚ := rho + (1 - rho) * t
-def A : ℚ := rho * (3 + 4 * v / 3)
+def A : ℚ := rho * (3 + 1289 * v / 1000)
 /-- Cubic-upper-bound refinement of the log prefactor coefficient:
 `alpha = cub(u)` bounds `log (1 + u)`, and `bY = cub(δρ/(1+u)) + 2·cub(v)` bounds the
 focal log excess, where `cub z = z - z²/2 + z³/3 ≥ log (1 + z)` (see `log_one_add_le`). -/
