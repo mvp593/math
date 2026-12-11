@@ -619,7 +619,7 @@ theorem anchored_short_highLight_signature_union_bound
         literalFullLabel mesh q D lam n hn (a + anchor.val • d) = β))
     (ω : FullLabel D (Fin n) mesh.Label → Bool)
     (hmult : ∀ i a, (Finset.univ.filter fun z => keys i z = a).card ≤ 2)
-    (havoid : ∀ i, ω ∉ shortBad (word i) Ms (1 / 3276800 : ℝ))
+    (havoid : ∀ i, ω ∉ shortBad (word i) Ms (1 / 6553600 : ℝ))
     (hlight : ∀ i, (1 / 2 : ℝ) * k ≤ (lightPositions (word i) Ms).card)
     (pflip : ℝ) (hp : 0 ≤ pflip) (hp1 : pflip ≤ 1) :
     ∃ labelWords : Finset (Fin k → FullLabel D (Fin n) mesh.Label),
@@ -667,7 +667,7 @@ theorem highLight_wordFamily_keyFamily_union_bound
     (havoid : ∀ w,
       IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms)
         (D := D) (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w →
-      ω ∉ shortBad w Ms (1 / 3276800 : ℝ))
+      ω ∉ shortBad w Ms (1 / 6553600 : ℝ))
     (hmult : ∀ key ∈ keyWords, ∀ a : Key,
       (Finset.univ.filter fun j : Fin k => key j = a).card ≤ 2)
     (pflip : ℝ) (hp : 0 ≤ pflip) (hp1 : pflip ≤ 1) :
