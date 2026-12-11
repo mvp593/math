@@ -12,9 +12,9 @@ open IntervalNodesData HCirc
 
 def q (t x : ℚ) : ℚ := (22/25)^2 + t^2 - (44/25)*t*x
 
-def columnCap : ℚ := 2560000
+def columnCap : ℚ := 2550500
 
-def left (i : ℕ) : ℚ := (i : ℚ)/4096-1
+def left (i : ℕ) : ℚ := (i : ℚ)/16384-1
 
 def box (i : ℕ) (t : ℚ) : ℚ := max (q t (left i)) (q t (left (i+1)))
 
@@ -33,7 +33,7 @@ def checkCell (i : ℕ) : Bool := decide (
 
 
 def distNum (a : ℤ) (i : ℕ) : ℤ :=
-  484 * 2^80 + 625 * a^2 - 1100 * a * ((i : ℤ) - 4096) * 2^28
+  484 * 2^80 + 625 * a^2 - 1100 * a * ((i : ℤ) - 16384) * 2^26
 
 def boxNum (i : ℕ) (a : ℤ) : ℤ :=
   max (distNum a i) (distNum a (i+1))
@@ -46,7 +46,7 @@ def checkCellInt (i : ℕ) : Bool :=
   let dq := boxNum i (2^38)
   let factors := (List.range 106).map (pairNum i)
   decide (d^12 * factors.prod * (max (625 * 2^80) dq)^116 ≤
-    (2560000 : ℤ)^4 * 22^192 * 5^552 * 2^18826)
+    (2550500 : ℤ)^4 * 22^192 * 5^552 * 2^18826)
 
 
 def unitLeft (i : ℕ) : ℚ := (i : ℚ) / 256 - 1

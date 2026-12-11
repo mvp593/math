@@ -15,11 +15,11 @@ open ShiftedContour IntervalNodesData TerminalC
 
 noncomputable section
 
-def psi : ℝ := 47808 / 1000
+def psi : ℝ := 47804 / 1000
 
 private theorem log_cap : Real.log (columnCap : ℝ) + 8263/250 < psi := by
   let chk : Bool := match LogEval.logQ 14 columnCap with
-    | some (v,e) => decide (v+e+8263/250 < 47808/1000)
+    | some (v,e) => decide (v+e+8263/250 < 47804/1000)
     | none => false
   have h : chk = true := by decide +kernel
   unfold chk at h
@@ -65,13 +65,13 @@ theorem unit_effective_log_cap_upper :
   · contradiction
 
 theorem unit_rho_upper :
-    58 * costC + 8263 / 250 + Real.log (unitCap : ℝ) < 137321497 / 500000 := by
+    58 * costC + 8263 / 250 + Real.log (unitCap : ℝ) < 137318713 / 500000 := by
   calc
     _ < 58 * costC + 8263 / 250 + 1346 / 100 := by linarith [unit_log_cap_26630]
-    _ = 137321497 / 500000 := by norm_num [costC, sigmaC]
+    _ = 137318713 / 500000 := by norm_num [costC, sigmaC]
 
 theorem stepped_rho_eq :
-    58 * costC + 8263 / 250 + 12692 / 1000 = 136937497 / 500000 := by
+    58 * costC + 8263 / 250 + 12692 / 1000 = 136934713 / 500000 := by
   norm_num [costC, sigmaC]
 
 private abbrev pot := ivlL ivlLo ivlHi

@@ -33,8 +33,8 @@ open CatalanMeasure.GenD.Signed.RouteI.CapSourceData
 
 theorem pts_okP : ptsPos.all (fun u => ptOK u.1.natAbs) = true := by decide +kernel
 theorem pts_okN : ptsNeg.all (fun u => ptOK u.1.natAbs) = true := by decide +kernel
-theorem tv_up302 : tvD Up * (PN * 12 ^ 301) < 2 ^ DW := by decide +kernel
-theorem tv_un302 : tvD Un * (PN * 12 ^ 301) < 2 ^ DW := by decide +kernel
+theorem tv_up302 : tvD Up * (PN * 12 ^ 305) < 2 ^ DW := by decide +kernel
+theorem tv_un302 : tvD Un * (PN * 12 ^ 305) < 2 ^ DW := by decide +kernel
 
 theorem tv_bd : tvOf (ptsOf LPq) ≤ 8175 * 2 ^ 72 ∧ tvOf (ptsOf LNq) ≤ 2069544 * 2 ^ 72 ∧
     tvOf (ptsOf LCq) ≤ 5402 * 2 ^ 72 ∧ tvOf (ptsOf LDq) ≤ 5402 * 2 ^ 72 := by decide +kernel
@@ -48,7 +48,7 @@ theorem box_scal : qBox (sumP gasPosT) (sumP row0) 63489562168082 = true ∧
     qBox (cNn ^ 2 * SmaxZ naT) (cNd ^ 2 * 10 ^ 17) 43657136919364 = true ∧
     qBox (cNn * SlinZ naT) (cNd * 10 ^ 17) 53351287497253 = true ∧
     qBox L2c (2 ^ 96) 69314718055994 = true := by decide +kernel
-theorem box_tail : ballBox tailB 1 1 71119750 2 = true ∧ 0 < (Bl.sub (Bl.ofZ 1) qB).1 ∧
+theorem box_tail : ballBox tailB 1 1 52250827 2 = true ∧ 0 < (Bl.sub (Bl.ofZ 1) qB).1 ∧
     2 * (Bl.sub (Bl.ofZ 1) qB).2 ≤ (Bl.sub (Bl.ofZ 1) qB).1.toNat := by decide +kernel
 
 
@@ -68,7 +68,7 @@ theorem ballBox_mono {b : Bl} {n d c e e' : ℤ} (h : ballBox b n d c e = true) 
         exact hmul
 
 set_option maxRecDepth 100000 in
-theorem box_pos : boxPos (-853339519105) (-39541675682036) 23239018528745 (-3944317782559) 20000 = true := by
+theorem box_pos : boxPos (-853339519112) (-39541675682036) 23239019394290 (-3944317782559) 12610 = true := by
   simp only [boxPos, Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [RadP]; decide +kernel
@@ -78,7 +78,7 @@ theorem box_pos : boxPos (-853339519105) (-39541675682036) 23239018528745 (-3944
   · exact ballBox_mono aqP_cert (by norm_num)
 
 set_option maxRecDepth 100000 in
-theorem box_neg : boxNeg 1357201154219 29512640381580 (-5869925662132) 10 = true := by
+theorem box_neg : boxNeg 1357201154218 29512640381580 (-5869925662132) 10 = true := by
   simp only [boxNeg, Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [RadN]; decide +kernel
