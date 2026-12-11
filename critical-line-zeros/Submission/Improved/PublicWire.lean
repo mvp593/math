@@ -8,8 +8,9 @@ import Submission.CriticalLineZerosStatement
 `Submission.PublicKnausgard` proves (under the Riemann hypothesis, which is
 discharged unconditionally by `Submission.GRH.Main.riemannHypothesis`) that
 eventually at least `71338/100000` of the nontrivial zeros of `ζ` are simple,
-counted against all zeros with multiplicity.  Since `71338/100000 > 276640/392159`,
-this gives the improved `276640/392159` simple-zero bound of the challenge.
+counted against all zeros with multiplicity.  Since `71338/100000 = 35669/50000`,
+this is stated directly (in reduced form `35669/50000`) as `Race.bound`,
+with no weakening.
 
 The first three lemmas are the standard comparison between the challenge
 counting functions in `Submission.CriticalLineZerosStatement` and the identically-defined ones in the
@@ -45,16 +46,13 @@ private theorem Zeta23.Nsimple_eq_N0simple_of_RH
   rw [hsets]
 
 /-- Unconditional cumulative improved bound: eventually at least
-`276640/392159 - ε` of all nontrivial zeros of `ζ` (with multiplicity) are
-simple and on the critical line. -/
+`71338/100000 - ε` (i.e. `35669/50000 - ε`) of all nontrivial zeros of `ζ`
+(with multiplicity) are simple and on the critical line. -/
 theorem simple_zeta_zeros_improved_cumulative :
     ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
-      ((276640 : ℝ) / 392159 - ε) * (Ncount 0 T : ℝ) ≤ (N0simple 0 T : ℝ) := by
+      ((71338 : ℝ) / 100000 - ε) * (Ncount 0 T : ℝ) ≤ (N0simple 0 T : ℝ) := by
   intro ε hε
-  have hgap : (0 : ℝ) < 71338 / 100000 - 276640 / 392159 := by norm_num
-  obtain ⟨T₀, hT₀⟩ :=
-    candidate_critical_line_bound_cumulative (71338 / 100000 - 276640 / 392159 + ε)
-      (by linarith)
+  obtain ⟨T₀, hT₀⟩ := candidate_critical_line_bound_cumulative ε hε
   refine ⟨T₀, fun T hT => ?_⟩
   have hb := hT₀ T hT
   have hN : Zeta23.Nsimple 0 T = Zeta23.N0simple 0 T :=
