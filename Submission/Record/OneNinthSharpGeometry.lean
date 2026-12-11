@@ -141,7 +141,7 @@ abbrev OneNinthSharpLabel {k : ℕ} (s : OneNinthPrimeScale k) :=
 
 /-- Integral heavy threshold for the sharp route, independent of the short
 family's existing threshold and run-code scale. -/
-def oneNinthSharpThreshold (k : ℕ) : ℕ := ⌈(k : ℝ) ^ (419430399 / 419430400 : ℝ)⌉₊
+def oneNinthSharpThreshold (k : ℕ) : ℕ := ⌈(k : ℝ) ^ (3355443199 / 3355443200 : ℝ)⌉₊
 
 def oneNinthSharpHeavy {k : ℕ} {L : Type*} [DecidableEq L]
     (M : ℕ) (word : Fin k → L) (j : Fin k) : Prop :=
@@ -170,7 +170,7 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
       (R : Realization s.D), EligibleRealization (oneNinthSourceUniformCount s)
         (oneNinthSourceUniformCount_pos s) s.mesh (1 / (1000000000 * (s.D : ℝ)))
         (oneNinthSourceDilation k) t R → ∀ c : Bool,
-      (209715199/419430400 : ℝ) * (regularPositions (1 / (1000000000 * (s.D : ℝ))) R
+      (1677721599/3355443200 : ℝ) * (regularPositions (1 / (1000000000 * (s.D : ℝ))) R
         (oneNinthSourceDilation k) t).card ≤
         (((regularPositions (1 / (1000000000 * (s.D : ℝ))) R (oneNinthSourceDilation k) t).filter
           fun z => color (fullLabel (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s)
@@ -178,7 +178,7 @@ theorem oneNinth_sharp_return_blocks {k M j h : ℕ}
     let word := oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) (oneNinthSourceUniformCount_pos s) a d
     ∀ b ∈ BlockCoverage.usedBlocks k h (oneNinthSharpHeavy M word), ∀ c : Bool,
-      (41943039590284801/83886080000000000 : ℝ) * h ≤
+      (335544318122278401/671088640000000000 : ℝ) * h ≤
         (BlockCoverage.blockColorCount k h (fun z => color (word z)) c b : ℝ) := by
   let hU := oneNinthSourceUniformCount_pos s
   have hq : 0 < s.q := by have := s.two_le; omega
