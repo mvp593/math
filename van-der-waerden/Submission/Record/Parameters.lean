@@ -14,13 +14,13 @@ open Filter Topology
 theorem oneNinth_scalar_margins :
     let a : ℚ := 819199 / 1638400
     let m : ℚ := 1638399 / 1638400
-    let b : ℚ := 2047997 / 4096000
-    let ε : ℚ := 1 / 6553600
-    let εreg : ℚ := 1 / 6553600
-    let δ : ℚ := 1 / 6553600
+    let b : ℚ := 2047997499 / 4096000000
+    let ε : ℚ := 1 / 13107200
+    let εreg : ℚ := 1 / 13107200
+    let δ : ℚ := 1 / 13107200
     let δs : ℚ := 1 / 2
-    let γ : ℚ := 2047997 / 4096000
-    let c : ℚ := 20971441782829 / 167772160000000
+    let γ : ℚ := 2047997499 / 4096000000
+    let c : ℚ := 4194290400467055001 / 33554432000000000000
     0 < a ∧ 0 < b ∧ 0 < c ∧ 2 * a < m ∧ m < 1 ∧ b < a ∧ a + b < 1 ∧
     0 < ε ∧ ε < 1 / 2 ∧ 0 < εreg ∧ εreg ≤ 1 / 2 ∧
     0 < δ ∧ δ < 1 ∧ 0 < δs ∧ δs < 1 ∧
@@ -173,16 +173,16 @@ and `Mₛ = shortRunCodeScale k`, the two scalar hypotheses of the third-family
 local-lemma reduction hold eventually. The remaining hypothesis is the
 geometric incidence estimate. -/
 theorem eventually_oneNinth_third_family_scalar_margins : ∀ᶠ k : ℕ in atTop,
-    1 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 85899345920000 ∧
-    8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 171798691840000) ≤ 1 := by
+    1 + Real.log 2 ≤ (shortRunCodeScale k : ℝ) / 343597383680000 ∧
+    8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 687194767360000) ≤ 1 := by
   have hlarge := Scaling.eventually_le_nat_rpow
     (by norm_num : (0 : ℝ) < 819199 / 1638400)
-    (85899345920000 * (1 + Real.log 2))
+    (343597383680000 * (1 + Real.log 2))
   have hdecay := Scaling.tendsto_rpow_mul_exp_neg_rpow
-    (a := 1) (b := 1 / 171798691840000) (t := 819199 / 1638400)
+    (a := 1) (b := 1 / 687194767360000) (t := 819199 / 1638400)
     (by norm_num) (by norm_num)
   have hsmall : ∀ᶠ k : ℕ in atTop,
-      (k : ℝ) * Real.exp (-(1 / 171798691840000 : ℝ) * (k : ℝ) ^ (819199 / 1638400 : ℝ)) < 1 / 8 := by
+      (k : ℝ) * Real.exp (-(1 / 687194767360000 : ℝ) * (k : ℝ) ^ (819199 / 1638400 : ℝ)) < 1 / 8 := by
     simpa only [Real.rpow_one] using
       hdecay.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 8))
   have hlog : ∀ᶠ k : ℕ in atTop, 1 ≤ Real.log k := by
@@ -194,15 +194,15 @@ theorem eventually_oneNinth_third_family_scalar_margins : ∀ᶠ k : ℕ in atTo
   have hscale : (k : ℝ) ^ (819199 / 1638400 : ℝ) ≤ shortRunCodeScale k :=
     shortRunCodeScale_ge_dimension k hlog
   constructor
-  · exact (le_div_iff₀ (by norm_num : (0 : ℝ) < 85899345920000)).2
+  · exact (le_div_iff₀ (by norm_num : (0 : ℝ) < 343597383680000)).2
       (by nlinarith [hlarge, hscale])
-  · have hexp : Real.exp (-(shortRunCodeScale k : ℝ) / 171798691840000) ≤
-        Real.exp (-(1 / 171798691840000 : ℝ) * (k : ℝ) ^ (819199 / 1638400 : ℝ)) := by
+  · have hexp : Real.exp (-(shortRunCodeScale k : ℝ) / 687194767360000) ≤
+        Real.exp (-(1 / 687194767360000 : ℝ) * (k : ℝ) ^ (819199 / 1638400 : ℝ)) := by
       apply Real.exp_le_exp.mpr
       nlinarith [hscale]
     exact le_of_lt (calc
-      8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 171798691840000)
-          ≤ 8 * (k : ℝ) * Real.exp (-(1 / 171798691840000 : ℝ) *
+      8 * (k : ℝ) * Real.exp (-(shortRunCodeScale k : ℝ) / 687194767360000)
+          ≤ 8 * (k : ℝ) * Real.exp (-(1 / 687194767360000 : ℝ) *
               (k : ℝ) ^ (819199 / 1638400 : ℝ)) := by
             gcongr
       _ < 1 := by nlinarith [hsmall])
@@ -215,17 +215,17 @@ theorem eventually_oneNinth_third_family_incidence_margin : ∀ᶠ k : ℕ in at
     ∀ h₀ D : ℕ, 0 < h₀ → h₀ ≤ k ^ 4 →
       (D : ℝ) ≤ 2 * (k : ℝ) ^ (819199 / 1638400 : ℝ) →
       (((h₀ + 1) * h₀ ^ D * k * (k ^ 42) ^ (2 * D) : ℕ) : ℝ) ≤
-        Real.exp ((shortRunCodeScale k : ℝ) / 171798691840000) := by
+        Real.exp ((shortRunCodeScale k : ℝ) / 687194767360000) := by
   have hlogBig := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
-    (eventually_ge_atTop (31267361914880000 : ℝ))
+    (eventually_ge_atTop (125069447659520000 : ℝ))
   filter_upwards [hlogBig, eventually_ge_atTop (10 : ℕ)] with k hlogBig hk
   intro h₀ D hh₀ hh₀k hD
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
   have hkpos : (0 : ℝ) < k := by positivity
   have hkp : 1 ≤ (k : ℝ) ^ (819199 / 1638400 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
   have hlogpos : 0 ≤ Real.log k := by positivity
-  have hlog : (31267361914880000 : ℝ) ≤ Real.log k := by simpa using hlogBig
+  have hlog : (125069447659520000 : ℝ) ≤ Real.log k := by simpa using hlogBig
   have hpowerBound : (h₀ + 1) * h₀ ^ D * k * (k ^ 42) ^ (2 * D) ≤
       k ^ (88 * D + 6) := by
     have hh₀' : h₀ ≤ k ^ 4 := hh₀k
@@ -280,25 +280,25 @@ theorem eventually_oneNinth_third_family_incidence_margin : ∀ᶠ k : ℕ in at
         mul_le_mul_of_nonneg_right hceilPow (sq_nonneg _)
       _ ≤ (⌈(k : ℝ) ^ (819199 / 1638400 : ℝ)⌉₊ : ℝ) *
           (⌈Real.log k⌉₊ : ℝ) ^ 2 := by gcongr
-  have hlogMargin : 182 * Real.log k ≤ (Real.log k) ^ 2 / 171798691840000 := by
+  have hlogMargin : 182 * Real.log k ≤ (Real.log k) ^ 2 / 687194767360000 := by
     have h := mul_le_mul_of_nonneg_left hlog hlogpos
       -- `hlog` supplies the fixed lower bound on the logarithm.
     nlinarith [h]
   have hExponent : ((88 * D + 6 : ℕ) : ℝ) * Real.log k ≤
-      (shortRunCodeScale k : ℝ) / 171798691840000 := by
+      (shortRunCodeScale k : ℝ) / 687194767360000 := by
     calc
       _ ≤ 182 * (k : ℝ) ^ (819199 / 1638400 : ℝ) * Real.log k :=
         mul_le_mul_of_nonneg_right hE hlogpos
-      _ ≤ (k : ℝ) ^ (819199 / 1638400 : ℝ) * (Real.log k) ^ 2 / 171798691840000 := by
+      _ ≤ (k : ℝ) ^ (819199 / 1638400 : ℝ) * (Real.log k) ^ 2 / 687194767360000 := by
         nlinarith [mul_le_mul_of_nonneg_left hlogMargin
           (Real.rpow_nonneg hkpos.le (819199 / 1638400 : ℝ))]
-      _ ≤ (shortRunCodeScale k : ℝ) / 171798691840000 := by
+      _ ≤ (shortRunCodeScale k : ℝ) / 687194767360000 := by
         exact div_le_div_of_nonneg_right hscale (by norm_num)
   calc
     (((h₀ + 1) * h₀ ^ D * k * (k ^ 42) ^ (2 * D) : ℕ) : ℝ)
         ≤ (k : ℝ) ^ (88 * D + 6) := by exact_mod_cast hpowerBound
     _ = Real.exp (((88 * D + 6 : ℕ) : ℝ) * Real.log k) := hrealPow
-    _ ≤ Real.exp ((shortRunCodeScale k : ℝ) / 171798691840000) := Real.exp_le_exp.mpr hExponent
+    _ ≤ Real.exp ((shortRunCodeScale k : ℝ) / 687194767360000) := Real.exp_le_exp.mpr hExponent
 
 /-- The descriptor entropy condition required by `runCode_descriptor_entropy_absorb`
 holds eventually at the explicit one-ninth parameter choice. -/
@@ -306,14 +306,14 @@ holds eventually at the explicit one-ninth parameter choice. -/
 theorem eventually_oneNinth_runCode_entropy : ∀ᶠ k : ℕ in atTop,
     ∀ h M : ℕ, h ≤ 2 * k → M ≤ shortRunCodeScale k →
       (M : ℝ) * Real.log ((2 * h * k * k + 1 : ℕ) : ℝ) ≤
-        (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 16 := by
-  have hlogPower := Scaling.eventually_rpow_log_le (a := 2047999 / 4096000) (b := 2048003 / 4096000)
+        (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 16 := by
+  have hlogPower := Scaling.eventually_rpow_log_le (a := 2047999499 / 4096000000) (b := 2048002501 / 4096000000)
     (C := 4) (eps := 1 / 16)
     (by norm_num) (by norm_num) (by norm_num)
   have hlogSmall := Scaling.eventually_rpow_log_le (a := 0) (b := 1 / 8192000) (C := 1) (eps := 1)
     (by norm_num) (by norm_num) (by norm_num)
   have habsorb := Scaling.eventually_rpow_le
-    (a := 4095997 / 8192000) (b := 2047999 / 4096000) (C := 9) (eps := 1)
+    (a := 4095997 / 8192000) (b := 2047999499 / 4096000000) (C := 9) (eps := 1)
     (by norm_num) (by norm_num) (by norm_num)
   have hlogsmall := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
@@ -344,7 +344,7 @@ theorem eventually_oneNinth_runCode_entropy : ∀ᶠ k : ℕ in atTop,
     have hceil' : (⌈Real.log (k : ℝ)⌉₊ : ℝ) <
         2 * (k : ℝ) ^ (1 / 8192000 : ℝ) := lt_of_lt_of_le hceil hadd'
     exact hceil'.le
-  have hD : (shortRunCodeScale k : ℝ) ≤ (k : ℝ) ^ (2047999 / 4096000 : ℝ) := by
+  have hD : (shortRunCodeScale k : ℝ) ≤ (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := by
     have hpowSmall : (k : ℝ) ^ (819199 / 1638400 : ℝ) *
         ((k : ℝ) ^ (1 / 8192000 : ℝ)) ^ 2 = (k : ℝ) ^ (4095997 / 8192000 : ℝ) := by
       rw [← Real.rpow_natCast ((k : ℝ) ^ (1 / 8192000 : ℝ)) 2,
@@ -371,7 +371,7 @@ theorem eventually_oneNinth_runCode_entropy : ∀ᶠ k : ℕ in atTop,
         have hnn : (0 : ℝ) ≤ (k : ℝ) ^ (4095997 / 8192000 : ℝ) :=
           Real.rpow_nonneg (Nat.cast_nonneg k) _
         linarith
-      _ ≤ (k : ℝ) ^ (2047999 / 4096000 : ℝ) := by simpa using habsorb
+      _ ≤ (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := by simpa using habsorb
   have hhNat : (2 * h * k * k + 1 : ℕ) ≤ k ^ 4 := by
     have hh' : (h : ℝ) ≤ 2 * k := by exact_mod_cast hh
     have hk5 : (5 : ℝ) ≤ k := by exact_mod_cast (by omega : 5 ≤ k)
@@ -391,22 +391,22 @@ theorem eventually_oneNinth_runCode_entropy : ∀ᶠ k : ℕ in atTop,
     calc
       _ ≤ Real.log ((k : ℝ) ^ 4) := Real.log_le_log (by positivity) hcast
       _ = 4 * Real.log k := by rw [Real.log_pow]; norm_num
-  have hMcast : (M : ℝ) ≤ (k : ℝ) ^ (2047999 / 4096000 : ℝ) :=
+  have hMcast : (M : ℝ) ≤ (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) :=
     le_trans (by exact_mod_cast hM) hD
   have hprod : (M : ℝ) * Real.log ((2 * h * k * k + 1 : ℕ) : ℝ) ≤
-      4 * (k : ℝ) ^ (2047999 / 4096000 : ℝ) * Real.log k := by
+      4 * (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) * Real.log k := by
     calc
       _ ≤ (M : ℝ) * (4 * Real.log k) := mul_le_mul_of_nonneg_left hlogbase (by positivity)
-      _ ≤ ((k : ℝ) ^ (2047999 / 4096000 : ℝ)) * (4 * Real.log k) :=
+      _ ≤ ((k : ℝ) ^ (2047999499 / 4096000000 : ℝ)) * (4 * Real.log k) :=
         mul_le_mul_of_nonneg_right hMcast (by positivity)
       _ = _ := by ring
   have htarget := hpow
-  have hpowtarget : (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 16 =
-      (1 / 16 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by
+  have hpowtarget : (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 16 =
+      (1 / 16 : ℝ) * (k : ℝ) ^ (2048002501 / 4096000000 : ℝ) := by
     calc
-      _ = ((k : ℝ) ^ (-2047997 / 4096000 : ℝ) * (k : ℝ) ^ (1 : ℝ)) / 16 := by rw [Real.rpow_one]
-      _ = ((k : ℝ) ^ ((-2047997 / 4096000 : ℝ) + 1)) / 16 := by rw [← Real.rpow_add hkpos]
-      _ = (1 / 16 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by ring_nf
+      _ = ((k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * (k : ℝ) ^ (1 : ℝ)) / 16 := by rw [Real.rpow_one]
+      _ = ((k : ℝ) ^ ((-2047997499 / 4096000000 : ℝ) + 1)) / 16 := by rw [← Real.rpow_add hkpos]
+      _ = (1 / 16 : ℝ) * (k : ℝ) ^ (2048002501 / 4096000000 : ℝ) := by ring_nf
   rw [hpowtarget]
   exact hprod.trans hpow
 
@@ -419,31 +419,31 @@ theorem eventually_oneNinth_total_runCode_entropy : ∀ᶠ k : ℕ in atTop,
       Real.log (N : ℝ) ≤ (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k →
       Real.log (N : ℝ) + (M : ℝ) *
         Real.log ((2 * h * k * k + 1 : ℕ) : ℝ) ≤
-          (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 8 := by
+          (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 8 := by
   have hkey := Scaling.eventually_rpow_log_le
-    (by norm_num : (819201 / 1638400 : ℝ) < 2048003 / 4096000)
+    (by norm_num : (819201 / 1638400 : ℝ) < 2048002501 / 4096000000)
     (by norm_num : (0:ℝ) ≤ 1) (by norm_num : (0:ℝ) < 1 / 16)
   filter_upwards [eventually_oneNinth_runCode_entropy, hkey,
       eventually_ge_atTop (1 : ℕ)] with k hdesc hkey hk N h M hh hM hN
   have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  have htarget : (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 16 =
-      (1 / 16 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by
+  have htarget : (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 16 =
+      (1 / 16 : ℝ) * (k : ℝ) ^ (2048002501 / 4096000000 : ℝ) := by
     calc
-      _ = ((k : ℝ) ^ (-2047997 / 4096000 : ℝ) * (k : ℝ) ^ (1 : ℝ)) / 16 := by rw [Real.rpow_one]
-      _ = ((k : ℝ) ^ ((-2047997 / 4096000 : ℝ) + 1)) / 16 := by rw [← Real.rpow_add hkpos]
-      _ = (1 / 16 : ℝ) * (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by ring_nf
+      _ = ((k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * (k : ℝ) ^ (1 : ℝ)) / 16 := by rw [Real.rpow_one]
+      _ = ((k : ℝ) ^ ((-2047997499 / 4096000000 : ℝ) + 1)) / 16 := by rw [← Real.rpow_add hkpos]
+      _ = (1 / 16 : ℝ) * (k : ℝ) ^ (2048002501 / 4096000000 : ℝ) := by ring_nf
   have hdesc' := hdesc h M hh hM
   have hkey' : (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k ≤
-      (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 16 := by
+      (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 16 := by
     rw [htarget]
     simpa only [one_mul] using hkey
   calc
     Real.log (N : ℝ) + (M : ℝ) *
         Real.log ((2 * h * k * k + 1 : ℕ) : ℝ)
-      ≤ (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 16 +
-        (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 16 :=
+      ≤ (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 16 +
+        (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 16 :=
           add_le_add (hN.trans hkey') hdesc'
-    _ = (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 8 := by ring
+    _ = (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 8 := by ring
 
 /-- The source's six logarithmic prime-power factors contribute coefficient
 `6/9 = 2/3` at the `k^(51/100) log k` scale. Any fixed `O(D log k)`
@@ -483,33 +483,33 @@ theorem eventually_keyWord_count_log_bound (C η : ℝ) (hC : 0 ≤ C)
 this weaker coefficient than the source's cubic band count still leaves a
 strict gap below the total `k^(51/100) log k` budget. -/
 theorem eventually_keyWord_count_log_bound_eight (C η : ℝ) (hC : 0 ≤ C)
-    (hη : η < 78217171 / 167772160000000) :
+    (hη : η < 13599532944999 / 33554432000000000000) :
     ∀ᶠ k : ℕ in atTop,
       ∀ N D : ℕ,
         (D : ℝ) ≤ 2 * (k : ℝ) ^ (819199 / 1638400 : ℝ) →
-        Real.log (N : ℝ) ≤ (20971441782829 / 20971520000000 + 8 * η) * (k : ℝ) ^
+        Real.log (N : ℝ) ≤ (4194290400467055001 / 4194304000000000000 + 8 * η) * (k : ℝ) ^
           (819201 / 1638400 : ℝ) * Real.log k + C * D * Real.log k →
         Real.log (N : ℝ) ≤ (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
   have hpow := Scaling.eventually_rpow_le
     (by norm_num : (819199 / 1638400 : ℝ) < 819201 / 1638400)
     (by positivity : (0:ℝ) ≤ 2 * C)
-    (by linarith : (0:ℝ) < 78217171 / 20971520000000 - 8 * η)
+    (by linarith : (0:ℝ) < 13599532944999 / 4194304000000000000 - 8 * η)
   filter_upwards [hpow, eventually_ge_atTop (1 : ℕ)] with k hpow hk N D hD hN
   have hklog : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
   have hDterm : C * (D : ℝ) * Real.log k ≤
-      (78217171 / 20971520000000 - 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
+      (13599532944999 / 4194304000000000000 - 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
     calc
       C * (D : ℝ) * Real.log k ≤
           C * (2 * (k : ℝ) ^ (819199 / 1638400 : ℝ)) * Real.log k :=
         mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_left hD (by exact_mod_cast hC)) hklog
       _ = (2 * C * (k : ℝ) ^ (819199 / 1638400 : ℝ)) * Real.log k := by ring
-      _ ≤ (78217171 / 20971520000000 - 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
+      _ ≤ (13599532944999 / 4194304000000000000 - 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
         mul_le_mul_of_nonneg_right hpow hklog
   calc
     Real.log (N : ℝ) ≤
-        (20971441782829 / 20971520000000 + 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
-          (78217171 / 20971520000000 - 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
+        (4194290400467055001 / 4194304000000000000 + 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+          (13599532944999 / 4194304000000000000 - 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
       hN.trans (add_le_add (le_refl _) hDterm)
     _ = (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by ring
 
@@ -518,8 +518,8 @@ into the source-shaped logarithmic key-word budget. -/
 theorem log_qpow_eight_count_bound {k q D N : ℕ} {η : ℝ}
     (hk : 3 ≤ k) (hD : 1 ≤ D) (hNpos : 0 < N)
     (hN : N ≤ k ^ (100 * D + 20) * q ^ 8)
-    (hq : Real.log q ≤ (20971441782829 / 167772160000000 + η) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k) :
-    Real.log (N : ℝ) ≤ (20971441782829 / 20971520000000 + 8 * η) * (k : ℝ) ^
+    (hq : Real.log q ≤ (4194290400467055001 / 33554432000000000000 + η) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k) :
+    Real.log (N : ℝ) ≤ (4194290400467055001 / 4194304000000000000 + 8 * η) * (k : ℝ) ^
       (819201 / 1638400 : ℝ) * Real.log k + 120 * D * Real.log k := by
   have hqNat : 0 < q := by
     by_contra hq0
@@ -548,9 +548,9 @@ theorem log_qpow_eight_count_bound {k q D N : ℕ} {η : ℝ}
     Real.log (N : ℝ) ≤ ((100 * D + 20 : ℕ) : ℝ) * Real.log k +
         8 * Real.log q := hlog
     _ ≤ 120 * D * Real.log k +
-        8 * ((20971441782829 / 167772160000000 + η) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k) :=
+        8 * ((4194290400467055001 / 33554432000000000000 + η) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k) :=
       add_le_add hDterm hqterm
-    _ = (20971441782829 / 20971520000000 + 8 * η) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+    _ = (4194290400467055001 / 4194304000000000000 + 8 * η) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
         120 * D * Real.log k := by ring
 
 /-- The run-code scale used by the source is eventually at most eight times
@@ -626,14 +626,14 @@ ceilings are absorbed with exponent `1/1000`, leaving exponent `123/250 < 1/2`.
 This is used for the closest-gap sharpening, which needs `cutoff^2 ≤ k`. -/
 theorem eventually_shortRunCodeScale_lt_subsqrt :
     ∀ᶠ k : ℕ in atTop,
-      (shortRunCodeScale k : ℝ) < (k : ℝ) ^ (2047999 / 4096000 : ℝ) := by
+      (shortRunCodeScale k : ℝ) < (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := by
   have hlogPow := Scaling.eventually_rpow_log_le (a := 0) (b := 1 / 8192000) (C := 1) (eps := 1)
     (by norm_num) (by norm_num) (by norm_num)
   have hlogat := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop)).eventually
     (eventually_ge_atTop (1 : ℝ))
   have habsorb := Scaling.eventually_rpow_le
-    (a := 4095997 / 8192000) (b := 2047999 / 4096000) (C := 9) (eps := 1)
+    (a := 4095997 / 8192000) (b := 2047999499 / 4096000000) (C := 9) (eps := 1)
     (by norm_num) (by norm_num) (by norm_num)
   filter_upwards [hlogPow, hlogat, habsorb, eventually_ge_atTop (64 : ℕ)]
     with k hlogpow hlogat habsorb hk64
@@ -696,7 +696,7 @@ theorem eventually_shortRunCodeScale_lt_subsqrt :
     _ < 9 * (k : ℝ) ^ (4095997 / 8192000 : ℝ) := by
       have hp : 0 < (k : ℝ) ^ (4095997 / 8192000 : ℝ) := Real.rpow_pos_of_pos hkpos _
       nlinarith
-    _ ≤ (k : ℝ) ^ (2047999 / 4096000 : ℝ) := by simpa using habsorb
+    _ ≤ (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := by simpa using habsorb
 
 /-- The squared run-code cutoff is eventually smaller than the progression
 length; this is the scale condition for the exact closest-return bound. -/
@@ -706,13 +706,13 @@ theorem eventually_shortRunCodeScale_sq_lt_k :
       eventually_ge_atTop (2 : ℕ)] with k hscale hk
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
   have hkpos : (0 : ℝ) < k := by positivity
-  have hscaleR : (shortRunCodeScale k : ℝ) < (k : ℝ) ^ (2047999 / 4096000 : ℝ) := hscale
-  have hpow : ((k : ℝ) ^ (2047999 / 4096000 : ℝ)) ^ 2 =
-      (k : ℝ) ^ (2047999 / 2048000 : ℝ) := by
+  have hscaleR : (shortRunCodeScale k : ℝ) < (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := hscale
+  have hpow : ((k : ℝ) ^ (2047999499 / 4096000000 : ℝ)) ^ 2 =
+      (k : ℝ) ^ (2047999499 / 2048000000 : ℝ) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hkpos.le]
     norm_num
-  have hsmall : (k : ℝ) ^ (2047999 / 2048000 : ℝ) < k := by
-    have hexp : (2047999 / 2048000 : ℝ) < 1 := by norm_num
+  have hsmall : (k : ℝ) ^ (2047999499 / 2048000000 : ℝ) < k := by
+    have hexp : (2047999499 / 2048000000 : ℝ) < 1 := by norm_num
     have hkgt1 : (1 : ℝ) < k := by exact_mod_cast (show 1 < k by omega)
     simpa only [Real.rpow_one] using Real.rpow_lt_rpow_of_exponent_lt hkgt1 hexp
   have hsq : (shortRunCodeScale k : ℝ) ^ 2 < k := by
@@ -752,24 +752,24 @@ theorem eventually_shortRunCodeScale_return_bounds :
 
 /-- Add the third-family anchored-incidence factor to the quartic-band key
 count. Both the `O(D log k)` key-count term and the anchored factor
-`exp(shortRunCodeScale/171798691840000)` are absorbed by the remaining entropy margin. -/
+`exp(shortRunCodeScale/687194767360000)` are absorbed by the remaining entropy margin. -/
 theorem eventually_keyWord_and_incidence_log_bound_eight
-    (C η : ℝ) (hC : 0 ≤ C) (hη : η < 78217171 / 167772160000000) :
+    (C η : ℝ) (hC : 0 ≤ C) (hη : η < 13599532944999 / 33554432000000000000) :
     ∀ᶠ k : ℕ in atTop,
       ∀ N L D : ℕ,
         (0 < N) → (0 < L) →
         (D : ℝ) ≤ 2 * (k : ℝ) ^ (819199 / 1638400 : ℝ) →
-        Real.log (N : ℝ) ≤ (20971441782829 / 20971520000000 + 8 * η) * (k : ℝ) ^
+        Real.log (N : ℝ) ≤ (4194290400467055001 / 4194304000000000000 + 8 * η) * (k : ℝ) ^
           (819201 / 1638400 : ℝ) * Real.log k + C * D * Real.log k →
-        Real.log (L : ℝ) ≤ (shortRunCodeScale k : ℝ) / 171798691840000 →
+        Real.log (L : ℝ) ≤ (shortRunCodeScale k : ℝ) / 687194767360000 →
         Real.log ((N * L : ℕ) : ℝ) ≤ (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
-  have hηgap : 0 < 78217171 / 20971520000000 - 8 * η := by linarith
+  have hηgap : 0 < 13599532944999 / 4194304000000000000 - 8 * η := by linarith
   have hpowD := Scaling.eventually_rpow_le
     (by norm_num : (819199 / 1638400 : ℝ) < 819201 / 1638400)
     (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hC)
-    (by linarith : (0 : ℝ) < (78217171 / 20971520000000 - 8 * η) / 2)
-  have hpowS := Scaling.eventually_rpow_log_le (a := 2047999 / 4096000) (b := 819201 / 1638400)
-    (C := 1 / 171798691840000) (eps := (78217171 / 20971520000000 - 8 * η) / 2)
+    (by linarith : (0 : ℝ) < (13599532944999 / 4194304000000000000 - 8 * η) / 2)
+  have hpowS := Scaling.eventually_rpow_log_le (a := 2047999499 / 4096000000) (b := 819201 / 1638400)
+    (C := 1 / 687194767360000) (eps := (13599532944999 / 4194304000000000000 - 8 * η) / 2)
     (by norm_num) (by norm_num) (by linarith)
   have hscale := eventually_shortRunCodeScale_lt_subsqrt
   have hlog := (Real.tendsto_log_atTop.comp
@@ -779,37 +779,37 @@ theorem eventually_keyWord_and_incidence_log_bound_eight
       with k hpowD hpowS hscale hlog hk N L D hNpos hLpos hD hN hL
   have hlogk : 1 ≤ Real.log k := by simpa using hlog
   have hDterm : C * (D : ℝ) * Real.log k ≤
-      ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
+      ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
     calc
       _ ≤ (C * (2 * (k : ℝ) ^ (819199 / 1638400 : ℝ))) * Real.log k :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hD hC)
           (Real.log_nonneg (by exact_mod_cast (show 1 ≤ k by omega)))
       _ = (2 * C * (k : ℝ) ^ (819199 / 1638400 : ℝ)) * Real.log k := by ring
-      _ ≤ ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
+      _ ≤ ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
         mul_le_mul_of_nonneg_right hpowD (Real.log_nonneg (by exact_mod_cast (show 1 ≤ k by omega)))
-  have hinc : (shortRunCodeScale k : ℝ) / 171798691840000 ≤
-      ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
+  have hinc : (shortRunCodeScale k : ℝ) / 687194767360000 ≤
+      ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
     calc
-      _ ≤ (1 / 171798691840000 : ℝ) * (k : ℝ) ^ (2047999 / 4096000 : ℝ) := by
-        rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 171798691840000)]
+      _ ≤ (1 / 687194767360000 : ℝ) * (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := by
+        rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 687194767360000)]
         calc (shortRunCodeScale k : ℝ)
-            ≤ (k : ℝ) ^ (2047999 / 4096000 : ℝ) := hscale.le
-          _ = (1 / 171798691840000 : ℝ) * (k : ℝ) ^ (2047999 / 4096000 : ℝ) * 171798691840000 := by ring
-      _ ≤ ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
+            ≤ (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := hscale.le
+          _ = (1 / 687194767360000 : ℝ) * (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) * 687194767360000 := by ring
+      _ ≤ ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
         have hlog1 : (1 : ℝ) ≤ Real.log k := hlogk
-        have hpos1 : (0 : ℝ) ≤ (1 / 171798691840000 : ℝ) * (k : ℝ) ^ (2047999 / 4096000 : ℝ) := by positivity
-        have hpos2 : (0 : ℝ) ≤ ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) := by
-          have hcoef : (0 : ℝ) < (78217171 / 20971520000000 - 8 * η) / 2 := by linarith
+        have hpos1 : (0 : ℝ) ≤ (1 / 687194767360000 : ℝ) * (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) := by positivity
+        have hpos2 : (0 : ℝ) ≤ ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) := by
+          have hcoef : (0 : ℝ) < (13599532944999 / 4194304000000000000 - 8 * η) / 2 := by linarith
           positivity
         calc
-          (1 / 171798691840000 : ℝ) * (k : ℝ) ^ (2047999 / 4096000 : ℝ)
-              ≤ (1 / 171798691840000 : ℝ) * (k : ℝ) ^ (2047999 / 4096000 : ℝ) * Real.log k := by
-            nth_rewrite 1 [← mul_one ((1 / 171798691840000 : ℝ) * (k : ℝ) ^ (2047999 / 4096000 : ℝ))]
+          (1 / 687194767360000 : ℝ) * (k : ℝ) ^ (2047999499 / 4096000000 : ℝ)
+              ≤ (1 / 687194767360000 : ℝ) * (k : ℝ) ^ (2047999499 / 4096000000 : ℝ) * Real.log k := by
+            nth_rewrite 1 [← mul_one ((1 / 687194767360000 : ℝ) * (k : ℝ) ^ (2047999499 / 4096000000 : ℝ))]
             exact mul_le_mul_of_nonneg_left hlog1 hpos1
-          _ ≤ ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) := by
+          _ ≤ ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) := by
             simpa [mul_assoc] using hpowS
-          _ ≤ ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
-            nth_rewrite 1 [← mul_one (((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ))]
+          _ ≤ ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
+            nth_rewrite 1 [← mul_one (((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ))]
             exact mul_le_mul_of_nonneg_left hlog1 hpos2
   have hNposR : 0 < (N : ℝ) := by exact_mod_cast hNpos
   have hLposR : 0 < (L : ℝ) := by exact_mod_cast hLpos
@@ -817,33 +817,33 @@ theorem eventually_keyWord_and_incidence_log_bound_eight
   rw [hmul, Real.log_mul hNposR.ne' hLposR.ne']
   calc
     Real.log (N : ℝ) + Real.log (L : ℝ) ≤
-        (20971441782829 / 20971520000000 + 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+        (4194290400467055001 / 4194304000000000000 + 8 * η : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
           C * D * Real.log k +
-          ((78217171 / 20971520000000 - 8 * η) / 2 : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
+          ((13599532944999 / 4194304000000000000 - 8 * η) / 2 : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k :=
       add_le_add hN (hL.trans hinc)
-    _ = (1 - (78217171 / 20971520000000 - 8 * η) / 2 : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+    _ = (1 - (13599532944999 / 4194304000000000000 - 8 * η) / 2 : ℝ) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
         C * D * Real.log k := by ring
     _ ≤ (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := by
       have hDterm' : C * (D : ℝ) * Real.log k ≤
-          ((78217171 / 20971520000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := hDterm
+          ((13599532944999 / 4194304000000000000 - 8 * η) / 2) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k := hDterm
       nlinarith [hDterm']
 
 /-- Low-light entropy after multiplying the source key-word family by the
 anchored color-word family. This is the scalar bridge needed to feed the two
 independent geometric counts into the existing run-code estimate. -/
 theorem eventually_oneNinth_source_runCode_entropy_eight_with_incidence
-    (C η : ℝ) (hC : 0 ≤ C) (hη : η < 78217171 / 167772160000000) :
+    (C η : ℝ) (hC : 0 ≤ C) (hη : η < 13599532944999 / 33554432000000000000) :
     ∀ᶠ k : ℕ in atTop,
       ∀ N L D h M : ℕ,
         0 < N → 0 < L →
         (D : ℝ) ≤ 2 * (k : ℝ) ^ (819199 / 1638400 : ℝ) →
         h ≤ 2 * k → M ≤ shortRunCodeScale k →
-        Real.log (N : ℝ) ≤ (20971441782829 / 20971520000000 + 8 * η) * (k : ℝ) ^
+        Real.log (N : ℝ) ≤ (4194290400467055001 / 4194304000000000000 + 8 * η) * (k : ℝ) ^
           (819201 / 1638400 : ℝ) * Real.log k + C * D * Real.log k →
-        Real.log (L : ℝ) ≤ (shortRunCodeScale k : ℝ) / 171798691840000 →
+        Real.log (L : ℝ) ≤ (shortRunCodeScale k : ℝ) / 687194767360000 →
         Real.log (N * L : ℝ) + (M : ℝ) *
           Real.log ((2 * h * k * k + 1 : ℕ) : ℝ) ≤
-            (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 8 := by
+            (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 8 := by
   filter_upwards [eventually_keyWord_and_incidence_log_bound_eight C η hC hη,
       eventually_oneNinth_total_runCode_entropy] with k hcount htotal
   intro N L D h M hN hL hD hh hM hNbound hLbound
@@ -856,16 +856,16 @@ theorem eventually_oneNinth_source_runCode_entropy_eight_with_incidence
 /-- Full low-light run-code entropy absorption using the quartic band-count
 coefficient `47/50 + 8η` and the same explicit descriptor cutoff. -/
 theorem eventually_oneNinth_source_runCode_entropy_eight (C η : ℝ)
-    (hC : 0 ≤ C) (hη : η < 78217171 / 167772160000000) :
+    (hC : 0 ≤ C) (hη : η < 13599532944999 / 33554432000000000000) :
     ∀ᶠ k : ℕ in atTop,
       ∀ N D h M : ℕ,
         (D : ℝ) ≤ 2 * (k : ℝ) ^ (819199 / 1638400 : ℝ) →
         h ≤ 2 * k → M ≤ shortRunCodeScale k →
-        Real.log (N : ℝ) ≤ (20971441782829 / 20971520000000 + 8 * η) * (k : ℝ) ^
+        Real.log (N : ℝ) ≤ (4194290400467055001 / 4194304000000000000 + 8 * η) * (k : ℝ) ^
           (819201 / 1638400 : ℝ) * Real.log k + C * D * Real.log k →
         Real.log (N : ℝ) + (M : ℝ) *
           Real.log ((2 * h * k * k + 1 : ℕ) : ℝ) ≤
-            (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 8 := by
+            (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 8 := by
   filter_upwards [eventually_keyWord_count_log_bound_eight C η hC hη,
       eventually_oneNinth_total_runCode_entropy] with k hNbound htotal N D h M hD hh hM hN
   exact htotal N h M hh hM (hNbound N D hD hN)
@@ -883,7 +883,7 @@ theorem eventually_oneNinth_source_runCode_entropy (C η : ℝ) (hC : 0 ≤ C)
           (819201 / 1638400 : ℝ) * Real.log k + C * D * Real.log k →
         Real.log (N : ℝ) + (M : ℝ) *
           Real.log ((2 * h * k * k + 1 : ℕ) : ℝ) ≤
-            (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k / 8 := by
+            (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k / 8 := by
   filter_upwards [eventually_keyWord_count_log_bound C η hC hη,
       eventually_oneNinth_total_runCode_entropy] with k hNbound htotal N D h M hD hh hM hN
   exact htotal N h M hh hM (hNbound N D hD hN)
