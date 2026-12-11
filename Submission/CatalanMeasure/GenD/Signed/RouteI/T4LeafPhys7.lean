@@ -6,7 +6,7 @@ public import Submission.CatalanMeasure.GenD.Signed.RouteI.T4Instance
 @[expose] public section
 
 /-!
-# T4 leaf data, physical window, steps 56 to 63 (sigma 336400/1000000)
+# T4 leaf data, physical window, steps 56 to 63 (sigma 336304/1000000)
 
 The three diagonal checks `wPq`, `phiQ`, `omQ` of GP §9 (c), (d) on each of the steps 56 to 63 of the 64-step cover of
 `[0, 51/500]` (design C): one `polyNonneg_of_ints` leaf per check, `checkZ` on an integer list.
@@ -17,146 +17,146 @@ namespace CatalanMeasure.GenD.Signed.RouteI.T4LeafPhys7
 open CatalanMeasure.GenD.Signed.RouteI.T4Instance
 noncomputable section
 
-theorem physW_56 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (754717 / 3200000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (357 / 4000 : ℚ) (2907 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [3355012967069643380226190528, 8083708562159312712382583376, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_56 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (3993121 / 16000000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (357 / 4000 : ℚ) (2907 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [3457545172988951903746190528, 8080664233126583388862583376, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_56 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (9643 / 1000000 : ℚ))) (357 / 4000 : ℚ) (2907 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1588369638986312217224, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_56 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (31 / 3125 : ℚ))) (357 / 4000 : ℚ) (2907 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1575894668018495943304, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_56 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (15363 / 1000000 : ℚ))) (357 / 4000 : ℚ) (2907 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [111961841303288, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_56 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (15803 / 1000000 : ℚ))) (357 / 4000 : ℚ) (2907 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [111426648112888, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physW_57 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (383249 / 1600000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (2907 / 32000 : ℚ) (1479 / 16000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [11610298677097902806572543827, 8280354523197107445910123222, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_57 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (2027237 / 8000000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (2907 / 32000 : ℚ) (1479 / 16000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [11712830883017211330092543827, 8277310194164378122390123222, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_57 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (4859 / 500000 : ℚ))) (2907 / 32000 : ℚ) (1479 / 16000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1561003886284584479599, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_57 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (2499 / 250000 : ℚ))) (2907 / 32000 : ℚ) (1479 / 16000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1548483879320494500719, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_57 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (7741 / 500000 : ℚ))) (2907 / 32000 : ℚ) (1479 / 16000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [110016474507873, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_57 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (3981 / 250000 : ℚ))) (2907 / 32000 : ℚ) (1479 / 16000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [109478848621153, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physW_58 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (778279 / 3200000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (1479 / 16000 : ℚ) (3009 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [20062230348163956966446436972, 8477000484234902179437663068, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_58 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (4115827 / 16000000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (1479 / 16000 : ℚ) (3009 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [20164762554083265489966436972, 8473956155202172855917663068, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_58 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (9793 / 1000000 : ℚ))) (1479 / 16000 : ℚ) (3009 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1533638133582856741974, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_58 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (10071 / 1000000 : ℚ))) (1479 / 16000 : ℚ) (3009 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1521118126618766763094, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_58 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (15601 / 1000000 : ℚ))) (1479 / 16000 : ℚ) (3009 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [108071107712458, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_58 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (4011 / 250000 : ℚ))) (1479 / 16000 : ℚ) (3009 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [107532265477578, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physW_59 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (39503 / 160000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (3009 / 32000 : ℚ) (153 / 1600 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [28710807980267805859847869963, 8673646445272696912965202914, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_59 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (208859 / 800000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (3009 / 32000 : ℚ) (153 / 1600 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [28813340186187114383367869963, 8670602116239967589445202914, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_59 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (4933 / 500000 : ℚ))) (3009 / 32000 : ℚ) (153 / 1600 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1506362452873676414269, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_59 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (5073 / 500000 : ℚ))) (3009 / 32000 : ℚ) (153 / 1600 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1493752373917039025469, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_59 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (7859 / 500000 : ℚ))) (3009 / 32000 : ℚ) (153 / 1600 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [106128173613363, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_59 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (16163 / 1000000 : ℚ))) (3009 / 32000 : ℚ) (153 / 1600 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [105586898682163, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physW_60 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (801841 / 3200000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (153 / 1600 : ℚ) (3111 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [37556031573409449486776842800, 8870292406310491646492742760, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_60 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (4238533 / 16000000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (153 / 1600 : ℚ) (3111 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [37658563779328758010296842800, 8867248077277762322972742760, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_60 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (497 / 50000 : ℚ))) (153 / 1600 : ℚ) (3111 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1479041736168222381604, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_60 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (511 / 50000 : ℚ))) (153 / 1600 : ℚ) (3111 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1466431657211584992804, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_60 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (3167 / 200000 : ℚ))) (153 / 1600 : ℚ) (3111 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [104185239514268, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_60 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (8141 / 500000 : ℚ))) (153 / 1600 : ℚ) (3111 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [103641531886748, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physW_61 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (406811 / 1600000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (3111 / 32000 : ℚ) (1581 / 16000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [46597901127588887847233355483, 9066938367348286380020282606, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_61 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (2149943 / 8000000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (3111 / 32000 : ℚ) (1581 / 16000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [46700433333508196370753355483, 9063894038315557056500282606, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_61 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (2503 / 250000 : ℚ))) (3111 / 32000 : ℚ) (1581 / 16000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1451811091455315758859, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_61 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (5147 / 500000 : ℚ))) (3111 / 32000 : ℚ) (1581 / 16000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1439110940506130960139, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_61 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (15951 / 1000000 : ℚ))) (3111 / 32000 : ℚ) (1581 / 16000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [102243521763333, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_61 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (16399 / 1000000 : ℚ))) (3111 / 32000 : ℚ) (1581 / 16000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [101698597787653, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physW_62 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (825403 / 3200000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (1581 / 16000 : ℚ) (3213 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [55836416642806120941217408012, 9263584328386081113547822452, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_62 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (4361239 / 16000000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (1581 / 16000 : ℚ) (3213 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [55938948848725429464737408012, 9260539999353351790027822452, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_62 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (2017 / 200000 : ℚ))) (1581 / 16000 : ℚ) (3213 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1424535410746135431154, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_62 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (10367 / 1000000 : ℚ))) (1581 / 16000 : ℚ) (3213 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1411835259796950632434, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_62 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (8033 / 500000 : ℚ))) (1581 / 16000 : ℚ) (3213 / 32000 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [100303020360558, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_62 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (3303 / 200000 : ℚ))) (1581 / 16000 : ℚ) (3213 / 32000 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [99756880036718, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physW_63 : PolyNonneg (wPq (336400 / 1000000 : ℚ) (1 / 10000000 : ℚ) (13081 / 50000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (3213 / 32000 : ℚ) (51 / 500 : ℚ) := by
-  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [65271578119061148768729000387, 9460230289423875847075362298, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physW_63 : PolyNonneg (wPq (336304 / 1000000 : ℚ) (1 / 10000000 : ℚ) (69103 / 250000000 : ℚ) [(1547241039 / 2000000000 : ℚ), (-117647903 / 102000000 : ℚ), (5215061 / 10404000 : ℚ)] [(-253949899 / 100000000 : ℚ), (2565597 / 1700000 : ℚ)] [(7 / 1000 : ℚ), (-169 / 510 : ℚ)] [(7 / 1000 : ℚ), (163 / 1020 : ℚ)]) (3213 / 32000 : ℚ) (51 / 500 : ℚ) := by
+  refine polyNonneg_of_ints (D := (19897575377315840000000000000000 : ℚ)) (zs := [65374110324980457292249000387, 9457185960391146523555362298, 98322980518897366763769923]) (f := 1) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physPhi_63 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (2539 / 250000 : ℚ))) (3213 / 32000 : ℚ) (51 / 500 : ℚ) := by
-  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1397349802029502513369, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physPhi_63 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (phiQ (992223195 / 1073741824 : ℚ) (879 / 10000 : ℚ) (-94801106659613 / 9007199254740992 : ℚ) (10439 / 1000000 : ℚ))) (3213 / 32000 : ℚ) (51 / 500 : ℚ) := by
+  refine polyNonneg_of_ints (D := (45035996273704960000000 : ℚ)) (zs := [1384604615084044009689, -23988052981199865625]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [phiQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem physOm_63 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (809 / 50000 : ℚ))) (3213 / 32000 : ℚ) (51 / 500 : ℚ) := by
-  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [98363735305943, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem physOm_63 : PolyNonneg (addQ [-(1 / 10000000 : ℚ)] (omQ (-187 / 1000 : ℚ) (60881 / 8388608 : ℚ) (16631 / 1000000 : ℚ))) (3213 / 32000 : ℚ) (51 / 500 : ℚ) := by
+  refine polyNonneg_of_ints (D := (2432696320000000 : ℚ)) (zs := [97815162285783, -1800621364375]) (f := 0) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [omQ, a1Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring

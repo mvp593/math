@@ -991,7 +991,7 @@ section Terminal
 open CatalanMeasure.GenD.Signed.RouteI.IntervalNodesData CatalanMeasure.GenD.Signed.RouteI.ChordTableData
 
 /-- `σ` of the design (`sigmaC`). -/
-def sigQ : ℚ := 336400 / 1000000
+def sigQ : ℚ := 336304 / 1000000
 
 theorem cost_eq : 58 * costC = ((P58.n0 : ℕ) : ℝ) * ((c2Q : ℝ) + sigQ) := by
   norm_num [costC, sigmaC, c2Q, sigQ, P58]

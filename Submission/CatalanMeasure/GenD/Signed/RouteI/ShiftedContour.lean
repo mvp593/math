@@ -1,7 +1,7 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 module
 
-public import Submission.CatalanMeasure.GenD.Signed.RouteI.CellIntCert2
+public import Submission.CatalanMeasure.GenD.Signed.RouteI.CellIntCert4
 public import Submission.CatalanMeasure.GenD.Signed.RouteI.UnitIntCert
 
 @[expose] public section
@@ -51,7 +51,7 @@ private theorem frac_bound' {x y z a b c M : ℚ}
     (pow_pos hc 116))).2
   simpa [mul_assoc] using h
 
-private theorem cellInt_sound (i : ℕ) (hi : i < 8192) (h : checkCellInt i = true) :
+private theorem cellInt_sound (i : ℕ) (hi : i < 32768) (h : checkCellInt i = true) :
     checkCell i = true := by
   let d := boxNum i (2^40)
   let dq := boxNum i (2^38)
@@ -67,9 +67,9 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 8192) (h : checkCellInt i = tr
       ring
     rw [h₂]
     exact box_eq_num ((2:ℤ)^38) i
-  have hqnn (j : ℕ) (hj : j ≤ 8192) : (0:ℚ) ≤ q (1/4) (left j) := by
+  have hqnn (j : ℕ) (hj : j ≤ 32768) : (0:ℚ) ≤ q (1/4) (left j) := by
     dsimp only [q, left]
-    have hj1 : (j:ℚ) ≤ 8192 := by exact_mod_cast hj
+    have hj1 : (j:ℚ) ≤ 32768 := by exact_mod_cast hj
     have hj0 : (0:ℚ) ≤ (j:ℚ) := by positivity
     nlinarith [sq_nonneg ((1/4 : ℚ))]
   have hdqnn : (0:ℚ) ≤ dq := by
@@ -121,11 +121,11 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 8192) (h : checkCellInt i = tr
       exact hcast (List.range 106)
     · rw [Finset.prod_const, Finset.card_range]
   have hh : d^12 * ((List.range 106).map (pairNum i)).prod *
-      (max (625 * 2^80) dq)^116 ≤ (2560000 : ℤ)^4 * 22^192 * 5^552 * 2^18826 := by
+      (max (625 * 2^80) dq)^116 ≤ (2550500 : ℤ)^4 * 22^192 * 5^552 * 2^18826 := by
     exact of_decide_eq_true h
   have hq : (d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
       ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ)^116 ≤
-      (2560000 : ℚ)^4 * 22^192 * 5^552 * 2^18826 := by
+      (2550500 : ℚ)^4 * 22^192 * 5^552 * 2^18826 := by
     exact_mod_cast hh
   rw [checkCell, decide_eq_true_eq, hd, hp, hm]
   have heq1 : ((d : ℚ) / (625 * 2^80 : ℚ))^12 *
@@ -138,8 +138,8 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 8192) (h : checkCellInt i = tr
     field_simp
   rw [heq1]
   simp only [columnCap]
-  have heq2 : ((2560000 : ℚ))^4 * (22/25 : ℚ)^192 =
-      ((2560000 : ℚ)^4 * 22^192) / (5:ℚ)^384 := by
+  have heq2 : ((2550500 : ℚ))^4 * (22/25 : ℚ)^192 =
+      ((2550500 : ℚ)^4 * 22^192) / (5:ℚ)^384 := by
     have h25 : (25:ℚ)^192 = (5:ℚ)^384 := by
       rw [show (384:ℕ) = 2 * 192 by norm_num, pow_mul]
       norm_num
@@ -159,14 +159,14 @@ private theorem cellInt_sound (i : ℕ) (hi : i < 8192) (h : checkCellInt i = tr
   have := mul_le_mul_of_nonneg_right hq (show (0:ℚ) ≤ (5:ℚ)^384 by positivity)
   calc ((d : ℚ)^12 * (((List.range 106).map (pairNum i)).prod : ℚ) *
           ((max ((625 * 2^80 : ℤ)) dq : ℤ) : ℚ)^116) * (5:ℚ)^384
-      ≤ ((2560000 : ℚ)^4 * 22^192 * 5^552 * 2^18826) * (5:ℚ)^384 := this
-    _ = ((2560000 : ℚ)^4 * 22^192) * ((5:ℚ)^384 * ((5:ℚ)^552 * (2:ℚ)^18826)) := by ring
+      ≤ ((2550500 : ℚ)^4 * 22^192 * 5^552 * 2^18826) * (5:ℚ)^384 := this
+    _ = ((2550500 : ℚ)^4 * 22^192) * ((5:ℚ)^384 * ((5:ℚ)^552 * (2:ℚ)^18826)) := by ring
 
 
-theorem cells : (List.range 8192).all checkCell = true := by
+theorem cells : (List.range 32768).all checkCell = true := by
   apply List.all_eq_true.mpr
   intro i hi
-  exact cellInt_sound i (List.mem_range.mp hi) (cellInt_all8192 (List.mem_range.mp hi))
+  exact cellInt_sound i (List.mem_range.mp hi) (cellInt_all32768 (List.mem_range.mp hi))
 
 private theorem interval_factor {a b : ℝ} (hab : a < b) (z : ℂ) :
     Real.exp (2*(ivlGreen a b z + Real.log ((b-a)/4))) ≤
@@ -256,16 +256,16 @@ theorem circle {z : ℂ} (hz : ‖z‖ = 22/25) :
       (columnCap : ℝ)^4 * (22/25 : ℝ)^192 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
-  let x := (z.re*(25/22)+1)*4096
+  let x := (z.re*(25/22)+1)*16384
   have hx0 : 0 ≤ x := by dsimp [x]; linarith [hRe.1]
-  have hx128 : x ≤ 8192 := by dsimp [x]; linarith [hRe.2]
-  let i := min (Nat.floor x) 8191
-  have hi : i < 8192 := by dsimp [i]; omega
+  have hx128 : x ≤ 32768 := by dsimp [x]; linarith [hRe.2]
+  let i := min (Nat.floor x) 32767
+  have hi : i < 32768 := by dsimp [i]; omega
   have hil : (i : ℝ) ≤ x := le_trans (Nat.cast_le.mpr (min_le_left _ _)) (Nat.floor_le hx0)
   have hir : x ≤ (i : ℝ)+1 := by
-    by_cases hh : Nat.floor x ≤ 8191
+    by_cases hh : Nat.floor x ≤ 32767
     · simpa [i, min_eq_left hh] using (Nat.lt_floor_add_one x).le
-    · norm_num [i, min_eq_right (by omega : 8191 ≤ Nat.floor x)]
+    · norm_num [i, min_eq_right (by omega : 32767 ≤ Nat.floor x)]
       exact hx128
   have boxbound := circle_box hz i (by dsimp [left]; push_cast; dsimp [x] at hil; linarith)
     (by dsimp [left]; push_cast; dsimp [x] at hir; linarith)
