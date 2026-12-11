@@ -89,7 +89,7 @@ theorem chen_frozen_family_mean {k : ℕ} (Y : Finset (Fin k))
   apply integral_le_of_exponential_indicator_tail Integrable.of_finite (measurable_of_countable _)
     (by norm_num [d]) (by
       have hu : 0 ≤ (alpha : ℝ) := by norm_num [alpha, u]
-      have hbY : 0 ≤ (bY : ℝ) := by norm_num [bY, cub, u, w, v, rho]
+      have hbY : 0 ≤ (bY : ℝ) := by norm_num [bY, cub, u, w, v, rho, p, t]
       positivity)
   intro x hx
   rw [← add_assoc]
