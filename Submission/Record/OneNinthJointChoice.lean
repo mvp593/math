@@ -24,7 +24,7 @@ def OneNinthShortAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterC
   ∀ w, IsEligibleActualShortWord s.mesh
     (n := oneNinthSourceUniformCount s) (M := k / 2) (Ms := shortRunCodeScale k)
     (D := s.D) (k := k) (h₀ := 2 * k) (hn := oneNinthSourceUniformCount_pos s)
-    (1 / 2 : ℝ) w → o.color ∉ shortBad w (shortRunCodeScale k) (1 / 6553600 : ℝ)
+    (1 / 2 : ℝ) w → o.color ∉ shortBad w (shortRunCodeScale k) (1 / 13107200 : ℝ)
 
 /-- The existing affine and no-repeat families all use the same assignment. -/
 structure OneNinthJointAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
@@ -42,7 +42,7 @@ structure OneNinthJointAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinth
       ξ ∉ SparsePerturbation.targetEvent (fun j => (o.color (w j), key j)) target
   noRepeat : ∀ b : Bool,
     ξ ∉ ((oneNinthNoRepeatRichSignatures s o (oneNinthSourceUniformCount_pos s)
-      (2047997 / 4096000) b).biUnion fun σ => SparsePerturbation.targetEvent σ b)
+      (2047997499 / 4096000000) b).biUnion fun σ => SparsePerturbation.targetEvent σ b)
 
 /-- Reserve a quarter of the Bernoulli mass for an additional bad-event
 family. Avoid it with the same assignment as the existing families, for
@@ -50,7 +50,7 @@ any outer coloring satisfying the short-word condition. -/
 theorem eventually_oneNinth_joint_ambient_choice_with_extra :
     ∀ᶠ k : ℕ in atTop, ∀ (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s),
       OneNinthShortAvoids s o → ∀ extraEvents : Finset (OneNinthAmbientAssignment s),
-      prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ))) extraEvents ≤ 1 / 4 →
+      prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ))) extraEvents ≤ 1 / 4 →
       ∃ ξ : OneNinthAmbientAssignment s, OneNinthJointAvoids s o ξ ∧ ξ ∉ extraEvents := by
   have hbudget := eventually_oneNinth_actual_low_high_budget
   have hnoRepeatProb := eventually_oneNinth_noRepeat_rich_union_probability_lt_one
@@ -58,7 +58,7 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
   have hscaleEvent := OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k
   have hmarginEvent := eventually_oneNinth_globalRunCode_period_margin
   have hlarge := Scaling.eventually_le_nat_rpow
-    (t := 2048003 / 4096000) (by norm_num) 16
+    (t := 2048002501 / 4096000000) (by norm_num) 16
   filter_upwards [hbudget, hnoRepeatProb, hlow, hscaleEvent, hmarginEvent,
       hlarge, Filter.eventually_ge_atTop (40000 : ℕ)]
     with k hbudget hnoRepeatProb hlow hscale hmargin hlarge hk
@@ -70,12 +70,12 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
   let keyWords := oneNinthGlobalRunCodeKeyWords k s
   let lowEvents := runCodePositionFlipPeriodFamily (H := 2 * k)
     (M := shortRunCodeScale k) keyWords false
-  let noRepeatFalse := (oneNinthNoRepeatRichSignatures s o hn (2047997 / 4096000) false).biUnion
+  let noRepeatFalse := (oneNinthNoRepeatRichSignatures s o hn (2047997499 / 4096000000) false).biUnion
     fun σ => SparsePerturbation.targetEvent σ false
-  let noRepeatTrue := (oneNinthNoRepeatRichSignatures s o hn (2047997 / 4096000) true).biUnion
+  let noRepeatTrue := (oneNinthNoRepeatRichSignatures s o hn (2047997499 / 4096000000) true).biUnion
     fun σ => SparsePerturbation.targetEvent σ true
   let noRepeatEvents := noRepeatFalse ∪ noRepeatTrue
-  let p : ℝ := 2 * (k : ℝ) ^ (-2047997 / 4096000 : ℝ)
+  let p : ℝ := 2 * (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ)
   have hp0 : 0 ≤ p := by dsimp [p]; positivity
   have hpHalf : p ≤ 1 / 2 := (hmargin s).2.1
   have hp1 : p ≤ 1 := hpHalf.trans (by norm_num)
@@ -109,16 +109,16 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
     exact Finset.card_pos.mpr ⟨_, o.word_mem 0 1⟩
   have hrichBudgetStrict := (hbudget s words hwordpos o.card_le).2.2
   -- Reserve a quarter for the new family without spending the no-repeat budget.
-  have hpow : (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * k =
-      (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by
+  have hpow : (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * k =
+      (k : ℝ) ^ (2048002501 / 4096000000 : ℝ) := by
     have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
     calc
-      _ = (k : ℝ) ^ (-2047997 / 4096000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = (k : ℝ) ^ ((-2047997 / 4096000 : ℝ) + 1) := by rw [Real.rpow_add hkpos]
+      _ = (k : ℝ) ^ (-2047997499 / 4096000000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = (k : ℝ) ^ ((-2047997499 / 4096000000 : ℝ) + 1) := by rw [Real.rpow_add hkpos]
       _ = _ := by norm_num
   have hlowSmall : Real.exp (-p * k / 8) < 1 / 8 := by
     have harg : (4 : ℝ) ≤ p * k / 8 := by
-      have hl : (16 : ℝ) ≤ (k : ℝ) ^ (2048003 / 4096000 : ℝ) := by simpa using hlarge
+      have hl : (16 : ℝ) ≤ (k : ℝ) ^ (2048002501 / 4096000000 : ℝ) := by simpa using hlarge
       dsimp [p]
       nlinarith only [hpow, hl]
     have hlog : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
@@ -256,11 +256,11 @@ theorem eventually_oneNinth_joint_ambient_choice :
                 (fun j : Fin k => (o.color (w j), key j)) target) ∧
           ξ ∉ ((oneNinthNoRepeatRichSignatures s o (by
             have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047997 / 4096000) false).biUnion
+            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047997499 / 4096000000) false).biUnion
               fun σ => SparsePerturbation.targetEvent σ false) ∧
           ξ ∉ ((oneNinthNoRepeatRichSignatures s o (by
             have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047997 / 4096000) true).biUnion
+            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047997499 / 4096000000) true).biUnion
               fun σ => SparsePerturbation.targetEvent σ true) ∧
           (∀ a d : CyclicGroup s.q s.D,
             (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
@@ -679,7 +679,7 @@ theorem eventually_oneNinth_joint_ambient_choice_noRepeat_mismatch :
               (oneNinthProgressionSignature s o (by
                 have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
                 exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) a d j).2 = key).card ≤ 1) →
-            (∀ b : Bool, (2047997 / 4096000 : ℝ) * (k : ℝ) ≤
+            (∀ b : Bool, (2047997499 / 4096000000 : ℝ) * (k : ℝ) ≤
               (SparsePerturbation.oppositePositions
                 (oneNinthProgressionSignature s o (by
                   have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
@@ -716,15 +716,15 @@ theorem oneNinth_joint_noRepeat_assignment_mismatch
     (hU : 0 < oneNinthSourceUniformCount s)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool)
-    (hfalse : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047997 / 4096000) false).biUnion
+    (hfalse : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047997499 / 4096000000) false).biUnion
       fun σ => SparsePerturbation.targetEvent σ false)
-    (htrue : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047997 / 4096000) true).biUnion
+    (htrue : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047997499 / 4096000000) true).biUnion
       fun σ => SparsePerturbation.targetEvent σ true)
     (a d : CyclicGroup s.q s.D)
     (hmult : ∀ key,
       (Finset.univ.filter fun j : Fin k =>
         (oneNinthProgressionSignature s o hU a d j).2 = key).card ≤ 1)
-    (hrich : ∀ b : Bool, (2047997 / 4096000 : ℝ) * (k : ℝ) ≤
+    (hrich : ∀ b : Bool, (2047997499 / 4096000000 : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions
         (oneNinthProgressionSignature s o hU a d) b).card) :
     ∀ b : Bool, ∃ j, Bool.xor

@@ -390,7 +390,7 @@ theorem eventually_mesh_actual_keyWord_entropy :
       Real.log (((CyclicColoring.affineProgressions s.q s.D dilation k).image
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D dilation
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (20971441782829 / 20971520000000 + 8 * (1 / 6553600 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+        (4194290400467055001 / 4194304000000000000 + 8 * (1 / 13107200 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_oneNinth_actual_keyWord_entropy,
       OneNinthPrimeScale.eventually_dimension_le_k,
@@ -521,7 +521,7 @@ theorem eventually_actual_keyWord_entropy_dilation_one :
       Real.log (((CyclicColoring.affineProgressions s.q s.D 1 k).image
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D 1
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (20971441782829 / 20971520000000 + 8 * (1 / 6553600 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+        (4194290400467055001 / 4194304000000000000 + 8 * (1 / 13107200 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_mesh_actual_keyWord_entropy] with k hent
   intro s
@@ -535,7 +535,7 @@ theorem eventually_actual_keyWord_entropy_source_dilation :
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D
           (OAI.QuantitativeVanDerWaerden.dilation (s.D ^ 2) k)
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (20971441782829 / 20971520000000 + 8 * (1 / 6553600 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+        (4194290400467055001 / 4194304000000000000 + 8 * (1 / 13107200 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_mesh_actual_keyWord_entropy, eventually_dimension_sq_lt_k]
     with k hent hD2
@@ -551,7 +551,7 @@ theorem eventually_actual_keyWord_entropy_runCode_dilation :
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D
           (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (20971441782829 / 20971520000000 + 8 * (1 / 6553600 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
+        (4194290400467055001 / 4194304000000000000 + 8 * (1 / 13107200 : ℝ)) * (k : ℝ) ^ (819201 / 1638400 : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_mesh_actual_keyWord_entropy,
       eventually_shortRunCodeScale_lt_k] with k hent hscale
