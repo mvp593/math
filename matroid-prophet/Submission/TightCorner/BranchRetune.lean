@@ -67,10 +67,10 @@ def exactImprovedRatio : ℚ :=
 /-- The claimed ratio: the 12-significant-digit decimal 7.746465245e-10,
 in particular a short rational (12-digit numerator). It is ≤ the exact
 16777216-phase weighted coefficient `exactImprovedRatio` (proved below by monotonicity from the
-139.42 anchor, never by expanding B), and > the
+139.4211 anchor, never by expanding B), and > the
 previously published ratios. This short constant — not an expansion — is
 what the main theorem and `Race.bound` state, so editing it breaks the proof. -/
-def improvedRatio : ℚ := 51648594399 / 50000000000000000000
+def improvedRatio : ℚ := 1614021157 / 1562500000000000000
 
 theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRatio := by
   set E : ℚ := branchProbTotal with hEdef
@@ -92,7 +92,7 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
     have ht1' : ((1:ℚ) - t) ≠ 0 := ne_of_gt ht1
     have hθ1' : ((theta:ℚ) - 1) ≠ 0 := ne_of_gt hθ1pos
     field_simp [hz1, ht1', hθ1']
-  have hmono : ∀ x y : ℚ, 13942 / 100 ≤ x → x ≤ y →
+  have hmono : ∀ x y : ℚ, 1394211 / 10000 ≤ x → x ≤ y →
       coeff x * (((1 - x⁻¹) / (theta - 1) - E) / ((1 - t) * ((1 - x⁻¹) / (theta - 1)))) ≤
       coeff y * (((1 - y⁻¹) / (theta - 1) - E) / ((1 - t) * ((1 - y⁻¹) / (theta - 1)))) := by
     intro x y hx hxy
@@ -104,8 +104,8 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
       have hinv : y⁻¹ ≤ x⁻¹ := inv_anti₀ (lt_trans zero_lt_one hx1) hxy
       exact div_le_div_of_nonneg_right (by linarith) hθ1pos.le
     have hcoeff : coeff x ≤ coeff y :=
-      coeff_strictMono.monotoneOn (le_trans (by norm_num : (139:ℚ) ≤ 13942/100) hx)
-        (le_trans (by norm_num : (139:ℚ) ≤ 13942/100) (le_trans hx hxy)) hxy
+      coeff_strictMono.monotoneOn (le_trans (by norm_num : (139:ℚ) ≤ 1394211/10000) hx)
+        (le_trans (by norm_num : (139:ℚ) ≤ 1394211/10000) (le_trans hx hxy)) hxy
     have hc0 : (0 : ℚ) ≤ coeff x := by
       have h139x : (139:ℚ) ≤ x := le_trans (by norm_num) hx
       have hs : (0 : ℚ) < slack x := slack_139_pos.trans_le
@@ -124,7 +124,7 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
       linarith
     have hfac0 : (0 : ℚ) ≤ (1 - E / ((1 - x⁻¹) / (theta - 1))) / (1 - t) := by
       have hpfx2000 : (2000000 : ℚ) ≤ (1 - x⁻¹) / (theta - 1) := by
-        have hinv : x⁻¹ ≤ (13942 / 100 : ℚ)⁻¹ := inv_anti₀ (by norm_num) hx
+        have hinv : x⁻¹ ≤ (1394211 / 10000 : ℚ)⁻¹ := inv_anti₀ (by norm_num) hx
         have hθ : theta - 1 = (79 : ℚ) / 268435456 := by norm_num [theta]
         rw [hθ]
         rw [le_div_iff₀ (by norm_num : (0:ℚ) < 79 / 268435456)]
@@ -139,16 +139,16 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
       exact div_nonneg h2 ht1.le
     rw [hphi x hx1, hphi y hy1]
     exact mul_le_mul hcoeff hfac hfac0 (le_trans hc0 hcoeff)
-  have hanchor : (51648594399 : ℚ) / 50000000000000000000 ≤
-      coeff (13942 / 100) * (((1 - (13942 / 100 : ℚ)⁻¹) / (theta - 1) - E) /
-        ((1 - t) * ((1 - (13942 / 100 : ℚ)⁻¹) / (theta - 1)))) := by
+  have hanchor : (1614021157 : ℚ) / 1562500000000000000 ≤
+      coeff (1394211 / 10000) * (((1 - (1394211 / 10000 : ℚ)⁻¹) / (theta - 1) - E) /
+        ((1 - t) * ((1 - (1394211 / 10000 : ℚ)⁻¹) / (theta - 1)))) := by
     unfold coeff slack loss gamma epsilon bY
     rw [hEdef]
     norm_num [h, phases, K, nu, improvedBranchProb, improvedBranchCut, branchPhaseCut, t, theta, kappa, rho, mu, u, w, v, d, branchProbTotal, alpha, cub, p]
   refine le_trans hanchor ?_
   unfold exactImprovedRatio recordRatio
   rw [← hEdef]
-  exact hmono (13942 / 100) B (le_refl _) base_gt_13942.le
+  exact hmono (1394211 / 10000) B (le_refl _) base_gt_1394211.le
 
 theorem recordRatio_lt_exactImprovedRatio : recordRatio < exactImprovedRatio := by
   have hp : 0 < recordRatio := lt_trans (by positivity) recordRatio_gt_legacySharp
