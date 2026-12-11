@@ -1,6 +1,6 @@
 # Lean proof of the Sidorenko residual bound at 28
 
-For the 35-vertex, 66-edge Sidorenko counterexample, the sequential remainder satisfies $R\le28d$. For positive defect, the residual exponent satisfies $-Dd+R\le-D+26$ at $D\ge28$ (the combined model, which lets the positional cap at a pair subtract the double defects already placed on earlier pairs, the refinement $R\le28d-2$), $-Dd+R\le-D+20$ at $D\ge29$, and $-Dd+R\le-D+17$ at $D\ge30$ (from the offset refinement $R\le30d-13$). Thus the same-constant formulation $-Dd+R\le-D+C$ for $D\ge C$ improves from $C=29$ to $C=28$. The first even $D$ for this counting step is 28. [Race page](https://bigospeedrun.com/other/sidorenko)
+For the 35-vertex, 66-edge Sidorenko counterexample, the sequential remainder satisfies $R\le28d$. For positive defect, the residual exponent satisfies $-Dd+R\le-D+24$ at $D\ge28$ (the combined model, which lets the positional cap at a pair subtract the double defects already placed on earlier pairs, the refinement $R\le28d-4$; the last two pairs are ordered $(6,7)$ before $(5,7)$), $-Dd+R\le-D+20$ at $D\ge29$, and $-Dd+R\le-D+17$ at $D\ge30$ (from the offset refinement $R\le30d-13$). Thus the same-constant formulation $-Dd+R\le-D+C$ for $D\ge C$ improves from $C=29$ to $C=28$. The first even $D$ for this counting step is 28. [Race page](https://bigospeedrun.com/other/sidorenko)
 
 ## Proof
 
@@ -12,7 +12,7 @@ For a pair with exactly one double-defect slot, the budget allows one unit for t
 
 - [`placed_arun_remainder_identity`](Sidorenko/ResidualBridge.lean) expresses Arun's remainder in terms of the sequential ranks.
 - [`placed_residual_constant_28`](Sidorenko/ResidualBridge.lean) proves $R\le28d$.
-- [`placed_nondirect_exponent_transfer_26`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+26$ for $D\ge28$ and $d\ge1$, via $R\le28d-2$ (`combined_arithmetic` in [Certificate](Sidorenko/Certificate.lean), with its own branch-and-bound checker for the combined value $\min\{v_e,\max(0,v_e+2i-p-q)\}$ where $p$ is the number of double defects on earlier pairs).
+- [`placed_nondirect_exponent_transfer_24`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+24$ for $D\ge28$ and $d\ge1$, via $R\le28d-4$ (`exponent_transfer_26` also gives the weaker $-D+26$ corollary). (`combined_arithmetic` in [Certificate](Sidorenko/Certificate.lean), with its own branch-and-bound checker for the combined value $\min\{v_e,\max(0,v_e+2i-p-q)\}$ where $p$ is the number of double defects on earlier pairs).
 - [`placed_nondirect_exponent_transfer_27`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+27$ for $D\ge28$ and $d\ge1$.
 - [`placed_nondirect_exponent_transfer_20`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+20$ for $D\ge29$ and $d\ge1$.
 - [`placed_nondirect_exponent_transfer_17`](Sidorenko/ResidualBridge.lean) proves $-Dd+R\le-D+17$ for $D\ge30$ and $d\ge1$, via $R\le30d-13$ (`positional_arithmetic30` in [Certificate](Sidorenko/Certificate.lean), with its own branch-and-bound budget).

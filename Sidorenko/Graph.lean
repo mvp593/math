@@ -43,7 +43,7 @@ theorem separation_eq : sortedPairs.map (separationNumerator cuts) =
 def allowed : List Pair := [
   (1,3), (1,9), (3,11), (1,7), (1,10), (1,12), (3,4), (3,10), (4,9), (4,11), (6,11),
   (8,9), (8,11), (9,12), (10,11), (0,9), (0,3), (5,11), (2,9), (0,1), (2,3),
-  (7,10), (2,4), (8,12), (6,12), (6,8), (5,7), (6,7)]
+  (7,10), (2,4), (8,12), (6,12), (6,8), (6,7), (5,7)]
 
 theorem allowed_perm : allowed.Perm
     (sortedPairs.filter (fun e => separationNumerator cuts e == 1)) := by decide
