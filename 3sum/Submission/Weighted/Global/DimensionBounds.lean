@@ -9,8 +9,8 @@ noncomputable section
 namespace ThreeSum.WeightedGlobalDimensionBounds
 open TernaryJointType WeightedGlobalLocalParameters WeightedGlobalBank WeightedGlobalParameters
 
-def bankCut (m j : ℕ) : ℕ := 83713594769100206251*j*m
-def queryDeficit (m j : ℕ) : ℕ := 5523237703248891695*j*m+2739
+def bankCut (m j : ℕ) : ℕ := 83713594769100206372*j*m
+def queryDeficit (m j : ℕ) : ℕ := 5523237703248891574*j*m+2739
 def bankSize (m j : ℕ) : ℕ := (bank (fixedLength (j*m)) (bankCut m j)).card
 
 theorem cut_schedule (m j : ℕ) : bankCut m j=WeightedSchedule.bankCut (j*m) := by
