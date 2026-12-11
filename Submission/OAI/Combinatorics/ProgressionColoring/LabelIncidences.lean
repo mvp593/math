@@ -107,6 +107,17 @@ theorem card_anchoredIncidences_polynomial_le_100000 {D h : ℕ} {U : Type uU} {
   (card_anchoredIncidences_le firstS secondS hfirst hsecond).trans
     (anchored_polynomial_estimate_100000 D h hD hh)
 
+theorem card_anchoredIncidences_polynomial_le_1000000 {D h : ℕ} {U : Type uU} {V : Type uV}
+    (hD : 0 < D) (hh : 0 < h)
+    (firstS : (Fin D → Fin h) → Fin h → Fin D → Finset (Fin h → U))
+    (secondS : (Fin D → Fin h) → Fin h → Fin D → Finset (Fin h → Option V))
+    (hfirst : ∀ t z i, (firstS t z i).card ≤ 16 * (16000004 * D * h + 1) ^ 6)
+    (hsecond : ∀ t z i, (secondS t z i).card ≤ 16 * (16000004 * D * h + 1) ^ 6) :
+    (anchoredIncidences firstS secondS).card ≤ (16000005 * D * h) ^ (14 * D) :=
+  (card_anchoredIncidences_le firstS secondS hfirst hsecond).trans
+    (anchored_polynomial_estimate_1000000 D h hD hh)
+
+
 end QuantitativeVanDerWaerden
 
 end OAI
