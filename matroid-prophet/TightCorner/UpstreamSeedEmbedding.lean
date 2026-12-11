@@ -16,8 +16,8 @@ noncomputable def recordSourceSeed {n : ℕ} (r : RecordSeed n) : Seed (mainSeed
   encodeMainSeed
     ( (fun e => recordMaxBit r e),
       (fun e => decide (recordBitCode (recordDBits r e) < 64)),
-      (fun e => decide (recordBitCode (recordCBits r e) < 23)),
-      (fun e => decide (recordBitCode (recordTBits r e) < 23)),
+      (fun e => decide (recordBitCode (recordCBits r e) < 46)),
+      (fun e => decide (recordBitCode (recordTBits r e) < 46)),
       (fun j => if j.val = 0 then decide (recordBitCode (recordBranchBits r) < 2 ^ 17)
         else recordParityBit r) )
 
@@ -27,8 +27,8 @@ theorem recordSourceSeed_masks {n : ℕ} (r : RecordSeed n) :
     mainMasks (recordSourceSeed r) =
       ⟨seedSet (fun e => recordMaxBit r e),
        seedSet (fun e => decide (recordBitCode (recordDBits r e) < 64)),
-       seedSet (fun e => decide (recordBitCode (recordCBits r e) < 23)),
-       seedSet (fun e => decide (recordBitCode (recordTBits r e) < 23)),
+       seedSet (fun e => decide (recordBitCode (recordCBits r e) < 46)),
+       seedSet (fun e => decide (recordBitCode (recordTBits r e) < 46)),
        recordParityBit r⟩ := by
   rw [recordSourceSeed, mainMasks_encodeMainSeed]
   simp [recordParityBit]
@@ -56,10 +56,10 @@ theorem recordSourceSeed_local_coin_marginals (n : ℕ) (e : Fin (n + 1)) :
       ∂recordFairSeedMeasure (n + 1)) = 1 / 2 ∧
     (∫ r, if recordBitCode (recordDBits (recordSeedEquiv (n + 1) r) e) < 64
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = 1 / 4 ∧
-    (∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 23
-      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (23 : ℝ) / 262144 ∧
-    (∫ r, if recordBitCode (recordTBits (recordSeedEquiv (n + 1) r) e) < 23
-      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (23 : ℝ) / 262144 := by
+    (∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46
+      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (46 : ℝ) / 262144 ∧
+    (∫ r, if recordBitCode (recordTBits (recordSeedEquiv (n + 1) r) e) < 46
+      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (46 : ℝ) / 262144 := by
   have hHcard : (Fintype.card {x : RecordLocalSeed // x.1 = true} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) = 1 / 2 := by
     let γ : Type := (Fin 2 → Bool) × ((Fin 8 → Bool) ×
@@ -90,44 +90,44 @@ theorem recordSourceSeed_local_coin_marginals (n : ℕ) (e : Fin (n + 1)) :
 local block, with their exact product probability under the fair record seed. -/
 theorem recordSourceSeed_local_DC_joint_probability (n : ℕ) (e : Fin (n + 1)) :
     (∫ r, if recordBitCode (recordDBits (recordSeedEquiv (n + 1) r) e) < 64 ∧
-      recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 23
+      recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) =
-        (1 / 4 : ℝ) * ((23 : ℝ) / 262144) := by
+        (1 / 4 : ℝ) * ((46 : ℝ) / 262144) := by
   have hcard : (Fintype.card {x : RecordLocalSeed //
       recordBitCode (recordLocalDCTranspose x).1 < 64 ∧
-      recordBitCode (recordLocalDCTranspose x).2.1 < 23} : ℝ) /
+      recordBitCode (recordLocalDCTranspose x).2.1 < 46} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        (1 / 4 : ℝ) * ((23 : ℝ) / 262144) := by
+        (1 / 4 : ℝ) * ((46 : ℝ) / 262144) := by
     rw [recordLocal_two_transposed_threshold_probability
       recordLocalDCTranspose 64 23 (by norm_num) (by norm_num)]
     norm_num
   have h := recordFairSeed_each_local_event_probability n e
     (fun x : RecordLocalSeed =>
       recordBitCode (recordLocalDCTranspose x).1 < 64 ∧
-      recordBitCode (recordLocalDCTranspose x).2.1 < 23)
-    ((1 / 4 : ℝ) * ((23 : ℝ) / 262144)) hcard
+      recordBitCode (recordLocalDCTranspose x).2.1 < 46)
+    ((1 / 4 : ℝ) * ((46 : ℝ) / 262144)) hcard
   exact h
 
 /-- Across all labels, the projected D/C threshold events factor with the exact product
 rate. This handles a useful family of events but is not the full law of the projected seed. -/
 theorem recordSourceSeed_all_local_DC_joint_probability (n : ℕ) :
     (∫ r, if (∀ e, recordBitCode (recordDBits (recordSeedEquiv n r) e) < 64 ∧
-        recordBitCode (recordCBits (recordSeedEquiv n r) e) < 23)
+        recordBitCode (recordCBits (recordSeedEquiv n r) e) < 46)
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-        ((1 / 4 : ℝ) * ((23 : ℝ) / 262144)) ^ n := by
+        ((1 / 4 : ℝ) * ((46 : ℝ) / 262144)) ^ n := by
   have hcard : (Fintype.card {x : RecordLocalSeed //
       recordBitCode (recordLocalDCTranspose x).1 < 64 ∧
-      recordBitCode (recordLocalDCTranspose x).2.1 < 23} : ℝ) /
+      recordBitCode (recordLocalDCTranspose x).2.1 < 46} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        (1 / 4 : ℝ) * ((23 : ℝ) / 262144) := by
+        (1 / 4 : ℝ) * ((46 : ℝ) / 262144) := by
     rw [recordLocal_two_transposed_threshold_probability
       recordLocalDCTranspose 64 23 (by norm_num) (by norm_num)]
     norm_num
   exact recordFairSeed_all_local_predicate_probability n
     (fun x : RecordLocalSeed =>
       recordBitCode (recordLocalDCTranspose x).1 < 64 ∧
-      recordBitCode (recordLocalDCTranspose x).2.1 < 23)
-    ((1 / 4 : ℝ) * ((23 : ℝ) / 262144)) hcard
+      recordBitCode (recordLocalDCTranspose x).2.1 < 46)
+    ((1 / 4 : ℝ) * ((46 : ℝ) / 262144)) hcard
 
 
 /-- The half-threshold chosen for the projected shared branch coordinate has exact fair
@@ -161,21 +161,21 @@ theorem sourceSeed_C_marginal (n : ℕ) (e : Fin n) :
 record-layout threshold count. -/
 theorem recordProjection_C_marginal (n : ℕ) (e : Fin (n + 1)) :
     (∫ r, if e ∈ (mainMasks (recordSourceSeed (recordSeedEquiv (n + 1) r))).C
-      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (23 : ℝ) / 262144 := by
+      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (46 : ℝ) / 262144 := by
   have heq : ∀ r : Seed (47 * (n + 1) + 27),
       (if e ∈ (mainMasks (recordSourceSeed (recordSeedEquiv (n + 1) r))).C
         then (1 : ℝ) else 0) =
-      (if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 23
+      (if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46
         then (1 : ℝ) else 0) := by
     intro r
     rw [recordSourceSeed_masks]
     simp [seedSet]
   calc
-    _ = ∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 23
+    _ = ∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46
         then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1) := by
       apply MeasureTheory.integral_congr_ae
       exact Filter.Eventually.of_forall heq
-    _ = (23 : ℝ) / 262144 := recordFairSeed_each_local_c_threshold_probability n e
+    _ = (46 : ℝ) / 262144 := recordFairSeed_each_local_c_threshold_probability n e
 
 /-- Thus the projection's C-mask marginal differs from that of the upstream source law; in
 particular, the projected seed law cannot equal `sourceSeedLaw`. -/
@@ -210,7 +210,7 @@ theorem recordSourceSeed_map_ne_sourceSeedLaw (n : ℕ) :
 older upstream algorithm's thinning rate. This prevents treating the projection as a
 law-preserving embedding of that algorithm. -/
 theorem recordSourceSeed_C_rate_ne_upstream :
-    (23 : ℝ) / 262144 ≠ sourceCoinProbability ⟨2, by omega⟩ := by
+    (46 : ℝ) / 262144 ≠ sourceCoinProbability ⟨2, by omega⟩ := by
   norm_num [sourceCoinProbability, thinningRate]
 
 

@@ -38,19 +38,19 @@ subtracted before thinning the eligible set. -/
 theorem chen_group_final_lower (y size higher zfull final cost : ℝ)
     (h22 : ((gamma : ℝ) * y - (epsilon : ℝ) * size - (a0 : ℝ)) / (K : ℝ) ≤ zfull)
     (h26 : (t : ℝ) * (zfull - cost) ≤ final)
-    (hcost : cost ≤ (t : ℝ) * size / 2 + ((t : ℝ) + (rho : ℝ) / (kappa : ℝ)) * higher) :
+    (hcost : cost ≤ ((t : ℝ) / 2) * size + ((t : ℝ) / 2 + (rho : ℝ) / (kappa : ℝ)) * higher) :
     (t : ℝ) / (K : ℝ) * ((gamma : ℝ) * y - ((epsilon : ℝ) + (K : ℝ) * (t : ℝ) / 2) * size -
-      ((K : ℝ) * (t : ℝ) + (K : ℝ) * (rho : ℝ) / (kappa : ℝ)) * higher - (a0 : ℝ)) ≤ final := by
+      ((K : ℝ) * (t : ℝ) / 2 + (K : ℝ) * (rho : ℝ) / (kappa : ℝ)) * higher - (a0 : ℝ)) ≤ final := by
   have ht : 0 ≤ (t : ℝ) := by norm_num [t]
   have ht22 := mul_le_mul_of_nonneg_left h22 ht
   have htc := mul_le_mul_of_nonneg_left hcost ht
   have hK : (K : ℝ) * (K : ℝ)⁻¹ = 1 := mul_inv_cancel₀ realK_pos_group.ne'
   calc
     _ = (t : ℝ) * ((((gamma : ℝ) * y - (epsilon : ℝ) * size - (a0 : ℝ)) / (K : ℝ)) -
-        ((t : ℝ) * size / 2 + ((t : ℝ) + (rho : ℝ) / (kappa : ℝ)) * higher)) := by
+        (((t : ℝ) / 2) * size + ((t : ℝ) / 2 + (rho : ℝ) / (kappa : ℝ)) * higher)) := by
       simp only [div_eq_mul_inv]
-      linear_combination -((t : ℝ) * (t : ℝ) * size / 2 +
-        (t : ℝ) * ((t : ℝ) + (rho : ℝ) * (kappa : ℝ)⁻¹) * higher) * hK
+      linear_combination -((t : ℝ) * ((t : ℝ) / 2) * size +
+        (t : ℝ) * ((t : ℝ) / 2 + (rho : ℝ) * (kappa : ℝ)⁻¹) * higher) * hK
     _ ≤ _ := by linear_combination ht22 + htc + h26
 
 end TightCorner

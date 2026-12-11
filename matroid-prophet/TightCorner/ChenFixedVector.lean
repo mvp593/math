@@ -55,8 +55,8 @@ private theorem scaled_round_eq_phase (q : ℕ) (x : ℝ) :
 private noncomputable def decodeMain {n : ℕ} (x : ChenMainDraw n) : MainMasks n :=
   ⟨localMask (fun _ b => b 0 = false ∨ b 1 = false) x.1,
     localMask (fun _ b => recordBitCode b < 93) x.2.1,
-    localMask (fun _ b => recordBitCode b < 23) x.2.2.1,
-    localMask (fun _ b => recordBitCode b < 23) x.2.2.2.1, x.2.2.2.2⟩
+    localMask (fun _ b => recordBitCode b < 46) x.2.2.1,
+    localMask (fun _ b => recordBitCode b < 46) x.2.2.2.1, x.2.2.2.2⟩
 
 private theorem masks_mainDraw {n : ℕ} (r : RecordSeed n) : masks r = decodeMain (mainDraw r) := by
   simp only [masks, decodeMain, mainDraw, recordHMask_local, recordDMask_local,

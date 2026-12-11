@@ -16,7 +16,7 @@ def improvedBranchCut : ℕ := 1
 def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 2
 
 /-- Phases whose branch coin is active. -/
-def branchPhaseCut : ℕ := 405
+def branchPhaseCut : ℕ := 810
 
 noncomputable def branchProb {n : ℕ} (r : RecordSeed n) : ℚ :=
   if recordPhaseCode r < branchPhaseCut then improvedBranchProb else 0
@@ -129,7 +129,7 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
         rw [hθ]
         rw [le_div_iff₀ (by norm_num : (0:ℚ) < 79 / 268435456)]
         nlinarith [hinv]
-      have hEle : E = 405 / 4 := by
+      have hEle : E = 810 / 4 := by
         rw [hEdef]; norm_num [branchProbTotal, improvedBranchProb, improvedBranchCut, branchPhaseCut]
       have h1 : E / ((1 - x⁻¹) / (theta - 1)) ≤ 1 := by
         rw [div_le_one hpfx]
@@ -160,21 +160,21 @@ theorem recordRatio_lt_exactImprovedRatio : recordRatio < exactImprovedRatio := 
     nlinarith [hinv]
   have hfactor : (1 : ℚ) < (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
       ((1 - t) * ((1 - B⁻¹) / (theta - 1)))) := by
-    have hE : branchProbTotal = (405 : ℚ) / 4 := by
+    have hE : branchProbTotal = (810 : ℚ) / 4 := by
       norm_num [branchProbTotal, improvedBranchProb, improvedBranchCut, branchPhaseCut]
-    have ht1 : (1 : ℚ) - t = 262121 / 262144 := by norm_num [t]
-    rw [hE, ht1, lt_div_iff₀ (by positivity : (0 : ℚ) < (262121 / 262144 : ℚ) * ((1 - B⁻¹) / (theta - 1)))]
+    have ht1 : (1 : ℚ) - t = 262098 / 262144 := by norm_num [t]
+    rw [hE, ht1, lt_div_iff₀ (by positivity : (0 : ℚ) < (262098 / 262144 : ℚ) * ((1 - B⁻¹) / (theta - 1)))]
     have hX : (0 : ℚ) < (1 - B⁻¹) / (theta - 1) := by linarith [hpf_big]
-    have hmul := mul_pos (show (0:ℚ) < 23 / 262144 by norm_num) hX
+    have hmul := mul_pos (show (0:ℚ) < 46 / 262144 by norm_num) hX
     have h400 : (2000000 : ℚ) ≤ (1 - B⁻¹) / (theta - 1) := hpf_big.le
-    have hscaled := mul_le_mul_of_nonneg_left h400 (show (0:ℚ) ≤ 23 / 262144 by norm_num)
+    have hscaled := mul_le_mul_of_nonneg_left h400 (show (0:ℚ) ≤ 46 / 262144 by norm_num)
     nlinarith [hmul, hscaled]
   unfold exactImprovedRatio
   calc recordRatio = recordRatio * 1 := (mul_one _).symm
     _ < recordRatio * (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
         ((1 - t) * ((1 - B⁻¹) / (theta - 1)))) := mul_lt_mul_of_pos_left hfactor hp
 
-theorem previousRatio_lt_improvedRatio : (129087296513 : ℚ) / 250000000000000000000 < improvedRatio := by
+theorem previousRatio_lt_improvedRatio : (258267698409 : ℚ) / 500000000000000000000 < improvedRatio := by
   unfold improvedRatio
   norm_num
 
@@ -184,7 +184,7 @@ theorem improved_branch_cancels_rat :
   decide +kernel
 
 /-- Weighted cancellation: total deficit over all phases is paid by the
-total branch probability `branchProbTotal = 405/4`. -/
+total branch probability `branchProbTotal = 810/4`. -/
 theorem weighted_branch_cancels_rat :
     (t * (gamma * (kappa : ℚ) + a0) / K) * (theta / (theta - 1)) ≤
       branchProbTotal / 4 := by

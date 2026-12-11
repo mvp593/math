@@ -47,8 +47,8 @@ private theorem group_nested_masks {n : ℕ}
       uniformAverage (fun c : Fin n → Fin 18 → Bool =>
         uniformAverage (fun r : Fin n → Fin 18 → Bool =>
           g (localMask (fun _ b => recordBitCode b < 93) d)
-            (localMask (fun _ b => recordBitCode b < 23) c)
-            (localMask (fun _ b => recordBitCode b < 23) r)))) =
+            (localMask (fun _ b => recordBitCode b < 46) c)
+            (localMask (fun _ b => recordBitCode b < 46) r)))) =
     bitsExpectation (fun _ => (rho : ℝ)) univ (fun D =>
       bitsExpectation (fun _ => (t : ℝ)) univ (fun C =>
         bitsExpectation (fun _ => (t : ℝ)) univ (g D C))) := by
@@ -60,12 +60,12 @@ private theorem group_nested_masks {n : ℕ}
     funext i
     exact (threshold_frequency 8 93 (by norm_num)).trans (by norm_num [rho])
   have ht (f : Finset (Fin n) → ℝ) :
-      uniformAverage (fun d : Fin n → Fin 18 → Bool => f (localMask (fun _ b => recordBitCode b < 23) d)) =
+      uniformAverage (fun d : Fin n → Fin 18 → Bool => f (localMask (fun _ b => recordBitCode b < 46) d)) =
         bitsExpectation (fun _ => (t : ℝ)) univ f := by
     refine (uniformAverage_localMask _ f).trans ?_
     congr 1
     funext i
-    exact (threshold_frequency 18 23 (by norm_num)).trans (by norm_num [t])
+    exact (threshold_frequency 18 46 (by norm_num)).trans (by norm_num [t])
   refine Eq.trans ?_ (hd _)
   apply congrArg (fun f => uniformAverage f)
   funext d
@@ -105,11 +105,11 @@ theorem record_mask_average {n : ℕ}
     unfold recordDMask localMask
     refine filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
   have hc (x : ChenBlockSeed n) : recordCMask (chenBlockEquiv n x) =
-        localMask (fun _ b => recordBitCode b < 23) x.2.2.1 := by
+        localMask (fun _ b => recordBitCode b < 46) x.2.2.1 := by
     unfold recordCMask localMask
     refine filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
   have ht (x : ChenBlockSeed n) : recordTMask (chenBlockEquiv n x) =
-        localMask (fun _ b => recordBitCode b < 23) x.2.2.2.1 := by
+        localMask (fun _ b => recordBitCode b < 46) x.2.2.2.1 := by
     unfold recordTMask localMask
     refine filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
   have hp (x : ChenBlockSeed n) : recordParityBit (chenBlockEquiv n x) = x.2.2.2.2.1 := rfl
@@ -118,8 +118,8 @@ theorem record_mask_average {n : ℕ}
       (recordTMask (chenBlockEquiv n x)) (recordParityBit (chenBlockEquiv n x))) =
       fun x => f (localMask (fun _ b => b 0 = false ∨ b 1 = false) x.1)
         (localMask (fun _ b => recordBitCode b < 93) x.2.1)
-        (localMask (fun _ b => recordBitCode b < 23) x.2.2.1)
-        (localMask (fun _ b => recordBitCode b < 23) x.2.2.2.1) x.2.2.2.2.1 := by
+        (localMask (fun _ b => recordBitCode b < 46) x.2.2.1)
+        (localMask (fun _ b => recordBitCode b < 46) x.2.2.2.1) x.2.2.2.2.1 := by
     funext x
     rw [h, hd, hc, ht, hp]
   change uniformAverage (fun x : ChenBlockSeed n => f (recordHMask (chenBlockEquiv n x))
@@ -150,8 +150,8 @@ theorem record_group_draw_average {n : ℕ}
     (f : Finset (Fin n) → Finset (Fin n) → Finset (Fin n) → Bool → ℝ) :
     uniformAverage (fun x : ChenGroupDraw n =>
       f (localMask (fun _ b => recordBitCode b < 93) (fun i => (x.1 i).1))
-        (localMask (fun _ b => recordBitCode b < 23) (fun i => (x.1 i).2))
-        (localMask (fun _ b => recordBitCode b < 23) x.2.1) x.2.2) =
+        (localMask (fun _ b => recordBitCode b < 46) (fun i => (x.1 i).2))
+        (localMask (fun _ b => recordBitCode b < 46) x.2.1) x.2.2) =
     bitsExpectation (fun _ => (rho : ℝ)) univ (fun D =>
       bitsExpectation (fun _ => (t : ℝ)) univ (fun C =>
         bitsExpectation (fun _ => (t : ℝ)) univ (fun T =>
@@ -163,8 +163,8 @@ theorem record_group_draw_average {n : ℕ}
   change uniformAverage (fun x : ((Fin n → Fin 8 → Bool) × (Fin n → Fin 18 → Bool)) ×
       ((Fin n → Fin 18 → Bool) × Bool) =>
     f (localMask (fun _ b => recordBitCode b < 93) x.1.1)
-      (localMask (fun _ b => recordBitCode b < 23) x.1.2)
-      (localMask (fun _ b => recordBitCode b < 23) x.2.1) x.2.2) = _
+      (localMask (fun _ b => recordBitCode b < 46) x.1.2)
+      (localMask (fun _ b => recordBitCode b < 46) x.2.1) x.2.2) = _
   simp_rw [uniformAverage_prod_left']
   simp only [uniformAverage_parity]
   exact group_nested_masks (fun D C T => (f D C T false + f D C T true) / 2)

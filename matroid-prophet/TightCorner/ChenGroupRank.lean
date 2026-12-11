@@ -19,8 +19,8 @@ private theorem groupDraw_masks {n : ℕ} (H : Fin n → Fin 2 → Bool) (x : Ch
     masks ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
     ⟨observedMask H,
       localMask (fun _ b => recordBitCode b < 93) (fun i => (x.1 i).1),
-      localMask (fun _ b => recordBitCode b < 23) (fun i => (x.1 i).2),
-      localMask (fun _ b => recordBitCode b < 23) x.2.1, x.2.2⟩ := by
+      localMask (fun _ b => recordBitCode b < 46) (fun i => (x.1 i).2),
+      localMask (fun _ b => recordBitCode b < 46) x.2.1, x.2.2⟩ := by
   classical
   have hH : recordHMask ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) = observedMask H := by
     unfold recordHMask observedMask localMask
@@ -30,11 +30,11 @@ private theorem groupDraw_masks {n : ℕ} (H : Fin n → Fin 2 → Bool) (x : Ch
     unfold recordDMask localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   have hC : recordCMask ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
-      localMask (fun _ b => recordBitCode b < 23) (fun i => (x.1 i).2) := by
+      localMask (fun _ b => recordBitCode b < 46) (fun i => (x.1 i).2) := by
     unfold recordCMask localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   have hT : recordTMask ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
-      localMask (fun _ b => recordBitCode b < 23) x.2.1 := by
+      localMask (fun _ b => recordBitCode b < 46) x.2.1 := by
     unfold recordTMask localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   simp only [masks, hH, hD, hC, hT]
