@@ -1,0 +1,212 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.CatalanMeasure.GenD.Signed.RouteI.Measure270
+namespace Astra.Far
+open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
+  CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
+  CatalanMeasure.GenD.Signed.RouteI.T4LeafAll CatalanMeasure.GenD.Signed.RouteI.ShiftGAsm
+  CatalanMeasure.GenD.Signed.RouteI.ShiftGSecond CatalanMeasure.GenD.Signed.RouteI.ShiftGFirst
+  CatalanMeasure.GenD CatalanMeasure.GenD.D58 CatalanMeasure.GenD.Signed.RouteI.UnsignedInstance
+  CatalanMeasure.GenD.Signed.RouteI CatalanMeasure.GenD.Signed.RouteI.CompletedGas
+  CatalanMeasure.GenD.Signed.RouteI.CapFields CatalanMeasure.GenD.Signed.RouteI.CapSourceData
+  CatalanMeasure.GenD.Signed.RouteI.Family
+  CatalanMeasure.GenD.Signed.PhysicalPick OAI.InternalCatalan CatalanMeasure.GenD.Analytic CatalanMeasure.Parametric
+
+noncomputable section
+
+open Measure270
+set_option maxHeartbeats 1600000
+theorem firstW_far_2 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-24418439 / 10000000 : ℚ), (5593927 / 10000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (841000000000000 : ℚ)) (zs := [4176157858587, 13434476325048, 10533860393323]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem firstW_far_3 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-122096657 / 50000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [14072247288479, 34490939485694, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem firstW_far_4 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193317 / 100000000 : ℚ), (11192317 / 20000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [69634660102819, 76633884460986, 21071474169646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem firstW_far_5 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193313 / 100000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [167340018733451, 118776833641278, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem largeW_far_2 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-48852457 / 20000000 : ℚ), (2797641 / 5000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [109178562903371544962287, 104668420581213232958848, 24341018362135777212123]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem largeW_far_3 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265443 / 100000000 : ℚ), (11192143 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [119094000923360277566629, 153341252733750183366094, 48685104914849755763246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem largeW_far_4 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265737 / 100000000 : ℚ), (11192241 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [321120358571960216695969, 250711081711420988456586, 48685295340864108981246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem largeW_far_5 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 11 / 232) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244267229 / 100000000 : ℚ), (5596307 / 10000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [620516735624245314133801, 348080947608421106926078, 48686020125592208474246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+def First (P : Parameters) (G : ℝ → Prop) (ζ : ℝ) (δ : ℝ → ℝ) (target c : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop, ∀ (p m : ℕ) (hpm : p + m = P.n N)
+    (x : Fin p → ℝ) (y : Fin m → ℝ) (s : Fin p → ℝ),
+    3/10 * (P.n N:ℝ) ≤ m →
+    (∀ i, x i ∈ Ioo (-1 : ℝ) 1) → (∀ i, x i ≠ 0) →
+    (∀ j, y j ∈ Ioo (-1 : ℝ) 1) → (∀ j, y j ≠ 0) → (∀ j, G (y j)) →
+    (∀ i, s i ∈ Ioo (0 : ℝ) 1) → Function.Injective x → Function.Injective s →
+    (-1 < ∑ i : Fin (p + m), paramCaseField P N (Fin.append x y i)) →
+    (∏ l, (1 + ζ * s l)) ^ m * markedSheetFree P N hpm x y s ≤
+      ((3 / 2 : ℝ) ^ P.n N * (P.n N : ℝ) ^ ((P.n N : ℝ) / 2)) *
+        Real.exp (((P.n0 : ℝ) * N) ^ 2 * (-target + Real.log 2 / 2 + ε) + c * N * m -
+          N * ∑ j, δ (realCoordinateInv (y j)))
+
+theorem first_fin {P : Parameters} (hP : Admissible P) {ζ : ℝ} (hζ : 0 ≤ ζ)
+    {δ : ℝ → ℝ} {G : ℝ → Prop} {target c : ℝ} {ι : Type} [Fintype ι]
+    (W : ι → Set ℝ) (γ : ι → ℝ)
+    (hcov : ∀ α ∈ Icc (3/10 : ℝ) 1, ∃ i, α ∈ W i) (hWγ : ∀ i, ∀ α ∈ W i, α ≤ γ i)
+    (hrec : ∀ i, Nonempty (FirstTrialBoundsEnd P (W i) (colCell P ζ (γ i)) (nodeD P δ) G target c)) :
+    First P G ζ δ target ((P.n0 : ℝ) * c) := by
+  intro ε hε
+  have hall := Filter.eventually_all.mpr
+    (fun i : ι => first_cell hP hζ (hWγ i) (hrec i).some hε (by linarith : target - ε / 2 ≤ target))
+  filter_upwards [hall, eventually_gt_atTop (0 : ℕ)] with N hN hN0
+  intro p m hpm x y s hm hx hx0 hy hy0 hyG hs hxi hsi hcase
+  have hn : (0:ℝ) < P.n N := by exact_mod_cast n_pos hP hN0
+  obtain ⟨i, hi⟩ := hcov _ ⟨(le_div_iff₀ hn).mpr hm,(frac_mem hP hN0 hpm).2⟩
+  exact hN i p m hpm x y s hx hx0 hy hy0 hyG hs hxi hsi hcase hi
+
+theorem first_pieces {P : Parameters} (hP : Admissible P) (hg0 : gC0 P = 6 / 29)
+    (hg1 : gC1 P = 47 / 29) {ζ : ℝ} (hζ : 0 ≤ ζ) {δ : ℝ → ℝ} {G : ℝ → Prop} {σ η : ℚ} (hη : 0 < η)
+    {κ : ℕ} (A B : Fin κ → ℚ) (hA0 : ∀ k, 0 ≤ A k) (hB1 : ∀ k, B k ≤ 1) (hAB : ∀ k, A k < B k)
+    (hcov : ∀ α ∈ Icc (3/10 : ℝ) 1, ∃ k, (A k : ℝ) ≤ α ∧ α ≤ B k)
+    (nC fC rs : Fin κ → QP)
+    (hPoly : ∀ k, PolyNonneg (wPq σ η 0 (nC k) (fC k) (rs k) (rs k)) (A k) (B k))
+    (R : ∀ k, ∀ β ∈ Icc (A k : ℝ) (B k),
+      FirstTrialBoundsEnd P ∅ (colCell P ζ β) (nodeD P δ) G (tQ : ℝ) ((c2Q : ℝ) + σ))
+    (hN : ∀ k β hβ, (R k β hβ).normCap ≤ evalQ (nC k) β)
+    (hF : ∀ k β hβ, (R k β hβ).fieldCap ≤ evalQ (fC k) β)
+    (hM : ∀ k β hβ, (R k β hβ).M₁ ≤ evalQ (rs k) β) :
+    First P G ζ δ (tQ : ℝ) ((P.n0 : ℝ) * ((c2Q : ℝ) + σ)) := by
+  have hlo := Real.log_two_gt_d9
+  choose n hn hcell using fun k => wV_cells (hAB k) hη (hPoly k)
+  let ι := Σ k : Fin κ, Fin (n k)
+  let lo : ι → ℝ := fun j => (A j.1 : ℝ) + ((B j.1 : ℝ) - A j.1) * (j.2 : ℕ) / n j.1
+  let hi : ι → ℝ := fun j => (A j.1 : ℝ) + ((B j.1 : ℝ) - A j.1) * ((j.2 : ℕ) + 1) / n j.1
+  have hAB' : ∀ k, (A k : ℝ) < B k := fun k => by exact_mod_cast hAB k
+  have hlh : ∀ j : ι, lo j ≤ hi j := fun j => by
+    have hnR : (0 : ℝ) < n j.1 := by exact_mod_cast hn j.1
+    have : 0 ≤ ((B j.1 : ℝ) - A j.1) / n j.1 := div_nonneg (by linarith [hAB' j.1]) hnR.le
+    simp only [lo, hi]
+    have e : (A j.1 : ℝ) + ((B j.1 : ℝ) - A j.1) * ((j.2 : ℕ) + 1) / n j.1 =
+        ((A j.1 : ℝ) + ((B j.1 : ℝ) - A j.1) * (j.2 : ℕ) / n j.1) + ((B j.1 : ℝ) - A j.1) / n j.1 := by
+      field_simp; ring
+    rw [e]; linarith
+  have hsub : ∀ j : ι, Icc (lo j) (hi j) ⊆ Icc (A j.1 : ℝ) (B j.1) := fun j =>
+    cell_sub j.2.2 (hn j.1) (hAB' j.1).le
+  have hhi : ∀ j : ι, hi j ∈ Icc (A j.1 : ℝ) (B j.1) := fun j => hsub j ⟨hlh j, le_rfl⟩
+  refine first_fin hP hζ (ι := ι) (fun j => Icc (lo j) (hi j)) hi ?_ (fun j α hα => hα.2) ?_
+  · intro α hα
+    obtain ⟨k, hk1, hk2⟩ := hcov α hα
+    obtain ⟨i, hi', hmem⟩ := cells_cover (hAB' k) (hn k) ⟨hk1, hk2⟩
+    exact ⟨⟨k, ⟨i, hi'⟩⟩, hmem⟩
+  · intro j
+    refine ⟨reWindowFirst (R j.1 (hi j) (hhi j)) (Icc (lo j) (hi j)) ?_⟩
+    intro a ha
+    have haa := hsub j ha
+    have ha0 : 0 ≤ a := le_trans (by exact_mod_cast hA0 j.1) haa.1
+    have ha1 : a ≤ 1 := le_trans haa.2 (by exact_mod_cast hB1 j.1)
+    have hV := hcell j.1 j.2 j.2.2 a ha
+    have hV' : wV (evalQ (nC j.1) (hi j)) (evalQ (fC j.1) (hi j)) (evalQ (rs j.1) (hi j))
+        (evalQ (rs j.1) (hi j)) a ≤ σ * a + 0 := by simpa using hV
+    have hb := first_budget_of_wV (P := P) hg0 hg1 (ℓ := Real.log 2)
+      (by have := Real.log_two_gt_d9; norm_num [loQ] at this ⊢; linarith) hV'
+    have h1 := hN j.1 (hi j) (hhi j)
+    have h2 := hF j.1 (hi j) (hhi j)
+    have h3 := hM j.1 (hi j) (hhi j)
+    have e1 : (1 - a) * (R j.1 (hi j) (hhi j)).fieldCap ≤ (1 - a) * evalQ (fC j.1) (hi j) :=
+      mul_le_mul_of_nonneg_left h2 (by linarith)
+    have e2 : a * (R j.1 (hi j) (hhi j)).M₁ ≤ a * evalQ (rs j.1) (hi j) :=
+      mul_le_mul_of_nonneg_left h3 ha0
+    show (-gC0 P + gC1 P * a - a ^ 2) * Real.log 2 + (R j.1 (hi j) (hhi j)).normCap +
+      (1 - a) * (R j.1 (hi j) (hhi j)).fieldCap + a * (R j.1 (hi j) (hhi j)).M₁ ≤ _
+    linarith
+
+def idx (i : Fin 4) : Fin 6 := ⟨i.val+2,by omega⟩
+def sig : ℚ := 336304/1000000-11/232
+theorem first_cov : ∀ α ∈ Icc (3/10:ℝ) 1, ∃ i : Fin 4, (firstA (idx i):ℝ) ≤ α ∧ α ≤ firstB (idx i) := by
+  intro α hα
+  refine cover_chain (firstA ∘ idx) (firstB ∘ idx) (by decide) (fun j h => first_chain ⟨j+2,by omega⟩) ?_ ?_
+  · simpa [firstA,idx] using hα.1
+  · simpa [firstB,idx] using hα.2
+
+theorem first_poly : ∀ i : Fin 4,
+    PolyNonneg (wPq sig lC.η 0 (firstNC (idx i)) (firstFC (idx i)) (firstRs (idx i)) (firstRs (idx i))) (firstA (idx i)) (firstB (idx i)) := by
+  intro i
+  fin_cases i
+  · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_2
+  · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_3
+  · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_4
+  · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_5
+theorem large_cov : ∀ α ∈ Icc (3/10:ℝ) 1, ∃ i : Fin 4, (largeA (idx i):ℝ) ≤ α ∧ α ≤ largeB (idx i) := by
+  intro α hα
+  refine cover_chain (largeA ∘ idx) (largeB ∘ idx) (by decide) (fun j h => large_chain ⟨j+2,by omega⟩) ?_ ?_
+  · simpa [largeA,idx] using hα.1
+  · simpa [largeB,idx] using hα.2
+
+theorem large_poly : ∀ i : Fin 4,
+    PolyNonneg (wPq sig lC.η 0 (largeNC (idx i)) (largeFC (idx i)) (largeRs (idx i)) (largeNp (idx i))) (largeA (idx i)) (largeB (idx i)) := by
+  intro i
+  fin_cases i
+  · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_2
+  · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_3
+  · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_4
+  · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_5
+
+theorem firstSheet : First P58 Gd (3 / 4) δc (tQ : ℝ) ((P58.n0 : ℝ) * ((c2Q : ℝ) + sig)) := by
+  apply first_pieces (P := P58) (Shape58.adm (P := P58)) P58_gC0 P58_gC1
+    (by norm_num) lC_η_pos (firstA ∘ idx) (firstB ∘ idx) (fun i => first_hA0 (idx i))
+    (fun i => first_hB1 (idx i)) (fun i => first_hAB (idx i)) first_cov
+    (firstNC ∘ idx) (firstFC ∘ idx) (firstRs ∘ idx) first_poly
+    (fun i β hβ =>
+      have hb0 : 0 ≤ β := le_trans (by exact_mod_cast first_hA0 (idx i)) hβ.1
+      have hb1 : β ≤ 1 := le_trans hβ.2 (by exact_mod_cast first_hB1 (idx i))
+      firstRec X1cap hX1 (tQ : ℝ) ((c2Q : ℝ) + sig) (evalQ (firstRs (idx i)) β)
+        β (tau1 β) (Y1tot β) (tau1_mem hb0).1 (tau1_mem hb0).2
+        (Y1tot_hY hb0 hb1) (first_hM (idx i) β hβ))
+    (fun i => first_hN (idx i)) (fun i => first_hF (idx i)) (fun i β hβ => le_rfl)
+
+theorem largeSheet : FreeLargeBoundZ P58 Gd (3 / 4) δc (tQ : ℝ)
+      ((P58.n0 : ℝ) * ((c2Q : ℝ) + sig)) (3 / 10 : ℝ) := by
+  have ha : ∀ i, (3/10:ℝ) ≤ (largeA (idx i):ℝ) := by intro i; fin_cases i <;> norm_num [largeA,idx]
+  apply largeSheet_of_pieces (P := P58) (Shape58.adm (P := P58)) P58_gC0 P58_gC1
+    (by norm_num) lC_η_pos (by norm_num) (largeA ∘ idx) (largeB ∘ idx) ha
+    (fun i => large_hB1 (idx i)) (fun i => large_hAB (idx i)) large_cov
+    (largeNC ∘ idx) (largeFC ∘ idx) (largeRs ∘ idx) (largeNp ∘ idx) large_poly
+    (fun i β hβ =>
+      secondRec X2cap hX2 (tQ : ℝ) ((c2Q : ℝ) + sig) (evalQ (largeRs (idx i)) β)
+        (evalQ (largeNp (idx i)) β - Real.log 2) β 1 (Y2fun β) zero_le_one le_rfl
+        (Y2fun_hY (le_trans (large_hA0 (idx i)) hβ.1)
+          (le_trans hβ.2 (by exact_mod_cast large_hB1 (idx i))))
+        (large_hr (idx i) β hβ) (by linarith [large_hnp (idx i) β hβ]))
+    (fun i => large_hN (idx i)) (fun i => large_hF (idx i))
+end
+end Astra.Far
+#print axioms Astra.Far.firstSheet
+#print axioms Astra.Far.largeSheet
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
