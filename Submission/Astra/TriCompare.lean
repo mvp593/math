@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.MomentTilt
-namespace Astra.Mom
+import Submission.Astra.TriTilt
+namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
   CatalanMeasure.GenD.Signed.RouteI.T4LeafAll CatalanMeasure.GenD.Signed.RouteI.ShiftGAsm
@@ -21,7 +21,7 @@ set_option maxHeartbeats 1600000
 open Finset MeasureTheory YCell
 variable {S : CapSource} {P : Parameters} [Shape58 P]
 
-theorem selected_tilt (hS : S.Admissible) (hSeed : FoldSeed S)
+theorem selected_tilt (ι : Mode) (hS : S.Admissible) (hSeed : FoldSeed S)
     (hcol : ∀ a, ∀ c ∈ S.refCol a, ColCell c)
     {d : ℝ → ℝ} {G : ℝ → Prop} {gasI : ℝ} {anchI : Fin 2 → ℝ}
     (B : S.CapBundle Trunc.exact d G gasI anchI)
@@ -29,8 +29,8 @@ theorem selected_tilt (hS : S.Admissible) (hSeed : FoldSeed S)
     (hgas : gasConst S ≤ gasI)
     (a : Fin 2) {A V : ℕ → ℝ} {fR fC : ℝ → ℝ} {K : ℝ}
     (hA : ∀ k, k ≠ 0 → |A k| ≤ K / k) (hV : ∀ k, k ≠ 0 → |V k| ≤ K / k)
-    {τ : ℝ} (hc : 2 * barrierInner A da + barrierInner V dv + barrierTrialNormSq da +
-      barrierTrialNormSq dv / 2 ≤ -6779 / 1000000 + 262 / 1000000 * τ)
+    {τ : ℝ} (hc : 2 * barrierInner A (da ι) + barrierInner V (dv ι) + barrierTrialNormSq (da ι) +
+      barrierTrialNormSq (dv ι) / 2 ≤ offset ι τ)
     (hmR : ∀ x ∈ Ioo (-1 : ℝ) 1, x ≠ 0 →
       anchorRowField (aB S a) A V x = anchorRowField (aB S a) (aT S a) (aV S a) x + fR x)
     (hmC : ∀ s ∈ Ioo (0 : ℝ) 1,
@@ -42,12 +42,12 @@ theorem selected_tilt (hS : S.Admissible) (hSeed : FoldSeed S)
     (hcc : ∀ s ∈ Ioo (0 : ℝ) 1, S.colField a s + fC s + γ * Real.log (1 + ζ * s) ≤ c)
     (hI : anchorIntercept (aB S a) A V ≤ I)
     {target cost : ℝ} {W : Set ℝ} (hWγ : ∀ α ∈ W, α ≤ γ)
-    (hbud : ∀ α ∈ W, capBudget B (aB S a) (I + adj τ α) r c α ≤ -target + Real.log 2 / 2 + cost * α / 58)
+    (hbud : ∀ α ∈ W, capBudget B (aB S a) (I + adj ι τ α) r c α ≤ -target + Real.log 2 / 2 + cost * α / 58)
     {δ : ℝ → ℝ} (hdδ : ∀ u, d u = δ (realCoordinateInv u) / 58)
     (hG : ∀ y, G y → (0 < y → y ∈ CapSource.ordDom Sign.pos) ∧
       (y < 0 → -y ∈ CapSource.ordDom Sign.neg))
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
-    (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ 322 / 1000 * p)
+    (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ threshold ι * p)
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ W) :
     SelectedComparisonOnPick P ζ δ target cost G Q := by
   intro ε hε
@@ -56,7 +56,7 @@ theorem selected_tilt (hS : S.Admissible) (hSeed : FoldSeed S)
   have hAm : S.AngCap Trunc.exact Sign.neg (kappa Sign.neg) := fun i hi θ =>
     (B.ang Sign.neg i hi θ).trans (hang _)
   obtain ⟨C0, hC0, hgm⟩ := gas_master' hS hSeed hAp hAm (η := ε / 8) (by positivity)
-  obtain ⟨ν,hν0,hν⟩ := tilt_tangent (aB S a) hA hV hc hε
+  obtain ⟨ν,hν0,hν⟩ := tilt_tangent ι (aB S a) hA hV hc hε
   obtain ⟨Hr0, hHr0⟩ := free_row_bounded hcol hS a
   obtain ⟨Hc0, hHc0⟩ := free_col_bounded hcol hS a
   obtain ⟨Bf, hBf⟩ := hfR
@@ -154,7 +154,7 @@ theorem selected_tilt (hS : S.Admissible) (hSeed : FoldSeed S)
     linarith
   have htan := hν (58 * (N : ℝ)) hνa p hple x s hx hs hxi hsi (hF N p m x y s hQc) α hα0 hp'
   have hcfg := config_bound (P := P) hS hcol a (A := A) (V := V) (fR := fR) (fC := fC) (d := d) (G := G)
-    (γ := γ) (ζ := ζ) (r := r) (c := c) (M := M) (C0 := C0) (η := ε / 8) (εt := ε / 4 + adj τ α)
+    (γ := γ) (ζ := ζ) (r := r) (c := c) (M := M) (C0 := C0) (η := ε / 8) (εt := ε / 4 + adj ι τ α)
     (α := α) hN hD hζ hmγ hmR hmC hrc hcc hop hom hnr hHr hHc hp'
     hx hx0 hy hy0 hyG hdom hs hxi hsi sel htan hg
   have hE : 58 * (N : ℝ) * (|29 / 6 * (Hr - r) + 2 * Real.log 2| +
@@ -172,14 +172,14 @@ theorem selected_tilt (hS : S.Admissible) (hSeed : FoldSeed S)
           mul_le_mul_of_nonneg_left h4 hn0.le
       _ = _ := by ring
   rw [show anchorIntercept (aB S a) A V - 3 / 2 * (1 - α - aB S a)^2 * Real.log 2 +
-      (ε / 4 + adj τ α) = anchorIntercept (aB S a) A V + adj τ α -
+      (ε / 4 + adj ι τ α) = anchorIntercept (aB S a) A V + adj ι τ α -
         3 / 2 * (1 - α - aB S a)^2 * Real.log 2 + ε / 4 by ring] at hcfg
   have hfin := final_arith
     (X := Real.log (selectedScalar P N x y s) +
       Real.log |(comparisonLaurent (5 * N) (Fin.append x y) (selectedRows x y sel)).det| +
       (m : ℝ) * (∑ i, Real.log (1 + ζ * s i)) + ((58 * N : ℕ) : ℝ) * ∑ j, d (y j))
     (L := Real.log 2) (N := (N : ℝ)) (α := α) (p := (p : ℝ)) (m := (m : ℝ))
-    (I := anchorIntercept (aB S a) A V + adj τ α) (Ic := I + adj τ α) (b := aB S a)
+    (I := anchorIntercept (aB S a) A V + adj ι τ α) (Ic := I + adj ι τ α) (b := aB S a)
     (r := r) (c := c) (M := M)
     (E1 := 29 / 6 * (Hr - r) + 2 * Real.log 2) (E2 := 58 / 3 * (Hc - c))
     (E3 := markE) (C0 := C0) (η := ε / 8) (εt := ε / 4) (κ := kappa Sign.pos)
@@ -223,5 +223,5 @@ theorem selected_tilt (hS : S.Admissible) (hSeed : FoldSeed S)
 #print axioms selected_tilt
 
 end
-end Astra.Mom
+end Astra.Tri
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

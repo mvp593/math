@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.MomentSlack
-namespace Astra.Mom
+import Submission.Astra.TriSlack
+namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
   CatalanMeasure.GenD.Signed.RouteI.T4LeafAll CatalanMeasure.GenD.Signed.RouteI.ShiftGAsm
@@ -20,17 +20,17 @@ set_option maxHeartbeats 1600000
 open CatalanMeasure.GenD.Signed.RouteI.IntervalNodesData
 
 abbrev Test := ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop
-abbrev Low (Q : Test) := SelectedLowOrPick P58 (3 / 4) δc (tQ : ℝ) (58 * ((c2Q : ℝ) + lit.σ)) Gd Q
-abbrev Cmp (Q : Test) := SelectedComparisonOnPick P58 (3 / 4) δc (tQ : ℝ) (58 * ((c2Q : ℝ) + lit.σ)) Gd Q
+abbrev Low (ι : Mode) (Q : Test) := SelectedLowOrPick P58 (3 / 4) δc (tQ : ℝ) (58 * ((c2Q : ℝ) + (lit ι).σ)) Gd Q
+abbrev Cmp (ι : Mode) (Q : Test) := SelectedComparisonOnPick P58 (3 / 4) δc (tQ : ℝ) (58 * ((c2Q : ℝ) + (lit ι).σ)) Gd Q
 
 def frac (N m : ℕ) := (m:ℝ) / (P58.n N:ℝ)
 
-theorem lowCell {lo β : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ β) (hhi : β ≤ 51/500)
-    (hcell : ∀ α ∈ Icc lo β, deficit α β ≤ deficit β β + 1/10000)
-    {Q : Test} (hQ : ∀ N p m x y s, Q N p m x y s → frac N m ∈ Icc lo β) : Low Q := by
+theorem lowCell (ι : Mode) {lo β : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ β) (hhi : β ≤ 51/500)
+    (hcell : ∀ α ∈ Icc lo β, deficit ι α β ≤ deficit ι β β + 1/10000)
+    {Q : Test} (hQ : ∀ N p m x y s, Q N p m x y s → frac N m ∈ Icc lo β) : Low ι Q := by
   have hβ : β ∈ Icc (0:ℝ) (51/500) := ⟨hlo.trans hlh,hhi⟩
-  obtain ⟨Δ,hΔ,hΔ',hs,hs'⟩ := delta_exists β hβ
-  let D0 := nearRp Δ ((c2Q : ℝ) + lit.σ) (evalQ physRS) (evalQ physNP) β hβ (near_hr β) (near_hnp β)
+  obtain ⟨Δ,hΔ,hΔ',hs,hs'⟩ := delta_exists ι β hβ
+  let D0 := nearRp Δ ((c2Q : ℝ) + (lit ι).σ) (evalQ physRS) (evalQ physNP) β hβ (near_hr β) (near_hnp β)
   have hN : D0.normCap ≤ evalQ physNC β := by
     dsimp only [D0]; rw [nearRp_normCap]; unfold normCap2 tauN
     norm_num [K590.normCap, evalQ, physNC]; nlinarith
@@ -38,7 +38,7 @@ theorem lowCell {lo β : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ β) (hhi : β ≤ 5
     dsimp only [D0]; rw [nearRp_fieldCap]; unfold tauN
     norm_num [K590.fieldCap, evalQ, physFC, X2cap, Y2ray]; linarith
   have hV : ∀ α ∈ Icc lo β, wV (evalQ physNC β) (evalQ physFC β) (evalQ physRS β) (evalQ physNP β) α ≤
-      (lit.σ : ℝ) * α + Δ := fun α hα => by
+      ((lit ι).σ : ℝ) * α + Δ := fun α hα => by
     rw [add_comm]; exact sub_le_iff_le_add.mp ((hcell α hα).trans hΔ')
   have hlog : (loQ : ℝ) < Real.log 2 := by
     have := Real.log_two_gt_d9; norm_num [loQ] at this ⊢; linarith
@@ -71,16 +71,16 @@ theorem lowCell {lo β : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ β) (hhi : β ≤ 5
     unfold oneS omS
     linarith only [hα.2]
 
-theorem low_all {Q : Test} (hQ : ∀ N p m x y s, Q N p m x y s → frac N m ∈ Icc (0:ℝ) (51/500)) : Low Q := by
+theorem low_all (ι : Mode) {Q : Test} (hQ : ∀ N p m x y s, Q N p m x y s → frac N m ∈ Icc (0:ℝ) (51/500)) : Low ι Q := by
   have hAB : (0:ℝ) < 51/500 := by norm_num
-  obtain ⟨n,hn,h⟩ := net_cells hAB (S := fun α β => deficit β β + 1/10000 - deficit α β)
+  obtain ⟨n,hn,h⟩ := net_cells hAB (S := fun α β => deficit ι β β + 1/10000 - deficit ι α β)
     (by unfold deficit wV; simp only [physNC,physFC,physRS,physNP,evalQ]; fun_prop)
     (fun α _ => by linarith)
   let R : Fin n → Test := fun i N _ m _ _ _ => frac N m ∈ Icc (cLo 0 (51/500) n i) (cHi 0 (51/500) n i)
-  have all : ∀ i, Low (R i) := fun i => by
+  have all : ∀ i, Low ι (R i) := fun i => by
     have hsub := cell_sub i.2 hn hAB.le
     have hlh := cLo_le_cHi hAB.le hn i
-    exact lowCell (hsub ⟨le_rfl,hlh⟩).1 hlh (hsub ⟨hlh,le_rfl⟩).2
+    exact lowCell ι (hsub ⟨le_rfl,hlh⟩).1 hlh (hsub ⟨hlh,le_rfl⟩).2
       (fun α hα => sub_nonneg.mp (h i i.2 α hα)) (fun _ _ _ _ _ _ hr => hr)
   intro ε hε
   filter_upwards [eventually_all.mpr (fun i => all i ε hε)] with N hN
@@ -90,5 +90,5 @@ theorem low_all {Q : Test} (hQ : ∀ N p m x y s, Q N p m x y s → frac N m ∈
 
 #print axioms low_all
 end
-end Astra.Mom
+end Astra.Tri
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -95,7 +95,7 @@ theorem rev_line (h : p+m=58*N) (s : Fin p → ℝ) (hs : ∀ i, s i ∈ Ioo (0:
   exact (mul_le_mul ((pow_le_one₀ hz0.le hz).trans (wt_line j (show m ≤ 58*N by omega)))
     (product_plain h s hs z) (by positivity) (by have := wt_pos j; positivity)).trans_eq (by ring)
 
-theorem rev_circle (b : Band) (h : p+m=58*N) (hm : 2*k b*N ≤ p) (s : Fin p → ℝ)
+theorem rev_circle (b : Band) (h : p+m=58*N) (hp40 : 40*N ≤ p) (s : Fin p → ℝ)
     (hs : ∀ i, s i ∈ Ioo (0:ℝ) 1) (hav : ∑ i, G (s i) ≤ q b*p) (j : Fin m) {z : ℂ} (hz : ‖z‖ = 7/8) :
     ‖((rev (58*N) (van s * X^(j:ℕ))).map (algebraMap ℝ ℂ)).eval z‖ ≤ 2*wt j*(phys s * field b z ^ N) := by
   rw [rev_prod h s j (by linarith : 0 < ‖z‖),hz]
@@ -129,7 +129,6 @@ theorem rev_circle (b : Band) (h : p+m=58*N) (hm : 2*k b*N ≤ p) (s : Fin p →
     refine (mul_le_mul_of_nonneg_right hgt (by positivity : 0 ≤ ((15/16:ℝ)^m)^2)).trans ?_
     rw [mul_assoc,← pow_mul,mul_comm m 2,pow_mul]
     apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-    have hp40 : 40*N ≤ p := by cases b <;> norm_num [k] at hm <;> omega
     refine (mul_le_mul_of_nonneg_right hprod (by positivity : 0 ≤ ((15/16:ℝ)^2)^m)).trans
       ((mix_amgm h hp40 hv0).trans ?_)
     rw [show 58*N=29*N*2 by omega,pow_mul,pow_mul]

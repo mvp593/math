@@ -1,0 +1,81 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.Astra.TriTilt
+namespace Astra.Tri
+open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
+  CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
+  CatalanMeasure.GenD.Signed.RouteI.T4LeafAll CatalanMeasure.GenD.Signed.RouteI.ShiftGAsm
+  CatalanMeasure.GenD.Signed.RouteI.ShiftGSecond CatalanMeasure.GenD.Signed.RouteI.ShiftGFirst
+  CatalanMeasure.GenD CatalanMeasure.GenD.D58 CatalanMeasure.GenD.Signed.RouteI.UnsignedInstance
+  CatalanMeasure.GenD.Signed.RouteI CatalanMeasure.GenD.Signed.RouteI.CompletedGas
+  CatalanMeasure.GenD.Signed.RouteI.CapFields CatalanMeasure.GenD.Signed.RouteI.CapSourceData
+  CatalanMeasure.GenD.Signed.RouteI.Family
+  CatalanMeasure.GenD.Signed.PhysicalPick OAI.InternalCatalan CatalanMeasure.GenD.Analytic CatalanMeasure.Parametric
+
+noncomputable section
+
+open Measure270
+open CatalanMeasure.GenD.Signed.RouteI.AnchorE2
+set_option maxRecDepth 100000
+set_option maxHeartbeats 1600000
+
+def lit (ι : Mode) : SigLits := { lC with σ := 336304 / 1000000 - saving ι / 58 }
+
+def tiny (ι : Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + adj ι (β / aeQ) α) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
+def small (ι : Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
+def upper (ι : Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι)) (lit ι).c1R (sigC2 (lit ι) β) α
+
+theorem tiny_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < tiny ι α α := by
+  cases ι <;> norm_num [tiny,sigJ1,sigV,sigR1,sigC1,adj,lit,saving,lC,aeQ,MQ,hiQ,tQ,c2Q]
+  · linarith only [sq_nonneg (α - 702 / 100000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 458 / 100000), h.1, h.2]
+
+theorem small_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (14/1000:ℝ) aeQ) : 0 < small ι α α := by
+  cases ι <;> norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,saving,lC,aeQ,MQ,hiQ,tQ,c2Q] <;>
+    linarith only [sq_nonneg (α - 14 / 1000), h.1]
+
+theorem upper_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (aeQ:ℝ) a1Q) : 0 < upper ι α α := by
+  norm_num [Set.mem_Icc,aeQ,a1Q] at h
+  cases ι <;> norm_num [upper,sigJ2,sigV,sigC2,lit,saving,lC,aeQ,a1Q,MQ,hiQ,tQ,c2Q]
+  · linarith only [sq_nonneg (α - 757 / 10000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 725 / 10000), h.1, h.2]
+
+def deficit (ι : Mode) (α β : ℝ) := wV (evalQ physNC β) (evalQ physFC β) (evalQ physRS β) (evalQ physNP β) α -
+  ((lit ι).σ : ℝ) * α
+
+def phase (β : ℝ) := phiS physF0 physU physFU 0 β β
+def oneS (β : ℝ) := 2 * omS physP2 physDU2 0 β β
+
+theorem delta_exists (ι : Mode) (β : ℝ) (h : β ∈ Icc (0:ℝ) (51 / 500)) :
+    ∃ Δ : ℚ, 0 ≤ (Δ : ℝ) ∧ deficit ι β β + 1/10000 ≤ (Δ : ℝ) ∧
+      Real.sqrt (7877 / 10000 * ((Δ : ℝ) / 2)) ≤ phase β ∧
+      Real.sqrt (2 * ((Δ : ℝ) / 2)) ≤ oneS β := by
+  have h1 : 0 < phase β := by
+    norm_num [phase,phiS,physF0,physU,physFU,a1Q]
+    linarith only [h.2]
+  have h2 : 0 < oneS β := by
+    norm_num [oneS,omS,physP2,physDU2,a1Q]
+    linarith only [h.2]
+  have g1 : deficit ι β β + 1/10000 < phase β ^ 2 * 20000 / 7877 := by
+    cases ι <;> norm_num [deficit,wV,evalQ,physNC,physFC,physRS,physNP,loQ,tQ,c2Q,lit,saving,
+      phase,phiS,physF0,physU,physFU,a1Q]
+    · linarith only [sq_nonneg (β - 514 / 10000),h.1,h.2]
+    · linarith only [sq_nonneg (β - 496 / 10000),h.1,h.2]
+  have g2 : deficit ι β β + 1/10000 < oneS β ^ 2 := by
+    cases ι <;> norm_num [deficit,wV,evalQ,physNC,physFC,physRS,physNP,loQ,tQ,c2Q,lit,saving,
+      oneS,omS,physP2,physDU2,a1Q]
+    all_goals linarith only [sq_nonneg (β - 804 / 10000),h.1,h.2]
+  obtain ⟨Δ, hΔ, hΔ'⟩ := exists_rat_btwn (show max 0 (deficit ι β β + 1/10000) <
+      min (phase β ^ 2 * 20000 / 7877) (oneS β ^ 2) from
+      max_lt (by positivity) (lt_min g1 g2))
+  obtain ⟨h0,h3⟩ := max_lt_iff.mp hΔ
+  obtain ⟨h4,h5⟩ := lt_min_iff.mp hΔ'
+  exact ⟨Δ,h0.le,h3.le, Real.sqrt_le_iff.mpr ⟨h1.le,by linarith only [h4]⟩,
+    Real.sqrt_le_iff.mpr ⟨h2.le,by linarith only [h5]⟩⟩
+
+#print axioms tiny_pos
+#print axioms small_pos
+#print axioms upper_pos
+#print axioms delta_exists
+end
+end Astra.Tri
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

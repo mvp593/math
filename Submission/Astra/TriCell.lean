@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.MomentCompare
-namespace Astra.Mom
+import Submission.Astra.TriCompare
+namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
   CatalanMeasure.GenD.Signed.RouteI.T4LeafAll CatalanMeasure.GenD.Signed.RouteI.ShiftGAsm
@@ -18,7 +18,7 @@ open CatalanMeasure.GenD.Signed.RouteI.AnchorE2
 set_option maxRecDepth 100000
 set_option maxHeartbeats 1600000
 
-theorem tilt_on_cell {P : Parameters} [Shape58 P] {d : ℝ → ℝ} {G : ℝ → Prop} {gasI : ℝ}
+theorem tilt_on_cell (ι : Mode) {P : Parameters} [Shape58 P] {d : ℝ → ℝ} {G : ℝ → Prop} {gasI : ℝ}
     {anchI : Fin 2 → ℝ} (B : capSource.CapBundle Trunc.exact d G gasI anchI)
     (hang : ∀ σ, B.angCap σ ≤ kappa σ) (hgas : gasConst capSource ≤ gasI)
     (hgasB : B.gasICap ≤ gasConst capSource) (hM : markCap B ≤ -976 / 1000)
@@ -35,16 +35,16 @@ theorem tilt_on_cell {P : Parameters} [Shape58 P] {d : ℝ → ℝ} {G : ℝ →
     (hcc : ∀ s ∈ Ioo (0 : ℝ) 1, capSource.colField 0 s + fCm dv0 dv1 τ s +
       γ * Real.log (1 + ζ * s) ≤ c)
     (hJ : l.I1 + (l.L0 + l.Q00) + τ * (l.L1 + 2 * l.Q01) + τ ^ 2 * l.Q11 ≤ J)
-    (hc : 2 * barrierInner (fun k => aT capSource 0 k + (da0 k + τ * da1 k)) da +
-      barrierInner (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) dv +
-      barrierTrialNormSq da + barrierTrialNormSq dv / 2 ≤ -6779 / 1000000 + 262 / 1000000 * τ)
+    (hc : 2 * barrierInner (fun k => aT capSource 0 k + (da0 k + τ * da1 k)) (da ι) +
+      barrierInner (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) (dv ι) +
+      barrierTrialNormSq (da ι) + barrierTrialNormSq (dv ι) / 2 ≤ offset ι τ)
     {W : Set ℝ} (hW0 : ∀ α ∈ W, 0 ≤ α) (hW1 : ∀ α ∈ W, α ≤ 51 / 500) (hWγ : ∀ α ∈ W, α ≤ γ)
-    (hV : ∀ α ∈ W, sigV (J + adj τ α) r c α ≤ l.σ * α)
+    (hV : ∀ α ∈ W, sigV (J + adj ι τ α) r c α ≤ l.σ * α)
     {δ : ℝ → ℝ} (hdδ : ∀ u, d u = δ (realCoordinateInv u) / 58)
     (hG : ∀ y, G y → (0 < y → y ∈ CapSource.ordDom Sign.pos) ∧
       (y < 0 → -y ∈ CapSource.ordDom Sign.neg))
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
-    (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ 322 / 1000 * p)
+    (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ threshold ι * p)
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ W) :
     SelectedComparisonOnPick P ζ δ (tQ : ℝ) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
   obtain ⟨K0, hK0, hb0⟩ := anchor_moment_bound (ref_cell capSource_admissible 0) (colCell_capSource 0)
@@ -73,7 +73,7 @@ theorem tilt_on_cell {P : Parameters} [Shape58 P] {d : ℝ → ℝ} {G : ℝ →
         exact div_le_div_of_nonneg_right (by linarith) hk0.le
   have sTa := (summable_of_moment_bound hA0).1
   have sTv := (summable_of_moment_bound hV0).1
-  refine selected_tilt capSource_admissible foldSeed_capSource colCell_capSource B hang hgas 0
+  refine selected_tilt ι capSource_admissible foldSeed_capSource colCell_capSource B hang hgas 0
     (A := fun k => aT capSource 0 k + (da0 k + τ * da1 k))
     (V := fun k => aV capSource 0 k + (dv0 k + τ * dv1 k))
     (fR := fRm da0 da1 dv0 dv1 τ) (fC := fCm dv0 dv1 τ) (K := K0 + Ca + Cv) hmA hmV hc ?_ ?_ ?_ ?_
@@ -114,9 +114,9 @@ theorem tilt_on_cell {P : Parameters} [Shape58 P] {d : ℝ → ℝ} {G : ℝ →
         (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + B.gasICap ≤ J := by
       rw [hanch] at hI1
       linarith [hI, hI1, hgasB, hJ]
-    have := hbud_of_sigV B (aB_zero) (hW0 α hα) (hW1 α hα) hM (J := J + adj τ α)
+    have := hbud_of_sigV B (aB_zero) (hW0 α hα) (hW1 α hα) hM (J := J + adj ι τ α)
       (I := anchorIntercept (aB capSource 0) (fun k => aT capSource 0 k + (da0 k + τ * da1 k))
-        (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + adj τ α)
+        (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + adj ι τ α)
       (by rw [add_right_comm]; exact add_le_add_left hJ' _) (hV α hα)
     have e : 58 * ((c2Q : ℝ) + l.σ) * α / 58 = ((c2Q : ℝ) + l.σ) * α := by ring
     rw [e]
@@ -149,13 +149,13 @@ variable {P : Parameters} [Shape58 P] {G : ℝ → Prop} {δ : ℝ → ℝ} {gas
 include B hang hgas hgasB hM ha0 ha1 hv0 hv1 hI1 hL0 hL1 hQ00 hQ01 hQ11 hζ R0 R1 C0 C1 C2 hG
 
 /-- The comparison bound on a cell of the first signed piece `[0, α_e]` (right end `hi`, `τ = hi/α_e`). -/
-theorem tilt_sig1 {lo hi : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤ aeQ)
-    (hc : 2 * barrierInner (fun k => aT capSource 0 k + (da0 k + hi / aeQ * da1 k)) da +
-      barrierInner (fun k => aV capSource 0 k + (dv0 k + hi / aeQ * dv1 k)) dv +
-      barrierTrialNormSq da + barrierTrialNormSq dv / 2 ≤ -6779 / 1000000 + 262 / 1000000 * (hi / aeQ))
-    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ1 l hi + adj (hi / aeQ) α) (sigR1 l hi) (sigC1 l hi) α ≤ l.σ * α)
+theorem tilt_sig1 (ι : Mode) {lo hi : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤ aeQ)
+    (hc : 2 * barrierInner (fun k => aT capSource 0 k + (da0 k + hi / aeQ * da1 k)) (da ι) +
+      barrierInner (fun k => aV capSource 0 k + (dv0 k + hi / aeQ * dv1 k)) (dv ι) +
+      barrierTrialNormSq (da ι) + barrierTrialNormSq (dv ι) / 2 ≤ offset ι (hi / aeQ))
+    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ1 l hi + adj ι (hi / aeQ) α) (sigR1 l hi) (sigC1 l hi) α ≤ l.σ * α)
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
-    (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ 322 / 1000 * p)
+    (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ threshold ι * p)
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ Icc lo hi) :
     SelectedComparisonOnPick P ζ δ (tQ : ℝ) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
   have hae : (0 : ℝ) < aeQ := by norm_num [aeQ]
@@ -163,7 +163,7 @@ theorem tilt_sig1 {lo hi : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤
   have hτ1 : hi / aeQ ≤ 1 := by rw [div_le_one hae]; exact hhi
   have hγ : (hi / aeQ) * aeQ = hi := by field_simp
   have hae1 : (aeQ : ℝ) ≤ 51 / 500 := by norm_num [aeQ]
-  refine tilt_on_cell B hang hgas hgasB hM ha0 ha1 hv0 hv1 l hI1 hL0 hL1 hQ00 hQ01 hQ11 (τ := hi / aeQ)
+  refine tilt_on_cell ι B hang hgas hgasB hM ha0 ha1 hv0 hv1 l hI1 hL0 hL1 hQ00 hQ01 hQ11 (τ := hi / aeQ)
     (γ := hi) (r := (1 - hi / aeQ) * l.c0R + (hi / aeQ) * l.c1R)
     (c := (1 - hi / aeQ) * l.c0C + (hi / aeQ) * l.c1C) (J := sigJ1 l hi) hτ0 hζ (hlo.trans hlh)
     (rowChord ha0 ha1 hv0 hv1 R0 R1 hτ0 hτ1) ?_ ?_ hc (W := Icc lo hi) (fun α hα => hlo.trans hα.1)
@@ -182,5 +182,5 @@ end CmpSec
 #print axioms tilt_sig1
 
 end
-end Astra.Mom
+end Astra.Tri
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -15,50 +15,62 @@ noncomputable section
 
 open Measure270
 set_option maxHeartbeats 1600000
-theorem firstW_far_2 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-24418439 / 10000000 : ℚ), (5593927 / 10000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (841000000000000 : ℚ)) (zs := [522157858587, 12216476325048, 10533860393323]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_far_1 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-953609 / 390625 : ℚ), (1114753 / 2000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (11 / 50 : ℚ) (3 / 10 : ℚ) := by
+  refine polyNonneg_of_ints (D := (21025000000000000 : ℚ)) (zs := [8788512504883, -62867532461376, 168270466421168]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem firstW_far_3 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-122096657 / 50000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [11636247288479, 33272939485694, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_far_2 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-24418439 / 10000000 : ℚ), (5593927 / 10000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (841000000000000 : ℚ)) (zs := [4567657858587, 13564976325048, 10533860393323]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem firstW_far_4 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193317 / 100000000 : ℚ), (11192317 / 20000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [65980660102819, 75415884460986, 21071474169646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_far_3 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-122096657 / 50000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [14333247288479, 34621439485694, 21071473328646]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem firstW_far_5 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193313 / 100000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
-  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [162468018733451, 117558833641278, 21071473328646]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_far_4 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193317 / 100000000 : ℚ), (11192317 / 20000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [70026160102819, 76764384460986, 21071474169646]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem largeW_far_2 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-48852457 / 20000000 : ℚ), (2797641 / 5000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [100736030247317544962287, 101854243029195232958848, 24341018362135777212123]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem firstW_far_5 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(598872629 / 1000000000 : ℚ)] [(-244193313 / 100000000 : ℚ), (2798079 / 5000000 : ℚ)] [(7059 / 20000 : ℚ)] [(7059 / 20000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
+  refine polyNonneg_of_ints (D := (420500000000000 : ℚ)) (zs := [167862018733451, 118907333641278, 21071473328646]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem largeW_far_3 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265443 / 100000000 : ℚ), (11192143 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [113465645819324277566629, 150527075181732183366094, 48685104914849755763246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_far_1 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-122133697 / 50000000 : ℚ), (1119397 / 2000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (1 / 5 : ℚ) (3 / 10 : ℚ) := by
+  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [29480671833395377399562, 56258120640351854327602, 24344327499915813235123]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem largeW_far_4 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265737 / 100000000 : ℚ), (11192241 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
-  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [312677825915906216695969, 247896904159402988456586, 48685295340864108981246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_far_2 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-48852457 / 20000000 : ℚ), (2797641 / 5000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 10 : ℚ) (2 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (1943122595441000000000000 : ℚ)) (zs := [110083119973663044962287, 104969939604643732958848, 24341018362135777212123]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
 
-theorem largeW_far_5 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244267229 / 100000000 : ℚ), (5596307 / 10000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
-  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [609260025416173314133801, 345266770056403106926078, 48686020125592208474246]) (f := 5) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+theorem largeW_far_3 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265443 / 100000000 : ℚ), (11192143 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (2 / 5 : ℚ) (3 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [119697038970221277566629, 153642771757180683366094, 48685104914849755763246]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem largeW_far_4 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244265737 / 100000000 : ℚ), (11192241 / 20000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (3 / 5 : ℚ) (4 / 5 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [322024915642251716695969, 251012600734851488456586, 48685295340864108981246]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
+  simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
+  push_cast
+  ring
+
+theorem largeW_far_5 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 266 / 5800) (1 / 10000000 : ℚ) 0 [(264475071 / 400000000 : ℚ)] [(-244267229 / 100000000 : ℚ), (5596307 / 10000000 : ℚ)] [(-67 / 2500 : ℚ)] [(233 / 10000 : ℚ)]) (4 / 5 : ℚ) (1 / 1 : ℚ) := by
+  refine polyNonneg_of_ints (D := (971561297720500000000000 : ℚ)) (zs := [621722811717967314133801, 348382466631851606926078, 48686020125592208474246]) (f := 8) (by norm_num) (by norm_num) (fun w => ?_) (by decide +kernel)
   simp only [wPq, wVq, loQ, tQ, c2Q, evalQ_addQ, evalQ_smulQ, evalQ_mulQ, evalQ_cons, evalQ_nil, evalZ]
   push_cast
   ring
@@ -66,7 +78,7 @@ theorem largeW_far_5 : PolyNonneg (wPq ((336304 / 1000000 : ℚ) - 359 / 5800) (
 def First (P : Parameters) (G : ℝ → Prop) (ζ : ℝ) (δ : ℝ → ℝ) (target c : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop, ∀ (p m : ℕ) (hpm : p + m = P.n N)
     (x : Fin p → ℝ) (y : Fin m → ℝ) (s : Fin p → ℝ),
-    3/10 * (P.n N:ℝ) ≤ m →
+    11/50 * (P.n N:ℝ) ≤ m →
     (∀ i, x i ∈ Ioo (-1 : ℝ) 1) → (∀ i, x i ≠ 0) →
     (∀ j, y j ∈ Ioo (-1 : ℝ) 1) → (∀ j, y j ≠ 0) → (∀ j, G (y j)) →
     (∀ i, s i ∈ Ioo (0 : ℝ) 1) → Function.Injective x → Function.Injective s →
@@ -79,7 +91,7 @@ def First (P : Parameters) (G : ℝ → Prop) (ζ : ℝ) (δ : ℝ → ℝ) (tar
 theorem first_fin {P : Parameters} (hP : Admissible P) {ζ : ℝ} (hζ : 0 ≤ ζ)
     {δ : ℝ → ℝ} {G : ℝ → Prop} {target c : ℝ} {ι : Type} [Fintype ι]
     (W : ι → Set ℝ) (γ : ι → ℝ)
-    (hcov : ∀ α ∈ Icc (3/10 : ℝ) 1, ∃ i, α ∈ W i) (hWγ : ∀ i, ∀ α ∈ W i, α ≤ γ i)
+    (hcov : ∀ α ∈ Icc (11/50 : ℝ) 1, ∃ i, α ∈ W i) (hWγ : ∀ i, ∀ α ∈ W i, α ≤ γ i)
     (hrec : ∀ i, Nonempty (FirstTrialBoundsEnd P (W i) (colCell P ζ (γ i)) (nodeD P δ) G target c)) :
     First P G ζ δ target ((P.n0 : ℝ) * c) := by
   intro ε hε
@@ -94,7 +106,7 @@ theorem first_fin {P : Parameters} (hP : Admissible P) {ζ : ℝ} (hζ : 0 ≤ �
 theorem first_pieces {P : Parameters} (hP : Admissible P) (hg0 : gC0 P = 6 / 29)
     (hg1 : gC1 P = 47 / 29) {ζ : ℝ} (hζ : 0 ≤ ζ) {δ : ℝ → ℝ} {G : ℝ → Prop} {σ η : ℚ} (hη : 0 < η)
     {κ : ℕ} (A B : Fin κ → ℚ) (hA0 : ∀ k, 0 ≤ A k) (hB1 : ∀ k, B k ≤ 1) (hAB : ∀ k, A k < B k)
-    (hcov : ∀ α ∈ Icc (3/10 : ℝ) 1, ∃ k, (A k : ℝ) ≤ α ∧ α ≤ B k)
+    (hcov : ∀ α ∈ Icc (11/50 : ℝ) 1, ∃ k, (A k : ℝ) ≤ α ∧ α ≤ B k)
     (nC fC rs : Fin κ → QP)
     (hPoly : ∀ k, PolyNonneg (wPq σ η 0 (nC k) (fC k) (rs k) (rs k)) (A k) (B k))
     (R : ∀ k, ∀ β ∈ Icc (A k : ℝ) (B k),
@@ -147,32 +159,34 @@ theorem first_pieces {P : Parameters} (hP : Admissible P) (hg0 : gC0 P = 6 / 29)
       (1 - a) * (R j.1 (hi j) (hhi j)).fieldCap + a * (R j.1 (hi j) (hhi j)).M₁ ≤ _
     linarith
 
-def idx (i : Fin 4) : Fin 6 := ⟨i.val+2,by omega⟩
-def sig : ℚ := 336304/1000000-359/5800
-theorem first_cov : ∀ α ∈ Icc (3/10:ℝ) 1, ∃ i : Fin 4, (firstA (idx i):ℝ) ≤ α ∧ α ≤ firstB (idx i) := by
+def idx (i : Fin 5) : Fin 6 := ⟨i.val+1,by omega⟩
+def sig : ℚ := 336304/1000000-266/5800
+theorem first_cov : ∀ α ∈ Icc (11/50:ℝ) 1, ∃ i : Fin 5, (firstA (idx i):ℝ) ≤ α ∧ α ≤ firstB (idx i) := by
   intro α hα
-  refine cover_chain (firstA ∘ idx) (firstB ∘ idx) (by decide) (fun j h => first_chain ⟨j+2,by omega⟩) ?_ ?_
+  refine cover_chain (firstA ∘ idx) (firstB ∘ idx) (by decide) (fun j h => first_chain ⟨j+1,by omega⟩) ?_ ?_
   · simpa [firstA,idx] using hα.1
   · simpa [firstB,idx] using hα.2
 
-theorem first_poly : ∀ i : Fin 4,
+theorem first_poly : ∀ i : Fin 5,
     PolyNonneg (wPq sig lC.η 0 (firstNC (idx i)) (firstFC (idx i)) (firstRs (idx i)) (firstRs (idx i))) (firstA (idx i)) (firstB (idx i)) := by
   intro i
   fin_cases i
+  · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_1
   · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_2
   · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_3
   · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_4
   · simpa [sig, idx, lC, firstA, firstB, firstNC, firstFC, firstRs] using firstW_far_5
-theorem large_cov : ∀ α ∈ Icc (3/10:ℝ) 1, ∃ i : Fin 4, (largeA (idx i):ℝ) ≤ α ∧ α ≤ largeB (idx i) := by
+theorem large_cov : ∀ α ∈ Icc (1/5:ℝ) 1, ∃ i : Fin 5, (largeA (idx i):ℝ) ≤ α ∧ α ≤ largeB (idx i) := by
   intro α hα
-  refine cover_chain (largeA ∘ idx) (largeB ∘ idx) (by decide) (fun j h => large_chain ⟨j+2,by omega⟩) ?_ ?_
+  refine cover_chain (largeA ∘ idx) (largeB ∘ idx) (by decide) (fun j h => large_chain ⟨j+1,by omega⟩) ?_ ?_
   · simpa [largeA,idx] using hα.1
   · simpa [largeB,idx] using hα.2
 
-theorem large_poly : ∀ i : Fin 4,
+theorem large_poly : ∀ i : Fin 5,
     PolyNonneg (wPq sig lC.η 0 (largeNC (idx i)) (largeFC (idx i)) (largeRs (idx i)) (largeNp (idx i))) (largeA (idx i)) (largeB (idx i)) := by
   intro i
   fin_cases i
+  · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_1
   · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_2
   · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_3
   · simpa [sig, idx, lC, largeA, largeB, largeNC, largeFC, largeRs, largeNp] using largeW_far_4
@@ -192,8 +206,8 @@ theorem firstSheet : First P58 Gd (3 / 4) δc (tQ : ℝ) ((P58.n0 : ℝ) * ((c2Q
     (fun i => first_hN (idx i)) (fun i => first_hF (idx i)) (fun i β hβ => le_rfl)
 
 theorem largeSheet : FreeLargeBoundZ P58 Gd (3 / 4) δc (tQ : ℝ)
-      ((P58.n0 : ℝ) * ((c2Q : ℝ) + sig)) (3 / 10 : ℝ) := by
-  have ha : ∀ i, (3/10:ℝ) ≤ (largeA (idx i):ℝ) := by intro i; fin_cases i <;> norm_num [largeA,idx]
+      ((P58.n0 : ℝ) * ((c2Q : ℝ) + sig)) (1 / 5 : ℝ) := by
+  have ha : ∀ i, (1/5:ℝ) ≤ (largeA (idx i):ℝ) := by intro i; fin_cases i <;> norm_num [largeA,idx]
   apply largeSheet_of_pieces (P := P58) (Shape58.adm (P := P58)) P58_gC0 P58_gC1
     (by norm_num) lC_η_pos (by norm_num) (largeA ∘ idx) (largeB ∘ idx) ha
     (fun i => large_hB1 (idx i)) (fun i => large_hAB (idx i)) large_cov

@@ -1,8 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.MomentBox
-import Submission.Astra.MomentAngle
+import Submission.Astra.TriBox
+import Submission.Astra.TriAngle
 import Submission.Astra.Kernel
-namespace Astra.Mom
+namespace Astra.Tri
 open Set Finset Real
 open CatalanMeasure.GenD.Signed.RouteI IntervalNodesData HCirc ShiftedContour
 
@@ -34,7 +34,7 @@ private theorem interval_factor {a b : ℝ} (hab : a < b) (z : ℂ) :
 noncomputable section
 
 set_option maxHeartbeats 1600000
-private theorem base_box (z : ℂ) (box : ℚ → ℚ)
+theorem base_box (z : ℂ) (box : ℚ → ℚ)
     (boxbound : ∀ t : ℚ, ‖z-(t:ℂ)‖^2 ≤ (box t : ℝ)) :
     ‖z-1‖^24 * Real.exp (4*ivlL ivlLo ivlHi z) ≤
       ((box 1)^12 * (∏ n ∈ range 106, pairBound box n):ℚ) := by
@@ -62,10 +62,10 @@ private theorem base_box (z : ℂ) (box : ℚ → ℚ)
   push_cast at he ⊢
   exact mul_le_mul (pow_le_pow_left₀ (sq_nonneg _) h1 _) he (Real.exp_pos _).le (by positivity)
 
-private theorem on_box {z : ℂ} (hz : ‖z‖ = 13/16) (i : ℕ)
-    (hl : (leftR i : ℝ) ≤ z.re * (16/13)) (hr : z.re * (16/13) ≤ (leftR (i+1) : ℝ)) (t : ℚ) :
+private theorem on_box {z : ℂ} (hz : ‖z‖ = 51/64) (i : ℕ)
+    (hl : (leftR i : ℝ) ≤ z.re * (64/51)) (hr : z.re * (64/51) ≤ (leftR (i+1) : ℝ)) (t : ℚ) :
     ‖z - (t : ℂ)‖^2 ≤ (bx i t : ℝ) := by
-  have he : ‖z - (t : ℂ)‖ ^ 2 = (13/16)^2 + (t:ℝ)^2 - 2*(t:ℝ)*z.re := by
+  have he : ‖z - (t : ℂ)‖ ^ 2 = (51/64)^2 + (t:ℝ)^2 - 2*(t:ℝ)*z.re := by
     rw [Complex.sq_norm, Complex.normSq_apply]
     have hn := Complex.sq_norm_sub_sq_re z
     rw [hz] at hn
@@ -83,62 +83,62 @@ private theorem on_box {z : ℂ} (hz : ‖z‖ = 13/16) (i : ℕ)
     have hm := mul_le_mul_of_nonneg_left hr (show 0 ≤ -2 * (t : ℝ) by nlinarith)
     nlinarith
 
-def field (z : ℂ) := max (((4/7:ℝ)*‖z-1‖)^58) ((val (‖z-1‖^2))^58)
+def field (ι : Mode) (z : ℂ) := max (((4/7:ℝ)*‖z-1‖)^58) ((val ι (‖z-1‖^2))^58)
 
-theorem Mpos : 0 < (M:ℝ) := by norm_num [M]
-theorem field_nn (z : ℂ) : 0 ≤ field z := le_trans (by positivity) (le_max_left _ _)
+theorem Mpos (ι : Mode) : 0 < (M ι:ℝ) := by cases ι <;> norm_num [M]
+theorem field_nn (ι : Mode) (z : ℂ) : 0 ≤ field ι z := le_trans (by positivity) (le_max_left _ _)
 
-theorem circle_factor (z : ℂ) (hz : ‖z‖ = 13/16) :
-    ‖z-1‖^6 * Real.exp (ivlL ivlLo ivlHi z) * field z ≤ (M:ℝ)*‖z‖^48 := by
+theorem circle_factor (ι : Mode) (z : ℂ) (hz : ‖z‖ = 51/64) :
+    ‖z-1‖^6 * Real.exp (ivlL ivlLo ivlHi z) * field ι z ≤ (M ι:ℝ)*‖z‖^48 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
-  let x := (z.re*(16/13)+1)*512
+  let x := (z.re*(64/51)+1)*1024
   have hx0 : 0 ≤ x := by dsimp [x]; linarith [hRe.1]
-  have hx512 : x ≤ 1024 := by dsimp [x]; linarith [hRe.2]
-  let i := min (Nat.floor x) 1023
-  have hi : i < 1024 := by dsimp [i]; omega
+  have hx1024 : x ≤ 2048 := by dsimp [x]; linarith [hRe.2]
+  let i := min (Nat.floor x) 2047
+  have hi : i < 2048 := by dsimp [i]; omega
   have hil : (i : ℝ) ≤ x := le_trans (Nat.cast_le.mpr (min_le_left _ _)) (Nat.floor_le hx0)
   have hir : x ≤ (i : ℝ)+1 := by
-    by_cases hh : Nat.floor x ≤ 1023
+    by_cases hh : Nat.floor x ≤ 2047
     · simpa [i, min_eq_left hh] using (Nat.lt_floor_add_one x).le
-    · norm_num [i, min_eq_right (by omega : 1023 ≤ Nat.floor x)]
-      exact hx512
+    · norm_num [i, min_eq_right (by omega : 2047 ≤ Nat.floor x)]
+      exact hx1024
   have boxbound (t : ℚ) : ‖z-(t:ℂ)‖^2 ≤ (bx i t : ℝ) :=
     on_box hz i (by dsimp [leftR]; push_cast; dsimp [x] at hil; linarith)
       (by dsimp [leftR]; push_cast; dsimp [x] at hir; linarith) t
   have hb := base_box z _ boxbound
-  have hc := (Rat.cast_le (K := ℝ)).mpr (sound i hi)
+  have hc := (Rat.cast_le (K := ℝ)).mpr (sound ι i hi)
   have hd : ‖z-1‖^2 ≤ (bx i 1:ℝ) := by simpa using boxbound 1
-  have hv := val_pos (‖z-1‖^2)
-  have he : (vq (bx i 1):ℝ) = val (bx i 1:ℝ) := by unfold vq val slope; push_cast; rfl
-  have hM := Mpos
+  have hv := val_pos ι (‖z-1‖^2)
+  have he : (vq ι (bx i 1):ℝ) = val ι (bx i 1:ℝ) := by cases ι <;> norm_num [vq,val,slope,threshold,A]
+  have hM := Mpos ι
   apply le_of_pow_le_pow_left₀ (n:=4) (by decide) (by positivity)
-  have ha : field z ^ 4 ≤ max ((16/49*(bx i 1:ℝ))^116) ((vq (bx i 1):ℝ)^232) := by
-    rcases max_choice (((4/7:ℝ)*‖z-1‖)^58) ((val (‖z-1‖^2))^58) with e|e
+  have ha : field ι z ^ 4 ≤ max ((16/49*(bx i 1:ℝ))^116) ((vq ι (bx i 1):ℝ)^232) := by
+    rcases max_choice (((4/7:ℝ)*‖z-1‖)^58) ((val ι (‖z-1‖^2))^58) with e|e
     · rw [field,e,← pow_mul,show 58*4=2*116 by decide,pow_mul]
       apply le_max_of_le_left
       exact pow_le_pow_left₀ (sq_nonneg _) (by linarith) _
     · rw [field,e,he,← pow_mul]
-      exact le_max_of_le_right (pow_le_pow_left₀ hv.le (val_mono hd) 232)
+      exact le_max_of_le_right (pow_le_pow_left₀ hv.le (val_mono ι hd) 232)
   rw [mul_pow,mul_pow,← Real.exp_nat_mul,← pow_mul,mul_pow,← pow_mul,hz]
   simp only [Nat.cast_ofNat,show 6*4=24 by decide,show 48*4=192 by decide]
   push_cast at hb hc ha
-  exact (mul_le_mul hb ha (pow_nonneg (field_nn z) _) (le_trans (by positivity) hb)).trans hc
+  exact (mul_le_mul hb ha (pow_nonneg (field_nn ι z) _) (le_trans (by positivity) hb)).trans hc
 
 def lineBox (positive : Bool) (t : ℚ) : ℚ :=
-  let l : ℚ := if positive then 13/16 else -1
-  let h : ℚ := if positive then 1 else -13/16
+  let l : ℚ := if positive then 51/64 else -1
+  let h : ℚ := if positive then 1 else -51/64
   max ((l-t)^2) ((h-t)^2)
 
-theorem line_factor {x : ℝ} (hx : 13/16 ≤ |x|) (hx1 : |x| ≤ 1) :
-    ‖(x:ℂ)-1‖^6 * Real.exp (ivlL ivlLo ivlHi (x:ℂ)) * (profile (x:ℂ)^58 * (5000/4507)^58) ≤
-      (M:ℝ) * ‖(x:ℂ)‖^48 := by
+theorem line_factor (ι : Mode) {x : ℝ} (hx : 51/64 ≤ |x|) (hx1 : |x| ≤ 1) :
+    ‖(x:ℂ)-1‖^6 * Real.exp (ivlL ivlLo ivlHi (x:ℂ)) * (profile (x:ℂ)^58 * (1000/893)^6) ≤
+      (M ι:ℝ) * ‖(x:ℂ)‖^48 := by
   let side := decide (0 ≤ x)
-  have hil : (if side then (13/16 : ℝ) else -1) ≤ x := by
+  have hil : (if side then (51/64 : ℝ) else -1) ≤ x := by
     by_cases h : 0 ≤ x
     · simpa [side, h, abs_of_nonneg h] using hx
     · simpa [side, h] using (abs_le.mp hx1).1
-  have hir : x ≤ (if side then (1 : ℝ) else -13/16) := by
+  have hir : x ≤ (if side then (1 : ℝ) else -51/64) := by
     by_cases h : 0 ≤ x
     · simpa [side, h] using (abs_le.mp hx1).2
     · simp only [side, decide_eq_true_eq, if_neg h]
@@ -158,11 +158,11 @@ theorem line_factor {x : ℝ} (hx : 13/16 ≤ |x|) (hx1 : |x| ≤ 1) :
     cases hs : side <;> simp only [hs, Bool.false_eq_true, ite_true, ite_false, Rat.cast_neg,
       Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at hil hir ⊢ <;> exact ends _ _ hil hir
   have checked (v : Bool) : (lineBox v 1)^12 * (∏ n ∈ range 106, pairBound (lineBox v) n) *
-      max 1 ((16/49*lineBox v 1)^116) * (5000/4507)^232 ≤ (19300:ℚ)^4 * (13/16 : ℚ)^192 := by
+      max 1 ((16/49*lineBox v 1)^116) * (1000/893)^24 ≤ (14900:ℚ)^4 * (51/64 : ℚ)^192 := by
     cases v <;> decide +kernel
   have hb := base_box _ _ bx
   have hc := (Rat.cast_le (K := ℝ)).mpr (checked side)
-  have hM := Mpos
+  have hM := Mpos ι
   apply le_of_pow_le_pow_left₀ (n:=4) (by decide) (by positivity)
   have hd : ‖(x:ℂ)-1‖^2 ≤ (lineBox side 1:ℝ) := by simpa using bx 1
   have ha : (profile (x:ℂ)^58)^4 ≤ max 1 ((16/49*(lineBox side 1:ℝ))^116) := by
@@ -173,15 +173,15 @@ theorem line_factor {x : ℝ} (hx : 13/16 ≤ |x|) (hx1 : |x| ≤ 1) :
       apply le_max_of_le_right
       exact pow_le_pow_left₀ (sq_nonneg _) (by linarith) _
   rw [← mul_assoc _ (profile _ ^58), mul_pow,mul_pow,mul_pow,← Real.exp_nat_mul,← pow_mul,
-    ← pow_mul (5000/4507:ℝ),mul_pow _ _ 4,← pow_mul ‖(x:ℂ)‖,Complex.norm_real,Real.norm_eq_abs]
-  simp only [Nat.cast_ofNat,show 6*4=24 by decide,show 48*4=192 by decide,show 58*4=232 by decide]
+    ← pow_mul (1000/893:ℝ),mul_pow _ _ 4,← pow_mul ‖(x:ℂ)‖,Complex.norm_real,Real.norm_eq_abs]
+  simp only [Nat.cast_ofNat,show 6*4=24 by decide,show 48*4=192 by decide,show 6*4=24 by decide]
   push_cast at hb hc ha
-  have hm : (19300:ℝ) ≤ M := by norm_num [M]
+  have hm : (14900:ℝ) ≤ M ι := by cases ι <;> norm_num [M]
   refine ((mul_le_mul_of_nonneg_right (mul_le_mul hb ha (by positivity) (le_trans (by positivity) hb))
-    (by positivity : 0 ≤ (5000/4507:ℝ)^232)).trans hc).trans ?_
+    (by positivity : 0 ≤ (1000/893:ℝ)^24)).trans hc).trans ?_
   gcongr
 end
-end Astra.Mom
-#print axioms Astra.Mom.circle_factor
-#print axioms Astra.Mom.line_factor
+end Astra.Tri
+#print axioms Astra.Tri.circle_factor
+#print axioms Astra.Tri.line_factor
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
