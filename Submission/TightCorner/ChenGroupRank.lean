@@ -105,7 +105,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
     let ET := bitsExpectation (fun _ : Fin n => (tau : ℝ)) Finset.univ
     let U := trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i
     (gamma : ℝ) * Y.card - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * U.card - (a0 : ℝ) ≤
-      (3/8) * ED (fun D => ET (fun C => ((listedMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y).card : ℝ))) := by
+      (3/8) * ED (fun D => ET (fun C => (proxyMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y))) := by
   classical
   intro ED ET U
   obtain ⟨fallback⟩ := nonempty
@@ -113,7 +113,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
   let md := fun x : ChenGroupDraw n => masks ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2))
   let cnt := fun x => (((md x).D ∩ Y).card : ℝ)
   let guard := fun x => (((md x).C ∩ U).card : ℝ)
-  let z := fun x => ((listedMiss M hE (md x) w i Y).card : ℝ)
+  let z := fun x => (proxyMiss M hE (md x) w i Y)
   let draw := fun x => (((md x).D ∩ U).card : ℝ)
   let b₀ : Fin U.card → ChenDCSeed := fun _ => (fun _ => false, fun _ => false)
   let E (s : (Fin n → Fin 18 → Bool) × Bool) (o : {e // e ∉ U} → ChenDCSeed)
@@ -169,12 +169,12 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
     unfold guard
     rw [hmean (fun m => ((m.C ∩ U).card : ℝ))]
     simp only [ED,ET,fairParityExpectation,add_self_div_two,bitsExpectation_const,guard_inter_mean]
-  have hz : uniformAverage z = ED (fun D => ET (fun C => ((listedMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y).card : ℝ))) := by
+  have hz : uniformAverage z = ED (fun D => ET (fun C => (proxyMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y))) := by
     unfold z
-    rw [hmean (fun m => ((listedMiss M hE m w i Y).card : ℝ))]
+    rw [hmean (fun m => (proxyMiss M hE m w i Y))]
     have hz' (D C T : Finset (Fin n)) (p : Bool) :
-        listedMiss M hE ⟨observedMask H,D,C \ D,T \ D,p⟩ w i Y =
-        listedMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y := rfl
+        proxyMiss M hE ⟨observedMask H,D,C \ D,T \ D,p⟩ w i Y =
+        proxyMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y := rfl
     simp only [ET,hz',fairParityExpectation,add_self_div_two,bitsExpectation_const]
   have hh := uniformAverage_mono hresource
   simp only [uniformAverage_add,uniformAverage_mul_left,uniformAverage_div_const,hg,

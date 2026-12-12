@@ -75,7 +75,7 @@ private theorem conditional_rankPayoff {n : ℕ} (hn : Nonempty (Fin n))
   have hgroup (i : ℤ) (_hi : i ∈ chenLargeLevels L (fun j => (U j).card)) :
       (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * ((Y i).card : ℝ) -
         ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 4) * ((U i).card : ℝ) -
-        ((K : ℝ) / (boost : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ))) *
+        ((K : ℝ) / (boost : ℝ) * ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ))) *
           (∑ j ∈ L with i < j, ((U j).card : ℝ)) - (a0 : ℝ)) ≤
         chenMainAverage H (fun d => (trueLambda M hE d w i : ℝ)) := by
     have hp := chen_group_final_mean hn M hE rawH w i (Y i) (by simpa only [hr] using hY i) (hI i)

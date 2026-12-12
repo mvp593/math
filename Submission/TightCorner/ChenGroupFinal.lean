@@ -30,10 +30,10 @@ theorem chenMainAverage_mono {n : ℕ} (H : Finset (Fin n)) {f g : MainMasks n �
 
 private theorem group_join (y u high z final : ℝ)
     (hz : (gamma : ℝ) * y - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u - (a0 : ℝ) ≤ 3/8 * z)
-    (hr : (tau : ℝ) / 4 * z ≤ final + ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ)) * high) :
+    (hr : (tau : ℝ) / 4 * z ≤ final + ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ)) * high) :
     (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * y -
       ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u -
-      ((K : ℝ) / (boost : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ))) * high - (a0 : ℝ)) ≤ final := by
+      ((K : ℝ) / (boost : ℝ) * ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ))) * high - (a0 : ℝ)) ≤ final := by
   have hk : (K : ℝ) ≠ 0 := by norm_num [K,kappa,nu]
   have hb : (boost : ℝ) ≠ 0 := by norm_num [boost]
   have he : (boost : ℝ) / K * (3/8) = (tau : ℝ) / 4 := by norm_num [boost,K,kappa,nu,tau]
@@ -42,7 +42,7 @@ private theorem group_join (y u high z final : ℝ)
   have hid : (boost : ℝ) / K * ((K : ℝ) / boost) = 1 := by
     rw [div_mul_div_cancel₀ hk, div_self hb]
   linear_combination (boost : ℝ) / K * hz + hr -
-    ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ)) * high * hid
+    ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ)) * high * hid
 
 /-- The conditional final-rank estimate, including all unlisted outcomes. -/
 theorem chen_group_final_mean {n : ℕ} (hn : Nonempty (Fin n))
@@ -54,16 +54,16 @@ theorem chen_group_final_mean {n : ℕ} (hn : Nonempty (Fin n))
     let high := higherTrueGroups M d₀ w i
     (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * (Y.card : ℝ) -
       ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * (U.card : ℝ) -
-      ((K : ℝ) / (boost : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ))) * (high.card : ℝ) - (a0 : ℝ)) ≤
+      ((K : ℝ) / (boost : ℝ) * ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ))) * (high.card : ℝ) - (a0 : ℝ)) ≤
       chenMainAverage (observedMask H) (fun m => (trueLambda M hE m w i : ℝ)) := by
   intro d₀ U high
   let qD := fun _ : Fin n => (rho : ℝ)
   let qT := fun _ : Fin n => (tau : ℝ)
   let ED := bitsExpectation qD univ
   let ET := bitsExpectation qT univ
-  let Z := fun D C : Finset (Fin n) => ((listedMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y).card : ℝ)
+  let Z := fun D C : Finset (Fin n) => (proxyMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y)
   let R := fun m => (trueLambda M hE m w i : ℝ)
-  let c := fun (D C : Finset (Fin n)) => (((C \ D) ∩ high).card : ℝ) + ((D ∩ high).card : ℝ) / kappa
+  let c := fun (D C : Finset (Fin n)) => (boost : ℝ)/4 * (((C \ D) ∩ high).card : ℝ) + ((boost : ℝ)+1/20)*((D ∩ high).card : ℝ) / kappa
   have hρ₀ : 0 ≤ (rho : ℝ) := by norm_num [rho]
   have hρ₁ : (rho : ℝ) ≤ 1 := by norm_num [rho]
   have hPC (D : Finset (Fin n)) : (tau : ℝ) / 4 * ET (Z D) ≤
@@ -71,9 +71,9 @@ theorem chen_group_final_mean {n : ℕ} (hn : Nonempty (Fin n))
     group_transfer M hE ⟨observedMask H,D,∅,∅,false⟩ w i Y hY
   have h26 := bitsExpectation_mono qD (fun _ => hρ₀) (fun _ => hρ₁) univ (fun D _ => hPC D)
   rw [bitsExpectation_mul_left,bitsExpectation_add] at h26
-  have hc : ED (fun D => ET (c D)) = ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / kappa) * high.card := by
+  have hc : ED (fun D => ET (c D)) = ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / kappa) * high.card := by
     dsimp only [ED, ET, c]
-    simp only [bitsExpectation_add, div_eq_mul_inv, bitsExpectation_mul_right, bitsExpectation_const,
+    simp only [bitsExpectation_add, bitsExpectation_mul_left, div_eq_mul_inv, bitsExpectation_mul_right, bitsExpectation_const,
       qD, qT, guard_inter_mean, mask_inter_mean]
     ring
   unfold ED at hc

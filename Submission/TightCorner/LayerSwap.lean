@@ -10,7 +10,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 def blend (B C T : Finset α) := (C \ B) ∪ (T ∩ B)
 
-private theorem blend_mean (q : α → ℝ) (G B : Finset α) (hB : B ⊆ G) (f : Finset α → ℝ) :
+theorem blend_mean (q : α → ℝ) (G B : Finset α) (hB : B ⊆ G) (f : Finset α → ℝ) :
     bitsExpectation q G (fun C => bitsExpectation q G (fun T => f (blend B C T))) =
     bitsExpectation q G f := by
   rw [bitsExpectation_split q G B hB, bitsExpectation_split q G B hB f]

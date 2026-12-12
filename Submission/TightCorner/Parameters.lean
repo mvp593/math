@@ -26,7 +26,7 @@ def t : ℚ := 66113 / 2 ^ 18
 def tau : ℚ := 405 / 2 ^ 18
 def boost : ℚ := 57240 / 524288
 def ghostRate : ℚ := (t - tau) / (1 - tau)
-def theta : ℚ := 536871040 / 536870912
+def theta : ℚ := 536870992 / 536870912
 def mu : ℚ := 161 / 8
 def nu : ℚ := 160 / 8
 def u : ℚ := 38580 / 10000000
@@ -50,7 +50,7 @@ def a0 : ℚ := 9 / (4*d)
 -- file, so the literal is used here to avoid a cycle).  `epsilon_eq` in
 -- `ChenResidualExcessM` identifies `epsilon` with `(mGen + 3/4) * rho / (4*kappa) + alpha / (4*d)`.
 def epsilon : ℚ := (97 / 8 + 3 / 4) * rho / (4*kappa) + alpha / (4*d)
-def loss (x : ℚ) : ℚ := epsilon + K * (1 - rho) * tau / 4 + (K / boost * ((1 - rho) * tau + rho / kappa)) / (x - 1)
+def loss (x : ℚ) : ℚ := epsilon + K * (1 - rho) * tau / 4 + (K / boost * (boost / 4 * ((1 - rho) * tau) + (boost + 1/20) * rho / kappa)) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
 def coeff (x : ℚ) : ℚ := (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x / (phases * (theta - 1) * K)
 
@@ -90,65 +90,65 @@ theorem binom_partial {y : ℚ} (hy : 0 ≤ y) {n K : ℕ} (hK : K ≤ n) :
   intro k _
   simp
 
-theorem base_gt_13942120 : (290000000 / 100000 : ℚ) < B := by
-  have hBdef : B = (536871040 / 536870912 : ℚ) ^ 33554432 := rfl
+theorem base_gt_13942120 : (14500000 / 100000 : ℚ) < B := by
+  have hBdef : B = (536870992 / 536870912 : ℚ) ^ 33554432 := rfl
   rw [hBdef]
-  have hx : (0 : ℚ) ≤ 128 / 536870912 := by norm_num
-  have h1 : (536871040 / 536870912 : ℚ) = 1 + 128 / 536870912 := by norm_num
-  have hblock : (∑ k ∈ range 7, (128 / 536870912 : ℚ) ^ k * (Nat.choose 4096 k : ℚ)) ≤ (1 + 128 / 536870912) ^ 4096 :=
+  have hx : (0 : ℚ) ≤ 80 / 536870912 := by norm_num
+  have h1 : (536870992 / 536870912 : ℚ) = 1 + 80 / 536870912 := by norm_num
+  have hblock : (∑ k ∈ range 7, (80 / 536870912 : ℚ) ^ k * (Nat.choose 8192 k : ℚ)) ≤ (1 + 80 / 536870912) ^ 8192 :=
     binom_partial hx (by norm_num)
-  have hc0 : Nat.choose 4096 0 = 1 := by decide
-  have hc1 : Nat.choose 4096 1 = 4096 := by decide
-  have hc2 : Nat.choose 4096 2 = 8386560 := by decide
-  have hc3 : Nat.choose 4096 3 = 11444858880 := by decide
-  have hc4 : Nat.choose 4096 4 = 11710951848960 := by decide
-  have hc5 : Nat.choose 4096 5 = 9584242993188864 := by decide
-  have hc6 : Nat.choose 4096 6 = 6534856347522607104 := by decide
-  have hs1c : (1 + 1 / 1024 : ℚ) ≤ ∑ k ∈ range 7, (128 / 536870912 : ℚ) ^ k * (Nat.choose 4096 k : ℚ) := by
+  have hc0 : Nat.choose 8192 0 = 1 := by decide
+  have hc1 : Nat.choose 8192 1 = 8192 := by decide
+  have hc2 : Nat.choose 8192 2 = 33550336 := by decide
+  have hc3 : Nat.choose 8192 3 = 91592417280 := by decide
+  have hc4 : Nat.choose 8192 4 = 187512576276480 := by decide
+  have hc5 : Nat.choose 8192 5 = 307070594910363648 := by decide
+  have hc6 : Nat.choose 8192 6 = 418997826755191197696 := by decide
+  have hs1c : (1 + 5 / 4096 : ℚ) ≤ ∑ k ∈ range 7, (80 / 536870912 : ℚ) ^ k * (Nat.choose 8192 k : ℚ) := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hc0, hc1, hc2, hc3, hc4, hc5, hc6]
     norm_num
-  have hfact : (33554432 : ℕ) = 4096 * 8192 := by norm_num
+  have hfact : (33554432 : ℕ) = 8192 * 4096 := by norm_num
   rw [h1, hfact, pow_mul]
-  have h2 := binom_partial (show (0 : ℚ) ≤ 1 / 1024 by norm_num) (n := 8192) (K := 21) (by norm_num)
-  have hd0 : Nat.choose 8192 0 = 1 := by decide
-  have hd1 : Nat.choose 8192 1 = 8192 := by decide
-  have hd2 : Nat.choose 8192 2 = 33550336 := by decide
-  have hd3 : Nat.choose 8192 3 = 91592417280 := by decide
-  have hd4 : Nat.choose 8192 4 = 187512576276480 := by decide
-  have hd5 : Nat.choose 8192 5 = 307070594910363648 := by decide
-  have hd6 : Nat.choose 8192 6 = 418997826755191197696 := by decide
-  have hd7 : Nat.choose 8192 7 = 489988029973999306334208 := by decide
-  have hd8 : Nat.choose 8192 8 = 501319003167148040293186560 := by decide
-  have hd9 : Nat.choose 8192 9 = 455866080213326617973270978560 := by decide
-  have hd10 : Nat.choose 8192 10 = 373035213438565171487527641755648 := by decide
-  have hd11 : Nat.choose 8192 11 = 277470374214030930282813742258610176 := by decide
-  have hd12 : Nat.choose 8192 12 = 189165427620415586720308268784807487488 := by decide
-  have hd13 : Nat.choose 8192 13 = 119028707533461499951701664512286557511680 := by decide
-  have hd14 : Nat.choose 8192 14 = 69538271351155829150354851003285125277716480 := by decide
-  have hd15 : Nat.choose 8192 15 = 37912265540650158052773464766991050301411024896 := by decide
-  have hd16 : Nat.choose 8192 16 = 19375537207868521399845538837480363644664871910912 := by decide
-  have hd17 : Nat.choose 8192 17 = 9318493659501942997949242678543497244634117220212736 := by decide
-  have hd18 : Nat.choose 8192 18 = 4232149203690465778235281049838504998604661570846617600 := by decide
-  have hd19 : Nat.choose 8192 19 = 1820715136366624593226062489546312624136552825268434329600 := by decide
-  have hd20 : Nat.choose 8192 20 = 744035240476221140021830436353100653853402312045945688791040 := by decide
-  have hd21 : Nat.choose 8192 21 = 289535999293889483631352301232263740156666842573308008038113280 := by decide
-  have hlevel2 : (290000000 / 100000 : ℚ) < ∑ j ∈ range 22, (1 / 1024 : ℚ) ^ j * (Nat.choose 8192 j : ℚ) := by
+  have h2 := binom_partial (show (0 : ℚ) ≤ 5 / 4096 by norm_num) (n := 4096) (K := 21) (by norm_num)
+  have hd0 : Nat.choose 4096 0 = 1 := by decide
+  have hd1 : Nat.choose 4096 1 = 4096 := by decide
+  have hd2 : Nat.choose 4096 2 = 8386560 := by decide
+  have hd3 : Nat.choose 4096 3 = 11444858880 := by decide
+  have hd4 : Nat.choose 4096 4 = 11710951848960 := by decide
+  have hd5 : Nat.choose 4096 5 = 9584242993188864 := by decide
+  have hd6 : Nat.choose 4096 6 = 6534856347522607104 := by decide
+  have hd7 : Nat.choose 4096 7 = 3818223208766780436480 := by decide
+  have hd8 : Nat.choose 4096 8 = 1951589337580920650595840 := by decide
+  have hd9 : Nat.choose 4096 9 = 886455245781200402181754880 := by decide
+  have hd10 : Nat.choose 4096 10 = 362294258950776604371683219456 := by decide
+  have hd11 : Nat.choose 4096 11 = 134575849279352109587517966790656 := by decide
+  have hd12 : Nat.choose 4096 12 = 45811862025512780638750907861652480 := by decide
+  have hd13 : Nat.choose 4096 13 = 14391972654784168932973746746691440640 := by decide
+  have hd14 : Nat.choose 4096 14 = 4197316024963125839523700569052939438080 := by decide
+  have hd15 : Nat.choose 4096 15 = 1142229600926631978462383048191606585749504 := by decide
+  have hd16 : Nat.choose 4096 16 = 291339937586349069006561576229371654777732864 := by decide
+  have hd17 : Nat.choose 4096 17 = 69921585020723776561574778295049197146655887360 := by decide
+  have hd18 : Nat.choose 4096 18 = 15845008072196238033036862259194759731178298030080 := by decide
+  have hd19 : Nat.choose 4096 19 = 3400839100969276773617069699631380535986584177192960 := by decide
+  have hd20 : Nat.choose 4096 20 = 693261050732587070301839658269856922260865184520784896 := by decide
+  have hd21 : Nat.choose 4096 21 = 134558668704096423740490402243235086435013642481272344576 := by decide
+  have hlevel2 : (14500000 / 100000 : ℚ) < ∑ j ∈ range 22, (5 / 4096 : ℚ) ^ j * (Nat.choose 4096 j : ℚ) := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11, hd12, hd13, hd14, hd15, hd16, hd17, hd18, hd19, hd20, hd21]
     norm_num
   refine lt_of_lt_of_le hlevel2 (le_trans h2 ?_)
-  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 1 / 1024)
+  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 5 / 4096)
   refine le_trans hs1c hblock
 
-theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 290000000 / 100000 by norm_num) base_gt_13942120
-theorem new_base_gt : 2899 < B := lt_trans (show (2899 : ℚ) < 290000000 / 100000 by norm_num) base_gt_13942120
-theorem phase_denominator : phases * (theta - 1) = 128 / 16 := by decide +kernel
+theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 14500000 / 100000 by norm_num) base_gt_13942120
+theorem new_base_gt : 144 < B := lt_trans (show (144 : ℚ) < 14500000 / 100000 by norm_num) base_gt_13942120
+theorem phase_denominator : phases * (theta - 1) = 80 / 16 := by decide +kernel
 theorem generator_power : A ^ 8 * p ^ 161 < (u * v) ^ 8 := by decide +kernel
 theorem witness_power : (1 - p) ^ 8 * p ^ 160 < (w * v) ^ 8 := by decide +kernel
 theorem decay_pos : 0 < d := by decide +kernel
 theorem decay_gt : 4 * bY / rho < d := by decide +kernel
 theorem gamma_pos : 0 < gamma := by decide +kernel
 theorem gamma_le : gamma ≤ rho / 4 := by decide +kernel
-theorem slack_139_pos : 0 < slack 2899 := by decide +kernel
+theorem slack_139_pos : 0 < slack 144 := by decide +kernel
 theorem cancel_max_branch : (1 - boost) * (gamma * kappa + a0) / K ≤ 1 / 4 := by decide +kernel
 
 theorem parameter_domains :
@@ -169,14 +169,14 @@ theorem seed_lengths (n : ℕ) :
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
 
-private theorem mass_pos : 0 < K / boost * ((1 - rho) * tau + rho / kappa) := by decide +kernel
+private theorem mass_pos : 0 < K / boost * (boost / 4 * ((1 - rho) * tau) + (boost + 1/20) * rho / kappa) := by decide +kernel
 private theorem one_sub_h_pos : 0 < 1 - h := by decide +kernel
 private theorem h_pos : 0 < h := by decide +kernel
 
 theorem slack_strictMono : StrictMonoOn slack (Set.Ioi 1) := by
   intro x hx y hy hxy
   have hx' : 0 < x - 1 := sub_pos.mpr hx
-  have hdiv : (K / boost * ((1 - rho) * tau + rho / kappa)) / (y - 1) < (K / boost * ((1 - rho) * tau + rho / kappa)) / (x - 1) :=
+  have hdiv : (K / boost * (boost / 4 * ((1 - rho) * tau) + (boost + 1/20) * rho / kappa)) / (y - 1) < (K / boost * (boost / 4 * ((1 - rho) * tau) + (boost + 1/20) * rho / kappa)) / (x - 1) :=
     div_lt_div_of_pos_left mass_pos hx' (sub_lt_sub_right hxy 1)
   have hl : loss y < loss x := by
     unfold loss
@@ -195,12 +195,12 @@ theorem beta_sq_strictMono : StrictMonoOn (fun x : ℚ => ((x - 1) / x) ^ 2) (Se
     nlinarith
   exact pow_lt_pow_left₀ hd (div_nonneg (sub_nonneg.mpr hx1.le) hx0.le) (by decide +kernel)
 
-theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 2899) := by
+theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 144) := by
   intro x hx y hy hxy
-  have hx1 : x ∈ Set.Ioi (1 : ℚ) := lt_of_lt_of_le (by decide +kernel : (1 : ℚ) < 2899) hx
+  have hx1 : x ∈ Set.Ioi (1 : ℚ) := lt_of_lt_of_le (by decide +kernel : (1 : ℚ) < 144) hx
   have hy1 : y ∈ Set.Ioi (1 : ℚ) := lt_trans hx1 hxy
   have hsx : 0 < slack x := slack_139_pos.trans_le
-    (slack_strictMono.monotoneOn (by decide +kernel : (2899 : ℚ) ∈ Set.Ioi 1) hx1 hx)
+    (slack_strictMono.monotoneOn (by decide +kernel : (144 : ℚ) ∈ Set.Ioi 1) hx1 hx)
   have hc : 0 < (1 - boost) * boost / (phases * (theta - 1) * K) := by decide +kernel
   have he (z : ℚ) : coeff z = ((1 - boost) * boost / (phases * (theta - 1) * K)) *
       (((z - 1) / z) ^ 2 * slack z) := by unfold coeff; ring
@@ -210,12 +210,12 @@ theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 2899) := by
       (sq_nonneg _) hsx.le) hc
 
 theorem slack_B_pos : 0 < slack B := slack_139_pos.trans
-  (slack_strictMono (by decide +kernel : (2899 : ℚ) ∈ Set.Ioi 1) (lt_trans (by decide +kernel) new_base_gt) new_base_gt)
+  (slack_strictMono (by decide +kernel : (144 : ℚ) ∈ Set.Ioi 1) (lt_trans (by decide +kernel) new_base_gt) new_base_gt)
 
-theorem coeff_gt_139 : coeff 2899 < coeff B :=
-  coeff_strictMono (show (2899 : ℚ) ≤ 2899 from le_rfl) new_base_gt.le new_base_gt
+theorem coeff_gt_139 : coeff 144 < coeff B :=
+  coeff_strictMono (show (144 : ℚ) ≤ 144 from le_rfl) new_base_gt.le new_base_gt
 
-theorem coeff_gt_incumbent : incumbent < coeff B := lt_trans (by decide +kernel : incumbent < coeff 2899) coeff_gt_139
+theorem coeff_gt_incumbent : incumbent < coeff B := lt_trans (by decide +kernel : incumbent < coeff 144) coeff_gt_139
 theorem coeff_gt_shea : shea < coeff B := lt_trans (by decide +kernel : shea < incumbent) coeff_gt_incumbent
 theorem incumbent_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < incumbent := by decide +kernel
 theorem coeff_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < coeff B := incumbent_gt_baseline.trans coeff_gt_incumbent
