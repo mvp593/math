@@ -27,19 +27,19 @@ private theorem on_box {z : ℂ} (hz : ‖z‖ = 1) (i : ℕ)
     nlinarith
 
 theorem circle (z : ℂ) (hz : ‖z‖ = 1) :
-    ‖z-1‖^6 * Real.exp (ivlL ivlLo ivlHi z) * profile z ^ 58 * |11/32 + 2*z.re| ≤ 157160 := by
+    ‖z-1‖^6 * Real.exp (ivlL ivlLo ivlHi z) * profile z ^ 58 * |11/32 + 2*z.re| ≤ 156560 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
-  let x := (z.re*(1)+1)*2048
+  let x := (z.re*(1)+1)*4096
   have hx0 : 0 ≤ x := by dsimp [x]; linarith [hRe.1]
-  have hx512 : x ≤ 4096 := by dsimp [x]; linarith [hRe.2]
-  let i := min (Nat.floor x) 4095
-  have hi : i < 4096 := by dsimp [i]; omega
+  have hx512 : x ≤ 8192 := by dsimp [x]; linarith [hRe.2]
+  let i := min (Nat.floor x) 8191
+  have hi : i < 8192 := by dsimp [i]; omega
   have hil : (i : ℝ) ≤ x := le_trans (Nat.cast_le.mpr (min_le_left _ _)) (Nat.floor_le hx0)
   have hir : x ≤ (i : ℝ)+1 := by
-    by_cases hh : Nat.floor x ≤ 4095
+    by_cases hh : Nat.floor x ≤ 8191
     · simpa [i, min_eq_left hh] using (Nat.lt_floor_add_one x).le
-    · norm_num [i, min_eq_right (by omega : 4095 ≤ Nat.floor x)]
+    · norm_num [i, min_eq_right (by omega : 8191 ≤ Nat.floor x)]
       exact hx512
   have boxbound (t : ℚ) : ‖z-(t:ℂ)‖^2 ≤ (bx i t : ℝ) :=
     on_box hz i (by dsimp [leftR]; push_cast; dsimp [x] at hil; linarith)
@@ -51,8 +51,8 @@ theorem circle (z : ℂ) (hz : ‖z‖ = 1) :
     unfold fac leftR; push_cast
     unfold x at hil hir
     rw [abs_le]
-    have ha := le_max_left |2*((i:ℝ)/2048-1)+11/32| |2*((i+1:ℝ)/2048-1)+11/32|
-    have ha' := le_max_right |2*((i:ℝ)/2048-1)+11/32| |2*((i+1:ℝ)/2048-1)+11/32|
+    have ha := le_max_left |2*((i:ℝ)/4096-1)+11/32| |2*((i+1:ℝ)/4096-1)+11/32|
+    have ha' := le_max_right |2*((i:ℝ)/4096-1)+11/32| |2*((i+1:ℝ)/4096-1)+11/32|
     exact ⟨by linarith [(abs_le.mp ha).1],by linarith [(abs_le.mp ha').2]⟩
   have ha : profile z ^ 2 ≤ max (16/49*(bx i 1:ℝ)) 1 := by
     unfold profile
