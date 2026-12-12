@@ -30,8 +30,9 @@ theorem joint_le {P : Parameters} (hP : Admissible P) (hN : 0 < N) (hpm : p+m=P.
     (hx : ∀ i, x i ∈ Ioo (-1 : ℝ) 1) (hx0 : ∀ i, x i ≠ 0)
     (hy : ∀ j, y j ∈ Ioo (-1 : ℝ) 1) (hy0 : ∀ j, y j ≠ 0)
     (hs : ∀ j, s j ∈ Ioo (0 : ℝ) 1) {Q : Fin m → ℝ}
+    (w : Fin m → ℝ) (hwpos : ∀ i, 0 < w i) (hwprod : ∏ i, w i = 1)
     (hweight : ∀ j i, |(rowCommonFactor P N).eval (realCoordinateInv (y j))| *
-      ((m:ℝ) * |residual s W j i|) ≤ phys s * Q j) :
+      ((m:ℝ) * |residual s W j i|) ≤ w i * (phys s * Q j)) :
     |joint hpm (paramPinRowFun P N) (originalPolyAtoms P N y) (allG P N) paramPinKernel W
       (realCoordinateInv ∘ x) s| ≤
       (∏ l, (1 + 3/4 * s l)) ^ m * (markedSheetFree P N hpm x y s * ∏ j, Q j) := by
@@ -49,19 +50,27 @@ theorem joint_le {P : Parameters} (hP : Admissible P) (hN : 0 < N) (hpm : p+m=P.
     exact div_nonneg (mul_nonneg (mul_nonneg (abs_nonneg _)
       (prod_nonneg fun j _ => paramRowNodeWeight_nonneg P N (hy j)))
       (paramPinPrincipal_nonneg P N x s hx hs)) hC.le
-  have hw (j : Fin m) : c j * (∑ i, |residual s W j i|) ≤ phys s * Q j := by
+  let A : Mat m m := of fun j i => (w i)⁻¹ * residual s W j i
+  have hA : A.det = (residual s W).det := by
+    unfold A; rw [det_mul_row (fun i => (w i)⁻¹) (residual s W),prod_inv_distrib,hwprod,inv_one,one_mul]
+  have hw (j : Fin m) : c j * (∑ i, |A j i|) ≤ phys s * Q j := by
     have hm : 0 < (m:ℝ) := by exact_mod_cast j.pos
     apply le_of_mul_le_mul_left _ hm
     calc
-      _ = ∑ i, c j * ((m:ℝ) * |residual s W j i|) := by rw [← mul_sum,← mul_sum]; ring
-      _ ≤ ∑ _i : Fin m, phys s * Q j := sum_le_sum fun i _ => hweight j i
+      _ = ∑ i, c j * ((m:ℝ) * |A j i|) := by rw [← mul_sum,← mul_sum]; ring
+      _ ≤ ∑ _i : Fin m, phys s * Q j := by
+        apply sum_le_sum; intro i _
+        rw [show A j i = (w i)⁻¹ * residual s W j i from rfl,abs_mul,abs_inv,abs_of_pos (hwpos i),
+          mul_left_comm (m:ℝ),mul_left_comm (c j),inv_mul_le_iff₀ (hwpos i)]
+        exact hweight j i
       _ = _ := by simp
   have hdet : C * |(residual s W).det| ≤ phys s ^ m * ∏ j, Q j := by
-    have h := abs_det_le_prod_col_sum (residual s W).transpose
+    rw [← hA]
+    have h := abs_det_le_prod_col_sum A.transpose
     rw [det_transpose] at h
     refine (mul_le_mul_of_nonneg_left h hC.le).trans ?_
     have hh := prod_le_prod₀ (s := univ) (fun j _ => mul_nonneg (hc j).le
-      (sum_nonneg fun i _ => abs_nonneg (residual s W j i))) (fun j _ => hw j)
+      (sum_nonneg fun i _ => abs_nonneg (A j i))) (fun j _ => hw j)
     rw [prod_mul_distrib,prod_mul_distrib,prod_const,card_univ,Fintype.card_fin] at hh
     exact hh
   have hbase := original_poly_atoms_mixedDouble_le_of_vand hP hN hpm (fun j : Fin p => (j : ℕ))

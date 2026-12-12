@@ -8,7 +8,9 @@ noncomputable section
 def leftR (i : ℕ) : ℚ := i/512-1
 def distR (t x : ℚ) := (7/8)^2+t^2-7/4*t*x
 def bx (i : ℕ) (t : ℚ) := max (distR t (leftR i)) (distR t (leftR (i+1)))
-def vq (b : Band) (d : ℚ) := 1-(C b:ℚ)/10000*(min (264*(49/16-d)) (219*(49/16-d)+15)/1000)
+def vq (b : Band) (d : ℚ) := 1-(C b:ℚ)/10000*(min (295*(49/16-d)) (min (243*(49/16-d)+17) (197*(49/16-d)+39))/1000)
+def mixQ (v : ℚ) := max v ((20*v+9*(15/16)^2)/29)
+def mix (v : ℝ) := max v ((20*v+9*(15/16)^2)/29)
 
 theorem bx_eq (a : ℤ) (i : ℕ) : bx i ((a:ℚ)/2^40) = (boxN i a:ℚ)/Z := by
   have h (j : ℕ) : distR ((a:ℚ)/2^40) (leftR j) = (distN a j:ℚ)/Z := by
@@ -23,11 +25,19 @@ theorem pair_eq (i n : ℕ) : pairBound (bx i) n = (pairN i n:ℚ)/(2*Z) := by
   rw [← hA, ← hB, bx_eq,bx_eq,pairN,Int.cast_add]; ring
 
 theorem vq_eq (b : Band) (d : ℤ) : vq b (d/Z) = (↑(10^7*Z-C b*L d:ℤ):ℚ)/(10^7*Z) := by
-  have h : (min (264*(49/16-d/(Z:ℚ))) (219*(49/16-d/(Z:ℚ))+15)) = (L d:ℚ)/Z := by
+  have h : (min (295*(49/16-d/(Z:ℚ))) (min (243*(49/16-d/(Z:ℚ))+17) (197*(49/16-d/(Z:ℚ))+39))) = (L d:ℚ)/Z := by
     simp only [L,Int.cast_min]
-    rw [← min_div_div_right (show (0:ℚ) ≤ Z by norm_num [Z])]
-    congr 1 <;> unfold Z <;> push_cast <;> ring
+    simp only [← min_div_div_right (show (0:ℚ) ≤ Z by norm_num [Z])]
+    congr 1
+    · unfold Z; push_cast; ring
+    · congr 1 <;> unfold Z <;> push_cast <;> ring
   rw [vq,h]; unfold Z; push_cast; ring
+
+theorem mix_eq (b : Band) (d : ℤ) : mixQ (vq b (d/Z)) = (mixN b d:ℚ)/den := by
+  rw [mixQ,vq_eq]
+  simp only [mixN,Int.cast_max]
+  rw [← max_div_div_right (show (0:ℚ) ≤ den by norm_num [den,Z])]
+  congr 1 <;> unfold den Z <;> push_cast <;> ring
 
 private theorem list_prod_range_eq {R : Type*} [CommMonoid R] (f : ℕ → R) (n : ℕ) :
     ((List.range n).map f).prod = ∏ j ∈ range n, f j := by
@@ -49,7 +59,7 @@ private theorem frac {d P x y M : ℤ} {k : ℕ} (hy : 0 < y)
 
 theorem sound (b : Band) (i : ℕ) (hi : i < 1024) :
     (bx i 1)^12*(∏ n ∈ range 106, pairBound (bx i) n)*
-    max ((16/49*bx i 1)^116) ((vq b (bx i 1))^(4*k b)) ≤ (M b:ℚ)^4*(7/8)^192 := by
+    max ((16/49*bx i 1)^116) ((mixQ (vq b (bx i 1)))^116) ≤ (M b:ℚ)^4*(7/8)^192 := by
   let d := boxN i (2^40)
   let P := ((List.range 106).map (pairN i)).prod
   let R := Z^12*(2*Z)^106*7^192
@@ -63,20 +73,20 @@ theorem sound (b : Band) (i : ℕ) (hi : i < 1024) :
   simp only [check,decide_eq_true_eq] at hh
   have h1 : d^12*P*8^192*(16*d)^116 ≤ (M b)^4*R*(49*Z)^116 := by
     apply hh.1.trans
-    have hm : (44500:ℤ) ≤ M b := by cases b <;> norm_num [M]
+    have hm : (26450:ℤ) ≤ M b := by cases b <;> norm_num [M]
     have hr : 0 ≤ R := by unfold R Z; positivity
     have hz : 0 ≤ Z := by norm_num [Z]
     gcongr
-  have h2 : d^12*P*8^192*(10^7*Z-C b*L d)^(4*k b) ≤ (M b)^4*R*(10^7*Z)^(4*k b) := by
+  have h2 : d^12*P*8^192*(mixN b d)^116 ≤ (M b)^4*R*den^116 := by
     cases b
     · exact hh.2.1
     · exact hh.2.2.1
     · exact hh.2.2.2
   have hm : 16/49*((d:ℚ)/Z) = (↑(16*d:ℤ):ℚ)/(↑(49*Z:ℤ):ℚ) := by push_cast; ring
-  rw [hp,hd,hm,vq_eq,show (10^7*(Z:ℚ)) = (↑(10^7*Z:ℤ):ℚ) by push_cast; rfl]
-  rcases max_choice (((↑(16*d:ℤ):ℚ)/(↑(49*Z:ℤ):ℚ))^116) (((↑(10^7*Z-C b*L d:ℤ):ℚ)/(↑(10^7*Z:ℤ):ℚ))^(4*k b)) with e|e
+  rw [hp,hd,hm,mix_eq]
+  rcases max_choice (((↑(16*d:ℤ):ℚ)/(↑(49*Z:ℤ):ℚ))^116) (((mixN b d:ℚ)/den)^116) with e|e
   · rw [e]; exact frac (by norm_num [Z]) h1
-  · rw [e]; exact frac (by norm_num [Z]) h2
+  · rw [e]; exact frac (by norm_num [den,Z]) h2
 end
 end Astra.Rad
 #print axioms Astra.Rad.sound

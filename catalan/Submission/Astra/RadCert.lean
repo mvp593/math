@@ -5,21 +5,25 @@ open CatalanMeasure.GenD.Signed.RouteI.ShiftedContour
 inductive Band where | near | bridge | middle deriving DecidableEq
 open Band
 def k : Band → ℕ | near | bridge => 26 | middle => 20
-def C : Band → ℤ | near => 8786 | bridge => 8226 | middle => 7206
-def M : Band → ℤ | near => 44500 | bridge => 55000 | middle => 153000
-def rate : Band → ℚ | near => 1071/100 | bridge => 1094/100 | middle => 1196/100
+def C : Band → ℤ | near => 8409 | bridge => 7739 | middle => 6179
+def M : Band → ℤ | near => 26450 | bridge => 34400 | middle => 89000
+def rate : Band → ℚ | near => 1019/100 | bridge => 1046/100 | middle => 1144/100
 
 def Z : ℤ := 2^80
 def distN (a : ℤ) (i : ℕ) : ℤ := 49*2^74+a^2-7*2^29*a*((i:ℤ)-512)
 def boxN (i : ℕ) (a : ℤ) := max (distN a i) (distN a (i+1))
 def pairN (i n : ℕ) := boxN i (unitAN.getD n 0) + boxN i (unitBN.getD n 0)
-def L (d : ℤ) := let u := 49*2^76-d; min (264*u) (219*u+15*Z)
+def L (d : ℤ) := let u := 49*2^76-d; min (295*u) (min (243*u+17*Z) (197*u+39*Z))
+def den : ℤ := 29*256*10^7*Z
+def mixN (b : Band) (d : ℤ) :=
+  let x := 10^7*Z-C b*L d
+  max (29*256*x) (20*256*x+9*225*Z*10^7)
 def check (i : ℕ) : Bool :=
   let d := boxN i (2^40)
   let P := d^12 * ((List.range 106).map (pairN i)).prod * 8^192
   let R := Z^12*(2*Z)^106*7^192
-  let chk (b : Band) := decide (P*(10^7*Z-C b*L d)^(4*k b) ≤ (M b)^4*R*(10^7*Z)^(4*k b))
-  decide (P*(16*d)^116 ≤ (44500:ℤ)^4*R*(49*Z)^116 ∧
+  let chk (b : Band) := decide (P*(mixN b d)^116 ≤ (M b)^4*R*den^116)
+  decide (P*(16*d)^116 ≤ (26450:ℤ)^4*R*(49*Z)^116 ∧
     chk near = true ∧ chk bridge = true ∧ chk middle = true)
 set_option maxRecDepth 12000
 set_option maxHeartbeats 0
