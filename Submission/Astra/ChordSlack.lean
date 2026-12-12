@@ -29,20 +29,20 @@ def lit (ι : Option Mode) : SigLits := { lC with
   L0 := 11614 / 1000000000
   Q00 := 1716 / 1000000000
   Q01 := -1338 / 1000000000
-  c0R := -2579740254/1000000000 - 64/1000000 - 5748/100000000 + 1568/100000000
-  c1R := -2574009165/1000000000 - 64/1000000 - 5748/100000000 + 1568/100000000
+  c0R := -2579740254/1000000000 - 64/1000000 - 7/2000000 - 5748/100000000 + 1568/100000000
+  c1R := -2574009165/1000000000 - 64/1000000 - 7/2000000 - 5748/100000000 + 1568/100000000
   c0C := -2946894099/1000000000
   c1C := -2889101917/1000000000
   c2C := -2854411720/1000000000 }
 
-def tiny (ι : Mode) (α β : ℝ) := ((lit (some ι)).σ : ℝ) * α - sigV (sigJ1 (lit (some ι)) β + adj ι (β / aeQ) α + 22352/100000000) (sigR1 (lit (some ι)) β) (sigC1 (lit (some ι)) β) α
-def small (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + 22352/100000000) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
-def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι) + 22352/100000000) (lit ι).c1R (sigC2 (lit ι) β) α
+def tiny (ι : Mode) (α β : ℝ) := ((lit (some ι)).σ : ℝ) * α - sigV (sigJ1 (lit (some ι)) β + adj ι (β / aeQ) α + 22704/100000000) (sigR1 (lit (some ι)) β) (sigC1 (lit (some ι)) β) α
+def small (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + 22704/100000000) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
+def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι) + 22704/100000000) (lit ι).c1R (sigC2 (lit ι) β) α
 
 theorem tiny_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < tiny ι α α := by
   cases ι <;> norm_num [tiny,sigJ1,sigV,sigR1,sigC1,adj,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q]
-  · linarith only [sq_nonneg (α - 16305377/2500000000), h.1, h.2]
-  · linarith only [sq_nonneg (α - 40816119/10000000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 13046417/2000000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 5103337/1250000000), h.1, h.2]
 
 theorem small_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (14/1000:ℝ) aeQ) : 0 < small ι α α := by
   rcases ι with _|(_|_) <;> norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q] <;>
@@ -51,13 +51,13 @@ theorem small_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (14/1000:ℝ) ae
 theorem upper_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (aeQ:ℝ) a1Q) : 0 < upper ι α α := by
   norm_num [Set.mem_Icc,aeQ,a1Q] at h
   rcases ι with _|(_|_) <;> norm_num [upper,sigJ2,sigV,sigC2,lit,gain,saving,lC,aeQ,a1Q,MQ,hiQ,tQ,c2Q]
-  · linarith only [sq_nonneg (α - 709930107/10000000000), h.1, h.2]
-  · linarith only [sq_nonneg (α - 749844961/10000000000), h.1, h.2]
-  · linarith only [sq_nonneg (α - 358750083/5000000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 354972039/5000000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 187464733/2500000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 89689267/1250000000), h.1, h.2]
 
 theorem plain_pos (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < small none α α := by
   norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,gain,lC,aeQ,MQ,hiQ,tQ,c2Q]
-  linarith only [sq_nonneg (α - 352869/100000000), h.1, h.2]
+  linarith only [sq_nonneg (α - 17648739/5000000000), h.1, h.2]
 
 def deficit (ι : Option Mode) (α β : ℝ) := wV (evalQ physNC β) (evalQ physFC β) (evalQ physRS β) (evalQ physNP β) α -
   ((lit ι).σ : ℝ) * α
