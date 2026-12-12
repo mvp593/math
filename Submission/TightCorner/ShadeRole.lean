@@ -8,15 +8,15 @@ attribute [local instance] Classical.propDecidable
 variable {k : ℕ}
 
 private theorem avg_dc (f : Prop → Prop → ℝ) :
-    uniformAverage (fun a : ChenDCSeed => f (recordBitCode a.1 < 131) (recordBitCode a.2 < 31440)) =
+    uniformAverage (fun a : ChenDCSeed => f (recordBitCode a.1 < 131) (recordBitCode a.2 < 31840)) =
     (rho : ℝ) * ((t : ℝ) * f True True + (1-t) * f True False) +
     (1-rho) * ((t : ℝ) * f False True + (1-t) * f False False) := by
-  have h (P : Prop) : uniformAverage (fun b : Fin 18 → Bool => f P (recordBitCode b < 31440)) =
+  have h (P : Prop) : uniformAverage (fun b : Fin 18 → Bool => f P (recordBitCode b < 31840)) =
       (t : ℝ) * f P True + (1-t) * f P False := by
-    have he (b : Fin 18 → Bool) : f P (recordBitCode b < 31440) =
-        if recordBitCode b < 31440 then f P True else f P False := by by_cases ha : recordBitCode b < 31440 <;> simp [ha]
+    have he (b : Fin 18 → Bool) : f P (recordBitCode b < 31840) =
+        if recordBitCode b < 31840 then f P True else f P False := by by_cases ha : recordBitCode b < 31840 <;> simp [ha]
     simp_rw [he]
-    rw [avg_if,threshold_frequency 18 31440 (by norm_num)]
+    rw [avg_if,threshold_frequency 18 31840 (by norm_num)]
     norm_num [t]
   rw [uniformAverage_prod_left']
   simp_rw [h]
@@ -36,10 +36,10 @@ private theorem local_rate (J Z R Y : Finset (Fin k)) (i : Fin k)
   let f := fun (D C : Prop) =>
     if (if i ∈ J then D else if i ∈ Z then ¬ D ∧ ¬ C else if i ∈ R ∧ i ∉ J then D ∨ C else True)
     then (if i ∈ Y then (if D then (shade : ℝ)/rho else (1-(shade : ℝ))/(1-rho)) else 1) else 0
-  have he : factor J Z R Y i = fun x : ChenDCSeed => f (recordBitCode x.1 < 131) (recordBitCode x.2 < 31440) := by
+  have he : factor J Z R Y i = fun x : ChenDCSeed => f (recordBitCode x.1 < 131) (recordBitCode x.2 < 31840) := by
     funext x
     have hd : roleD (recordLocalDCBlockEquiv.symm (x,(false,fun _ => false,fun _ => false))) ↔ recordBitCode x.1 < 131 := Iff.rfl
-    have hc : roleC (recordLocalDCBlockEquiv.symm (x,(false,fun _ => false,fun _ => false))) ↔ recordBitCode x.2 < 31440 := Iff.rfl
+    have hc : roleC (recordLocalDCBlockEquiv.symm (x,(false,fun _ => false,fun _ => false))) ↔ recordBitCode x.2 < 31840 := Iff.rfl
     simp only [factor,hit,recordRoleConstraint,hd,hc,mem_filter,localWt,f]
     split_ifs <;> rfl
   rw [he,avg_dc]

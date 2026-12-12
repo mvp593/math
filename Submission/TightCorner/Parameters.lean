@@ -21,10 +21,10 @@ open Finset
 def kappa : ℕ := 57
 def phases : ℕ := 33554432
 def rho : ℚ := 131 / 256
-def h : ℚ := 170 / 256
-def t : ℚ := 31440 / 2 ^ 18
-def tau : ℚ := 627 / 2 ^ 18
-def boost : ℚ := 75240 / 524288
+def h : ℚ := 33 / 256
+def t : ℚ := 31840 / 2 ^ 18
+def tau : ℚ := 1080 / 2 ^ 18
+def boost : ℚ := 129600 / 524288
 def ghostRate : ℚ := (t - tau) / (1 - tau)
 def theta : ℚ := 536871000 / 536870912
 def mu : ℚ := 83 / 8
@@ -38,8 +38,8 @@ def K : ℚ := kappa + nu
 def B : ℚ := theta ^ phases
 /-- Analytical cover probability after the change of measure on Y. -/
 def p : ℚ := 91 / 250
-def shade : ℚ := 499847 / 1802375
-def toll : ℚ := 12203 / 100000
+def shade : ℚ := 82787 / 299875
+def toll : ℚ := 12351 / 100000
 def A : ℚ := rho * (3 + 1289 * v / 1000)
 /-- Cubic-upper-bound refinement of the log prefactor coefficient:
 `alpha = cub(u)` bounds `log (1 + u)`, and `bY = cub(δρ/(1+u)) + 2·cub(v)` bounds the
@@ -51,10 +51,10 @@ def gamma : ℚ := rho / 4 - (bY + toll) / (4*d)
 def a0 : ℚ := 1 / (4*d)
 -- `51/8` is `mGen = mu - 4` (see `ChenResidualExcessM.mGen`, which imports this
 -- file, so the literal is used here to avoid a cycle).  `epsilon_eq` in
--- `ChenResidualExcessM` identifies `epsilon` with `(mGen + 3/4) * rho / (4*kappa) + alpha / (4*d)`.
-def epsilon : ℚ := (51 / 8 + 3 / 4) * rho / (4*kappa) + alpha / (4*d)
+-- `ChenResidualExcessM` identifies `epsilon` with `mGen * rho / (4*kappa) + alpha / (4*d)`.
+def epsilon : ℚ := (51 / 8) * rho / (4*kappa) + alpha / (4*d)
 def loss (x : ℚ) : ℚ := epsilon + K * (1 - rho) * tau / 4 + (K / boost * (boost / 4 * ((1 - rho) * tau) + (boost + 1/20) * rho / kappa)) / (x - 1)
-def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
+def slack (x : ℚ) : ℚ := (1 - h) * (gamma * (1 - 33/4000) - loss x)
 def coeff (x : ℚ) : ℚ := (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x / (phases * (theta - 1) * K)
 
 def incumbent : ℚ := 165971304277649481670619 / 324956758716416046811841770291200
@@ -157,7 +157,7 @@ theorem parameter_domains :
 
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
-    rho = 131 / 2 ^ 8 ∧ h = 170 / 2 ^ 8 ∧ t = 31440 / 2 ^ 18 ∧ 1 - t = 230704 / 2 ^ 18 ∧
+    rho = 131 / 2 ^ 8 ∧ h = 33 / 2 ^ 8 ∧ t = 31840 / 2 ^ 18 ∧ 1 - t = 230304 / 2 ^ 18 ∧
     (8 + 8 + 2 * 18 + 1) * n + (25 + 1 + 1) = 53 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
@@ -175,7 +175,7 @@ theorem slack_strictMono : StrictMonoOn slack (Set.Ioi 1) := by
     unfold loss
     exact add_lt_add_right hdiv (epsilon + K * (1 - rho) * tau / 4) |>.trans_le (by rw [add_comm])
   exact mul_lt_mul_of_pos_left (sub_lt_sub_left
-    (div_lt_div_of_pos_right hl h_pos) gamma) one_sub_h_pos
+    hl (gamma * (1 - 33/4000))) one_sub_h_pos
 
 theorem beta_sq_strictMono : StrictMonoOn (fun x : ℚ => ((x - 1) / x) ^ 2) (Set.Ioi 1) := by
   intro x hx y hy hxy

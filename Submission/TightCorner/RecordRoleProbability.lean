@@ -20,7 +20,7 @@ def roleD (x : RecordLocalSeed) : Prop :=
 
 /-- Local C-bit event in the exact record seed. -/
 def roleC (x : RecordLocalSeed) : Prop :=
-  recordBitCode (recordLocalCTranspose x).1 < 31440
+  recordBitCode (recordLocalCTranspose x).1 < 31840
 
 /-- The local condition assigned to a generator, witness, residual, or unused label. -/
 def recordRoleConstraint {n : ℕ} (J Z R : Finset (Fin n))

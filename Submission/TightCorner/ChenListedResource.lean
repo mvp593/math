@@ -1,5 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenFocalMasks
+import Submission.TightCorner.FloodBasic
 import Submission.TightCorner.GhostTail
 import Submission.TightCorner.DoubleRank
 import Submission.TightCorner.ChenFocalResourceM
@@ -39,7 +40,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     (w : Fin n → Option ℤ) (i : ℤ) (s : ChenDCTop n) (U Y : Finset (Fin n)) (hYU : Y ⊆ U)
     (o : {i // i ∉ U} → ChenDCSeed) (b b₀ : Fin U.card → ChenDCSeed)
     (hU : trueGroup M (masks (chenFocalSeed s U o b₀)) w i = U)
-    (hind : M.Indep (Y : Set (Fin n))) :
+    (htrim : ∀ x ∈ Y, x ∉ Flood.pool M hE kappa U) :
     let d₀ := masks (chenFocalSeed s U o b₀)
     let r := focalReference M d₀ w i
     let j := focalIndex M d₀ w i
@@ -50,7 +51,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     let Q := chenFixedRoleFamily M F L label Yloc
     let d := masks (chenFocalSeed s U o b)
     ((d.D ∩ Y).card : ℝ) ≤ (K : ℝ) * (d.C ∩ U).card +
-      ((mGen : ℝ) + 3/4) * ((d.D ∩ U).card / (kappa : ℝ)) + softErr Q b +
+      (mGen : ℝ) * ((d.D ∩ U).card / (kappa : ℝ)) + softErr Q b +
       (9/8) * proxyMiss M hE d w i Y := by
   classical
   intro d₀ r j label Yloc F L Q d
@@ -88,7 +89,8 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     have hL : (fun a : ParityWindow (activation (2*j+1)) 0 =>
         lowerCompetition M hE kappa (dd D) (cc C) (fun _ => ∅) a.val.val (2*j+1)) = L := by
       funext a; exact no_comp _ _ _ _ _ _ _
-    have hY : ∀ x ∈ Y, x ∉ M.closure ∅ := fun x hx => indep_not_loop M Y hind hx
+    have hY : ∀ x ∈ Y, x ∉ M.closure ∅ := fun x hx hloop =>
+      htrim x hx (densityExpansion_extensive M hE kappa U _ hloop)
     let W := misses M hE kappa D C j Y ((V : Set (Fin n)) ∪ C j)
     let P := Finset.univ.filter (fun l => groupLabel U l ∈ W)
     have hP : P.image (groupLabel U) ⊆ W := by
@@ -150,15 +152,14 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       ext x
       simp only [mem_inter_iff, Finset.mem_coe, A, Finset.mem_inter]
       exact ⟨fun ⟨h,hx,_⟩ => ⟨hx,h⟩,fun ⟨hx,h⟩ => ⟨h,hx,hYU h⟩⟩
-    have hs := double_count M hE kappa hk D C j Y hind
+    have hs := double_count M hE kappa hk D C j Y hY (by
+      rw [nominalPath_baseline,hD]
+      intro e he hbad
+      exact htrim e he (Flood.pool_mono M hE kappa (Finset.coe_subset.mpr Finset.inter_subset_right) hbad))
     rw [hi',Set.ncard_coe_finset] at hs
     have hr := double_rank M hE kappa hk D C j Y ((V : Set (Fin n)) ∪ C j) (D j ∪ (recordCMask z : Set (Fin n)))
       subset_union_left (fun x hx => Or.inr (hcover x (hYU (Finset.mem_filter.mp hx).1) (Or.inr hx)))
-    have hbase : kappa * natRank M (nominalPath M hE kappa D C j (activation j)) ≤ A.card := by
-      rw [nominalPath_baseline,hD]
-      simpa only [Set.ncard_coe_finset] using baseline_density_rank M hE kappa (A : Set (Fin n))
-    have hbase' : (natRank M (nominalPath M hE kappa D C j (activation j)) : ℝ) ≤ A.card / (kappa : ℝ) := by
-      rw [le_div_iff₀ (by exact_mod_cast hk : 0 < (kappa : ℝ)),mul_comm]; exact_mod_cast hbase
+    have hbase := Nat.cast_nonneg (α := ℝ) (natRank M (nominalPath M hE kappa D C j (activation j)))
     have hdraw : (D j).ncard = A.card := by rw [hD, Set.ncard_coe_finset]
     have hcost : (C j).ncard = G.card := by rw [hC, Set.ncard_coe_finset]
     have hun := Set.ncard_union_le (V : Set (Fin n)) (C j)
@@ -168,9 +169,8 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     have hr' := Nat.cast_le (α := ℝ) |>.mpr (hr.trans hun)
     rw [Nat.cast_add] at hr'
     have hs' := Nat.cast_le (α := ℝ) |>.mpr hs
-    rw [Nat.cast_add] at hs'
     have hc' := mul_le_mul_of_nonneg_left hr' (by norm_num [K,kappa,nu] : 0 ≤ (K : ℝ))
-    linear_combination hc + hc' + hs' + 3/4 * hbase' + herr + 17/8 * hcard
+    linear_combination hc + hc' + hs' + 1/4 * hbase + herr + 17/8 * hcard
   · have hnil : d.D ∩ Y = ∅ := Finset.not_nonempty_iff_eq_empty.mp (fun ⟨x,hx⟩ =>
       hne ⟨x,Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hx).1,hYU (Finset.mem_inter.mp hx).2⟩⟩)
     obtain ⟨J,_,herr⟩ := exists_aug_le Q b ∅
@@ -180,7 +180,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     have hk' : 0 ≤ (K : ℝ) := by norm_num [K,kappa,nu]
     have hm' : 0 ≤ (mGen : ℝ) := by norm_num [mGen]
     exact add_nonneg (add_nonneg (add_nonneg (mul_nonneg hk' (Nat.cast_nonneg _))
-      (mul_nonneg (add_nonneg hm' (by norm_num)) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))) hn)
+      (mul_nonneg hm' (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))) hn)
       (mul_nonneg (by norm_num) (add_nonneg (Nat.cast_nonneg _) (mul_nonneg (mul_nonneg (by norm_num) hk') (Nat.cast_nonneg _))))
 
 end TightCorner.ChenPolicy

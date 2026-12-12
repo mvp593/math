@@ -32,7 +32,7 @@ theorem mGen_lt_mu : mGen < mu := by norm_num [mGen, mu]
 theorem mu_eq : mu = mGen + 4 := by norm_num [mGen, mu]
 
 /-- `kappa^4 > 1/p^4`, i.e. `kappa * p^4 > 1` with `p = 91/250`. -/
-theorem epsilon_eq : epsilon = (mGen + 3/4) * rho / (4*kappa) + alpha / (4*d) := by unfold epsilon mGen; ring
+theorem epsilon_eq : epsilon = mGen * rho / (4*kappa) + alpha / (4*d) := by unfold epsilon mGen; ring
 /-- Note: `epsilon` in `Parameters` uses the literal `51/8` (= `mGen`) to avoid a cycle. -/
 theorem kappa_pow4_gt_one : (250 : ℚ) ^ 4 < 57 * 91 ^ 4 := by
   decide +kernel

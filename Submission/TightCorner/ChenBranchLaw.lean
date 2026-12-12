@@ -37,7 +37,7 @@ def mainDraw {n : ℕ} (r : RecordSeed n) : ChenMainDraw n :=
   (recordHBits r, recordDBits r, recordCBits r, recordTBits r, recordParityBit r)
 
 theorem recordHMask_local {n : ℕ} (r : RecordSeed n) :
-    recordHMask r = localMask (fun _ b => recordBitCode b < 170) (recordHBits r) := by
+    recordHMask r = localMask (fun _ b => recordBitCode b < 33) (recordHBits r) := by
   unfold recordHMask localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
@@ -47,12 +47,12 @@ theorem recordDMask_local {n : ℕ} (r : RecordSeed n) :
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
 theorem liveC_local {n : ℕ} (r : RecordSeed n) :
-    liveC r = localMask (fun _ b => recordBitCode b < 627) (recordCBits r) := by
+    liveC r = localMask (fun _ b => recordBitCode b < 1080) (recordCBits r) := by
   unfold liveC localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
 theorem liveT_local {n : ℕ} (r : RecordSeed n) :
-    liveT r = localMask (fun _ b => recordBitCode b < 627) (recordTBits r) := by
+    liveT r = localMask (fun _ b => recordBitCode b < 1080) (recordTBits r) := by
   unfold liveT localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
