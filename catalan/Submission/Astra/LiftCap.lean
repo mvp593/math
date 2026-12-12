@@ -23,7 +23,7 @@ open CatalanMeasure.GenD.Signed.RouteI.RowCertMoved
 
 open CatalanMeasure.GenD.Signed.RouteI.OrdHf
 
-noncomputable def liftP0 : RowCertMv Sign.pos (Ioo (0 : ℝ) 1) ((-2579740254 / 1000000000 - 6580 / 100000000) : ℝ) (fun t => hMov0 (sgOf Sign.pos * t) + mv (sgOf Sign.pos * t)) where
+noncomputable def liftP0 : RowCertMv Sign.pos (Ioo (0 : ℝ) 1) ((-2579740254 / 1000000000 - 6590 / 100000000) : ℝ) (fun t => hMov0 (sgOf Sign.pos * t) + mv (sgOf Sign.pos * t)) where
   dP := dPc
   hdP := by norm_num [dPc]
   hdom := fun t ht => ⟨ht.1, ht.2.le⟩
@@ -109,7 +109,7 @@ noncomputable def liftP0 : RowCertMv Sign.pos (Ioo (0 : ℝ) 1) ((-2579740254 / 
     norm_num [Astra.Lift.cMP0, dPc, kappa]
 
 
-noncomputable def liftN0 : RowCertMv Sign.neg (Ioc (0 : ℝ) 1) ((-2579740254 / 1000000000 - 6580 / 100000000) : ℝ) (fun t => hMov0 (sgOf Sign.neg * t) + mv (sgOf Sign.neg * t)) where
+noncomputable def liftN0 : RowCertMv Sign.neg (Ioc (0 : ℝ) 1) ((-2579740254 / 1000000000 - 6590 / 100000000) : ℝ) (fun t => hMov0 (sgOf Sign.neg * t) + mv (sgOf Sign.neg * t)) where
   dP := dPc
   hdP := by norm_num [dPc]
   hdom := fun t ht => ht
@@ -191,11 +191,11 @@ noncomputable def liftN0 : RowCertMv Sign.neg (Ioc (0 : ℝ) 1) ((-2579740254 / 
     norm_num [Astra.Lift.cMN0, dPc, kappa]
 
 theorem free0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    (hMov0 x + mv x) ≤ (-2579740254 / 1000000000 - 6580 / 100000000 : ℝ) :=
+    (hMov0 x + mv x) ≤ (-2579740254 / 1000000000 - 6590 / 100000000 : ℝ) :=
   movedRowCap_of_checks (fun x => hMov0 x + mv x) liftP0 liftN0
 #print axioms free0
 
-noncomputable def liftP1 : RowCertMv Sign.pos (Ioo (0 : ℝ) 1) ((-2574009165 / 1000000000 - 6580 / 100000000) : ℝ) (fun t => hMov1 (sgOf Sign.pos * t) + mv (sgOf Sign.pos * t)) where
+noncomputable def liftP1 : RowCertMv Sign.pos (Ioo (0 : ℝ) 1) ((-2574009165 / 1000000000 - 6590 / 100000000) : ℝ) (fun t => hMov1 (sgOf Sign.pos * t) + mv (sgOf Sign.pos * t)) where
   dP := dPc
   hdP := by norm_num [dPc]
   hdom := fun t ht => ⟨ht.1, ht.2.le⟩
@@ -281,7 +281,7 @@ noncomputable def liftP1 : RowCertMv Sign.pos (Ioo (0 : ℝ) 1) ((-2574009165 / 
     norm_num [Astra.Lift.cMP1, dPc, kappa]
 
 
-noncomputable def liftN1 : RowCertMv Sign.neg (Ioc (0 : ℝ) 1) ((-2574009165 / 1000000000 - 6580 / 100000000) : ℝ) (fun t => hMov1 (sgOf Sign.neg * t) + mv (sgOf Sign.neg * t)) where
+noncomputable def liftN1 : RowCertMv Sign.neg (Ioc (0 : ℝ) 1) ((-2574009165 / 1000000000 - 6590 / 100000000) : ℝ) (fun t => hMov1 (sgOf Sign.neg * t) + mv (sgOf Sign.neg * t)) where
   dP := dPc
   hdP := by norm_num [dPc]
   hdom := fun t ht => ht
@@ -363,7 +363,7 @@ noncomputable def liftN1 : RowCertMv Sign.neg (Ioc (0 : ℝ) 1) ((-2574009165 / 
     norm_num [Astra.Lift.cMN1, dPc, kappa]
 
 theorem free1 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    (hMov1 x + mv x) ≤ (-2574009165 / 1000000000 - 6580 / 100000000 : ℝ) :=
+    (hMov1 x + mv x) ≤ (-2574009165 / 1000000000 - 6590 / 100000000 : ℝ) :=
   movedRowCap_of_checks (fun x => hMov1 x + mv x) liftP1 liftN1
 #print axioms free1
 end Astra.Lift
