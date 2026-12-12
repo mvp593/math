@@ -1,0 +1,15 @@
+One-sample matroid prophet inequality: robust rank and retrospective deletion
+
+This package includes and modifies work by Max Petersen (@mvp593), including
+the Lean formalization of the Chen approach, and contributions by Mathing Lab 56
+on parity-sensitive guard accounting. Distributed under Apache-2.0; see LICENSE.
+
+The comparator definitions in Submission/MatroidProphetStatement.lean and the
+OpenAI Lean development under Submission/OAI are from OpenAI's math project
+(4eaee87548250b2682affda7d05d947c05554bae), via the bottlebrushes snapshot
+(b20ff915be8962902ea0ce000f4cf284fd8743fa). See OAI-LICENSE.
+
+The scalar certificate draws on MultiAgency swarm (darkhipo); see
+DARKHIPO-NOTICE and DARKHIPO-LICENSE. The mathematical argument builds on
+OpenAI, Ryan Shea and Qiuyu Chen. See README.md for the changes to the policy,
+rank transfer, counting and scalar parameters.

@@ -54,30 +54,55 @@ theorem chen_group_safety_fixed_density {n : ℕ} (M : Matroid (Fin n)) (hE : M.
     simp only [listedActivationRank, if_neg hi, hempty, Set.ncard_empty, Nat.cast_zero,
       sub_zero, zero_div, hzero, fairParityExpectation, add_zero, bitsExpectation_const, le_refl]
 
+/-- Suppressing a fixed set of raw bits is exactly a product draw with
+zero probabilities there. This equality applies even to adaptive path statistics. -/
+theorem bitsExpectation_drop {n : ℕ} (D V : Finset (Fin n)) (a : ℝ)
+    (f : Finset (Fin n) → ℝ) :
+    bitsExpectation (fun e => if e ∈ D then 0 else a) V f =
+      bitsExpectation (fun _ => a) V (fun S => f (S \ D)) := by
+  induction V using Finset.induction_on generalizing f with
+  | empty => simp [bitsExpectation, bitsWeight]
+  | @insert e V he ih =>
+    rw [bitsExpectation_insert _ _ _ he, bitsExpectation_insert _ _ _ he]
+    by_cases hd : e ∈ D
+    · have h (S : Finset (Fin n)) : insert e S \ D = S \ D := by
+        ext i
+        by_cases hi : i = e <;> simp [hi, hd]
+      simp only [if_pos hd, h, ih f]
+      ring
+    · have h (S : Finset (Fin n)) : insert e S \ D = insert e (S \ D) := by
+        ext i
+        by_cases hi : i = e <;> simp [hi, hd]
+      simp only [if_neg hd, h, ih f, ih (fun S => f (insert e S))]
+
 /-- The activation charge is retained at fixed H, rather than being bounded
 by the full number of draws. The charge will cancel in rank accounting. -/
 theorem chen_group_safety_mean {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y : Set (Fin n))
     (hY : Y ⊆ (trueGroup M d w i : Set (Fin n))) (hI : M.Indep Y) :
     let ED := bitsExpectation (fun _ : Fin n => (rho : ℝ)) Finset.univ
-    let ET := bitsExpectation (fun _ : Fin n => (t : ℝ)) Finset.univ
+    let ET := bitsExpectation (fun _ : Fin n => (tau : ℝ)) Finset.univ
     (rho : ℝ) * Y.ncard / 4 -
       ED (fun D => (listedActivationRank M hE (withMasks d D ∅ ∅) w i : ℝ)) / 4 ≤
     ED (fun D => ET (fun C => ET (fun T => fairParityExpectation (fun p =>
-      (listedSafeStatistic M hE kappa (withMasks d D C T) w i Y (boolParity p) : ℝ))))) := by
+      (listedSafeStatistic M hE kappa (withMasks d D (C \ D) (T \ D)) w i Y (boolParity p) : ℝ))))) := by
   classical
   intro ED ET
   have hρ₀ : 0 ≤ (rho : ℝ) := by norm_num [rho]
   have hρ₁ : (rho : ℝ) ≤ 1 := by norm_num [rho]
-  have ht₀ : 0 ≤ (t : ℝ) := by norm_num [t]
-  have ht₁ : (t : ℝ) ≤ 1 := by norm_num [t]
-  let q := fun _ : Fin n => (t : ℝ)
+  have ht₀ : 0 ≤ (tau : ℝ) := by norm_num [tau]
+  have ht₁ : (tau : ℝ) ≤ 1 := by norm_num [tau]
+  let q := fun (D : Finset (Fin n)) (e : Fin n) => if e ∈ D then 0 else (tau : ℝ)
+  have hq₀ (D : Finset (Fin n)) (e : Fin n) : 0 ≤ q D e := by
+    unfold q; split <;> [exact le_rfl; exact ht₀]
+  have hq₁ (D : Finset (Fin n)) (e : Fin n) : q D e ≤ 1 := by
+    unfold q; split <;> [exact zero_le_one; exact ht₁]
   let N := fun D : Finset (Fin n) => (((D : Set (Fin n)) ∩ Y).ncard : ℝ)
   let A := fun D : Finset (Fin n) => (listedActivationRank M hE (withMasks d D ∅ ∅) w i : ℝ)
   have hh := bitsExpectation_mono (fun _ : Fin n => (rho : ℝ)) (fun _ => hρ₀)
     (fun _ => hρ₁) Finset.univ (fun D _ =>
       chen_group_safety_fixed_density M hE (withMasks d D ∅ ∅) w i Y
-        (by simpa only [trueGroup_withMasks] using hY) hI q (fun _ => ht₀) (fun _ => ht₁))
+        (by simpa only [trueGroup_withMasks] using hY) hI (q D) (hq₀ D) (hq₁ D))
   change ED (fun D => (N D - A D) / 4) ≤ _ at hh
   have hn : ED N = (rho : ℝ) * Y.ncard := by
     have hset (D : Finset (Fin n)) : (D : Set (Fin n)) ∩ Y =
@@ -101,7 +126,7 @@ theorem chen_group_safety_mean {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
         simp only [div_eq_mul_inv]
         ring
   rw [hleft] at hh
-  exact hh
+  simpa only [q, bitsExpectation_drop, ED, ET, A, withMasks] using hh
 
 end TightCorner.ChenPolicy
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

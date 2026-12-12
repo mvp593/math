@@ -37,23 +37,23 @@ def mainDraw {n : ℕ} (r : RecordSeed n) : ChenMainDraw n :=
   (recordHBits r, recordDBits r, recordCBits r, recordTBits r, recordParityBit r)
 
 theorem recordHMask_local {n : ℕ} (r : RecordSeed n) :
-    recordHMask r = localMask (fun _ b => recordBitCode b < 193) (recordHBits r) := by
+    recordHMask r = localMask (fun _ b => recordBitCode b < 173) (recordHBits r) := by
   unfold recordHMask localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
 theorem recordDMask_local {n : ℕ} (r : RecordSeed n) :
-    recordDMask r = localMask (fun _ b => recordBitCode b < 93) (recordDBits r) := by
+    recordDMask r = localMask (fun _ b => recordBitCode b < 143) (recordDBits r) := by
   unfold recordDMask localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
-theorem recordCMask_local {n : ℕ} (r : RecordSeed n) :
-    recordCMask r = localMask (fun _ b => recordBitCode b < 46) (recordCBits r) := by
-  unfold recordCMask localMask
+theorem liveC_local {n : ℕ} (r : RecordSeed n) :
+    liveC r = localMask (fun _ b => recordBitCode b < 80) (recordCBits r) := by
+  unfold liveC localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
-theorem recordTMask_local {n : ℕ} (r : RecordSeed n) :
-    recordTMask r = localMask (fun _ b => recordBitCode b < 46) (recordTBits r) := by
-  unfold recordTMask localMask
+theorem liveT_local {n : ℕ} (r : RecordSeed n) :
+    liveT r = localMask (fun _ b => recordBitCode b < 80) (recordTBits r) := by
+  unfold liveT localMask
   exact filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
 
 private theorem uniformAverage_branch (a b : ℝ) :

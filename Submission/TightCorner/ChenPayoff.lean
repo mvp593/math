@@ -11,9 +11,9 @@ open scoped BigOperators
 open OAI.MatroidProphet
 
 noncomputable def chenBeta : ℝ := ((B : ℝ) - 1) / (B : ℝ)
-noncomputable def chenMainCoeff : ℝ := chenBeta * (t : ℝ) * (slack B : ℝ) / (K : ℝ)
-noncomputable def chenMaxDeficit : ℝ := (t : ℝ) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ)
-noncomputable def chenPhaseCoeff : ℝ := (1 - (t : ℝ)) * chenMainCoeff
+noncomputable def chenMainCoeff : ℝ := chenBeta * (boost : ℝ) * (slack B : ℝ) / (K : ℝ)
+noncomputable def chenMaxDeficit : ℝ := (boost : ℝ) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ)
+noncomputable def chenPhaseCoeff : ℝ := (1 - (boost : ℝ)) * chenMainCoeff
 
 private theorem realB_pos : 0 < (B : ℝ) := by
   exact_mod_cast ((by norm_num : (0 : ℚ) < 139).trans base_gt)
@@ -24,8 +24,8 @@ private theorem realB_one_lt : 1 < (B : ℝ) := by
 private theorem realK_pos : 0 < (K : ℝ) := by
   norm_num [K, kappa, nu]
 
-private theorem realT_pos : 0 < (t : ℝ) := by norm_num [t]
-private theorem realT_lt_one : (t : ℝ) < 1 := by norm_num [t]
+private theorem realT_pos : 0 < (boost : ℝ) := by norm_num [boost]
+private theorem realT_lt_one : (boost : ℝ) < 1 := by norm_num [boost]
 
 private theorem chenBeta_eq : chenBeta = 1 - ((theta : ℝ) ^ phases)⁻¹ := by
   have hb : (B : ℝ) = (theta : ℝ) ^ phases := by simp only [B, Rat.cast_pow]
@@ -40,15 +40,15 @@ private theorem chenPhaseCoeff_nonneg : 0 ≤ chenPhaseCoeff := by
 /-- Pointwise in the phase, the maximum branch cancels the entire maximum-label deficit. -/
 theorem chen_branch_cancel {W m main maximum : ℝ} (hm : 0 ≤ m)
     (hmain : chenMainCoeff * W - chenMaxDeficit * m ≤ main) (hmax : m / 4 ≤ maximum) :
-    chenPhaseCoeff * W ≤ (1 - (t : ℝ)) * main + (t : ℝ) * maximum := by
-  have hc : (1 - (t : ℝ)) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ) ≤ 1 / 4 := by
-    have hq : (((1 - t) * (gamma * (kappa : ℚ) + a0) / K : ℚ) : ℝ) ≤
+    chenPhaseCoeff * W ≤ (1 - (boost : ℝ)) * main + (boost : ℝ) * maximum := by
+  have hc : (1 - (boost : ℝ)) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ) ≤ 1 / 4 := by
+    have hq : (((1 - boost) * (gamma * (kappa : ℚ) + a0) / K : ℚ) : ℝ) ≤
         (((1 : ℚ) / 4 : ℚ) : ℝ) := Rat.cast_le.mpr cancel_max_branch
     simpa only [Rat.cast_div, Rat.cast_sub, Rat.cast_one, Rat.cast_mul, Rat.cast_add,
       Rat.cast_natCast, Rat.cast_ofNat] using hq
-  have hd : (1 - (t : ℝ)) * chenMaxDeficit ≤ (t : ℝ) / 4 := by
+  have hd : (1 - (boost : ℝ)) * chenMaxDeficit ≤ (boost : ℝ) / 4 := by
     calc
-      _ = (t : ℝ) * ((1 - (t : ℝ)) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ)) := by
+      _ = (boost : ℝ) * ((1 - (boost : ℝ)) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ)) := by
         unfold chenMaxDeficit
         ring
       _ ≤ _ := by simpa only [← mul_div_assoc, mul_one] using
@@ -77,7 +77,7 @@ theorem chen_exact_average_lower {n : ℕ} (M : Matroid (Fin n)) (w : Weights n)
         chenMaxDeficit * m q ≤ main q)
     (hmax : ∀ q, m q / 4 ≤ maximum q) :
     (recordRatio : ℝ) * optimum M w ≤
-      (∑ q : Fin phases, ((1 - (t : ℝ)) * main q + (t : ℝ) * maximum q)) / (phases : ℝ) := by
+      (∑ q : Fin phases, ((1 - (boost : ℝ)) * main q + (boost : ℝ) * maximum q)) / (phases : ℝ) := by
   have hθ : 1 < (theta : ℝ) := by norm_num [theta]
   have hL : 0 < phases := by norm_num [phases]
   rw [← chen_phase_average_coeff_eq]
@@ -103,7 +103,7 @@ private theorem sum_pbQ_real :
 private theorem improved_average_cancels_weighted :
     chenMaxDeficit * ((theta : ℝ) / ((theta : ℝ) - 1)) ≤
       (branchProbTotal : ℝ) / 4 := by
-  have hq : (((t * (gamma * (kappa : ℚ) + a0) / K) * (theta / (theta - 1)) : ℚ) : ℝ) ≤
+  have hq : (((boost * (gamma * (kappa : ℚ) + a0) / K) * (theta / (theta - 1)) : ℚ) : ℝ) ≤
       ((branchProbTotal / 4 : ℚ) : ℝ) :=
     Rat.cast_le.mpr weighted_branch_cancels_rat
   simpa only [chenMaxDeficit, Rat.cast_mul, Rat.cast_div, Rat.cast_sub, Rat.cast_one,
@@ -114,8 +114,8 @@ private theorem weighted_phase_average_coeff_eq :
       (branchProbTotal : ℝ)) / (phases : ℝ) = (exactImprovedRatio : ℝ) := by
   have hrec := chen_phase_average_coeff_eq
   have hθ : ((theta : ℝ) - 1) ≠ 0 := by norm_num [theta]
-  have ht1 : ((1 : ℚ) - t : ℝ) ≠ 0 := by
-    have h : (0 : ℚ) < 1 - t := by norm_num [t]
+  have ht1 : ((1 : ℚ) - boost : ℝ) ≠ 0 := by
+    have h : (0 : ℚ) < 1 - boost := by norm_num [boost]
     exact_mod_cast ne_of_gt h
   have hph : ((phases : ℝ)) ≠ 0 := by norm_num [phases]
   have htheta_pos : (0 : ℝ) < (theta : ℝ) := by norm_num [theta]
@@ -128,7 +128,7 @@ private theorem weighted_phase_average_coeff_eq :
     exact ne_of_gt (inv_lt_one_of_one_lt₀ hB1)
   have hpfB : (1 - ((theta : ℝ) ^ phases)⁻¹) = pf * ((theta : ℝ) - 1) := by
     rw [hpf_def, div_mul_cancel₀ _ hθ]
-  have hrec' : (1 - (t : ℝ)) * chenMainCoeff * (1 - ((theta : ℝ) ^ phases)⁻¹) /
+  have hrec' : (1 - (boost : ℝ)) * chenMainCoeff * (1 - ((theta : ℝ) ^ phases)⁻¹) /
       ((phases : ℝ) * ((theta : ℝ) - 1)) = (recordRatio : ℝ) := by
     have h := hrec
     unfold chenPhaseCoeff at h
@@ -138,8 +138,8 @@ private theorem weighted_phase_average_coeff_eq :
   rw [show ((1 - (B : ℝ)⁻¹) / ((theta : ℝ) - 1)) = pf by
     rw [hpf_def]; simp only [B, Rat.cast_pow]]
   rw [← hrec']
-  have h1t : ((1 : ℝ) - (t : ℝ)) ≠ 0 := by
-    have h : ((1 : ℚ) - t : ℝ) = (1 : ℝ) - (t : ℝ) := by push_cast; ring
+  have h1t : ((1 : ℝ) - (boost : ℝ)) ≠ 0 := by
+    have h : ((1 : ℚ) - boost : ℝ) = (1 : ℝ) - (boost : ℝ) := by push_cast; ring
     rwa [h] at ht1
   field_simp
   have hkey : pf * ((theta : ℝ) - 1) * (theta : ℝ) ^ phases =
@@ -181,7 +181,7 @@ private theorem chen_improved_average_lower_exact {n : ℕ} (M : Matroid (Fin n)
     unfold chenMaxDeficit
     have hg : 0 ≤ (gamma : ℝ) := by exact_mod_cast gamma_pos.le
     have h0 : 0 ≤ (a0 : ℝ) := by
-      have hq : 0 ≤ a0 := one_div_nonneg.mpr decay_pos.le
+      have hq : 0 ≤ a0 := by norm_num [a0, d]
       exact_mod_cast hq
     exact div_nonneg (mul_nonneg realT_pos.le (add_nonneg (mul_nonneg hg (Nat.cast_nonneg _)) h0))
       realK_pos.le

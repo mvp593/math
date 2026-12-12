@@ -15,22 +15,22 @@ theorem chen_main_payoff_average {α : Type*} [DecidableEq α] (V : Finset α)
     (hY : bitsExpectation (fun _ => (h : ℝ)) V massY = (1 - (h : ℝ)) * W)
     (hU : bitsExpectation (fun _ => (h : ℝ)) V massU ≤ (1 - (h : ℝ)) / (h : ℝ) * W)
     (hpay : ∀ H ⊆ V,
-      (t : ℝ) / (K : ℝ) *
+      (boost : ℝ) / (K : ℝ) *
         ((((B : ℝ) - 1) / B) * ((gamma : ℝ) * massY H - (loss B : ℝ) * massU H) -
           ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) * m) ≤ payoff H) :
-    (((B : ℝ) - 1) / B) * (t : ℝ) * (slack B : ℝ) / (K : ℝ) * W -
-      (t : ℝ) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ) * m ≤
+    (((B : ℝ) - 1) / B) * (boost : ℝ) * (slack B : ℝ) / (K : ℝ) * W -
+      (boost : ℝ) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ) * m ≤
       bitsExpectation (fun _ => (h : ℝ)) V payoff := by
   let β := ((B : ℝ) - 1) / B
-  let τ := (t : ℝ) / (K : ℝ)
+  let τ := (boost : ℝ) / (K : ℝ)
   let q : α → ℝ := fun _ => (h : ℝ)
   let E := fun f => bitsExpectation q V f
   have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
   have hβ : 0 ≤ β := div_nonneg (sub_pos.mpr hB).le (zero_lt_one.trans hB).le
-  have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [t, K, kappa, nu]
+  have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [boost, K, kappa, nu]
   have hL : 0 ≤ (loss B : ℝ) := by
-    have h₁ : 0 ≤ (epsilon : ℝ) + (K : ℝ) * t / 2 := by norm_num [epsilon, alpha, cub, mu, rho, kappa, u, d, K, nu, t]
-    have h₂ : 0 ≤ (K : ℝ) * t / 2 + (K : ℝ) * rho / kappa := by norm_num [K, kappa, nu, rho, t]
+    have h₁ : 0 ≤ (epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 2 := by norm_num [epsilon, alpha, cub, mu, rho, kappa, u, d, K, nu, boost, tau, t]
+    have h₂ : 0 ≤ (K : ℝ) * (1 - (rho : ℝ)) * tau / 2 + (K : ℝ) * rho / kappa := by norm_num [K, kappa, nu, rho, boost, tau, t]
     have hden := (sub_pos.mpr hB).le
     simpa [loss] using add_nonneg h₁ (div_nonneg h₂ hden)
   have he := bitsExpectation_mono q (fun _ => by norm_num [q, h])
@@ -45,7 +45,7 @@ theorem chen_main_payoff_average {α : Type*} [DecidableEq α] (V : Finset α)
   have hs : (slack B : ℝ) = (1 - (h : ℝ)) * ((gamma : ℝ) - (loss B : ℝ) / (h : ℝ)) := by
     simp [slack]
   rw [hs]
-  change β * (t : ℝ) * _ / (K : ℝ) * W - (t : ℝ) * _ / (K : ℝ) * m ≤ E payoff
+  change β * (boost : ℝ) * _ / (K : ℝ) * W - (boost : ℝ) * _ / (K : ℝ) * m ≤ E payoff
   change τ * (β * ((gamma : ℝ) * ((1 - (h : ℝ)) * W) - (loss B : ℝ) * E massU) -
     ((gamma : ℝ) * kappa + a0) * m) ≤ E payoff at he
   simp only [τ, div_eq_mul_inv] at he hu ⊢

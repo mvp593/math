@@ -14,6 +14,7 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     (κ : ℕ) (D C T : ℕ → Set (Fin n)) (h : ℕ)
     (U Y : Finset (Fin n)) (hYU : Y ⊆ U) (hY : ∀ y ∈ Y, y ∉ M.closure ∅)
     (hDU : D h ⊆ U) (I : Set (Fin n)) (hI : I ⊆ D h) (ε : Fin 2)
+    (O : Set (Fin n)) (hO : D h ⊆ O)
     {G : Type*} [Fintype G] (g : G → Fin n) (hg : Function.Injective g) (hG : range g ⊆ D h)
     (hbudget : κ * Fintype.card G ≤ (D h).ncard)
     (τ : G → ℕ) (hgap : ∀ i, τ i ≠ 1)
@@ -30,7 +31,6 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     let K := fun b : ParityWindow a ε => lowerCompetition M hE κ D C T b.val.val h
     let label := groupLabel U
     let Yloc := Finset.univ.filter (fun i => label i ∈ Y)
-    let O := D h ∪ C h
     ∃ (r : Fin U.card → Fin 6) (R : Finset (Fin U.card)),
       let J := chenRoleGenerators r
       let W := recordSixRoleAssignmentClass r 5
@@ -44,7 +44,7 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε ≤ κ * W.card + R.card ∧
       (label '' ↑(chenRoleGenerators r) : Set (Fin n)) = Set.range g := by
   classical
-  intro a F K label Yloc O
+  intro a F K label Yloc
   let test := fun i => i ∈ Yloc
   have htest (i : Fin U.card) : test i ↔ label i ∈ Y := by simp [test, Yloc]
   let X := nominalPath M hE κ D C h
@@ -64,10 +64,10 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     · exact congrArg Sum.inl (hg ((hgi i).symm.trans ((congrArg label he).trans (hgi i'))))
     · have he' : g i = j'.val := (hgi i).symm.trans ((congrArg label he).trans (hzi j'))
       exact (Set.disjoint_left.mp hZO j'.property (he' ▸ (show g i ∈ O from
-        Or.inl (hG (mem_range_self _))))).elim
+        hO (hG (mem_range_self _))))).elim
     · have he' : g i' = j.val := (hgi i').symm.trans ((congrArg label he.symm).trans (hzi j))
       exact (Set.disjoint_left.mp hZO j.property (he' ▸ (show g i' ∈ O from
-        Or.inl (hG (mem_range_self _))))).elim
+        hO (hG (mem_range_self _))))).elim
     · exact congrArg Sum.inr (Subtype.ext ((hzi j).symm.trans ((congrArg label he).trans (hzi j'))))
   let ei (i : Fin Y.card) := lift (groupLabel Y i) (hYU (groupLabel_mem Y i))
   have hei (i : Fin Y.card) : label (ei i) = groupLabel Y i := hlabel _ _
@@ -262,7 +262,7 @@ theorem chen_actual_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E 
   obtain ⟨G, τ, hG, hb, hn, hgap, hX, hA, hkeep⟩ := chen_nominal_first_stream M hE κ hκ D C h
   letI : Fintype G := Fintype.ofFinite G
   obtain ⟨r, R, h1, h2, h3, h4, h5, h6, h7, h8, h9, himg⟩ :=
-    chen_focal_certificate M hE κ D C T h U Y hYU hY hDU I hI ε
+    chen_focal_certificate M hE κ D C T h U Y hYU hY hDU I hI ε (D h ∪ C h) subset_union_left
       Subtype.val Subtype.val_injective
       (by rintro _ ⟨i, rfl⟩; exact hG i.property)
       (by rwa [Set.fintypeCard_eq_ncard]) (fun i => τ i.val) hgap hA hn hX hkeep

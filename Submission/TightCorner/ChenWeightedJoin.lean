@@ -19,11 +19,11 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
     (m : ℝ) (hm : 0 ≤ m) (hmax : ∀ i ∈ L, (B : ℝ) ^ i ≤ m)
     (hy : ∀ i ∈ L, y i ≤ size i)
     (h27 : ∀ i ∈ chenLargeLevels L size,
-      (t : ℝ) / (K : ℝ) * ((gamma : ℝ) * (y i : ℝ) -
-        ((epsilon : ℝ) + (K : ℝ) * (t : ℝ) / 2) * (size i : ℝ) -
-        ((K : ℝ) * (t : ℝ) / 2 + (K : ℝ) * (rho : ℝ) / (kappa : ℝ)) *
+      (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * (y i : ℝ) -
+        ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 2) * (size i : ℝ) -
+        ((K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 2 + (K : ℝ) * (rho : ℝ) / (kappa : ℝ)) *
           (∑ j ∈ L with i < j, (size j : ℝ)) - (a0 : ℝ)) ≤ rank i) :
-    (t : ℝ) / (K : ℝ) *
+    (boost : ℝ) / (K : ℝ) *
       ((((B : ℝ) - 1) / B) * ((gamma : ℝ) * (∑ i ∈ L, (B : ℝ) ^ i * (y i : ℝ)) -
         (loss B : ℝ) * (∑ i ∈ L, (B : ℝ) ^ i * (size i : ℝ))) -
         ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) * m) ≤
@@ -33,19 +33,19 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
   let C := L.filter (fun i => ¬ kappa ≤ size i)
   let powB := fun i : ℤ => (B : ℝ) ^ i
   let β := ((B : ℝ) - 1) / B
-  let τ := (t : ℝ) / (K : ℝ)
-  let c₁ := (epsilon : ℝ) + (K : ℝ) * t / 2
-  let c₂ := (K : ℝ) * t / 2 + (K : ℝ) * rho / kappa
+  let τ := (boost : ℝ) / (K : ℝ)
+  let c₁ := (epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 2
+  let c₂ := (K : ℝ) * (1 - (rho : ℝ)) * tau / 2 + (K : ℝ) * rho / kappa
   let fY := fun i => powB i * (y i : ℝ)
   let fU := fun i => powB i * (size i : ℝ)
   let fut := fun i => ∑ j ∈ L with i < j, (size j : ℝ)
   have hB : 1 < (B : ℝ) := by exact_mod_cast ((by norm_num : (1 : ℚ) < 139).trans base_gt)
   have hB0 := zero_lt_one.trans hB
   have hβ : 0 ≤ β := div_nonneg (sub_pos.mpr hB).le hB0.le
-  have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [t, K, kappa, nu]
+  have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [boost, K, kappa, nu]
   have hγ : 0 ≤ (gamma : ℝ) := by exact_mod_cast gamma_pos.le
-  have h₁ : 0 ≤ c₁ := by dsimp [c₁]; norm_num [epsilon, alpha, cub, mu, rho, kappa, u, d, K, nu, t]
-  have h₂ : 0 ≤ c₂ := by dsimp [c₂]; norm_num [K, kappa, nu, rho, t]
+  have h₁ : 0 ≤ c₁ := by dsimp [c₁]; norm_num [epsilon, alpha, cub, mu, rho, kappa, u, d, K, nu, boost, tau, t]
+  have h₂ : 0 ≤ c₂ := by dsimp [c₂]; norm_num [K, kappa, nu, rho, boost, tau, t]
   have h₀ : 0 ≤ (a0 : ℝ) := by norm_num [a0, d]
   have hp (i : ℤ) : 0 ≤ powB i := (zpow_pos hB0 i).le
   have hgeom (S : Finset ℤ) (hSL : S ⊆ L) : β * ∑ i ∈ S, powB i ≤ m := by

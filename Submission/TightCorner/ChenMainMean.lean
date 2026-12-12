@@ -50,7 +50,7 @@ private theorem conditional_rankPayoff {n : ℕ} (hn : Nonempty (Fin n))
     (M : Matroid (Fin n)) (hE : M.E = Set.univ)
     (w : Fin n → Option ℤ) (H : Finset (Fin n)) (m : ℝ) (hm : 0 ≤ m)
     (hmx : ∀ e i, M.Indep ({e} : Set (Fin n)) → w e = some i → (B : ℝ)^i ≤ m) :
-    (t : ℝ) / (K : ℝ) * ((((B : ℝ) - 1) / B) *
+    (boost : ℝ) / (K : ℝ) * ((((B : ℝ) - 1) / B) *
       ((gamma : ℝ) * (∑ e ∈ positiveGreedy M w \ H, levelWeight (B : ℝ) (w e)) -
         (loss B : ℝ) * ∑ e ∈ candidateLabels M w H, levelWeight (B : ℝ) (w e)) -
       ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) * m) ≤
@@ -73,9 +73,9 @@ private theorem conditional_rankPayoff {n : ℕ} (hn : Nonempty (Fin n))
     obtain ⟨e, he, hw⟩ := (mem_weightLevels w (candidateLabels M w H) i).mp hi
     exact hmx e i (candidate_singleton_indep M hE d₀ w e (w e) (mem_filter.mp he).2) hw
   have hgroup (i : ℤ) (_hi : i ∈ chenLargeLevels L (fun j => (U j).card)) :
-      (t : ℝ) / (K : ℝ) * ((gamma : ℝ) * ((Y i).card : ℝ) -
-        ((epsilon : ℝ) + (K : ℝ) * t / 2) * ((U i).card : ℝ) -
-        ((K : ℝ) * t / 2 + (K : ℝ) * rho / kappa) *
+      (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * ((Y i).card : ℝ) -
+        ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 2) * ((U i).card : ℝ) -
+        ((K : ℝ) * (1 - (rho : ℝ)) * tau / 2 + (K : ℝ) * rho / kappa) *
           (∑ j ∈ L with i < j, ((U j).card : ℝ)) - (a0 : ℝ)) ≤
         chenMainAverage H (fun d => (trueLambda M hE d w i : ℝ)) := by
     have hp := chen_group_final_mean hn M hE rawH w i (Y i) (by simpa only [hr] using hY i) (hI i)
@@ -100,9 +100,9 @@ private theorem conditional_rankPayoff {n : ℕ} (hn : Nonempty (Fin n))
 theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n))
     (hE : M.E = Set.univ) (x : Weights n) (m : ℝ) (hm : 0 ≤ m)
     (hmx : ∀ e i, M.Indep ({e} : Set (Fin n)) → roundedLevel (B : ℝ) (x e) = some i → (B : ℝ)^i ≤ m) :
-    (((B : ℝ) - 1) / B) * (t : ℝ) * (slack B : ℝ) / (K : ℝ) *
+    (((B : ℝ) - 1) / B) * (boost : ℝ) * (slack B : ℝ) / (K : ℝ) *
       optimum M (fun e => roundedWeight (B : ℝ) (x e)) -
-      (t : ℝ) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ) * m ≤
+      (boost : ℝ) * ((gamma : ℝ) * (kappa : ℝ) + (a0 : ℝ)) / (K : ℝ) * m ≤
     bitsExpectation (fun _ : Fin n => (h : ℝ)) univ
       (fun H => chenMainAverage H (rankPayoff M hE (fun e => roundedLevel (B : ℝ) (x e)))) := by
   let w := fun e => roundedLevel (B : ℝ) (x e)
@@ -119,7 +119,7 @@ theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n
         (fun H => ∑ e ∈ Candidates.candidates M (Priority.time w) univ H, y e) :=
       bitsExpectation_congr _ _ (fun H _ => sum_candidateLabels M w H _)
     rw [he]
-    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (193 / 256 : ℝ)) / (193 / 256) = 63 / 193 by norm_num]
+    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (173 / 256 : ℝ)) / (173 / 256) = 83 / 173 by norm_num]
       using candidate_mass_h_le_optimum M _ (Priority.time_injective w) univ
         (fun e _ => by simp [hE]) y
   · intro H _

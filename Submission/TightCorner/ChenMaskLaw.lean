@@ -32,7 +32,7 @@ theorem threshold_frequency (k m : ℕ) (hm : m ≤ 2 ^ k) :
   simp [Fintype.card_fun]
 
 private theorem h_frequency :
-    localFrequency (fun b : Fin 8 → Bool => recordBitCode b < 193) = (h : ℝ) := by
+    localFrequency (fun b : Fin 8 → Bool => recordBitCode b < 173) = (h : ℝ) := by
   classical
   unfold localFrequency
   rw [Fintype.card_subtype, record_h_block_count]
@@ -46,26 +46,26 @@ private theorem group_nested_masks {n : ℕ}
     uniformAverage (fun d : Fin n → Fin 8 → Bool =>
       uniformAverage (fun c : Fin n → Fin 18 → Bool =>
         uniformAverage (fun r : Fin n → Fin 18 → Bool =>
-          g (localMask (fun _ b => recordBitCode b < 93) d)
-            (localMask (fun _ b => recordBitCode b < 46) c)
-            (localMask (fun _ b => recordBitCode b < 46) r)))) =
+          g (localMask (fun _ b => recordBitCode b < 143) d)
+            (localMask (fun _ b => recordBitCode b < 80) c)
+            (localMask (fun _ b => recordBitCode b < 80) r)))) =
     bitsExpectation (fun _ => (rho : ℝ)) univ (fun D =>
-      bitsExpectation (fun _ => (t : ℝ)) univ (fun C =>
-        bitsExpectation (fun _ => (t : ℝ)) univ (g D C))) := by
+      bitsExpectation (fun _ => (tau : ℝ)) univ (fun C =>
+        bitsExpectation (fun _ => (tau : ℝ)) univ (g D C))) := by
   have hd (f : Finset (Fin n) → ℝ) :
-      uniformAverage (fun d : Fin n → Fin 8 → Bool => f (localMask (fun _ b => recordBitCode b < 93) d)) =
+      uniformAverage (fun d : Fin n → Fin 8 → Bool => f (localMask (fun _ b => recordBitCode b < 143) d)) =
         bitsExpectation (fun _ => (rho : ℝ)) univ f := by
     refine (uniformAverage_localMask _ f).trans ?_
     congr 1
     funext i
-    exact (threshold_frequency 8 93 (by norm_num)).trans (by norm_num [rho])
+    exact (threshold_frequency 8 143 (by norm_num)).trans (by norm_num [rho])
   have ht (f : Finset (Fin n) → ℝ) :
-      uniformAverage (fun d : Fin n → Fin 18 → Bool => f (localMask (fun _ b => recordBitCode b < 46) d)) =
-        bitsExpectation (fun _ => (t : ℝ)) univ f := by
+      uniformAverage (fun d : Fin n → Fin 18 → Bool => f (localMask (fun _ b => recordBitCode b < 80) d)) =
+        bitsExpectation (fun _ => (tau : ℝ)) univ f := by
     refine (uniformAverage_localMask _ f).trans ?_
     congr 1
     funext i
-    exact (threshold_frequency 18 46 (by norm_num)).trans (by norm_num [t])
+    exact (threshold_frequency 18 80 (by norm_num)).trans (by norm_num [tau])
   refine Eq.trans ?_ (hd _)
   apply congrArg (fun f => uniformAverage f)
   funext d
@@ -88,51 +88,51 @@ it makes no claim that the adversary is limited to seeing these projections. -/
 theorem record_mask_average {n : ℕ}
     (f : Finset (Fin n) → Finset (Fin n) → Finset (Fin n) → Finset (Fin n) → Bool → ℝ) :
     uniformAverage (fun r : RecordSeed n => f (recordHMask r) (recordDMask r)
-      (recordCMask r) (recordTMask r) (recordParityBit r)) =
+      (liveC r) (liveT r) (recordParityBit r)) =
     bitsExpectation (fun _ => (h : ℝ)) univ (fun H =>
       bitsExpectation (fun _ => (rho : ℝ)) univ (fun D =>
-        bitsExpectation (fun _ => (t : ℝ)) univ (fun C =>
-          bitsExpectation (fun _ => (t : ℝ)) univ (fun T =>
+        bitsExpectation (fun _ => (tau : ℝ)) univ (fun C =>
+          bitsExpectation (fun _ => (tau : ℝ)) univ (fun T =>
             (f H D C T false + f H D C T true) / 2)))) := by
   classical
   rw [← uniformAverage_congr_equiv (chenBlockEquiv n)]
   have h (x : ChenBlockSeed n) : recordHMask (chenBlockEquiv n x) =
-        localMask (fun _ b => recordBitCode b < 193) x.1 := by
+        localMask (fun _ b => recordBitCode b < 173) x.1 := by
     unfold recordHMask localMask
     refine filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
   have hd (x : ChenBlockSeed n) : recordDMask (chenBlockEquiv n x) =
-        localMask (fun _ b => recordBitCode b < 93) x.2.1 := by
+        localMask (fun _ b => recordBitCode b < 143) x.2.1 := by
     unfold recordDMask localMask
     refine filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
-  have hc (x : ChenBlockSeed n) : recordCMask (chenBlockEquiv n x) =
-        localMask (fun _ b => recordBitCode b < 46) x.2.2.1 := by
-    unfold recordCMask localMask
+  have hc (x : ChenBlockSeed n) : liveC (chenBlockEquiv n x) =
+        localMask (fun _ b => recordBitCode b < 80) x.2.2.1 := by
+    unfold liveC localMask
     refine filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
-  have ht (x : ChenBlockSeed n) : recordTMask (chenBlockEquiv n x) =
-        localMask (fun _ b => recordBitCode b < 46) x.2.2.2.1 := by
-    unfold recordTMask localMask
+  have ht (x : ChenBlockSeed n) : liveT (chenBlockEquiv n x) =
+        localMask (fun _ b => recordBitCode b < 80) x.2.2.2.1 := by
+    unfold liveT localMask
     refine filter_eq_of_iff univ _ _ _ _ (fun _ => Iff.rfl)
   have hp (x : ChenBlockSeed n) : recordParityBit (chenBlockEquiv n x) = x.2.2.2.2.1 := rfl
   have hrewrite : (fun x : ChenBlockSeed n => f (recordHMask (chenBlockEquiv n x))
-      (recordDMask (chenBlockEquiv n x)) (recordCMask (chenBlockEquiv n x))
-      (recordTMask (chenBlockEquiv n x)) (recordParityBit (chenBlockEquiv n x))) =
-      fun x => f (localMask (fun _ b => recordBitCode b < 193) x.1)
-        (localMask (fun _ b => recordBitCode b < 93) x.2.1)
-        (localMask (fun _ b => recordBitCode b < 46) x.2.2.1)
-        (localMask (fun _ b => recordBitCode b < 46) x.2.2.2.1) x.2.2.2.2.1 := by
+      (recordDMask (chenBlockEquiv n x)) (liveC (chenBlockEquiv n x))
+      (liveT (chenBlockEquiv n x)) (recordParityBit (chenBlockEquiv n x))) =
+      fun x => f (localMask (fun _ b => recordBitCode b < 173) x.1)
+        (localMask (fun _ b => recordBitCode b < 143) x.2.1)
+        (localMask (fun _ b => recordBitCode b < 80) x.2.2.1)
+        (localMask (fun _ b => recordBitCode b < 80) x.2.2.2.1) x.2.2.2.2.1 := by
     funext x
     rw [h, hd, hc, ht, hp]
   change uniformAverage (fun x : ChenBlockSeed n => f (recordHMask (chenBlockEquiv n x))
-      (recordDMask (chenBlockEquiv n x)) (recordCMask (chenBlockEquiv n x))
-      (recordTMask (chenBlockEquiv n x)) (recordParityBit (chenBlockEquiv n x))) = _
+      (recordDMask (chenBlockEquiv n x)) (liveC (chenBlockEquiv n x))
+      (liveT (chenBlockEquiv n x)) (recordParityBit (chenBlockEquiv n x))) = _
   rw [hrewrite]
   simp_rw [uniformAverage_prod_left']
   simp only [uniformAverage_const, uniformAverage_parity]
   let G (H : Finset (Fin n)) := bitsExpectation (fun _ => (rho : ℝ)) univ (fun D =>
-    bitsExpectation (fun _ => (t : ℝ)) univ (fun C =>
-      bitsExpectation (fun _ => (t : ℝ)) univ (fun T =>
+    bitsExpectation (fun _ => (tau : ℝ)) univ (fun C =>
+      bitsExpectation (fun _ => (tau : ℝ)) univ (fun T =>
         (f H D C T false + f H D C T true) / 2)))
-  have hm := uniformAverage_localMask (fun (_ : Fin n) (b : Fin 8 → Bool) => recordBitCode b < 193) G
+  have hm := uniformAverage_localMask (fun (_ : Fin n) (b : Fin 8 → Bool) => recordBitCode b < 173) G
   refine Eq.trans ?_ (hm.trans ?_)
   · apply congrArg (fun f => uniformAverage f)
     funext b
@@ -149,12 +149,12 @@ D/C block to be re-enumerated by any true group, before the T block is averaged.
 theorem record_group_draw_average {n : ℕ}
     (f : Finset (Fin n) → Finset (Fin n) → Finset (Fin n) → Bool → ℝ) :
     uniformAverage (fun x : ChenGroupDraw n =>
-      f (localMask (fun _ b => recordBitCode b < 93) (fun i => (x.1 i).1))
-        (localMask (fun _ b => recordBitCode b < 46) (fun i => (x.1 i).2))
-        (localMask (fun _ b => recordBitCode b < 46) x.2.1) x.2.2) =
+      f (localMask (fun _ b => recordBitCode b < 143) (fun i => (x.1 i).1))
+        (localMask (fun _ b => recordBitCode b < 80) (fun i => (x.1 i).2))
+        (localMask (fun _ b => recordBitCode b < 80) x.2.1) x.2.2) =
     bitsExpectation (fun _ => (rho : ℝ)) univ (fun D =>
-      bitsExpectation (fun _ => (t : ℝ)) univ (fun C =>
-        bitsExpectation (fun _ => (t : ℝ)) univ (fun T =>
+      bitsExpectation (fun _ => (tau : ℝ)) univ (fun C =>
+        bitsExpectation (fun _ => (tau : ℝ)) univ (fun T =>
           (f D C T false + f D C T true) / 2))) := by
   let e := (Equiv.prodCongr (Equiv.arrowProdEquivProdArrow (Fin n)
     (fun _ => Fin 8 → Bool) (fun _ => Fin 18 → Bool)).symm
@@ -162,9 +162,9 @@ theorem record_group_draw_average {n : ℕ}
   rw [← uniformAverage_congr_equiv e]
   change uniformAverage (fun x : ((Fin n → Fin 8 → Bool) × (Fin n → Fin 18 → Bool)) ×
       ((Fin n → Fin 18 → Bool) × Bool) =>
-    f (localMask (fun _ b => recordBitCode b < 93) x.1.1)
-      (localMask (fun _ b => recordBitCode b < 46) x.1.2)
-      (localMask (fun _ b => recordBitCode b < 46) x.2.1) x.2.2) = _
+    f (localMask (fun _ b => recordBitCode b < 143) x.1.1)
+      (localMask (fun _ b => recordBitCode b < 80) x.1.2)
+      (localMask (fun _ b => recordBitCode b < 80) x.2.1) x.2.2) = _
   simp_rw [uniformAverage_prod_left']
   simp only [uniformAverage_parity]
   exact group_nested_masks (fun D C T => (f D C T false + f D C T true) / 2)

@@ -13,7 +13,7 @@ theorem chen_projected_rank_mean {Ω : Type*} [Fintype Ω]
     (hresource : ∀ b, sigma b + j₀ b / 4 ≤ (K : ℝ) * z b +
       (mGen : ℝ) * (draw b / (kappa : ℝ)) + err b)
     (hdraw : uniformAverage draw = (rho : ℝ) * size)
-    (htail : uniformAverage err ≤ ((alpha : ℝ) * size + (bY : ℝ) * y + 1) / (d : ℝ))
+    (htail : uniformAverage err ≤ ((alpha : ℝ) * size + (bY : ℝ) * y + 7) / (d : ℝ))
     (hz : ∀ b, z b ≤ zfull b) :
     ((gamma : ℝ) * y - (epsilon : ℝ) * size - (a0 : ℝ)) / (K : ℝ) ≤ uniformAverage zfull := by
   have h := uniformAverage_mono hresource
