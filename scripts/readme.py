@@ -266,15 +266,15 @@ def chart(metric, values, labels, step, final, *, log=False):
     return "\n".join(svg + ["</svg>\n"])
 
 
-def split_chart(title, left_spec, right_spec):
+def split_chart(title, left_spec, right_spec, *, right_left=525):
     """Draw a two-panel figure split across an imported external Lean record."""
     top, base = 51, 213
     width, height = 880, base + 65
     svg = _svg_header(title, width, height)
     _draw_panel(svg, *left_spec, left=76, right=392, top=top, base=base, title_size=14)
-    _draw_panel(svg, *right_spec, left=525, right=752, top=top, base=base, title_size=14)
+    _draw_panel(svg, *right_spec, left=right_left, right=752, top=top, base=base, title_size=14)
     svg.append(f'<text x="234.00" y="{base+53:.2f}" text-anchor="middle">Result number</text>')
-    svg.append(f'<text x="638.50" y="{base+53:.2f}" text-anchor="middle">Result number</text>')
+    svg.append(f'<text x="{(right_left+752)/2:.2f}" y="{base+53:.2f}" text-anchor="middle">Result number</text>')
     return "\n".join(svg + ["</svg>\n"])
 
 
@@ -287,19 +287,22 @@ def graph(k, series):
         p1, p2 = [value(r) for r in s1], [value(r) for r in s2]
         if k == HEIL:
             v1 = [float(v * 10**6) for v in p1]
-            v2 = [float((v - p2[0]) * 10**10) for v in p2]
+            v2 = [float(v * 10**6) for v in p2]
             return split_chart(
                 "Heilbronn power saving η (split at external record)",
                 ("Power saving η (×10⁻⁶)", v1, _ticks(len(s1), 1), .2, fmt(p1[-1] * 10**6, 4)),
-                (f"Gain over {ext_name} (×10⁻¹⁰)", v2, _ticks(len(s2), cut + 1), 2, "+" + fmt((p2[-1] - p2[0]) * 10**10, 4)),
+                (f"After {ext_name}: η (×10⁻⁶)", v2, _ticks(len(s2), cut + 1), .0002, fmt(p2[-1] * 10**6, 6)),
+                right_left=555,
             )
         if k == SUM:
-            v1 = [float((p1[0] - v) * 10**15) for v in p1]
-            v2 = [float((p2[0] - v) * 10**20) for v in p2]
+            b1 = Q(192027940818474, 10**14)
+            b2 = Q(1920279408184742288, 10**18)
+            v1 = [float((v - b1) * 10**15) for v in p1]
+            v2 = [float((v - b2) * 10**20) for v in p2]
             return split_chart(
-                "3SUM exponent reduction (split at external record)",
-                ("Reduction since #1 (×10⁻¹⁵)", v1, _ticks(len(s1), 1), 1, fmt((p1[0] - p1[-1]) * 10**15, 4)),
-                (f"After {ext_name} (×10⁻²⁰)", v2, _ticks(len(s2), cut + 1), .5, fmt((p2[0] - p2[-1]) * 10**20, 4)),
+                "3SUM exponent (split at external record)",
+                ("Exponent − 1.92027940818474 (×10⁻¹⁵)", v1, _ticks(len(s1), 1), 1, fmt((p1[-1] - b1) * 10**15, 4)),
+                (f"After {ext_name}: …42288 + (×10⁻²⁰)", v2, _ticks(len(s2), cut + 1), 1, fmt((p2[-1] - b2) * 10**20, 4)),
             )
     metric, scale, step = AXES[k]
     points = [value(r) for r in series]

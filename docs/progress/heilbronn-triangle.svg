@@ -49,30 +49,33 @@ text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:
 <circle class="point" cx="339.33" cy="74.24" r="4"/>
 <circle class="point" cx="392.00" cy="74.22" r="5"/>
 <text x="403.00" y="79.22" text-anchor="start" class="last">6.457</text>
-<text x="525.00" y="23.00" text-anchor="start" class="label sublabel">Gain over pompompur-in #350 (×10⁻¹⁰)</text>
-<text x="512.00" y="218.50" text-anchor="end" class="">0</text>
-<path class="axis" d="M520 213.00h5"/>
-<text x="512.00" y="178.00" text-anchor="end" class="">2</text>
-<path class="grid" d="M525 172.50H752"/>
-<path class="axis" d="M520 172.50h5"/>
-<text x="512.00" y="137.50" text-anchor="end" class="">4</text>
-<path class="grid" d="M525 132.00H752"/>
-<path class="axis" d="M520 132.00h5"/>
-<text x="512.00" y="97.00" text-anchor="end" class="">6</text>
-<path class="grid" d="M525 91.50H752"/>
-<path class="axis" d="M520 91.50h5"/>
-<text x="512.00" y="56.50" text-anchor="end" class="">8</text>
-<path class="grid" d="M525 51.00H752"/>
-<path class="axis" d="M520 51.00h5"/>
-<path class="axis" fill="none" d="M525 45V213H752"/>
-<path class="axis" d="M525.00 213v5"/>
-<text x="525.00" y="238.00" text-anchor="middle" class="">8</text>
+<text x="555.00" y="23.00" text-anchor="start" class="label sublabel">After pompompur-in #350: η (×10⁻⁶)</text>
+<text x="542.00" y="218.50" text-anchor="end" class="">26.4696</text>
+<path class="axis" d="M550 213.00h5"/>
+<text x="542.00" y="186.10" text-anchor="end" class="">26.4698</text>
+<path class="grid" d="M555 180.60H752"/>
+<path class="axis" d="M550 180.60h5"/>
+<text x="542.00" y="153.70" text-anchor="end" class="">26.47</text>
+<path class="grid" d="M555 148.20H752"/>
+<path class="axis" d="M550 148.20h5"/>
+<text x="542.00" y="121.30" text-anchor="end" class="">26.4702</text>
+<path class="grid" d="M555 115.80H752"/>
+<path class="axis" d="M550 115.80h5"/>
+<text x="542.00" y="88.90" text-anchor="end" class="">26.4704</text>
+<path class="grid" d="M555 83.40H752"/>
+<path class="axis" d="M550 83.40h5"/>
+<text x="542.00" y="56.50" text-anchor="end" class="">26.4706</text>
+<path class="grid" d="M555 51.00H752"/>
+<path class="axis" d="M550 51.00h5"/>
+<path class="axis" fill="none" d="M555 45V213H752"/>
+<path class="axis" d="M555.00 213v5"/>
+<text x="555.00" y="238.00" text-anchor="middle" class="">8</text>
 <path class="axis" d="M752.00 213v5"/>
 <text x="752.00" y="238.00" text-anchor="middle" class="">9</text>
-<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M525.00 213.00L752.00 71.12"/>
-<circle class="point" cx="525.00" cy="213.00" r="4"/>
-<circle class="point" cx="752.00" cy="71.12" r="5"/>
-<text x="763.00" y="76.12" text-anchor="start" class="last">+7.007</text>
+<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M555.00 191.64L752.00 78.13"/>
+<circle class="point" cx="555.00" cy="191.64" r="4"/>
+<circle class="point" cx="752.00" cy="78.13" r="5"/>
+<text x="763.00" y="83.13" text-anchor="start" class="last">26.4704</text>
 <text x="234.00" y="266.00" text-anchor="middle">Result number</text>
-<text x="638.50" y="266.00" text-anchor="middle">Result number</text>
+<text x="653.50" y="266.00" text-anchor="middle">Result number</text>
 </svg>
