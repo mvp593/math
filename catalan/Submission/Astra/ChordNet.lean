@@ -62,13 +62,13 @@ theorem qu1 (ι : Option Mode) : barrierInner Chord.updatedA da1S +
 
 theorem ro0 (ι : Option Mode) : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
     fRm Chord.updatedA da1S Column.updatedV dv1S 0 x ≤ (lit ι).c0R := by
-  rw [show ((lit ι).c0R : ℝ) = (lC.c0R : ℝ)-64/1000000-5748/100000000+1568/100000000 by norm_num [lit,lC]]
+  rw [show ((lit ι).c0R : ℝ) = (lC.c0R : ℝ)-64/1000000 - 7/2000000-5748/100000000+1568/100000000 by norm_num [lit,lC]]
   intro x hx
   linarith only [Chord.row0 x hx, Chord.row_change 0 x hx]
 
 theorem ro1 (ι : Option Mode) : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
     fRm Chord.updatedA da1S Column.updatedV dv1S 1 x ≤ (lit ι).c1R := by
-  rw [show ((lit ι).c1R : ℝ) = (lC.c1R : ℝ)-64/1000000-5748/100000000+1568/100000000 by norm_num [lit,lC]]
+  rw [show ((lit ι).c1R : ℝ) = (lC.c1R : ℝ)-64/1000000 - 7/2000000-5748/100000000+1568/100000000 by norm_num [lit,lC]]
   intro x hx
   linarith only [Chord.row1 x hx, Chord.row_change 1 x hx]
 

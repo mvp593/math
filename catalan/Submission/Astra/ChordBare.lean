@@ -36,13 +36,13 @@ theorem bare_on_cell {P : Parameters} [Shape58 P] {d : ℝ → ℝ} {G : ℝ →
       γ * Real.log (1 + ζ * s) ≤ c)
     (hJ : l.I1 + (l.L0 + l.Q00) + τ * (l.L1 + 2 * l.Q01) + τ ^ 2 * l.Q11 ≤ J)
     {W : Set ℝ} (hW0 : ∀ α ∈ W, 0 ≤ α) (hW1 : ∀ α ∈ W, α ≤ 51 / 500) (hWγ : ∀ α ∈ W, α ≤ γ)
-    (hV : ∀ α ∈ W, sigV (J + 22352/100000000) r c α ≤ l.σ * α)
+    (hV : ∀ α ∈ W, sigV (J + 22704/100000000) r c α ≤ l.σ * α)
     {δ : ℝ → ℝ} (hdδ : ∀ u, d u = δ (realCoordinateInv u) / 58)
     (hG : ∀ y, G y → (0 < y → y ∈ CapSource.ordDom Sign.pos) ∧
       (y < 0 → -y ∈ CapSource.ordDom Sign.neg))
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ W) :
-    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22352/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
+    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22704/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
   obtain ⟨K0, hK0, hb0⟩ := anchor_moment_bound (ref_cell capSource_admissible 0) (colCell_capSource 0)
   have hA0 : ∀ k, k ≠ 0 → |aT capSource 0 k| ≤ K0 / k := fun k hk => (hb0 k hk).1
   have hV0 : ∀ k, k ≠ 0 → |aV capSource 0 k| ≤ K0 / k := fun k hk => (hb0 k hk).2
@@ -112,7 +112,7 @@ theorem bare_on_cell {P : Parameters} [Shape58 P] {d : ℝ → ℝ} {G : ℝ →
       linarith [hI, hI1, hgasB, hJ]
     have := hbud_of_sigV B (aB_zero) (hW0 α hα) (hW1 α hα) hM
       (I := anchorIntercept (aB capSource 0) (fun k => aT capSource 0 k + (da0 k + τ * da1 k))
-        (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + 22352/100000000) (J := J+22352/100000000)
+        (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + 22704/100000000) (J := J+22704/100000000)
       (by linarith only [hJ']) (hV α hα)
     have e : 58 * ((c2Q : ℝ) + l.σ) * α / 58 = ((c2Q : ℝ) + l.σ) * α := by ring
     rw [e]
@@ -147,10 +147,10 @@ include B hang hgas hgasB hM ha0 ha1 hv0 hv1 hI1 hL0 hL1 hQ00 hQ01 hQ11 hζ R0 R
 
 /-- The comparison bound on a cell of the first signed piece `[0, α_e]` (right end `hi`, `τ = hi/α_e`). -/
 theorem bare1 {lo hi : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤ aeQ)
-    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ1 l hi + 22352/100000000) (sigR1 l hi) (sigC1 l hi) α ≤ l.σ * α)
+    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ1 l hi + 22704/100000000) (sigR1 l hi) (sigC1 l hi) α ≤ l.σ * α)
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ Icc lo hi) :
-    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22352/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
+    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22704/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
   have hae : (0 : ℝ) < aeQ := by norm_num [aeQ]
   have hτ0 : 0 ≤ hi / aeQ := div_nonneg (hlo.trans hlh) hae.le
   have hτ1 : hi / aeQ ≤ 1 := by rw [div_le_one hae]; exact hhi
@@ -172,10 +172,10 @@ theorem bare1 {lo hi : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤ aeQ
 
 /-- The comparison bound on a cell of the second signed piece `[α_e, α₁]` (`τ = 1`, `γ = hi`). -/
 theorem bare2 {lo hi : ℝ} (hlo : (aeQ : ℝ) ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤ a1Q)
-    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ2 l + 22352/100000000) l.c1R (sigC2 l hi) α ≤ l.σ * α)
+    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ2 l + 22704/100000000) l.c1R (sigC2 l hi) α ≤ l.σ * α)
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ Icc lo hi) :
-    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22352/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
+    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22704/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
   have hae : (0 : ℝ) < aeQ := by norm_num [aeQ]
   have ha1Q : (a1Q : ℝ) = 51 / 500 := by norm_num [a1Q]
   have hlo0 : 0 ≤ lo := hae.le.trans hlo

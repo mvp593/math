@@ -91,10 +91,11 @@ theorem row_bonus {S : CapSource} (hS : S.Admissible) (σ : Sign) {dP : ℕ} (hd
   linarith
 
 theorem use_bonus {σ : Sign} {dom : Set ℝ} {cap : ℝ} {H : ℝ → ℝ} (R : RowCertMv σ dom cap H)
+    (direct : Close R.dP (fun t => pint (R.Go.map segR) fun y => Real.log |t - YCell.physX y|) R.cD (R.eD - 7/4000000))
     (credit : ∀ t ∈ dom, capSource.radialA (Trunc.finite 384) σ (sgOf σ * t) + reward (sgOf σ * t) -
       39 / 29 * Real.log (1 + t ^ 2) + (R.wl : ℝ) * Real.log t ≤
       rawSum R.cl 0 (2 * t - 1) / R.dP + R.eR) :
-    ∀ t ∈ dom, capSource.rowField (Trunc.finite 384) σ Flavor.free (some 0) (sgOf σ * t) + (H t + reward (sgOf σ * t)) ≤ cap := by
+    ∀ t ∈ dom, capSource.rowField (Trunc.finite 384) σ Flavor.free (some 0) (sgOf σ * t) + (H t + reward (sgOf σ * t)) ≤ cap - 7/2000000 := by
   have hsg := sgOf_cases σ
   have hneg : ∀ t ∈ dom, sgOf σ * t ≠ 0 := by
     intro t ht
@@ -110,8 +111,8 @@ theorem use_bonus {σ : Sign} {dom : Set ℝ} {cap : ℝ} {H : ℝ → ℝ} (R :
     (O := fun t => pint (R.Gq.map segR) fun y => Real.log (1 + y * t + t ^ 2))
     (C := fun t => -pint (R.Gc.map segR) (colK t)) (Lq := R.Lq) (cr := R.cr) (wl := R.wl)
     (AF := reflL R.cr (R.Go ++ R.Gs) R.qR ++ oppL R.Gq R.qO ++ colL 0 R.Gc (R.q0 :: R.qC) ++ R.LF)
-    (AT := R.LT) ?_ ?_ ?_ R.hRf ?_ credit R.hDir R.hF R.hT R.hH R.hAux R.hE R.hs R.hq R.hgs R.hgq R.hK
-    R.hb R.hc R.hfin
+    (AT := R.LT) ?_ ?_ ?_ R.hRf ?_ credit direct R.hF R.hT R.hH R.hAux R.hE R.hs R.hq R.hgs R.hgq R.hK
+    R.hb R.hc (by linarith only [R.hfin])
   · intro t ht
     obtain ⟨h0, h1⟩ := R.hdom t ht
     have := own_part hsg (gas_sides σ) hbO hkO R.posS h0 h1

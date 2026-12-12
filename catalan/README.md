@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 12949/50
+# Catalan's constant: irrationality measure at most 258923/1000
 
-`Submission.lean` proves `Race.bound` at the reduced rational `12949/50` (258.98).
+`Submission.lean` proves `Race.bound` at the reduced rational `258923/1000` (258.923).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-12949/50) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-258923/1000) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -78,10 +78,17 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    `ChordMove` realizes the nonconstant Chebyshev modes of `g` by another
    moment shift. This lowers both row caps by 57.48 millionths; `ChordLin`
    and `ChordDefs` account for the changed intercept and quadratic terms.
-10. `ChordSlack`, `ChordOuter` and `ChordPoint` check the resulting sheets
-    and the target increase `22352/100000000`, raising the decay rate by
-    `0.75192128` to `55.440451381`. Combine this with the nonvanishing
-    theorem and the arithmetic estimates. Payment holds at `12949/50`.
+10. Represent the Clausen tail as a logarithmic moment of the geometric
+    sine series (`Resolvent`, `LogMoment`, `KernelGain`). Use a disk bound
+    near zero phase, a tangent bound for intermediate phases and the
+    modulus bound for the far tail. `KernelCap` proves that for N ≥ 202
+    the old kernel majorant may be multiplied by 21/25. `FastStream`
+    and `FastPair` apply this to the direct potential on both signs,
+    lowering each row cap by a further 3.5 millionths.
+11. `ChordSlack`, `ChordOuter` and `ChordPoint` check the resulting sheets
+    and the target increase `22704/100000000`, raising the decay rate by
+    `0.76376256` to `55.452292661`. Combine this with the nonvanishing
+    theorem and the arithmetic estimates. Payment holds at `258923/1000`.
 
 ## Reproduction
 

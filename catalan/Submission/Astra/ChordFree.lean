@@ -1,4 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.Astra.FastPair
 import Submission.Astra.ChordRow
 import Submission.Astra.ChordFullP
 import Submission.Astra.ChordFullN
@@ -14,9 +15,9 @@ noncomputable section
 open MarkedPilot MarkedSourceTail
 
 theorem free0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    ((hMov0 x + Astra.Lift.mv x) + reward x) ≤ (-2579740254/1000000000 - 64/1000000 : ℝ) := by
-  refine join_bonus (fun x => hMov0 x + Astra.Lift.mv x) (use_bonus Astra.Lift.liftP0 ?_)
-    (use_bonus Astra.Lift.liftN0 ?_)
+    ((hMov0 x + Astra.Lift.mv x) + reward x) ≤ (-2579740254/1000000000 - 64/1000000 - 7/2000000 : ℝ) := by
+  refine join_bonus (fun x => hMov0 x + Astra.Lift.mv x) (use_bonus Astra.Lift.liftP0 (fastDirP preP esumP hVP) ?_)
+    (use_bonus Astra.Lift.liftN0 (fastDirN preN esumN hVN) ?_)
   · intro t ht
     change capSource.radialA (Trunc.finite 384) Sign.pos (sgOf Sign.pos * t) + reward (sgOf Sign.pos * t) -
       39 / 29 * Real.log (1 + t ^ 2) + (((0 : ℚ) : ℝ)) * Real.log t ≤
@@ -38,9 +39,9 @@ theorem free0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
 #print axioms free0
 
 theorem free1 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    ((hMov1 x + Astra.Lift.mv x) + reward x) ≤ (-2574009165/1000000000 - 64/1000000 : ℝ) := by
-  refine join_bonus (fun x => hMov1 x + Astra.Lift.mv x) (use_bonus Astra.Lift.liftP1 ?_)
-    (use_bonus Astra.Lift.liftN1 ?_)
+    ((hMov1 x + Astra.Lift.mv x) + reward x) ≤ (-2574009165/1000000000 - 64/1000000 - 7/2000000 : ℝ) := by
+  refine join_bonus (fun x => hMov1 x + Astra.Lift.mv x) (use_bonus Astra.Lift.liftP1 (fastDirP preP esumP hVP) ?_)
+    (use_bonus Astra.Lift.liftN1 (fastDirN preN esumN hVN) ?_)
   · intro t ht
     change capSource.radialA (Trunc.finite 384) Sign.pos (sgOf Sign.pos * t) + reward (sgOf Sign.pos * t) -
       39 / 29 * Real.log (1 + t ^ 2) + (((0 : ℚ) : ℝ)) * Real.log t ≤
