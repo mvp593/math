@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 25997/100
+# Catalan's constant: irrationality measure at most 259856343/1000000
 
-`Submission.lean` proves `Race.bound` at the reduced rational `25997/100` (259.97).
+`Submission.lean` proves `Race.bound` at the reduced rational `259856343/1000000` (259.856343).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-25997/100) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-259856343/1000000) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -44,7 +44,7 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    A 1024-cell certificate and a product-one rescaling combine the two
    column costs. Together with a separate estimate saving 2.65 above
    marked fraction 0.22, this gives the effective cost
-   `rho = 58 * 3.933197 + 33.052 + 9.61 = 270.787426`.
+   `rho = 58 * (3.596893 + 0.338297753) + 33.052 + 9.61 = 270.903063674`.
 6. Apply a common degree-64 Chebyshev correction to the free-row field
    at both interpolation endpoints. The four `LiftSq` certificates bound
    the corrected fields by exact polynomial squares with a bounded
@@ -56,16 +56,20 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    cancellation in `(1-x) log(1-x)` after degree six. For the inner nodes,
    `ColGrid` bounds `y log |y|` using a certified 513-point table and the
    interior maximum on the negative half. `ColBox` uses outward integer
-   Horner bounds. `ColChecks` and `ColComplete` assemble 384 central units
+   Horner bounds. `ColChecks` and `OptComplete` assemble 384 central units
    and two end units. A degree-80 column change lowers the three caps by
    200, 194 and 198 millionths. A compensating row sequence leaves only a
    constant row correction of at most 15.68 millionths (`ColComp`).
 8. Integrate the change over 628 column cells, bound the two quadratic
-   terms and check the cubic interaction. The signed and physical budgets
-   in `ColPoint` now permit increasing the target by 154/10⁶ at fixed `rho`.
-   This increases the decay rate by `58² * 154/10⁶ = 0.518056` to
-   `55.206586101`. Combine the decay and arithmetic estimates with the
-   nonvanishing theorem. The payment inequality holds at `25997/100`.
+   terms and check the cubic interaction. Optimize the slope and target
+   together: at a proposed exponent B, the test point `a = 53/(58 B)`
+   cancels the slope in the payment inequality. Choose a supporting line
+   to the unshifted quadratic near this point and round its coefficients
+   outwards. `OptSlack` checks the resulting inequalities for all modes.
+   `OptPoint` gives the target increase `16781998/100000000000`, increasing
+   the decay rate by `0.56454641272` to `55.25307651372`. Combine the decay
+   and arithmetic estimates with the nonvanishing theorem. The payment
+   inequality holds at `259856343/1000000`.
 
 ## Reproduction
 

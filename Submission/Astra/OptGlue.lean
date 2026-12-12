@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Astra.ColSound
-import Submission.Astra.ColSlack
+import Submission.Astra.OptSlack
 import Submission.Astra.ColLin
 import Submission.Astra.ColTilt
 

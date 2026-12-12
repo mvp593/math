@@ -20,8 +20,12 @@ set_option maxHeartbeats 1600000
 
 def gain : Option Mode → ℚ | none => 0 | some ι => saving ι
 
+/-- The unshifted slope is the supporting slope at the one-point dual test,
+rounded to nine places. Other modes still use their original rebates. -/
+def tunedCost : ℝ := 3596893/1000000 + 338297753/1000000000
+
 def lit (ι : Option Mode) : SigLits := { lC with
-  σ := 336304 / 1000000 - gain ι / 58
+  σ := 338297753 / 1000000000 - gain ι / 58
   L0 := 1 / 100000
   Q00 := 1735 / 1000000000
   Q01 := -993 / 1000000000
@@ -31,29 +35,29 @@ def lit (ι : Option Mode) : SigLits := { lC with
   c1C := -2889101917/1000000000
   c2C := -2854411720/1000000000 }
 
-def tiny (ι : Mode) (α β : ℝ) := ((lit (some ι)).σ : ℝ) * α - sigV (sigJ1 (lit (some ι)) β + adj ι (β / aeQ) α + 154/1000000) (sigR1 (lit (some ι)) β) (sigC1 (lit (some ι)) β) α
-def small (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + 154/1000000) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
-def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι) + 154/1000000) (lit ι).c1R (sigC2 (lit ι) β) α
+def tiny (ι : Mode) (α β : ℝ) := ((lit (some ι)).σ : ℝ) * α - sigV (sigJ1 (lit (some ι)) β + adj ι (β / aeQ) α + 16781998/100000000000) (sigR1 (lit (some ι)) β) (sigC1 (lit (some ι)) β) α
+def small (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + 16781998/100000000000) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
+def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι) + 16781998/100000000000) (lit ι).c1R (sigC2 (lit ι) β) α
 
 theorem tiny_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < tiny ι α α := by
   cases ι <;> norm_num [tiny,sigJ1,sigV,sigR1,sigC1,adj,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q]
-  · linarith only [sq_nonneg (α - 711 / 100000), h.1, h.2]
-  · linarith only [sq_nonneg (α - 467 / 100000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 325499629/50000000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 406945369/100000000000), h.1, h.2]
 
 theorem small_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (14/1000:ℝ) aeQ) : 0 < small ι α α := by
   rcases ι with _|(_|_) <;> norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q] <;>
-    linarith only [sq_nonneg (α - 14 / 1000), h.1]
+    linarith only [sq_nonneg (α - 7/500), h.1]
 
 theorem upper_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (aeQ:ℝ) a1Q) : 0 < upper ι α α := by
   norm_num [Set.mem_Icc,aeQ,a1Q] at h
   rcases ι with _|(_|_) <;> norm_num [upper,sigJ2,sigV,sigC2,lit,gain,saving,lC,aeQ,a1Q,MQ,hiQ,tQ,c2Q]
-  · linarith only [sq_nonneg (α - 718 / 10000), h.1, h.2]
-  · linarith only [sq_nonneg (α - 758 / 10000), h.1, h.2]
-  · linarith only [sq_nonneg (α - 725 / 10000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 7097006767/100000000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 1874038827/25000000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 7172707353/100000000000), h.1, h.2]
 
 theorem plain_pos (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < small none α α := by
   norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,gain,lC,aeQ,MQ,hiQ,tQ,c2Q]
-  linarith only [sq_nonneg (α - 412 / 100000), h.1, h.2]
+  linarith only [sq_nonneg (α - 17582659/5000000000), h.1, h.2]
 
 def deficit (ι : Option Mode) (α β : ℝ) := wV (evalQ physNC β) (evalQ physFC β) (evalQ physRS β) (evalQ physNP β) α -
   ((lit ι).σ : ℝ) * α
