@@ -15,7 +15,7 @@ noncomputable section
 open MarkedPilot MarkedSourceTail
 
 theorem free0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    ((hMov0 x + Astra.Lift.mv x) + reward x) ≤ (-2579740254/1000000000 - 6580/100000000 - 7/2000000 : ℝ) := by
+    ((hMov0 x + Astra.Lift.mv x) + reward x) ≤ (-2579740254/1000000000 - 6590/100000000 - 7/2000000 : ℝ) := by
   refine join_bonus (fun x => hMov0 x + Astra.Lift.mv x) (use_bonus Astra.Lift.liftP0 (fastDirP preP esumP hVP) ?_)
     (use_bonus Astra.Lift.liftN0 (fastDirN preN esumN hVN) ?_)
   · intro t ht
@@ -39,7 +39,7 @@ theorem free0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
 #print axioms free0
 
 theorem free1 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    ((hMov1 x + Astra.Lift.mv x) + reward x) ≤ (-2574009165/1000000000 - 6580/100000000 - 7/2000000 : ℝ) := by
+    ((hMov1 x + Astra.Lift.mv x) + reward x) ≤ (-2574009165/1000000000 - 6590/100000000 - 7/2000000 : ℝ) := by
   refine join_bonus (fun x => hMov1 x + Astra.Lift.mv x) (use_bonus Astra.Lift.liftP1 (fastDirP preP esumP hVP) ?_)
     (use_bonus Astra.Lift.liftN1 (fastDirN preN esumN hVN) ?_)
   · intro t ht

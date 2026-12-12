@@ -3,7 +3,7 @@ import Submission.Astra.TriMode
 namespace Astra.Tri
 open CatalanMeasure.GenD.Signed.RouteI.ShiftedContour
 def Z : ℤ := 2^80
-def distN (a : ℤ) (i : ℕ) : ℤ := 51^2*2^68+a^2-51*2^21*a*(2*(i:ℤ)-16384)
+def distN (a : ℤ) (i : ℕ) : ℤ := 51^2*2^68+a^2-51*2^20*a*(2*(i:ℤ)-32768)
 def boxN (i : ℕ) (a : ℤ) := max (distN a i) (distN a (i+1))
 def pairN (i n : ℕ) := boxN i (unitAN.getD n 0) + boxN i (unitBN.getD n 0)
 def L (d : ℤ) := let u := 49*2^76-d; max 0 (min (5250*u-150*Z) (min (4950*u+23*Z) (4870*u+90*Z)))
@@ -13,7 +13,7 @@ def check (i : ℕ) : Bool :=
   let d := boxN i (2^40)
   let P := d^12 * ((List.range 106).map (pairN i)).prod * 64^192
   let R := Z^12*(2*Z)^106*51^192
-  decide (P*(16*d)^116 ≤ (14385:ℤ)^4*R*(49*Z)^116 ∧
+  decide (P*(16*d)^116 ≤ (14363:ℤ)^4*R*(49*Z)^116 ∧
     P*(mixN .low d)^232 ≤ (M .low)^4*R*den^232 ∧ P*(mixN .med d)^232 ≤ (M .med)^4*R*den^232)
 set_option maxRecDepth 12000
 set_option maxHeartbeats 0
@@ -145,7 +145,135 @@ theorem c124 : (List.range' 15872 128).all check = true := by decide +kernel
 theorem c125 : (List.range' 16000 128).all check = true := by decide +kernel
 theorem c126 : (List.range' 16128 128).all check = true := by decide +kernel
 theorem c127 : (List.range' 16256 128).all check = true := by decide +kernel
-theorem checked {i : ℕ} (hi : i < 16384) : check i = true := by
+theorem c128 : (List.range' 16384 128).all check = true := by decide +kernel
+theorem c129 : (List.range' 16512 128).all check = true := by decide +kernel
+theorem c130 : (List.range' 16640 128).all check = true := by decide +kernel
+theorem c131 : (List.range' 16768 128).all check = true := by decide +kernel
+theorem c132 : (List.range' 16896 128).all check = true := by decide +kernel
+theorem c133 : (List.range' 17024 128).all check = true := by decide +kernel
+theorem c134 : (List.range' 17152 128).all check = true := by decide +kernel
+theorem c135 : (List.range' 17280 128).all check = true := by decide +kernel
+theorem c136 : (List.range' 17408 128).all check = true := by decide +kernel
+theorem c137 : (List.range' 17536 128).all check = true := by decide +kernel
+theorem c138 : (List.range' 17664 128).all check = true := by decide +kernel
+theorem c139 : (List.range' 17792 128).all check = true := by decide +kernel
+theorem c140 : (List.range' 17920 128).all check = true := by decide +kernel
+theorem c141 : (List.range' 18048 128).all check = true := by decide +kernel
+theorem c142 : (List.range' 18176 128).all check = true := by decide +kernel
+theorem c143 : (List.range' 18304 128).all check = true := by decide +kernel
+theorem c144 : (List.range' 18432 128).all check = true := by decide +kernel
+theorem c145 : (List.range' 18560 128).all check = true := by decide +kernel
+theorem c146 : (List.range' 18688 128).all check = true := by decide +kernel
+theorem c147 : (List.range' 18816 128).all check = true := by decide +kernel
+theorem c148 : (List.range' 18944 128).all check = true := by decide +kernel
+theorem c149 : (List.range' 19072 128).all check = true := by decide +kernel
+theorem c150 : (List.range' 19200 128).all check = true := by decide +kernel
+theorem c151 : (List.range' 19328 128).all check = true := by decide +kernel
+theorem c152 : (List.range' 19456 128).all check = true := by decide +kernel
+theorem c153 : (List.range' 19584 128).all check = true := by decide +kernel
+theorem c154 : (List.range' 19712 128).all check = true := by decide +kernel
+theorem c155 : (List.range' 19840 128).all check = true := by decide +kernel
+theorem c156 : (List.range' 19968 128).all check = true := by decide +kernel
+theorem c157 : (List.range' 20096 128).all check = true := by decide +kernel
+theorem c158 : (List.range' 20224 128).all check = true := by decide +kernel
+theorem c159 : (List.range' 20352 128).all check = true := by decide +kernel
+theorem c160 : (List.range' 20480 128).all check = true := by decide +kernel
+theorem c161 : (List.range' 20608 128).all check = true := by decide +kernel
+theorem c162 : (List.range' 20736 128).all check = true := by decide +kernel
+theorem c163 : (List.range' 20864 128).all check = true := by decide +kernel
+theorem c164 : (List.range' 20992 128).all check = true := by decide +kernel
+theorem c165 : (List.range' 21120 128).all check = true := by decide +kernel
+theorem c166 : (List.range' 21248 128).all check = true := by decide +kernel
+theorem c167 : (List.range' 21376 128).all check = true := by decide +kernel
+theorem c168 : (List.range' 21504 128).all check = true := by decide +kernel
+theorem c169 : (List.range' 21632 128).all check = true := by decide +kernel
+theorem c170 : (List.range' 21760 128).all check = true := by decide +kernel
+theorem c171 : (List.range' 21888 128).all check = true := by decide +kernel
+theorem c172 : (List.range' 22016 128).all check = true := by decide +kernel
+theorem c173 : (List.range' 22144 128).all check = true := by decide +kernel
+theorem c174 : (List.range' 22272 128).all check = true := by decide +kernel
+theorem c175 : (List.range' 22400 128).all check = true := by decide +kernel
+theorem c176 : (List.range' 22528 128).all check = true := by decide +kernel
+theorem c177 : (List.range' 22656 128).all check = true := by decide +kernel
+theorem c178 : (List.range' 22784 128).all check = true := by decide +kernel
+theorem c179 : (List.range' 22912 128).all check = true := by decide +kernel
+theorem c180 : (List.range' 23040 128).all check = true := by decide +kernel
+theorem c181 : (List.range' 23168 128).all check = true := by decide +kernel
+theorem c182 : (List.range' 23296 128).all check = true := by decide +kernel
+theorem c183 : (List.range' 23424 128).all check = true := by decide +kernel
+theorem c184 : (List.range' 23552 128).all check = true := by decide +kernel
+theorem c185 : (List.range' 23680 128).all check = true := by decide +kernel
+theorem c186 : (List.range' 23808 128).all check = true := by decide +kernel
+theorem c187 : (List.range' 23936 128).all check = true := by decide +kernel
+theorem c188 : (List.range' 24064 128).all check = true := by decide +kernel
+theorem c189 : (List.range' 24192 128).all check = true := by decide +kernel
+theorem c190 : (List.range' 24320 128).all check = true := by decide +kernel
+theorem c191 : (List.range' 24448 128).all check = true := by decide +kernel
+theorem c192 : (List.range' 24576 128).all check = true := by decide +kernel
+theorem c193 : (List.range' 24704 128).all check = true := by decide +kernel
+theorem c194 : (List.range' 24832 128).all check = true := by decide +kernel
+theorem c195 : (List.range' 24960 128).all check = true := by decide +kernel
+theorem c196 : (List.range' 25088 128).all check = true := by decide +kernel
+theorem c197 : (List.range' 25216 128).all check = true := by decide +kernel
+theorem c198 : (List.range' 25344 128).all check = true := by decide +kernel
+theorem c199 : (List.range' 25472 128).all check = true := by decide +kernel
+theorem c200 : (List.range' 25600 128).all check = true := by decide +kernel
+theorem c201 : (List.range' 25728 128).all check = true := by decide +kernel
+theorem c202 : (List.range' 25856 128).all check = true := by decide +kernel
+theorem c203 : (List.range' 25984 128).all check = true := by decide +kernel
+theorem c204 : (List.range' 26112 128).all check = true := by decide +kernel
+theorem c205 : (List.range' 26240 128).all check = true := by decide +kernel
+theorem c206 : (List.range' 26368 128).all check = true := by decide +kernel
+theorem c207 : (List.range' 26496 128).all check = true := by decide +kernel
+theorem c208 : (List.range' 26624 128).all check = true := by decide +kernel
+theorem c209 : (List.range' 26752 128).all check = true := by decide +kernel
+theorem c210 : (List.range' 26880 128).all check = true := by decide +kernel
+theorem c211 : (List.range' 27008 128).all check = true := by decide +kernel
+theorem c212 : (List.range' 27136 128).all check = true := by decide +kernel
+theorem c213 : (List.range' 27264 128).all check = true := by decide +kernel
+theorem c214 : (List.range' 27392 128).all check = true := by decide +kernel
+theorem c215 : (List.range' 27520 128).all check = true := by decide +kernel
+theorem c216 : (List.range' 27648 128).all check = true := by decide +kernel
+theorem c217 : (List.range' 27776 128).all check = true := by decide +kernel
+theorem c218 : (List.range' 27904 128).all check = true := by decide +kernel
+theorem c219 : (List.range' 28032 128).all check = true := by decide +kernel
+theorem c220 : (List.range' 28160 128).all check = true := by decide +kernel
+theorem c221 : (List.range' 28288 128).all check = true := by decide +kernel
+theorem c222 : (List.range' 28416 128).all check = true := by decide +kernel
+theorem c223 : (List.range' 28544 128).all check = true := by decide +kernel
+theorem c224 : (List.range' 28672 128).all check = true := by decide +kernel
+theorem c225 : (List.range' 28800 128).all check = true := by decide +kernel
+theorem c226 : (List.range' 28928 128).all check = true := by decide +kernel
+theorem c227 : (List.range' 29056 128).all check = true := by decide +kernel
+theorem c228 : (List.range' 29184 128).all check = true := by decide +kernel
+theorem c229 : (List.range' 29312 128).all check = true := by decide +kernel
+theorem c230 : (List.range' 29440 128).all check = true := by decide +kernel
+theorem c231 : (List.range' 29568 128).all check = true := by decide +kernel
+theorem c232 : (List.range' 29696 128).all check = true := by decide +kernel
+theorem c233 : (List.range' 29824 128).all check = true := by decide +kernel
+theorem c234 : (List.range' 29952 128).all check = true := by decide +kernel
+theorem c235 : (List.range' 30080 128).all check = true := by decide +kernel
+theorem c236 : (List.range' 30208 128).all check = true := by decide +kernel
+theorem c237 : (List.range' 30336 128).all check = true := by decide +kernel
+theorem c238 : (List.range' 30464 128).all check = true := by decide +kernel
+theorem c239 : (List.range' 30592 128).all check = true := by decide +kernel
+theorem c240 : (List.range' 30720 128).all check = true := by decide +kernel
+theorem c241 : (List.range' 30848 128).all check = true := by decide +kernel
+theorem c242 : (List.range' 30976 128).all check = true := by decide +kernel
+theorem c243 : (List.range' 31104 128).all check = true := by decide +kernel
+theorem c244 : (List.range' 31232 128).all check = true := by decide +kernel
+theorem c245 : (List.range' 31360 128).all check = true := by decide +kernel
+theorem c246 : (List.range' 31488 128).all check = true := by decide +kernel
+theorem c247 : (List.range' 31616 128).all check = true := by decide +kernel
+theorem c248 : (List.range' 31744 128).all check = true := by decide +kernel
+theorem c249 : (List.range' 31872 128).all check = true := by decide +kernel
+theorem c250 : (List.range' 32000 128).all check = true := by decide +kernel
+theorem c251 : (List.range' 32128 128).all check = true := by decide +kernel
+theorem c252 : (List.range' 32256 128).all check = true := by decide +kernel
+theorem c253 : (List.range' 32384 128).all check = true := by decide +kernel
+theorem c254 : (List.range' 32512 128).all check = true := by decide +kernel
+theorem c255 : (List.range' 32640 128).all check = true := by decide +kernel
+theorem checked {i : ℕ} (hi : i < 32768) : check i = true := by
   have key : ∀ (a n : ℕ), (List.range' a n).all check = true →
       i ∈ List.range' a n → check i = true :=
     fun a n h mem => List.all_eq_true.mp h i mem
@@ -403,6 +531,262 @@ theorem checked {i : ℕ} (hi : i < 16384) : check i = true := by
   · exact key 16000 128 c125 (List.mem_range'.mpr ⟨i - 16000, by omega, by omega⟩)
   by_cases h126: i < 16256
   · exact key 16128 128 c126 (List.mem_range'.mpr ⟨i - 16128, by omega, by omega⟩)
-  exact key 16256 128 c127 (List.mem_range'.mpr ⟨i - 16256, by omega, by omega⟩)
+  by_cases h127: i < 16384
+  · exact key 16256 128 c127 (List.mem_range'.mpr ⟨i - 16256, by omega, by omega⟩)
+  by_cases h128: i < 16512
+  · exact key 16384 128 c128 (List.mem_range'.mpr ⟨i - 16384, by omega, by omega⟩)
+  by_cases h129: i < 16640
+  · exact key 16512 128 c129 (List.mem_range'.mpr ⟨i - 16512, by omega, by omega⟩)
+  by_cases h130: i < 16768
+  · exact key 16640 128 c130 (List.mem_range'.mpr ⟨i - 16640, by omega, by omega⟩)
+  by_cases h131: i < 16896
+  · exact key 16768 128 c131 (List.mem_range'.mpr ⟨i - 16768, by omega, by omega⟩)
+  by_cases h132: i < 17024
+  · exact key 16896 128 c132 (List.mem_range'.mpr ⟨i - 16896, by omega, by omega⟩)
+  by_cases h133: i < 17152
+  · exact key 17024 128 c133 (List.mem_range'.mpr ⟨i - 17024, by omega, by omega⟩)
+  by_cases h134: i < 17280
+  · exact key 17152 128 c134 (List.mem_range'.mpr ⟨i - 17152, by omega, by omega⟩)
+  by_cases h135: i < 17408
+  · exact key 17280 128 c135 (List.mem_range'.mpr ⟨i - 17280, by omega, by omega⟩)
+  by_cases h136: i < 17536
+  · exact key 17408 128 c136 (List.mem_range'.mpr ⟨i - 17408, by omega, by omega⟩)
+  by_cases h137: i < 17664
+  · exact key 17536 128 c137 (List.mem_range'.mpr ⟨i - 17536, by omega, by omega⟩)
+  by_cases h138: i < 17792
+  · exact key 17664 128 c138 (List.mem_range'.mpr ⟨i - 17664, by omega, by omega⟩)
+  by_cases h139: i < 17920
+  · exact key 17792 128 c139 (List.mem_range'.mpr ⟨i - 17792, by omega, by omega⟩)
+  by_cases h140: i < 18048
+  · exact key 17920 128 c140 (List.mem_range'.mpr ⟨i - 17920, by omega, by omega⟩)
+  by_cases h141: i < 18176
+  · exact key 18048 128 c141 (List.mem_range'.mpr ⟨i - 18048, by omega, by omega⟩)
+  by_cases h142: i < 18304
+  · exact key 18176 128 c142 (List.mem_range'.mpr ⟨i - 18176, by omega, by omega⟩)
+  by_cases h143: i < 18432
+  · exact key 18304 128 c143 (List.mem_range'.mpr ⟨i - 18304, by omega, by omega⟩)
+  by_cases h144: i < 18560
+  · exact key 18432 128 c144 (List.mem_range'.mpr ⟨i - 18432, by omega, by omega⟩)
+  by_cases h145: i < 18688
+  · exact key 18560 128 c145 (List.mem_range'.mpr ⟨i - 18560, by omega, by omega⟩)
+  by_cases h146: i < 18816
+  · exact key 18688 128 c146 (List.mem_range'.mpr ⟨i - 18688, by omega, by omega⟩)
+  by_cases h147: i < 18944
+  · exact key 18816 128 c147 (List.mem_range'.mpr ⟨i - 18816, by omega, by omega⟩)
+  by_cases h148: i < 19072
+  · exact key 18944 128 c148 (List.mem_range'.mpr ⟨i - 18944, by omega, by omega⟩)
+  by_cases h149: i < 19200
+  · exact key 19072 128 c149 (List.mem_range'.mpr ⟨i - 19072, by omega, by omega⟩)
+  by_cases h150: i < 19328
+  · exact key 19200 128 c150 (List.mem_range'.mpr ⟨i - 19200, by omega, by omega⟩)
+  by_cases h151: i < 19456
+  · exact key 19328 128 c151 (List.mem_range'.mpr ⟨i - 19328, by omega, by omega⟩)
+  by_cases h152: i < 19584
+  · exact key 19456 128 c152 (List.mem_range'.mpr ⟨i - 19456, by omega, by omega⟩)
+  by_cases h153: i < 19712
+  · exact key 19584 128 c153 (List.mem_range'.mpr ⟨i - 19584, by omega, by omega⟩)
+  by_cases h154: i < 19840
+  · exact key 19712 128 c154 (List.mem_range'.mpr ⟨i - 19712, by omega, by omega⟩)
+  by_cases h155: i < 19968
+  · exact key 19840 128 c155 (List.mem_range'.mpr ⟨i - 19840, by omega, by omega⟩)
+  by_cases h156: i < 20096
+  · exact key 19968 128 c156 (List.mem_range'.mpr ⟨i - 19968, by omega, by omega⟩)
+  by_cases h157: i < 20224
+  · exact key 20096 128 c157 (List.mem_range'.mpr ⟨i - 20096, by omega, by omega⟩)
+  by_cases h158: i < 20352
+  · exact key 20224 128 c158 (List.mem_range'.mpr ⟨i - 20224, by omega, by omega⟩)
+  by_cases h159: i < 20480
+  · exact key 20352 128 c159 (List.mem_range'.mpr ⟨i - 20352, by omega, by omega⟩)
+  by_cases h160: i < 20608
+  · exact key 20480 128 c160 (List.mem_range'.mpr ⟨i - 20480, by omega, by omega⟩)
+  by_cases h161: i < 20736
+  · exact key 20608 128 c161 (List.mem_range'.mpr ⟨i - 20608, by omega, by omega⟩)
+  by_cases h162: i < 20864
+  · exact key 20736 128 c162 (List.mem_range'.mpr ⟨i - 20736, by omega, by omega⟩)
+  by_cases h163: i < 20992
+  · exact key 20864 128 c163 (List.mem_range'.mpr ⟨i - 20864, by omega, by omega⟩)
+  by_cases h164: i < 21120
+  · exact key 20992 128 c164 (List.mem_range'.mpr ⟨i - 20992, by omega, by omega⟩)
+  by_cases h165: i < 21248
+  · exact key 21120 128 c165 (List.mem_range'.mpr ⟨i - 21120, by omega, by omega⟩)
+  by_cases h166: i < 21376
+  · exact key 21248 128 c166 (List.mem_range'.mpr ⟨i - 21248, by omega, by omega⟩)
+  by_cases h167: i < 21504
+  · exact key 21376 128 c167 (List.mem_range'.mpr ⟨i - 21376, by omega, by omega⟩)
+  by_cases h168: i < 21632
+  · exact key 21504 128 c168 (List.mem_range'.mpr ⟨i - 21504, by omega, by omega⟩)
+  by_cases h169: i < 21760
+  · exact key 21632 128 c169 (List.mem_range'.mpr ⟨i - 21632, by omega, by omega⟩)
+  by_cases h170: i < 21888
+  · exact key 21760 128 c170 (List.mem_range'.mpr ⟨i - 21760, by omega, by omega⟩)
+  by_cases h171: i < 22016
+  · exact key 21888 128 c171 (List.mem_range'.mpr ⟨i - 21888, by omega, by omega⟩)
+  by_cases h172: i < 22144
+  · exact key 22016 128 c172 (List.mem_range'.mpr ⟨i - 22016, by omega, by omega⟩)
+  by_cases h173: i < 22272
+  · exact key 22144 128 c173 (List.mem_range'.mpr ⟨i - 22144, by omega, by omega⟩)
+  by_cases h174: i < 22400
+  · exact key 22272 128 c174 (List.mem_range'.mpr ⟨i - 22272, by omega, by omega⟩)
+  by_cases h175: i < 22528
+  · exact key 22400 128 c175 (List.mem_range'.mpr ⟨i - 22400, by omega, by omega⟩)
+  by_cases h176: i < 22656
+  · exact key 22528 128 c176 (List.mem_range'.mpr ⟨i - 22528, by omega, by omega⟩)
+  by_cases h177: i < 22784
+  · exact key 22656 128 c177 (List.mem_range'.mpr ⟨i - 22656, by omega, by omega⟩)
+  by_cases h178: i < 22912
+  · exact key 22784 128 c178 (List.mem_range'.mpr ⟨i - 22784, by omega, by omega⟩)
+  by_cases h179: i < 23040
+  · exact key 22912 128 c179 (List.mem_range'.mpr ⟨i - 22912, by omega, by omega⟩)
+  by_cases h180: i < 23168
+  · exact key 23040 128 c180 (List.mem_range'.mpr ⟨i - 23040, by omega, by omega⟩)
+  by_cases h181: i < 23296
+  · exact key 23168 128 c181 (List.mem_range'.mpr ⟨i - 23168, by omega, by omega⟩)
+  by_cases h182: i < 23424
+  · exact key 23296 128 c182 (List.mem_range'.mpr ⟨i - 23296, by omega, by omega⟩)
+  by_cases h183: i < 23552
+  · exact key 23424 128 c183 (List.mem_range'.mpr ⟨i - 23424, by omega, by omega⟩)
+  by_cases h184: i < 23680
+  · exact key 23552 128 c184 (List.mem_range'.mpr ⟨i - 23552, by omega, by omega⟩)
+  by_cases h185: i < 23808
+  · exact key 23680 128 c185 (List.mem_range'.mpr ⟨i - 23680, by omega, by omega⟩)
+  by_cases h186: i < 23936
+  · exact key 23808 128 c186 (List.mem_range'.mpr ⟨i - 23808, by omega, by omega⟩)
+  by_cases h187: i < 24064
+  · exact key 23936 128 c187 (List.mem_range'.mpr ⟨i - 23936, by omega, by omega⟩)
+  by_cases h188: i < 24192
+  · exact key 24064 128 c188 (List.mem_range'.mpr ⟨i - 24064, by omega, by omega⟩)
+  by_cases h189: i < 24320
+  · exact key 24192 128 c189 (List.mem_range'.mpr ⟨i - 24192, by omega, by omega⟩)
+  by_cases h190: i < 24448
+  · exact key 24320 128 c190 (List.mem_range'.mpr ⟨i - 24320, by omega, by omega⟩)
+  by_cases h191: i < 24576
+  · exact key 24448 128 c191 (List.mem_range'.mpr ⟨i - 24448, by omega, by omega⟩)
+  by_cases h192: i < 24704
+  · exact key 24576 128 c192 (List.mem_range'.mpr ⟨i - 24576, by omega, by omega⟩)
+  by_cases h193: i < 24832
+  · exact key 24704 128 c193 (List.mem_range'.mpr ⟨i - 24704, by omega, by omega⟩)
+  by_cases h194: i < 24960
+  · exact key 24832 128 c194 (List.mem_range'.mpr ⟨i - 24832, by omega, by omega⟩)
+  by_cases h195: i < 25088
+  · exact key 24960 128 c195 (List.mem_range'.mpr ⟨i - 24960, by omega, by omega⟩)
+  by_cases h196: i < 25216
+  · exact key 25088 128 c196 (List.mem_range'.mpr ⟨i - 25088, by omega, by omega⟩)
+  by_cases h197: i < 25344
+  · exact key 25216 128 c197 (List.mem_range'.mpr ⟨i - 25216, by omega, by omega⟩)
+  by_cases h198: i < 25472
+  · exact key 25344 128 c198 (List.mem_range'.mpr ⟨i - 25344, by omega, by omega⟩)
+  by_cases h199: i < 25600
+  · exact key 25472 128 c199 (List.mem_range'.mpr ⟨i - 25472, by omega, by omega⟩)
+  by_cases h200: i < 25728
+  · exact key 25600 128 c200 (List.mem_range'.mpr ⟨i - 25600, by omega, by omega⟩)
+  by_cases h201: i < 25856
+  · exact key 25728 128 c201 (List.mem_range'.mpr ⟨i - 25728, by omega, by omega⟩)
+  by_cases h202: i < 25984
+  · exact key 25856 128 c202 (List.mem_range'.mpr ⟨i - 25856, by omega, by omega⟩)
+  by_cases h203: i < 26112
+  · exact key 25984 128 c203 (List.mem_range'.mpr ⟨i - 25984, by omega, by omega⟩)
+  by_cases h204: i < 26240
+  · exact key 26112 128 c204 (List.mem_range'.mpr ⟨i - 26112, by omega, by omega⟩)
+  by_cases h205: i < 26368
+  · exact key 26240 128 c205 (List.mem_range'.mpr ⟨i - 26240, by omega, by omega⟩)
+  by_cases h206: i < 26496
+  · exact key 26368 128 c206 (List.mem_range'.mpr ⟨i - 26368, by omega, by omega⟩)
+  by_cases h207: i < 26624
+  · exact key 26496 128 c207 (List.mem_range'.mpr ⟨i - 26496, by omega, by omega⟩)
+  by_cases h208: i < 26752
+  · exact key 26624 128 c208 (List.mem_range'.mpr ⟨i - 26624, by omega, by omega⟩)
+  by_cases h209: i < 26880
+  · exact key 26752 128 c209 (List.mem_range'.mpr ⟨i - 26752, by omega, by omega⟩)
+  by_cases h210: i < 27008
+  · exact key 26880 128 c210 (List.mem_range'.mpr ⟨i - 26880, by omega, by omega⟩)
+  by_cases h211: i < 27136
+  · exact key 27008 128 c211 (List.mem_range'.mpr ⟨i - 27008, by omega, by omega⟩)
+  by_cases h212: i < 27264
+  · exact key 27136 128 c212 (List.mem_range'.mpr ⟨i - 27136, by omega, by omega⟩)
+  by_cases h213: i < 27392
+  · exact key 27264 128 c213 (List.mem_range'.mpr ⟨i - 27264, by omega, by omega⟩)
+  by_cases h214: i < 27520
+  · exact key 27392 128 c214 (List.mem_range'.mpr ⟨i - 27392, by omega, by omega⟩)
+  by_cases h215: i < 27648
+  · exact key 27520 128 c215 (List.mem_range'.mpr ⟨i - 27520, by omega, by omega⟩)
+  by_cases h216: i < 27776
+  · exact key 27648 128 c216 (List.mem_range'.mpr ⟨i - 27648, by omega, by omega⟩)
+  by_cases h217: i < 27904
+  · exact key 27776 128 c217 (List.mem_range'.mpr ⟨i - 27776, by omega, by omega⟩)
+  by_cases h218: i < 28032
+  · exact key 27904 128 c218 (List.mem_range'.mpr ⟨i - 27904, by omega, by omega⟩)
+  by_cases h219: i < 28160
+  · exact key 28032 128 c219 (List.mem_range'.mpr ⟨i - 28032, by omega, by omega⟩)
+  by_cases h220: i < 28288
+  · exact key 28160 128 c220 (List.mem_range'.mpr ⟨i - 28160, by omega, by omega⟩)
+  by_cases h221: i < 28416
+  · exact key 28288 128 c221 (List.mem_range'.mpr ⟨i - 28288, by omega, by omega⟩)
+  by_cases h222: i < 28544
+  · exact key 28416 128 c222 (List.mem_range'.mpr ⟨i - 28416, by omega, by omega⟩)
+  by_cases h223: i < 28672
+  · exact key 28544 128 c223 (List.mem_range'.mpr ⟨i - 28544, by omega, by omega⟩)
+  by_cases h224: i < 28800
+  · exact key 28672 128 c224 (List.mem_range'.mpr ⟨i - 28672, by omega, by omega⟩)
+  by_cases h225: i < 28928
+  · exact key 28800 128 c225 (List.mem_range'.mpr ⟨i - 28800, by omega, by omega⟩)
+  by_cases h226: i < 29056
+  · exact key 28928 128 c226 (List.mem_range'.mpr ⟨i - 28928, by omega, by omega⟩)
+  by_cases h227: i < 29184
+  · exact key 29056 128 c227 (List.mem_range'.mpr ⟨i - 29056, by omega, by omega⟩)
+  by_cases h228: i < 29312
+  · exact key 29184 128 c228 (List.mem_range'.mpr ⟨i - 29184, by omega, by omega⟩)
+  by_cases h229: i < 29440
+  · exact key 29312 128 c229 (List.mem_range'.mpr ⟨i - 29312, by omega, by omega⟩)
+  by_cases h230: i < 29568
+  · exact key 29440 128 c230 (List.mem_range'.mpr ⟨i - 29440, by omega, by omega⟩)
+  by_cases h231: i < 29696
+  · exact key 29568 128 c231 (List.mem_range'.mpr ⟨i - 29568, by omega, by omega⟩)
+  by_cases h232: i < 29824
+  · exact key 29696 128 c232 (List.mem_range'.mpr ⟨i - 29696, by omega, by omega⟩)
+  by_cases h233: i < 29952
+  · exact key 29824 128 c233 (List.mem_range'.mpr ⟨i - 29824, by omega, by omega⟩)
+  by_cases h234: i < 30080
+  · exact key 29952 128 c234 (List.mem_range'.mpr ⟨i - 29952, by omega, by omega⟩)
+  by_cases h235: i < 30208
+  · exact key 30080 128 c235 (List.mem_range'.mpr ⟨i - 30080, by omega, by omega⟩)
+  by_cases h236: i < 30336
+  · exact key 30208 128 c236 (List.mem_range'.mpr ⟨i - 30208, by omega, by omega⟩)
+  by_cases h237: i < 30464
+  · exact key 30336 128 c237 (List.mem_range'.mpr ⟨i - 30336, by omega, by omega⟩)
+  by_cases h238: i < 30592
+  · exact key 30464 128 c238 (List.mem_range'.mpr ⟨i - 30464, by omega, by omega⟩)
+  by_cases h239: i < 30720
+  · exact key 30592 128 c239 (List.mem_range'.mpr ⟨i - 30592, by omega, by omega⟩)
+  by_cases h240: i < 30848
+  · exact key 30720 128 c240 (List.mem_range'.mpr ⟨i - 30720, by omega, by omega⟩)
+  by_cases h241: i < 30976
+  · exact key 30848 128 c241 (List.mem_range'.mpr ⟨i - 30848, by omega, by omega⟩)
+  by_cases h242: i < 31104
+  · exact key 30976 128 c242 (List.mem_range'.mpr ⟨i - 30976, by omega, by omega⟩)
+  by_cases h243: i < 31232
+  · exact key 31104 128 c243 (List.mem_range'.mpr ⟨i - 31104, by omega, by omega⟩)
+  by_cases h244: i < 31360
+  · exact key 31232 128 c244 (List.mem_range'.mpr ⟨i - 31232, by omega, by omega⟩)
+  by_cases h245: i < 31488
+  · exact key 31360 128 c245 (List.mem_range'.mpr ⟨i - 31360, by omega, by omega⟩)
+  by_cases h246: i < 31616
+  · exact key 31488 128 c246 (List.mem_range'.mpr ⟨i - 31488, by omega, by omega⟩)
+  by_cases h247: i < 31744
+  · exact key 31616 128 c247 (List.mem_range'.mpr ⟨i - 31616, by omega, by omega⟩)
+  by_cases h248: i < 31872
+  · exact key 31744 128 c248 (List.mem_range'.mpr ⟨i - 31744, by omega, by omega⟩)
+  by_cases h249: i < 32000
+  · exact key 31872 128 c249 (List.mem_range'.mpr ⟨i - 31872, by omega, by omega⟩)
+  by_cases h250: i < 32128
+  · exact key 32000 128 c250 (List.mem_range'.mpr ⟨i - 32000, by omega, by omega⟩)
+  by_cases h251: i < 32256
+  · exact key 32128 128 c251 (List.mem_range'.mpr ⟨i - 32128, by omega, by omega⟩)
+  by_cases h252: i < 32384
+  · exact key 32256 128 c252 (List.mem_range'.mpr ⟨i - 32256, by omega, by omega⟩)
+  by_cases h253: i < 32512
+  · exact key 32384 128 c253 (List.mem_range'.mpr ⟨i - 32384, by omega, by omega⟩)
+  by_cases h254: i < 32640
+  · exact key 32512 128 c254 (List.mem_range'.mpr ⟨i - 32512, by omega, by omega⟩)
+  exact key 32640 128 c255 (List.mem_range'.mpr ⟨i - 32640, by omega, by omega⟩)
 #print axioms Astra.Tri.checked
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
