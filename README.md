@@ -259,7 +259,7 @@ Deterministic word-RAM 3SUM via retuned ternary profiles, query/storage rebalanc
 | 13 | 2026-12-11 | 1.920279408184742849641292904807179067 | −2.8070253e-18 | Re-retune counts at updated (y, z) |
 | 14 | 2026-12-11 | 1.92027940818474284691570261657151109 | −2.7255903e-18 | Rebalance (y, z, cut) |
 | 15 | 2026-12-11 | 1.920279408184742846885400872459526381 | −3.0301744e-20 | Re-retune counts at updated (y, z) |
-| 16 | 2026-12-12 | 1.920279408184742288403791585557320201 | −5.5848161e-16 | ○ Import Noah Stokes’s joint parameters and tighten certificate chain |
+| 16 | 2026-12-12 | 1.920279408184742288403791585557320201 | −5.5848161e-16 | Import Noah Stokes’s joint parameters and tighten certificate chain |
 | 17 | 2026-12-12 | 1.920279408184742288379071690332879331 | −2.4719895e-20 | Balance τ to τ* (+4,601 cut units) at joint optimum |
 | 18 | 2026-12-12 | **1.920279408184742288378697551909589123** | −3.7413842e-22 | Narrow interval certificate boxes to 10⁻²⁷ |
 
@@ -278,10 +278,10 @@ Unconditionally proves at least $(5586051644223/7812500000000) - \varepsilon$ of
 | # | Date | proportion | Δ | What changed |
 |---:|---|---:|---:|---|
 | 1 | 2026-12-06 | 19/27 | — | Initial unconditional Lean proof (19/27 ≈ 70.37%) |
-| 2 | 2026-12-10 | 276640/392159 | +0.172445 pp | ○ Import Kristian Muri Knausgård’s 71.338% certificate (split into 33 parts) |
-| 3 | 2026-12-11 | 35669/50000 | +0.795184 pp | ○ Expose full Knausgård 35669/50000 bound in Race.bound |
-| 4 | 2026-12-12 | 143002679/200000000 | +0.16334 pp | ○ Import Knausgård’s Titan20 certificate + degree-16 detector extension |
-| 5 | 2026-12-12 | 357507304417251/500000000000000 | +0.000121383 pp | ○ Import Rafał Wiktorowicz’s (NovaraX) re-rounded Titan20 factors + degree-16 extension |
+| 2 | 2026-12-10 | 276640/392159 | +0.172445 pp | Import Kristian Muri Knausgård’s 71.338% certificate (split into 33 parts) |
+| 3 | 2026-12-11 | 35669/50000 | +0.795184 pp | Expose full Knausgård 35669/50000 bound in Race.bound |
+| 4 | 2026-12-12 | 143002679/200000000 | +0.16334 pp | Import Knausgård’s Titan20 certificate + degree-16 detector extension |
+| 5 | 2026-12-12 | 357507304417251/500000000000000 | +0.000121383 pp | Import Rafał Wiktorowicz’s (NovaraX) re-rounded Titan20 factors + degree-16 extension |
 | 6 | 2026-12-12 | 89376826109917/125000000000000 | +4.4834e-9 pp | Tighten degree-16 orthogonal projection gain |
 | 7 | 2026-12-12 | **5586051644223/7812500000000** | +1.58121e-7 pp | Degree-24 detector extension of NovaraX Titan20 |
 
@@ -305,7 +305,7 @@ For every rational $0 \le \eta < 2/75556 = 1/37778$, [GiraudinFamily.lean](heilb
 | 5 | 2026-12-09 | 1125899906842624/174381066421646023937 | +5.8664436e-18 | Raise M from 2⁴⁰ to 2⁵⁰ |
 | 6 | 2026-12-09 | 1152921504606846976/178566212015765370068225 | +5.7289489e-21 | Raise M from 2⁵⁰ to 2⁶⁰ |
 | 7 | 2026-12-10 | 4611686018427387904/714254471769520018650107 | +9.379717e-11 | Divide lift box by r³ (limit 4/619,517) |
-| 8 | 2026-12-12 | 1/37779 | +2.0013089e-5 | ○ Import pompompur-in’s (#350) slab-cap + ray-partner counting (1/37,779) |
+| 8 | 2026-12-12 | 1/37779 | +2.0013089e-5 | Import pompompur-in’s (#350) slab-cap + ray-partner counting (1/37,779) |
 | 9 | 2026-12-12 | **2305843009213693952/87110137202074930194211** | +7.0066525e-10 | Push concrete saving just below 2/75,556 (= 1/37,778) limit |
 
 </details>
@@ -322,7 +322,7 @@ Upper bound $C d\sqrt{n}$ on the average sensitivity of degree-$d$ polynomial th
 |---:|---|---:|---:|---|
 | 1 | 2026-12-09 | ≈ 3.191538243211461 | — | 45-digit π bound (8/√(2π)) |
 | 2 | 2026-12-09 | ≈ 3.191538243211461 | −9.3130951e-38 | 60-digit π bound (50-digit rational ceiling) |
-| 3 | 2026-12-09 | ≈ 2.393653682408596 | −0.79788456 | ○ Apply Giraudin’s 3/2 edge factor (−25%, down to 6/√(2π)) |
+| 3 | 2026-12-09 | ≈ 2.393653682408596 | −0.79788456 | Apply Giraudin’s 3/2 edge factor (−25%, down to 6/√(2π)) |
 | 4 | 2026-12-09 | **≈ 2.393653682408596** | −4.821301e-41 | Optimal 40-digit rational ceiling of 6/√(2π) |
 
 ### Block sensitivity
@@ -355,7 +355,7 @@ Reduces the final grid obstruction in the planar unit-distance argument from 32 
 | # | Date | edges | Δ | What changed |
 |---:|---|---:|---:|---|
 | 1 | 2026-12-03 | 32 | — | Initial 8 × 4 grid obstruction (32 edges) |
-| 2 | 2026-12-05 | **30** | −2 | ○ 6 × 5 grid via Rohan Arun’s PR #3 spanning-tree kernel and square independence (30 edges) |
+| 2 | 2026-12-05 | **30** | −2 | 6 × 5 grid via Rohan Arun’s PR #3 spanning-tree kernel and square independence (30 edges) |
 
 ### Contingency tables
 

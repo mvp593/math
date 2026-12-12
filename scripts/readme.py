@@ -175,7 +175,7 @@ AXES = {
     CAT: ("Upper bound on the irrationality measure", 1, 3),
     SUM: ("Reduction in the time exponent since result 1  (×10⁻¹⁵)", 10**15, 1),
     ZERO: ("Simple zeros on the critical line · lower bound (%)", 100, .25),
-    HEIL: ("Power saving η  (×10⁻⁶)", 10**6, 5),
+    HEIL: ("Power saving η  (×10⁻⁶)", 10**6, .2),
     AVG: ("Coefficient of d√n", 1, .2),
     BLOCK: ("Separation exponent α", 1, .04),
     GRID: ("Edges in the final grid", 1, 1),
@@ -189,11 +189,7 @@ def power_label(n):
     return "10" + str(int(n)).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
 
-def chart(metric, values, labels, step, final, *, log=False, external=None):
-    """Draw a self-contained figure for GitHub's light and dark backgrounds."""
-    left, right, top = 83, 752, 51
-    base = 213
-    width, height = 880, base + 65
+def _draw_panel(svg, metric, values, labels, step, final, *, left, right, top, base, log=False, title_size=16):
     low, high = min(values), max(values)
     while (high-low)/step > 6:
         step *= 2
@@ -204,30 +200,15 @@ def chart(metric, values, labels, step, final, *, log=False, external=None):
     def y(v):
         return base - (base-top)*(v/step-lo)/(hi-lo)
 
-    points = [(left + i*(right-left)/(len(values)-1), y(v)) for i, v in enumerate(values)]
-    ext = external or [False] * len(values)
-    xlabel = "Result number"
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-           f'viewBox="0 0 {width} {height}" role="img">',
-           f'<title>{escape(metric)} by {xlabel.lower()}</title>',
-           '<style>',
-           'text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}',
-           '.label{font-weight:600;fill:#202936}.legend{font-size:13px}.axis{stroke:#788595}.grid{stroke:#dce1e7}',
-           '.line{stroke:#2158ad}.ext-line{stroke:#d97706;stroke-dasharray:6 4}',
-           '.point{fill:#2158ad}.ext-point{fill:#ffffff;stroke:#d97706;stroke-width:2.4}.last{fill:#174c9e;font-weight:600}',
-           '@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}',
-           '.grid{stroke:#323d48}.line{stroke:#84b9ff}.ext-line{stroke:#fbbf24}',
-           '.point,.last{fill:#84b9ff}.ext-point{fill:#0d1117;stroke:#fbbf24}}',
-           '</style>']
+    n = len(values)
+    points = [(left + i*(right-left)/(max(n-1, 1)), y(v)) for i, v in enumerate(values)]
 
-    def text(x, y, s, anchor="start", css=""):
-        svg.append(f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="{anchor}" '
+    def text(x, yy, s, anchor="start", css=""):
+        svg.append(f'<text x="{x:.2f}" y="{yy:.2f}" text-anchor="{anchor}" '
                    f'class="{css}">{escape(str(s))}</text>')
 
-    text(left, 23, metric, css="label")
-    if any(ext):
-        svg.append(f'<circle class="ext-point" cx="{width-196:.2f}" cy="18.5" r="4"/>')
-        text(width-187, 23, "builds on external record", css="legend")
+    css_lbl = "label" if title_size == 16 else "label sublabel"
+    text(left, 23, metric, css=css_lbl)
     for j in range(lo, hi+1):
         v = j*step
         yy = y(v)
@@ -241,21 +222,85 @@ def chart(metric, values, labels, step, final, *, log=False, external=None):
         x = points[i][0]
         svg.append(f'<path class="axis" d="M{x:.2f} {base}v5"/>')
         text(x, base+25, tick, "middle")
-    text((left+right)/2, base+53, xlabel, "middle")
-    for i in range(1, len(points)):
-        x0, y0 = points[i-1]
-        x1, y1 = points[i]
-        cls = "ext-line" if ext[i] else "line"
-        svg.append(f'<path class="{cls}" fill="none" stroke-width="2.4" d="M{x0:.2f} {y0:.2f}L{x1:.2f} {y1:.2f}"/>')
+    path = f'M{points[0][0]:.2f} {points[0][1]:.2f}'
+    for x, yy in points[1:]:
+        path += f'L{x:.2f} {yy:.2f}'
+    svg.append(f'<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="{path}"/>')
     for i, (x, yy) in enumerate(points):
-        radius = 5 if i == len(points)-1 else 3.5 if len(points) > 25 else 4.5
-        cls = "ext-point" if ext[i] else "point"
-        svg.append(f'<circle class="{cls}" cx="{x:.2f}" cy="{yy:.2f}" r="{radius}"/>')
-    text(right+13, points[-1][1]+5, final, css="last")
+        radius = 5 if i == len(points)-1 else 3 if len(points) > 25 else 4
+        svg.append(f'<circle class="point" cx="{x:.2f}" cy="{yy:.2f}" r="{radius}"/>')
+    text(right+11, points[-1][1]+5, final, css="last")
+
+
+def _ticks(n, offset=1):
+    interval = next(i for i in (1, 2, 5, 10, 20, 50, 100, n) if n <= 9*i)
+    ticks = {0: offset, n-1: offset + n - 1}
+    for j in range(interval, n, interval):
+        if min(j-1, n-j)/max(n-1, 1) >= .08:
+            ticks[j-1] = offset + j - 1
+    return ticks
+
+
+def _svg_header(title, width, height):
+    return [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img">',
+        f'<title>{escape(title)}</title>',
+        '<style>',
+        'text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}',
+        '.label{font-weight:600;fill:#202936}.sublabel{font-size:14px}.axis{stroke:#788595}.grid{stroke:#dce1e7}',
+        '.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}',
+        '@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}',
+        '.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}',
+        '</style>',
+    ]
+
+
+def chart(metric, values, labels, step, final, *, log=False):
+    """Draw a self-contained figure for GitHub's light and dark backgrounds."""
+    left, right, top, base = 83, 752, 51, 213
+    width, height = 880, base + 65
+    svg = _svg_header(f"{metric} by result number", width, height)
+    _draw_panel(svg, metric, values, labels, step, final, left=left, right=right, top=top, base=base, log=log)
+    svg.append(f'<text x="{(left+right)/2:.2f}" y="{base+53:.2f}" text-anchor="middle">Result number</text>')
+    return "\n".join(svg + ["</svg>\n"])
+
+
+def split_chart(title, left_spec, right_spec):
+    """Draw a two-panel figure split across an imported external Lean record."""
+    top, base = 51, 213
+    width, height = 880, base + 65
+    svg = _svg_header(title, width, height)
+    _draw_panel(svg, *left_spec, left=76, right=392, top=top, base=base, title_size=14)
+    _draw_panel(svg, *right_spec, left=525, right=752, top=top, base=base, title_size=14)
+    svg.append(f'<text x="234.00" y="{base+53:.2f}" text-anchor="middle">Result number</text>')
+    svg.append(f'<text x="638.50" y="{base+53:.2f}" text-anchor="middle">Result number</text>')
     return "\n".join(svg + ["</svg>\n"])
 
 
 def graph(k, series):
+    splits = [i for i, r in enumerate(series) if i > 0 and r.external]
+    if splits:
+        cut = splits[-1]
+        ext_name = series[cut].external
+        s1, s2 = series[:cut], series[cut:]
+        p1, p2 = [value(r) for r in s1], [value(r) for r in s2]
+        if k == HEIL:
+            v1 = [float(v * 10**6) for v in p1]
+            v2 = [float((v - p2[0]) * 10**10) for v in p2]
+            return split_chart(
+                "Heilbronn power saving η (split at external record)",
+                ("Power saving η (×10⁻⁶)", v1, _ticks(len(s1), 1), .2, fmt(p1[-1] * 10**6, 4)),
+                (f"Gain over {ext_name} (×10⁻¹⁰)", v2, _ticks(len(s2), cut + 1), 2, "+" + fmt((p2[-1] - p2[0]) * 10**10, 4)),
+            )
+        if k == SUM:
+            v1 = [float((p1[0] - v) * 10**15) for v in p1]
+            v2 = [float((p2[0] - v) * 10**20) for v in p2]
+            return split_chart(
+                "3SUM exponent reduction (split at external record)",
+                ("Reduction since #1 (×10⁻¹⁵)", v1, _ticks(len(s1), 1), 1, fmt((p1[0] - p1[-1]) * 10**15, 4)),
+                (f"After {ext_name} (×10⁻²⁰)", v2, _ticks(len(s2), cut + 1), .5, fmt((p2[0] - p2[-1]) * 10**20, 4)),
+            )
     metric, scale, step = AXES[k]
     points = [value(r) for r in series]
     if k == SUM:
@@ -277,14 +322,7 @@ def graph(k, series):
         end = fmt(points[-1]*100, 6) + "%"
     if k == BLOCK:
         end = str(points[-1])
-    n = len(series)
-    interval = next(i for i in (1, 2, 5, 10, 20, 50, 100, n) if n <= 9*i)
-    ticks = {0: 1, n-1: n}
-    for j in range(interval, n, interval):
-        if min(j-1, n-j)/(n-1) >= .055:
-            ticks[j-1] = j
-    return chart(metric, values, ticks, step, end, log=scale is None,
-                 external=[bool(r.external) for r in series])
+    return chart(metric, values, _ticks(len(series), 1), step, end, log=scale is None)
 
 
 def table(k, series):
@@ -304,8 +342,6 @@ def table(k, series):
         if r == series[-1]:
             result = f"**{result}**"
         desc = r.description.replace("|", "\\|")
-        if r.external:
-            desc = "○ " + desc
         lines.append(f"| {len(lines)-1} | {r.date} | {result} | {change(prev, r)} | {desc} |")
         prev = r
     body = "\n".join(lines)

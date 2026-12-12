@@ -10,7 +10,7 @@ git diff -- README.md docs
 
 The first command looks for new rational bounds in committed versions of `Submission.lean` for Catalan, matroid prophet, van der Waerden, critical-line zeros, Heilbronn, average sensitivity and 3SUM. It compares fractions exactly, skips ties and stops for review on weaker or unrecognised statements. Review imported numbers against the theorem and check that the model, assumptions and scope still match. The script does not run Lean, commit files or publish anything.
 
-For the other histories, or for results with a new interpretation, edit [results.csv](results.csv) directly. Add the problem slug, Git author date, full commit SHA, exact value, optional note, a short description of what changed, and an optional `external` attribution (rendered as a dashed amber segment and hollow dot on the chart when a step builds on an external record). Use the first commit establishing each result. Order rows within a problem from earliest to latest. A baseline may be an upstream result formalized here.
+For the other histories, or for results with a new interpretation, edit [results.csv](results.csv) directly. Add the problem slug, Git author date, full commit SHA, exact value, optional note, a short description of what changed, and an optional `external` tag (used only when importing another competitor's Lean submission, which splits the chart into two panels so the external jump is not plotted). Use the first commit establishing each result. Order rows within a problem from earliest to latest. A baseline may be an upstream result formalized here.
 
 - Contingency tables store the prefactor and use the note for the power of d.
 - Directed shortest paths store the log power in the edge threshold.
