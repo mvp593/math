@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 6473/25
+# Catalan's constant: irrationality measure at most 2589/10
 
-`Submission.lean` proves `Race.bound` at the reduced rational `6473/25` (258.92).
+`Submission.lean` proves `Race.bound` at the reduced rational `2589/10` (258.9).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-6473/25) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-2589/10) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -44,7 +44,7 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    A 1024-cell certificate and a product-one rescaling combine the two
    column costs. Together with a separate estimate saving 2.65 above
    marked fraction 0.22, this gives the effective cost
-   `rho = 58 * (3.596893 + 0.338297753) + 33.052 + 9.596 = 270.889063674`.
+   `rho = 58 * (3.596893 + 0.338297753) + 33.052 + 9.583 = 270.876063674`.
 6. Apply a common degree-64 Chebyshev correction to the free-row field
    at both interpolation endpoints. The four `LiftSq` certificates bound
    the corrected fields by exact polynomial squares with a bounded
@@ -88,7 +88,7 @@ pointwise determinant bound is proved under `Submission/Astra/`:
 11. `ChordSlack`, `ChordOuter` and `ChordPoint` check the resulting sheets
     and the target increase `22704/100000000`, raising the decay rate by
     `0.76376256` to `55.452292661`. Combine this with the nonvanishing
-    theorem and the arithmetic estimates. Payment holds at `6473/25`.
+    theorem and the arithmetic estimates. Payment holds at `2589/10`.
 
 ## Reproduction
 
