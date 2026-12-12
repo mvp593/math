@@ -18,9 +18,9 @@ theorem pass206 : pass V206 16 = true := by decide +kernel
 
 theorem pass207 : pass V207 32 = true := by decide +kernel
 
-theorem pass208 : pass V208 32 = true := by decide +kernel
+theorem pass208 : pass V208 64 = true := by decide +kernel
 
-theorem pass209 : pass V209 32 = true := by decide +kernel
+theorem pass209 : pass V209 128 = true := by decide +kernel
 
 theorem pass210 : pass V210 24 = true := by decide +kernel
 

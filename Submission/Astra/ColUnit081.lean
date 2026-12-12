@@ -16,11 +16,11 @@ theorem pass254 : pass V254 12 = true := by decide +kernel
 
 theorem pass255 : pass V255 16 = true := by decide +kernel
 
-theorem pass256 : pass V256 6 = true := by decide +kernel
+theorem pass256 : pass V256 24 = true := by decide +kernel
 
-theorem pass257 : pass V257 16 = true := by decide +kernel
+theorem pass257 : pass V257 32 = true := by decide +kernel
 
-theorem pass258 : pass V258 32 = true := by decide +kernel
+theorem pass258 : pass V258 64 = true := by decide +kernel
 
 theorem pass259 : pass V259 112 = true := by decide +kernel
 

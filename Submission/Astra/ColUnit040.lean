@@ -28,7 +28,7 @@ theorem pass129 : pass V129 80 = true := by decide +kernel
 
 theorem pass130 : pass V130 64 = true := by decide +kernel
 
-theorem pass131 : pass V131 6 = true := by decide +kernel
+theorem pass131 : pass V131 24 = true := by decide +kernel
 
 
 end Astra.Column
