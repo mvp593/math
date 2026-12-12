@@ -18,13 +18,26 @@ noncomputable section
 
 def exponent : ℚ := 26978133427 / 100000000
 
-def decay : ℝ := 54688530101 / 1000000000
+def decay : ℝ := 54688530585469 / 1000000000000
+
+/-- Sharper upper bound on `log 2` (Mathlib's `log_two_lt_d9` mechanism at `N = 50`):
+`|∑_{i<50} (1/2)^{i+1}/(i+1) − log 2| ≤ 2⁻⁵⁰`, and the sum plus tail is below `69314718056/10¹¹`. -/
+theorem log_two_le_d11 : Real.log 2 ≤ 69314718056 / 10 ^ 11 := by
+  have t : |(2⁻¹ : ℝ)| = 2⁻¹ := by rw [abs_of_pos]; norm_num
+  have z := Real.abs_log_sub_add_sum_range_le (show |(2⁻¹ : ℝ)| < 1 by rw [t]; norm_num) 50
+  rw [t] at z
+  norm_num1 at z
+  rw [one_div (2 : ℝ), Real.log_inv, ← sub_eq_add_neg, _root_.abs_sub_comm] at z
+  have h2 := (abs_sub_le_iff.1 z).1
+  norm_num at h2 ⊢
+  linarith
 
 theorem decay_lt_of_gain {gain : ℝ} (h : (22060765688 / 1000000000 : ℝ) ≤ gain) :
     decay < 58 ^ 2 * (T296 - Real.log 2 / 2) - gDg gain := by
-  obtain ⟨hl, hh⟩ := D58.log2_bounds
+  obtain ⟨hl, _⟩ := D58.log2_bounds
+  have hh := log_two_le_d11
   unfold gDg decay T296 shift296
-  norm_num [K590.target, D58.lo, D58.hi] at hl hh h ⊢
+  norm_num [K590.target, D58.lo] at hl hh h ⊢
   linarith
 
 /-- Relative error allowed in the eventual prime number theorem estimates. -/
