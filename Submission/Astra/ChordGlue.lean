@@ -1,8 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Astra.ColSound
-import Submission.Astra.OptSlack
+import Submission.Astra.ChordSlack
 import Submission.Astra.ColLin
-import Submission.Astra.ColTilt
+import Submission.Astra.ChordTilt
 
 set_option autoImplicit false
 set_option Elab.async false

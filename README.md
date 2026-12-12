@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 259856343/1000000
+# Catalan's constant: irrationality measure at most 6481/25
 
-`Submission.lean` proves `Race.bound` at the reduced rational `259856343/1000000` (259.856343).
+`Submission.lean` proves `Race.bound` at the reduced rational `6481/25` (259.24).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-259856343/1000000) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-6481/25) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -56,7 +56,7 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    cancellation in `(1-x) log(1-x)` after degree six. For the inner nodes,
    `ColGrid` bounds `y log |y|` using a certified 513-point table and the
    interior maximum on the negative half. `ColBox` uses outward integer
-   Horner bounds. `ColChecks` and `OptComplete` assemble 384 central units
+   Horner bounds. `ColChecks` and `ChordComplete` assemble 384 central units
    and two end units. A degree-80 column change lowers the three caps by
    200, 194 and 198 millionths. A compensating row sequence leaves only a
    constant row correction of at most 15.68 millionths (`ColComp`).
@@ -65,11 +65,20 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    together: at a proposed exponent B, the test point `a = 53/(58 B)`
    cancels the slope in the payment inequality. Choose a supporting line
    to the unshifted quadratic near this point and round its coefficients
-   outwards. `OptSlack` checks the resulting inequalities for all modes.
-   `OptPoint` gives the target increase `16781998/100000000000`, increasing
-   the decay rate by `0.56454641272` to `55.25307651372`. Combine the decay
-   and arithmetic estimates with the nonvanishing theorem. The payment
-   inequality holds at `259856343/1000000`.
+   outwards.
+9. Recover radial interpolation slack with a degree-16 polynomial `g`.
+   For each sign, `ChordShapeP` and `ChordShapeN` check convexity of
+   `−(39/29) log(1+t²) − cl(2t−1) + g(±t)` on `[0,1]`, with `cl` the
+   corresponding scaled Chebyshev cover. Thus the chord error need only
+   pay for the radial blocks. `ChordCore` applies this to the original
+   certified node values; `ChordFree` keeps the previous square witnesses.
+   `ChordMove` realizes the nonconstant Chebyshev modes of `g` by another
+   moment shift. This lowers both row caps by 47.05 millionths; `ChordLin`
+   and `ChordDefs` account for the changed intercept and quadratic terms.
+10. `ChordSlack`, `ChordOuter` and `ChordPoint` check the resulting sheets
+    and the target increase `20688/100000000`, raising the decay rate by
+    `0.69594432` to `55.384474421`. Combine this with the nonvanishing
+    theorem and the arithmetic estimates. Payment holds at `6481/25`.
 
 ## Reproduction
 
