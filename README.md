@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 26243/100
+# Catalan's constant: irrationality measure at most 6537/25
 
-`Submission.lean` proves `Race.bound` at the reduced rational `26243/100` (262.43).
+`Submission.lean` proves `Race.bound` at the reduced rational `6537/25` (261.48).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-26243/100) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-6537/25) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -45,8 +45,16 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    column costs. Together with a separate estimate saving 2.66 above
    marked fraction 0.22, this gives the effective cost
    `rho = 58 * 3.933197 + 33.052 + 9.61 = 270.787426`.
-6. Combine the determinant decay and arithmetic estimates with the
-   nonvanishing theorem. The payment inequality holds at `26243/100`.
+6. Apply a common degree-64 Chebyshev correction to the free-row field
+   at both interpolation endpoints. The four `LiftSq` certificates bound
+   the corrected fields by exact polynomial squares with a bounded
+   remainder. Both row caps decrease by 64/10⁶. `LiftLin` accounts for
+   the changed intercept by integration over the 704 reference row cells;
+   `LiftData` checks the quadratic terms. The signed and unsigned estimates
+   now permit increasing the target by 59/10⁶, with the same `rho`.
+7. This increases the decay rate by `58² * 59/10⁶ = 0.198476` to
+   `54.887006101`. Combine the decay and arithmetic estimates with the
+   nonvanishing theorem. The payment inequality holds at `6537/25`.
 
 ## Reproduction
 

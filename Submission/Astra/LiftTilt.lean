@@ -1,5 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Astra.Tri
+import Submission.Astra.LiftData
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -36,22 +37,22 @@ private theorem inner3 (u : ℕ → ℝ) (a b c : ℤ) (d : ℕ) :
   norm_num [Finset.sum_range_succ, List.getD]
 
 theorem tilt_cost (ι : Mode) (τ : ℝ) (ht : 0 ≤ τ) :
-    2 * barrierInner (fun k => aT capSource 0 k + (da0S k + τ * da1S k)) (da ι) +
+    2 * barrierInner (fun k => aT capSource 0 k + (Astra.Lift.amended k + τ * da1S k)) (da ι) +
     barrierInner (fun k => aV capSource 0 k + (dv0S k + τ * dv1S k)) (dv ι) +
     barrierTrialNormSq (da ι) + barrierTrialNormSq (dv ι) / 2 ≤ offset ι τ := by
   have h := lin_ref ι
   rw [barrierTrialNormSq_eq_inner, barrierTrialNormSq_eq_inner]
   unfold da dv at h ⊢
   simp only [inner3] at h ⊢
-  rw [show da0S 1 = ((-13017218 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
-  rw [show da0S 2 = ((63867943 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
+  rw [show Astra.Lift.amended 1 = ((-22298758 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
+  rw [show Astra.Lift.amended 2 = ((88548539 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show da1S 1 = ((-15484165531 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show da1S 2 = ((5596938571 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show dv0S 1 = ((25473410 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show dv0S 2 = ((48815882 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show dv1S 1 = ((33790556183 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show dv1S 2 = ((-26639715636 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
-  rw [show da0S 3 = ((62226690 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
+  rw [show Astra.Lift.amended 3 = ((42633384 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show da1S 3 = ((1384126757 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show dv0S 3 = ((-115712906 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]
   rw [show dv1S 3 = ((-16168369275 : ℤ) : ℝ) / ((2 ^ 40 : ℕ) : ℝ) by rfl]

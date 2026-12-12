@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.TriTilt
+import Submission.Astra.LiftTilt
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -18,34 +18,47 @@ open CatalanMeasure.GenD.Signed.RouteI.AnchorE2
 set_option maxRecDepth 100000
 set_option maxHeartbeats 1600000
 
-def lit (ι : Mode) : SigLits := { lC with σ := 336304 / 1000000 - saving ι / 58 }
+def gain : Option Mode → ℚ | none => 0 | some ι => saving ι
 
-def tiny (ι : Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + adj ι (β / aeQ) α) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
-def small (ι : Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
-def upper (ι : Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι)) (lit ι).c1R (sigC2 (lit ι) β) α
+def lit (ι : Option Mode) : SigLits := { lC with
+  σ := 336304 / 1000000 - gain ι / 58
+  L0 := -721 / 10000000
+  Q00 := 215 / 1000000000
+  Q01 := 817 / 1000000000
+  c0R := -2579740254/1000000000 - 64/1000000
+  c1R := -2574009165/1000000000 - 64/1000000 }
+
+def tiny (ι : Mode) (α β : ℝ) := ((lit (some ι)).σ : ℝ) * α - sigV (sigJ1 (lit (some ι)) β + adj ι (β / aeQ) α + 59/1000000) (sigR1 (lit (some ι)) β) (sigC1 (lit (some ι)) β) α
+def small (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + 59/1000000) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
+def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι) + 59/1000000) (lit ι).c1R (sigC2 (lit ι) β) α
 
 theorem tiny_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < tiny ι α α := by
-  cases ι <;> norm_num [tiny,sigJ1,sigV,sigR1,sigC1,adj,lit,saving,lC,aeQ,MQ,hiQ,tQ,c2Q]
+  cases ι <;> norm_num [tiny,sigJ1,sigV,sigR1,sigC1,adj,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q]
   · linarith only [sq_nonneg (α - 702 / 100000), h.1, h.2]
   · linarith only [sq_nonneg (α - 458 / 100000), h.1, h.2]
 
-theorem small_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (14/1000:ℝ) aeQ) : 0 < small ι α α := by
-  cases ι <;> norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,saving,lC,aeQ,MQ,hiQ,tQ,c2Q] <;>
+theorem small_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (14/1000:ℝ) aeQ) : 0 < small ι α α := by
+  rcases ι with _|(_|_) <;> norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q] <;>
     linarith only [sq_nonneg (α - 14 / 1000), h.1]
 
-theorem upper_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (aeQ:ℝ) a1Q) : 0 < upper ι α α := by
+theorem upper_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (aeQ:ℝ) a1Q) : 0 < upper ι α α := by
   norm_num [Set.mem_Icc,aeQ,a1Q] at h
-  cases ι <;> norm_num [upper,sigJ2,sigV,sigC2,lit,saving,lC,aeQ,a1Q,MQ,hiQ,tQ,c2Q]
+  rcases ι with _|(_|_) <;> norm_num [upper,sigJ2,sigV,sigC2,lit,gain,saving,lC,aeQ,a1Q,MQ,hiQ,tQ,c2Q]
+  · linarith only [sq_nonneg (α - 717 / 10000), h.1, h.2]
   · linarith only [sq_nonneg (α - 757 / 10000), h.1, h.2]
   · linarith only [sq_nonneg (α - 725 / 10000), h.1, h.2]
 
-def deficit (ι : Mode) (α β : ℝ) := wV (evalQ physNC β) (evalQ physFC β) (evalQ physRS β) (evalQ physNP β) α -
+theorem plain_pos (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < small none α α := by
+  norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,gain,lC,aeQ,MQ,hiQ,tQ,c2Q]
+  linarith only [sq_nonneg (α - 405 / 100000), h.1, h.2]
+
+def deficit (ι : Option Mode) (α β : ℝ) := wV (evalQ physNC β) (evalQ physFC β) (evalQ physRS β) (evalQ physNP β) α -
   ((lit ι).σ : ℝ) * α
 
 def phase (β : ℝ) := phiS physF0 physU physFU 0 β β
 def oneS (β : ℝ) := 2 * omS physP2 physDU2 0 β β
 
-theorem delta_exists (ι : Mode) (β : ℝ) (h : β ∈ Icc (0:ℝ) (51 / 500)) :
+theorem delta_exists (ι : Option Mode) (β : ℝ) (h : β ∈ Icc (0:ℝ) (51 / 500)) :
     ∃ Δ : ℚ, 0 ≤ (Δ : ℝ) ∧ deficit ι β β + 1/10000 ≤ (Δ : ℝ) ∧
       Real.sqrt (7877 / 10000 * ((Δ : ℝ) / 2)) ≤ phase β ∧
       Real.sqrt (2 * ((Δ : ℝ) / 2)) ≤ oneS β := by
@@ -56,12 +69,13 @@ theorem delta_exists (ι : Mode) (β : ℝ) (h : β ∈ Icc (0:ℝ) (51 / 500)) 
     norm_num [oneS,omS,physP2,physDU2,a1Q]
     linarith only [h.2]
   have g1 : deficit ι β β + 1/10000 < phase β ^ 2 * 20000 / 7877 := by
-    cases ι <;> norm_num [deficit,wV,evalQ,physNC,physFC,physRS,physNP,loQ,tQ,c2Q,lit,saving,
+    rcases ι with _|(_|_) <;> norm_num [deficit,wV,evalQ,physNC,physFC,physRS,physNP,loQ,tQ,c2Q,lit,gain,saving,
       phase,phiS,physF0,physU,physFU,a1Q]
+    · linarith only [sq_nonneg (β - 490 / 10000),h.1,h.2]
     · linarith only [sq_nonneg (β - 514 / 10000),h.1,h.2]
     · linarith only [sq_nonneg (β - 496 / 10000),h.1,h.2]
   have g2 : deficit ι β β + 1/10000 < oneS β ^ 2 := by
-    cases ι <;> norm_num [deficit,wV,evalQ,physNC,physFC,physRS,physNP,loQ,tQ,c2Q,lit,saving,
+    rcases ι with _|(_|_) <;> norm_num [deficit,wV,evalQ,physNC,physFC,physRS,physNP,loQ,tQ,c2Q,lit,gain,saving,
       oneS,omS,physP2,physDU2,a1Q]
     all_goals linarith only [sq_nonneg (β - 804 / 10000),h.1,h.2]
   obtain ⟨Δ, hΔ, hΔ'⟩ := exists_rat_btwn (show max 0 (deficit ι β β + 1/10000) <
