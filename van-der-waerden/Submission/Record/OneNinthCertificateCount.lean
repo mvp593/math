@@ -7,6 +7,9 @@ Lemma A*). No probability or richness hypotheses enter the count. -/
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open scoped BigOperators
 
 namespace CollisionCarryDescriptor

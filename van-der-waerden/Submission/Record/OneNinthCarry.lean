@@ -7,6 +7,9 @@ import Submission.Record.AffineFloorCounting
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 /-- If two natural return gaps give integral multiples of the same real
 quantity, their gcd does as well. This is the Bézout step needed to pass from
 return-gap collinearity to the primitive return displacement. -/
@@ -1834,7 +1837,7 @@ theorem OneNinthOuterChoice.heavyReturn_returnClass_key_fiber_card_le_two
     {j h : ℕ}
     (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
-    (hk : 64 ≤ k) (hscale : shortRunCodeScale k < k)
+    (hk : 64 ≤ k) (hscale : fixedScale k < k)
     (hinj : Function.Injective (fun z : Fin k =>
       (a + j • d) + (z.val : CyclicGroup s.q s.D) * (h • d)))
     (key : (Fin s.D → s.mesh.Label) × ℤ) :
@@ -1900,7 +1903,7 @@ theorem OneNinthOuterChoice.heavyReturn_returnClass_key_fiber_card_le_two_of_dir
     {j h : ℕ}
     (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
-    (hk : 64 ≤ k) (hscale : shortRunCodeScale k < k) (hd : d ≠ 0)
+    (hk : 64 ≤ k) (hscale : fixedScale k < k) (hd : d ≠ 0)
     (key : (Fin s.D → s.mesh.Label) × ℤ) :
     (Finset.univ.filter fun z : Fin k =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k)
@@ -4230,7 +4233,7 @@ theorem secondBox_return_ranked_rich_split
     (hrawBox : ∀ i, (rawKey i).1 =
       secondBox mesh q D dilation (a + (i.val : CyclicGroup q D) * d))
     (hmult : ∀ x, (Finset.univ.filter fun j => (σ j).2 = x).card ≤ 2)
-    (hrich : (2047999987 / 4096000000 : ℝ) * (k : ℝ) ≤
+    (hrich : (fcG : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions σ b).card) :
     ∃ V : Submodule ℚ (Fin D → ℚ),
       DigitRank.digitRank V ≤ D ∧
@@ -4243,8 +4246,8 @@ theorem secondBox_return_ranked_rich_split
               secondBox mesh q D dilation (a + (x.2.val : CyclicGroup q D) * d)
         then x.2.val - x.1.val else 0) ∧
       let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-      let θ : ℚ := (κ * (4194303967198445607 / 33554432000000000000 : ℚ) + (2047999987 / 4096000000 : ℚ) * (2047999997 / 4096000000 : ℚ) -
-        (2 - κ) * (4194303967198445607 / 33554432000000000000 : ℚ)) / (2 * (2047999997 / 4096000000 : ℚ))
+      let θ : ℚ := (κ * (fcCq : ℚ) + (fcGq : ℚ) * (fcBq : ℚ) -
+        (2 - κ) * (fcCq : ℚ)) / (2 * (fcBq : ℚ))
       (∃ S : Finset Key,
         S ⊆ collisionOppositeKeys σ b
           (collisionPositionKeys σ (residueCollisionPositions
@@ -4255,7 +4258,7 @@ theorem secondBox_return_ranked_rich_split
         FiniteProbability.prob (FiniteProbability.bernoulliWeight p)
           (SparsePerturbation.targetEvent σ b) ≤
             p ^ Nat.ceil (((θ : ℚ) : ℝ) * (k : ℝ))) ∨
-      Nat.ceil (((2047999987 / 4096000000 : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
+      Nat.ceil (((fcG : ℝ) - ((θ : ℚ) : ℝ)) * (k : ℝ)) ≤
         (SparsePerturbation.oppositeKeys σ b).card := by
   obtain ⟨_t, _beta, m, _ht, _hbeta, _hm, _hformula⟩ :=
     secondBox_global_gap_gcd_carries mesh hq a d hsmall hseed hseedBox
@@ -4273,20 +4276,20 @@ theorem secondBox_return_ranked_rich_split
     (Set.range fun n : Fin g => fun i : Fin D => (delta n i : ℚ))
   have hR : DigitRank.digitRank V ≤ D :=
     (DigitRank.digitRank_upper_bounds V).2
-  have hmargin := DigitRank.oneNinth_rich_rank_margin hD hR
+  have hmargin := fixed_rich_rank_margin hD hR
   let κ : ℚ := (DigitRank.digitRank V : ℚ) / (D : ℚ)
-  let θ : ℚ := (κ * (4194303967198445607 / 33554432000000000000 : ℚ) + (2047999987 / 4096000000 : ℚ) * (2047999997 / 4096000000 : ℚ) -
-    (2 - κ) * (4194303967198445607 / 33554432000000000000 : ℚ)) / (2 * (2047999997 / 4096000000 : ℚ))
+  let θ : ℚ := (κ * (fcCq : ℚ) + (fcGq : ℚ) * (fcBq : ℚ) -
+    (2 - κ) * (fcCq : ℚ)) / (2 * (fcBq : ℚ))
   have hθ0 : 0 ≤ ((θ : ℚ) : ℝ) := by
     dsimp [θ, κ]
     exact_mod_cast hmargin.2.1.le
-  have hθγQ : θ ≤ (2047999987 / 4096000000 : ℚ) := by
+  have hθγQ : θ ≤ (fcGq : ℚ) := by
     dsimp [θ, κ]
     exact hmargin.2.2.1.le
-  have hθγ : ((θ : ℚ) : ℝ) ≤ 2047999987 / 4096000000 := by
-    have hcast : ((θ : ℚ) : ℝ) ≤ ((2047999987 / 4096000000 : ℚ) : ℝ) := by
+  have hθγ : ((θ : ℚ) : ℝ) ≤ fcG := by
+    have hcast : ((θ : ℚ) : ℝ) ≤ ((fcGq : ℚ) : ℝ) := by
       exact_mod_cast hθγQ
-    simpa using hcast
+    exact hcast
   refine ⟨V, hR, ?_, ?_⟩
   · change (Finset.univ : Finset (Fin k × Fin k)).gcd (fun x =>
       if x.1.val ≤ x.2.val ∧ (rawKey x.1).1 = (rawKey x.2).1
@@ -4296,7 +4299,7 @@ theorem secondBox_return_ranked_rich_split
     funext x
     simp only [hrawBox]
   · have hsplit := rich_flip_certificate_or_box_return_gcd_of_richness
-      p hp hp1 σ b rawKey hraw hmult (2047999987 / 4096000000 : ℝ) ((θ : ℚ) : ℝ)
+      p hp hp1 σ b rawKey hraw hmult (fcG : ℝ) ((θ : ℚ) : ℝ)
       hθ0 hθγ hrich
     simpa [κ, θ] using hsplit
 
@@ -8354,14 +8357,14 @@ both scalar margins, and the integer `L` covering the mesh error are all
 instantiated from the scale. -/
 theorem OneNinthPrimeScale.card_steps_of_realized_descriptor_vertices
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k)
+    (hscale : fixedScale k < k)
     (C : CollisionCarryDescriptor s.mesh.Label k s.D)
     (a d₀ : CyclicGroup s.q s.D)
     (H₀ : C.Realizes s.mesh
-      (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) a d₀)
+      (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) a d₀)
     (S : Finset (CyclicGroup s.q s.D))
     (H : ∀ d ∈ S, C.Realizes s.mesh
-      (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) a d)
+      (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) a d)
     (hleft : C.left.Nonempty) (i₀ : Fin k) (hi₀ : i₀ ∈ C.left)
     (hanchor : C.classStart i₀ = C.anchor) :
     let L : ℕ := ⌈((s.q : ℝ) + 1) * (2 * s.mesh.H)⌉₊
@@ -8407,7 +8410,7 @@ theorem OneNinthPrimeScale.card_steps_of_realized_descriptor_vertices
     simpa [OneNinthPrimeScale.mesh] using hrecip
   obtain ⟨hR, h₂⟩ := s.actual_return_scalar_margins h32D C a d₀ H₀
   have hsmall : ∀ d ∈ S, ∀ v : Fin s.D,
-      |yRep s.q s.D (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      |yRep s.q s.D (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (C.gap.val • d) v| ≤ 2 * s.mesh.H := by
     intro d hd v
     exact (H d hd).2.2.2.1 v |>.2
@@ -8731,7 +8734,7 @@ Each fiber is also bounded by the descriptor's rank-adaptive count, so the
 final finite sum is now a usable global collision-count interface. -/
 theorem OneNinthPrimeScale.repeated_key_directions_le_descriptor_fibers
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) (a : CyclicGroup s.q s.D) :
+    (hscale : fixedScale k < k) (a : CyclicGroup s.q s.D) :
     ∃ F : Finset (CollisionCarryDescriptor s.mesh.Label k s.D),
       F.card ≤ (k ^ (s.D + 1) *
         ((16 * (3 * k ^ 2 * Fintype.card s.mesh.Label + 1) ^ 6) *
@@ -8741,38 +8744,38 @@ theorem OneNinthPrimeScale.repeated_key_directions_le_descriptor_fibers
         (∀ d : CyclicGroup s.q s.D,
           (∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (i.val : CyclicGroup s.q s.D) * d) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d)) →
           ∃ C ∈ F, d ∈ fibers C) ∧
         (∀ C, ∀ d ∈ fibers C,
           (∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (i.val : CyclicGroup s.q s.D) * d) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d)) ∧
           C.Realizes s.mesh
-            (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) a d) ∧
+            (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) a d) ∧
         (∀ C ∈ F, (fibers C).card ≤ oneNinthDescriptorFiberBound s C) ∧
         ∃ R : Finset (CyclicGroup s.q s.D),
           (∀ d ∈ R,
             ∃ i j : Fin k, i.val < j.val ∧
               perturbationKey s.mesh s.q s.D
-                (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+                (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
                 (a + (i.val : CyclicGroup s.q s.D) * d) =
               perturbationKey s.mesh s.q s.D
-                (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+                (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
                 (a + (j.val : CyclicGroup s.q s.D) * d)) ∧
           (∀ d, (∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (i.val : CyclicGroup s.q s.D) * d) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d)) → d ∈ R) ∧
           R.card ≤ ∑ C ∈ F, oneNinthDescriptorFiberBound s C := by
   classical
@@ -8808,30 +8811,30 @@ theorem OneNinthPrimeScale.repeated_key_directions_le_descriptor_fibers
     simpa [OneNinthPrimeScale.mesh] using hrecip
   obtain ⟨F, hcover, hFcard⟩ := exists_collisionCarryDescriptor_family s.mesh
     (q := s.q) (D := s.D)
-    (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+    (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
     (k := k) (by exact_mod_cast (show 0 < s.q by omega)) hmeshSmall halpha
   let repeated (d : CyclicGroup s.q s.D) :=
     ∃ i j : Fin k, i.val < j.val ∧
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (a + (i.val : CyclicGroup s.q s.D) * d) =
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (a + (j.val : CyclicGroup s.q s.D) * d)
   let fibers (C : CollisionCarryDescriptor s.mesh.Label k s.D) :=
     Finset.univ.filter fun d => repeated d ∧ C.Realizes s.mesh
-      (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) a d
+      (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) a d
   have hfiber : ∀ C ∈ F, (fibers C).card ≤ oneNinthDescriptorFiberBound s C := by
     intro C hCF
     by_cases hne : (fibers C).Nonempty
     · obtain ⟨d₀, hd₀⟩ := hne
       have H₀ : C.Realizes s.mesh
-          (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) a d₀ :=
+          (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) a d₀ :=
         (Finset.mem_filter.mp hd₀).2.2
       have hleft : C.left.Nonempty := H₀.2.2.2.2.2.2.1
       obtain ⟨i₀, hi₀, hanchor⟩ := C.exists_classStart_eq_anchor hleft
       have Hall : ∀ d ∈ fibers C, C.Realizes s.mesh
-          (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) a d := by
+          (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) a d := by
         intro d hd
         exact (Finset.mem_filter.mp hd).2.2
       have hcount := s.card_steps_of_realized_descriptor_vertices h32D hscale
@@ -8867,7 +8870,7 @@ flip residue classes. This makes the low-entropy descriptor rank and the
 split's collision modulus refer to the same realization. -/
 theorem OneNinthPrimeScale.repeated_key_fiber_collision_gap_identity
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) (a : CyclicGroup s.q s.D) :
+    (hscale : fixedScale k < k) (a : CyclicGroup s.q s.D) :
     ∃ F : Finset (CollisionCarryDescriptor s.mesh.Label k s.D),
       F.card ≤ (k ^ (s.D + 1) *
         ((16 * (3 * k ^ 2 * Fintype.card s.mesh.Label + 1) ^ 6) *
@@ -8876,27 +8879,27 @@ theorem OneNinthPrimeScale.repeated_key_fiber_collision_gap_identity
           Finset (CyclicGroup s.q s.D),
         (∀ d, (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
           ∃ C ∈ F, d ∈ fibers C) ∧
         ∀ C d, d ∈ fibers C → C.gap.val =
           (Finset.univ : Finset (Fin k × Fin k)).gcd (fun q =>
             if q.1.val ≤ q.2.val ∧
                 (perturbationKey s.mesh s.q s.D
-                  (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+                  (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
                   (a + (q.1.val : CyclicGroup s.q s.D) * d)).1 =
                 (perturbationKey s.mesh s.q s.D
-                  (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+                  (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
                   (a + (q.2.val : CyclicGroup s.q s.D) * d)).1
             then q.2.val - q.1.val else 0) ∧
           ∀ i j : Fin k, perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (i.val : CyclicGroup s.q s.D) * d) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d) →
             i.val % C.gap.val = j.val % C.gap.val := by
   classical
@@ -8906,11 +8909,11 @@ theorem OneNinthPrimeScale.repeated_key_fiber_collision_gap_identity
   intro C d hd
   have H := (hrealizes C d hd).2
   have hboxes : ∀ i, C.boxes i = secondBox s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
       (a + (i.val : CyclicGroup s.q s.D) * d) := H.2.2.1
   let key : Fin k → (Fin s.D → s.mesh.Label) × ℤ := fun i =>
     perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
       (a + (i.val : CyclicGroup s.q s.D) * d)
   have hbox : ∀ i, (key i).1 = C.boxes i := by
     intro i
@@ -8928,15 +8931,15 @@ split rank of a realizing collision descriptor. Each stratum inherits the
 rank-adaptive fiber exponent used by the rich flip argument. -/
 theorem OneNinthPrimeScale.repeated_key_directions_rank_stratified
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) (a : CyclicGroup s.q s.D) :
+    (hscale : fixedScale k < k) (a : CyclicGroup s.q s.D) :
     ∃ rankedFibers : Fin (s.D + 1) → Finset (CyclicGroup s.q s.D),
       (∀ d : CyclicGroup s.q s.D,
         (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
         ∃ r, d ∈ rankedFibers r) ∧
       (∀ r : Fin (s.D + 1),
@@ -8949,24 +8952,24 @@ theorem OneNinthPrimeScale.repeated_key_directions_rank_stratified
       (∀ d : CyclicGroup s.q s.D,
         (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
         ∃ r, d ∈ rankedFibers r ∧
           ∃ C : CollisionCarryDescriptor s.mesh.Label k s.D,
           C.splitDigitRank = r.val ∧
           C.Realizes s.mesh
             (dilation := OAI.QuantitativeVanDerWaerden.dilation
-              (shortRunCodeScale k) k) a d) ∧
+              (fixedScale k) k) a d) ∧
       ∀ (r : Fin (s.D + 1)) (d : CyclicGroup s.q s.D),
         d ∈ rankedFibers r →
         ∃ C : CollisionCarryDescriptor s.mesh.Label k s.D,
           C.splitDigitRank = r.val ∧
           C.Realizes s.mesh
             (dilation := OAI.QuantitativeVanDerWaerden.dilation
-              (shortRunCodeScale k) k) a d := by
+              (fixedScale k) k) a d := by
   classical
   obtain ⟨F, hF, fibers, hcover, hrealizes, hfiber, _⟩ :=
     s.repeated_key_directions_le_descriptor_fibers h32D hscale a
@@ -9045,7 +9048,7 @@ rank-stratified counting theorem into the descriptor-dependent rich-flip
 probability estimate. -/
 theorem OneNinthPrimeScale.repeated_key_direction_descriptor_rank_witness
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) (a : CyclicGroup s.q s.D) :
+    (hscale : fixedScale k < k) (a : CyclicGroup s.q s.D) :
     ∃ F : Finset (CollisionCarryDescriptor s.mesh.Label k s.D),
       F.card ≤ (k ^ (s.D + 1) *
         ((16 * (3 * k ^ 2 * Fintype.card s.mesh.Label + 1) ^ 6) *
@@ -9055,23 +9058,23 @@ theorem OneNinthPrimeScale.repeated_key_direction_descriptor_rank_witness
         ∀ d : CyclicGroup s.q s.D,
           (∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (i.val : CyclicGroup s.q s.D) * d) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d)) →
           ∃ C ∈ F, d ∈ fibers C ∧
             ∃ r : Fin (s.D + 1), r.val = C.splitDigitRank ∧
               C.Realizes s.mesh
                 (dilation := OAI.QuantitativeVanDerWaerden.dilation
-                  (shortRunCodeScale k) k) a d := by
+                  (fixedScale k) k) a d := by
   obtain ⟨F, hF, fibers, hcover, hrealizes, _, _, _⟩ :=
     s.repeated_key_directions_le_descriptor_fibers h32D hscale a
   refine ⟨F, hF, fibers, ?_⟩
   intro d hd
   obtain ⟨C, hCF, hdf⟩ := hcover d hd
   have H : C.Realizes s.mesh
-      (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) a d :=
+      (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) a d :=
     (hrealizes C d hdf).2
   have hsplit : C.splitDigitRank ≤ C.digitRank := by
     simpa [CollisionCarryDescriptor.splitDigitRank,
@@ -9122,16 +9125,16 @@ theorem oneNinth_rank_scale_le {q D rho : ℕ} (hr : rho ≤ D) :
 rank stratification with the retained `q^(D-rho)` fiber exponent. -/
 theorem all_repeated_key_progressions_rank_stratified
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) :
+    (hscale : fixedScale k < k) :
     ∃ rankedPairs : Fin (s.D + 1) → Finset
         (CyclicGroup s.q s.D × CyclicGroup s.q s.D),
       (∀ a d : CyclicGroup s.q s.D,
         (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
         ∃ r, (a, d) ∈ rankedPairs r) ∧
       (∀ r : Fin (s.D + 1),
@@ -9145,24 +9148,24 @@ theorem all_repeated_key_progressions_rank_stratified
       (∀ a d : CyclicGroup s.q s.D,
         (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
         ∃ r, (a, d) ∈ rankedPairs r ∧
           ∃ C : CollisionCarryDescriptor s.mesh.Label k s.D,
             C.splitDigitRank = r.val ∧
             C.Realizes s.mesh
               (dilation := OAI.QuantitativeVanDerWaerden.dilation
-                (shortRunCodeScale k) k) a d) ∧
+                (fixedScale k) k) a d) ∧
       ∀ (r : Fin (s.D + 1)) (ad : CyclicGroup s.q s.D × CyclicGroup s.q s.D),
         ad ∈ rankedPairs r →
         ∃ C : CollisionCarryDescriptor s.mesh.Label k s.D,
           C.splitDigitRank = r.val ∧
           C.Realizes s.mesh
             (dilation := OAI.QuantitativeVanDerWaerden.dilation
-              (shortRunCodeScale k) k) ad.1 ad.2 := by
+              (fixedScale k) k) ad.1 ad.2 := by
   classical
   let strataAt : CyclicGroup s.q s.D →
       Fin (s.D + 1) → Finset (CyclicGroup s.q s.D) := fun a =>
@@ -9209,16 +9212,16 @@ theorem all_repeated_key_progressions_rank_stratified
 `q^(2D-rho)` scale that can be compared with rich-event probabilities. -/
 theorem all_repeated_key_progressions_rank_stratified_q_power
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) :
+    (hscale : fixedScale k < k) :
     ∃ rankedPairs : Fin (s.D + 1) → Finset
         (CyclicGroup s.q s.D × CyclicGroup s.q s.D),
       (∀ a d : CyclicGroup s.q s.D,
         (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
         ∃ r, (a, d) ∈ rankedPairs r) ∧
       ∀ r : Fin (s.D + 1),
@@ -9235,7 +9238,7 @@ theorem all_repeated_key_progressions_rank_stratified_q_power
   let hNz : NeZero (s.q ^ s.D) :=
     ⟨by rw [s.q_eq_pow]; exact s.qD_nonzero⟩
   have hcard : Fintype.card (CyclicGroup s.q s.D) = s.q ^ s.D :=
-    @oneNinth_cyclicGroup_card s.q s.D hNz
+    @oneNinth_cyclicGroup_card cfg s.q s.D hNz
   have hrank : r.val ≤ s.D := by omega
   calc
     (rankedPairs r).card ≤
@@ -9275,14 +9278,14 @@ theorem all_repeated_key_progressions_rank_stratified_q_power
 repeated-key progression pairs, with the rank entropy visible in the sum. -/
 theorem all_repeated_key_progressions_total_rank_bound
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) :
+    (hscale : fixedScale k < k) :
     (Finset.univ.filter fun ad : CyclicGroup s.q s.D × CyclicGroup s.q s.D =>
       ∃ i j : Fin k, i.val < j.val ∧
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2) =
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)).card ≤
       (∑ r : Fin (s.D + 1),
         ((k ^ (s.D + 1) *
@@ -9297,10 +9300,10 @@ theorem all_repeated_key_progressions_total_rank_bound
       CyclicGroup s.q s.D × CyclicGroup s.q s.D =>
     ∃ i j : Fin k, i.val < j.val ∧
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2) =
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)
   have hsubset : repeatedPairs ⊆ Finset.univ.biUnion rankedPairs := by
     intro ad had
@@ -9324,7 +9327,7 @@ is the full finite-group count interface needed before comparing descriptor
 entropy to the event probabilities. -/
 theorem all_repeated_key_progressions_le_rank_sum
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) :
+    (hscale : fixedScale k < k) :
     ∃ descriptors : CyclicGroup s.q s.D →
         Finset (CollisionCarryDescriptor s.mesh.Label k s.D),
       ∃ repeatedSteps : CyclicGroup s.q s.D → Finset (CyclicGroup s.q s.D),
@@ -9334,10 +9337,10 @@ theorem all_repeated_key_progressions_le_rank_sum
         (∀ a d, d ∈ repeatedSteps a ↔
           ∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (i.val : CyclicGroup s.q s.D) * d) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d)) ∧
         (∑ a : CyclicGroup s.q s.D, (repeatedSteps a).card ≤
           ∑ a : CyclicGroup s.q s.D,
@@ -9355,7 +9358,7 @@ theorem all_repeated_key_progressions_le_rank_sum
 
 theorem all_repeated_key_progressions_weighted_fiber_sum_bound
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k) :
+    (hscale : fixedScale k < k) :
     ∃ descriptors : CyclicGroup s.q s.D →
         Finset (CollisionCarryDescriptor s.mesh.Label k s.D),
       ∃ repeatedSteps : CyclicGroup s.q s.D → Finset (CyclicGroup s.q s.D),
@@ -9365,10 +9368,10 @@ theorem all_repeated_key_progressions_weighted_fiber_sum_bound
         (∀ a d, d ∈ repeatedSteps a ↔
           ∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (i.val : CyclicGroup s.q s.D) * d) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d)) ∧
         let cap := (k ^ (s.D + 1) *
           ((16 * (3 * k ^ 2 * Fintype.card s.mesh.Label + 1) ^ 6) *
@@ -9405,7 +9408,7 @@ This is the aggregation interface needed when the rich-event split supplies
 a different tail estimate in each carry-rank stratum. -/
 theorem all_repeated_key_progressions_rank_probability_bound
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k)
+    (hscale : fixedScale k < k)
     {Ω : Type*} [DecidableEq Ω] (w : Ω → ℝ)
     (hw : ∀ ω, 0 ≤ w ω)
     (events : (CyclicGroup s.q s.D × CyclicGroup s.q s.D) → Finset Ω)
@@ -9418,10 +9421,10 @@ theorem all_repeated_key_progressions_rank_probability_bound
       (∀ a d : CyclicGroup s.q s.D,
         (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
         ∃ r, (a, d) ∈ rankedPairs r) ∧
       (∀ r : Fin (s.D + 1),
@@ -9436,10 +9439,10 @@ theorem all_repeated_key_progressions_rank_probability_bound
         ((Finset.univ.filter fun ad : CyclicGroup s.q s.D × CyclicGroup s.q s.D =>
           ∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)).biUnion events) ≤
         ∑ r : Fin (s.D + 1),
           ((rankedPairs r).card : ℝ) * eventBound r := by
@@ -9453,10 +9456,10 @@ theorem all_repeated_key_progressions_rank_probability_bound
       CyclicGroup s.q s.D × CyclicGroup s.q s.D =>
     ∃ i j : Fin k, i.val < j.val ∧
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2) =
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)
   have hsubset : repeatedPairs.biUnion events ⊆
       Finset.univ.biUnion (fun r : Fin (s.D + 1) =>
@@ -9500,7 +9503,7 @@ bucket, so event bounds may be proved from the descriptor rank and geometry
 rather than supplied as an unrelated pairwise hypothesis. -/
 theorem all_repeated_key_progressions_rank_probability_bound_of_descriptor
     {k : ℕ} (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k)
+    (hscale : fixedScale k < k)
     {Ω : Type*} [DecidableEq Ω] (w : Ω → ℝ)
     (hw : ∀ ω, 0 ≤ w ω)
     (events : (CyclicGroup s.q s.D × CyclicGroup s.q s.D) → Finset Ω)
@@ -9513,17 +9516,17 @@ theorem all_repeated_key_progressions_rank_probability_bound_of_descriptor
         C.splitDigitRank = r.val →
         C.Realizes s.mesh
           (dilation := OAI.QuantitativeVanDerWaerden.dilation
-            (shortRunCodeScale k) k) ad.1 ad.2 →
+            (fixedScale k) k) ad.1 ad.2 →
         FiniteProbability.prob w (events ad) ≤ eventBound r) :
     ∃ rankedPairs : Fin (s.D + 1) → Finset
         (CyclicGroup s.q s.D × CyclicGroup s.q s.D),
       (∀ a d : CyclicGroup s.q s.D,
         (∃ i j : Fin k, i.val < j.val ∧
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (i.val : CyclicGroup s.q s.D) * d) =
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
             (a + (j.val : CyclicGroup s.q s.D) * d)) →
         ∃ r, (a, d) ∈ rankedPairs r) ∧
       (∀ r : Fin (s.D + 1),
@@ -9538,10 +9541,10 @@ theorem all_repeated_key_progressions_rank_probability_bound_of_descriptor
         ((Finset.univ.filter fun ad : CyclicGroup s.q s.D × CyclicGroup s.q s.D =>
           ∃ i j : Fin k, i.val < j.val ∧
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2) =
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)).biUnion events) ≤
         ∑ r : Fin (s.D + 1),
           ((rankedPairs r).card : ℝ) * eventBound r := by

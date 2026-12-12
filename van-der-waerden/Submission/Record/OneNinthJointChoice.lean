@@ -4,6 +4,9 @@ import Submission.Record.NoRepeatAsymptotics
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open Filter Topology
 open FiniteProbability
 
@@ -21,18 +24,18 @@ theorem oneNinthSourceUniformCount_pos {k : ℕ} (s : OneNinthPrimeScale k) :
 /-- The short-word condition used by the existing joint sampler, separated
 from the choice of outer coloring. -/
 def OneNinthShortAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s) : Prop :=
-  ∀ w, IsEligibleActualShortWord s.mesh
-    (n := oneNinthSourceUniformCount s) (M := k / 2) (Ms := shortRunCodeScale k)
+  ∀ w ∈ o.words, IsEligibleActualShortWord s.mesh
+    (n := oneNinthSourceUniformCount s) (M := k / 2) (Ms := fixedScale k)
     (D := s.D) (k := k) (h₀ := 2 * k) (hn := oneNinthSourceUniformCount_pos s)
-    (1 / 2 : ℝ) w → o.color ∉ shortBad w (shortRunCodeScale k) (1 / 3355443200 : ℝ)
+    (1 / 2 : ℝ) w → o.color ∉ shortBad w (fixedScale k) (1 / 3355443200 : ℝ)
 
 /-- The existing affine and no-repeat families all use the same assignment. -/
 structure OneNinthJointAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
     (ξ : OneNinthAmbientAssignment s) : Prop where
   low : ξ ∉ runCodePositionFlipPeriodFamily (H := 2 * k)
-    (M := shortRunCodeScale k) (oneNinthGlobalRunCodeKeyWords k s) false
+    (M := fixedScale k) (oneNinthGlobalRunCodeKeyWords k s) false
   high : ∀ w, w ∈ o.words → IsEligibleActualShortWord s.mesh
-    (n := oneNinthSourceUniformCount s) (M := k / 2) (Ms := shortRunCodeScale k)
+    (n := oneNinthSourceUniformCount s) (M := k / 2) (Ms := fixedScale k)
     (D := s.D) (k := k) (h₀ := 2 * k) (hn := oneNinthSourceUniformCount_pos s)
     (1 / 2 : ℝ) w → ∀ key ∈ oneNinthGlobalRunCodeKeyWords k s, ∀ target : Bool, ∃ j,
       Bool.xor (o.color (w j)) (ξ (key j)) ≠ target
@@ -42,7 +45,7 @@ structure OneNinthJointAvoids {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinth
       ξ ∉ SparsePerturbation.targetEvent (fun j => (o.color (w j), key j)) target
   noRepeat : ∀ b : Bool,
     ξ ∉ ((oneNinthNoRepeatRichSignatures s o (oneNinthSourceUniformCount_pos s)
-      (2047999987 / 4096000000) b).biUnion fun σ => SparsePerturbation.targetEvent σ b)
+      (fcG) b).biUnion fun σ => SparsePerturbation.targetEvent σ b)
 
 /-- Reserve a quarter of the Bernoulli mass for an additional bad-event
 family. Avoid it with the same assignment as the existing families, for
@@ -50,15 +53,15 @@ any outer coloring satisfying the short-word condition. -/
 theorem eventually_oneNinth_joint_ambient_choice_with_extra :
     ∀ᶠ k : ℕ in atTop, ∀ (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s),
       OneNinthShortAvoids s o → ∀ extraEvents : Finset (OneNinthAmbientAssignment s),
-      prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ))) extraEvents ≤ 1 / 4 →
+      prob (bernoulliWeight (2 * (k : ℝ) ^ (-fcB : ℝ))) extraEvents ≤ 1 / 4 →
       ∃ ξ : OneNinthAmbientAssignment s, OneNinthJointAvoids s o ξ ∧ ξ ∉ extraEvents := by
   have hbudget := eventually_oneNinth_actual_low_high_budget
   have hnoRepeatProb := eventually_oneNinth_noRepeat_rich_union_probability_lt_one
   have hlow := eventually_oneNinth_global_lowLight_period_union
-  have hscaleEvent := OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k
+  have hscaleEvent := OneNinthPrimeScale.eventually_fixedScale_lt_k
   have hmarginEvent := eventually_oneNinth_globalRunCode_period_margin
   have hlarge := Scaling.eventually_le_nat_rpow
-    (t := 2048000003 / 4096000000) (by norm_num) 16
+    (t := (1 - fcB)) (by linarith [fcBlt,fcAlt]) 16
   filter_upwards [hbudget, hnoRepeatProb, hlow, hscaleEvent, hmarginEvent,
       hlarge, Filter.eventually_ge_atTop (40000 : ℕ)]
     with k hbudget hnoRepeatProb hlow hscale hmargin hlarge hk
@@ -69,13 +72,13 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
   let ω := o.color
   let keyWords := oneNinthGlobalRunCodeKeyWords k s
   let lowEvents := runCodePositionFlipPeriodFamily (H := 2 * k)
-    (M := shortRunCodeScale k) keyWords false
-  let noRepeatFalse := (oneNinthNoRepeatRichSignatures s o hn (2047999987 / 4096000000) false).biUnion
+    (M := fixedScale k) keyWords false
+  let noRepeatFalse := (oneNinthNoRepeatRichSignatures s o hn (fcG) false).biUnion
     fun σ => SparsePerturbation.targetEvent σ false
-  let noRepeatTrue := (oneNinthNoRepeatRichSignatures s o hn (2047999987 / 4096000000) true).biUnion
+  let noRepeatTrue := (oneNinthNoRepeatRichSignatures s o hn (fcG) true).biUnion
     fun σ => SparsePerturbation.targetEvent σ true
   let noRepeatEvents := noRepeatFalse ∪ noRepeatTrue
-  let p : ℝ := 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)
+  let p : ℝ := 2 * (k : ℝ) ^ (-fcB : ℝ)
   have hp0 : 0 ≤ p := by dsimp [p]; positivity
   have hpHalf : p ≤ 1 / 2 := (hmargin s).2.1
   have hp1 : p ≤ 1 := hpHalf.trans (by norm_num)
@@ -109,16 +112,16 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
     exact Finset.card_pos.mpr ⟨_, o.word_mem 0 1⟩
   have hrichBudgetStrict := (hbudget s words hwordpos o.card_le).2.2
   -- Reserve a quarter for the new family without spending the no-repeat budget.
-  have hpow : (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * k =
-      (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := by
+  have hpow : (k : ℝ) ^ (-fcB : ℝ) * k =
+      (k : ℝ) ^ ((1 - fcB) : ℝ) := by
     have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
     calc
-      _ = (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = (k : ℝ) ^ ((-2047999997 / 4096000000 : ℝ) + 1) := by rw [Real.rpow_add hkpos]
-      _ = _ := by norm_num
+      _ = (k : ℝ) ^ (-fcB : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = (k : ℝ) ^ ((-fcB : ℝ) + 1) := by rw [Real.rpow_add hkpos]
+      _ = _ := by ring_nf
   have hlowSmall : Real.exp (-p * k / 8) < 1 / 8 := by
     have harg : (4 : ℝ) ≤ p * k / 8 := by
-      have hl : (16 : ℝ) ≤ (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := by simpa using hlarge
+      have hl : (16 : ℝ) ≤ (k : ℝ) ^ ((1 - fcB) : ℝ) := by simpa using hlarge
       dsimp [p]
       nlinarith only [hpow, hl]
     have hlog : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
@@ -227,62 +230,6 @@ theorem eventually_oneNinth_joint_ambient_choice_with_extra :
     | false => exact hξnoRepeat (Finset.mem_union.mpr (Or.inl h))
     | true => exact hξnoRepeat (Finset.mem_union.mpr (Or.inr h))
 
-/-- The actual one-ninth source word cover, the third-family base coloring,
-and one common ambient flip assignment simultaneously avoid all low-light
-run-code events and all eligible high-light signature events. -/
-theorem eventually_oneNinth_joint_ambient_choice :
-    ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
-      ∃ o : OneNinthOuterChoice s,
-        ∃ ξ : (GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
-          perturbationKey s.mesh s.q s.D
-            (dilation (shortRunCodeScale k) k) x)) → Bool,
-          ξ ∉ runCodePositionFlipPeriodFamily (H := 2 * k)
-            (M := shortRunCodeScale k) (oneNinthGlobalRunCodeKeyWords k s) false ∧
-          (∀ w, w ∈ o.words → IsEligibleActualShortWord s.mesh
-            (n := oneNinthSourceUniformCount s) (M := k / 2)
-            (Ms := shortRunCodeScale k) (D := s.D) (k := k) (h₀ := 2 * k)
-            (hn := by
-              have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-              exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _))
-            (1 / 2 : ℝ) w →
-            ∀ key ∈ oneNinthGlobalRunCodeKeyWords k s,
-              ∀ target : Bool, ∃ j,
-                Bool.xor (o.color (w j)) (ξ (key j)) ≠ target) ∧
-          (∀ w, w ∈ o.words →
-            (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun j : Fin k =>
-              o.color (w j) = b).card) →
-            ∀ key ∈ oneNinthGlobalRunCodeKeyWords k s, ∀ target : Bool,
-              ξ ∉ SparsePerturbation.targetEvent
-                (fun j : Fin k => (o.color (w j), key j)) target) ∧
-          ξ ∉ ((oneNinthNoRepeatRichSignatures s o (by
-            have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047999987 / 4096000000) false).biUnion
-              fun σ => SparsePerturbation.targetEvent σ false) ∧
-          ξ ∉ ((oneNinthNoRepeatRichSignatures s o (by
-            have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-            exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) (2047999987 / 4096000000) true).biUnion
-              fun σ => SparsePerturbation.targetEvent σ true) ∧
-          (∀ a d : CyclicGroup s.q s.D,
-            (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-              o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-                (oneNinthSourceUniformCount s) (by
-                  have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-                  exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
-                a d z) = b).card) ∨
-            ∃ A B : Fin s.D → ℝ, ∀ z : Fin k,
-              yRep s.q s.D (oneNinthSourceDilation k)
-                (a + (z.val : CyclicGroup s.q s.D) * d) =
-                fun i => A i + (z.val : ℝ) * B i) := by
-  filter_upwards [eventually_oneNinth_joint_ambient_choice_with_extra,
-    eventually_exists_oneNinthOuterChoice_and_short, eventually_shortRunCodeScale_return_bounds,
-    Filter.eventually_ge_atTop (5 : ℕ)] with k hchoice houter hbounds hk
-  intro s
-  obtain ⟨o, ho⟩ := houter s
-  obtain ⟨ξ, hξ, _⟩ := hchoice s o ho ∅ (by simp [prob])
-  refine ⟨o, ξ, hξ.low, hξ.high, hξ.affineRich, hξ.noRepeat false, hξ.noRepeat true, ?_⟩
-  intro a d
-  exact o.rich_or_affine_of_avoid s a d hk ho hbounds.1 hbounds.2.1 hbounds.2.2
-
 /-- The shared flip assignment cannot make a low-light heavy-return
 progression monochromatic: localizing it would force it into the avoided
 all-period run-code family. This closes the low-light side of the actual
@@ -300,24 +247,24 @@ theorem oneNinth_joint_assignment_excludes_lowLight_heavyReturn
     (hlow : (lightPositions
       (fun i : Fin k => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2))
-      (shortRunCodeScale k)).card < (k : ℝ) / 2)
+      (fixedScale k)).card < (k : ℝ) / 2)
     (ω : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label → Bool)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x) → Bool)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x) → Bool)
     (hξavoid : ξ ∉ runCodePositionFlipPeriodFamily (H := 2 * k)
-      (M := shortRunCodeScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
+      (M := fixedScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
     (target : Bool)
     (hmono : ξ ∈ SparsePerturbation.targetEvent
       (fun i : Fin k => (ω (literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2)),
         globalKeyOf (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
           (ad.1 + i.val • ad.2))) target) :
     False := by
   let rawKey : CyclicGroup s.q s.D → (Fin s.D → s.mesh.Label) × ℤ :=
     fun x => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x
   let point : Fin k → CyclicGroup s.q s.D :=
     fun i => ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2
   let localξ := restrictGlobalKeyAssignment rawKey point ξ
@@ -381,7 +328,7 @@ theorem oneNinth_joint_assignment_excludes_highLight_heavyReturn
     (hlight : (k : ℝ) / 2 ≤ (lightPositions
       (fun i : Fin k => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2))
-      (shortRunCodeScale k)).card)
+      (fixedScale k)).card)
     (words : Finset (Fin k → FullLabel s.D
       (Fin (oneNinthSourceUniformCount s)) s.mesh.Label))
     (hcover : ∀ a d : CyclicGroup s.q s.D,
@@ -389,14 +336,14 @@ theorem oneNinth_joint_assignment_excludes_highLight_heavyReturn
         (oneNinthSourceUniformCount s) (by
           have hkpos : 0 < k := by omega
           exact Nat.mul_pos (pow_pos hkpos 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d ∈ words)
+            (dilation_pos (fixedScale k) k)) a d ∈ words)
     (ω : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label → Bool)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x) → Bool)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x) → Bool)
     (hhigh : ∀ w, w ∈ words → IsEligibleActualShortWord s.mesh
       (n := oneNinthSourceUniformCount s) (M := k / 2)
-      (Ms := shortRunCodeScale k) (D := s.D) (k := k) (h₀ := 2 * k)
+      (Ms := fixedScale k) (D := s.D) (k := k) (h₀ := 2 * k)
       (hn := hU) (1 / 2 : ℝ) w →
       ∀ key ∈ oneNinthGlobalRunCodeKeyWords k s, ∀ target : Bool, ∃ i,
         Bool.xor (ω (w i)) (ξ (key i)) ≠ target)
@@ -406,7 +353,7 @@ theorem oneNinth_joint_assignment_excludes_highLight_heavyReturn
         (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU
         (ad.1 + i.val • ad.2)),
         globalKeyOf (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
           (ad.1 + i.val • ad.2))) target) :
     False := by
   have hq : 0 < s.q := by have hq := s.two_le; omega
@@ -422,7 +369,7 @@ theorem oneNinth_joint_assignment_excludes_highLight_heavyReturn
     · rfl
   have hEligible : IsEligibleActualShortWord s.mesh
       (n := oneNinthSourceUniformCount s) (M := k / 2)
-      (Ms := shortRunCodeScale k) (D := s.D) (k := k) (h₀ := 2 * k)
+      (Ms := fixedScale k) (D := s.D) (k := k) (h₀ := 2 * k)
       (hn := hU) (1 / 2 : ℝ) word := by
     refine ⟨?_, ?_⟩
     · simpa [word] using hactual
@@ -432,13 +379,13 @@ theorem oneNinth_joint_assignment_excludes_highLight_heavyReturn
       (oneNinthSourceUniformCount s) (by
         have hkpos : 0 < k := by omega
         exact Nat.mul_pos (pow_pos hkpos 2)
-          (dilation_pos (shortRunCodeScale k) k)) ad.1 ad.2 = word := by
+          (dilation_pos (fixedScale k) k)) ad.1 ad.2 = word := by
     funext i
     simp [oneNinthFullLabelWord, word, nsmul_eq_mul]
   have hw : word ∈ words := hwordEq ▸ hcover ad.1 ad.2
   let rawKey : CyclicGroup s.q s.D → (Fin s.D → s.mesh.Label) × ℤ :=
     fun x => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x
   let point : Fin k → CyclicGroup s.q s.D :=
     fun i => ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2
   have hkey : globalKeyWord rawKey point ∈ oneNinthGlobalRunCodeKeyWords k s := by
@@ -468,16 +415,16 @@ theorem oneNinth_joint_assignment_excludes_heavyReturn
         (oneNinthSourceUniformCount s) (by
           have hkpos : 0 < k := by omega
           exact Nat.mul_pos (pow_pos hkpos 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d ∈ words)
+            (dilation_pos (fixedScale k) k)) a d ∈ words)
     (ω : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label → Bool)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x) → Bool)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x) → Bool)
     (hξavoid : ξ ∉ runCodePositionFlipPeriodFamily (H := 2 * k)
-      (M := shortRunCodeScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
+      (M := fixedScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
     (hhigh : ∀ w, w ∈ words → IsEligibleActualShortWord s.mesh
       (n := oneNinthSourceUniformCount s) (M := k / 2)
-      (Ms := shortRunCodeScale k) (D := s.D) (k := k) (h₀ := 2 * k)
+      (Ms := fixedScale k) (D := s.D) (k := k) (h₀ := 2 * k)
       (hn := hU) (1 / 2 : ℝ) w →
       ∀ key ∈ oneNinthGlobalRunCodeKeyWords k s, ∀ target : Bool, ∃ i,
         Bool.xor (ω (w i)) (ξ (key i)) ≠ target)
@@ -487,13 +434,13 @@ theorem oneNinth_joint_assignment_excludes_heavyReturn
         (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU
         (ad.1 + i.val • ad.2)),
         globalKeyOf (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
           (ad.1 + i.val • ad.2))) target) :
     False := by
   let lightCount := (lightPositions
     (fun i : Fin k => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2))
-    (shortRunCodeScale k)).card
+    (fixedScale k)).card
   by_cases hlow : (lightCount : ℝ) < (k : ℝ) / 2
   · exact oneNinth_joint_assignment_excludes_lowLight_heavyReturn
       s hk R had hlow ω ξ hξavoid target hmono
@@ -514,12 +461,12 @@ theorem oneNinth_joint_mono_implies_outerRich
       (oneNinthSourceDilation k) k)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x) → Bool)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x) → Bool)
     (hξavoid : ξ ∉ runCodePositionFlipPeriodFamily (H := 2 * k)
-      (M := shortRunCodeScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
+      (M := fixedScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
     (hhigh : ∀ w, w ∈ o.words → IsEligibleActualShortWord s.mesh
       (n := oneNinthSourceUniformCount s) (M := k / 2)
-      (Ms := shortRunCodeScale k) (D := s.D) (k := k) (h₀ := 2 * k)
+      (Ms := fixedScale k) (D := s.D) (k := k) (h₀ := 2 * k)
       (hn := hU) (1 / 2 : ℝ) w →
       ∀ key ∈ oneNinthGlobalRunCodeKeyWords k s, ∀ target : Bool, ∃ i,
         Bool.xor (o.color (w i)) (ξ (key i)) ≠ target)
@@ -529,7 +476,7 @@ theorem oneNinth_joint_mono_implies_outerRich
         (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU
         (ad.1 + i.val • ad.2)),
         globalKeyOf (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
           (ad.1 + i.val • ad.2))) target) :
     ∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
       o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
@@ -552,12 +499,12 @@ theorem oneNinth_joint_choice_excludes_mono
       (oneNinthSourceDilation k) k)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x) → Bool)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x) → Bool)
     (hξavoid : ξ ∉ runCodePositionFlipPeriodFamily (H := 2 * k)
-      (M := shortRunCodeScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
+      (M := fixedScale k) (oneNinthGlobalRunCodeKeyWords k s) false)
     (hhigh : ∀ w, w ∈ o.words → IsEligibleActualShortWord s.mesh
       (n := oneNinthSourceUniformCount s) (M := k / 2)
-      (Ms := shortRunCodeScale k) (D := s.D) (k := k) (h₀ := 2 * k)
+      (Ms := fixedScale k) (D := s.D) (k := k) (h₀ := 2 * k)
       (hn := hU) (1 / 2 : ℝ) w →
       ∀ key ∈ oneNinthGlobalRunCodeKeyWords k s, ∀ target : Bool, ∃ i,
         Bool.xor (o.color (w i)) (ξ (key i)) ≠ target)
@@ -573,14 +520,14 @@ theorem oneNinth_joint_choice_excludes_mono
         (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU
         (ad.1 + i.val • ad.2)),
         globalKeyOf (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
           (ad.1 + i.val • ad.2))) target) :
     False := by
   have hrich := oneNinth_joint_mono_implies_outerRich s hk o had ξ
     hξavoid hhigh target hmono
   let rawKey : CyclicGroup s.q s.D → (Fin s.D → s.mesh.Label) × ℤ :=
     fun x => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x
   let point : Fin k → CyclicGroup s.q s.D :=
     fun i => ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2
   have hkey : globalKeyWord rawKey point ∈ oneNinthGlobalRunCodeKeyWords k s := by
@@ -590,123 +537,12 @@ theorem oneNinth_joint_choice_excludes_mono
     (oneNinthSourceUniformCount s) (by
       have hkpos : 0 < k := by omega
       exact Nat.mul_pos (pow_pos hkpos 2)
-        (dilation_pos (shortRunCodeScale k) k)) ad.1 ad.2
+        (dilation_pos (fixedScale k) k)) ad.1 ad.2
   have hword : word ∈ o.words := by simpa [word] using o.word_mem ad.1 ad.2
   have hnot := hrichAvoid word hword hrich (globalKeyWord rawKey point)
     hkey target
   apply hnot
   simpa [word, rawKey, point, globalKeyWord, oneNinthFullLabelWord] using hmono
-
-/-- The selected ambient assignment defeats every source-dilated affine
-progression. This packages the three-family avoidance and the outer
-rich-or-affine dichotomy into a direct progression-level statement. -/
-theorem eventually_oneNinth_sourceProgressions_avoided :
-    ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
-      ∃ o : OneNinthOuterChoice s,
-        ∃ ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
-          perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool,
-          ∀ ad ∈ CyclicColoring.affineProgressions s.q s.D
-              (oneNinthSourceDilation k) k,
-            ∀ target : Bool,
-              ξ ∉ SparsePerturbation.targetEvent
-                (fun i : Fin k =>
-                  (o.color (literalFullLabel s.mesh s.q s.D
-                    (oneNinthSourceDilation k)
-                    (oneNinthSourceUniformCount s)
-                    (by
-                      have hk : 0 < k := lt_of_lt_of_le
-                        (by decide : 0 < 3) s.k_lower
-                      exact Nat.mul_pos (pow_pos hk 2)
-                        (dilation_pos (shortRunCodeScale k) k))
-                    (ad.1 + i.val • ad.2)),
-                   globalKeyOf (fun x : CyclicGroup s.q s.D =>
-                    perturbationKey s.mesh s.q s.D
-                      (OAI.QuantitativeVanDerWaerden.dilation
-                        (shortRunCodeScale k) k) x)
-                    (ad.1 + i.val • ad.2))) target := by
-  filter_upwards [eventually_oneNinth_joint_ambient_choice,
-      Filter.eventually_ge_atTop (64 : ℕ)] with k hchoice hk
-  intro s
-  obtain ⟨o, ξ, hξlow, hhigh, hrich, _hfalse, _htrue, houter⟩ := hchoice s
-  refine ⟨o, ξ, ?_⟩
-  intro ad had target hmono
-  exact oneNinth_joint_choice_excludes_mono s hk o had ξ hξlow hhigh
-    hrich target hmono
-
-/-- Converting the selected outer coloring and ambient flips into a genuine
-cyclic coloring gives avoidance on every source-dilated affine progression. -/
-theorem eventually_oneNinth_sourceDilation_cyclic_avoider :
-    ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
-      ∃ C : CyclicGroup s.q s.D → Bool,
-        ∀ ad ∈ CyclicColoring.affineProgressions s.q s.D
-            (oneNinthSourceDilation k) k,
-          ¬ ∀ i : Fin k, C (ad.1 + i.val • ad.2) = C ad.1 := by
-  filter_upwards [eventually_oneNinth_sourceProgressions_avoided] with k hAvoid
-  intro s
-  obtain ⟨o, ξ, hAvoid⟩ := hAvoid s
-  let hU : 0 < oneNinthSourceUniformCount s := by
-    dsimp [oneNinthSourceUniformCount]
-    have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-    exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k)
-  let C : CyclicGroup s.q s.D → Bool := fun x =>
-    Bool.xor (o.color (literalFullLabel s.mesh s.q s.D
-      (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU x))
-      (ξ (globalKeyOf (fun y : CyclicGroup s.q s.D =>
-        perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) y) x))
-  refine ⟨C, ?_⟩
-  intro ad had hmono
-  let b := C ad.1
-  have hEvent : ξ ∈ SparsePerturbation.targetEvent
-      (fun i : Fin k =>
-        (o.color (literalFullLabel s.mesh s.q s.D
-          (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU
-          (ad.1 + i.val • ad.2)),
-         globalKeyOf (fun y : CyclicGroup s.q s.D =>
-          perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) y)
-          (ad.1 + i.val • ad.2))) b := by
-    rw [SparsePerturbation.mem_targetEvent]
-    intro i
-    simpa [b, C] using hmono i
-  exact hAvoid ad had b hEvent
-
-theorem eventually_oneNinth_joint_ambient_choice_noRepeat_mismatch :
-    ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
-      ∃ o : OneNinthOuterChoice s,
-        ∃ ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
-          perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool,
-          ∀ a d : CyclicGroup s.q s.D,
-            (∀ key, (Finset.univ.filter fun j : Fin k =>
-              (oneNinthProgressionSignature s o (by
-                have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-                exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) a d j).2 = key).card ≤ 1) →
-            (∀ b : Bool, (2047999987 / 4096000000 : ℝ) * (k : ℝ) ≤
-              (SparsePerturbation.oppositePositions
-                (oneNinthProgressionSignature s o (by
-                  have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-                  exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) a d) b).card) →
-            ∀ b : Bool, ∃ j, Bool.xor
-              (oneNinthProgressionSignature s o (by
-                have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-                exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) a d j).1
-              (ξ (oneNinthProgressionSignature s o (by
-                have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-                exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)) a d j).2) ≠ b := by
-  filter_upwards [eventually_oneNinth_joint_ambient_choice] with k hchoice
-  intro s
-  obtain ⟨o, ξ, _, _, _, hfalse, htrue, _⟩ := hchoice s
-  have hU : 0 < oneNinthSourceUniformCount s := by
-    dsimp [oneNinthSourceUniformCount]
-    have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-    exact Nat.mul_pos (pow_pos hk 2) (dilation_pos _ _)
-  refine ⟨o, ξ, ?_⟩
-  intro a d hmult hrich b
-  cases b with
-  | false =>
-      exact oneNinth_noRepeat_actual_progression_has_mismatch
-        s o hU ξ false hfalse a d hmult (hrich false)
-  | true =>
-      exact oneNinth_noRepeat_actual_progression_has_mismatch
-        s o hU ξ true htrue a d hmult (hrich true)
 
 /-- A shared ambient assignment avoiding both no-repeat rich event families
 forces a mismatch on every actual progression whose key fibers are
@@ -716,15 +552,15 @@ theorem oneNinth_joint_noRepeat_assignment_mismatch
     (hU : 0 < oneNinthSourceUniformCount s)
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool)
-    (hfalse : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047999987 / 4096000000) false).biUnion
+    (hfalse : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (fcG) false).biUnion
       fun σ => SparsePerturbation.targetEvent σ false)
-    (htrue : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047999987 / 4096000000) true).biUnion
+    (htrue : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (fcG) true).biUnion
       fun σ => SparsePerturbation.targetEvent σ true)
     (a d : CyclicGroup s.q s.D)
     (hmult : ∀ key,
       (Finset.univ.filter fun j : Fin k =>
         (oneNinthProgressionSignature s o hU a d j).2 = key).card ≤ 1)
-    (hrich : ∀ b : Bool, (2047999987 / 4096000000 : ℝ) * (k : ℝ) ≤
+    (hrich : ∀ b : Bool, (fcG : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions
         (oneNinthProgressionSignature s o hU a d) b).card) :
     ∀ b : Bool, ∃ j, Bool.xor

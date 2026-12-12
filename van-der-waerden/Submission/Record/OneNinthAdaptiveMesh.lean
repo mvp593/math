@@ -11,6 +11,9 @@ import Submission.OAI.Combinatorics.ProgressionColoring.ConstructionArithmetic
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open Filter
 
 /-- Adaptive scalar mesh using the one-ninth scale's actual dimension. -/
@@ -72,20 +75,20 @@ theorem mesh_radius_le : (s.mesh).R ≤ ((s.D : ℝ) + 1) * Real.log s.q := by
 
 theorem eventually_dimension_le_k :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k, s.D ≤ k := by
-  have hpow := Scaling.eventually_rpow_le (a := 1677721599 / 3355443200) (b := 1)
-    (C := 1) (eps := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+  have hpow := Scaling.eventually_rpow_le (a := fcA) (b := 1)
+    (C := 1) (eps := (1 / 2 : ℝ)) (by linarith [fcAlt, fcApos]) (by norm_num) (by norm_num)
   have hhalf := Scaling.eventually_rpow_le (a := 0) (b := 1)
-    (C := 1) (eps := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+    (C := 1) (eps := (1 / 2 : ℝ)) (by linarith [fcAlt, fcApos]) (by norm_num) (by norm_num)
   filter_upwards [hpow, hhalf] with k hpow hhalf
   intro s
-  have hceil : (s.D : ℝ) < (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 1 := by
+  have hceil : (s.D : ℝ) < (k : ℝ) ^ (fcA : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg (Nat.cast_nonneg k) _)
   have hkhalf : (1 : ℝ) ≤ (1 / 2 : ℝ) * k := by
     simpa [Real.rpow_zero, Real.rpow_one] using hhalf
-  have hpow' : (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) ≤ (1 / 2 : ℝ) * k := by
+  have hpow' : (k : ℝ) ^ (fcA : ℝ) ≤ (1 / 2 : ℝ) * k := by
     simpa [Real.rpow_one] using hpow
-  have hbound : (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 1 ≤ k := by
+  have hbound : (k : ℝ) ^ (fcA : ℝ) + 1 ≤ k := by
     calc
       _ ≤ (1 / 2 : ℝ) * k + (1 / 2 : ℝ) * k := add_le_add hpow' hkhalf
       _ = k := by ring
@@ -95,61 +98,61 @@ theorem eventually_dimension_le_k :
 theorem eventually_mesh_label_card_le :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       Fintype.card s.mesh.Label ≤ k ^ 4 := by
-  have hD := Scaling.eventually_rpow_le (a := 0) (b := 1677721599 / 3355443200)
-    (C := 10) (eps := 1) (by norm_num) (by norm_num) (by norm_num)
-  have hqpow := Scaling.eventually_rpow_le (a := 0) (b := 1677721601 / 3355443200)
-    (C := 5) (eps := (1 / 20 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+  have hD := Scaling.eventually_rpow_le (a := 0) (b := fcA)
+    (C := 10) (eps := 1) (by linarith [fcAlt, fcApos]) (by norm_num) (by norm_num)
+  have hqpow := Scaling.eventually_rpow_le (a := 0) (b := (1 - fcA))
+    (C := 5) (eps := (1 / 20 : ℝ)) (by linarith [fcAlt, fcApos]) (by norm_num) (by norm_num)
   have hlog := Scaling.eventually_rpow_log_le (a := 0) (b := 1)
-    (C := 1) (eps := (1 / 4 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+    (C := 1) (eps := (1 / 4 : ℝ)) (by linarith [fcAlt, fcApos]) (by norm_num) (by norm_num)
   filter_upwards [hD, hqpow, hlog] with k hD hqpow hlog
   intro s
   have hkR : (3 : ℝ) ≤ k := by exact_mod_cast s.k_lower
   have hk1 : (1 : ℝ) ≤ k := by linarith
-  have hpow49 : 1 ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) :=
-    Real.one_le_rpow hk1 (by norm_num)
-  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 1 := by
+  have hpow49 : 1 ≤ (k : ℝ) ^ (fcA : ℝ) :=
+    Real.one_le_rpow hk1 fcApos.le
+  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (fcA : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg (Nat.cast_nonneg k) _)
-  have hlarge : 10 ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := by
+  have hlarge : 10 ≤ (k : ℝ) ^ (fcA : ℝ) := by
     simpa only [Real.rpow_zero, mul_one, one_mul] using hD
-  have hDplus : (s.D : ℝ) + 1 ≤ 2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := by
-    have hx : (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 2 ≤
-        2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := by
-      have htwo : (2 : ℝ) ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) :=
+  have hDplus : (s.D : ℝ) + 1 ≤ 2 * (k : ℝ) ^ (fcA : ℝ) := by
+    have hx : (k : ℝ) ^ (fcA : ℝ) + 2 ≤
+        2 * (k : ℝ) ^ (fcA : ℝ) := by
+      have htwo : (2 : ℝ) ≤ (k : ℝ) ^ (fcA : ℝ) :=
         le_trans (by norm_num) hlarge
-      have hsum : (2 : ℝ) + (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) ≤
-          (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) :=
+      have hsum : (2 : ℝ) + (k : ℝ) ^ (fcA : ℝ) ≤
+          (k : ℝ) ^ (fcA : ℝ) + (k : ℝ) ^ (fcA : ℝ) :=
         add_le_add_left htwo _
       calc
-        _ = 2 + (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := by ring
+        _ = 2 + (k : ℝ) ^ (fcA : ℝ) := by ring
         _ ≤ _ := hsum
         _ = _ := by ring
-    have hstep : (s.D : ℝ) + 1 < (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 2 := by linarith [hDceil]
+    have hstep : (s.D : ℝ) + 1 < (k : ℝ) ^ (fcA : ℝ) + 2 := by linarith [hDceil]
     exact le_of_lt (lt_of_lt_of_le hstep hx)
   have hklog : 0 ≤ Real.log k := Real.log_nonneg (by
     exact_mod_cast (Nat.le_trans (by decide : 1 ≤ 3) s.k_lower))
-  have hqsmall : 5 ≤ (1 / 20 : ℝ) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) := by
+  have hqsmall : 5 ≤ (1 / 20 : ℝ) * (k : ℝ) ^ ((1 - fcA) : ℝ) := by
     simpa only [Real.rpow_zero, mul_one, one_mul] using hqpow
-  have hqLogTight : Real.log s.q ≤ (1 / 5 : ℝ) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k := by
+  have hqLogTight : Real.log s.q ≤ (1 / 5 : ℝ) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k := by
     have hadd := mul_le_mul_of_nonneg_right hqsmall hklog
     have hqLog := s.log_upper
-    nlinarith [hqLog, hadd]
-  have hp : (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) = k := by
+    linarith [mul_le_mul_of_nonneg_right (show fcC ≤ 3/20 by linarith [fcClt]) (show 0 ≤ (k : ℝ) ^ (1 - fcA) * Real.log k by positivity)]
+  have hp : (k : ℝ) ^ (fcA : ℝ) * (k : ℝ) ^ ((1 - fcA) : ℝ) = k := by
     rw [← Real.rpow_add (by positivity : (0 : ℝ) < k)]
-    have hexp : (1677721599 / 3355443200 : ℝ) + 1677721601 / 3355443200 = 1 := by norm_num
+    have hexp : (fcA : ℝ) + (1 - fcA) = 1 := by ring
     rw [hexp, Real.rpow_one]
   have hRsmall : (s.mesh).R ≤ (2 / 5 : ℝ) * (k : ℝ) * Real.log k := by
     calc
       (s.mesh).R ≤ ((s.D : ℝ) + 1) * Real.log s.q := s.mesh_radius_le
-      _ ≤ ((s.D : ℝ) + 1) * ((1 / 5 : ℝ) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k) :=
+      _ ≤ ((s.D : ℝ) + 1) * ((1 / 5 : ℝ) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k) :=
         mul_le_mul_of_nonneg_left hqLogTight (by positivity)
-      _ ≤ (2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ)) *
-          ((1 / 5 : ℝ) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k) := by
+      _ ≤ (2 * (k : ℝ) ^ (fcA : ℝ)) *
+          ((1 / 5 : ℝ) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k) := by
         apply mul_le_mul_of_nonneg_right hDplus
         positivity
       _ = (2 / 5 : ℝ) * (k : ℝ) * Real.log k := by
         calc
-          _ = (2 / 5 : ℝ) * ((k : ℝ) ^ (1677721599 / 3355443200 : ℝ) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ)) * Real.log k := by ring
+          _ = (2 / 5 : ℝ) * ((k : ℝ) ^ (fcA : ℝ) * (k : ℝ) ^ ((1 - fcA) : ℝ)) * Real.log k := by ring
           _ = _ := by rw [hp]
   have hceil : ((s.mesh).m : ℝ) < (s.mesh).R / (s.mesh).H + 1 :=
     Nat.ceil_lt_add_one (div_nonneg (AdaptiveMesh.R_pos (s.mesh)).le (s.mesh).H_pos.le)
@@ -261,54 +264,43 @@ theorem affineProgressions_nonempty :
 
 /-- The endpoint short-run cutoff is eventually strictly below the requested
 progression length. -/
-theorem eventually_shortRunCodeScale_lt_k :
-    ∀ᶠ k : ℕ in atTop, shortRunCodeScale k < k := by
-  have hscale := OAI.QuantitativeVanDerWaerden.eventually_shortRunCodeScale_le_eight_sqrt
-  have hpow := Scaling.eventually_rpow_le (a := 1711276031 / 3355443200) (b := 1)
-    (C := 9) (eps := 1) (by norm_num) (by norm_num) (by norm_num)
-  filter_upwards [hscale, hpow, eventually_ge_atTop (1 : ℕ)] with k hscale hpow hk1
-  have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  have hpositive : 0 < (k : ℝ) ^ (1711276031 / 3355443200 : ℝ) := Real.rpow_pos_of_pos hkpos _
-  have hpow' : 9 * (k : ℝ) ^ (1711276031 / 3355443200 : ℝ) ≤ k := by simpa using hpow
-  have hlt : (shortRunCodeScale k : ℝ) < k := by
-    calc
-      _ ≤ 8 * (k : ℝ) ^ (1711276031 / 3355443200 : ℝ) := hscale
-      _ < 9 * (k : ℝ) ^ (1711276031 / 3355443200 : ℝ) := by nlinarith
-      _ ≤ k := hpow'
-  exact_mod_cast hlt
+theorem eventually_fixedScale_lt_k :
+    ∀ᶠ k : ℕ in atTop, fixedScale k < k := by
+  filter_upwards [eventually_fixedScale_sq_lt_k] with k h
+  exact lt_of_le_of_lt (Nat.le_self_pow (by decide : 2 ≠ 0) _) h
 
 /-- The uniform short-run cutoff from the endpoint argument is the relevant
 period horizon for the one-ninth outer coloring. It is smaller than the
 ambient length eventually, unlike the square of the exponent dimension. -/
-theorem runCode_dilation_coprime (hscale : shortRunCodeScale k < k) :
+theorem runCode_dilation_coprime (hscale : fixedScale k < k) :
     Nat.Coprime
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
       (s.q ^ s.D) := by
   rw [s.q_eq_pow, ← pow_mul]
   have hk2 : k < 2 * k := by nlinarith [s.k_lower]
   have hkP : k < s.P := lt_trans hk2 s.prime_lower
-  have hlarge : shortRunCodeScale k < s.P := lt_trans hscale hkP
+  have hlarge : fixedScale k < s.P := lt_trans hscale hkP
   exact OAI.QuantitativeVanDerWaerden.dilation_coprime_prime_pow
-    (h₀ := shortRunCodeScale k) (M := k)
+    (h₀ := fixedScale k) (M := k)
     (P := s.P) (a := s.e * s.D) s.prime hlarge
 
-theorem runCode_dilation_kills_short_period (hscale : shortRunCodeScale k ≤ k)
-    {h : ℕ} (hh : 0 < h) (hshort : h ≤ shortRunCodeScale k) :
-    h ∣ OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k := by
+theorem runCode_dilation_kills_short_period (hscale : fixedScale k ≤ k)
+    {h : ℕ} (hh : 0 < h) (hshort : h ≤ fixedScale k) :
+    h ∣ OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k := by
   have hmax : h ≤ 2 * k := by omega
   exact OAI.QuantitativeVanDerWaerden.short_period_dvd_dilation hh hshort hmax
 
-theorem runCode_affineProgressions_nonempty (hscale : shortRunCodeScale k < k) :
+theorem runCode_affineProgressions_nonempty (hscale : fixedScale k < k) :
     (CyclicColoring.affineProgressions s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k).Nonempty := by
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) k).Nonempty := by
   exact s.affineProgressions_nonempty_of_coprime _ (s.runCode_dilation_coprime hscale)
 
-theorem runCode_dilation_key_fiber_card_le_two (hscale : shortRunCodeScale k < k)
+theorem runCode_dilation_key_fiber_card_le_two (hscale : fixedScale k < k)
     (a d : CyclicGroup s.q s.D) (hd : d ≠ 0)
     (key : (Fin s.D → s.mesh.Label) × ℤ) :
     (Finset.univ.filter (fun j : Fin k =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (a + (j.val : CyclicGroup s.q s.D) * d) = key)).card ≤ 2 := by
   have hk2 : k < 2 * k := by nlinarith [s.k_lower]
   have hkP : k ≤ s.P := le_of_lt (lt_trans hk2 s.prime_lower)
@@ -390,7 +382,7 @@ theorem eventually_mesh_actual_keyWord_entropy :
       Real.log (((CyclicColoring.affineProgressions s.q s.D dilation k).image
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D dilation
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (4194303967198445607 / 4194304000000000000 + 8 * (1 / 3355443200 : ℝ)) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k +
+        ((8 * fcC) + 8 * (fcE : ℝ)) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_oneNinth_actual_keyWord_entropy,
       OneNinthPrimeScale.eventually_dimension_le_k,
@@ -400,21 +392,21 @@ theorem eventually_mesh_actual_keyWord_entropy :
 
 theorem eventually_dimension_sq_lt_k :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k, s.D ^ 2 < k := by
-  have hpow := Scaling.eventually_rpow_le (a := 1677721599 / 3355443200) (b := 1 / 2)
-    (C := 2) (eps := 1) (by norm_num) (by norm_num) (by norm_num)
+  have hpow := Scaling.eventually_rpow_le (a := fcA) (b := 1 / 2)
+    (C := 2) (eps := 1) (by linarith [fcAlt, fcApos]) (by norm_num) (by norm_num)
   filter_upwards [hpow] with k hpow
   intro s
   have hk3 : 3 ≤ k := s.k_lower
   have hkpos : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
-  have hr : 1 ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := Real.one_le_rpow hk1 (by norm_num)
-  have hceil : (s.D : ℝ) < (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 1 := by
+  have hr : 1 ≤ (k : ℝ) ^ (fcA : ℝ) := Real.one_le_rpow hk1 fcApos.le
+  have hceil : (s.D : ℝ) < (k : ℝ) ^ (fcA : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg (Nat.cast_nonneg k) _)
-  have hrbound : (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 1 ≤
-      2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := by linarith
+  have hrbound : (k : ℝ) ^ (fcA : ℝ) + 1 ≤
+      2 * (k : ℝ) ^ (fcA : ℝ) := by linarith
   have hDsmall : (s.D : ℝ) < (k : ℝ) ^ (1 / 2 : ℝ) := by
-    have hpow' : 2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) ≤ (k : ℝ) ^ (1 / 2 : ℝ) := by
+    have hpow' : 2 * (k : ℝ) ^ (fcA : ℝ) ≤ (k : ℝ) ^ (1 / 2 : ℝ) := by
       simpa only [one_mul] using hpow
     exact lt_of_lt_of_le (lt_of_lt_of_le hceil hrbound) hpow'
   have hsum : 0 ≤ (k : ℝ) ^ (1 / 2 : ℝ) + (s.D : ℝ) := by positivity
@@ -521,7 +513,7 @@ theorem eventually_actual_keyWord_entropy_dilation_one :
       Real.log (((CyclicColoring.affineProgressions s.q s.D 1 k).image
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D 1
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (4194303967198445607 / 4194304000000000000 + 8 * (1 / 3355443200 : ℝ)) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k +
+        ((8 * fcC) + 8 * (fcE : ℝ)) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_mesh_actual_keyWord_entropy] with k hent
   intro s
@@ -535,7 +527,7 @@ theorem eventually_actual_keyWord_entropy_source_dilation :
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D
           (OAI.QuantitativeVanDerWaerden.dilation (s.D ^ 2) k)
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (4194303967198445607 / 4194304000000000000 + 8 * (1 / 3355443200 : ℝ)) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k +
+        ((8 * fcC) + 8 * (fcE : ℝ)) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_mesh_actual_keyWord_entropy, eventually_dimension_sq_lt_k]
     with k hent hD2
@@ -547,14 +539,14 @@ theorem eventually_actual_keyWord_entropy_source_dilation :
 theorem eventually_actual_keyWord_entropy_runCode_dilation :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       Real.log (((CyclicColoring.affineProgressions s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k).image
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) k).image
         (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (4194303967198445607 / 4194304000000000000 + 8 * (1 / 3355443200 : ℝ)) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k +
+        ((8 * fcC) + 8 * (fcE : ℝ)) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   filter_upwards [eventually_mesh_actual_keyWord_entropy,
-      eventually_shortRunCodeScale_lt_k] with k hent hscale
+      eventually_fixedScale_lt_k] with k hent hscale
   intro s
   apply hent s _
   exact Finset.card_pos.mpr <|
@@ -566,9 +558,9 @@ theorem eventually_runCode_dilation_key_fiber_card_le_two :
         ∀ key : (Fin s.D → s.mesh.Label) × ℤ,
           (Finset.univ.filter (fun j : Fin k =>
             perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
               (a + (j.val : CyclicGroup s.q s.D) * d) = key)).card ≤ 2 := by
-  filter_upwards [eventually_shortRunCodeScale_lt_k] with k hscale
+  filter_upwards [eventually_fixedScale_lt_k] with k hscale
   intro s a d hd key
   exact s.runCode_dilation_key_fiber_card_le_two hscale a d hd key
 
@@ -579,18 +571,18 @@ theorem eventually_runCode_dilation_global_key_fiber_card_le_two :
       ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
         ∀ key : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
           perturbationKey s.mesh s.q s.D
-            (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x),
+            (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x),
           (Finset.univ.filter (fun j : Fin k =>
             globalKeyOf (fun x : CyclicGroup s.q s.D =>
               perturbationKey s.mesh s.q s.D
-                (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+                (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
               (a + (j.val : CyclicGroup s.q s.D) * d) = key)).card ≤ 2 := by
   filter_upwards [eventually_runCode_dilation_key_fiber_card_le_two] with k hfiber
   intro s a d hd key
   exact globalKeyWord_fiber_card_le_two (k := k)
     (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
     (fun j : Fin k => a + (j.val : CyclicGroup s.q s.D) * d)
     (hfiber s a d hd) key
 

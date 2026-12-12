@@ -1,8 +1,10 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Record.QuadraticBandCounting
-import Submission.Record.Parameters
+import Submission.Record.FixedScales
 
 namespace OAI.QuantitativeVanDerWaerden
+
+variable [cfg : FixedCoeff]
 
 /-- The actual affine-progression key-word family satisfies the exact
 `8 log q + O(D log k)` entropy estimate required by the run argument.
@@ -16,14 +18,14 @@ theorem log_affineProgressionPerturbationKeyWords_le
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card)
     {η : ℝ}
-    (hqLog : Real.log q ≤ (4194303967198445607 / 33554432000000000000 + η) * (k : ℝ) ^
-      (1677721601 / 3355443200 : ℝ) * Real.log k) :
+    (hqLog : Real.log q ≤ (fcC + η) * (k : ℝ) ^
+      ((1 - fcA) : ℝ) * Real.log k) :
     Real.log (((CyclicColoring.affineProgressions q D dilation k).image
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card : ℝ) ≤
-      (4194303967198445607 / 4194304000000000000 + 8 * η) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k +
+      ((8 * fcC) + 8 * η) * (k : ℝ) ^ ((1 - fcA) : ℝ) * Real.log k +
         120 * D * Real.log k := by
-  apply log_qpow_eight_count_bound hk hDpos hNpos ?_ hqLog
+  apply fixed_log_qpow_eight_count_bound hk hDpos hNpos ?_ hqLog
   exact card_affineProgressionPerturbationKeyWords_le_qpow_eight
     mesh hq (q := q) (D := D) (dilation := dilation) (k := k) hk hDk hlabel
 

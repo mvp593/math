@@ -5,6 +5,9 @@ import Submission.Record.GlobalKeySpace
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open FiniteProbability
 
 /-- The literal signature of a one-ninth cyclic progression after fixing its
@@ -216,20 +219,20 @@ theorem oneNinth_noRepeat_actual_progression_has_mismatch
     (ξ : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x) → Bool)
     (b : Bool)
-    (hξ : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (2047999987 / 4096000000) b).biUnion
+    (hξ : ξ ∉ (oneNinthNoRepeatRichSignatures s o hU (fcG) b).biUnion
       fun σ => SparsePerturbation.targetEvent σ b)
     (a d : CyclicGroup s.q s.D)
     (hmult : ∀ key, (Finset.univ.filter fun j : Fin k =>
       (oneNinthProgressionSignature s o hU a d j).2 = key).card ≤ 1)
-    (hrich : (2047999987 / 4096000000 : ℝ) * (k : ℝ) ≤
+    (hrich : (fcG : ℝ) * (k : ℝ) ≤
       (SparsePerturbation.oppositePositions
         (oneNinthProgressionSignature s o hU a d) b).card) :
     ∃ j, Bool.xor
       (oneNinthProgressionSignature s o hU a d j).1
       (ξ ((oneNinthProgressionSignature s o hU a d j).2)) ≠ b := by
-  apply oneNinth_avoids_noRepeat_rich_signature_union s o hU (2047999987 / 4096000000) b ξ hξ
+  apply oneNinth_avoids_noRepeat_rich_signature_union s o hU (fcG) b ξ hξ
   · exact oneNinthProgressionSignature_mem_noRepeatRichSignatures
-      s o hU a d (2047999987 / 4096000000) b hmult hrich
+      s o hU a d (fcG) b hmult hrich
 
 /-- The no-repeat rich-event union bound with its cyclic group volume made
 explicit. This form is convenient for comparing the entropy exponent to the
