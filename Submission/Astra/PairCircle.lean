@@ -27,7 +27,7 @@ private theorem on_box {z : ℂ} (hz : ‖z‖ = 1) (i : ℕ)
     nlinarith
 
 theorem circle (z : ℂ) (hz : ‖z‖ = 1) :
-    ‖z-1‖^6 * Real.exp (ivlL ivlLo ivlHi z) * profile z ^ 58 * |11/32 + 2*z.re| ≤ 166000 := by
+    ‖z-1‖^6 * Real.exp (ivlL ivlLo ivlHi z) * profile z ^ 58 * |11/32 + 2*z.re| ≤ 160810 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
   let x := (z.re*(1)+1)*512

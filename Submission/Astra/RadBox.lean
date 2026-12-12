@@ -73,7 +73,7 @@ theorem sound (b : Band) (i : ℕ) (hi : i < 1024) :
   simp only [check,decide_eq_true_eq] at hh
   have h1 : d^12*P*8^192*(16*d)^116 ≤ (M b)^4*R*(49*Z)^116 := by
     apply hh.1.trans
-    have hm : (26450:ℤ) ≤ M b := by cases b <;> norm_num [M]
+    have hm : (12983:ℤ) ≤ M b := by cases b <;> norm_num [M]
     have hr : 0 ≤ R := by unfold R Z; positivity
     have hz : 0 ≤ Z := by norm_num [Z]
     gcongr

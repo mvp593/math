@@ -11,7 +11,7 @@ def facN (i : ℕ) := max (fN i) (fN (i+1))
 def check (i : ℕ) : Bool :=
   let d := boxN i (2^40)
   let P := d^12 * ((List.range 106).map (pairN i)).prod
-  decide (P*(max (16*d) (49*Z))^116*(facN i)^4 ≤ (166000:ℤ)^4*Z^12*(2*Z)^106*(49*Z)^116*1024^4)
+  decide (P*(max (16*d) (49*Z))^116*(facN i)^4 ≤ (160810:ℤ)^4*Z^12*(2*Z)^106*(49*Z)^116*1024^4)
 set_option maxRecDepth 12000
 set_option maxHeartbeats 0
 theorem c0 : (List.range' 0 128).all check = true := by decide +kernel

@@ -13,7 +13,7 @@ def check (i : ℕ) : Bool :=
   let d := boxN i (2^40)
   let P := d^12 * ((List.range 106).map (pairN i)).prod * 64^192
   let R := Z^12*(2*Z)^106*51^192
-  decide (P*(16*d)^116 ≤ (14900:ℤ)^4*R*(49*Z)^116 ∧
+  decide (P*(16*d)^116 ≤ (14684:ℤ)^4*R*(49*Z)^116 ∧
     P*(mixN .low d)^232 ≤ (M .low)^4*R*den^232 ∧ P*(mixN .med d)^232 ≤ (M .med)^4*R*den^232)
 set_option maxRecDepth 12000
 set_option maxHeartbeats 0
