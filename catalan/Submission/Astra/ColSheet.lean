@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.LiftNet
+import Submission.Astra.ColNet
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -141,11 +141,11 @@ def Cheap (ι : Option Mode) (P : Parameters) (G : ℝ → Prop)
           Real.exp (((P.n0 : ℝ) * N) ^ 2 * (-target + Real.log 2 / 2 + ε) + c * N * m -
             N * ∑ j, δ (realCoordinateInv (y j)))
 
-theorem sheet (ι : Option Mode) : Cheap ι P58 Gd (3/4) δc (T296+59/1000000) (58*costC-(gain ι:ℝ)) alpha296 := by
+theorem sheet (ev : Column.Evidence) (ι : Option Mode) : Cheap ι P58 Gd (3/4) δc (T296+154/1000000) (58*costC-(gain ι:ℝ)) alpha296 := by
   rw [T296_tQ, show 58*costC-(gain ι:ℝ) = 58 * ((c2Q : ℝ) + (lit ι).σ) by
     rcases ι with _|(_|_) <;> norm_num [costC,sigmaC,c2Q,lit,gain,saving]]
   have hlow : Low ι (Allowed ι) := low_all ι (fun _ _ _ _ _ _ h => h.1)
-  have h := selectedFree_of_lowOrPick (Shape58.adm (P := P58)) (by norm_num : (0:ℝ) ≤ 3/4) hlow (cmp_all ι)
+  have h := selectedFree_of_lowOrPick (Shape58.adm (P := P58)) (by norm_num : (0:ℝ) ≤ 3/4) hlow (cmp_all ev ι)
   intro ε hε
   filter_upwards [free_selected_mom (by norm_num : (0:ℝ) ≤ 3/4) h ε hε, eventually_gt_atTop 0] with N he hN
   intro p m hpm x y s hm hx hx0 hy hy0 hyG hg hs hzi hsi hcase
@@ -153,10 +153,10 @@ theorem sheet (ι : Option Mode) : Cheap ι P58 Gd (3/4) δc (T296+59/1000000) (
   exact he p m hpm x y s hx hx0 hy hy0 hyG ⟨⟨div_nonneg (Nat.cast_nonneg _) hN'.le,
     (div_le_iff₀ hN').mpr hm⟩,hg⟩ hs hzi hsi hcase
 
-theorem unshifted (Nd : ∀ (N m : ℕ), (Fin m → ℝ) → Prop) :
-    FreeNearBoundZ P58 Gd Nd (3/4) δc (T296+59/1000000) (58*costC) alpha296 := by
+theorem unshifted (ev : Column.Evidence) (Nd : ∀ (N m : ℕ), (Fin m → ℝ) → Prop) :
+    FreeNearBoundZ P58 Gd Nd (3/4) δc (T296+154/1000000) (58*costC) alpha296 := by
   intro ε hε
-  have hh := sheet none ε hε
+  have hh := sheet ev none ε hε
   rw [show 58*costC-(gain none:ℝ) = 58*costC by norm_num [gain]] at hh
   filter_upwards [hh] with N h p m hpm x y s hm hx hx0 hy hy0 hyG _ hs hzi hsi hcase
   exact h p m hpm x y s hm hx hx0 hy hy0 hyG trivial hs hzi hsi hcase
