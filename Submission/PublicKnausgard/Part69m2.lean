@@ -4,15 +4,15 @@ import Submission.PublicKnausgard.Part69L
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 200000
 namespace Distinct67.WPF
-/-- NUM16 row 2 wrapped as `(n, 0)` pairs for use with `MT.allL`/`MT.dotPN`. -/
-def numRowE2 : List (ℤ × ℕ) := (NUM16r2).map fun n => (n, 0)
-theorem chkL2 : MT.allL QL16 DL16 MT.cvD [LN16tab.getD 2 []] [numRowE2] = true := by decide +kernel
+/-- NUM24 row 2 wrapped as `(n, 0)` pairs for use with `MT.allL`/`MT.dotPN`. -/
+def numRowE2 : List (ℤ × ℕ) := (NUM24r2).map fun n => (n, 0)
+theorem chkL2 : MT.allL QL24 DL24 MT.cvD [LN24tab.getD 2 []] [numRowE2] = true := by decide +kernel
 /-- Per-entry identity extracted from `chkL2` via `MT.allL_sound`/`MT.lrowOK_sound`. -/
-theorem lrow16_2 (a : ℕ) (ha : a < 249) :
-    MT.pnv (MT.dotPN (MT.cvD.getD a MT.cv0).1 (numRowE2)) * (QL16 : ℤ) =
-      ((LN16tab.getD 2 []).getD a 0) * ((MT.ddN (MT.cvD.getD a MT.cv0).2 * DL16 : ℕ) : ℤ) := by
-  have hrow := MT.allL_sound QL16 DL16 MT.cvD [LN16tab.getD 2 []] [numRowE2] chkL2 0 (by simp)
-  have h := MT.lrowOK_sound QL16 DL16 (numRowE2) (LN16tab.getD 2 []) MT.cvD
+theorem lrow24_2 (a : ℕ) (ha : a < 249) :
+    MT.pnv (MT.dotPN (MT.cvD.getD a MT.cv0).1 (numRowE2)) * (QL24 : ℤ) =
+      ((LN24tab.getD 2 []).getD a 0) * ((MT.ddN (MT.cvD.getD a MT.cv0).2 * DL24 : ℕ) : ℤ) := by
+  have hrow := MT.allL_sound QL24 DL24 MT.cvD [LN24tab.getD 2 []] [numRowE2] chkL2 0 (by simp)
+  have h := MT.lrowOK_sound QL24 DL24 (numRowE2) (LN24tab.getD 2 []) MT.cvD
     (by simpa using hrow) a (by rw [show MT.cvD.length = 249 from by decide +kernel]; exact ha)
   exact_mod_cast h
 end Distinct67.WPF
