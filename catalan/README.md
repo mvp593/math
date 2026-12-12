@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 25889/100
+# Catalan's constant: irrationality measure at most 6472/25
 
-`Submission.lean` proves `Race.bound` at the reduced rational `25889/100` (258.89).
+`Submission.lean` proves `Race.bound` at the reduced rational `6472/25` (258.88).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-25889/100) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-6472/25) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -88,7 +88,7 @@ pointwise determinant bound is proved under `Submission/Astra/`:
 11. `ChordSlack`, `ChordOuter` and `ChordPoint` check the resulting sheets
     and the target increase `22704/100000000`, raising the decay rate by
     `0.76376256` to `55.452292661`. Combine this with the nonvanishing
-    theorem and the arithmetic estimates. Payment holds at `25889/100`.
+    theorem and the arithmetic estimates. Payment holds at `6472/25`.
 
 ## Reproduction
 

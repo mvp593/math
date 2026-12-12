@@ -12,7 +12,7 @@ set_option maxRecDepth 100000
 
 open Astra.Column
 theorem row0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    fRm amended da1S dv0S dv1S 0 x ≤ (lC.c0R : ℝ) - 6434/100000000 - 7/2000000 - 5748/100000000 := by
+    fRm amended da1S dv0S dv1S 0 x ≤ (lC.c0R : ℝ) - 6497/100000000 - 7/2000000 - 5748/100000000 := by
   intro x hx
   have h := free0 x hx
   rw [hMov0_eq, movA0_eq, movA1_eq, movV0_eq, movV1_eq] at h
@@ -21,7 +21,7 @@ theorem row0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
   linarith only [h]
 #print axioms row0
 theorem row1 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    fRm amended da1S dv0S dv1S 1 x ≤ (lC.c1R : ℝ) - 6434/100000000 - 7/2000000 - 5748/100000000 := by
+    fRm amended da1S dv0S dv1S 1 x ≤ (lC.c1R : ℝ) - 6497/100000000 - 7/2000000 - 5748/100000000 := by
   intro x hx
   have h := free1 x hx
   rw [hMov1_eq, movA0_eq, movA1_eq, movV0_eq, movV1_eq] at h
