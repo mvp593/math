@@ -13,7 +13,7 @@ def improvedBranchCut : ℕ := 1
 def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 1
 
 /-- Phases whose branch coin is active. -/
-def branchPhaseCut : ℕ := 568405
+def branchPhaseCut : ℕ := 975340
 
 noncomputable def branchProb {n : ℕ} (r : RecordSeed n) : ℚ :=
   if recordPhaseCode r < branchPhaseCut then improvedBranchProb else 0
@@ -51,7 +51,7 @@ theorem sum_pbQ_eq {L cut : ℕ} (hcut : cut ≤ L) (p : ℚ) :
   rw [Finset.sum_const, hcard]
   simp [nsmul_eq_mul]
 
-/-- Total branch probability over all phases: `568405 / 2`. -/
+/-- Total branch probability over all phases: `975340 / 2`. -/
 def branchProbTotal : ℚ := (branchPhaseCut : ℚ) * improvedBranchProb
 
 /-- The weighted phase factor `pf - E` with `pf = (1 - B⁻¹)/(θ - 1)` and
@@ -61,13 +61,13 @@ def exactImprovedRatio : ℚ :=
   recordRatio * (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
     ((1 - boost) * ((1 - B⁻¹) / (theta - 1))))
 
-/-- The claimed ratio: the decimal 3.75e-6,
+/-- The claimed ratio: the decimal 2e-5,
 in particular a short rational (one-digit numerator). It is ≤ the exact
 33554432-phase weighted coefficient `exactImprovedRatio` (proved below by monotonicity from the
 240 anchor, never by expanding B), and > the
 previously published ratios. This short constant — not an expansion — is
 what the main theorem and `Race.bound` state, so editing it breaks the proof. -/
-def improvedRatio : ℚ := 3 / 800000
+def improvedRatio : ℚ := 1 / 50000
 
 theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRatio := by
   set E : ℚ := branchProbTotal with hEdef
@@ -126,7 +126,7 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
         rw [hθ]
         rw [le_div_iff₀ (by norm_num : (0:ℚ) < 88 / 536870912)]
         nlinarith [hinv]
-      have hEle : E = 568405 / 2 := by
+      have hEle : E = 975340 / 2 := by
         rw [hEdef]; norm_num [branchProbTotal, improvedBranchProb, improvedBranchCut, branchPhaseCut]
       have h1 : E / ((1 - x⁻¹) / (theta - 1)) ≤ 1 := by
         rw [div_le_one hpfx]
@@ -136,7 +136,7 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
       exact div_nonneg h2 ht1.le
     rw [hphi x hx1, hphi y hy1]
     exact mul_le_mul hcoeff hfac hfac0 (le_trans hc0 hcoeff)
-  have hanchor : (3 : ℚ) / 800000 ≤
+  have hanchor : (1 : ℚ) / 50000 ≤
       coeff (24000000 / 100000) * (((1 - (24000000 / 100000 : ℚ)⁻¹) / (theta - 1) - E) /
         ((1 - boost) * ((1 - (24000000 / 100000 : ℚ)⁻¹) / (theta - 1)))) := by
     unfold coeff slack loss gamma epsilon bY
@@ -157,14 +157,14 @@ theorem recordRatio_lt_exactImprovedRatio : recordRatio < exactImprovedRatio := 
     nlinarith [hinv]
   have hfactor : (1 : ℚ) < (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
       ((1 - boost) * ((1 - B⁻¹) / (theta - 1)))) := by
-    have hE : branchProbTotal = (568405 : ℚ) / 2 := by
+    have hE : branchProbTotal = (975340 : ℚ) / 2 := by
       norm_num [branchProbTotal, improvedBranchProb, improvedBranchCut, branchPhaseCut]
-    have ht1 : (1 : ℚ) - boost = 449048 / 524288 := by norm_num [boost]
-    rw [hE, ht1, lt_div_iff₀ (by positivity : (0 : ℚ) < (449048 / 524288 : ℚ) * ((1 - B⁻¹) / (theta - 1)))]
+    have ht1 : (1 : ℚ) - boost = 394688 / 524288 := by norm_num [boost]
+    rw [hE, ht1, lt_div_iff₀ (by positivity : (0 : ℚ) < (394688 / 524288 : ℚ) * ((1 - B⁻¹) / (theta - 1)))]
     have hX : (0 : ℚ) < (1 - B⁻¹) / (theta - 1) := by linarith [hpf_big]
-    have hmul := mul_pos (show (0:ℚ) < 75240 / 524288 by norm_num) hX
+    have hmul := mul_pos (show (0:ℚ) < 129600 / 524288 by norm_num) hX
     have h400 : (4000000 : ℚ) ≤ (1 - B⁻¹) / (theta - 1) := hpf_big.le
-    have hscaled := mul_le_mul_of_nonneg_left h400 (show (0:ℚ) ≤ 75240 / 524288 by norm_num)
+    have hscaled := mul_le_mul_of_nonneg_left h400 (show (0:ℚ) ≤ 129600 / 524288 by norm_num)
     nlinarith [hmul, hscaled]
   unfold exactImprovedRatio
   calc recordRatio = recordRatio * 1 := (mul_one _).symm
@@ -181,7 +181,7 @@ theorem improved_branch_cancels_rat :
   decide +kernel
 
 /-- Weighted cancellation: total deficit over all phases is paid by the
-total branch probability `branchProbTotal = 568405/2`. -/
+total branch probability `branchProbTotal = 975340/2`. -/
 theorem weighted_branch_cancels_rat :
     (boost * (gamma * (kappa : ℚ) + a0) / K) * (theta / (theta - 1)) ≤
       branchProbTotal / 4 := by

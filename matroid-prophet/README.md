@@ -1,7 +1,7 @@
-# One-sample matroid prophet inequality via benchmark likelihood ratios
+# One-sample matroid prophet inequality via geometric decay of candidate overload
 
-[Submission.lean](Submission.lean) proves `Race.bound : Bound (3 / 800000 : ℚ)`.
-For every finite matroid the policy guarantees **three parts in 800,000** of the expected
+[Submission.lean](Submission.lean) proves `Race.bound : Bound (1 / 50000 : ℚ)`.
+For every finite matroid the policy guarantees **one part in 50,000** of the expected
 offline optimum. It uses one sample per element. The measurable adversarial order
 may depend on the samples, all live values and the entire random seed. The stronger
 [one-sample theorem](Submission/TightCorner/ChenFixedVector.lean) uses 53n+27
@@ -9,6 +9,25 @@ independent fair bits. The [statement](Submission/MatroidProphetStatement.lean)
 and [controls](Submission/Controls.lean) are unchanged.
 
 ## Proof idea
+
+Use nearly the **entire candidate weight** as the comparison, rather than
+just the surviving offline greedy set. The comparison set need not be
+independent. It is only used in the analysis and is not accepted by the rule.
+
+* [FloodBasic](Submission/TightCorner/FloodBasic.lean) studies the maximum
+  over flats of `|U ∩ F| − j rank(F)`, for a single level's candidates U.
+  In priority order the maximum can increase only if the new label belongs
+  to the largest maximizing flat for the already scanned candidates.
+* [FloodDecay](Submission/TightCorner/FloodDecay.lean) balances these hits
+  against observed greedy labels using the observation coin. Those observed
+  labels are independent in the matroid and lie in the final maximizing flat.
+  The expected maximum thus decreases by a factor at most 1−h per step in j.
+* [FloodMass](Submission/TightCorner/FloodMass.lean) discards the candidates
+  in the largest maximizing flat at j=57. Applying the bound at j=50 shows
+  this costs at most 33/4000 of expected candidate mass. The rest have no
+  baseline births even when the density mask varies. This lets the proof
+  avoid the usual upper bound on candidate mass: its net coefficient is
+  positive, so the lower bound from surviving greedy labels suffices.
 
 Count labels whose birth still increases rank after contracting the focal group's
 own guards. This makes it possible to pay for actual tested rank without a
@@ -22,9 +41,9 @@ separate worst-case bill for all those guards after thinning.
   that escape the preceding flat plus the focal guards; the remaining rank sum
   costs at most the size of those guards by a telescoping rank inequality.
 * [Shade](Submission/TightCorner/Shade.lean) changes the density rate from
-  131/256 to 499847/1802375 **only on labels in the fixed independent
+  131/256 to 82787/299875 **only on labels in the fixed trimmed
   benchmark Y**, and only in the analysis. The likelihood ratio W has mean
-  one; its mean log is at least −0.12203 times the size of Y. In the new
+  one; its mean log is at least −0.12351 times the size of Y. In the new
   law a residual label has cover probability 91/250. A generator still
   costs at most its physical probability, even if it lies outside Y. See
   [ShadeRole](Submission/TightCorner/ShadeRole.lean) for the local factors.
@@ -76,9 +95,9 @@ separate worst-case bill for all those guards after thinning.
   the policy use a narrower geometric weight grid, with log base close to 5.5.
 
 The physical density, observation and guard/test rates are respectively 131/256,
-170/256 and 627/262144. Guard and test masks exclude density labels. The cover
-rate 31440/262144 is analytical only. The density threshold is 57. The maximum
-branch has probability 1/2 in the first 568405 of 33554432 phases and zero in
+33/256 and 1080/262144. Guard and test masks exclude density labels. The cover
+rate 31840/262144 is analytical only. The density threshold is 57. The maximum
+branch has probability 1/2 in the first 975340 of 33554432 phases and zero in
 the rest. See [Parameters](Submission/TightCorner/Parameters.lean) and
 [BranchRetune](Submission/TightCorner/BranchRetune.lean) for the exact definitions,
 which supersede historical examples in inherited comments.

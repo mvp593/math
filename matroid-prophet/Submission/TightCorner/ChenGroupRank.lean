@@ -14,15 +14,15 @@ private def groupDrawTop {n : ℕ} (H : Fin n → Fin 8 → Bool)
   (fun e => (false, (H e, s.1 e)), (fun _ => false, (fun _ => false, s.2)))
 
 noncomputable def observedMask {n : ℕ} (H : Fin n → Fin 8 → Bool) : Finset (Fin n) :=
-  localMask (fun _ b => recordBitCode b < 170) H
+  localMask (fun _ b => recordBitCode b < 33) H
 
 private theorem groupDraw_masks {n : ℕ} (H : Fin n → Fin 8 → Bool) (x : ChenGroupDraw n) :
     masks ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
     ⟨observedMask H,
       localMask (fun _ b => recordBitCode b < 131) (fun i => (x.1 i).1),
-      localMask (fun _ b => recordBitCode b < 627) (fun i => (x.1 i).2) \
+      localMask (fun _ b => recordBitCode b < 1080) (fun i => (x.1 i).2) \
         localMask (fun _ b => recordBitCode b < 131) (fun i => (x.1 i).1),
-      localMask (fun _ b => recordBitCode b < 627) x.2.1 \
+      localMask (fun _ b => recordBitCode b < 1080) x.2.1 \
         localMask (fun _ b => recordBitCode b < 131) (fun i => (x.1 i).1), x.2.2⟩ := by
   classical
   have hH : recordHMask ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) = observedMask H := by
@@ -33,11 +33,11 @@ private theorem groupDraw_masks {n : ℕ} (H : Fin n → Fin 8 → Bool) (x : Ch
     unfold recordDMask localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   have hC : liveC ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
-      localMask (fun _ b => recordBitCode b < 627) (fun i => (x.1 i).2) := by
+      localMask (fun _ b => recordBitCode b < 1080) (fun i => (x.1 i).2) := by
     unfold liveC localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   have hT : liveT ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
-      localMask (fun _ b => recordBitCode b < 627) x.2.1 := by
+      localMask (fun _ b => recordBitCode b < 1080) x.2.1 := by
     unfold liveT localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   simp only [masks, hH, hD, hC, hT]
@@ -87,7 +87,7 @@ set_option maxHeartbeats 1400000
 
 private theorem miss_lower (y u z e : ℝ)
     (hr : (rho : ℝ) * y ≤ (K : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) * u) +
-      ((mGen : ℝ) + 3/4) * ((rho : ℝ) * u / kappa) + e + (9/8) * z)
+      (mGen : ℝ) * ((rho : ℝ) * u / kappa) + e + (9/8) * z)
     (ht : e ≤ ((alpha : ℝ) * u + ((bY : ℝ) + toll) * y + 1) / (d : ℝ)) :
     (gamma : ℝ) * y - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u - (a0 : ℝ) ≤ (9/32) * z := by
   rw [gamma, epsilon_eq, a0]
@@ -100,7 +100,8 @@ The frozen family changes with the outside coordinates, but its bound does not. 
 theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
     (M : Matroid (Fin n)) (hE : M.E = Set.univ)
     (H : Fin n → Fin 8 → Bool) (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n))
-    (hY : Y ⊆ trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i) (hI : M.Indep (Y : Set (Fin n))) :
+    (hY : Y ⊆ trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i) (hI : ∀ x ∈ Y,
+      x ∉ Flood.pool M hE kappa (trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i)) :
     let ED := bitsExpectation (fun _ : Fin n => (rho : ℝ)) Finset.univ
     let ET := bitsExpectation (fun _ : Fin n => (tau : ℝ)) Finset.univ
     let U := trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i
@@ -142,7 +143,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
         exact each s o)
     rwa [uniformAverage_const] at h
   have hresource (x : ChenGroupDraw n) : cnt x ≤ (K : ℝ) * guard x +
-      ((mGen : ℝ) + 3/4) * (draw x / kappa) + err x + (9/8) * z x := by
+      (mGen : ℝ) * (draw x / kappa) + err x + (9/8) * z x := by
     let b := (focalCoordinates U x.1).1
     let o := (focalCoordinates U x.1).2
     have hb : masks (chenFocalSeed (groupDrawTop H x.2) U o b) = md x := by

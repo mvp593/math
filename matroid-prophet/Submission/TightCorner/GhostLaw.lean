@@ -10,23 +10,23 @@ noncomputable section
 variable {k : ℕ}
 
 def packGhost (a : Fin k → Fin 8 → Bool) (B : Finset (Fin k)) : Fin k → ChenDCSeed :=
-  fun i => (a i, (recordBitCodeEquiv 18).symm (if i ∈ B then ⟨0, by norm_num⟩ else ⟨31440, by norm_num⟩))
+  fun i => (a i, (recordBitCodeEquiv 18).symm (if i ∈ B then ⟨0, by norm_num⟩ else ⟨31840, by norm_num⟩))
 
 theorem pack_code (a : Fin k → Fin 8 → Bool) (B : Finset (Fin k)) (i : Fin k) :
-    recordBitCode (packGhost a B i).2 < 31440 ↔ i ∈ B := by
+    recordBitCode (packGhost a B i).2 < 31840 ↔ i ∈ B := by
   by_cases h : i ∈ B <;> simp [recordBitCode, packGhost, h]
 
 def aug (b : Fin k → ChenDCSeed) (F : Finset (Fin k)) : Fin k → ChenDCSeed :=
-  packGhost (fun i => (b i).1) (localMask (fun _ c => recordBitCode c < 627) (fun i => (b i).2) ∪ F)
+  packGhost (fun i => (b i).1) (localMask (fun _ c => recordBitCode c < 1080) (fun i => (b i).2) ∪ F)
 
 theorem aug_code (b : Fin k → ChenDCSeed) (F : Finset (Fin k)) (i : Fin k) :
-    recordBitCode (aug b F i).2 < 31440 ↔ recordBitCode (b i).2 < 627 ∨ i ∈ F := by
+    recordBitCode (aug b F i).2 < 31840 ↔ recordBitCode (b i).2 < 1080 ∨ i ∈ F := by
   simp [aug, pack_code, localMask]
 
 private theorem pack_event (b : Fin k → ChenDCSeed) :
     chenFocalRoleEvent (packGhost (fun i => (b i).1)
-      (localMask (fun _ c => recordBitCode c < 31440) (fun i => (b i).2))) = chenFocalRoleEvent b := by
-  let B := localMask (fun _ c => recordBitCode c < 31440) (fun i => (b i).2)
+      (localMask (fun _ c => recordBitCode c < 31840) (fun i => (b i).2))) = chenFocalRoleEvent b := by
+  let B := localMask (fun _ c => recordBitCode c < 31840) (fun i => (b i).2)
   let z := packGhost (fun i => (b i).1) B
   funext f R
   apply propext
@@ -35,7 +35,7 @@ private theorem pack_event (b : Fin k → ChenDCSeed) :
   intro i
   have hc : roleC (recordLocalDCBlockEquiv.symm (z i, (false, fun _ => false, fun _ => false))) ↔
       roleC (recordLocalDCBlockEquiv.symm (b i, (false, fun _ => false, fun _ => false))) := by
-    change recordBitCode (z i).2 < 31440 ↔ recordBitCode (b i).2 < 31440
+    change recordBitCode (z i).2 < 31840 ↔ recordBitCode (b i).2 < 31840
     simp [z, pack_code, B, localMask]
   change recordRoleConstraint _ _ _ _ (recordLocalDCBlockEquiv.symm (z i, _)) ↔ _
   unfold recordRoleConstraint
@@ -76,14 +76,14 @@ theorem ghost_average (w : (Fin k → Fin 8 → Bool) → ℝ)
   funext a
   let g := fun B => f (chenFocalRoleEvent (packGhost a B))
   let G := fun C => bitsExpectation (fun _ => (ghostRate : ℝ)) univ (fun F => g (C ∪ F))
-  change uniformAverage (fun c : Fin k → Fin 18 → Bool => w a * G (localMask (fun _ x => recordBitCode x < 627) c)) =
+  change uniformAverage (fun c : Fin k → Fin 18 → Bool => w a * G (localMask (fun _ x => recordBitCode x < 1080) c)) =
     uniformAverage (fun c => w a * f (chenFocalRoleEvent (e (a,c))))
   rw [uniformAverage_mul_left,uniformAverage_mul_left]
   apply congrArg (w a * ·)
-  refine (threshold_avg 627 (by norm_num) G).trans ?_
+  refine (threshold_avg 1080 (by norm_num) G).trans ?_
   refine Eq.trans ?_ (b := uniformAverage (fun c : Fin k → Fin 18 → Bool =>
-    g (localMask (fun _ x => recordBitCode x < 31440) c))) ?_
-  · rw [threshold_avg 31440 (by norm_num) g]
+    g (localMask (fun _ x => recordBitCode x < 31840) c))) ?_
+  · rw [threshold_avg 31840 (by norm_num) g]
     simpa only [tau, t, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat, Nat.cast_ofNat] using union_bits univ g
   · apply congrArg uniformAverage
     funext c

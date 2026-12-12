@@ -18,26 +18,24 @@ def misses (Y : Finset α) (V : Set α) : Finset α :=
     freeAt M (nominalPath M hE κ D C h) V b e)
 
 include hκ in
-theorem double_count (Y : Finset α) (hI : M.Indep (Y : Set α)) :
+theorem double_count (Y : Finset α) (hnl : ∀ e ∈ Y, e ∉ M.closure ∅)
+    (hfree : ∀ e ∈ Y, e ∉ nominalPath M hE κ D C h (activation h)) :
     ((Y : Set α) ∩ D h).ncard ≤
-      safeLayerStatistic M hE κ (dd D) (cc C) (fun _ => ∅) (2*h+1) (Y : Set α) (D h) 0 +
-      natRank M (nominalPath M hE κ D C h (activation h)) := by
+      safeLayerStatistic M hE κ (dd D) (cc C) (fun _ => ∅) (2*h+1) (Y : Set α) (D h) 0 := by
   classical
   let X := nominalPath M hE κ D C h
   let a := activation (2*h+1)
   let L := safeLayerSet M hE κ (dd D) (cc C) (fun _ => ∅) (2*h+1) (Y : Set α) (D h) 0
-  have hs : (Y : Set α) ∩ D h ⊆ (⋃ b : ParityWindow a 0, L b) ∪ ((Y : Set α) ∩ X (activation h)) := by
+  have hs : (Y : Set α) ∩ D h ⊆ ⋃ b : ParityWindow a 0, L b := by
     intro e he
-    by_cases he0 : e ∈ X (activation h)
-    · exact Or.inr ⟨he.1, he0⟩
-    have hn := indep_not_loop M Y hI (Finset.mem_coe.mp he.1)
+    have he0 := hfree e he.1
+    have hn := hnl e he.1
     let b := nominalBirth M hE κ D C h e
     have hb := nominalBirth_bounds M hE κ D C h e
     have hblo : activation h < b := lt_of_not_ge (fun hh => he0 ((mem_nominal_iff_birth_le M hE κ D C h e hn _).mpr hh))
     have hbhi : b ≤ 0 := hb.2
     have ha : a = 2 * activation h := act2 h
     let z : ParityWindow a 0 := ⟨⟨2*b, by rw [mem_Icc]; omega⟩, by change 2*b%2 = (0:ℤ);omega⟩
-    apply Or.inl
     refine mem_iUnion.mpr ⟨z, ?_⟩
     have hm := (nominalBirth_eq_iff_departure M hE κ D C h e hn b).mp rfl
     simp only [L, safeLayerSet, nominalLayerSet, mem_sdiff, mem_inter_iff, mem_ofPred_eq,
@@ -49,10 +47,7 @@ theorem double_count (Y : Finset α) (hI : M.Indep (Y : Set α)) :
     exact hn'
   have hc : (⋃ i, L i).ncard ≤ ∑ i, (L i).ncard := by
     exact Set.ncard_iUnion_le_of_fintype L
-  have hr : ((Y : Set α) ∩ X (activation h)).ncard ≤ natRank M (X (activation h)) := by
-    rw [← natRank_eq_ncard_of_indep M (hI.subset inter_subset_left)]
-    exact natRank_mono M inter_subset_right
-  exact (ncard_mono hs).trans ((ncard_union_le _ _).trans (Nat.add_le_add hc hr))
+  exact (ncard_mono hs).trans hc
 
 include hκ in
 theorem double_rank (Y : Finset α) (V O : Set α)

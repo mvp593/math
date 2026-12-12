@@ -48,7 +48,8 @@ private theorem group_join (y u high z final : ℝ)
 theorem chen_group_final_mean {n : ℕ} (hn : Nonempty (Fin n))
     (M : Matroid (Fin n)) (hE : M.E = Set.univ) (H : Fin n → Fin 8 → Bool)
     (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n))
-    (hY : Y ⊆ trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i) (hI : M.Indep (Y : Set (Fin n))) :
+    (hY : Y ⊆ trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i) (hI : ∀ x ∈ Y,
+      x ∉ Flood.pool M hE kappa (trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i)) :
     let d₀ : MainMasks n := ⟨observedMask H, ∅, ∅, ∅, false⟩
     let U := trueGroup M d₀ w i
     let high := higherTrueGroups M d₀ w i
