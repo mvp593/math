@@ -1,7 +1,7 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Astra.Sheets
-import Submission.Astra.TriOuter
-import Submission.Astra.TriSheet
+import Submission.Astra.LiftOuter
+import Submission.Astra.LiftSheet
 namespace Astra
 open Polynomial OAI.InternalCatalan Set Finset MeasureTheory Matrix Filter CatalanMeasure.Parametric
 open CatalanMeasure CatalanMeasure.GenD.Analytic
@@ -17,7 +17,7 @@ theorem of_three_regions {target ρ c₁ c₂ c₃ α₁ : ℝ} (P : Parameters)
     (hNd : ∀ N m (y : Fin m → ℝ) (a : Fin m → Fin ((P.n0 - P.g0) * N)), Function.Injective a →
       (∀ j, realCoordinateInv (y j) = τ N (a j)) → Nd N m y)
     (hfirst : FreeFirstBoundZ P G (3/4) δ target c₁) (hnear : FreeNearBoundZ P G Nd (3/4) δ target c₂ α₁)
-    (hcheap : ∀ ι, Tri.Cheap ι P G (3/4) δ target (c₂-Tri.saving ι) α₁)
+    (hcheap : ∀ ι, Tri.Cheap (some ι) P G (3/4) δ target (c₂-Tri.saving ι) α₁)
     (hlarge : FreeLargeBoundZ P G (3/4) δ target c₃ α₁)
     {c₄ : ℝ} (hfirst_far : Far.First P G (3/4) δ target c₄)
     (hlarge_far : FreeLargeBoundZ P G (3/4) δ target c₄ (1/5))

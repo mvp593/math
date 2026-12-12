@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.TriTilt
+import Submission.Astra.LiftTilt
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs

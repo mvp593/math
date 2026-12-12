@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.TriNet
+import Submission.Astra.LiftNet
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -125,14 +125,14 @@ theorem free_selected_mom {P : Parameters} {G : ℝ → Prop} {target cost ζ : 
         dsimp only [Z]; ring
     _ ≤ M*5^m := hbound
     _ = _ := by dsimp [M]; ring
-def Cheap (ι : Mode) (P : Parameters) (G : ℝ → Prop)
+def Cheap (ι : Option Mode) (P : Parameters) (G : ℝ → Prop)
     (ζ : ℝ) (δ : ℝ → ℝ) (target c alpha1 : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop,
     ∀ (p m : ℕ) (hpm : p + m = P.n N)
       (x : Fin p → ℝ) (y : Fin m → ℝ) (s : Fin p → ℝ),
       (m : ℝ) ≤ alpha1 * (P.n N : ℝ) →
       (∀ i, x i ∈ Set.Ioo (-1 : ℝ) 1) → (∀ i, x i ≠ 0) →
-      (∀ j, y j ∈ Set.Ioo (-1 : ℝ) 1) → (∀ j, y j ≠ 0) → (∀ j, G (y j)) → Good ι N m s →
+      (∀ j, y j ∈ Set.Ioo (-1 : ℝ) 1) → (∀ j, y j ≠ 0) → (∀ j, G (y j)) → accept ι N m s →
       (∀ i, s i ∈ Set.Ioo (0 : ℝ) 1) →
       Function.Injective (Fin.append x y) → Function.Injective s →
       (∑ i : Fin (p + m), paramCaseField P N (Fin.append x y i)) ≤ -1 →
@@ -141,9 +141,9 @@ def Cheap (ι : Mode) (P : Parameters) (G : ℝ → Prop)
           Real.exp (((P.n0 : ℝ) * N) ^ 2 * (-target + Real.log 2 / 2 + ε) + c * N * m -
             N * ∑ j, δ (realCoordinateInv (y j)))
 
-theorem sheet (ι : Mode) : Cheap ι P58 Gd (3/4) δc T296 (58*costC-(saving ι:ℝ)) alpha296 := by
-  rw [T296_tQ, show 58*costC-(saving ι:ℝ) = 58 * ((c2Q : ℝ) + (lit ι).σ) by
-    cases ι <;> norm_num [costC,sigmaC,c2Q,lit,saving]]
+theorem sheet (ι : Option Mode) : Cheap ι P58 Gd (3/4) δc (T296+59/1000000) (58*costC-(gain ι:ℝ)) alpha296 := by
+  rw [T296_tQ, show 58*costC-(gain ι:ℝ) = 58 * ((c2Q : ℝ) + (lit ι).σ) by
+    rcases ι with _|(_|_) <;> norm_num [costC,sigmaC,c2Q,lit,gain,saving]]
   have hlow : Low ι (Allowed ι) := low_all ι (fun _ _ _ _ _ _ h => h.1)
   have h := selectedFree_of_lowOrPick (Shape58.adm (P := P58)) (by norm_num : (0:ℝ) ≤ 3/4) hlow (cmp_all ι)
   intro ε hε
@@ -153,6 +153,15 @@ theorem sheet (ι : Mode) : Cheap ι P58 Gd (3/4) δc T296 (58*costC-(saving ι:
   exact he p m hpm x y s hx hx0 hy hy0 hyG ⟨⟨div_nonneg (Nat.cast_nonneg _) hN'.le,
     (div_le_iff₀ hN').mpr hm⟩,hg⟩ hs hzi hsi hcase
 
+theorem unshifted (Nd : ∀ (N m : ℕ), (Fin m → ℝ) → Prop) :
+    FreeNearBoundZ P58 Gd Nd (3/4) δc (T296+59/1000000) (58*costC) alpha296 := by
+  intro ε hε
+  have hh := sheet none ε hε
+  rw [show 58*costC-(gain none:ℝ) = 58*costC by norm_num [gain]] at hh
+  filter_upwards [hh] with N h p m hpm x y s hm hx hx0 hy hy0 hyG _ hs hzi hsi hcase
+  exact h p m hpm x y s hm hx hx0 hy hy0 hyG trivial hs hzi hsi hcase
+
+#print axioms unshifted
 #print axioms sheet
 end
 end Astra.Tri
