@@ -11,7 +11,7 @@ def basis (N : ℕ) (i : Fin m) : ℝ[X] := if i.val < 2*N then X^i.val else B (
 
 def charge (N : ℕ) (i : Fin m) : ℝ := if i.val < 2*N then psi else fee
 
-theorem charge_sum (hm : 2*N < m) : ∑ i : Fin m, charge N i = fee*m + 286/100*N := by
+theorem charge_sum (hm : 2*N < m) : ∑ i : Fin m, charge N i = fee*m + 2942/1000*N := by
   have h : ∀ i : Fin m, charge N i = fee + (if i < (⟨2*N,hm⟩ : Fin m) then psi-fee else 0) := by
     intro i; unfold charge; change _ = fee + (if i.val < 2*N then psi-fee else 0)
     split <;> ring
@@ -26,7 +26,7 @@ theorem joint_pair : ∀ᶠ N : ℕ in atTop, ∀ p m (h : p+m=P.n N), 2*N < m �
     (∀ i, x i ∈ Ioo (-1 : ℝ) 1) → (∀ i, x i ≠ 0) →
     (∀ j, y j ∈ Ioo (-1 : ℝ) 1) → (∀ j, y j ≠ 0) →
     (∀ i, s i ∈ Ioo (0 : ℝ) 1) → (∀ j, realCoordinateInv (y j) = nodes N (a j)) →
-    ∀ w : ℝ, fee*m + 286/100*N ≤ w*m →
+    ∀ w : ℝ, fee*m + 2942/1000*N ≤ w*m →
     |joint h (paramPinRowFun P N) (originalPolyAtoms P N y) (allG P N) paramPinKernel
       (nodesW P nodes N a) (realCoordinateInv ∘ x) s| ≤
       phys s ^ m * (markedSheetFree P N h x y s *

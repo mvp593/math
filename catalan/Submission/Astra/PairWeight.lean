@@ -9,12 +9,12 @@ open CatalanMeasure.GenD CatalanMeasure.GenD.Analytic CatalanMeasure.GenD.Signed
 open CatalanMeasure.GenD.Signed.RouteI IntervalNodesData TerminalC ShiftedContour
 noncomputable section
 
-def pairCap : ℕ := 166000
-def fee : ℝ := 8263/250 + 1203/100
+def pairCap : ℕ := 160810
+def fee : ℝ := 8263/250 + 11989/1000
 
 theorem cap_log : Real.log (pairCap:ℝ) + 8263/250 < fee := by
   let chk : Bool := match LogEval.logQ 14 pairCap with
-    | some (v,e) => decide (v+e < 1203/100)
+    | some (v,e) => decide (v+e < 11989/1000)
     | none => false
   have h : chk = true := by decide +kernel
   unfold chk at h

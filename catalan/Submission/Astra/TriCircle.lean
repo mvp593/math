@@ -158,7 +158,7 @@ theorem line_factor (ι : Mode) {x : ℝ} (hx : 51/64 ≤ |x|) (hx1 : |x| ≤ 1)
     cases hs : side <;> simp only [hs, Bool.false_eq_true, ite_true, ite_false, Rat.cast_neg,
       Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at hil hir ⊢ <;> exact ends _ _ hil hir
   have checked (v : Bool) : (lineBox v 1)^12 * (∏ n ∈ range 106, pairBound (lineBox v) n) *
-      max 1 ((16/49*lineBox v 1)^116) * (1000/893)^24 ≤ (14900:ℚ)^4 * (51/64 : ℚ)^192 := by
+      max 1 ((16/49*lineBox v 1)^116) * (1000/893)^24 ≤ (14684:ℚ)^4 * (51/64 : ℚ)^192 := by
     cases v <;> decide +kernel
   have hb := base_box _ _ bx
   have hc := (Rat.cast_le (K := ℝ)).mpr (checked side)
@@ -176,7 +176,7 @@ theorem line_factor (ι : Mode) {x : ℝ} (hx : 51/64 ≤ |x|) (hx1 : |x| ≤ 1)
     ← pow_mul (1000/893:ℝ),mul_pow _ _ 4,← pow_mul ‖(x:ℂ)‖,Complex.norm_real,Real.norm_eq_abs]
   simp only [Nat.cast_ofNat,show 6*4=24 by decide,show 48*4=192 by decide,show 6*4=24 by decide]
   push_cast at hb hc ha
-  have hm : (14900:ℝ) ≤ M ι := by cases ι <;> norm_num [M]
+  have hm : (14684:ℝ) ≤ M ι := by cases ι <;> norm_num [M]
   refine ((mul_le_mul_of_nonneg_right (mul_le_mul hb ha (by positivity) (le_trans (by positivity) hb))
     (by positivity : 0 ≤ (1000/893:ℝ)^24)).trans hc).trans ?_
   gcongr

@@ -6,8 +6,8 @@ inductive Band where | near | bridge | middle deriving DecidableEq
 open Band
 def k : Band → ℕ | near | bridge => 26 | middle => 20
 def C : Band → ℤ | near => 8409 | bridge => 7739 | middle => 6179
-def M : Band → ℤ | near => 26450 | bridge => 34400 | middle => 89000
-def rate : Band → ℚ | near => 1019/100 | bridge => 1046/100 | middle => 1144/100
+def M : Band → ℤ | near => 26256 | bridge => 33865 | middle => 70834
+def rate : Band → ℚ | near => 10176/1000 | bridge => 10431/1000 | middle => 11169/1000
 
 def Z : ℤ := 2^80
 def distN (a : ℤ) (i : ℕ) : ℤ := 49*2^74+a^2-7*2^29*a*((i:ℤ)-512)
@@ -23,7 +23,7 @@ def check (i : ℕ) : Bool :=
   let P := d^12 * ((List.range 106).map (pairN i)).prod * 8^192
   let R := Z^12*(2*Z)^106*7^192
   let chk (b : Band) := decide (P*(mixN b d)^116 ≤ (M b)^4*R*den^116)
-  decide (P*(16*d)^116 ≤ (26450:ℤ)^4*R*(49*Z)^116 ∧
+  decide (P*(16*d)^116 ≤ (12983:ℤ)^4*R*(49*Z)^116 ∧
     chk near = true ∧ chk bridge = true ∧ chk middle = true)
 set_option maxRecDepth 12000
 set_option maxHeartbeats 0

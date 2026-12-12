@@ -74,7 +74,7 @@ theorem sound (ι : Mode) (i : ℕ) (hi : i < 2048) :
   simp only [check,decide_eq_true_eq] at hh
   have h1 : d^12*P*64^192*(16*d)^116 ≤ (M ι)^4*R*(49*Z)^116 := by
     refine hh.1.trans ?_
-    have hm : (14900:ℤ) ≤ M ι := by cases ι <;> norm_num [M]
+    have hm : (14684:ℤ) ≤ M ι := by cases ι <;> norm_num [M]
     have hR : 0 ≤ R := by unfold R Z; positivity
     have hZ : 0 ≤ Z := by norm_num [Z]
     gcongr
