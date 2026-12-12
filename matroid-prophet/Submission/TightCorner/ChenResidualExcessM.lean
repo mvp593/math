@@ -12,7 +12,7 @@ set_option maxHeartbeats 16000000
 
 /-! The m-excess and its multiplicity threshold (task doc §3).
 
-`mGen = 65/8 = mu - 5` replaces `mu` in the generator coefficients of Chen's
+`mGen = 143/8 = mu - 13` replaces `mu` in the generator coefficients of Chen's
 residual excess. Only the thresholds that are witnessed by at least `kappa^j` live
 pairs with generator count `j` are admitted, so the resulting error term
 `chenMultiplicityExcess` admits the pointwise indicator bound
@@ -22,28 +22,28 @@ some class of `kappa^j` pairs contributes `kappa^j` terms of `kappa^{-j}` to the
 namespace TightCorner
 open Finset
 
-/-- The reduced generator coefficient `m = 65/8`. -/
-def mGen : ℚ := 65 / 8
+/-- The reduced generator coefficient `m = 143/8`. -/
+def mGen : ℚ := 143 / 8
 
 theorem mGen_pos : 0 < mGen := by norm_num [mGen]
 
 theorem mGen_lt_mu : mGen < mu := by norm_num [mGen, mu]
 
-theorem mu_eq : mu = mGen + 5 := by norm_num [mGen, mu]
+theorem mu_eq : mu = mGen + 13 := by norm_num [mGen, mu]
 
-/-- `kappa^5 > 1/p^5`, i.e. `kappa * p^5 > 1` with `p = 12193445/33554432`. -/
+/-- `kappa^13 > 1/p^13`, i.e. `kappa * p^13 > 1` with `p = 21257546/33554432`. -/
 theorem epsilon_eq : epsilon = mGen * rho / kappa + alpha / d := by unfold epsilon mGen; ring
-/-- Note: `epsilon` in `Parameters` uses the literal `65/8` (= `mGen`) to avoid a cycle. -/
-theorem kappa_pow5_gt_one : (33554432 : ℚ) ^ 5 < 165 * 12193445 ^ 5 := by
+/-- Note: `epsilon` in `Parameters` uses the literal `143/8` (= `mGen`) to avoid a cycle. -/
+theorem kappa_pow13_gt_one : (33554432 : ℚ) ^ 13 < 378 * 21257546 ^ 13 := by
   decide +kernel
 
-/-- The exact rational form of `kappa_pow5_gt_one`. -/
-theorem kappa_mul_p_pow5_gt_one : (1 : ℚ) < 165 * p ^ 5 := by
+/-- The exact rational form of `kappa_pow13_gt_one`. -/
+theorem kappa_mul_p_pow13_gt_one : (1 : ℚ) < 378 * p ^ 13 := by
   rw [p_eq]
-  have h := kappa_pow5_gt_one
-  have hpos : (0 : ℚ) < (33554432 : ℚ) ^ 5 := by positivity
-  rw [show (165 : ℚ) * (12193445 / 33554432) ^ 5 =
-      (165 * 12193445 ^ 5 : ℚ) / (33554432 : ℚ) ^ 5 by ring]
+  have h := kappa_pow13_gt_one
+  have hpos : (0 : ℚ) < (33554432 : ℚ) ^ 13 := by positivity
+  rw [show (378 : ℚ) * (21257546 / 33554432) ^ 13 =
+      (378 * 21257546 ^ 13 : ℚ) / (33554432 : ℚ) ^ 13 by ring]
   rw [one_lt_div hpos]
   exact_mod_cast h
 

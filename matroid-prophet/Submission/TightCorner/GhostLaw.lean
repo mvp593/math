@@ -1,0 +1,116 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.TightCorner.ChenFocalEvent
+import Submission.TightCorner.ChenMaskLaw
+import Submission.OAI.Probability.MatroidProphet.AdaptiveResampling
+import Submission.OAI.Probability.MatroidProphet.ProductRestriction
+
+namespace TightCorner
+open OAI.MatroidProphet Finset
+noncomputable section
+variable {k : ℕ}
+
+def packGhost (a : Fin k → Fin 8 → Bool) (B : Finset (Fin k)) : Fin k → ChenDCSeed :=
+  fun i => (a i, (recordBitCodeEquiv 18).symm (if i ∈ B then ⟨0, by norm_num⟩ else ⟨44500, by norm_num⟩))
+
+theorem pack_code (a : Fin k → Fin 8 → Bool) (B : Finset (Fin k)) (i : Fin k) :
+    recordBitCode (packGhost a B i).2 < 44500 ↔ i ∈ B := by
+  by_cases h : i ∈ B <;> simp [recordBitCode, packGhost, h]
+
+def aug (b : Fin k → ChenDCSeed) (F : Finset (Fin k)) : Fin k → ChenDCSeed :=
+  packGhost (fun i => (b i).1) (localMask (fun _ c => recordBitCode c < 80) (fun i => (b i).2) ∪ F)
+
+theorem aug_code (b : Fin k → ChenDCSeed) (F : Finset (Fin k)) (i : Fin k) :
+    recordBitCode (aug b F i).2 < 44500 ↔ recordBitCode (b i).2 < 80 ∨ i ∈ F := by
+  simp [aug, pack_code, localMask]
+
+private theorem pack_event (b : Fin k → ChenDCSeed) :
+    chenFocalRoleEvent (packGhost (fun i => (b i).1)
+      (localMask (fun _ c => recordBitCode c < 44500) (fun i => (b i).2))) = chenFocalRoleEvent b := by
+  let B := localMask (fun _ c => recordBitCode c < 44500) (fun i => (b i).2)
+  let z := packGhost (fun i => (b i).1) B
+  funext f R
+  apply propext
+  unfold chenFocalRoleEvent
+  apply forall_congr'
+  intro i
+  have hc : roleC (recordLocalDCBlockEquiv.symm (z i, (false, fun _ => false, fun _ => false))) ↔
+      roleC (recordLocalDCBlockEquiv.symm (b i, (false, fun _ => false, fun _ => false))) := by
+    change recordBitCode (z i).2 < 44500 ↔ recordBitCode (b i).2 < 44500
+    simp [z, pack_code, B, localMask]
+  change recordRoleConstraint _ _ _ _ (recordLocalDCBlockEquiv.symm (z i, _)) ↔ _
+  unfold recordRoleConstraint
+  rw [hc]
+  rfl
+
+private theorem union_bits (V : Finset (Fin k)) (f : Finset (Fin k) → ℝ) :
+    bitsExpectation (fun _ => (tau : ℝ)) V (fun C =>
+      bitsExpectation (fun _ => (ghostRate : ℝ)) V (fun F => f (C ∪ F))) =
+    bitsExpectation (fun _ => (t : ℝ)) V f := by
+  induction V using Finset.induction_on generalizing f with
+  | empty => simp
+  | @insert e V he ih =>
+    have h := ih (fun A => f (insert e A))
+    simp only [bitsExpectation_insert _ V e he, insert_union, union_insert, insert_idem,
+      bitsExpectation_add, bitsExpectation_mul_left]
+    rw [ih f, h]
+    norm_num [ghostRate, tau, t]
+    <;> ring
+
+private theorem threshold_avg (m : ℕ) (hm : m ≤ 2 ^ 18) (f : Finset (Fin k) → ℝ) :
+    uniformAverage (fun c : Fin k → Fin 18 → Bool => f (localMask (fun _ b => recordBitCode b < m) c)) =
+      bitsExpectation (fun _ => (m : ℝ) / 2 ^ 18) univ f := by
+  refine (uniformAverage_localMask _ f).trans ?_
+  congr 1
+  funext i
+  exact threshold_frequency 18 m hm
+
+theorem ghost_average (f : ((Fin k → Fin 6) → Finset (Fin k) → Prop) → ℝ) :
+    uniformAverage (fun b : Fin k → ChenDCSeed => bitsExpectation (fun _ => (ghostRate : ℝ)) univ
+      (fun F => f (chenFocalRoleEvent (aug b F)))) =
+    uniformAverage (fun b : Fin k → ChenDCSeed => f (chenFocalRoleEvent b)) := by
+  let e := (Equiv.arrowProdEquivProdArrow (Fin k) (fun _ => Fin 8 → Bool) (fun _ => Fin 18 → Bool)).symm
+  rw [← uniformAverage_congr_equiv e, ← uniformAverage_congr_equiv e (fun b => f (chenFocalRoleEvent b)),
+    uniformAverage_prod_left', uniformAverage_prod_left']
+  apply congrArg uniformAverage
+  funext a
+  let g := fun B => f (chenFocalRoleEvent (packGhost a B))
+  let G := fun C => bitsExpectation (fun _ => (ghostRate : ℝ)) univ (fun F => g (C ∪ F))
+  refine (threshold_avg 80 (by norm_num) G).trans ?_
+  refine Eq.trans ?_ (b := uniformAverage (fun c : Fin k → Fin 18 → Bool =>
+    g (localMask (fun _ x => recordBitCode x < 44500) c))) ?_
+  · rw [threshold_avg 44500 (by norm_num) g]
+    simpa only [tau, t, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat, Nat.cast_ofNat] using union_bits univ g
+  · apply congrArg uniformAverage
+    funext c
+    exact congrArg f (pack_event (e (a,c)))
+
+theorem ghost_cover (P : Finset (Fin k)) :
+    bitsExpectation (fun _ => (ghostRate : ℝ)) univ (fun F => if P ⊆ F then 1 else 0) =
+      (ghostRate : ℝ) ^ P.card := by
+  rw [bitsExpectation_restrict _ univ P (subset_univ _) _ (by
+    intro S S' h
+    have he : P ⊆ S ↔ P ⊆ S' := ⟨fun H i hi => (h i hi).mp (H hi), fun H i hi => (h i hi).mpr (H hi)⟩
+    simp only [he])]
+  induction P using Finset.induction_on with
+  | empty => simp
+  | @insert e V he ih =>
+    rw [bitsExpectation_insert _ V e he, card_insert_of_notMem he, pow_succ']
+    have h0 : bitsExpectation (fun _ => (ghostRate : ℝ)) V
+        (fun F => if insert e V ⊆ F then 1 else 0) = 0 := by
+      refine Eq.trans ?_ (bitsExpectation_const (fun _ => (ghostRate : ℝ)) V 0)
+      apply bitsExpectation_congr
+      intro S hS
+      exact if_neg (fun h => he (hS (h (mem_insert_self ..))))
+    rw [h0, mul_zero, zero_add, ← ih]
+    congr 1
+    apply bitsExpectation_congr
+    intro S _
+    have hh : insert e V ⊆ insert e S ↔ V ⊆ S := by
+      refine ⟨fun h i hi => (mem_insert.mp (h (mem_insert_of_mem hi))).resolve_left ?_,
+        fun h => insert_subset_insert e h⟩
+      exact fun h => he (h ▸ hi)
+    simp [hh]
+
+end
+end TightCorner
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

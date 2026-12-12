@@ -9,7 +9,7 @@ open Set OAI.MatroidProphet OAI.MatroidProphet.Pivots
 
 /-- Chen's pointwise resource charge on a listed slice, multiplicity version.
 Every density choice in the pi-family `𝒮` of `chen_nominal_choice_first_stream`
-(at the fixed `κ = kappa = 165`) yields, via the generic focal certificate, a
+(at the fixed `κ = kappa = 378`) yields, via the generic focal certificate, a
 live pair `(r_S, R_S)` in the fixed family `Q`. All of these pairs share the
 same generator count `J = Σ d_j`, the same class-1 count `j₀` and the same
 class-5 count `z`, and there are at least `κ^J` distinct such pairs, so the
@@ -22,9 +22,8 @@ theorem chen_focal_resourceM {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     (o : {i // i ∉ U} → ChenDCSeed) (b : Fin U.card → ChenDCSeed)
     (D C T : ℕ → Set (Fin n)) (h : ℕ) (ε : Fin 2)
     (hD : D h ⊆ (recordDMask (chenFocalSeed s U o b) ∩ U : Finset (Fin n)))
-    (hC : C h ⊆ recordCMask (chenFocalSeed s U o b))
     (hAvoid : ∀ x ∈ Y, x ∈ recordDMask (chenFocalSeed s U o b) ∪
-        recordCMask (chenFocalSeed s U o b) → x ∈ D h ∪ C h)
+        recordCMask (chenFocalSeed s U o b) → x ∈ D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n)))
     (F : ℤ → Set (Fin n)) (L : ParityWindow (activation h) ε → Set (Fin n))
     (hF : guardedPath M hE kappa D C h = F)
     (hL : (fun b : ParityWindow (activation h) ε => lowerCompetition M hE kappa D C T b.val.val h) = L) :
@@ -35,7 +34,7 @@ theorem chen_focal_resourceM {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     let err := chenMultiplicityExcess Q (chenFocalRoleEvent b)
     let sigma := safeLayerStatistic M hE kappa D C T h (Y : Set (Fin n)) (D h) ε
     let j₀ := natRank M (nominalPath M hE kappa D C h a)
-    let z := nominalRankStatistic M hE kappa D C T h (Y : Set (Fin n)) (D h ∪ C h) ε
+    let z := nominalRankStatistic M hE kappa D C T h (Y : Set (Fin n)) (D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) ε
     (sigma : ℝ) + (j₀ : ℝ) / 4 ≤ (K : ℝ) * z + (mGen : ℝ) * ((D h).ncard / (kappa : ℝ)) + err := by
   classical
   intro a label Yloc Q err sigma j₀ z
@@ -63,8 +62,8 @@ theorem chen_focal_resourceM {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
           G ∩ (densityExpansion M hE kappa (D h) (P j) \
             densityExpansion M hE kappa (D h) (P (j - 1)))) ∧
       (∀ i ∈ chenRoleGenerators r, label i ∈ D h) ∧
-      (∀ i ∈ recordSixRoleAssignmentClass r 5, label i ∈ Y ∧ label i ∉ D h ∪ C h) ∧
-      (∀ i ∈ R, label i ∈ Y ∧ label i ∈ D h ∪ C h) ∧
+      (∀ i ∈ recordSixRoleAssignmentClass r 5, label i ∈ Y ∧ label i ∉ D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) ∧
+      (∀ i ∈ R, label i ∈ Y ∧ label i ∈ D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) ∧
       (recordSixRoleAssignmentClass r 1).card = j₀ ∧
       (recordSixRoleAssignmentClass r 5).card = z ∧
       sigma ≤ kappa * (recordSixRoleAssignmentClass r 5).card + R.card ∧
@@ -75,6 +74,7 @@ theorem chen_focal_resourceM {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       hX, hIndep0, hret⟩ := hchoices S hS
     letI : Fintype G := Fintype.ofFinite G
     have hcert := chen_focal_certificate M hE kappa D C T h U Y hYU hY hU (D h) Subset.rfl ε
+      (D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) subset_union_left
       Subtype.val Subtype.val_injective
       (by rintro _ ⟨i, rfl⟩; exact hGD i.property)
       (by
@@ -142,7 +142,7 @@ theorem chen_focal_resourceM {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
         (fun i hi => by
           rcases (hres S hS i hi).2 with hd | hc
           · exact Finset.mem_union_left _ (Finset.mem_inter.mp (hD hd)).1
-          · exact Finset.mem_union_right _ (hC hc))
+          · exact Finset.mem_union_right _ hc)
     exact hrole
   have hkey : ∀ q ∈ Pset, ∀ S (hS : S ∈ 𝒮), q = (r S hS, R S hS) →
       genCount q.1 = J ∧ (recordSixRoleAssignmentClass q.1 1).card = j₀ ∧

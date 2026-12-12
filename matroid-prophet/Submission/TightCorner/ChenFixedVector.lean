@@ -53,14 +53,16 @@ private theorem scaled_round_eq_phase (q : ℕ) (x : ℝ) :
   simp only [rounded, phaseRound, roundedWeight, level, he]
 
 private noncomputable def decodeMain {n : ℕ} (x : ChenMainDraw n) : MainMasks n :=
-  ⟨localMask (fun _ b => recordBitCode b < 193) x.1,
-    localMask (fun _ b => recordBitCode b < 93) x.2.1,
-    localMask (fun _ b => recordBitCode b < 46) x.2.2.1,
-    localMask (fun _ b => recordBitCode b < 46) x.2.2.2.1, x.2.2.2.2⟩
+  ⟨localMask (fun _ b => recordBitCode b < 173) x.1,
+    localMask (fun _ b => recordBitCode b < 143) x.2.1,
+    localMask (fun _ b => recordBitCode b < 80) x.2.2.1 \
+      localMask (fun _ b => recordBitCode b < 143) x.2.1,
+    localMask (fun _ b => recordBitCode b < 80) x.2.2.2.1 \
+      localMask (fun _ b => recordBitCode b < 143) x.2.1, x.2.2.2.2⟩
 
 private theorem masks_mainDraw {n : ℕ} (r : RecordSeed n) : masks r = decodeMain (mainDraw r) := by
   simp only [masks, decodeMain, mainDraw, recordHMask_local, recordDMask_local,
-    recordCMask_local, recordTMask_local]
+    liveC_local, liveT_local]
 
 private noncomputable def mainLower {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = Set.univ)
     (w : Weights n) (q : Fin phases) (x : ChenMainDraw n) : ℝ :=
@@ -166,7 +168,7 @@ private theorem scaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid 
     rw [uniformAverage_mul_left]
     simp_rw [← masks_mainDraw]
     have hf := record_mask_average (fun H D C T p =>
-      rankPayoff M hE (fun e => roundedLevel (B : ℝ) (w e / s)) ⟨H,D,C,T,p⟩)
+      rankPayoff M hE (fun e => roundedLevel (B : ℝ) (w e / s)) ⟨H,D,C \ D,T \ D,p⟩)
     exact congrArg (fun x => s * x) (by simpa only [level, masks, chenMainAverage,
       fairParityExpectation, h, Rat.cast_div, Rat.cast_ofNat] using hf)
   rw [hfactor]

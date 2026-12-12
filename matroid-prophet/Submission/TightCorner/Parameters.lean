@@ -18,18 +18,21 @@ namespace TightCorner
 
 open Finset
 
-def kappa : ℕ := 165
+def kappa : ℕ := 378
 def phases : ℕ := 33554432
-def rho : ℚ := 93 / 256
-def h : ℚ := 193 / 256
-def t : ℚ := 46 / 2 ^ 18
+def rho : ℚ := 143 / 256
+def h : ℚ := 173 / 256
+def t : ℚ := 44500 / 2 ^ 18
+def tau : ℚ := 80 / 2 ^ 18
+def boost : ℚ := 7900 / 262144
+def ghostRate : ℚ := (t - tau) / (1 - tau)
 def theta : ℚ := 536870991 / 536870912
-def mu : ℚ := 105 / 8
-def nu : ℚ := 113 / 8
-def u : ℚ := 29 / 24807
-def w : ℚ := 8 / 32261
-def v : ℚ := 25 / 15782
-def d : ℚ := 10122704427 / 10000000000
+def mu : ℚ := 247 / 8
+def nu : ℚ := 259 / 8
+def u : ℚ := 11548 / 10000000
+def w : ℚ := 1273 / 10000000
+def v : ℚ := 11 / 10000
+def d : ℚ := 45645 / 100000
 
 def K : ℚ := kappa + nu
 def B : ℚ := theta ^ phases
@@ -42,29 +45,29 @@ def alpha : ℚ := u - u ^ 2 / 2 + u ^ 3 / 3
 def cub (z : ℚ) : ℚ := z - z ^ 2 / 2 + z ^ 3 / 3
 def bY : ℚ := cub (((2 / 3) * u * (1 / p - 1) + w) / (1 + u)) + 2 * cub v
 def gamma : ℚ := rho / 4 - bY / d
-def a0 : ℚ := 1 / d
--- `65/8` is `mGen = mu - 5` (see `ChenResidualExcessM.mGen`, which imports this
+def a0 : ℚ := 7 / d
+-- `143/8` is `mGen = mu - 13` (see `ChenResidualExcessM.mGen`, which imports this
 -- file, so the literal is used here to avoid a cycle).  `epsilon_eq` in
 -- `ChenResidualExcessM` identifies `epsilon` with `mGen * rho / kappa + alpha / d`.
-def epsilon : ℚ := (65 / 8) * rho / kappa + alpha / d
-def loss (x : ℚ) : ℚ := epsilon + K * t / 2 + (K * t / 2 + K * rho / kappa) / (x - 1)
+def epsilon : ℚ := (143 / 8) * rho / kappa + alpha / d
+def loss (x : ℚ) : ℚ := epsilon + K * (1 - rho) * tau / 2 + (K * (1 - rho) * tau / 2 + K * rho / kappa) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
-def coeff (x : ℚ) : ℚ := (1 - t) * ((x - 1) / x) ^ 2 * t * slack x / (phases * (theta - 1) * K)
+def coeff (x : ℚ) : ℚ := (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x / (phases * (theta - 1) * K)
 
 def incumbent : ℚ := 165971304277649481670619 / 324956758716416046811841770291200
 def shea : ℚ := 4084754449786906742230661 / 8009094702029267287249256448000000
 
-theorem p_eq : p = 12193445 / 33554432 := by decide +kernel
+theorem p_eq : p = 21257546 / 33554432 := by decide +kernel
 
 /-- The exact local D/C avoidance probability is the complement of the scalar residual-cover
 probability `p`; this identifies the seed-law rates with the analytic tilt parameters. -/
 theorem record_avoid_rate_eq_one_sub_p :
-    (163 : ℚ) / 256 * (262098 / 262144) = 1 - p := by
+    (113 : ℚ) / 256 * (217644 / 262144) = 1 - p := by
   rw [p_eq]
   norm_num
 
 theorem record_cover_rate_eq_p :
-    1 - (163 : ℚ) / 256 * (262098 / 262144) = p := by
+    1 - (113 : ℚ) / 256 * (217644 / 262144) = p := by
   rw [record_avoid_rate_eq_one_sub_p]
   ring
 
@@ -138,45 +141,45 @@ theorem base_gt_13942120 : (13942120 / 100000 : ℚ) < B := by
 
 theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 13942120 / 100000 by norm_num) base_gt_13942120
 theorem phase_denominator : phases * (theta - 1) = 79 / 16 := by decide +kernel
-theorem generator_power : A ^ 8 * p ^ 105 < (u * v) ^ 8 := by decide +kernel
-theorem witness_power : (1 - p) ^ 8 * p ^ 113 < (w * v) ^ 8 := by decide +kernel
+theorem generator_power : A ^ 8 * p ^ 247 < (u * v) ^ 8 := by decide +kernel
+theorem witness_power : (1 - p) ^ 8 * p ^ 259 < (w * v) ^ 8 := by decide +kernel
 theorem decay_pos : 0 < d := by decide +kernel
 theorem decay_gt : 4 * bY / rho < d := by decide +kernel
 theorem gamma_pos : 0 < gamma := by decide +kernel
 theorem gamma_le : gamma ≤ rho / 4 := by decide +kernel
 theorem slack_139_pos : 0 < slack 139 := by decide +kernel
-theorem cancel_max_branch : (1 - t) * (gamma * kappa + a0) / K ≤ 1 / 4 := by decide +kernel
+theorem cancel_max_branch : (1 - boost) * (gamma * kappa + a0) / K ≤ 1 / 4 := by decide +kernel
 
 theorem parameter_domains :
     4 ≤ kappa ∧ 1 < theta ∧ 0 < phases ∧
     rho ∈ Set.Ioo 0 1 ∧ h ∈ Set.Ioo 0 1 ∧ t ∈ Set.Ioo 0 1 ∧
     u ∈ Set.Ioo 0 1 ∧ w ∈ Set.Ioo 0 1 ∧ v ∈ Set.Ioo 0 1 ∧
-    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 105 ∧ 8 * nu = 113 := by
+    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 247 ∧ 8 * nu = 259 := by
   change 4 ≤ kappa ∧ 1 < theta ∧ 0 < phases ∧
     (0 < rho ∧ rho < 1) ∧ (0 < h ∧ h < 1) ∧ (0 < t ∧ t < 1) ∧
     (0 < u ∧ u < 1) ∧ (0 < w ∧ w < 1) ∧ (0 < v ∧ v < 1) ∧
-    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 105 ∧ 8 * nu = 113
+    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 247 ∧ 8 * nu = 259
   decide +kernel
 
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
-    rho = 93 / 2 ^ 8 ∧ h = 193 / 2 ^ 8 ∧ t = 46 / 2 ^ 18 ∧ 1 - t = 262098 / 2 ^ 18 ∧
+    rho = 143 / 2 ^ 8 ∧ h = 173 / 2 ^ 8 ∧ t = 44500 / 2 ^ 18 ∧ 1 - t = 217644 / 2 ^ 18 ∧
     (8 + 8 + 2 * 18 + 1) * n + (25 + 1 + 1) = 53 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
 
-private theorem mass_pos : 0 < K * t / 2 + K * rho / kappa := by decide +kernel
+private theorem mass_pos : 0 < K * (1 - rho) * tau / 2 + K * rho / kappa := by decide +kernel
 private theorem one_sub_h_pos : 0 < 1 - h := by decide +kernel
 private theorem h_pos : 0 < h := by decide +kernel
 
 theorem slack_strictMono : StrictMonoOn slack (Set.Ioi 1) := by
   intro x hx y hy hxy
   have hx' : 0 < x - 1 := sub_pos.mpr hx
-  have hdiv : (K * t / 2 + K * rho / kappa) / (y - 1) < (K * t / 2 + K * rho / kappa) / (x - 1) :=
+  have hdiv : (K * (1 - rho) * tau / 2 + K * rho / kappa) / (y - 1) < (K * (1 - rho) * tau / 2 + K * rho / kappa) / (x - 1) :=
     div_lt_div_of_pos_left mass_pos hx' (sub_lt_sub_right hxy 1)
   have hl : loss y < loss x := by
     unfold loss
-    exact add_lt_add_right hdiv (epsilon + K * t / 2) |>.trans_le (by rw [add_comm])
+    exact add_lt_add_right hdiv (epsilon + K * (1 - rho) * tau / 2) |>.trans_le (by rw [add_comm])
   exact mul_lt_mul_of_pos_left (sub_lt_sub_left
     (div_lt_div_of_pos_right hl h_pos) gamma) one_sub_h_pos
 
@@ -197,8 +200,8 @@ theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 139) := by
   have hy1 : y ∈ Set.Ioi (1 : ℚ) := lt_trans hx1 hxy
   have hsx : 0 < slack x := slack_139_pos.trans_le
     (slack_strictMono.monotoneOn (by decide +kernel : (139 : ℚ) ∈ Set.Ioi 1) hx1 hx)
-  have hc : 0 < (1 - t) * t / (phases * (theta - 1) * K) := by decide +kernel
-  have he (z : ℚ) : coeff z = ((1 - t) * t / (phases * (theta - 1) * K)) *
+  have hc : 0 < (1 - boost) * boost / (phases * (theta - 1) * K) := by decide +kernel
+  have he (z : ℚ) : coeff z = ((1 - boost) * boost / (phases * (theta - 1) * K)) *
       (((z - 1) / z) ^ 2 * slack z) := by unfold coeff; ring
   rw [he, he]
   exact mul_lt_mul_of_pos_left

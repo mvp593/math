@@ -285,32 +285,38 @@ theorem fair_recordBitCode_threshold (k m : ℕ) (hm : m ≤ 2 ^ k) :
       ring
 
 noncomputable def recordHMask {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
-  Finset.univ.filter (fun e => recordBitCode (recordHBits r e) < 193)
+  Finset.univ.filter (fun e => recordBitCode (recordHBits r e) < 173)
 
 noncomputable def recordDMask {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
-  Finset.univ.filter (fun e => recordBitCode (recordDBits r e) < 93)
+  Finset.univ.filter (fun e => recordBitCode (recordDBits r e) < 143)
+
+noncomputable def liveC {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
+  Finset.univ.filter (fun e => recordBitCode (recordCBits r e) < 80)
+
+noncomputable def liveT {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
+  Finset.univ.filter (fun e => recordBitCode (recordTBits r e) < 80)
 
 noncomputable def recordCMask {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
-  Finset.univ.filter (fun e => recordBitCode (recordCBits r e) < 46)
+  Finset.univ.filter (fun e => recordBitCode (recordCBits r e) < 44500)
 
 noncomputable def recordTMask {n : ℕ} (r : RecordSeed n) : Finset (Fin n) :=
-  Finset.univ.filter (fun e => recordBitCode (recordTBits r e) < 46)
+  Finset.univ.filter (fun e => recordBitCode (recordTBits r e) < 44500)
 
 noncomputable def recordPhaseCode {n : ℕ} (r : RecordSeed n) : ℕ := recordBitCode r.2.1
 
 noncomputable def recordBranch {n : ℕ} (r : RecordSeed n) : Bool :=
-  recordBitCode r.2.2.1 < 46
+  recordBitCode r.2.2.1 < 44500
 
 theorem record_h_block_count :
-    (Finset.univ.filter (fun b : Fin 8 → Bool => recordBitCode b < 193)).card = 193 := by
-  exact recordBitCode_lt_card 8 193 (by norm_num)
+    (Finset.univ.filter (fun b : Fin 8 → Bool => recordBitCode b < 173)).card = 173 := by
+  exact recordBitCode_lt_card 8 173 (by norm_num)
 
 theorem fair_h_block_probability :
     bitsExpectation (fun _ : Fin 8 => (1 / 2 : ℝ)) Finset.univ
-      (fun S => if recordBitCode (recordBitsOfSet S) < 193 then 1 else 0) =
-        (193 : ℝ) / 256 := by
+      (fun S => if recordBitCode (recordBitsOfSet S) < 173 then 1 else 0) =
+        (173 : ℝ) / 256 := by
   rw [fair_bitBlock_event_probability 8
-    (fun b : Fin 8 → Bool => recordBitCode b < 193)]
+    (fun b : Fin 8 → Bool => recordBitCode b < 173)]
   rw [record_h_block_count]
   norm_num
 
@@ -500,31 +506,31 @@ theorem record_shared_phase_threshold_frequency (m : ℕ) (hm : m ≤ 2 ^ 25) :
     (γ := (Fin 1 → Bool) × Bool) (Equiv.refl RecordSharedSeed) m hm
 
 theorem record_d_block_count :
-    (Finset.univ.filter (fun b : Fin 8 → Bool => recordBitCode b < 93)).card = 93 := by
-  exact recordBitCode_lt_card 8 93 (by norm_num)
+    (Finset.univ.filter (fun b : Fin 8 → Bool => recordBitCode b < 143)).card = 143 := by
+  exact recordBitCode_lt_card 8 143 (by norm_num)
 
 /-- The D threshold expressed through the joint D/C coordinate decomposition. -/
 theorem record_local_d_dc_threshold_probability :
     (Fintype.card {r : RecordLocalSeed //
-      recordBitCode (recordLocalDCTranspose r).1 < 93} : ℝ) /
-      (Fintype.card RecordLocalSeed : ℝ) = (93 : ℝ) / 256 := by
-  rw [recordLocal_transposed_threshold_probability recordLocalDCTranspose 93 (by norm_num)]
+      recordBitCode (recordLocalDCTranspose r).1 < 143} : ℝ) /
+      (Fintype.card RecordLocalSeed : ℝ) = (143 : ℝ) / 256 := by
+  rw [recordLocal_transposed_threshold_probability recordLocalDCTranspose 143 (by norm_num)]
   norm_num
 
 theorem record_local_d_threshold_probability :
-    (Fintype.card {r : RecordLocalSeed // recordBitCode (recordLocalDTranspose r).1 < 93} : ℝ) /
-      (Fintype.card RecordLocalSeed : ℝ) = (93 : ℝ) / 256 := by
-  convert recordLocal_transposed_threshold_probability recordLocalDTranspose 93 (by norm_num) using 1 <;> norm_num
+    (Fintype.card {r : RecordLocalSeed // recordBitCode (recordLocalDTranspose r).1 < 143} : ℝ) /
+      (Fintype.card RecordLocalSeed : ℝ) = (143 : ℝ) / 256 := by
+  convert recordLocal_transposed_threshold_probability recordLocalDTranspose 143 (by norm_num) using 1 <;> norm_num
 
 theorem record_seed_first_local_d_threshold_probability (n : ℕ) :
     (Fintype.card {r : RecordSeed (n + 1) //
-      recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n r).1).1 < 93} : ℝ) /
-        (Fintype.card (RecordSeed (n + 1)) : ℝ) = (93 : ℝ) / 256 := by
+      recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n r).1).1 < 143} : ℝ) /
+        (Fintype.card (RecordSeed (n + 1)) : ℝ) = (143 : ℝ) / 256 := by
   classical
   let p : RecordLocalSeed → Prop := fun r =>
-    recordBitCode (recordLocalDTranspose r).1 < 93
+    recordBitCode (recordLocalDTranspose r).1 < 143
   change (Fintype.card {r : RecordSeed (n + 1) // p (recordSeedFirstLocalEquiv n r).1} : ℝ) /
-      (Fintype.card (RecordSeed (n + 1)) : ℝ) = (93 : ℝ) / 256
+      (Fintype.card (RecordSeed (n + 1)) : ℝ) = (143 : ℝ) / 256
   have hnum : Fintype.card {r : RecordSeed (n + 1) // p (recordSeedFirstLocalEquiv n r).1} =
       Fintype.card {x : RecordLocalSeed × RecordSeed n // p x.1} :=
     Fintype.card_congr ((recordSeedFirstLocalEquiv n).subtypeEquiv (fun _ => Iff.rfl))
@@ -548,90 +554,90 @@ theorem record_seed_first_local_d_threshold_probability (n : ℕ) :
       have hB : (B : ℝ) ≠ 0 := hn
       field_simp [hB]
       <;> ring
-    _ = (93 : ℝ) / 256 := by
+    _ = (143 : ℝ) / 256 := by
       simpa only [p] using record_local_d_threshold_probability
 
 theorem record_c_block_count :
-    (Finset.univ.filter (fun b : Fin 18 → Bool => recordBitCode b < 46)).card = 46 := by
-  exact recordBitCode_lt_card 18 46 (by norm_num)
+    (Finset.univ.filter (fun b : Fin 18 → Bool => recordBitCode b < 44500)).card = 44500 := by
+  exact recordBitCode_lt_card 18 44500 (by norm_num)
 
 theorem record_t_block_count :
-    (Finset.univ.filter (fun b : Fin 18 → Bool => recordBitCode b < 46)).card = 46 := by
-  exact recordBitCode_lt_card 18 46 (by norm_num)
+    (Finset.univ.filter (fun b : Fin 18 → Bool => recordBitCode b < 44500)).card = 44500 := by
+  exact recordBitCode_lt_card 18 44500 (by norm_num)
 
 theorem record_branch_block_count :
-    (Finset.univ.filter (fun b : Fin 18 → Bool => recordBitCode b < 46)).card = 46 := by
-  exact recordBitCode_lt_card 18 46 (by norm_num)
+    (Finset.univ.filter (fun b : Fin 18 → Bool => recordBitCode b < 44500)).card = 44500 := by
+  exact recordBitCode_lt_card 18 44500 (by norm_num)
 
 theorem record_local_c_threshold_probability :
-    (Fintype.card {r : RecordLocalSeed // recordBitCode (recordLocalCTranspose r).1 < 46} : ℝ) /
-      (Fintype.card RecordLocalSeed : ℝ) = (46 : ℝ) / 262144 := by
-  convert recordLocal_transposed_threshold_probability recordLocalCTranspose 46 (by norm_num)
+    (Fintype.card {r : RecordLocalSeed // recordBitCode (recordLocalCTranspose r).1 < 44500} : ℝ) /
+      (Fintype.card RecordLocalSeed : ℝ) = (44500 : ℝ) / 262144 := by
+  convert recordLocal_transposed_threshold_probability recordLocalCTranspose 44500 (by norm_num)
     using 1 <;> norm_num
 
 theorem record_local_t_threshold_probability :
-    (Fintype.card {r : RecordLocalSeed // recordBitCode (recordLocalTTranspose r).1 < 46} : ℝ) /
-      (Fintype.card RecordLocalSeed : ℝ) = (46 : ℝ) / 262144 := by
-  convert recordLocal_transposed_threshold_probability recordLocalTTranspose 46 (by norm_num)
+    (Fintype.card {r : RecordLocalSeed // recordBitCode (recordLocalTTranspose r).1 < 44500} : ℝ) /
+      (Fintype.card RecordLocalSeed : ℝ) = (44500 : ℝ) / 262144 := by
+  convert recordLocal_transposed_threshold_probability recordLocalTTranspose 44500 (by norm_num)
     using 1 <;> norm_num
 
 theorem record_local_d_c_joint_probability :
     (Fintype.card {r : RecordLocalSeed //
-      recordBitCode (recordLocalDCTranspose r).1 < 93 ∧
-        recordBitCode (recordLocalDCTranspose r).2.1 < 46} : ℝ) /
+      recordBitCode (recordLocalDCTranspose r).1 < 143 ∧
+        recordBitCode (recordLocalDCTranspose r).2.1 < 44500} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        ((93 : ℝ) / 256) * ((46 : ℝ) / 262144) := by
-  convert recordLocal_two_transposed_threshold_probability recordLocalDCTranspose 93 46
+        ((143 : ℝ) / 256) * ((44500 : ℝ) / 262144) := by
+  convert recordLocal_two_transposed_threshold_probability recordLocalDCTranspose 143 44500
       (by norm_num) (by norm_num) using 1 <;> norm_num
 
 /-- The two independent 18-bit C/T coordinates have the exact joint threshold frequency.
 This is the local event needed when classifying both sampled-stream witness masks together. -/
 theorem record_local_c_t_joint_probability :
     (Fintype.card {r : RecordLocalSeed //
-      recordBitCode (recordLocalCTTranspose r).1 < 46 ∧
-        recordBitCode (recordLocalCTTranspose r).2.1 < 46} : ℝ) /
+      recordBitCode (recordLocalCTTranspose r).1 < 44500 ∧
+        recordBitCode (recordLocalCTTranspose r).2.1 < 44500} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        ((46 : ℝ) / 262144) * ((46 : ℝ) / 262144) := by
-  convert recordLocal_two_transposed_threshold_probability recordLocalCTTranspose 46 46
+        ((44500 : ℝ) / 262144) * ((44500 : ℝ) / 262144) := by
+  convert recordLocal_two_transposed_threshold_probability recordLocalCTTranspose 44500 44500
       (by norm_num) (by norm_num) using 1 <;> norm_num
 
 /-- Exact probability that the D and C codes both fall in their upper tails. -/
 theorem record_local_d_c_upper_tail_probability :
     (Fintype.card {r : RecordLocalSeed //
-      93 ≤ recordBitCode (recordLocalDCTranspose r).1 ∧
-      46 ≤ recordBitCode (recordLocalDCTranspose r).2.1} : ℝ) /
+      143 ≤ recordBitCode (recordLocalDCTranspose r).1 ∧
+      44500 ≤ recordBitCode (recordLocalDCTranspose r).2.1} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        ((163 : ℝ) / 256) * ((262098 : ℝ) / 262144) := by
-  have hD : Fintype.card {b : Fin 8 → Bool // 93 ≤ recordBitCode b} = 163 := by
+        ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) := by
+  have hD : Fintype.card {b : Fin 8 → Bool // 143 ≤ recordBitCode b} = 113 := by
     rw [Fintype.card_subtype]
-    simpa using recordBitCode_ge_card 8 93 (by norm_num)
-  have hC : Fintype.card {b : Fin 18 → Bool // 46 ≤ recordBitCode b} = 262098 := by
+    simpa using recordBitCode_ge_card 8 143 (by norm_num)
+  have hC : Fintype.card {b : Fin 18 → Bool // 44500 ≤ recordBitCode b} = 217644 := by
     rw [Fintype.card_subtype]
-    simpa using recordBitCode_ge_card 18 46 (by norm_num)
+    simpa using recordBitCode_ge_card 18 44500 (by norm_num)
   convert recordLocal_two_transposed_event_probability recordLocalDCTranspose
-      (fun b => 93 ≤ recordBitCode b) (fun b => 46 ≤ recordBitCode b)
-      163 262098 hD hC using 1 <;> norm_num [recordLocalDCTranspose]
+      (fun b => 143 ≤ recordBitCode b) (fun b => 44500 ≤ recordBitCode b)
+      113 217644 hD hC using 1 <;> norm_num [recordLocalDCTranspose]
 
 /-- The exact probability of avoiding both local masks, stated in the predicate form used by
 role assignments. -/
 theorem record_local_d_c_avoid_probability :
     (Fintype.card {r : RecordLocalSeed //
-      ¬ recordBitCode (recordLocalDCTranspose r).1 < 93 ∧
-      ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 46} : ℝ) /
+      ¬ recordBitCode (recordLocalDCTranspose r).1 < 143 ∧
+      ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 44500} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        ((163 : ℝ) / 256) * ((262098 : ℝ) / 262144) := by
+        ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) := by
   convert record_local_d_c_upper_tail_probability using 1 <;>
     simp only [Nat.not_lt]
 
 /-- The D threshold under its individual transpose has the same count as the joint view. -/
 theorem record_local_d_role_probability :
     (Fintype.card {r : RecordLocalSeed //
-      recordBitCode (recordLocalDTranspose r).1 < 93} : ℝ) /
-      (Fintype.card RecordLocalSeed : ℝ) = (93 : ℝ) / 256 := by
+      recordBitCode (recordLocalDTranspose r).1 < 143} : ℝ) /
+      (Fintype.card RecordLocalSeed : ℝ) = (143 : ℝ) / 256 := by
   have he : Fintype.card {r : RecordLocalSeed //
-      recordBitCode (recordLocalDTranspose r).1 < 93} =
+      recordBitCode (recordLocalDTranspose r).1 < 143} =
       Fintype.card {r : RecordLocalSeed //
-        recordBitCode (recordLocalDCTranspose r).1 < 93} := by
+        recordBitCode (recordLocalDCTranspose r).1 < 143} := by
     apply Fintype.card_congr
     exact Equiv.subtypeEquiv (Equiv.refl RecordLocalSeed) (fun _ => Iff.rfl)
   rw [he]
@@ -641,16 +647,16 @@ theorem record_local_d_role_probability :
 joint transpose. This transports the avoidance count to the role predicates used downstream. -/
 theorem record_local_d_c_role_avoid_probability :
     (Fintype.card {r : RecordLocalSeed //
-      ¬ recordBitCode (recordLocalDTranspose r).1 < 93 ∧
-      ¬ recordBitCode (recordLocalCTranspose r).1 < 46} : ℝ) /
+      ¬ recordBitCode (recordLocalDTranspose r).1 < 143 ∧
+      ¬ recordBitCode (recordLocalCTranspose r).1 < 44500} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        ((163 : ℝ) / 256) * ((262098 : ℝ) / 262144) := by
+        ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) := by
   have he : Fintype.card {r : RecordLocalSeed //
-      ¬ recordBitCode (recordLocalDTranspose r).1 < 93 ∧
-      ¬ recordBitCode (recordLocalCTranspose r).1 < 46} =
+      ¬ recordBitCode (recordLocalDTranspose r).1 < 143 ∧
+      ¬ recordBitCode (recordLocalCTranspose r).1 < 44500} =
       Fintype.card {r : RecordLocalSeed //
-        ¬ recordBitCode (recordLocalDCTranspose r).1 < 93 ∧
-        ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 46} := by
+        ¬ recordBitCode (recordLocalDCTranspose r).1 < 143 ∧
+        ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 44500} := by
     apply Fintype.card_congr
     exact Equiv.subtypeEquiv (Equiv.refl RecordLocalSeed) (fun _ => Iff.rfl)
   rw [he]
@@ -674,28 +680,28 @@ private theorem finite_complement_frequency {α : Type*} [Fintype α] [Nonempty 
 /-- Complementary residual-cover frequency for the individual D/C role transposes. -/
 theorem record_local_d_c_role_cover_probability :
     (Fintype.card {r : RecordLocalSeed // ¬ (
-      ¬ recordBitCode (recordLocalDTranspose r).1 < 93 ∧
-      ¬ recordBitCode (recordLocalCTranspose r).1 < 46)} : ℝ) /
+      ¬ recordBitCode (recordLocalDTranspose r).1 < 143 ∧
+      ¬ recordBitCode (recordLocalCTranspose r).1 < 44500)} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        1 - ((163 : ℝ) / 256) * ((262098 : ℝ) / 262144) := by
+        1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) := by
   have h := finite_complement_frequency
     (fun r : RecordLocalSeed =>
-      ¬ recordBitCode (recordLocalDTranspose r).1 < 93 ∧
-      ¬ recordBitCode (recordLocalCTranspose r).1 < 46)
+      ¬ recordBitCode (recordLocalDTranspose r).1 < 143 ∧
+      ¬ recordBitCode (recordLocalCTranspose r).1 < 44500)
   rw [record_local_d_c_role_avoid_probability] at h
   exact h
 
 /-- Exact probability of the residual condition, expressed as failure to avoid both masks. -/
 theorem record_local_d_c_cover_probability :
     (Fintype.card {r : RecordLocalSeed // ¬ (
-      ¬ recordBitCode (recordLocalDCTranspose r).1 < 93 ∧
-      ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 46)} : ℝ) /
+      ¬ recordBitCode (recordLocalDCTranspose r).1 < 143 ∧
+      ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 44500)} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        1 - ((163 : ℝ) / 256) * ((262098 : ℝ) / 262144) := by
+        1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) := by
   have h := finite_complement_frequency
     (fun r : RecordLocalSeed =>
-      ¬ recordBitCode (recordLocalDCTranspose r).1 < 93 ∧
-      ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 46)
+      ¬ recordBitCode (recordLocalDCTranspose r).1 < 143 ∧
+      ¬ recordBitCode (recordLocalDCTranspose r).2.1 < 44500)
   rw [record_local_d_c_avoid_probability] at h
   exact h
 
@@ -1167,23 +1173,23 @@ theorem recordFairSeed_first_local_event_probability (n : ℕ)
 
 theorem recordFairSeed_first_local_d_event_probability (n : ℕ) :
     (∫ r, if recordBitCode
-        (recordLocalDTranspose (recordSeedFirstLocalEquiv n (recordSeedEquiv (n + 1) r)).1).1 < 93
-      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (93 : ℝ) / 256 := by
+        (recordLocalDTranspose (recordSeedFirstLocalEquiv n (recordSeedEquiv (n + 1) r)).1).1 < 143
+      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (143 : ℝ) / 256 := by
   rw [recordFairSeed_integral_uniform_layout (n + 1)
     (fun x : RecordSeed (n + 1) =>
-      if recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n x).1).1 < 93
+      if recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n x).1).1 < 143
       then (1 : ℝ) else 0)]
   calc
     (∑ x : RecordSeed (n + 1),
-        if recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n x).1).1 < 93
+        if recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n x).1).1 < 143
         then (1 : ℝ) else 0) /
         (Fintype.card (RecordSeed (n + 1)) : ℝ) =
       (Fintype.card {x : RecordSeed (n + 1) //
-        recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n x).1).1 < 93} : ℝ) /
+        recordBitCode (recordLocalDTranspose (recordSeedFirstLocalEquiv n x).1).1 < 143} : ℝ) /
         (Fintype.card (RecordSeed (n + 1)) : ℝ) := by
           congr 1
           simp [Fintype.card_subtype]
-    _ = (93 : ℝ) / 256 := record_seed_first_local_d_threshold_probability n
+    _ = (143 : ℝ) / 256 := record_seed_first_local_d_threshold_probability n
 
 /-- Every coordinate of the fair seed has the same marginal for any predicate on its local bits. -/
 theorem recordFairSeed_each_local_event_probability (n : ℕ)
@@ -1214,25 +1220,25 @@ theorem recordFairSeed_each_local_event_probability (n : ℕ)
 
 theorem recordFairSeed_each_local_d_event_probability (n : ℕ)
     (e : Fin (n + 1)) :
-    (∫ r, if recordBitCode (recordDBits (recordSeedEquiv (n + 1) r) e) < 93
-      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (93 : ℝ) / 256 := by
+    (∫ r, if recordBitCode (recordDBits (recordSeedEquiv (n + 1) r) e) < 143
+      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (143 : ℝ) / 256 := by
   let σ : Fin (n + 1) ≃ Fin (n + 1) := Equiv.swap 0 e
   let ρ := recordSeedReindexEquiv (n + 1) σ
   let f : RecordSeed (n + 1) → ℝ := fun x =>
-    if recordBitCode (recordDBits x 0) < 93 then 1 else 0
+    if recordBitCode (recordDBits x 0) < 143 then 1 else 0
   have hcoord (x : RecordSeed (n + 1)) :
-      recordBitCode (recordDBits (ρ x) 0) < 93 ↔
-        recordBitCode (recordDBits x e) < 93 := by
+      recordBitCode (recordDBits (ρ x) 0) < 143 ↔
+        recordBitCode (recordDBits x e) < 143 := by
     simp [ρ, recordSeedReindexEquiv, recordDBits, σ, Equiv.swap_apply_left]
   rw [recordFairSeed_integral_uniform_layout (n + 1)
     (fun x : RecordSeed (n + 1) =>
-      if recordBitCode (recordDBits x e) < 93 then (1 : ℝ) else 0)]
+      if recordBitCode (recordDBits x e) < 143 then (1 : ℝ) else 0)]
   change (∑ x : RecordSeed (n + 1),
-      if recordBitCode (recordDBits x e) < 93 then (1 : ℝ) else 0) /
-      (Fintype.card (RecordSeed (n + 1)) : ℝ) = (93 : ℝ) / 256
+      if recordBitCode (recordDBits x e) < 143 then (1 : ℝ) else 0) /
+      (Fintype.card (RecordSeed (n + 1)) : ℝ) = (143 : ℝ) / 256
   have hsum :
       (∑ x : RecordSeed (n + 1),
-        if recordBitCode (recordDBits x e) < 93 then (1 : ℝ) else 0) =
+        if recordBitCode (recordDBits x e) < 143 then (1 : ℝ) else 0) =
       ∑ x : RecordSeed (n + 1), f (ρ x) := by
     apply Finset.sum_congr rfl
     intro x hx
@@ -1243,60 +1249,60 @@ theorem recordFairSeed_each_local_d_event_probability (n : ℕ)
   exact hfirst
 
 theorem recordFairSeed_each_local_c_threshold_probability (n : ℕ) (e : Fin (n + 1)) :
-    (∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46
-      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (46 : ℝ) / 262144 := by
+    (∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 44500
+      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (44500 : ℝ) / 262144 := by
   exact recordFairSeed_each_local_event_probability n e
-    (fun r => recordBitCode (recordLocalCTranspose r).1 < 46)
-    ((46 : ℝ) / 262144) record_local_c_threshold_probability
+    (fun r => recordBitCode (recordLocalCTranspose r).1 < 44500)
+    ((44500 : ℝ) / 262144) record_local_c_threshold_probability
 
 theorem recordFairSeed_each_local_t_threshold_probability (n : ℕ) (e : Fin (n + 1)) :
-    (∫ r, if recordBitCode (recordTBits (recordSeedEquiv (n + 1) r) e) < 46
-      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (46 : ℝ) / 262144 := by
+    (∫ r, if recordBitCode (recordTBits (recordSeedEquiv (n + 1) r) e) < 44500
+      then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) = (44500 : ℝ) / 262144 := by
   exact recordFairSeed_each_local_event_probability n e
-    (fun r => recordBitCode (recordLocalTTranspose r).1 < 46)
-    ((46 : ℝ) / 262144) record_local_t_threshold_probability
+    (fun r => recordBitCode (recordLocalTTranspose r).1 < 44500)
+    ((44500 : ℝ) / 262144) record_local_t_threshold_probability
 
 theorem recordFairSeed_each_local_d_c_joint_probability (n : ℕ) (e : Fin (n + 1)) :
-    (∫ r, if recordBitCode (recordDBits (recordSeedEquiv (n + 1) r) e) < 93 ∧
-      recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46
+    (∫ r, if recordBitCode (recordDBits (recordSeedEquiv (n + 1) r) e) < 143 ∧
+      recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 44500
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) =
-        ((93 : ℝ) / 256) * ((46 : ℝ) / 262144) := by
+        ((143 : ℝ) / 256) * ((44500 : ℝ) / 262144) := by
   exact recordFairSeed_each_local_event_probability n e
-    (fun r => recordBitCode (recordLocalDCTranspose r).1 < 93 ∧
-      recordBitCode (recordLocalDCTranspose r).2.1 < 46)
-    (((93 : ℝ) / 256) * ((46 : ℝ) / 262144)) record_local_d_c_joint_probability
+    (fun r => recordBitCode (recordLocalDCTranspose r).1 < 143 ∧
+      recordBitCode (recordLocalDCTranspose r).2.1 < 44500)
+    (((143 : ℝ) / 256) * ((44500 : ℝ) / 262144)) record_local_d_c_joint_probability
 
 theorem recordFairSeed_each_local_c_t_joint_probability (n : ℕ) (e : Fin (n + 1)) :
-    (∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 46 ∧
-      recordBitCode (recordTBits (recordSeedEquiv (n + 1) r) e) < 46
+    (∫ r, if recordBitCode (recordCBits (recordSeedEquiv (n + 1) r) e) < 44500 ∧
+      recordBitCode (recordTBits (recordSeedEquiv (n + 1) r) e) < 44500
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure (n + 1)) =
-        ((46 : ℝ) / 262144) * ((46 : ℝ) / 262144) := by
+        ((44500 : ℝ) / 262144) * ((44500 : ℝ) / 262144) := by
   exact recordFairSeed_each_local_event_probability n e
-    (fun r => recordBitCode (recordLocalCTTranspose r).1 < 46 ∧
-      recordBitCode (recordLocalCTTranspose r).2.1 < 46)
-    (((46 : ℝ) / 262144) * ((46 : ℝ) / 262144)) record_local_c_t_joint_probability
+    (fun r => recordBitCode (recordLocalCTTranspose r).1 < 44500 ∧
+      recordBitCode (recordLocalCTTranspose r).2.1 < 44500)
+    (((44500 : ℝ) / 262144) * ((44500 : ℝ) / 262144)) record_local_c_t_joint_probability
 
 theorem recordFairSeed_all_local_c_t_joint_probability (n : ℕ) :
-    (∫ r, if (∀ e, recordBitCode (recordCBits (recordSeedEquiv n r) e) < 46 ∧
-        recordBitCode (recordTBits (recordSeedEquiv n r) e) < 46)
+    (∫ r, if (∀ e, recordBitCode (recordCBits (recordSeedEquiv n r) e) < 44500 ∧
+        recordBitCode (recordTBits (recordSeedEquiv n r) e) < 44500)
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-        (((46 : ℝ) / 262144) * ((46 : ℝ) / 262144)) ^ n := by
+        (((44500 : ℝ) / 262144) * ((44500 : ℝ) / 262144)) ^ n := by
   exact recordFairSeed_all_local_predicate_probability n
     (fun x : RecordLocalSeed =>
-      recordBitCode (recordLocalCTTranspose x).1 < 46 ∧
-      recordBitCode (recordLocalCTTranspose x).2.1 < 46)
-    (((46 : ℝ) / 262144) * ((46 : ℝ) / 262144))
+      recordBitCode (recordLocalCTTranspose x).1 < 44500 ∧
+      recordBitCode (recordLocalCTTranspose x).2.1 < 44500)
+    (((44500 : ℝ) / 262144) * ((44500 : ℝ) / 262144))
     record_local_c_t_joint_probability
 
 theorem recordFairSeed_all_local_d_c_joint_probability (n : ℕ) :
-    (∫ r, if (∀ e, recordBitCode (recordDBits (recordSeedEquiv n r) e) < 93 ∧
-      recordBitCode (recordCBits (recordSeedEquiv n r) e) < 46)
+    (∫ r, if (∀ e, recordBitCode (recordDBits (recordSeedEquiv n r) e) < 143 ∧
+      recordBitCode (recordCBits (recordSeedEquiv n r) e) < 44500)
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-        (((93 : ℝ) / 256) * ((46 : ℝ) / 262144)) ^ n := by
+        (((143 : ℝ) / 256) * ((44500 : ℝ) / 262144)) ^ n := by
   exact recordFairSeed_all_local_predicate_probability n
-    (fun r => recordBitCode (recordLocalDCTranspose r).1 < 93 ∧
-      recordBitCode (recordLocalDCTranspose r).2.1 < 46)
-    (((93 : ℝ) / 256) * ((46 : ℝ) / 262144)) record_local_d_c_joint_probability
+    (fun r => recordBitCode (recordLocalDCTranspose r).1 < 143 ∧
+      recordBitCode (recordLocalDCTranspose r).2.1 < 44500)
+    (((143 : ℝ) / 256) * ((44500 : ℝ) / 262144)) record_local_d_c_joint_probability
 
 end TightCorner
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

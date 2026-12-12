@@ -15,8 +15,11 @@ namespace ChenPolicy
 
 variable {n : ℕ}
 
+/-- Suppress both guards and competitors on already sacrificed density labels.
+Conditional on D the two draws still have identical coordinate rates. -/
 noncomputable def masks (r : RecordSeed n) : MainMasks n :=
-  ⟨recordHMask r, recordDMask r, recordCMask r, recordTMask r, recordParityBit r⟩
+  ⟨recordHMask r, recordDMask r, liveC r \ recordDMask r,
+    liveT r \ recordDMask r, recordParityBit r⟩
 
 def maxMask (r : RecordSeed n) : Finset (Fin n) :=
   Finset.univ.filter (fun e => recordMaxBit r e = true)
