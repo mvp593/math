@@ -1,5 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.ThreeSum.LightPolynomialQuotientCheck
+import Mathlib.Tactic.ClearExcept
 
 namespace ThreeSum.LightExtensionQuotientPredicate
 open Light
@@ -112,7 +113,7 @@ theorem Procs.meets {main ctx u v : ℕ} (S : Procs P main) (C : Layout)
   have hpWord : (C.p : ℤ)≤lim.word := by unfold LightCoefficientDecode.word at hwR; omega
   have hdWord : (C.dim : ℤ)≤lim.word := by unfold LightCoefficientDecode.word at hwH; omega
   have htwo : (2 : ℤ)≤lim.word := by unfold word at hword; omega
-  have headerAddress (i : ℕ) : ((ctx : ℤ)+(i : ℤ)).toNat=ctx+i := by omega
+  have headerFits : ctx + 10 ≤ lim.space := by omega
   have ha0 : ((ctx : ℤ)+0).toNat=ctx+0 := by omega
   have ha1 : ((ctx : ℤ)+1).toNat=ctx+1 := by omega
   have ha2 : ((ctx : ℤ)+2).toNat=ctx+2 := by omega
@@ -125,12 +126,18 @@ theorem Procs.meets {main ctx u v : ℕ} (S : Procs P main) (C : Layout)
   have ha9 : ((ctx : ℤ)+9).toNat=ctx+9 := by omega
   apply Meets.of_body S.mainBody
   unfold body time
-  light_call (LightCoefficientDecode.meets (d := depth+1) (W := C.dim) (p := C.p) (k := u)
+  have callSpec2 := (LightCoefficientDecode.meets (d := depth+1) (W := C.dim) (p := C.p) (k := u)
     (powers := C.powers) (start := 0) (stride := 1) (dst := C.h) (n := C.dim)
     S.decodeBody S.digitBody S.divideBody hw (by omega) (by omega) (by omega) (by omega)
     (Or.inl (by omega)) hwH (by intro i hi; omega) (fun e he => hpowRead e (by omega)))
-    using get,headerAddress,ha0,ha1,ha2,ha3,ha4,ha5,ha6,ha7,ha8,ha9,h0,h1,h2,h6,LightCoefficientDecode.time,LightPolynomialQuotientCheck.time
-    with z₁ μ₁ ⟨hValues,keep₁⟩
+  light_head
+  refine Ends.callToThen callSpec2 ?_ ?_ ?_ ?_
+  on_goal -1 => light_time [get]
+  on_goal -1 => omega
+  on_goal -1 =>
+    simp [Limits.Addr, abs_le, -abs_mul, get,ha0,ha1,ha2,ha6,h0,h1,h2,h6] <;>
+      (clear * - headerFits hw h2d hdWord) <;> (repeat' apply And.intro) <;> omega
+  on_goal -1 => (rintro z₁ μ₁ ⟨hValues,keep₁⟩; try light_skip)
   have keepH : Kept μ μ₁ C.h := fun a ha => keep₁ a (Or.inl ha)
   have H₁ := header_kept H hctx keepH
   have hh0 := H₁ 0 (by simp [header])
@@ -140,12 +147,18 @@ theorem Procs.meets {main ctx u v : ℕ} (S : Procs P main) (C : Layout)
   simp only [header,List.getElem_cons_zero,List.getElem_cons_succ,Nat.add_zero] at hh0 hh1 hh2 hh7
   have pow₁ (e : ℕ) (he : e≤2*C.dim) : μ₁ (C.powers+e)=((C.p^e : ℕ) : ℤ) :=
     (keepH _ (by omega)).trans (hpowRead e he)
-  light_call (LightCoefficientDecode.meets (d := depth+1) (W := 2*C.dim) (p := C.p) (k := v)
+  have callSpec1 := (LightCoefficientDecode.meets (d := depth+1) (W := 2*C.dim) (p := C.p) (k := v)
     (powers := C.powers) (start := 0) (stride := 1) (dst := C.remainder) (n := 2*C.dim)
     S.decodeBody S.digitBody S.divideBody hw (by omega) (by omega) (by omega) (by omega)
     (Or.inl (by omega)) hwR (by intro i hi; omega) pow₁)
-    using get,headerAddress,ha0,ha1,ha2,ha3,ha4,ha5,ha6,ha7,ha8,ha9,hh0,hh1,hh2,hh7,LightCoefficientDecode.time,LightPolynomialQuotientCheck.time
-    with z₂ μ₂ ⟨rValues,keep₂⟩
+  light_head
+  refine Ends.callToThen callSpec1 ?_ ?_ ?_ ?_
+  on_goal -1 => light_time [get]
+  on_goal -1 => omega
+  on_goal -1 =>
+    simp [Limits.Addr, abs_le, -abs_mul, get,ha0,ha1,ha2,ha7,hh0,hh1,hh2,hh7] <;>
+      (clear * - headerFits hw h2d hdWord) <;> (repeat' apply And.intro) <;> omega
+  on_goal -1 => (rintro z₂ μ₂ ⟨rValues,keep₂⟩; try light_skip)
   have keepR : Kept μ₁ μ₂ C.h := fun a ha => keep₂ a (Or.inl (by omega))
   have H₂ := header_kept H₁ hctx keepR
   have hhh0 := H₂ 0 (by simp [header])
@@ -170,13 +183,18 @@ theorem Procs.meets {main ctx u v : ℕ} (S : Procs P main) (C : Layout)
   have r₂ (i : ℕ) (hi : i<2*C.dim) : μ₂ (C.remainder+i)=(digits C.p v i : ℤ) := by
     simpa [digits] using rValues i hi
   have digBound (code i : ℕ) : digits C.p code i<C.p := Nat.mod_lt _ (by omega)
-  light_call (S.coreProcs.meets (depth := depth+1) μ₂ x y (digits C.p u) f (digits C.p v)
+  have callSpec0 := (S.coreProcs.meets (depth := depth+1) μ₂ x y (digits C.p u) f (digits C.p v)
     hw (by omega) hp (by omega) (by omega) (by omega) (by omega) hr hprod hspace
     x₂ y₂ h₂ f₂ r₂ hxBound hyBound (fun i _ => digBound u i) hfBound
     (fun i _ => digBound v i) hwCore)
-    using get,headerAddress,ha0,ha1,ha2,ha3,ha4,ha5,ha6,ha7,ha8,ha9,hhh0,hhh1,hhh3,hhh4,hhh5,hhh6,hhh7,hhh8,hhh9,
-      LightCoefficientDecode.time,LightPolynomialQuotientCheck.time
-    with z ν ⟨hz,hkeep⟩
+  light_head
+  refine Ends.callToThen callSpec0 ?_ ?_ ?_ ?_
+  on_goal -1 => light_time [get]
+  on_goal -1 => omega
+  on_goal -1 =>
+    simp [Limits.Addr, abs_le, -abs_mul, get,ha0,ha1,ha2,ha3,ha4,ha5,ha6,ha7,ha8,ha9,hhh0,hhh1,hhh3,hhh4,hhh5,hhh6,hhh7,hhh8,hhh9] <;>
+      (clear * - headerFits hw h2d hdWord) <;> (repeat' apply And.intro) <;> omega
+  on_goal -1 => (rintro z ν ⟨hz,hkeep⟩; try light_skip)
   refine ⟨hz,?_⟩
   intro a ha
   change ν a=μ a

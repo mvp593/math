@@ -81,20 +81,20 @@ theorem actual_query_volume {K m n j : ℕ} (hK : 0 < K) (hm : 0 < m) (hn : 1 < 
     (hQ : HasType Q (fixedPi (j*m))) :
     (n : ℝ)*((nativePrime K m : ℝ)/partitionCap m)^j*(inflation K m : ℝ)^(4*j)*
       (WeightedGlobalBank.nearWords Q (queryDeficit m j)).card ≤
-      (Real.exp (querySlope K m)/z^2739)*(n : ℝ)^WeightedGlobalOversizeRates.queryCharge K m := by
+      (Real.exp (querySlope K m)/z^3413539902549447179746663)*(n : ℝ)^WeightedGlobalOversizeRates.queryCharge K m := by
   have hM : 1 < outputSize m := by have := outputSize_ge_sixteen hm; omega
   have hp : 0 < (nativePrime K m : ℝ) := by exact_mod_cast (nativePrime_prime K m).pos
   have hR : 0 < (partitionCap m : ℝ) := by unfold partitionCap; positivity
   have hS : 0 < (inflation K m : ℝ) := by exact_mod_cast inflation_pos hK m
   have hnR : (0 : ℝ) < n := by exact_mod_cast lt_trans Nat.zero_lt_one hn
-  have hz := pow_pos gibbs_parameters.2.2.1 2739
+  have hz := pow_pos gibbs_parameters.2.2.1 3413539902549447179746663
   have hratio := div_pos hp hR
   have hc : 0 < ((WeightedGlobalBank.nearWords Q (queryDeficit m j)).card : ℝ) := by exact_mod_cast near_pos Q _
   have hq := query_log_bound Q hQ
   have he : (fixedLength (j*m) : ℝ)*Real.log 2*queryEntropy=
       (j : ℝ)*((fixedLength m : ℝ)*Real.log 2*queryEntropy) := by unfold fixedLength; push_cast; ring
   rw [he] at hq
-  have hlog : Real.log (z^2739*((nativePrime K m : ℝ)/partitionCap m)^j*(inflation K m : ℝ)^(4*j)*
+  have hlog : Real.log (z^3413539902549447179746663*((nativePrime K m : ℝ)/partitionCap m)^j*(inflation K m : ℝ)^(4*j)*
       (WeightedGlobalBank.nearWords Q (queryDeficit m j)).card) ≤ (j : ℝ)*querySlope K m := by
     rw [Real.log_mul (mul_pos (mul_pos hz (pow_pos hratio _)) (pow_pos hS _)).ne' hc.ne',
       Real.log_mul (mul_pos hz (pow_pos hratio _)).ne' (pow_pos hS _).ne',
@@ -105,9 +105,9 @@ theorem actual_query_volume {K m n j : ℕ} (hK : 0 < K) (hm : 0 < m) (hn : 1 < 
   have hb := prefix_dimension_bound hM hn hj (query_slope_nonneg hK hm)
     (mul_pos (mul_pos (mul_pos hz (pow_pos hratio _)) (pow_pos hS _)) hc).le hlog
   calc
-    _ = ((n : ℝ)/z^2739)*(z^2739*((nativePrime K m : ℝ)/partitionCap m)^j*(inflation K m : ℝ)^(4*j)*
+    _ = ((n : ℝ)/z^3413539902549447179746663)*(z^3413539902549447179746663*((nativePrime K m : ℝ)/partitionCap m)^j*(inflation K m : ℝ)^(4*j)*
       (WeightedGlobalBank.nearWords Q (queryDeficit m j)).card) := by field_simp [gibbs_parameters.2.2.1.ne'] <;> ring
-    _ ≤ ((n : ℝ)/z^2739)*(Real.exp (querySlope K m)*(n : ℝ)^(2*querySlope K m/Real.log (outputSize m : ℝ))) :=
+    _ ≤ ((n : ℝ)/z^3413539902549447179746663)*(Real.exp (querySlope K m)*(n : ℝ)^(2*querySlope K m/Real.log (outputSize m : ℝ))) :=
       mul_le_mul_of_nonneg_left hb (div_pos hnR hz).le
     _ = _ := by rw [← query_charge_eq hm,Real.rpow_add hnR,Real.rpow_one]; ring
 

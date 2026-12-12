@@ -48,7 +48,7 @@ def config (a N R A bank nb bv T h ws : ℕ) : Config where
   U:= sourceZeta N A; V:= eulerBound N A
 
 def word (N nb groups count R A : ℕ) : ℕ :=
-  10000*(N+nb+groups+count+R+(N+1)*nb+2^(2*N+1)+4^(N+1)+sourceZeta N A+
+  3413539902549447179756664*(N+nb+groups+count+R+(N+1)*nb+2^(2*N+1)+4^(N+1)+sourceZeta N A+
     eulerBound N A+(sourceZeta N A)^2+4^N*(sourceZeta N A)^2+100)
 
 /-- `priorCells` is the already proved size of the preceding host and bank layout. -/
@@ -70,8 +70,8 @@ theorem heapEnd_translate (a b N R A : ℕ) :
   simp only [heapEnd_eq]; omega
 
 theorem controls (N nb groups count R A : ℕ) :
-    nb+R+2^(2*N+1)+2740*N+3000≤ word N nb groups count R A ∧
-    2741*N+R+3200≤ word N nb groups count R A ∧
+    nb+R+2^(2*N+1)+3413539902549447179746664*N+3413539902549447179746924≤ word N nb groups count R A ∧
+    3413539902549447179746665*N+R+3413539902549447179747124≤ word N nb groups count R A ∧
     4*eulerBound N A+8*N+16≤ word N nb groups count R A ∧
     4^(N+1)≤ word N nb groups count R A ∧
     4*sourceZeta N A+3≤ word N nb groups count R A ∧
@@ -110,7 +110,7 @@ theorem zeta_abs {N A : ℕ} (F : TritWord N→ ℤ)
 literal layout. The division reserve uses `V+3`, a conservative polynomial
 upper bound on the actual logarithmic table length. -/
 theorem resources {lim : Limits} {a N R A bank nb bv T h ws rows groups count : ℕ}
-    (hrows : rows≤ R) (hCut : T≤2740*N) (hT : h≤2*N) (hh : 2740*h≤2*T)
+    (hrows : rows≤ R) (hCut : T≤3413539902549447179746664*N) (hT : h≤2*N) (hh : 3413539902549447179746664*h≤2*T)
     (hnb : nb< 2^(2*N)) (hnn : rows< 2^(2*N)) (hpos : 0< nb)
     (hbank : bank+nb≤ a) (hbv : bv+nb≤ a)
     (hstart : powers a N R+(2*N+1)≤ ws)
@@ -123,9 +123,9 @@ theorem resources {lim : Limits} {a N R A bank nb bv T h ws rows groups count : 
   obtain ⟨hc,hc',hd,_,_,_,_,_,_⟩:= controls N nb groups count R A
   have hmul : 2*N*rows≤ 2*N*R:= Nat.mul_le_mul_left _ hrows
   have hlog : Nat.log 2 (eulerBound N A+1)≤ eulerBound N A+1:= Nat.log_le_self _ _
-  have hcZ : ((nb+rows+2^(2*N+1)+2740*N+3000:ℕ):ℤ)≤ lim.word:=
+  have hcZ : ((nb+rows+2^(2*N+1)+3413539902549447179746664*N+3413539902549447179746924:ℕ):ℤ)≤ lim.word:=
     (Int.ofNat_le.mpr (by omega)).trans hword
-  have hcZ' : ((2741*N+rows+3200:ℕ):ℤ)≤ lim.word:=
+  have hcZ' : ((3413539902549447179746665*N+rows+3413539902549447179747124:ℕ):ℤ)≤ lim.word:=
     (Int.ofNat_le.mpr (by omega)).trans hword
   have hdZ : ((4*eulerBound N A+8*N+16:ℕ):ℤ)≤ lim.word:=
     (Int.ofNat_le.mpr hd).trans hword
@@ -179,8 +179,8 @@ theorem need_space {lim : Limits} {free d N nb groups count R A priorCells hostW
 one canonical layout and elementary bounds on the source histograms. -/
 theorem plan {lim : Limits} {a N R A bank nb fbv gbv T fh gh bankValues groups count : ℕ}
     (Q : TritWord N) (E : Enumeration N T nb) (F G : TritWord N→ ℤ)
-    (hrows : rows Q T≤ R) (hCut : T≤2740*N) (hfDegree : fh≤2*N) (hgDegree : gh≤2*N)
-    (hfh : 2740*fh≤2*T) (hgh : 2740*gh≤2*T)
+    (hrows : rows Q T≤ R) (hCut : T≤3413539902549447179746664*N) (hfDegree : fh≤2*N) (hgDegree : gh≤2*N)
+    (hfh : 3413539902549447179746664*fh≤2*T) (hgh : 3413539902549447179746664*gh≤2*T)
     (hnb : nb< 2^(2*N)) (hnn : rows Q T< 2^(2*N)) (hpos : 0< nb)
     (hbank : bank+nb≤ a) (hfbv : fbv+nb≤ a) (hgbv : gbv+nb≤ a)
     (hH : bankValues+(N+1)*nb≤ a)
@@ -238,7 +238,7 @@ theorem plan {lim : Limits} {a N R A bank nb fbv gbv T fh gh bankValues groups c
     have hh:= (Int.ofNat_le.mpr hquery).trans hword
     simpa [pow_two,Nat.cast_mul,mul_assoc] using hh
 
-def envelope (B : ℕ) : ℕ := 2000000*(B+1)^6
+def envelope (B : ℕ) : ℕ := 682707980509889435951332800*(B+1)^6
 
 theorem rows_le_full {N : ℕ} (Q : TritWord N) (T : ℕ) : rows Q T≤3^N := by
   unfold rows
@@ -307,13 +307,13 @@ theorem need_bound {N nb groups count R A priorCells hostWord B : ℕ}
     simpa [pow_two] using Nat.mul_le_mul hNC hb
   have hstride6:= hstride.trans (hp 2 (by decide))
   refine ⟨?_,?_,?_⟩
-  · change hostWord+word N nb groups count R A≤ 2000000*C^6
+  · change hostWord+word N nb groups count R A≤ 682707980509889435951332800*C^6
     unfold word
     omega
-  · change heapEnd priorCells N R A≤ 2000000*C^6
+  · change heapEnd priorCells N R A≤ 682707980509889435951332800*C^6
     rw [heapEnd_eq]
     nlinarith only [h1,hn,hr,hp',hv6,hnR6]
-  · change 5*N+16≤ 2000000*C^6
+  · change 5*N+16≤ 682707980509889435951332800*C^6
     omega
 
 /-- Fixed-degree moment channels may make source magnitudes large, but only
@@ -333,8 +333,8 @@ theorem polyNeed {N nb groups count R : ℕ→ ℕ} {A priorCells hostWord : ℕ
   have hD : PowerBound D (max a 0) :=
     (hB.mono_exponent (le_max_left _ _)).add_same
       ((PowerBound.const 1).mono_exponent (le_max_right _ _))
-  have he : PowerBound (fun n=>2000000*(D n)^6) (0+6*max a 0) :=
-    (PowerBound.const 2000000).mul (hD.pow 6)
+  have he : PowerBound (fun n=>682707980509889435951332800*(D n)^6) (0+6*max a 0) :=
+    (PowerBound.const 682707980509889435951332800).mul (hD.pow 6)
   apply PolynomialResources.polyNeed_of_envelope he (6*H)
   all_goals
     intro n U
@@ -346,10 +346,10 @@ theorem polyNeed {N nb groups count R : ℕ→ ℕ} {A priorCells hostWord : ℕ
       (hA n U) (hprior n U) (hhost n U) ((hfour n).trans hBM)
     have hplus : B n*M+1≤ D n*M := by dsimp [D]; nlinarith
     have hpow:= Nat.pow_le_pow_left hplus 6
-    have hb : envelope (B n*M)≤ 2000000*(D n)^6*(U+1)^(6*H) := by
+    have hb : envelope (B n*M)≤ 682707980509889435951332800*(D n)^6*(U+1)^(6*H) := by
       unfold envelope
       calc
-        _≤ 2000000*(D n*M)^6 := Nat.mul_le_mul_left _ hpow
+        _≤ 682707980509889435951332800*(D n*M)^6 := Nat.mul_le_mul_left _ hpow
         _=_ := by simp [M,mul_pow,←pow_mul]; ring
     first
     | exact hh.1.trans hb

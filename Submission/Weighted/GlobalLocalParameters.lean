@@ -13,9 +13,9 @@ noncomputable section
 namespace ThreeSum.WeightedGlobalLocalParameters
 open Finset TernaryJointType TernaryCoverLocal TernaryTypeLowerBound TernaryCoverUniformProjection
 
-def fixedLength (m : ℕ) : ℕ := 300000000000000000*m
-def fixedPi (m : ℕ) : DigitType := ![243616779619168063*m,47595325579390802*m,8787894801441135*m]
-def fixedAlpha (m : ℕ) : DigitType := ![270343740676010509*m,26726961056842446*m,2929298267147045*m]
+def fixedLength (m : ℕ) : ℕ := 600000000000000000000*m
+def fixedPi (m : ℕ) : DigitType := ![487233544661782305594*m,95190656671361034048*m,17575798666856660358*m]
+def fixedAlpha (m : ℕ) : DigitType := ![540687472553081709404*m,53453927891299403810*m,5858599555618886786*m]
 
 theorem fixedPi_total (m : ℕ) : fixedPi m 0+fixedPi m 1+fixedPi m 2 = fixedLength m := by
   simp [fixedPi,fixedLength]
@@ -60,13 +60,13 @@ theorem choose_eighth_bound (m k : ℕ) (hk : k ≤ 8*m) :
 in every exact integer instance of the certified rational schedule. -/
 theorem difference_choose_le_partition (m : ℕ) :
     (fixedLength m).choose (fixedPi m 2/3) ≤ 2^(fixedPi m 1)*3^(fixedPi m 2) := by
-  have hk : 2929298267147045*m ≤ 8*(37500000000000000*m) := by omega
-  have h := choose_eighth_bound (37500000000000000*m) (2929298267147045*m) hk
-  have hL : 8*(37500000000000000*m) = fixedLength m := by simp [fixedLength]; omega
-  have hr : 2929298267147045*m = fixedPi m 2/3 := by simp [fixedPi]; omega
+  have hk : 5858599555618886786*m ≤ 8*(75000000000000000000*m) := by omega
+  have h := choose_eighth_bound (75000000000000000000*m) (5858599555618886786*m) hk
+  have hL : 8*(75000000000000000000*m) = fixedLength m := by simp [fixedLength]; omega
+  have hr : 5858599555618886786*m = fixedPi m 2/3 := by simp [fixedPi]; omega
   rw [hL,hr] at h
   calc
-    _ ≤ 2^(37500000000000000*m+4*(fixedPi m 2/3)) := h
+    _ ≤ 2^(75000000000000000000*m+4*(fixedPi m 2/3)) := h
     _ ≤ 2^(fixedPi m 1+fixedPi m 2) :=
       Nat.pow_le_pow_right (by decide) (by simp [fixedPi]; omega)
     _ = 2^(fixedPi m 1)*2^(fixedPi m 2) := pow_add _ _ _

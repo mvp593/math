@@ -2,7 +2,7 @@
 /-
 Adapted from c0ldzy17/Joshua Wharton, proof-factory/3sum-bound,
 commit 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
-Local change: cache digit costs (0,1369,2740); ordinary algebraic rank unchanged.
+Local change: cache digit costs (0,1705524319087108937388754,3413539902549447179746664); ordinary algebraic rank unchanged.
 -/
 import Submission.Weighted.PhysicalEuler
 
@@ -64,7 +64,7 @@ theorem meets {pMain pRanks pMetadata pMemo pColumn pCell pDigit pZero pErase pR
     (hmetadataRanks : ws+2*N*rows+N≤rankBase)
     (hrankVals : rankBase+rows≤vals) (hvals : vals+rows≤fr) (hfr : fr≤lim.space)
     (hspace : pcount≤lim.space)
-    (hword : ((nb+rows+2^(2*N+1)+2740*N+3000 : ℕ) : ℤ)≤lim.word)
+    (hword : ((nb+rows+2^(2*N+1)+3413539902549447179746664*N+3413539902549447179746924 : ℕ) : ℤ)≤lim.word)
     (hcontrols : ((T+N+32 : ℕ) : ℤ)≤lim.word)
     (hmemoWord : ((N+rows+maxRank+h+20 : ℕ) : ℤ)≤lim.word)
     (hread : ∀ j<rows, μ (a+j)=(codes j : ℤ))

@@ -166,15 +166,15 @@ theorem ready {lim : Limits} {d : ℕ} (maps : Fin F→Weight m p) (τ cap : ℕ
     have hFend := (grouped_end (base := S.fbase) (N := n) (nb := nb m r) hg).trans hstageF
     have hGend := (grouped_end (base := S.gbase) (N := n) (nb := nb m r) hg).trans hstageG
     have hHend := (grouped_end (base := S.hbase) (N := n) (nb := nb m r) hg).trans hstageH
-    have ha : alphaRank m=32585557591136536*m := by
+    have ha : alphaRank m=65171127002537177382*m := by
       unfold alphaRank fixedAlpha
-      change 26726961056842446*m+2*(2929298267147045*m)=32585557591136536*m
+      change 53453927891299403810*m+2*(5858599555618886786*m)=65171127002537177382*m
       ring
-    have hs : 2740*(r*alphaRank m)≤2*cut m r := by
+    have hs : 3413539902549447179746664*(r*alphaRank m)≤2*cut m r := by
       rw [ha]
       dsimp [cut,LightWeightedGlobalPrefixSetup.T]
       nlinarith
-    have ht : cut m r≤2740*n := by
+    have ht : cut m r≤3413539902549447179746664*n := by
       simpa [cut,n,N,LightWeightedGlobalPrefixSetup.N,fixedLength,Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using (LightWeightedGlobalPrefixSetup.dimensions m r).2.2
     have hDegree : r*alphaRank m≤2*n := by
       rw [ha]

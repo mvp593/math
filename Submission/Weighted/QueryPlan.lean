@@ -30,7 +30,7 @@ structure Resources (lim : Limits) {N : ℕ} (rows : ℕ) (c : Config)
   hfr : c.fr≤lim.space
   hcount : c.vals+rows≤c.pcount
   hspace : c.pcount≤lim.space
-  hword : ((c.nb+rows+2^(2*N+1)+2740*N+3000 : ℕ) : ℤ)≤lim.word
+  hword : ((c.nb+rows+2^(2*N+1)+3413539902549447179746664*N+3413539902549447179746924 : ℕ) : ℤ)≤lim.word
   hcontrols : ((c.T+N+32 : ℕ) : ℤ)≤lim.word
   hmemoWord : ((N+rows+2*N+c.h+20 : ℕ) : ℤ)≤lim.word
   hL : c.L≤2*N
@@ -38,7 +38,7 @@ structure Resources (lim : Limits) {N : ℕ} (rows : ℕ) (c : Config)
   hnn : rows<2^c.L
   hnbpos : 0<c.nb
   hT : c.h≤2*N
-  hh : 2740*c.h≤2*c.T
+  hh : 3413539902549447179746664*c.h≤2*c.T
   hvalue : ∀ R, |binomialZeta source R|≤c.U
   hV : 2*(N+1)*c.U≤c.V
 
@@ -70,10 +70,10 @@ theorem ready {lim : Limits} {N rows : ℕ} {c : Config} {μ : ℕ→ℤ}
 
 theorem Resources.costWord {lim : Limits} {N rows : ℕ} {c : Config}
     {source : TritWord N→ℤ} (R : Resources lim rows c source) :
-    ((2740*N+3000 : ℕ) : ℤ)≤lim.word := by
-  exact (Int.ofNat_le.mpr (show 2740*N+3000≤c.nb+rows+2^(2*N+1)+2740*N+3000 by
+    ((3413539902549447179746664*N+3413539902549447179746924 : ℕ) : ℤ)≤lim.word := by
+  exact (Int.ofNat_le.mpr (show 3413539902549447179746664*N+3413539902549447179746924≤c.nb+rows+2^(2*N+1)+3413539902549447179746664*N+3413539902549447179746924 by
     simpa only [Nat.add_assoc] using
-      Nat.le_add_left (2740*N+3000) (c.nb+rows+2^(2*N+1)))).trans R.hword
+      Nat.le_add_left (3413539902549447179746664*N+3413539902549447179746924) (c.nb+rows+2^(2*N+1)))).trans R.hword
 
 end ThreeSum.LightWeightedQueryPlan
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

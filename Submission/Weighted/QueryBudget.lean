@@ -3,7 +3,7 @@ import Submission.Weighted.PreparedWanted
 import Submission.Weighted.Schedule
 import Submission.Weighted.Parameters
 
-/-! Connect exact integer schedules to physical query time. The 2739 crossing
+/-! Connect exact integer schedules to physical query time. The 3413539902549447179746663 crossing
 units are charged as a fixed factor. This is not a full 3SUM runtime theorem.
 -/
 noncomputable section
@@ -13,10 +13,10 @@ open WeightedBankEnumeration (cacheCost)
 set_option maxHeartbeats 5000000
 set_option maxRecDepth 24000
 
-theorem y_pos : 0<yRoot := by norm_num [yRoot]
-theorem y_lt_one : yRoot<1 := by norm_num [yRoot]
-theorem z_pos : 0<zRoot := by norm_num [zRoot]
-theorem z_lt_one : zRoot<1 := by norm_num [zRoot]
+theorem y_pos : 0<yRoot := root_ranges.1
+theorem y_lt_one : yRoot<1 := root_ranges.2.1
+theorem z_pos : 0<zRoot := root_ranges.2.2.1
+theorem z_lt_one : zRoot<1 := root_ranges.2.2.2
 
 theorem pi1_scale (m : ℕ) : (fixedPi m 1 : ℝ)=(fixedLength m : ℝ)*pi1 := by
   simp [fixedPi,fixedLength,pi1]; ring
@@ -27,7 +27,7 @@ theorem cut_scale (m : ℕ) : (bankCut m : ℝ)=(fixedLength m : ℝ)*cutSlope :
 theorem drop_scale (m : ℕ) : (dropBudget m : ℝ)=(fixedLength m : ℝ)*dropSlope := by
   simp [dropBudget,fixedLength,dropSlope]; ring
 
-def envelope (m : ℕ) : ℝ := exp ((fixedLength m : ℝ)*Qn)/zRoot^2739
+def envelope (m : ℕ) : ℝ := exp ((fixedLength m : ℝ)*Qn)/zRoot^3413539902549447179746663
 theorem envelope_pos (m : ℕ) : 0<envelope m := div_pos (exp_pos _) (pow_pos z_pos _)
 
 theorem gibbs_expression {m : ℕ} (Q : TritWord (fixedLength m))
@@ -36,7 +36,7 @@ theorem gibbs_expression {m : ℕ} (Q : TritWord (fixedLength m))
   have hz := z_pos
   have ha : 0<queryArg1 := by unfold queryArg1; positivity
   have hb : 0<queryArg2 := by unfold queryArg2; positivity
-  have he : (fixedLength m : ℝ)*Qn-2739*log zRoot=
+  have he : (fixedLength m : ℝ)*Qn-3413539902549447179746663*log zRoot=
       (fixedPi m 1 : ℝ)*log queryArg1+(fixedPi m 2 : ℝ)*log queryArg2-
         (treeBudget m : ℝ)*log zRoot := by
     rw [pi1_scale,pi2_scale]
@@ -45,14 +45,14 @@ theorem gibbs_expression {m : ℕ} (Q : TritWord (fixedLength m))
     ring
   have hp : 0<queryArg1^digitCount Q 1*queryArg2^digitCount Q 2/zRoot^treeBudget m := by positivity
   have hl : log (queryArg1^digitCount Q 1*queryArg2^digitCount Q 2/zRoot^treeBudget m)=
-      (fixedLength m : ℝ)*Qn-2739*log zRoot := by
+      (fixedLength m : ℝ)*Qn-3413539902549447179746663*log zRoot := by
     rw [log_div (mul_pos (pow_pos ha _) (pow_pos hb _)).ne' (pow_pos z_pos _).ne',
       log_mul (pow_pos ha _).ne' (pow_pos hb _).ne',log_pow,log_pow,log_pow,hQ 1,hQ 2]
     exact he.symm
   calc
     _=exp (log (queryArg1^digitCount Q 1*queryArg2^digitCount Q 2/zRoot^treeBudget m)) := (exp_log hp).symm
     _=envelope m := by
-      have hlz : log (zRoot^2739)=2739*log zRoot := by rw [log_pow]; norm_num
+      have hlz : log (zRoot^3413539902549447179746663)=3413539902549447179746663*log zRoot := by rw [log_pow]; norm_num
       rw [hl,exp_sub,←hlz,exp_log (pow_pos z_pos _)]
       rfl
 
@@ -113,7 +113,7 @@ theorem actual_query_time_bound {m L : ℕ} (Q : TritWord (fixedLength m))
     (LightWeightedFrozenQuery.queryTime L (bankCut m) (fixedLength m) Q : ℝ)≤
       10000*((fixedLength m : ℝ)+L+1)*((fixedLength m : ℝ)+1)*envelope m := by
   have hg := LightWeightedFrozenQuery.queryTime_gibbs L (bankCut m) Q zRoot z_pos.le z_lt_one.le
-  change _*zRoot^(cacheCost Q+2739-bankCut m)≤_ at hg
+  change _*zRoot^(cacheCost Q+3413539902549447179746663-bankCut m)≤_ at hg
   rw [query_boundary hQ] at hg
   have hh := (le_div_iff₀ (pow_pos z_pos (treeBudget m))).mpr hg
   calc

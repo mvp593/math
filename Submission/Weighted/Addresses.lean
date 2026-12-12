@@ -2,7 +2,7 @@
 /-
 Adapted from c0ldzy17/Joshua Wharton, proof-factory/3sum-bound,
 commit 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
-Local change: cache digit costs (0,1369,2740); ordinary algebraic rank unchanged.
+Local change: cache digit costs (0,1705524319087108937388754,3413539902549447179746664); ordinary algebraic rank unchanged.
 -/
 import Submission.ThreeSum.TernaryAddresses
 import Submission.Weighted.Enumeration
