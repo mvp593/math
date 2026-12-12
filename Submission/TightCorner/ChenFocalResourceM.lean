@@ -9,7 +9,7 @@ open Set OAI.MatroidProphet OAI.MatroidProphet.Pivots
 
 /-- Chen's pointwise resource charge on a listed slice, multiplicity version.
 Every density choice in the pi-family `𝒮` of `chen_nominal_choice_first_stream`
-(at the fixed `κ = kappa = 86`) yields, via the generic focal certificate, a
+(at the fixed `κ = kappa = 57`) yields, via the generic focal certificate, a
 live pair `(r_S, R_S)` in the fixed family `Q`. All of these pairs share the
 same generator count `J = Σ d_j`, the same class-1 count `j₀` and the same
 class-5 count `z`, and there are at least `κ^J` distinct such pairs, so the

@@ -119,7 +119,7 @@ theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n
         (fun H => ∑ e ∈ Candidates.candidates M (Priority.time w) univ H, y e) :=
       bitsExpectation_congr _ _ (fun H _ => sum_candidateLabels M w H _)
     rw [he]
-    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (167 / 256 : ℝ)) / (167 / 256) = 89 / 167 by norm_num]
+    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (170 / 256 : ℝ)) / (170 / 256) = 86 / 170 by norm_num]
       using candidate_mass_h_le_optimum M _ (Priority.time_injective w) univ
         (fun e _ => by simp [hE]) y
   · intro H _

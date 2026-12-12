@@ -29,14 +29,14 @@ theorem chenMainAverage_mono {n : ℕ} (H : Finset (Fin n)) {f g : MainMasks n �
   exact div_le_div_of_nonneg_right (add_le_add (hf _ rfl) (hf _ rfl)) (by norm_num)
 
 private theorem group_join (y u high z final : ℝ)
-    (hz : (gamma : ℝ) * y - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u - (a0 : ℝ) ≤ 3/8 * z)
+    (hz : (gamma : ℝ) * y - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u - (a0 : ℝ) ≤ 9/32 * z)
     (hr : (tau : ℝ) / 4 * z ≤ final + ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ)) * high) :
     (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * y -
       ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u -
       ((K : ℝ) / (boost : ℝ) * ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ))) * high - (a0 : ℝ)) ≤ final := by
   have hk : (K : ℝ) ≠ 0 := by norm_num [K,kappa,nu]
   have hb : (boost : ℝ) ≠ 0 := by norm_num [boost]
-  have he : (boost : ℝ) / K * (3/8) = (tau : ℝ) / 4 := by norm_num [boost,K,kappa,nu,tau]
+  have he : (boost : ℝ) / K * (9/32) = (tau : ℝ) / 4 := by norm_num [boost,K,kappa,nu,tau]
   rw [← he] at hr
   have hp : 0 ≤ (boost : ℝ) / K := by norm_num [boost,K,kappa,nu]
   have hid : (boost : ℝ) / K * ((K : ℝ) / boost) = 1 := by

@@ -31,9 +31,9 @@ theorem activation_correction : (p : ℝ) ^ (-(1 / 4) : ℝ) < 1289 / 1000 := by
 theorem generator_tilt :
     (rho : ℝ) * ((p : ℝ) ^ ((mu : ℝ) - 1 / 4) + 3 * (p : ℝ) ^ (mu : ℝ) / (v : ℝ)) < (u : ℝ) := by
   have ha : (A : ℝ) = (rho : ℝ) * (3 + 1289 * (v : ℝ) / 1000) := by norm_cast
-  have hpw : (A : ℝ) ^ (8 : ℕ) * (p : ℝ) ^ (161 : ℕ) < ((u : ℝ) * (v : ℝ)) ^ (8 : ℕ) := by
+  have hpw : (A : ℝ) ^ (8 : ℕ) * (p : ℝ) ^ (83 : ℕ) < ((u : ℝ) * (v : ℝ)) ^ (8 : ℕ) := by
     exact_mod_cast generator_power
-  rw [← eighth_pow (s := (mu : ℝ)) p_pos.le 161 (by norm_num [mu]), ← mul_pow] at hpw
+  rw [← eighth_pow (s := (mu : ℝ)) p_pos.le 83 (by norm_num [mu]), ← mul_pow] at hpw
   have hprod : (A : ℝ) * (p : ℝ) ^ (mu : ℝ) < (u : ℝ) * (v : ℝ) :=
     lt_of_pow_lt_pow_left₀ 8 (mul_nonneg u_pos.le v_pos.le) hpw
   have hv := v_pos
@@ -49,9 +49,9 @@ theorem generator_tilt :
 
 /-- Witness tilt, Chen (3), with the changed value `w = 1 / 4088`. -/
 theorem witness_tilt : (1 - (p : ℝ)) * (p : ℝ) ^ (nu : ℝ) / (v : ℝ) < (w : ℝ) := by
-  have hpw : (1 - (p : ℝ)) ^ (8 : ℕ) * (p : ℝ) ^ (160 : ℕ) < ((w : ℝ) * (v : ℝ)) ^ (8 : ℕ) := by
+  have hpw : (1 - (p : ℝ)) ^ (8 : ℕ) * (p : ℝ) ^ (84 : ℕ) < ((w : ℝ) * (v : ℝ)) ^ (8 : ℕ) := by
     exact_mod_cast witness_power
-  rw [← eighth_pow (s := (nu : ℝ)) p_pos.le 160 (by norm_num [nu]), ← mul_pow] at hpw
+  rw [← eighth_pow (s := (nu : ℝ)) p_pos.le 84 (by norm_num [nu]), ← mul_pow] at hpw
   apply (div_lt_iff₀ v_pos).2
   exact lt_of_pow_lt_pow_left₀ 8 (mul_nonneg w_pos.le v_pos.le) hpw
 
@@ -69,7 +69,7 @@ theorem scalar_premises : ScalarPremises := by
   · exact_mod_cast gamma_pos
   · exact_mod_cast gamma_le
   · exact_mod_cast slack_B_pos
-  · norm_num [t, gamma, kappa, a0, K, bY, cub, d, rho, mu, nu, u, w, v, p]
+  · norm_num [t, gamma, kappa, a0, K, bY, toll, cub, d, rho, mu, nu, u, w, v, p]
 
 end TightCorner
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -12,7 +12,7 @@ private theorem parity_cost (α β cost x y : ℝ) (h0 : α ≤ x + cost) (h1 : 
     (α + β) / 2 ≤ (x + y) / 2 + cost := by linear_combination h0 / 2 + h1 / 2
 
 private theorem proxy_cost (z u r p m v g x : ℝ)
-    (hz : z ≤ u + 2/3 * (K : ℝ) * v)
+    (hz : z ≤ u + 8/9 * (K : ℝ) * v)
     (hu : (tau : ℝ) / 4 * u ≤ r) (hr : r ≤ p + m)
     (hm : m ≤ x / kappa / 20) (hv : v ≤ g + 4 * x / kappa) :
     (tau : ℝ) / 4 * z ≤ p + ((boost : ℝ)/4 * g + ((boost : ℝ)+1/20)*x/kappa) := by
@@ -57,9 +57,9 @@ theorem group_transfer (Y : Finset (Fin n)) (hY : Y ⊆ trueGroup M d w i) :
         rw [groupMask_at_key M d w d.D j i hj]; exact mem_inter.mpr ⟨hd,hY he⟩
       obtain ⟨V,f,hv,hf,hl⟩ := listed_proxy M hE d w i hj R
       let U := fun C => ((misses M hE kappa D (mask G C) j Y ((V : Set (Fin n)) ∪ mask G C j)).card : ℝ)
-      have hz : ET Z ≤ ET U + 2/3 * (K : ℝ) * V.card := by
+      have hz : ET Z ≤ ET U + 8/9 * (K : ℝ) * V.card := by
         unfold ET
-        rw [← bitsExpectation_const q univ (2/3 * (K : ℝ) * V.card),← bitsExpectation_add]
+        rw [← bitsExpectation_const q univ (8/9 * (K : ℝ) * V.card),← bitsExpectation_add]
         apply bitsExpectation_mono q (fun _ => hp0) (fun _ => hp1)
         intro C _
         refine (proxyMiss_le M hE ⟨d.H,d.D,C \ d.D,∅,false⟩ w i Y V).trans_eq ?_
