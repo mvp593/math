@@ -1,7 +1,7 @@
-# One-sample matroid prophet inequality via sparse rank proxies
+# One-sample matroid prophet inequality via benchmark likelihood ratios
 
-[Submission.lean](Submission.lean) proves `Race.bound : Bound (1 / 500000 : ℚ)`.
-For every finite matroid the policy guarantees **one part in 500,000** of the expected
+[Submission.lean](Submission.lean) proves `Race.bound : Bound (3 / 800000 : ℚ)`.
+For every finite matroid the policy guarantees **three parts in 800,000** of the expected
 offline optimum. It uses one sample per element. The measurable adversarial order
 may depend on the samples, all live values and the entire random seed. The stronger
 [one-sample theorem](Submission/TightCorner/ChenFixedVector.lean) uses 53n+27
@@ -21,19 +21,32 @@ separate worst-case bill for all those guards after thinning.
   clock use the counting certificate without competitors. Delete the labels
   that escape the preceding flat plus the focal guards; the remaining rank sum
   costs at most the size of those guards by a telescoping rank inequality.
+* [Shade](Submission/TightCorner/Shade.lean) changes the density rate from
+  131/256 to 499847/1802375 **only on labels in the fixed independent
+  benchmark Y**, and only in the analysis. The likelihood ratio W has mean
+  one; its mean log is at least −0.12203 times the size of Y. In the new
+  law a residual label has cover probability 91/250. A generator still
+  costs at most its physical probability, even if it lies outside Y. See
+  [ShadeRole](Submission/TightCorner/ShadeRole.lean) for the local factors.
+* [ChenFocalTailM](Submission/TightCorner/ChenFocalTailM.lean) controls the
+  weighted exponential moment directly. At positive multiplicity excess z,
+  at least κ^j live certificates of some generator count j have excess ≥ z.
+  Give each such certificate weight κ^(−j) p^(−excess) and use the affine
+  intersection count to bound the expectation of the sum.
 * [GhostTail](Submission/TightCorner/GhostTail.lean) and
   [ChenListedResource](Submission/TightCorner/ChenListedResource.lean) allow
   those deletions to depend on the draw. Cover a deletion set of size ℓ by
   auxiliary independent bits of rate r, at probability r^ℓ. A forced excess
-  therefore gives a tail bound summing over sizes, not subsets. This retains
-  the κ^j generator multiplicity estimate. Neither the auxiliary clock nor the
-  extra bits are used by the policy.
+  therefore gives a moment bound even for the worst adaptive deletion set,
+  without a union bound over sizes. The inequality 1+x ≤ exp x applied to
+  the log of the normalized weighted moment returns the estimate to the
+  physical law. No extra observations or bits are used by the policy.
 * [ResidualCredit](Submission/TightCorner/ResidualCredit.lean) proves that
   each deleted label survives in the residual for **every** allowed choice
   of layer witnesses: these witnesses are spanned by the preceding flat
   and the focal guards, whereas the deleted label is not. The residual needed
   for the safe statistic can be restricted to density labels, disjoint from
-  the deletion set. Thus the cover costs 5/2 per label gross, but only 3/2
+  the deletion set. Thus the cover costs 17/8 per label gross, but only 9/8
   net after the refund.
 * [MixedReset](Submission/TightCorner/MixedReset.lean) uses the potential
   `ps − sa + (1−p)b` for nested increasing events, with reset failure
@@ -60,12 +73,12 @@ separate worst-case bill for all those guards after thinning.
   in the analysis. It is charged at the lower pre-transfer price, not at full
   rank. [ProxyListed](Submission/TightCorner/ProxyListed.lean) freezes the later
   guard bits; the final expectation restores their independent law. This lets
-  the policy use a narrower geometric weight grid, with log base close to 5.
+  the policy use a narrower geometric weight grid, with log base close to 5.5.
 
-The physical density, observation and guard/test rates are respectively 110/256,
-167/256 and 405/262144. Guard and test masks exclude density labels. The cover
-rate 66113/262144 is analytical only. The density threshold is 86. The maximum
-branch has probability 1/2 in the first 707899 of 33554432 phases and zero in
+The physical density, observation and guard/test rates are respectively 131/256,
+170/256 and 627/262144. Guard and test masks exclude density labels. The cover
+rate 31440/262144 is analytical only. The density threshold is 57. The maximum
+branch has probability 1/2 in the first 568405 of 33554432 phases and zero in
 the rest. See [Parameters](Submission/TightCorner/Parameters.lean) and
 [BranchRetune](Submission/TightCorner/BranchRetune.lean) for the exact definitions,
 which supersede historical examples in inherited comments.

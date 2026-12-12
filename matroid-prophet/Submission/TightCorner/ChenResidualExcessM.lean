@@ -12,7 +12,7 @@ set_option maxHeartbeats 16000000
 
 /-! The m-excess and its multiplicity threshold (task doc §3).
 
-`mGen = 97/8 = mu - 8` replaces `mu` in the generator coefficients of Chen's
+`mGen = 51/8 = mu - 4` replaces `mu` in the generator coefficients of Chen's
 residual excess. Only the thresholds that are witnessed by at least `kappa^j` live
 pairs with generator count `j` are admitted, so the resulting error term
 `chenMultiplicityExcess` admits the pointwise indicator bound
@@ -22,28 +22,28 @@ some class of `kappa^j` pairs contributes `kappa^j` terms of `kappa^{-j}` to the
 namespace TightCorner
 open Finset
 
-/-- The reduced generator coefficient `m = 97/8`. -/
-def mGen : ℚ := 97 / 8
+/-- The reduced generator coefficient `m = 51/8`. -/
+def mGen : ℚ := 51 / 8
 
 theorem mGen_pos : 0 < mGen := by norm_num [mGen]
 
 theorem mGen_lt_mu : mGen < mu := by norm_num [mGen, mu]
 
-theorem mu_eq : mu = mGen + 8 := by norm_num [mGen, mu]
+theorem mu_eq : mu = mGen + 4 := by norm_num [mGen, mu]
 
-/-- `kappa^8 > 1/p^8`, i.e. `kappa * p^8 > 1` with `p = 19244169/33554432`. -/
+/-- `kappa^4 > 1/p^4`, i.e. `kappa * p^4 > 1` with `p = 91/250`. -/
 theorem epsilon_eq : epsilon = (mGen + 3/4) * rho / (4*kappa) + alpha / (4*d) := by unfold epsilon mGen; ring
-/-- Note: `epsilon` in `Parameters` uses the literal `97/8` (= `mGen`) to avoid a cycle. -/
-theorem kappa_pow8_gt_one : (33554432 : ℚ) ^ 8 < 86 * 19244169 ^ 8 := by
+/-- Note: `epsilon` in `Parameters` uses the literal `51/8` (= `mGen`) to avoid a cycle. -/
+theorem kappa_pow4_gt_one : (250 : ℚ) ^ 4 < 57 * 91 ^ 4 := by
   decide +kernel
 
-/-- The exact rational form of `kappa_pow8_gt_one`. -/
-theorem kappa_mul_p_pow8_gt_one : (1 : ℚ) < 86 * p ^ 8 := by
+/-- The exact rational form of `kappa_pow4_gt_one`. -/
+theorem kappa_mul_p_pow4_gt_one : (1 : ℚ) < 57 * p ^ 4 := by
   rw [p_eq]
-  have h := kappa_pow8_gt_one
-  have hpos : (0 : ℚ) < (33554432 : ℚ) ^ 8 := by positivity
-  rw [show (86 : ℚ) * (19244169 / 33554432) ^ 8 =
-      (86 * 19244169 ^ 8 : ℚ) / (33554432 : ℚ) ^ 8 by ring]
+  have h := kappa_pow4_gt_one
+  have hpos : (0 : ℚ) < (250 : ℚ) ^ 4 := by positivity
+  rw [show (57 : ℚ) * (91 / 250) ^ 4 =
+      (57 * 91 ^ 4 : ℚ) / (250 : ℚ) ^ 4 by ring]
   rw [one_lt_div hpos]
   exact_mod_cast h
 

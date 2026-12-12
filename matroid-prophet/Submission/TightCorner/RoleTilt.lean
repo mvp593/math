@@ -84,12 +84,12 @@ theorem recordTail_log_prefactor_bound_exact (n y : ℕ) (hy : y ≤ n) :
       (1 + (v : ℝ)) ^ (2 * y)) ≤
       (alpha : ℝ) * n + (bY : ℝ) * y := by
   apply recordTail_log_prefactor_bound n y hy (u : ℝ) (w : ℝ) (v : ℝ)
-    (p : ℝ) (rho : ℝ) (bY : ℝ) (alpha : ℝ)
+    (p : ℝ) (p : ℝ) (bY : ℝ) (alpha : ℝ)
   · exact_mod_cast (by norm_num [u])
   · exact_mod_cast (by norm_num [w])
   · exact_mod_cast (by norm_num [v])
-  · exact_mod_cast (by norm_num [rho])
-  · exact_mod_cast (by norm_num [rho, p, t])
+  · exact_mod_cast (by norm_num [p])
+  · exact le_rfl
   · exact_mod_cast (by norm_num [p, rho, t])
   · norm_num [u, w, rho, p, t]
   · norm_num [alpha, u]
@@ -1002,27 +1002,27 @@ theorem certified_six_role_fin_affine_intersection_tail_bound_filter_excess
 
 /-- The real-valued residual exponent is nonnegative whenever the corresponding integer
 rank/cardinality accounting establishes the exact weighted budget used by the source tilt.
-The coefficients are the shipped rationals: `8(μ-1/4)=159`, `8μ=161`, and `8ν=160`.
+The coefficients are the shipped rationals: `8(μ-1/4)=81`, `8μ=83`, and `8ν=84`.
 This isolates the purely arithmetic conversion from the still-open matroid resource estimate. -/
 theorem recordSixRole_classes_slack_of_integer_bound
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (R : Finset ι) (f : ι → Fin 6)
-    (hbound : 159 * (recordSixRoleAssignmentClass f 1).card +
-      161 * (recordSixRoleAssignmentClass f 2).card +
-      161 * (recordSixRoleAssignmentClass f 3).card +
-      161 * (recordSixRoleAssignmentClass f 4).card +
-      160 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * R.card) :
+    (hbound : 81 * (recordSixRoleAssignmentClass f 1).card +
+      83 * (recordSixRoleAssignmentClass f 2).card +
+      83 * (recordSixRoleAssignmentClass f 3).card +
+      83 * (recordSixRoleAssignmentClass f 4).card +
+      84 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * R.card) :
     0 ≤ (R.card : ℝ) - ((mu : ℝ) - 1 / 4) *
       (recordSixRoleAssignmentClass f 1).card -
       (mu : ℝ) * (recordSixRoleAssignmentClass f 2).card -
       (mu : ℝ) * (recordSixRoleAssignmentClass f 3).card -
       (mu : ℝ) * (recordSixRoleAssignmentClass f 4).card -
       (nu : ℝ) * (recordSixRoleAssignmentClass f 5).card := by
-  have hcast : (159 : ℝ) * (recordSixRoleAssignmentClass f 1).card +
-      161 * (recordSixRoleAssignmentClass f 2).card +
-      161 * (recordSixRoleAssignmentClass f 3).card +
-      161 * (recordSixRoleAssignmentClass f 4).card +
-      160 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * (R.card : ℝ) := by
+  have hcast : (81 : ℝ) * (recordSixRoleAssignmentClass f 1).card +
+      83 * (recordSixRoleAssignmentClass f 2).card +
+      83 * (recordSixRoleAssignmentClass f 3).card +
+      83 * (recordSixRoleAssignmentClass f 4).card +
+      84 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * (R.card : ℝ) := by
     exact_mod_cast hbound
   norm_num [mu, nu] at hcast ⊢
   linarith

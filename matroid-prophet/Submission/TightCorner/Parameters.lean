@@ -18,25 +18,28 @@ namespace TightCorner
 
 open Finset
 
-def kappa : ℕ := 86
+def kappa : ℕ := 57
 def phases : ℕ := 33554432
-def rho : ℚ := 110 / 256
-def h : ℚ := 167 / 256
-def t : ℚ := 66113 / 2 ^ 18
-def tau : ℚ := 405 / 2 ^ 18
-def boost : ℚ := 57240 / 524288
+def rho : ℚ := 131 / 256
+def h : ℚ := 170 / 256
+def t : ℚ := 31440 / 2 ^ 18
+def tau : ℚ := 627 / 2 ^ 18
+def boost : ℚ := 75240 / 524288
 def ghostRate : ℚ := (t - tau) / (1 - tau)
-def theta : ℚ := 536870992 / 536870912
-def mu : ℚ := 161 / 8
-def nu : ℚ := 160 / 8
-def u : ℚ := 38580 / 10000000
-def w : ℚ := 13656 / 10000000
-def v : ℚ := 463 / 100000
-def d : ℚ := 55596 / 100000
+def theta : ℚ := 536871000 / 536870912
+def mu : ℚ := 83 / 8
+def nu : ℚ := 84 / 8
+def u : ℚ := 53228 / 10000000
+def w : ℚ := 19368 / 10000000
+def v : ℚ := 809 / 100000
+def d : ℚ := 101060 / 100000
 
 def K : ℚ := kappa + nu
 def B : ℚ := theta ^ phases
-def p : ℚ := rho + (1 - rho) * t
+/-- Analytical cover probability after the change of measure on Y. -/
+def p : ℚ := 91 / 250
+def shade : ℚ := 499847 / 1802375
+def toll : ℚ := 12203 / 100000
 def A : ℚ := rho * (3 + 1289 * v / 1000)
 /-- Cubic-upper-bound refinement of the log prefactor coefficient:
 `alpha = cub(u)` bounds `log (1 + u)`, and `bY = cub(δρ/(1+u)) + 2·cub(v)` bounds the
@@ -44,12 +47,12 @@ focal log excess, where `cub z = z - z²/2 + z³/3 ≥ log (1 + z)` (see `log_on
 def alpha : ℚ := u - u ^ 2 / 2 + u ^ 3 / 3
 def cub (z : ℚ) : ℚ := z - z ^ 2 / 2 + z ^ 3 / 3
 def bY : ℚ := cub (((2 / 3) * u * (1 / p - 1) + w) / (1 + u)) + 2 * cub v
-def gamma : ℚ := rho / 4 - bY / (4*d)
-def a0 : ℚ := 9 / (4*d)
--- `97/8` is `mGen = mu - 8` (see `ChenResidualExcessM.mGen`, which imports this
+def gamma : ℚ := rho / 4 - (bY + toll) / (4*d)
+def a0 : ℚ := 1 / (4*d)
+-- `51/8` is `mGen = mu - 4` (see `ChenResidualExcessM.mGen`, which imports this
 -- file, so the literal is used here to avoid a cycle).  `epsilon_eq` in
 -- `ChenResidualExcessM` identifies `epsilon` with `(mGen + 3/4) * rho / (4*kappa) + alpha / (4*d)`.
-def epsilon : ℚ := (97 / 8 + 3 / 4) * rho / (4*kappa) + alpha / (4*d)
+def epsilon : ℚ := (51 / 8 + 3 / 4) * rho / (4*kappa) + alpha / (4*d)
 def loss (x : ℚ) : ℚ := epsilon + K * (1 - rho) * tau / 4 + (K / boost * (boost / 4 * ((1 - rho) * tau) + (boost + 1/20) * rho / kappa)) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
 def coeff (x : ℚ) : ℚ := (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x / (phases * (theta - 1) * K)
@@ -57,19 +60,9 @@ def coeff (x : ℚ) : ℚ := (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x /
 def incumbent : ℚ := 165971304277649481670619 / 324956758716416046811841770291200
 def shea : ℚ := 4084754449786906742230661 / 8009094702029267287249256448000000
 
-theorem p_eq : p = 19244169 / 33554432 := by decide +kernel
+theorem p_eq : p = 91 / 250 := by decide +kernel
 
-/-- The exact local D/C avoidance probability is the complement of the scalar residual-cover
-probability `p`; this identifies the seed-law rates with the analytic tilt parameters. -/
-theorem record_avoid_rate_eq_one_sub_p :
-    (146 : ℚ) / 256 * (196031 / 262144) = 1 - p := by
-  rw [p_eq]
-  norm_num
-
-theorem record_cover_rate_eq_p :
-    1 - (146 : ℚ) / 256 * (196031 / 262144) = p := by
-  rw [record_avoid_rate_eq_one_sub_p]
-  ring
+theorem shade_cover : shade + (1 - shade) * t = p := by decide +kernel
 
 theorem p_gt : (3 / 4 : ℚ) ^ 4 < p := by decide +kernel
 theorem binom_partial {y : ℚ} (hy : 0 ≤ y) {n K : ℕ} (hK : K ≤ n) :
@@ -90,12 +83,12 @@ theorem binom_partial {y : ℚ} (hy : 0 ≤ y) {n K : ℕ} (hK : K ≤ n) :
   intro k _
   simp
 
-theorem base_gt_13942120 : (14500000 / 100000 : ℚ) < B := by
-  have hBdef : B = (536870992 / 536870912 : ℚ) ^ 33554432 := rfl
+theorem base_gt_13942120 : (24000000 / 100000 : ℚ) < B := by
+  have hBdef : B = (536871000 / 536870912 : ℚ) ^ 33554432 := rfl
   rw [hBdef]
-  have hx : (0 : ℚ) ≤ 80 / 536870912 := by norm_num
-  have h1 : (536870992 / 536870912 : ℚ) = 1 + 80 / 536870912 := by norm_num
-  have hblock : (∑ k ∈ range 7, (80 / 536870912 : ℚ) ^ k * (Nat.choose 8192 k : ℚ)) ≤ (1 + 80 / 536870912) ^ 8192 :=
+  have hx : (0 : ℚ) ≤ 88 / 536870912 := by norm_num
+  have h1 : (536871000 / 536870912 : ℚ) = 1 + 88 / 536870912 := by norm_num
+  have hblock : (∑ k ∈ range 7, (88 / 536870912 : ℚ) ^ k * (Nat.choose 8192 k : ℚ)) ≤ (1 + 88 / 536870912) ^ 8192 :=
     binom_partial hx (by norm_num)
   have hc0 : Nat.choose 8192 0 = 1 := by decide
   have hc1 : Nat.choose 8192 1 = 8192 := by decide
@@ -104,12 +97,12 @@ theorem base_gt_13942120 : (14500000 / 100000 : ℚ) < B := by
   have hc4 : Nat.choose 8192 4 = 187512576276480 := by decide
   have hc5 : Nat.choose 8192 5 = 307070594910363648 := by decide
   have hc6 : Nat.choose 8192 6 = 418997826755191197696 := by decide
-  have hs1c : (1 + 5 / 4096 : ℚ) ≤ ∑ k ∈ range 7, (80 / 536870912 : ℚ) ^ k * (Nat.choose 8192 k : ℚ) := by
+  have hs1c : (1 + 11 / 8192 : ℚ) ≤ ∑ k ∈ range 7, (88 / 536870912 : ℚ) ^ k * (Nat.choose 8192 k : ℚ) := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hc0, hc1, hc2, hc3, hc4, hc5, hc6]
     norm_num
   have hfact : (33554432 : ℕ) = 8192 * 4096 := by norm_num
   rw [h1, hfact, pow_mul]
-  have h2 := binom_partial (show (0 : ℚ) ≤ 5 / 4096 by norm_num) (n := 4096) (K := 21) (by norm_num)
+  have h2 := binom_partial (show (0 : ℚ) ≤ 11 / 8192 by norm_num) (n := 4096) (K := 21) (by norm_num)
   have hd0 : Nat.choose 4096 0 = 1 := by decide
   have hd1 : Nat.choose 4096 1 = 4096 := by decide
   have hd2 : Nat.choose 4096 2 = 8386560 := by decide
@@ -132,39 +125,39 @@ theorem base_gt_13942120 : (14500000 / 100000 : ℚ) < B := by
   have hd19 : Nat.choose 4096 19 = 3400839100969276773617069699631380535986584177192960 := by decide
   have hd20 : Nat.choose 4096 20 = 693261050732587070301839658269856922260865184520784896 := by decide
   have hd21 : Nat.choose 4096 21 = 134558668704096423740490402243235086435013642481272344576 := by decide
-  have hlevel2 : (14500000 / 100000 : ℚ) < ∑ j ∈ range 22, (5 / 4096 : ℚ) ^ j * (Nat.choose 4096 j : ℚ) := by
+  have hlevel2 : (24000000 / 100000 : ℚ) < ∑ j ∈ range 22, (11 / 8192 : ℚ) ^ j * (Nat.choose 4096 j : ℚ) := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11, hd12, hd13, hd14, hd15, hd16, hd17, hd18, hd19, hd20, hd21]
     norm_num
   refine lt_of_lt_of_le hlevel2 (le_trans h2 ?_)
-  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 5 / 4096)
+  apply pow_le_pow_left₀ (by norm_num : (0 : ℚ) ≤ 1 + 11 / 8192)
   refine le_trans hs1c hblock
 
-theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 14500000 / 100000 by norm_num) base_gt_13942120
-theorem new_base_gt : 144 < B := lt_trans (show (144 : ℚ) < 14500000 / 100000 by norm_num) base_gt_13942120
-theorem phase_denominator : phases * (theta - 1) = 80 / 16 := by decide +kernel
-theorem generator_power : A ^ 8 * p ^ 161 < (u * v) ^ 8 := by decide +kernel
-theorem witness_power : (1 - p) ^ 8 * p ^ 160 < (w * v) ^ 8 := by decide +kernel
+theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 24000000 / 100000 by norm_num) base_gt_13942120
+theorem new_base_gt : 239 < B := lt_trans (show (239 : ℚ) < 24000000 / 100000 by norm_num) base_gt_13942120
+theorem phase_denominator : phases * (theta - 1) = 88 / 16 := by decide +kernel
+theorem generator_power : A ^ 8 * p ^ 83 < (u * v) ^ 8 := by decide +kernel
+theorem witness_power : (1 - p) ^ 8 * p ^ 84 < (w * v) ^ 8 := by decide +kernel
 theorem decay_pos : 0 < d := by decide +kernel
 theorem decay_gt : 4 * bY / rho < d := by decide +kernel
 theorem gamma_pos : 0 < gamma := by decide +kernel
 theorem gamma_le : gamma ≤ rho / 4 := by decide +kernel
-theorem slack_139_pos : 0 < slack 144 := by decide +kernel
+theorem slack_139_pos : 0 < slack 239 := by decide +kernel
 theorem cancel_max_branch : (1 - boost) * (gamma * kappa + a0) / K ≤ 1 / 4 := by decide +kernel
 
 theorem parameter_domains :
     4 ≤ kappa ∧ 1 < theta ∧ 0 < phases ∧
     rho ∈ Set.Ioo 0 1 ∧ h ∈ Set.Ioo 0 1 ∧ t ∈ Set.Ioo 0 1 ∧
     u ∈ Set.Ioo 0 1 ∧ w ∈ Set.Ioo 0 1 ∧ v ∈ Set.Ioo 0 1 ∧
-    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 161 ∧ 8 * nu = 160 := by
+    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 83 ∧ 8 * nu = 84 := by
   change 4 ≤ kappa ∧ 1 < theta ∧ 0 < phases ∧
     (0 < rho ∧ rho < 1) ∧ (0 < h ∧ h < 1) ∧ (0 < t ∧ t < 1) ∧
     (0 < u ∧ u < 1) ∧ (0 < w ∧ w < 1) ∧ (0 < v ∧ v < 1) ∧
-    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 161 ∧ 8 * nu = 160
+    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 83 ∧ 8 * nu = 84
   decide +kernel
 
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
-    rho = 110 / 2 ^ 8 ∧ h = 167 / 2 ^ 8 ∧ t = 66113 / 2 ^ 18 ∧ 1 - t = 196031 / 2 ^ 18 ∧
+    rho = 131 / 2 ^ 8 ∧ h = 170 / 2 ^ 8 ∧ t = 31440 / 2 ^ 18 ∧ 1 - t = 230704 / 2 ^ 18 ∧
     (8 + 8 + 2 * 18 + 1) * n + (25 + 1 + 1) = 53 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl
@@ -195,12 +188,12 @@ theorem beta_sq_strictMono : StrictMonoOn (fun x : ℚ => ((x - 1) / x) ^ 2) (Se
     nlinarith
   exact pow_lt_pow_left₀ hd (div_nonneg (sub_nonneg.mpr hx1.le) hx0.le) (by decide +kernel)
 
-theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 144) := by
+theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 239) := by
   intro x hx y hy hxy
-  have hx1 : x ∈ Set.Ioi (1 : ℚ) := lt_of_lt_of_le (by decide +kernel : (1 : ℚ) < 144) hx
+  have hx1 : x ∈ Set.Ioi (1 : ℚ) := lt_of_lt_of_le (by decide +kernel : (1 : ℚ) < 239) hx
   have hy1 : y ∈ Set.Ioi (1 : ℚ) := lt_trans hx1 hxy
   have hsx : 0 < slack x := slack_139_pos.trans_le
-    (slack_strictMono.monotoneOn (by decide +kernel : (144 : ℚ) ∈ Set.Ioi 1) hx1 hx)
+    (slack_strictMono.monotoneOn (by decide +kernel : (239 : ℚ) ∈ Set.Ioi 1) hx1 hx)
   have hc : 0 < (1 - boost) * boost / (phases * (theta - 1) * K) := by decide +kernel
   have he (z : ℚ) : coeff z = ((1 - boost) * boost / (phases * (theta - 1) * K)) *
       (((z - 1) / z) ^ 2 * slack z) := by unfold coeff; ring
@@ -210,12 +203,12 @@ theorem coeff_strictMono : StrictMonoOn coeff (Set.Ici 144) := by
       (sq_nonneg _) hsx.le) hc
 
 theorem slack_B_pos : 0 < slack B := slack_139_pos.trans
-  (slack_strictMono (by decide +kernel : (144 : ℚ) ∈ Set.Ioi 1) (lt_trans (by decide +kernel) new_base_gt) new_base_gt)
+  (slack_strictMono (by decide +kernel : (239 : ℚ) ∈ Set.Ioi 1) (lt_trans (by decide +kernel) new_base_gt) new_base_gt)
 
-theorem coeff_gt_139 : coeff 144 < coeff B :=
-  coeff_strictMono (show (144 : ℚ) ≤ 144 from le_rfl) new_base_gt.le new_base_gt
+theorem coeff_gt_139 : coeff 239 < coeff B :=
+  coeff_strictMono (show (239 : ℚ) ≤ 239 from le_rfl) new_base_gt.le new_base_gt
 
-theorem coeff_gt_incumbent : incumbent < coeff B := lt_trans (by decide +kernel : incumbent < coeff 144) coeff_gt_139
+theorem coeff_gt_incumbent : incumbent < coeff B := lt_trans (by decide +kernel : incumbent < coeff 239) coeff_gt_139
 theorem coeff_gt_shea : shea < coeff B := lt_trans (by decide +kernel : shea < incumbent) coeff_gt_incumbent
 theorem incumbent_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < incumbent := by decide +kernel
 theorem coeff_gt_baseline : (2 : ℚ)⁻¹ ^ 293 < coeff B := incumbent_gt_baseline.trans coeff_gt_incumbent

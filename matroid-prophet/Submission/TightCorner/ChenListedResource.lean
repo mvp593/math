@@ -22,15 +22,15 @@ noncomputable def listedMiss {n : ℕ} (M : Matroid (Fin n))
   else ∅
 
 /-- The certificate bounds even the cheapest adaptive proxy. The cost is
-normalized in units of escaping labels, i.e. 3/2 units of resource. -/
+normalized in units of escaping labels, i.e. 9/8 units of resource. -/
 noncomputable def proxyMiss {n : ℕ} (M : Matroid (Fin n))
     (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n)) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun V =>
-    ((listedMiss M hE d w i Y V).card : ℝ) + 2/3 * (K : ℝ) * V.card
+    ((listedMiss M hE d w i Y V).card : ℝ) + 8/9 * (K : ℝ) * V.card
 
 theorem proxyMiss_le {n : ℕ} (M : Matroid (Fin n))
     (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y V : Finset (Fin n)) :
-    proxyMiss M hE d w i Y ≤ ((listedMiss M hE d w i Y V).card : ℝ) + 2/3 * (K : ℝ) * V.card :=
+    proxyMiss M hE d w i Y ≤ ((listedMiss M hE d w i Y V).card : ℝ) + 8/9 * (K : ℝ) * V.card :=
   Finset.inf'_le _ (Finset.mem_univ V)
 
 /-- Pointwise resource bound in the true-group index, with charge to a family
@@ -51,13 +51,13 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     let d := masks (chenFocalSeed s U o b)
     ((d.D ∩ Y).card : ℝ) ≤ (K : ℝ) * (d.C ∩ U).card +
       ((mGen : ℝ) + 3/4) * ((d.D ∩ U).card / (kappa : ℝ)) + softErr Q b +
-      (3/2) * proxyMiss M hE d w i Y := by
+      (9/8) * proxyMiss M hE d w i Y := by
   classical
   intro d₀ r j label Yloc F L Q d
   have hk : 0 < kappa := by norm_num [kappa]
   unfold proxyMiss
   obtain ⟨V,_,hv⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
-    (fun V => ((listedMiss M hE d w i Y V).card : ℝ) + 2/3 * (K : ℝ) * V.card)
+    (fun V => ((listedMiss M hE d w i Y V).card : ℝ) + 8/9 * (K : ℝ) * V.card)
   rw [hv]
   let A := d.D ∩ U
   let G := d.C ∩ U
@@ -170,7 +170,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     have hs' := Nat.cast_le (α := ℝ) |>.mpr hs
     rw [Nat.cast_add] at hs'
     have hc' := mul_le_mul_of_nonneg_left hr' (by norm_num [K,kappa,nu] : 0 ≤ (K : ℝ))
-    linear_combination hc + hc' + hs' + 3/4 * hbase' + herr + 5/2 * hcard
+    linear_combination hc + hc' + hs' + 3/4 * hbase' + herr + 17/8 * hcard
   · have hnil : d.D ∩ Y = ∅ := Finset.not_nonempty_iff_eq_empty.mp (fun ⟨x,hx⟩ =>
       hne ⟨x,Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hx).1,hYU (Finset.mem_inter.mp hx).2⟩⟩)
     obtain ⟨J,_,herr⟩ := exists_aug_le Q b ∅
