@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 6481/25
+# Catalan's constant: irrationality measure at most 12949/50
 
-`Submission.lean` proves `Race.bound` at the reduced rational `6481/25` (259.24).
+`Submission.lean` proves `Race.bound` at the reduced rational `12949/50` (258.98).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-6481/25) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-12949/50) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -66,19 +66,22 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    cancels the slope in the payment inequality. Choose a supporting line
    to the unshifted quadratic near this point and round its coefficients
    outwards.
-9. Recover radial interpolation slack with a degree-16 polynomial `g`.
+9. Recover radial interpolation slack with a degree-24 polynomial `g`.
    For each sign, `ChordShapeP` and `ChordShapeN` check convexity of
    `−(39/29) log(1+t²) − cl(2t−1) + g(±t)` on `[0,1]`, with `cl` the
    corresponding scaled Chebyshev cover. Thus the chord error need only
    pay for the radial blocks. `ChordCore` applies this to the original
-   certified node values; `ChordFree` keeps the previous square witnesses.
+   certified node values. If a whole segment fails, `walk` tests its
+   midpoint with the original logarithm and block checker, then pays for
+   two half spans. The block interpolation error on each is at most a
+   quarter of the original one. `ChordFree` keeps the square witnesses.
    `ChordMove` realizes the nonconstant Chebyshev modes of `g` by another
-   moment shift. This lowers both row caps by 47.05 millionths; `ChordLin`
+   moment shift. This lowers both row caps by 57.48 millionths; `ChordLin`
    and `ChordDefs` account for the changed intercept and quadratic terms.
 10. `ChordSlack`, `ChordOuter` and `ChordPoint` check the resulting sheets
-    and the target increase `20688/100000000`, raising the decay rate by
-    `0.69594432` to `55.384474421`. Combine this with the nonvanishing
-    theorem and the arithmetic estimates. Payment holds at `6481/25`.
+    and the target increase `22352/100000000`, raising the decay rate by
+    `0.75192128` to `55.440451381`. Combine this with the nonvanishing
+    theorem and the arithmetic estimates. Payment holds at `12949/50`.
 
 ## Reproduction
 

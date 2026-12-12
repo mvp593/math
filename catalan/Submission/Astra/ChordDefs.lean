@@ -12,7 +12,7 @@ set_option maxRecDepth 100000
 
 open Astra.Column
 theorem row0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    fRm amended da1S dv0S dv1S 0 x ≤ (lC.c0R : ℝ) - 64/1000000 - 4705/100000000 := by
+    fRm amended da1S dv0S dv1S 0 x ≤ (lC.c0R : ℝ) - 64/1000000 - 5748/100000000 := by
   intro x hx
   have h := free0 x hx
   rw [hMov0_eq, movA0_eq, movA1_eq, movV0_eq, movV1_eq] at h
@@ -21,7 +21,7 @@ theorem row0 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
   linarith only [h]
 #print axioms row0
 theorem row1 : ∀ x ∈ CapSource.rowDom, capSource.freeRow Trunc.exact 0 x +
-    fRm amended da1S dv0S dv1S 1 x ≤ (lC.c1R : ℝ) - 64/1000000 - 4705/100000000 := by
+    fRm amended da1S dv0S dv1S 1 x ≤ (lC.c1R : ℝ) - 64/1000000 - 5748/100000000 := by
   intro x hx
   have h := free1 x hx
   rw [hMov1_eq, movA0_eq, movA1_eq, movV0_eq, movV1_eq] at h
@@ -61,8 +61,8 @@ theorem row_change (τ x : ℝ) (hx : x ∈ CapSource.rowDom) :
   rw [ea,ev,T_add' h1 h3 hu,S_add' h2 h4 hu]
   linarith only [compensation x]
 
-theorem quad0 : barrierInner updatedA updatedA + barrierInner updatedV updatedV / 2 ≤ (1718/1000000000 : ℝ) := by
-  have h : ipQ numA numA (2^120) + ipQ move0.ws move0.ws (2^40) / 2 ≤ (1718/1000000000 : ℚ) := by
+theorem quad0 : barrierInner updatedA updatedA + barrierInner updatedV updatedV / 2 ≤ (1716/1000000000 : ℝ) := by
+  have h : ipQ numA numA (2^120) + ipQ move0.ws move0.ws (2^40) / 2 ≤ (1716/1000000000 : ℚ) := by
     decide +kernel
   unfold updatedA updatedV
   rw [inner_two_Q _ _ _ rfl, inner_two_Q _ _ _ rfl]
@@ -85,12 +85,12 @@ theorem quad1 : barrierInner updatedA da1S + barrierInner updatedV dv1S / 2 ≤ 
 #print axioms quad1
 open AnchorE2
 theorem linear : 2 * barrierInner (rowT (refRowF 0)) updatedA +
-    barrierInner (anchorV (refRowF 0) (refColF 0)) updatedV ≤ 17895/1000000000 := by
+    barrierInner (anchorV (refRowF 0) (refColF 0)) updatedV ≤ 11614/1000000000 := by
   have hv : ∀ k, 161 ≤ k → dv0S k = 0 := nearData.hv0
   rw [funext a_eq,funext v_eq,barrierInner_add_right _ Chord.support ra_support,
     barrierInner_add_right _ hv rv_support]
   have h : 2 * barrierInner (rowT (refRowF 0)) Chord.amended +
-      barrierInner (anchorV (refRowF 0) (refColF 0)) dv0S ≤ ((-64205 : ℤ) : ℝ) / 1000000000 := Chord.Llift
+      barrierInner (anchorV (refRowF 0) (refColF 0)) dv0S ≤ ((-70486 : ℤ) : ℝ) / 1000000000 := Chord.Llift
   push_cast at h
   linarith only [h,delta_cost]
 
