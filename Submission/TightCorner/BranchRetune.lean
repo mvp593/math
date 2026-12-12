@@ -2,11 +2,8 @@
 import Submission.TightCorner.ExactFraction
 import Submission.TightCorner.RecordSeed
 
-/-! The T and C masks keep the record rate `boost`. Only the independent shared
-branch coin changes: one code out of its 12-bit block, on the first 400 of
-32768 phases, selects the fine-grid maximum branch, which pays the
-maximum-label deficit after phase averaging. The branch probability is
-phase-dependent: 1/4 on those phases, 0 elsewhere (total 400/2048). -/
+/-! Mixed-exit analysis with physical mask rate tau. The fine maximum branch is
+active with probability one half on the initial phase segment. -/
 
 namespace TightCorner
 
@@ -16,7 +13,7 @@ def improvedBranchCut : ℕ := 1
 def improvedBranchProb : ℚ := (improvedBranchCut : ℚ) / 2 ^ 1
 
 /-- Phases whose branch coin is active. -/
-def branchPhaseCut : ℕ := 262817
+def branchPhaseCut : ℕ := 367943
 
 noncomputable def branchProb {n : ℕ} (r : RecordSeed n) : ℚ :=
   if recordPhaseCode r < branchPhaseCut then improvedBranchProb else 0
@@ -64,13 +61,13 @@ def exactImprovedRatio : ℚ :=
   recordRatio * (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
     ((1 - boost) * ((1 - B⁻¹) / (theta - 1))))
 
-/-- The claimed ratio: the decimal 2e-7,
+/-- The claimed ratio: the decimal 1e-6,
 in particular a short rational (12-digit numerator). It is ≤ the exact
 33554432-phase weighted coefficient `exactImprovedRatio` (proved below by monotonicity from the
-139.42120 anchor, never by expanding B), and > the
+2900 anchor, never by expanding B), and > the
 previously published ratios. This short constant — not an expansion — is
 what the main theorem and `Race.bound` state, so editing it breaks the proof. -/
-def improvedRatio : ℚ := 1 / 5000000
+def improvedRatio : ℚ := 1 / 1000000
 
 theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRatio := by
   set E : ℚ := branchProbTotal with hEdef
@@ -92,7 +89,7 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
     have ht1' : ((1:ℚ) - boost) ≠ 0 := ne_of_gt ht1
     have hθ1' : ((theta:ℚ) - 1) ≠ 0 := ne_of_gt hθ1pos
     field_simp [hz1, ht1', hθ1']
-  have hmono : ∀ x y : ℚ, 13942120 / 100000 ≤ x → x ≤ y →
+  have hmono : ∀ x y : ℚ, 290000000 / 100000 ≤ x → x ≤ y →
       coeff x * (((1 - x⁻¹) / (theta - 1) - E) / ((1 - boost) * ((1 - x⁻¹) / (theta - 1)))) ≤
       coeff y * (((1 - y⁻¹) / (theta - 1) - E) / ((1 - boost) * ((1 - y⁻¹) / (theta - 1)))) := by
     intro x y hx hxy
@@ -104,12 +101,12 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
       have hinv : y⁻¹ ≤ x⁻¹ := inv_anti₀ (lt_trans zero_lt_one hx1) hxy
       exact div_le_div_of_nonneg_right (by linarith) hθ1pos.le
     have hcoeff : coeff x ≤ coeff y :=
-      coeff_strictMono.monotoneOn (le_trans (by norm_num : (139:ℚ) ≤ 13942120/100000) hx)
-        (le_trans (by norm_num : (139:ℚ) ≤ 13942120/100000) (le_trans hx hxy)) hxy
+      coeff_strictMono.monotoneOn (le_trans (by norm_num : (2899:ℚ) ≤ 290000000/100000) hx)
+        (le_trans (by norm_num : (2899:ℚ) ≤ 290000000/100000) (le_trans hx hxy)) hxy
     have hc0 : (0 : ℚ) ≤ coeff x := by
-      have h139x : (139:ℚ) ≤ x := le_trans (by norm_num) hx
+      have h139x : (2899:ℚ) ≤ x := le_trans (by norm_num) hx
       have hs : (0 : ℚ) < slack x := slack_139_pos.trans_le
-        (slack_strictMono.monotoneOn (by norm_num : (139:ℚ) ∈ Set.Ioi 1) (show x ∈ Set.Ioi 1 from hx1) h139x)
+        (slack_strictMono.monotoneOn (by norm_num : (2899:ℚ) ∈ Set.Ioi 1) (show x ∈ Set.Ioi 1 from hx1) h139x)
       unfold coeff
       have h2 : (0:ℚ) < (phases : ℚ) * (theta - 1) * K := by norm_num [phases, theta, K, kappa, nu]
       have hnum : (0:ℚ) ≤ (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x := by
@@ -123,13 +120,13 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
         div_le_div_of_nonneg_left hE0 hpfx hle_pf
       linarith
     have hfac0 : (0 : ℚ) ≤ (1 - E / ((1 - x⁻¹) / (theta - 1))) / (1 - boost) := by
-      have hpfx2000 : (6000000 : ℚ) ≤ (1 - x⁻¹) / (theta - 1) := by
-        have hinv : x⁻¹ ≤ (13942120 / 100000 : ℚ)⁻¹ := inv_anti₀ (by norm_num) hx
-        have hθ : theta - 1 = (79 : ℚ) / 536870912 := by norm_num [theta]
+      have hpfx2000 : (4000000 : ℚ) ≤ (1 - x⁻¹) / (theta - 1) := by
+        have hinv : x⁻¹ ≤ (290000000 / 100000 : ℚ)⁻¹ := inv_anti₀ (by norm_num) hx
+        have hθ : theta - 1 = (128 : ℚ) / 536870912 := by norm_num [theta]
         rw [hθ]
-        rw [le_div_iff₀ (by norm_num : (0:ℚ) < 79 / 536870912)]
+        rw [le_div_iff₀ (by norm_num : (0:ℚ) < 128 / 536870912)]
         nlinarith [hinv]
-      have hEle : E = 262817 / 2 := by
+      have hEle : E = 367943 / 2 := by
         rw [hEdef]; norm_num [branchProbTotal, improvedBranchProb, improvedBranchCut, branchPhaseCut]
       have h1 : E / ((1 - x⁻¹) / (theta - 1)) ≤ 1 := by
         rw [div_le_one hpfx]
@@ -139,35 +136,35 @@ theorem improvedRatio_le_exactImprovedRatio : improvedRatio ≤ exactImprovedRat
       exact div_nonneg h2 ht1.le
     rw [hphi x hx1, hphi y hy1]
     exact mul_le_mul hcoeff hfac hfac0 (le_trans hc0 hcoeff)
-  have hanchor : (1 : ℚ) / 5000000 ≤
-      coeff (13942120 / 100000) * (((1 - (13942120 / 100000 : ℚ)⁻¹) / (theta - 1) - E) /
-        ((1 - boost) * ((1 - (13942120 / 100000 : ℚ)⁻¹) / (theta - 1)))) := by
+  have hanchor : (1 : ℚ) / 1000000 ≤
+      coeff (290000000 / 100000) * (((1 - (290000000 / 100000 : ℚ)⁻¹) / (theta - 1) - E) /
+        ((1 - boost) * ((1 - (290000000 / 100000 : ℚ)⁻¹) / (theta - 1)))) := by
     unfold coeff slack loss gamma epsilon bY
     rw [hEdef]
     norm_num [h, phases, K, nu, improvedBranchProb, improvedBranchCut, branchPhaseCut, boost, tau, t, theta, kappa, rho, mu, u, w, v, d, branchProbTotal, alpha, cub, p]
   refine le_trans hanchor ?_
   unfold exactImprovedRatio recordRatio
   rw [← hEdef]
-  exact hmono (13942120 / 100000) B (le_refl _) base_gt_13942120.le
+  exact hmono (290000000 / 100000) B (le_refl _) base_gt_13942120.le
 
 theorem recordRatio_lt_exactImprovedRatio : recordRatio < exactImprovedRatio := by
   have hp : 0 < recordRatio := lt_trans (by positivity) recordRatio_gt_legacySharp
   have hB : (139 : ℚ) < B := base_gt
-  have hpf_big : (6000000 : ℚ) < (1 - B⁻¹) / (theta - 1) := by
-    have htheta : theta - 1 = (79 : ℚ) / 536870912 := by norm_num [theta]
-    rw [htheta, lt_div_iff₀ (by norm_num : (0 : ℚ) < 79 / 536870912)]
+  have hpf_big : (4000000 : ℚ) < (1 - B⁻¹) / (theta - 1) := by
+    have htheta : theta - 1 = (128 : ℚ) / 536870912 := by norm_num [theta]
+    rw [htheta, lt_div_iff₀ (by norm_num : (0 : ℚ) < 128 / 536870912)]
     have hinv : B⁻¹ < (139 : ℚ)⁻¹ := inv_strictAnti₀ (by norm_num : (0:ℚ) < 139) hB
     nlinarith [hinv]
   have hfactor : (1 : ℚ) < (((1 - B⁻¹) / (theta - 1) - branchProbTotal) /
       ((1 - boost) * ((1 - B⁻¹) / (theta - 1)))) := by
-    have hE : branchProbTotal = (262817 : ℚ) / 2 := by
+    have hE : branchProbTotal = (367943 : ℚ) / 2 := by
       norm_num [branchProbTotal, improvedBranchProb, improvedBranchCut, branchPhaseCut]
-    have ht1 : (1 : ℚ) - boost = 254244 / 262144 := by norm_num [boost]
-    rw [hE, ht1, lt_div_iff₀ (by positivity : (0 : ℚ) < (254244 / 262144 : ℚ) * ((1 - B⁻¹) / (theta - 1)))]
+    have ht1 : (1 : ℚ) - boost = 483863 / 524288 := by norm_num [boost]
+    rw [hE, ht1, lt_div_iff₀ (by positivity : (0 : ℚ) < (483863 / 524288 : ℚ) * ((1 - B⁻¹) / (theta - 1)))]
     have hX : (0 : ℚ) < (1 - B⁻¹) / (theta - 1) := by linarith [hpf_big]
-    have hmul := mul_pos (show (0:ℚ) < 7900 / 262144 by norm_num) hX
-    have h400 : (6000000 : ℚ) ≤ (1 - B⁻¹) / (theta - 1) := hpf_big.le
-    have hscaled := mul_le_mul_of_nonneg_left h400 (show (0:ℚ) ≤ 7900 / 262144 by norm_num)
+    have hmul := mul_pos (show (0:ℚ) < 40425 / 524288 by norm_num) hX
+    have h400 : (4000000 : ℚ) ≤ (1 - B⁻¹) / (theta - 1) := hpf_big.le
+    have hscaled := mul_le_mul_of_nonneg_left h400 (show (0:ℚ) ≤ 40425 / 524288 by norm_num)
     nlinarith [hmul, hscaled]
   unfold exactImprovedRatio
   calc recordRatio = recordRatio * 1 := (mul_one _).symm
@@ -184,7 +181,7 @@ theorem improved_branch_cancels_rat :
   decide +kernel
 
 /-- Weighted cancellation: total deficit over all phases is paid by the
-total branch probability `branchProbTotal = 262817/2`. -/
+total branch probability `branchProbTotal = 367943/2`. -/
 theorem weighted_branch_cancels_rat :
     (boost * (gamma * (kappa : ℚ) + a0) / K) * (theta / (theta - 1)) ≤
       branchProbTotal / 4 := by

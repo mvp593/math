@@ -1,44 +1,54 @@
-# A one-sample matroid prophet inequality via robust rank
+# One-sample matroid prophet inequality via mixed hazards
 
-[Submission.lean](Submission.lean) proves `Race.bound : Bound (1 / 5000000 : ℚ)`.
-The guarantee is **2 × 10⁻⁷** of the expected offline optimum for every finite
-matroid, with one sample per element. The measurable arrival order may depend
-on the samples, live values and the full random seed. The stronger theorem in
-[ChenFixedVector](Submission/TightCorner/ChenFixedVector.lean) uses exactly
-53n+27 independent fair bits. The [statement](Submission/MatroidProphetStatement.lean)
+[Submission.lean](Submission.lean) proves `Race.bound : Bound (1 / 1000000 : ℚ)`.
+For every finite matroid the policy guarantees **one millionth** of the expected
+offline optimum. It uses one sample per element. The measurable adversarial order
+may depend on the samples, all live values and the entire random seed. The stronger
+[one-sample theorem](Submission/TightCorner/ChenFixedVector.lean) uses 53n+27
+independent fair bits. The [statement](Submission/MatroidProphetStatement.lean)
 and [controls](Submission/Controls.lean) are unchanged.
 
 ## Proof idea
 
-Keeping just one basis before thinning misses the benefit of many interchangeable
-labels. Instead, for each group let z(W) denote its nominal conditional rank sum
-when the labels in W are additionally excluded. Certify the minimum of
-`z(W) + (4/K)|W|` over all W. The minimum lets us choose W after seeing the tests.
+Count labels whose birth still increases rank after contracting the focal group's
+own guards. This makes it possible to pay for actual tested rank without a
+separate worst-case bill for all those guards after thinning.
 
-* [GhostLaw](Submission/TightCorner/GhostLaw.lean) and
-  [GhostTail](Submission/TightCorner/GhostTail.lean) enlarge the focal guard mask
-  **in the analysis only**. A set of ℓ focal deletions is covered with probability
-  at least r^ℓ by the auxiliary mask. If a deletion forces a large residual error,
-  this gives a tail estimate summing over sizes, not over subsets. The resulting
-  geometric series has ratio at most 49/50. The nominal certificate uses the
-  κ^j distinct generator choices from the preceding multiplicity argument.
-* [Holes](Submission/TightCorner/Holes.lean) bounds the expected number of
-  labels not spanned by the tested labels over the layer base by (1−τ)/τ times
-  the expected tested rank, by pairing the two values of a single test bit.
-  The base may depend on nonfocal tests.
-* [SoftThinning](Submission/TightCorner/SoftThinning.lean) deletes exactly the
-  union of these unspanned sets across layers. The guard and density rank cost
-  is uniform over all deletions. Thus the multiplier in the transfer to final
-  tested rank can be as large as `Kτ/(Kτ+4(1−τ))`, not just τ.
+* [DoubleClock](Submission/TightCorner/DoubleClock.lean) and
+  [DoubleRank](Submission/TightCorner/DoubleRank.lean) duplicate each guard
+  update on an auxiliary clock, with the density mask empty on the duplicate.
+  Every birth on the original path now corresponds to an even birth. On this
+  clock use the counting certificate without competitors. Delete the labels
+  that escape the preceding flat plus the focal guards; the remaining rank sum
+  costs at most the size of those guards by a telescoping rank inequality.
+* [GhostTail](Submission/TightCorner/GhostTail.lean) and
+  [ChenListedResource](Submission/TightCorner/ChenListedResource.lean) allow
+  those deletions to depend on the draw. Cover a deletion set of size ℓ by
+  auxiliary independent bits of rate r, at probability r^ℓ. A forced excess
+  therefore gives a tail bound summing over sizes, not subsets. This retains
+  the κ^j generator multiplicity estimate. Neither the auxiliary clock nor the
+  extra bits are used by the policy.
+* [MixedReset](Submission/TightCorner/MixedReset.lean) uses the potential
+  `ps − sa + (1−p)b` for nested increasing events, with reset failure
+  probabilities p,s and actual failures a,b. Only the smaller event needs to
+  be decided. [MixedPath](Submission/TightCorner/MixedPath.lean) and
+  [MixedMiss](Submission/TightCorner/MixedMiss.lean) apply this along the
+  original path to control competition jointly with the fixed extra guards.
+* [LayerSwap](Submission/TightCorner/LayerSwap.lean) exchanges guard and test
+  bits on a birth layer except at the label being counted. Its own test bit
+  is still independent. When paid, the label is outside the span of the base
+  and all other tested labels in that layer, so every spanning witness must
+  contain it. [MixedTransfer](Submission/TightCorner/MixedTransfer.lean) and
+  [ZenGroup](Submission/TightCorner/ZenGroup.lean) combine this with parity
+  and charge only later groups for the remaining path extension.
 
-The physical mask rates are h=173/256, ρ=143/256 and τ=80/262144 for guards
-and tests, with both suppressed on density labels. The virtual rate t=44500/262144
-is not used for physical tests. With κ=378, K=3283/8, the proof uses multiplier
-7900/262144. The fine-grid maximum branch runs with probability 1/2 on the first
-262817 of 33554432 phases, and zero on the others. See the exact definitions in
-[Parameters](Submission/TightCorner/Parameters.lean) and
-[BranchRetune](Submission/TightCorner/BranchRetune.lean), which supersede older
-parameter examples in inherited comments.
+The physical density, observation and guard/test rates are respectively 149/256,
+169/256 and 525/262144. Guard and test masks exclude density labels. The cover
+rate 54000/262144 is analytical only. The density threshold is 127. The maximum
+branch has probability 1/2 in the first 367943 of 33554432 phases and zero in
+the rest. See [Parameters](Submission/TightCorner/Parameters.lean) and
+[BranchRetune](Submission/TightCorner/BranchRetune.lean) for the exact definitions,
+which supersede historical examples in inherited comments.
 
 ## Reproduction
 
@@ -53,11 +63,11 @@ The entry point prints the axioms of `Race.bound`: `propext`, `Classical.choice`
 
 ## Attribution
 
-This extends Max Petersen's (@mvp593) Lean development, incorporating the
-parity-sensitive accounting of Mathing Lab 56 and the subsequent multiplicity
-certificate. It follows Qiuyu Chen's *An exact rational certificate for one-sample
-matroid prophet inequalities*, based on OpenAI's construction and Ryan Shea's
-refinements, and draws on the MultiAgency swarm (darkhipo) scalar certificate.
-The bundled Lean sources include the [bottlebrushes snapshot](https://github.com/bottlebrushes/math/tree/b20ff915be8962902ea0ce000f4cf284fd8743fa)
+This extends Max Petersen's (@mvp593) Lean development, including work by
+Mathing Lab 56 and the subsequent multiplicity certificate. It follows Qiuyu
+Chen's *An exact rational certificate for one-sample matroid prophet inequalities*,
+based on OpenAI's construction and Ryan Shea's refinements, and draws on the
+MultiAgency swarm (darkhipo) scalar certificate. The bundled sources include the
+[bottlebrushes snapshot](https://github.com/bottlebrushes/math/tree/b20ff915be8962902ea0ce000f4cf284fd8743fa)
 of [OpenAI's development](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae).
 See [NOTICE](NOTICE) and [LICENSE](LICENSE).

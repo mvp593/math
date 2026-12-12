@@ -20,8 +20,8 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
     (hy : ∀ i ∈ L, y i ≤ size i)
     (h27 : ∀ i ∈ chenLargeLevels L size,
       (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * (y i : ℝ) -
-        ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 2) * (size i : ℝ) -
-        ((K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 2 + (K : ℝ) * (rho : ℝ) / (kappa : ℝ)) *
+        ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * (size i : ℝ) -
+        ((K : ℝ) / (boost : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ))) *
           (∑ j ∈ L with i < j, (size j : ℝ)) - (a0 : ℝ)) ≤ rank i) :
     (boost : ℝ) / (K : ℝ) *
       ((((B : ℝ) - 1) / B) * ((gamma : ℝ) * (∑ i ∈ L, (B : ℝ) ^ i * (y i : ℝ)) -
@@ -34,8 +34,8 @@ theorem chen_weighted_rank_join (L : Finset ℤ) (size y : ℤ → ℕ) (rank : 
   let powB := fun i : ℤ => (B : ℝ) ^ i
   let β := ((B : ℝ) - 1) / B
   let τ := (boost : ℝ) / (K : ℝ)
-  let c₁ := (epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 2
-  let c₂ := (K : ℝ) * (1 - (rho : ℝ)) * tau / 2 + (K : ℝ) * rho / kappa
+  let c₁ := (epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 4
+  let c₂ := (K : ℝ) / (boost : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ))
   let fY := fun i => powB i * (y i : ℝ)
   let fU := fun i => powB i * (size i : ℝ)
   let fut := fun i => ∑ j ∈ L with i < j, (size j : ℝ)

@@ -42,8 +42,8 @@ private theorem log_le_upper (x : ℚ) (k : ℕ) (hx : 1 ≤ x / 2 ^ k) :
 
 theorem generator_log_check :
     Real.log ((A / (u * v) : ℚ) : ℝ) < (mu : ℝ) * (-Real.log (p : ℝ)) := by
-  calc Real.log ((A / (u * v) : ℚ) : ℝ) ≤ (lnUpper (A / (u * v)) 20 : ℝ) :=
-      log_le_upper _ 20 (by decide +kernel)
+  calc Real.log ((A / (u * v) : ℚ) : ℝ) ≤ (lnUpper (A / (u * v)) 16 : ℝ) :=
+      log_le_upper _ 16 (by decide +kernel)
     _ < (mu * logPartial zeta 24 : ℚ) := Rat.cast_lt.mpr (by decide +kernel)
     _ ≤ _ := by
       rw [Rat.cast_mul]
@@ -51,8 +51,8 @@ theorem generator_log_check :
 
 theorem witness_log_check :
     Real.log ((((1 - p) / (w * v)) : ℚ) : ℝ) < (nu : ℝ) * (-Real.log (p : ℝ)) := by
-  calc Real.log ((((1 - p) / (w * v)) : ℚ) : ℝ) ≤ (lnUpper ((1 - p) / (w * v)) 21 : ℝ) :=
-      log_le_upper _ 21 (by decide +kernel)
+  calc Real.log ((((1 - p) / (w * v)) : ℚ) : ℝ) ≤ (lnUpper ((1 - p) / (w * v)) 15 : ℝ) :=
+      log_le_upper _ 15 (by decide +kernel)
     _ < (nu * logPartial zeta 24 : ℚ) := Rat.cast_lt.mpr (by decide +kernel)
     _ ≤ _ := by
       rw [Rat.cast_mul]

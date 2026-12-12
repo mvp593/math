@@ -1,23 +1,25 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.TightCorner.ChenFocalMasks
 import Submission.TightCorner.GhostTail
-import Submission.TightCorner.SoftRank
+import Submission.TightCorner.DoubleRank
 import Submission.TightCorner.ChenFocalResourceM
 import Submission.TightCorner.ChenResidualExcessM
-import Submission.TightCorner.ChenProjectionCompare
 import Submission.OAI.Probability.MatroidProphet.FocalTransfer
 
 namespace TightCorner.ChenPolicy
 open OAI.MatroidProphet OAI.MatroidProphet.MainAlgorithm OAI.MatroidProphet.Pivots Set
 
-/-- Rank of the activation flat, extended by zero on an unlisted true group. -/
-noncomputable def listedActivationRank {n : ℕ} (M : Matroid (Fin n))
-    (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) : ℕ := by
+open TightCorner.Zen
+set_option maxHeartbeats 1600000
+
+noncomputable def listedMiss {n : ℕ} (M : Matroid (Fin n))
+    (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n)) : Finset (Fin n) := by
   classical
   exact if i ∈ groups M d w then
     let j := (groups M d w).idxOf i
-    natRank M (nominalPath M hE kappa (groupMask M d w d.D) (groupMask M d w d.C) j (activation j))
-  else 0
+    let C := groupMask M d w d.C
+    misses M hE kappa (groupMask M d w d.D) C j Y (C j)
+  else ∅
 
 /-- Pointwise resource bound in the true-group index, with charge to a family
 fixed independently of the focal D/C draw, including draws that do not list the group. -/
@@ -25,26 +27,22 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     (w : Fin n → Option ℤ) (i : ℤ) (s : ChenDCTop n) (U Y : Finset (Fin n)) (hYU : Y ⊆ U)
     (o : {i // i ∉ U} → ChenDCSeed) (b b₀ : Fin U.card → ChenDCSeed)
     (hU : trueGroup M (masks (chenFocalSeed s U o b₀)) w i = U)
-    (W : Finset (Fin n)) (J : Finset (Fin U.card))
-    (hJ : Finset.univ.filter (fun i => groupLabel U i ∈ W) ⊆ J) :
+    (hind : M.Indep (Y : Set (Fin n))) :
     let d₀ := masks (chenFocalSeed s U o b₀)
     let r := focalReference M d₀ w i
     let j := focalIndex M d₀ w i
-    let ε := boolParity d₀.odd
     let label := groupLabel U
     let Yloc := Finset.univ.filter (fun a => label a ∈ Y)
-    let F := guardedPath M hE kappa (groupMask M r w r.D) (groupMask M r w r.C) j
-    let L := fun a : ParityWindow (activation j) ε => lowerCompetition M hE kappa
-      (groupMask M r w r.D) (groupMask M r w r.C) (groupMask M r w r.T) a.val.val j
+    let F := fun k : ℤ => guardedPath M hE kappa (groupMask M r w r.D) (groupMask M r w r.C) j (k/2)
+    let L := fun _ : ParityWindow (activation (2*j+1)) 0 => (∅ : Set (Fin n))
     let Q := chenFixedRoleFamily M F L label Yloc
-    let err := chenMultiplicityExcess Q (chenFocalRoleEvent (aug b J))
     let d := masks (chenFocalSeed s U o b)
-    (listedSafeStatistic M hE kappa d w i (Y : Set (Fin n)) ε : ℝ) +
-        (listedActivationRank M hE d w i : ℝ) / 4 ≤
-      (K : ℝ) * deleted M hE d w i ε W +
-      (mGen : ℝ) * ((d.D ∩ U).card / (kappa : ℝ)) + err := by
+    ((d.D ∩ Y).card : ℝ) ≤ (K : ℝ) * (d.C ∩ U).card +
+      ((mGen : ℝ) + 3/4) * ((d.D ∩ U).card / (kappa : ℝ)) + softErr Q b +
+      4 * (listedMiss M hE d w i Y).card := by
   classical
-  intro d₀ r j ε label Yloc F L Q err d
+  intro d₀ r j label Yloc F L Q d
+  have hk : 0 < kappa := by norm_num [kappa]
   let A := d.D ∩ U
   let G := d.C ∩ U
   let T := d.T ∩ U
@@ -57,7 +55,6 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
   by_cases hne : A.Nonempty
   · let D := groupMask M d w d.D
     let C := groupMask M d w d.C
-    let P := groupMask M d w d.T
     have hD : D j = (A : Set (Fin n)) := by
       dsimp only [D]
       rw [hd]
@@ -66,19 +63,26 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       dsimp only [C]
       rw [hd]
       exact focal_group_mask M d₀ w i A G T d₀.C G hA hne hG
-    have hF : guardedPath M hE kappa D C j = F := by
+    have hF : guardedPath M hE kappa (dd D) (cc C) (2*j+1) = F := by
       funext k
-      dsimp only [D, C]
+      rw [double_guard M hE kappa hk]
+      dsimp only [D,C]
       rw [hd]
-      exact focal_incoming_path M hE kappa d₀ w i A G T hA hG hT hne k
-    have hL : (fun a : ParityWindow (activation j) ε =>
-        lowerCompetition M hE kappa D C P a.val.val j) = L := by
-      funext a
-      dsimp only [D, C, P]
-      rw [hd]
-      exact focal_lowerCompetition M hE kappa d₀ w i A G T hA hG hT hne a.val.val
-    have hY : ∀ x ∈ Y, x ∉ M.closure ∅ :=
-      fun x hx => trueGroup_nonloop M d₀ w i x (hU.symm ▸ hYU hx)
+      exact focal_incoming_path M hE kappa d₀ w i A G T hA hG hT hne (k/2)
+    have hL : (fun a : ParityWindow (activation (2*j+1)) 0 =>
+        lowerCompetition M hE kappa (dd D) (cc C) (fun _ => ∅) a.val.val (2*j+1)) = L := by
+      funext a; exact no_comp _ _ _ _ _ _ _
+    have hY : ∀ x ∈ Y, x ∉ M.closure ∅ := fun x hx => indep_not_loop M Y hind hx
+    let W := misses M hE kappa D C j Y (C j)
+    let P := Finset.univ.filter (fun l => groupLabel U l ∈ W)
+    have hP : P.image (groupLabel U) ⊆ W := by
+      intro x hx
+      obtain ⟨l,hl,rfl⟩ := Finset.mem_image.mp hx
+      exact (Finset.mem_filter.mp hl).2
+    have hi : Function.Injective (groupLabel U) := fun _ _ h => U.equivFin.symm.injective (Subtype.ext h)
+    have hcard : (P.card : ℝ) ≤ W.card := by
+      exact_mod_cast (Finset.card_image_of_injective P hi).symm.le.trans (Finset.card_le_card hP)
+    obtain ⟨J,hJ,herr⟩ := exists_aug_le Q b P
     let z := chenFocalSeed s U o (aug b J)
     have inside (b' : Fin U.card → ChenDCSeed) (l : Fin U.card) :
         (recordDBits (chenFocalSeed s U o b') (groupLabel U l),
@@ -105,13 +109,13 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
         have he : recordCBits (chenFocalSeed s U o b) (groupLabel U l) = (b l).2 := congrArg Prod.snd (inside _ _)
         rw [← he]; exact (Finset.mem_filter.mp hraw).2
       · exact Or.inr (hJ (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩))
-    have hc := chen_focal_resourceM M hE s U Y hYU hY o (aug b J) D C P j ε (by
-      rw [hD]
+    have hc := chen_focal_resourceM M hE s U Y hYU hY o (aug b J) (dd D) (cc C) (fun _ => ∅) (2*j+1) 0 (by
+      rw [dd_odd,hD]
       intro x hx
       obtain ⟨hdx,hux⟩ := Finset.mem_inter.mp hx
       exact Finset.mem_inter.mpr ⟨(hd' _ hux).mpr hdx,hux⟩) (by
       intro x hx hm
-      rw [hD]
+      rw [dd_odd,hD]
       rcases Finset.mem_union.mp hm with h | h
       · exact Or.inl (Finset.mem_inter.mpr ⟨(hd' _ (hYU hx)).mp h,hYU hx⟩)
       · exact Or.inr h) F L hF hL
@@ -122,43 +126,41 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     have hj : (groups M d w).idxOf i = j := by
       rw [hd, groups_focalMasks M d₀ w i A G T hA hne]
       rfl
-    have htrue : trueGroup M d w i = U := by
-      rw [hd, trueGroup_focalMasks, hU]
-    have hI : (d.D : Set (Fin n)) ∩ (Y : Set (Fin n)) = D j ∩ (Y : Set (Fin n)) := by
+    have hi' : (Y : Set (Fin n)) ∩ D j = ((d.D ∩ Y : Finset (Fin n)) : Set (Fin n)) := by
       rw [hD]
       ext x
       simp only [mem_inter_iff, Finset.mem_coe, A, Finset.mem_inter]
-      exact ⟨fun ⟨h, hx⟩ => ⟨⟨h, hYU hx⟩, hx⟩, fun ⟨⟨h, _⟩, hx⟩ => ⟨h, hx⟩⟩
-    have hobs : (((d.H ∪ d.D ∪ d.C : Finset (Fin n)) : Set (Fin n)) ∪ (W : Set (Fin n))) ∩
-        (Y : Set (Fin n)) ⊆ D j ∪ (recordCMask z : Set (Fin n)) := by
-      intro x hx
-      have hxU : x ∈ trueGroup M d w i := htrue.symm ▸ hYU hx.2
-      have hxH : x ∉ d.H := fun h => Finset.disjoint_left.mp (trueGroup_disjoint_H M d w i) hxU h
-      rcases hx.1 with h | h
-      · rcases Finset.mem_union.mp h with h | h
-        · rcases Finset.mem_union.mp h with h | h
-          · exact (hxH h).elim
-          · rw [hD]; exact Or.inl (Finset.mem_inter.mpr ⟨h, hYU hx.2⟩)
-        · exact Or.inr (hcover _ (hYU hx.2) (Or.inl h))
-      · exact Or.inr (hcover _ (hYU hx.2) (Or.inr h))
-    have hz := chen_nominal_project_le M hE kappa D C P j (Y : Set (Fin n)) (U : Set (Fin n))
-      _ _ (Finset.coe_subset.mpr hYU) hobs ε
-    simp only [listedSafeStatistic, listedActivationRank, deleted,
-      if_pos hlisted, hj, htrue, hI]
-    rw [← chen_safe_project M hE kappa D C P j (Y : Set (Fin n)) (U : Set (Fin n))
-      (Finset.coe_subset.mpr hYU) ε]
+      exact ⟨fun ⟨h,hx,_⟩ => ⟨hx,h⟩,fun ⟨hx,h⟩ => ⟨h,hx,hYU h⟩⟩
+    have hs := double_count M hE kappa hk D C j Y hind
+    rw [hi',Set.ncard_coe_finset] at hs
+    have hr := double_rank M hE kappa hk D C j Y (C j) (D j ∪ (recordCMask z : Set (Fin n)))
+      subset_union_left (fun x hx => Or.inr (hcover x (hYU (Finset.mem_filter.mp hx).1) (Or.inr hx)))
+    have hbase : kappa * natRank M (nominalPath M hE kappa D C j (activation j)) ≤ A.card := by
+      rw [nominalPath_baseline,hD]
+      simpa only [Set.ncard_coe_finset] using baseline_density_rank M hE kappa (A : Set (Fin n))
+    have hbase' : (natRank M (nominalPath M hE kappa D C j (activation j)) : ℝ) ≤ A.card / (kappa : ℝ) := by
+      rw [le_div_iff₀ (by exact_mod_cast hk : 0 < (kappa : ℝ)),mul_comm]; exact_mod_cast hbase
     have hdraw : (D j).ncard = A.card := by rw [hD, Set.ncard_coe_finset]
-    rw [hdraw] at hc
-    exact hc.trans (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (by exact_mod_cast hz)
-      (by norm_num [K, kappa, nu])) le_rfl) le_rfl)
-  · have hlisted : i ∉ groups M d w := by
-      rw [hd, focal_listed_iff_nonempty M d₀ w i A G T hA]
-      exact hne
-    simp only [listedSafeStatistic, listedActivationRank, deleted, if_neg hlisted,
-      Nat.cast_zero, zero_div, add_zero, mul_zero, zero_add]
-    exact add_nonneg (mul_nonneg (by exact_mod_cast mGen_pos.le)
-      (div_nonneg (Nat.cast_nonneg _) (by norm_num [kappa])))
-      (chenMultiplicityExcess_nonneg _ _)
+    have hcost : (C j).ncard = G.card := by rw [hC, Set.ncard_coe_finset]
+    rw [hcost] at hr
+    rw [dd_odd, double_nom M hE kappa hk D C, show activation (2*j+1)/2 = activation j by rw [act2]; omega, hdraw] at hc
+    rw [show listedMiss M hE d w i Y = W by rw [listedMiss,ite_eq_left hlisted,hj]]
+    have hr' := Nat.cast_le (α := ℝ) |>.mpr hr
+    have hs' := Nat.cast_le (α := ℝ) |>.mpr hs
+    rw [Nat.cast_add] at hs'
+    have hc' := mul_le_mul_of_nonneg_left hr' (by norm_num [K,kappa,nu] : 0 ≤ (K : ℝ))
+    linear_combination hc + hc' + hs' + 3/4 * hbase' + herr + 4 * hcard
+  · have hnil : d.D ∩ Y = ∅ := Finset.not_nonempty_iff_eq_empty.mp (fun ⟨x,hx⟩ =>
+      hne ⟨x,Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hx).1,hYU (Finset.mem_inter.mp hx).2⟩⟩)
+    obtain ⟨J,_,herr⟩ := exists_aug_le Q b ∅
+    have hn := (chenMultiplicityExcess_nonneg _ _).trans herr
+    simp only [Finset.card_empty,Nat.cast_zero,mul_zero,add_zero] at hn
+    rw [hnil, Finset.card_empty,Nat.cast_zero]
+    have hk' : 0 ≤ (K : ℝ) := by norm_num [K,kappa,nu]
+    have hm' : 0 ≤ (mGen : ℝ) := by norm_num [mGen]
+    exact add_nonneg (add_nonneg (add_nonneg (mul_nonneg hk' (Nat.cast_nonneg _))
+      (mul_nonneg (add_nonneg hm' (by norm_num)) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))) hn)
+      (mul_nonneg (by norm_num) (Nat.cast_nonneg _))
 
 end TightCorner.ChenPolicy
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -16,11 +16,11 @@ noncomputable section
 
 /-- Local D-bit event in the exact record seed. -/
 def roleD (x : RecordLocalSeed) : Prop :=
-  recordBitCode (recordLocalDTranspose x).1 < 143
+  recordBitCode (recordLocalDTranspose x).1 < 149
 
 /-- Local C-bit event in the exact record seed. -/
 def roleC (x : RecordLocalSeed) : Prop :=
-  recordBitCode (recordLocalCTranspose x).1 < 44500
+  recordBitCode (recordLocalCTranspose x).1 < 54000
 
 /-- The local condition assigned to a generator, witness, residual, or unused label. -/
 def recordRoleConstraint {n : ℕ} (J Z R : Finset (Fin n))
@@ -43,11 +43,11 @@ deriving DecidableEq, Fintype
 computable decoder and the proposition-valued role use the same finite cardinality. -/
 theorem recordRoleD_local_frequency [DecidablePred roleD] :
     (Fintype.card {x : RecordLocalSeed // roleD x} : ℝ) /
-      (Fintype.card RecordLocalSeed : ℝ) = (143 : ℝ) / 256 := by
+      (Fintype.card RecordLocalSeed : ℝ) = (149 : ℝ) / 256 := by
   classical
   have he : Fintype.card {x : RecordLocalSeed // roleD x} =
       Fintype.card {x : RecordLocalSeed //
-        recordBitCode (recordLocalDTranspose x).1 < 143} := by
+        recordBitCode (recordLocalDTranspose x).1 < 149} := by
     apply Fintype.card_congr
     exact Equiv.subtypeEquiv (Equiv.refl RecordLocalSeed) (fun _ => Iff.rfl)
   rw [he]
@@ -57,12 +57,12 @@ theorem recordRoleD_local_frequency [DecidablePred roleD] :
 theorem recordRoleAvoid_local_frequency [DecidablePred roleD] [DecidablePred roleC] :
     (Fintype.card {x : RecordLocalSeed // ¬ roleD x ∧ ¬ roleC x} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) := by
+        ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144) := by
   classical
   have he : Fintype.card {x : RecordLocalSeed // ¬ roleD x ∧ ¬ roleC x} =
       Fintype.card {x : RecordLocalSeed //
-        ¬ recordBitCode (recordLocalDTranspose x).1 < 143 ∧
-        ¬ recordBitCode (recordLocalCTranspose x).1 < 44500} := by
+        ¬ recordBitCode (recordLocalDTranspose x).1 < 149 ∧
+        ¬ recordBitCode (recordLocalCTranspose x).1 < 54000} := by
     apply Fintype.card_congr
     exact Equiv.subtypeEquiv (Equiv.refl RecordLocalSeed) (fun _ => Iff.rfl)
   rw [he]
@@ -72,12 +72,12 @@ theorem recordRoleAvoid_local_frequency [DecidablePred roleD] [DecidablePred rol
 theorem recordRoleCover_local_frequency [DecidablePred roleD] [DecidablePred roleC] :
     (Fintype.card {x : RecordLocalSeed // roleD x ∨ roleC x} : ℝ) /
       (Fintype.card RecordLocalSeed : ℝ) =
-        1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) := by
+        1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144) := by
   classical
   have he : Fintype.card {x : RecordLocalSeed // roleD x ∨ roleC x} =
       Fintype.card {x : RecordLocalSeed // ¬ (
-        ¬ recordBitCode (recordLocalDTranspose x).1 < 143 ∧
-        ¬ recordBitCode (recordLocalCTranspose x).1 < 44500)} := by
+        ¬ recordBitCode (recordLocalDTranspose x).1 < 149 ∧
+        ¬ recordBitCode (recordLocalCTranspose x).1 < 54000)} := by
     apply Fintype.card_congr
     exact Equiv.subtypeEquiv (Equiv.refl RecordLocalSeed) (fun _ => by
       classical
@@ -90,14 +90,14 @@ theorem recordRoleCover_local_frequency [DecidablePred roleD] [DecidablePred rol
 analytic tail proof. -/
 theorem record_role_probability_weight_eq_p {n : ℕ}
     (J K Z R Y : Finset (Fin n)) :
-    ((143 : ℝ) / 256) ^ J.card *
-        (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ R.card /
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (K ∩ Y).card =
+    ((149 : ℝ) / 256) ^ J.card *
+        (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ R.card /
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (K ∩ Y).card =
       (rho : ℝ) ^ J.card * (1 - (p : ℝ)) ^ Z.card *
         (p : ℝ) ^ R.card / (p : ℝ) ^ (K ∩ Y).card := by
-  have hrho : ((143 : ℝ) / 256) = (rho : ℝ) := by norm_num [rho]
-  have ha : ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) = 1 - (p : ℝ) := by
+  have hrho : ((149 : ℝ) / 256) = (rho : ℝ) := by norm_num [rho]
+  have ha : ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144) = 1 - (p : ℝ) := by
     norm_num [p, rho, t]
   rw [hrho, ha]
   simp
@@ -116,14 +116,14 @@ theorem recordRoleCover_local_frequency_p [DecidablePred roleD] [DecidablePred r
   rw [recordRoleCover_local_frequency]
   norm_num [p, rho, t]
 
-/-- The C-role marginal is the exact 44500/262144 threshold frequency. -/
+/-- The C-role marginal is the exact 54000/262144 threshold frequency. -/
 theorem recordRoleC_local_frequency [DecidablePred roleC] :
     (Fintype.card {x : RecordLocalSeed // roleC x} : ℝ) /
-      (Fintype.card RecordLocalSeed : ℝ) = (44500 : ℝ) / 262144 := by
+      (Fintype.card RecordLocalSeed : ℝ) = (54000 : ℝ) / 262144 := by
   classical
   have he : Fintype.card {x : RecordLocalSeed // roleC x} =
       Fintype.card {x : RecordLocalSeed //
-        recordBitCode (recordLocalCTranspose x).1 < 44500} := by
+        recordBitCode (recordLocalCTranspose x).1 < 54000} := by
     apply Fintype.card_congr
     exact Equiv.subtypeEquiv (Equiv.refl RecordLocalSeed) (fun _ => Iff.rfl)
   rw [he]
@@ -131,10 +131,10 @@ theorem recordRoleC_local_frequency [DecidablePred roleC] :
 
 /-- Exact frequency of the per-label constraint, after identifying its role. -/
 def recordRoleRate {n : ℕ} (J Z R : Finset (Fin n)) (e : Fin n) : ℝ :=
-  if e ∈ J then (143 : ℝ) / 256
-  else if e ∈ Z then ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)
+  if e ∈ J then (149 : ℝ) / 256
+  else if e ∈ Z then ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)
   else if e ∈ R.filter (fun e => e ∉ J) then
-    1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)
+    1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)
   else 1
 
 theorem recordRoleConstraint_local_frequency {n : ℕ}
@@ -167,9 +167,9 @@ theorem recordFairSeed_role_probability_closed (n : ℕ)
     (∫ r, if (∀ e : Fin n,
         recordRoleConstraint J Z R e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-        ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-          (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (R \ J).card := by
+        ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+          (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (R \ J).card := by
   classical
   let P : Fin n → RecordLocalSeed → Prop := fun e x => recordRoleConstraint J Z R e x
   have hp : ∀ e, (Fintype.card {x : RecordLocalSeed // P e x} : ℝ) /
@@ -180,15 +180,15 @@ theorem recordFairSeed_role_probability_closed (n : ℕ)
     (fun e => recordRoleRate J Z R e) hp
   change (∫ r, if (∀ e : Fin n, P e ((recordSeedEquiv n r).1 e))
     then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-      ((143 : ℝ) / 256) ^ J.card *
-        (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (R \ J).card
+      ((149 : ℝ) / 256) ^ J.card *
+        (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (R \ J).card
   rw [hmain]
   have hfactor (e : Fin n) : recordRoleRate J Z R e =
-      (if e ∈ J then (143 : ℝ) / 256 else 1) *
-      (if e ∈ Z then ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) else 1) *
+      (if e ∈ J then (149 : ℝ) / 256 else 1) *
+      (if e ∈ Z then ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144) else 1) *
       (if e ∈ (R \ J) then
-        1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) else 1) := by
+        1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144) else 1) := by
     by_cases hJ : e ∈ J
     · have hZ : e ∉ Z := by
         intro hz
@@ -220,10 +220,10 @@ theorem recordFairSeed_role_probability_closed (n : ℕ)
           simp [recordRoleRate, hJ, hZ, hRJ, hfilt]
   calc
     _ = ∏ e : Fin n,
-          (if e ∈ J then (143 : ℝ) / 256 else 1) *
-          (if e ∈ Z then ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) else 1) *
+          (if e ∈ J then (149 : ℝ) / 256 else 1) *
+          (if e ∈ Z then ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144) else 1) *
           (if e ∈ (R \ J) then
-            1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144) else 1) := by
+            1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144) else 1) := by
           apply Finset.prod_congr rfl
           intro e he
           exact hfactor e
@@ -240,21 +240,21 @@ theorem recordFairSeed_role_probability_overlap (n : ℕ)
     (∫ r, if (∀ e : Fin n,
         recordRoleConstraint J Z R e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) =
-        ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-          (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ R.card /
-          (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (J ∩ R).card := by
+        ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+          (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ R.card /
+          (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (J ∩ R).card := by
   rw [recordFairSeed_role_probability_closed n J Z R hJZ hZR]
-  let p : ℝ := 1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)
+  let p : ℝ := 1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)
   have hp : 0 < p := by norm_num [p]
   have hcard := Finset.card_sdiff_add_card_inter R J
   have hpow : p ^ R.card = p ^ (R \ J).card * p ^ (J ∩ R).card := by
     rw [← hcard, pow_add, Finset.inter_comm]
-  change ((143 : ℝ) / 256) ^ J.card *
-      (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+  change ((149 : ℝ) / 256) ^ J.card *
+      (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
       p ^ (R \ J).card =
-        ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+        ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
           p ^ R.card / p ^ (J ∩ R).card
   rw [hpow]
   field_simp [ne_of_gt (pow_pos hp (J ∩ R).card)]
@@ -332,23 +332,23 @@ theorem recordFairSeed_role_probability_overlap_subset_bound (n : ℕ)
     (∫ r, if (∀ e : Fin n,
         recordRoleConstraint J Z R e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) ≤
-        ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-          (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ R.card /
-          (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (K ∩ Y).card := by
-  let p₀ : ℝ := 1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)
+        ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+          (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ R.card /
+          (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (K ∩ Y).card := by
+  let p₀ : ℝ := 1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)
   have hp0 : 0 ≤ p₀ := by norm_num [p₀]
   have hp1 : p₀ ≤ 1 := by norm_num [p₀]
   have hcard : (J ∩ R).card ≤ (K ∩ Y).card := Finset.card_le_card hJR
   have hpow : p₀ ^ (K ∩ Y).card ≤ p₀ ^ (J ∩ R).card :=
     pow_le_pow_of_le_one hp0 hp1 hcard
   calc
-    _ = ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+    _ = ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
           p₀ ^ R.card / p₀ ^ (J ∩ R).card := by
         simpa [p₀] using recordFairSeed_role_probability_overlap n J Z R hJZ hZR
-    _ ≤ ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+    _ ≤ ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
           p₀ ^ R.card / p₀ ^ (K ∩ Y).card := by
         apply div_le_div_of_nonneg_left
         · positivity
@@ -364,11 +364,11 @@ theorem recordFairSeed_role_probability_testset_bound (n : ℕ)
     (∫ r, if (∀ e : Fin n,
         recordRoleConstraint J Z R e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) ≤
-        ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-          (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ R.card /
-          (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (J ∩ Y).card := by
-  let p₀ : ℝ := 1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)
+        ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+          (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ R.card /
+          (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (J ∩ Y).card := by
+  let p₀ : ℝ := 1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)
   have hp0 : 0 ≤ p₀ := by norm_num [p₀]
   have hp1 : p₀ ≤ 1 := by norm_num [p₀]
   have hsubset : J ∩ R ⊆ J ∩ Y := by
@@ -379,12 +379,12 @@ theorem recordFairSeed_role_probability_testset_bound (n : ℕ)
   have hpow : p₀ ^ (J ∩ Y).card ≤ p₀ ^ (J ∩ R).card :=
     pow_le_pow_of_le_one hp0 hp1 hcard
   calc
-    _ = ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+    _ = ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
           p₀ ^ R.card / p₀ ^ (J ∩ R).card := by
         simpa [p₀] using recordFairSeed_role_probability_overlap n J Z R hJZ hZR
-    _ ≤ ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+    _ ≤ ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
           p₀ ^ R.card / p₀ ^ (J ∩ Y).card := by
         apply div_le_div_of_nonneg_left
         · positivity
@@ -404,10 +404,10 @@ theorem recordFairSeed_role_family_union_testset_bound (n : ℕ)
     (∫ r, if (∃ R ∈ F, ∀ e : Fin n,
         recordRoleConstraint J Z R e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) ≤
-      ∑ R ∈ F, ((143 : ℝ) / 256) ^ J.card *
-        (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ R.card /
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (J ∩ Y).card := by
+      ∑ R ∈ F, ((149 : ℝ) / 256) ^ J.card *
+        (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ R.card /
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (J ∩ Y).card := by
   classical
   let E : Finset (Fin n) → RecordSeed n → Prop := fun R x =>
     ∀ e : Fin n, recordRoleConstraint J Z R e (x.1 e)
@@ -438,10 +438,10 @@ theorem recordFairSeed_six_role_tuple_union_testset_bound (n : ℕ)
     (∫ r, if (∃ q ∈ F, ∀ e : Fin n,
         recordRoleConstraint q.J q.Z q.R e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) ≤
-      ∑ q ∈ F, ((143 : ℝ) / 256) ^ q.J.card *
-        (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ q.Z.card *
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ q.R.card /
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (q.K ∩ Y).card := by
+      ∑ q ∈ F, ((149 : ℝ) / 256) ^ q.J.card *
+        (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ q.Z.card *
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ q.R.card /
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (q.K ∩ Y).card := by
   classical
   let E : RecordSixRoleTuple n → RecordSeed n → Prop := fun q x =>
     ∀ e : Fin n, recordRoleConstraint q.J q.Z q.R e (x.1 e)
@@ -530,10 +530,10 @@ theorem recordFairSeed_role_tuple_union_testset_bound (n : ℕ)
     (∫ r, if (∃ q ∈ F, ∀ e : Fin n,
         recordRoleConstraint q.1 q.2.1 q.2.2 e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) ≤
-      ∑ q ∈ F, ((143 : ℝ) / 256) ^ q.1.card *
-        (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ q.2.1.card *
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ q.2.2.card /
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (q.1 ∩ Y).card := by
+      ∑ q ∈ F, ((149 : ℝ) / 256) ^ q.1.card *
+        (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ q.2.1.card *
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ q.2.2.card /
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (q.1 ∩ Y).card := by
   classical
   let E : (Finset (Fin n) × Finset (Fin n) × Finset (Fin n)) → RecordSeed n → Prop :=
     fun q x => ∀ e : Fin n,
@@ -568,10 +568,10 @@ theorem recordFairSeed_split_role_tuple_union_testset_bound (n : ℕ)
         recordRoleConstraint (q.1 ∪ q.2.1) q.2.2.1 q.2.2.2 e
           ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) ≤
-      ∑ q ∈ F, ((143 : ℝ) / 256) ^ (q.1.card + q.2.1.card) *
-        (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ q.2.2.1.card *
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ q.2.2.2.card /
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ ((q.1 ∪ q.2.1) ∩ Y).card := by
+      ∑ q ∈ F, ((149 : ℝ) / 256) ^ (q.1.card + q.2.1.card) *
+        (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ q.2.2.1.card *
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ q.2.2.2.card /
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ ((q.1 ∪ q.2.1) ∩ Y).card := by
   classical
   let E : (Finset (Fin n) × Finset (Fin n) × Finset (Fin n) × Finset (Fin n)) →
       RecordSeed n → Prop := fun q x => ∀ e : Fin n,
@@ -607,43 +607,43 @@ theorem recordFairSeed_role_family_size_tail_bound (n : ℕ)
     (∫ r, if (∃ R ∈ F, ∀ e : Fin n,
         recordRoleConstraint J Z R e ((recordSeedEquiv n r).1 e))
       then (1 : ℝ) else 0 ∂recordFairSeedMeasure n) ≤
-      (F.card : ℝ) * (((143 : ℝ) / 256) ^ J.card *
-        (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ d /
-        (1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ (J ∩ Y).card) := by
-  let p₀ : ℝ := 1 - ((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)
+      (F.card : ℝ) * (((149 : ℝ) / 256) ^ J.card *
+        (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ d /
+        (1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ (J ∩ Y).card) := by
+  let p₀ : ℝ := 1 - ((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)
   have hp0 : 0 ≤ p₀ := by norm_num [p₀]
   have hp1 : p₀ ≤ 1 := by norm_num [p₀]
   have hp : 0 < p₀ := by norm_num [p₀]
-  have hnonneg : 0 ≤ ((143 : ℝ) / 256) ^ J.card *
-      (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card /
+  have hnonneg : 0 ≤ ((149 : ℝ) / 256) ^ J.card *
+      (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card /
       p₀ ^ (J ∩ Y).card := by positivity
   calc
-    _ ≤ ∑ R ∈ F, ((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+    _ ≤ ∑ R ∈ F, ((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
           p₀ ^ R.card / p₀ ^ (J ∩ Y).card := by
       simpa [p₀] using recordFairSeed_role_family_union_testset_bound n J Z Y F
         hJZ hZR hFY
-    _ ≤ ∑ R ∈ F, (((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card /
+    _ ≤ ∑ R ∈ F, (((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card /
             p₀ ^ (J ∩ Y).card) * p₀ ^ d := by
       apply Finset.sum_le_sum
       intro R hR
       have hpow : p₀ ^ R.card ≤ p₀ ^ d := pow_le_pow_of_le_one hp0 hp1 (hd R hR)
       have hterm :
-          ((143 : ℝ) / 256) ^ J.card *
-            (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+          ((149 : ℝ) / 256) ^ J.card *
+            (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
             p₀ ^ R.card / p₀ ^ (J ∩ Y).card ≤
-          (((143 : ℝ) / 256) ^ J.card *
-            (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card /
+          (((149 : ℝ) / 256) ^ J.card *
+            (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card /
               p₀ ^ (J ∩ Y).card) * p₀ ^ d := by
         have h := mul_le_mul_of_nonneg_left hpow hnonneg
         have hden : p₀ ^ (J ∩ Y).card ≠ 0 := ne_of_gt (pow_pos hp (J ∩ Y).card)
         field_simp at h ⊢
         nlinarith [h]
       exact hterm
-    _ = (F.card : ℝ) * (((143 : ℝ) / 256) ^ J.card *
-          (((113 : ℝ) / 256) * ((217644 : ℝ) / 262144)) ^ Z.card *
+    _ = (F.card : ℝ) * (((149 : ℝ) / 256) ^ J.card *
+          (((107 : ℝ) / 256) * ((208144 : ℝ) / 262144)) ^ Z.card *
           p₀ ^ d / p₀ ^ (J ∩ Y).card) := by
       simp [Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
 
