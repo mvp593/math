@@ -1,52 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="158" viewBox="0 0 960 158" role="img"><title>Fraction of expected optimum  ·  log scale · 5.114936e-10  →  2e-5</title>
-<rect width="100%" height="100%" rx="14" fill="#101e33"/>
-<g font-family="DejaVu Sans, sans-serif">
-<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Fraction of expected optimum  ·  log scale</text>
-<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">5.114936e-10  →  2e-5</text>
-<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 91.5H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 123.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<text x="36.0" y="147" text-anchor="start" font-size="15" fill="#c0cee2">First result</text>
-<text x="924.0" y="147" text-anchor="end" font-size="15" fill="#c0cee2">Result 36</text>
-<text x="264.3" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">10</text>
-<text x="492.7" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">19</text>
-<text x="721.0" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">28</text>
-<polygon points="36,123 36.00,123.00 61.37,123.00 86.74,123.00 112.11,123.00 137.49,122.97 162.86,122.96 188.23,122.95 213.60,122.95 238.97,122.95 264.34,122.94 289.71,122.94 315.09,122.94 340.46,122.94 365.83,122.94 391.20,122.94 416.57,122.94 441.94,122.94 467.31,122.94 492.69,122.94 518.06,122.94 543.43,122.94 568.80,122.94 594.17,122.94 619.54,122.94 644.91,120.54 670.29,118.81 695.66,118.81 721.03,118.81 746.40,118.81 771.77,115.72 797.14,87.44 822.51,77.85 847.89,75.43 873.26,73.72 898.63,69.97 924.00,60.00 924,123" fill="#50e3c2" opacity=".10"/>
-<polyline points="36.00,123.00 61.37,123.00 86.74,123.00 112.11,123.00 137.49,122.97 162.86,122.96 188.23,122.95 213.60,122.95 238.97,122.95 264.34,122.94 289.71,122.94 315.09,122.94 340.46,122.94 365.83,122.94 391.20,122.94 416.57,122.94 441.94,122.94 467.31,122.94 492.69,122.94 518.06,122.94 543.43,122.94 568.80,122.94 594.17,122.94 619.54,122.94 644.91,120.54 670.29,118.81 695.66,118.81 721.03,118.81 746.40,118.81 771.77,115.72 797.14,87.44 822.51,77.85 847.89,75.43 873.26,73.72 898.63,69.97 924.00,60.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="36.00" cy="123.00" r="5" fill="#f1f5fc"/>
-<circle cx="61.37" cy="123.00" r="3" fill="#50e3c2"/>
-<circle cx="86.74" cy="123.00" r="3" fill="#50e3c2"/>
-<circle cx="112.11" cy="123.00" r="3" fill="#50e3c2"/>
-<circle cx="137.49" cy="122.97" r="3" fill="#50e3c2"/>
-<circle cx="162.86" cy="122.96" r="3" fill="#50e3c2"/>
-<circle cx="188.23" cy="122.95" r="3" fill="#50e3c2"/>
-<circle cx="213.60" cy="122.95" r="3" fill="#50e3c2"/>
-<circle cx="238.97" cy="122.95" r="3" fill="#50e3c2"/>
-<circle cx="264.34" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="289.71" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="315.09" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="340.46" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="365.83" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="391.20" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="416.57" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="441.94" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="467.31" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="492.69" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="518.06" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="543.43" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="568.80" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="594.17" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="619.54" cy="122.94" r="3" fill="#50e3c2"/>
-<circle cx="644.91" cy="120.54" r="3" fill="#50e3c2"/>
-<circle cx="670.29" cy="118.81" r="3" fill="#50e3c2"/>
-<circle cx="695.66" cy="118.81" r="3" fill="#50e3c2"/>
-<circle cx="721.03" cy="118.81" r="3" fill="#50e3c2"/>
-<circle cx="746.40" cy="118.81" r="3" fill="#50e3c2"/>
-<circle cx="771.77" cy="115.72" r="3" fill="#50e3c2"/>
-<circle cx="797.14" cy="87.44" r="3" fill="#50e3c2"/>
-<circle cx="822.51" cy="77.85" r="3" fill="#50e3c2"/>
-<circle cx="847.89" cy="75.43" r="3" fill="#50e3c2"/>
-<circle cx="873.26" cy="73.72" r="3" fill="#50e3c2"/>
-<circle cx="898.63" cy="69.97" r="3" fill="#50e3c2"/>
-<circle cx="924.00" cy="60.00" r="5" fill="#f1f5fc"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="278" viewBox="0 0 880 278" role="img">
+<title>Guaranteed fraction of expected optimum · log scale by result number</title>
+<style>
+text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
+.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+</style>
+<text x="83.00" y="23.00" text-anchor="start" class="label">Guaranteed fraction of expected optimum · log scale</text>
+<text x="70.00" y="218.50" text-anchor="end" class="">10⁻¹⁰</text>
+<path class="axis" d="M78 213.00h5"/>
+<text x="70.00" y="191.50" text-anchor="end" class="">10⁻⁹</text>
+<path class="grid" d="M83 186.00H752"/>
+<path class="axis" d="M78 186.00h5"/>
+<text x="70.00" y="164.50" text-anchor="end" class="">10⁻⁸</text>
+<path class="grid" d="M83 159.00H752"/>
+<path class="axis" d="M78 159.00h5"/>
+<text x="70.00" y="137.50" text-anchor="end" class="">10⁻⁷</text>
+<path class="grid" d="M83 132.00H752"/>
+<path class="axis" d="M78 132.00h5"/>
+<text x="70.00" y="110.50" text-anchor="end" class="">10⁻⁶</text>
+<path class="grid" d="M83 105.00H752"/>
+<path class="axis" d="M78 105.00h5"/>
+<text x="70.00" y="83.50" text-anchor="end" class="">10⁻⁵</text>
+<path class="grid" d="M83 78.00H752"/>
+<path class="axis" d="M78 78.00h5"/>
+<text x="70.00" y="56.50" text-anchor="end" class="">10⁻⁴</text>
+<path class="grid" d="M83 51.00H752"/>
+<path class="axis" d="M78 51.00h5"/>
+<path class="axis" fill="none" d="M83 45V213H752"/>
+<path class="axis" d="M83.00 213v5"/>
+<text x="83.00" y="238.00" text-anchor="middle" class="">1</text>
+<path class="axis" d="M159.46 213v5"/>
+<text x="159.46" y="238.00" text-anchor="middle" class="">5</text>
+<path class="axis" d="M255.03 213v5"/>
+<text x="255.03" y="238.00" text-anchor="middle" class="">10</text>
+<path class="axis" d="M350.60 213v5"/>
+<text x="350.60" y="238.00" text-anchor="middle" class="">15</text>
+<path class="axis" d="M446.17 213v5"/>
+<text x="446.17" y="238.00" text-anchor="middle" class="">20</text>
+<path class="axis" d="M541.74 213v5"/>
+<text x="541.74" y="238.00" text-anchor="middle" class="">25</text>
+<path class="axis" d="M637.31 213v5"/>
+<text x="637.31" y="238.00" text-anchor="middle" class="">30</text>
+<path class="axis" d="M752.00 213v5"/>
+<text x="752.00" y="238.00" text-anchor="middle" class="">36</text>
+<text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
+<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 193.86L102.11 193.86L121.23 193.86L140.34 193.86L159.46 193.80L178.57 193.78L197.69 193.76L216.80 193.76L235.91 193.75L255.03 193.75L274.14 193.75L293.26 193.75L312.37 193.75L331.49 193.75L350.60 193.75L369.71 193.75L388.83 193.75L407.94 193.75L427.06 193.75L446.17 193.75L465.29 193.75L484.40 193.74L503.51 193.74L522.63 193.74L541.74 189.02L560.86 185.62L579.97 185.62L599.09 185.62L618.20 185.62L637.31 179.53L656.43 123.87L675.54 105.00L694.66 100.25L713.77 96.87L732.89 89.50L752.00 69.87"/>
+<circle class="point" cx="83.00" cy="193.86" r="3"/>
+<circle class="point" cx="102.11" cy="193.86" r="3"/>
+<circle class="point" cx="121.23" cy="193.86" r="3"/>
+<circle class="point" cx="140.34" cy="193.86" r="3"/>
+<circle class="point" cx="159.46" cy="193.80" r="3"/>
+<circle class="point" cx="178.57" cy="193.78" r="3"/>
+<circle class="point" cx="197.69" cy="193.76" r="3"/>
+<circle class="point" cx="216.80" cy="193.76" r="3"/>
+<circle class="point" cx="235.91" cy="193.75" r="3"/>
+<circle class="point" cx="255.03" cy="193.75" r="3"/>
+<circle class="point" cx="274.14" cy="193.75" r="3"/>
+<circle class="point" cx="293.26" cy="193.75" r="3"/>
+<circle class="point" cx="312.37" cy="193.75" r="3"/>
+<circle class="point" cx="331.49" cy="193.75" r="3"/>
+<circle class="point" cx="350.60" cy="193.75" r="3"/>
+<circle class="point" cx="369.71" cy="193.75" r="3"/>
+<circle class="point" cx="388.83" cy="193.75" r="3"/>
+<circle class="point" cx="407.94" cy="193.75" r="3"/>
+<circle class="point" cx="427.06" cy="193.75" r="3"/>
+<circle class="point" cx="446.17" cy="193.75" r="3"/>
+<circle class="point" cx="465.29" cy="193.75" r="3"/>
+<circle class="point" cx="484.40" cy="193.74" r="3"/>
+<circle class="point" cx="503.51" cy="193.74" r="3"/>
+<circle class="point" cx="522.63" cy="193.74" r="3"/>
+<circle class="point" cx="541.74" cy="189.02" r="3"/>
+<circle class="point" cx="560.86" cy="185.62" r="3"/>
+<circle class="point" cx="579.97" cy="185.62" r="3"/>
+<circle class="point" cx="599.09" cy="185.62" r="3"/>
+<circle class="point" cx="618.20" cy="185.62" r="3"/>
+<circle class="point" cx="637.31" cy="179.53" r="3"/>
+<circle class="point" cx="656.43" cy="123.87" r="3"/>
+<circle class="point" cx="675.54" cy="105.00" r="3"/>
+<circle class="point" cx="694.66" cy="100.25" r="3"/>
+<circle class="point" cx="713.77" cy="96.87" r="3"/>
+<circle class="point" cx="732.89" cy="89.50" r="3"/>
+<circle class="point" cx="752.00" cy="69.87" r="5"/>
+<text x="765.00" y="74.87" text-anchor="start" class="last">1/50000</text>
+</svg>

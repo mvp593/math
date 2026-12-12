@@ -32,7 +32,7 @@ Each problem name opens its proof package. The history links lead to dated bound
 
 The first row of each table is the repository baseline. Each subsequent row records a new bound, a stronger certificate or a wider range. Dates come from Git commits. Repackaging, repeated scores and branch mirrors count once. The totals describe this repository’s progress, independent of leaderboard rank or verifier acceptance.
 
-Changes compare consecutive entries in the units shown. The calculations use [exact rational values](docs/results.csv) before rounding. For example, `3e-20` means $3\times10^{-20}$. Charts space results by publication order. Expand a long table for every step.
+Changes compare consecutive entries in the units shown. The calculations use [exact rational values](docs/results.csv) before rounding. For example, `3e-20` means $3\times10^{-20}$. The horizontal axis in each problem chart matches the numbered rows below it. Expand the longer tables to see every date, value and commit.
 
 {{sections}}
 

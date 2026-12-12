@@ -1,40 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="248" viewBox="0 0 960 248" role="img"><title>Cumulative milestones by commit date · 188 results across 13 histories</title>
-<rect width="100%" height="100%" rx="14" fill="#101e33"/>
-<g font-family="DejaVu Sans, sans-serif">
-<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Cumulative milestones by commit date</text>
-<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">188 results across 13 histories</text>
-<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 136.5H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 213.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<text x="36.0" y="237" text-anchor="start" font-size="15" fill="#c0cee2">28 Nov</text>
-<text x="162.9" y="237" text-anchor="middle" font-size="15" fill="#c0cee2">30 Nov</text>
-<text x="289.7" y="237" text-anchor="middle" font-size="15" fill="#c0cee2">02 Dec</text>
-<text x="416.6" y="237" text-anchor="middle" font-size="15" fill="#c0cee2">04 Dec</text>
-<text x="543.4" y="237" text-anchor="middle" font-size="15" fill="#c0cee2">06 Dec</text>
-<text x="670.3" y="237" text-anchor="middle" font-size="15" fill="#c0cee2">08 Dec</text>
-<text x="797.1" y="237" text-anchor="middle" font-size="15" fill="#c0cee2">10 Dec</text>
-<text x="924.0" y="237" text-anchor="end" font-size="15" fill="#c0cee2">12 Dec</text>
-<polygon points="36,213 36.00,213.00 99.43,213.00 162.86,213.00 226.29,208.91 289.71,208.91 353.14,207.27 416.57,203.18 480.00,199.09 543.43,198.27 606.86,198.27 670.29,198.27 733.71,151.64 797.14,118.09 860.57,78.00 924.00,60.00 924,213" fill="#50e3c2" opacity=".10"/>
-<polyline points="36.00,213.00 99.43,213.00 162.86,213.00 226.29,208.91 289.71,208.91 353.14,207.27 416.57,203.18 480.00,199.09 543.43,198.27 606.86,198.27 670.29,198.27 733.71,151.64 797.14,118.09 860.57,78.00 924.00,60.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="36.00" cy="213.00" r="5" fill="#f1f5fc"/>
-<circle cx="99.43" cy="213.00" r="3" fill="#50e3c2"/>
-<circle cx="162.86" cy="213.00" r="3" fill="#50e3c2"/>
-<text x="162.9" y="202" text-anchor="middle" font-size="15" fill="#f1f5fc">1</text>
-<circle cx="226.29" cy="208.91" r="3" fill="#50e3c2"/>
-<circle cx="289.71" cy="208.91" r="3" fill="#50e3c2"/>
-<text x="289.7" y="198" text-anchor="middle" font-size="15" fill="#f1f5fc">6</text>
-<circle cx="353.14" cy="207.27" r="3" fill="#50e3c2"/>
-<circle cx="416.57" cy="203.18" r="3" fill="#50e3c2"/>
-<text x="416.6" y="192" text-anchor="middle" font-size="15" fill="#f1f5fc">13</text>
-<circle cx="480.00" cy="199.09" r="3" fill="#50e3c2"/>
-<circle cx="543.43" cy="198.27" r="3" fill="#50e3c2"/>
-<text x="543.4" y="187" text-anchor="middle" font-size="15" fill="#f1f5fc">19</text>
-<circle cx="606.86" cy="198.27" r="3" fill="#50e3c2"/>
-<circle cx="670.29" cy="198.27" r="3" fill="#50e3c2"/>
-<text x="670.3" y="187" text-anchor="middle" font-size="15" fill="#f1f5fc">19</text>
-<circle cx="733.71" cy="151.64" r="3" fill="#50e3c2"/>
-<circle cx="797.14" cy="118.09" r="3" fill="#50e3c2"/>
-<text x="797.1" y="107" text-anchor="middle" font-size="15" fill="#f1f5fc">117</text>
-<circle cx="860.57" cy="78.00" r="3" fill="#50e3c2"/>
-<circle cx="924.00" cy="60.00" r="5" fill="#f1f5fc"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="319" viewBox="0 0 880 319" role="img">
+<title>Cumulative results across all tracked problems by commit date</title>
+<style>
+text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
+.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+</style>
+<text x="83.00" y="23.00" text-anchor="start" class="label">Cumulative results across all tracked problems</text>
+<text x="70.00" y="259.50" text-anchor="end" class="">0</text>
+<path class="axis" d="M78 254.00h5"/>
+<text x="70.00" y="208.75" text-anchor="end" class="">50</text>
+<path class="grid" d="M83 203.25H752"/>
+<path class="axis" d="M78 203.25h5"/>
+<text x="70.00" y="158.00" text-anchor="end" class="">100</text>
+<path class="grid" d="M83 152.50H752"/>
+<path class="axis" d="M78 152.50h5"/>
+<text x="70.00" y="107.25" text-anchor="end" class="">150</text>
+<path class="grid" d="M83 101.75H752"/>
+<path class="axis" d="M78 101.75h5"/>
+<text x="70.00" y="56.50" text-anchor="end" class="">200</text>
+<path class="grid" d="M83 51.00H752"/>
+<path class="axis" d="M78 51.00h5"/>
+<path class="axis" fill="none" d="M83 45V254H752"/>
+<path class="axis" d="M83.00 254v5"/>
+<text x="83.00" y="279.00" text-anchor="middle" class="">28 Nov</text>
+<path class="axis" d="M178.57 254v5"/>
+<text x="178.57" y="279.00" text-anchor="middle" class="">30 Nov</text>
+<path class="axis" d="M274.14 254v5"/>
+<text x="274.14" y="279.00" text-anchor="middle" class="">2 Dec</text>
+<path class="axis" d="M369.71 254v5"/>
+<text x="369.71" y="279.00" text-anchor="middle" class="">4 Dec</text>
+<path class="axis" d="M465.29 254v5"/>
+<text x="465.29" y="279.00" text-anchor="middle" class="">6 Dec</text>
+<path class="axis" d="M560.86 254v5"/>
+<text x="560.86" y="279.00" text-anchor="middle" class="">8 Dec</text>
+<path class="axis" d="M656.43 254v5"/>
+<text x="656.43" y="279.00" text-anchor="middle" class="">10 Dec</text>
+<path class="axis" d="M752.00 254v5"/>
+<text x="752.00" y="279.00" text-anchor="middle" class="">12 Dec</text>
+<text x="417.50" y="307.00" text-anchor="middle" class="">Commit date</text>
+<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 252.99H130.79V252.99H178.57V252.99H226.36V247.91H274.14V247.91H321.93V245.88H369.71V240.81H417.50V235.73H465.29V234.72H513.07V234.72H560.86V234.72H608.64V176.86H656.43V135.25H704.21V85.51H752.00V62.17"/>
+<circle class="point" cx="83.00" cy="252.99" r="4"/>
+<circle class="point" cx="130.79" cy="252.99" r="4"/>
+<circle class="point" cx="178.57" cy="252.99" r="4"/>
+<circle class="point" cx="226.36" cy="247.91" r="4"/>
+<circle class="point" cx="274.14" cy="247.91" r="4"/>
+<circle class="point" cx="321.93" cy="245.88" r="4"/>
+<circle class="point" cx="369.71" cy="240.81" r="4"/>
+<circle class="point" cx="417.50" cy="235.73" r="4"/>
+<circle class="point" cx="465.29" cy="234.72" r="4"/>
+<circle class="point" cx="513.07" cy="234.72" r="4"/>
+<circle class="point" cx="560.86" cy="234.72" r="4"/>
+<circle class="point" cx="608.64" cy="176.86" r="4"/>
+<circle class="point" cx="656.43" cy="135.25" r="4"/>
+<circle class="point" cx="704.21" cy="85.51" r="4"/>
+<circle class="point" cx="752.00" cy="62.17" r="5"/>
+<text x="765.00" y="67.17" text-anchor="start" class="last">189</text>
+</svg>

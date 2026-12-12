@@ -1,15 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="158" viewBox="0 0 960 158" role="img"><title>Cumulative reduction in coefficient · 0  →  1.33267e-80</title>
-<rect width="100%" height="100%" rx="14" fill="#101e33"/>
-<g font-family="DejaVu Sans, sans-serif">
-<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Cumulative reduction in coefficient</text>
-<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">0  →  1.33267e-80</text>
-<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 91.5H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 123.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<text x="36.0" y="147" text-anchor="start" font-size="15" fill="#c0cee2">First result</text>
-<text x="924.0" y="147" text-anchor="end" font-size="15" fill="#c0cee2">Result 2</text>
-<polygon points="36,123 36.00,123.00 924.00,60.00 924,123" fill="#50e3c2" opacity=".10"/>
-<polyline points="36.00,123.00 924.00,60.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="36.00" cy="123.00" r="5" fill="#f1f5fc"/>
-<circle cx="924.00" cy="60.00" r="5" fill="#f1f5fc"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="278" viewBox="0 0 880 278" role="img">
+<title>Reduction in the coefficient since result 1  (×10⁻⁸⁰) by result number</title>
+<style>
+text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
+.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+</style>
+<text x="83.00" y="23.00" text-anchor="start" class="label">Reduction in the coefficient since result 1  (×10⁻⁸⁰)</text>
+<text x="70.00" y="218.50" text-anchor="end" class="">0</text>
+<path class="axis" d="M78 213.00h5"/>
+<text x="70.00" y="164.50" text-anchor="end" class="">0.5</text>
+<path class="grid" d="M83 159.00H752"/>
+<path class="axis" d="M78 159.00h5"/>
+<text x="70.00" y="110.50" text-anchor="end" class="">1</text>
+<path class="grid" d="M83 105.00H752"/>
+<path class="axis" d="M78 105.00h5"/>
+<text x="70.00" y="56.50" text-anchor="end" class="">1.5</text>
+<path class="grid" d="M83 51.00H752"/>
+<path class="axis" d="M78 51.00h5"/>
+<path class="axis" fill="none" d="M83 45V213H752"/>
+<path class="axis" d="M83.00 213v5"/>
+<text x="83.00" y="238.00" text-anchor="middle" class="">1</text>
+<path class="axis" d="M752.00 213v5"/>
+<text x="752.00" y="238.00" text-anchor="middle" class="">2</text>
+<text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
+<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 213.00L752.00 69.07"/>
+<circle class="point" cx="83.00" cy="213.00" r="4"/>
+<circle class="point" cx="752.00" cy="69.07" r="5"/>
+<text x="765.00" y="74.07" text-anchor="start" class="last">1.3327</text>
+</svg>

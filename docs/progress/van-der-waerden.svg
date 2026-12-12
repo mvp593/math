@@ -1,81 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="158" viewBox="0 0 960 158" role="img"><title>Coefficient c · 0.1111111  →  &lt; 0.125</title>
-<rect width="100%" height="100%" rx="14" fill="#101e33"/>
-<g font-family="DejaVu Sans, sans-serif">
-<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Coefficient c</text>
-<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">0.1111111  →  &lt; 0.125</text>
-<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 91.5H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 123.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<text x="36.0" y="147" text-anchor="start" font-size="15" fill="#c0cee2">First result</text>
-<text x="924.0" y="147" text-anchor="end" font-size="15" fill="#c0cee2">Result 65</text>
-<text x="258.0" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">17</text>
-<text x="480.0" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">33</text>
-<text x="702.0" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">49</text>
-<polygon points="36,123 36.00,123.00 49.88,94.02 63.75,93.74 77.62,93.57 91.50,93.52 105.38,89.13 119.25,88.57 133.12,80.24 147.00,77.47 160.88,76.36 174.75,70.73 188.62,67.92 202.50,66.23 216.38,65.10 230.25,64.26 244.12,63.98 258.00,63.55 271.88,63.41 285.75,63.20 299.62,63.13 313.50,63.02 327.38,62.99 341.25,62.93 355.12,62.92 369.00,62.89 382.88,62.88 396.75,62.87 410.62,62.86 424.50,62.86 438.38,62.86 452.25,62.85 466.12,62.85 480.00,62.85 493.88,62.85 507.75,62.85 521.62,62.85 535.50,60.30 549.38,60.04 563.25,60.02 577.12,60.00 591.00,60.00 604.88,60.00 618.75,60.00 632.62,60.00 646.50,60.00 660.38,60.00 674.25,60.00 688.12,60.00 702.00,60.00 715.88,60.00 729.75,60.00 743.62,60.00 757.50,60.00 771.38,60.00 785.25,60.00 799.12,60.00 813.00,60.00 826.88,60.00 840.75,60.00 854.62,60.00 868.50,60.00 882.38,60.00 896.25,60.00 910.12,60.00 924.00,60.00 924,123" fill="#50e3c2" opacity=".10"/>
-<polyline points="36.00,123.00 49.88,94.02 63.75,93.74 77.62,93.57 91.50,93.52 105.38,89.13 119.25,88.57 133.12,80.24 147.00,77.47 160.88,76.36 174.75,70.73 188.62,67.92 202.50,66.23 216.38,65.10 230.25,64.26 244.12,63.98 258.00,63.55 271.88,63.41 285.75,63.20 299.62,63.13 313.50,63.02 327.38,62.99 341.25,62.93 355.12,62.92 369.00,62.89 382.88,62.88 396.75,62.87 410.62,62.86 424.50,62.86 438.38,62.86 452.25,62.85 466.12,62.85 480.00,62.85 493.88,62.85 507.75,62.85 521.62,62.85 535.50,60.30 549.38,60.04 563.25,60.02 577.12,60.00 591.00,60.00 604.88,60.00 618.75,60.00 632.62,60.00 646.50,60.00 660.38,60.00 674.25,60.00 688.12,60.00 702.00,60.00 715.88,60.00 729.75,60.00 743.62,60.00 757.50,60.00 771.38,60.00 785.25,60.00 799.12,60.00 813.00,60.00 826.88,60.00 840.75,60.00 854.62,60.00 868.50,60.00 882.38,60.00 896.25,60.00 910.12,60.00 924.00,60.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="36.00" cy="123.00" r="5" fill="#f1f5fc"/>
-<circle cx="49.88" cy="94.02" r="3" fill="#50e3c2"/>
-<circle cx="63.75" cy="93.74" r="3" fill="#50e3c2"/>
-<circle cx="77.62" cy="93.57" r="3" fill="#50e3c2"/>
-<circle cx="91.50" cy="93.52" r="3" fill="#50e3c2"/>
-<circle cx="105.38" cy="89.13" r="3" fill="#50e3c2"/>
-<circle cx="119.25" cy="88.57" r="3" fill="#50e3c2"/>
-<circle cx="133.12" cy="80.24" r="3" fill="#50e3c2"/>
-<circle cx="147.00" cy="77.47" r="3" fill="#50e3c2"/>
-<circle cx="160.88" cy="76.36" r="3" fill="#50e3c2"/>
-<circle cx="174.75" cy="70.73" r="3" fill="#50e3c2"/>
-<circle cx="188.62" cy="67.92" r="3" fill="#50e3c2"/>
-<circle cx="202.50" cy="66.23" r="3" fill="#50e3c2"/>
-<circle cx="216.38" cy="65.10" r="3" fill="#50e3c2"/>
-<circle cx="230.25" cy="64.26" r="3" fill="#50e3c2"/>
-<circle cx="244.12" cy="63.98" r="3" fill="#50e3c2"/>
-<circle cx="258.00" cy="63.55" r="3" fill="#50e3c2"/>
-<circle cx="271.88" cy="63.41" r="3" fill="#50e3c2"/>
-<circle cx="285.75" cy="63.20" r="3" fill="#50e3c2"/>
-<circle cx="299.62" cy="63.13" r="3" fill="#50e3c2"/>
-<circle cx="313.50" cy="63.02" r="3" fill="#50e3c2"/>
-<circle cx="327.38" cy="62.99" r="3" fill="#50e3c2"/>
-<circle cx="341.25" cy="62.93" r="3" fill="#50e3c2"/>
-<circle cx="355.12" cy="62.92" r="3" fill="#50e3c2"/>
-<circle cx="369.00" cy="62.89" r="3" fill="#50e3c2"/>
-<circle cx="382.88" cy="62.88" r="3" fill="#50e3c2"/>
-<circle cx="396.75" cy="62.87" r="3" fill="#50e3c2"/>
-<circle cx="410.62" cy="62.86" r="3" fill="#50e3c2"/>
-<circle cx="424.50" cy="62.86" r="3" fill="#50e3c2"/>
-<circle cx="438.38" cy="62.86" r="3" fill="#50e3c2"/>
-<circle cx="452.25" cy="62.85" r="3" fill="#50e3c2"/>
-<circle cx="466.12" cy="62.85" r="3" fill="#50e3c2"/>
-<circle cx="480.00" cy="62.85" r="3" fill="#50e3c2"/>
-<circle cx="493.88" cy="62.85" r="3" fill="#50e3c2"/>
-<circle cx="507.75" cy="62.85" r="3" fill="#50e3c2"/>
-<circle cx="521.62" cy="62.85" r="3" fill="#50e3c2"/>
-<circle cx="535.50" cy="60.30" r="3" fill="#50e3c2"/>
-<circle cx="549.38" cy="60.04" r="3" fill="#50e3c2"/>
-<circle cx="563.25" cy="60.02" r="3" fill="#50e3c2"/>
-<circle cx="577.12" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="591.00" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="604.88" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="618.75" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="632.62" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="646.50" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="660.38" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="674.25" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="688.12" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="702.00" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="715.88" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="729.75" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="743.62" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="757.50" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="771.38" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="785.25" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="799.12" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="813.00" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="826.88" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="840.75" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="854.62" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="868.50" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="882.38" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="896.25" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="910.12" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="924.00" cy="60.00" r="5" fill="#f1f5fc"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="278" viewBox="0 0 880 278" role="img">
+<title>Coefficient c by result number</title>
+<style>
+text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
+.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+</style>
+<text x="83.00" y="23.00" text-anchor="start" class="label">Coefficient c</text>
+<text x="70.00" y="218.50" text-anchor="end" class="">0.11</text>
+<path class="axis" d="M78 213.00h5"/>
+<text x="70.00" y="164.50" text-anchor="end" class="">0.115</text>
+<path class="grid" d="M83 159.00H752"/>
+<path class="axis" d="M78 159.00h5"/>
+<text x="70.00" y="110.50" text-anchor="end" class="">0.12</text>
+<path class="grid" d="M83 105.00H752"/>
+<path class="axis" d="M78 105.00h5"/>
+<text x="70.00" y="56.50" text-anchor="end" class="">0.125</text>
+<path class="grid" d="M83 51.00H752"/>
+<path class="axis" d="M78 51.00h5"/>
+<path class="axis" fill="none" d="M83 45V213H752"/>
+<path class="axis" d="M83.00 213v5"/>
+<text x="83.00" y="238.00" text-anchor="middle" class="">1</text>
+<path class="axis" d="M177.08 213v5"/>
+<text x="177.08" y="238.00" text-anchor="middle" class="">10</text>
+<path class="axis" d="M281.61 213v5"/>
+<text x="281.61" y="238.00" text-anchor="middle" class="">20</text>
+<path class="axis" d="M386.14 213v5"/>
+<text x="386.14" y="238.00" text-anchor="middle" class="">30</text>
+<path class="axis" d="M490.67 213v5"/>
+<text x="490.67" y="238.00" text-anchor="middle" class="">40</text>
+<path class="axis" d="M595.20 213v5"/>
+<text x="595.20" y="238.00" text-anchor="middle" class="">50</text>
+<path class="axis" d="M699.73 213v5"/>
+<text x="699.73" y="238.00" text-anchor="middle" class="">60</text>
+<path class="axis" d="M752.00 213v5"/>
+<text x="752.00" y="238.00" text-anchor="middle" class="">65</text>
+<text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
+<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 201.00L93.45 132.00L103.91 131.33L114.36 130.92L124.81 130.80L135.27 120.36L145.72 119.03L156.17 99.20L166.62 92.59L177.08 89.95L187.53 76.56L197.98 69.86L208.44 65.84L218.89 63.15L229.34 61.14L239.80 60.47L250.25 59.46L260.70 59.12L271.16 58.62L281.61 58.45L292.06 58.20L302.52 58.11L312.97 57.99L323.42 57.95L333.88 57.88L344.33 57.86L354.78 57.83L365.23 57.82L375.69 57.80L386.14 57.80L396.59 57.79L407.05 57.79L417.50 57.78L427.95 57.78L438.41 57.78L448.86 57.78L459.31 51.71L469.77 51.10L480.22 51.04L490.67 51.01L501.12 51.01L511.58 51.00L522.03 51.00L532.48 51.00L542.94 51.00L553.39 51.00L563.84 51.00L574.30 51.00L584.75 51.00L595.20 51.00L605.66 51.00L616.11 51.00L626.56 51.00L637.02 51.00L647.47 51.00L657.92 51.00L668.38 51.00L678.83 51.00L689.28 51.00L699.73 51.00L710.19 51.00L720.64 51.00L731.09 51.00L741.55 51.00L752.00 51.00"/>
+<circle class="point" cx="83.00" cy="201.00" r="3"/>
+<circle class="point" cx="93.45" cy="132.00" r="3"/>
+<circle class="point" cx="103.91" cy="131.33" r="3"/>
+<circle class="point" cx="114.36" cy="130.92" r="3"/>
+<circle class="point" cx="124.81" cy="130.80" r="3"/>
+<circle class="point" cx="135.27" cy="120.36" r="3"/>
+<circle class="point" cx="145.72" cy="119.03" r="3"/>
+<circle class="point" cx="156.17" cy="99.20" r="3"/>
+<circle class="point" cx="166.62" cy="92.59" r="3"/>
+<circle class="point" cx="177.08" cy="89.95" r="3"/>
+<circle class="point" cx="187.53" cy="76.56" r="3"/>
+<circle class="point" cx="197.98" cy="69.86" r="3"/>
+<circle class="point" cx="208.44" cy="65.84" r="3"/>
+<circle class="point" cx="218.89" cy="63.15" r="3"/>
+<circle class="point" cx="229.34" cy="61.14" r="3"/>
+<circle class="point" cx="239.80" cy="60.47" r="3"/>
+<circle class="point" cx="250.25" cy="59.46" r="3"/>
+<circle class="point" cx="260.70" cy="59.12" r="3"/>
+<circle class="point" cx="271.16" cy="58.62" r="3"/>
+<circle class="point" cx="281.61" cy="58.45" r="3"/>
+<circle class="point" cx="292.06" cy="58.20" r="3"/>
+<circle class="point" cx="302.52" cy="58.11" r="3"/>
+<circle class="point" cx="312.97" cy="57.99" r="3"/>
+<circle class="point" cx="323.42" cy="57.95" r="3"/>
+<circle class="point" cx="333.88" cy="57.88" r="3"/>
+<circle class="point" cx="344.33" cy="57.86" r="3"/>
+<circle class="point" cx="354.78" cy="57.83" r="3"/>
+<circle class="point" cx="365.23" cy="57.82" r="3"/>
+<circle class="point" cx="375.69" cy="57.80" r="3"/>
+<circle class="point" cx="386.14" cy="57.80" r="3"/>
+<circle class="point" cx="396.59" cy="57.79" r="3"/>
+<circle class="point" cx="407.05" cy="57.79" r="3"/>
+<circle class="point" cx="417.50" cy="57.78" r="3"/>
+<circle class="point" cx="427.95" cy="57.78" r="3"/>
+<circle class="point" cx="438.41" cy="57.78" r="3"/>
+<circle class="point" cx="448.86" cy="57.78" r="3"/>
+<circle class="point" cx="459.31" cy="51.71" r="3"/>
+<circle class="point" cx="469.77" cy="51.10" r="3"/>
+<circle class="point" cx="480.22" cy="51.04" r="3"/>
+<circle class="point" cx="490.67" cy="51.01" r="3"/>
+<circle class="point" cx="501.12" cy="51.01" r="3"/>
+<circle class="point" cx="511.58" cy="51.00" r="3"/>
+<circle class="point" cx="522.03" cy="51.00" r="3"/>
+<circle class="point" cx="532.48" cy="51.00" r="3"/>
+<circle class="point" cx="542.94" cy="51.00" r="3"/>
+<circle class="point" cx="553.39" cy="51.00" r="3"/>
+<circle class="point" cx="563.84" cy="51.00" r="3"/>
+<circle class="point" cx="574.30" cy="51.00" r="3"/>
+<circle class="point" cx="584.75" cy="51.00" r="3"/>
+<circle class="point" cx="595.20" cy="51.00" r="3"/>
+<circle class="point" cx="605.66" cy="51.00" r="3"/>
+<circle class="point" cx="616.11" cy="51.00" r="3"/>
+<circle class="point" cx="626.56" cy="51.00" r="3"/>
+<circle class="point" cx="637.02" cy="51.00" r="3"/>
+<circle class="point" cx="647.47" cy="51.00" r="3"/>
+<circle class="point" cx="657.92" cy="51.00" r="3"/>
+<circle class="point" cx="668.38" cy="51.00" r="3"/>
+<circle class="point" cx="678.83" cy="51.00" r="3"/>
+<circle class="point" cx="689.28" cy="51.00" r="3"/>
+<circle class="point" cx="699.73" cy="51.00" r="3"/>
+<circle class="point" cx="710.19" cy="51.00" r="3"/>
+<circle class="point" cx="720.64" cy="51.00" r="3"/>
+<circle class="point" cx="731.09" cy="51.00" r="3"/>
+<circle class="point" cx="741.55" cy="51.00" r="3"/>
+<circle class="point" cx="752.00" cy="51.00" r="5"/>
+<text x="765.00" y="56.00" text-anchor="start" class="last">&lt; 0.125</text>
+</svg>

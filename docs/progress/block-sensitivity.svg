@@ -1,23 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="158" viewBox="0 0 960 158" role="img"><title>Separation exponent · 2.004  →  2.144005</title>
-<rect width="100%" height="100%" rx="14" fill="#101e33"/>
-<g font-family="DejaVu Sans, sans-serif">
-<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Separation exponent</text>
-<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">2.004  →  2.144005</text>
-<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 91.5H924" stroke="#324763" stroke-dasharray="4 5"/>
-<path d="M36 123.0H924" stroke="#324763" stroke-dasharray="4 5"/>
-<text x="36.0" y="147" text-anchor="start" font-size="15" fill="#c0cee2">First result</text>
-<text x="924.0" y="147" text-anchor="end" font-size="15" fill="#c0cee2">Result 6</text>
-<text x="213.6" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">2</text>
-<text x="391.2" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">3</text>
-<text x="568.8" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">4</text>
-<text x="746.4" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">5</text>
-<polygon points="36,123 36.00,123.00 213.60,116.84 391.20,116.39 568.80,66.17 746.40,60.00 924.00,60.00 924,123" fill="#50e3c2" opacity=".10"/>
-<polyline points="36.00,123.00 213.60,116.84 391.20,116.39 568.80,66.17 746.40,60.00 924.00,60.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="36.00" cy="123.00" r="5" fill="#f1f5fc"/>
-<circle cx="213.60" cy="116.84" r="3" fill="#50e3c2"/>
-<circle cx="391.20" cy="116.39" r="3" fill="#50e3c2"/>
-<circle cx="568.80" cy="66.17" r="3" fill="#50e3c2"/>
-<circle cx="746.40" cy="60.00" r="3" fill="#50e3c2"/>
-<circle cx="924.00" cy="60.00" r="5" fill="#f1f5fc"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="278" viewBox="0 0 880 278" role="img">
+<title>Separation exponent α by result number</title>
+<style>
+text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
+.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+</style>
+<text x="83.00" y="23.00" text-anchor="start" class="label">Separation exponent α</text>
+<text x="70.00" y="218.50" text-anchor="end" class="">2</text>
+<path class="axis" d="M78 213.00h5"/>
+<text x="70.00" y="178.00" text-anchor="end" class="">2.04</text>
+<path class="grid" d="M83 172.50H752"/>
+<path class="axis" d="M78 172.50h5"/>
+<text x="70.00" y="137.50" text-anchor="end" class="">2.08</text>
+<path class="grid" d="M83 132.00H752"/>
+<path class="axis" d="M78 132.00h5"/>
+<text x="70.00" y="97.00" text-anchor="end" class="">2.12</text>
+<path class="grid" d="M83 91.50H752"/>
+<path class="axis" d="M78 91.50h5"/>
+<text x="70.00" y="56.50" text-anchor="end" class="">2.16</text>
+<path class="grid" d="M83 51.00H752"/>
+<path class="axis" d="M78 51.00h5"/>
+<path class="axis" fill="none" d="M83 45V213H752"/>
+<path class="axis" d="M83.00 213v5"/>
+<text x="83.00" y="238.00" text-anchor="middle" class="">1</text>
+<path class="axis" d="M216.80 213v5"/>
+<text x="216.80" y="238.00" text-anchor="middle" class="">2</text>
+<path class="axis" d="M350.60 213v5"/>
+<text x="350.60" y="238.00" text-anchor="middle" class="">3</text>
+<path class="axis" d="M484.40 213v5"/>
+<text x="484.40" y="238.00" text-anchor="middle" class="">4</text>
+<path class="axis" d="M618.20 213v5"/>
+<text x="618.20" y="238.00" text-anchor="middle" class="">5</text>
+<path class="axis" d="M752.00 213v5"/>
+<text x="752.00" y="238.00" text-anchor="middle" class="">6</text>
+<text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
+<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 208.95L216.80 195.08L350.60 194.07L484.40 81.07L618.20 67.20L752.00 67.19"/>
+<circle class="point" cx="83.00" cy="208.95" r="4"/>
+<circle class="point" cx="216.80" cy="195.08" r="4"/>
+<circle class="point" cx="350.60" cy="194.07" r="4"/>
+<circle class="point" cx="484.40" cy="81.07" r="4"/>
+<circle class="point" cx="618.20" cy="67.20" r="4"/>
+<circle class="point" cx="752.00" cy="67.19" r="5"/>
+<text x="765.00" y="72.19" text-anchor="start" class="last">3201/1493</text>
+</svg>
