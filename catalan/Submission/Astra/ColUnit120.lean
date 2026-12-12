@@ -12,21 +12,21 @@ theorem pass361 : pass V361 6 = true := by decide +kernel
 
 theorem pass362 : pass V362 2 = true := by decide +kernel
 
-theorem pass363 : finMv V363 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass363 : pass V363 16 = true := by decide +kernel
 
-theorem pass364 : finMv V364 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass364 : pass V364 16 = true := by decide +kernel
 
-theorem pass365 : finMv V365 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass365 : pass V365 16 = true := by decide +kernel
 
-theorem pass366 : finMv V366 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass366 : pass V366 16 = true := by decide +kernel
 
-theorem pass367 : finMv V367 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass367 : pass V367 16 = true := by decide +kernel
 
-theorem pass368 : finMv V368 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass368 : pass V368 16 = true := by decide +kernel
 
-theorem pass369 : finMv V369 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass369 : pass V369 16 = true := by decide +kernel
 
-theorem pass370 : finMv V370 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass370 : pass V370 16 = true := by decide +kernel
 
 theorem pass371 : pass V371 2 = true := by decide +kernel
 

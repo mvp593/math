@@ -8,7 +8,7 @@ set_option maxRecDepth 100000
 namespace Astra.Column
 open CatalanMeasure.GenD.Signed.RouteI FreeColCert FreeColCap0 ColCert ColCert.Moved
 
-theorem pass180 : pass V180 32 = true := by decide +kernel
+theorem pass180 : pass V180 512 = true := by decide +kernel
 #print axioms pass180
 
 end Astra.Column
