@@ -18,21 +18,21 @@ namespace TightCorner
 
 open Finset
 
-def kappa : ℕ := 127
+def kappa : ℕ := 86
 def phases : ℕ := 33554432
-def rho : ℚ := 149 / 256
-def h : ℚ := 169 / 256
-def t : ℚ := 54000 / 2 ^ 18
-def tau : ℚ := 525 / 2 ^ 18
-def boost : ℚ := 40425 / 524288
+def rho : ℚ := 110 / 256
+def h : ℚ := 167 / 256
+def t : ℚ := 66113 / 2 ^ 18
+def tau : ℚ := 405 / 2 ^ 18
+def boost : ℚ := 57240 / 524288
 def ghostRate : ℚ := (t - tau) / (1 - tau)
 def theta : ℚ := 536871040 / 536870912
-def mu : ℚ := 228 / 8
-def nu : ℚ := 216 / 8
-def u : ℚ := 39651 / 10000000
-def w : ℚ := 6887 / 5000000
-def v : ℚ := 45 / 10000
-def d : ℚ := 40327 / 100000
+def mu : ℚ := 161 / 8
+def nu : ℚ := 160 / 8
+def u : ℚ := 38580 / 10000000
+def w : ℚ := 13656 / 10000000
+def v : ℚ := 463 / 100000
+def d : ℚ := 55596 / 100000
 
 def K : ℚ := kappa + nu
 def B : ℚ := theta ^ phases
@@ -45,11 +45,11 @@ def alpha : ℚ := u - u ^ 2 / 2 + u ^ 3 / 3
 def cub (z : ℚ) : ℚ := z - z ^ 2 / 2 + z ^ 3 / 3
 def bY : ℚ := cub (((2 / 3) * u * (1 / p - 1) + w) / (1 + u)) + 2 * cub v
 def gamma : ℚ := rho / 4 - bY / (4*d)
-def a0 : ℚ := 7 / (4*d)
--- `132/8` is `mGen = mu - 12` (see `ChenResidualExcessM.mGen`, which imports this
+def a0 : ℚ := 9 / (4*d)
+-- `97/8` is `mGen = mu - 8` (see `ChenResidualExcessM.mGen`, which imports this
 -- file, so the literal is used here to avoid a cycle).  `epsilon_eq` in
--- `ChenResidualExcessM` identifies `epsilon` with `mGen * rho / kappa + alpha / d`.
-def epsilon : ℚ := (132 / 8 + 3 / 4) * rho / (4*kappa) + alpha / (4*d)
+-- `ChenResidualExcessM` identifies `epsilon` with `(mGen + 3/4) * rho / (4*kappa) + alpha / (4*d)`.
+def epsilon : ℚ := (97 / 8 + 3 / 4) * rho / (4*kappa) + alpha / (4*d)
 def loss (x : ℚ) : ℚ := epsilon + K * (1 - rho) * tau / 4 + (K / boost * ((1 - rho) * tau + rho / kappa)) / (x - 1)
 def slack (x : ℚ) : ℚ := (1 - h) * (gamma - loss x / h)
 def coeff (x : ℚ) : ℚ := (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x / (phases * (theta - 1) * K)
@@ -57,17 +57,17 @@ def coeff (x : ℚ) : ℚ := (1 - boost) * ((x - 1) / x) ^ 2 * boost * slack x /
 def incumbent : ℚ := 165971304277649481670619 / 324956758716416046811841770291200
 def shea : ℚ := 4084754449786906742230661 / 8009094702029267287249256448000000
 
-theorem p_eq : p = 22418728 / 33554432 := by decide +kernel
+theorem p_eq : p = 19244169 / 33554432 := by decide +kernel
 
 /-- The exact local D/C avoidance probability is the complement of the scalar residual-cover
 probability `p`; this identifies the seed-law rates with the analytic tilt parameters. -/
 theorem record_avoid_rate_eq_one_sub_p :
-    (107 : ℚ) / 256 * (208144 / 262144) = 1 - p := by
+    (146 : ℚ) / 256 * (196031 / 262144) = 1 - p := by
   rw [p_eq]
   norm_num
 
 theorem record_cover_rate_eq_p :
-    1 - (107 : ℚ) / 256 * (208144 / 262144) = p := by
+    1 - (146 : ℚ) / 256 * (196031 / 262144) = p := by
   rw [record_avoid_rate_eq_one_sub_p]
   ring
 
@@ -142,8 +142,8 @@ theorem base_gt_13942120 : (290000000 / 100000 : ℚ) < B := by
 theorem base_gt : 139 < B := lt_trans (show (139 : ℚ) < 290000000 / 100000 by norm_num) base_gt_13942120
 theorem new_base_gt : 2899 < B := lt_trans (show (2899 : ℚ) < 290000000 / 100000 by norm_num) base_gt_13942120
 theorem phase_denominator : phases * (theta - 1) = 128 / 16 := by decide +kernel
-theorem generator_power : A ^ 8 * p ^ 228 < (u * v) ^ 8 := by decide +kernel
-theorem witness_power : (1 - p) ^ 8 * p ^ 216 < (w * v) ^ 8 := by decide +kernel
+theorem generator_power : A ^ 8 * p ^ 161 < (u * v) ^ 8 := by decide +kernel
+theorem witness_power : (1 - p) ^ 8 * p ^ 160 < (w * v) ^ 8 := by decide +kernel
 theorem decay_pos : 0 < d := by decide +kernel
 theorem decay_gt : 4 * bY / rho < d := by decide +kernel
 theorem gamma_pos : 0 < gamma := by decide +kernel
@@ -155,16 +155,16 @@ theorem parameter_domains :
     4 ≤ kappa ∧ 1 < theta ∧ 0 < phases ∧
     rho ∈ Set.Ioo 0 1 ∧ h ∈ Set.Ioo 0 1 ∧ t ∈ Set.Ioo 0 1 ∧
     u ∈ Set.Ioo 0 1 ∧ w ∈ Set.Ioo 0 1 ∧ v ∈ Set.Ioo 0 1 ∧
-    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 228 ∧ 8 * nu = 216 := by
+    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 161 ∧ 8 * nu = 160 := by
   change 4 ≤ kappa ∧ 1 < theta ∧ 0 < phases ∧
     (0 < rho ∧ rho < 1) ∧ (0 < h ∧ h < 1) ∧ (0 < t ∧ t < 1) ∧
     (0 < u ∧ u < 1) ∧ (0 < w ∧ w < 1) ∧ (0 < v ∧ v < 1) ∧
-    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 228 ∧ 8 * nu = 216
+    1 / 4 < mu ∧ 0 < nu ∧ 8 * mu = 161 ∧ 8 * nu = 160
   decide +kernel
 
 /-- Bit lengths for exact dyadic thresholds; this does not assert the seed-law implementation. -/
 theorem seed_lengths (n : ℕ) :
-    rho = 149 / 2 ^ 8 ∧ h = 169 / 2 ^ 8 ∧ t = 54000 / 2 ^ 18 ∧ 1 - t = 208144 / 2 ^ 18 ∧
+    rho = 110 / 2 ^ 8 ∧ h = 167 / 2 ^ 8 ∧ t = 66113 / 2 ^ 18 ∧ 1 - t = 196031 / 2 ^ 18 ∧
     (8 + 8 + 2 * 18 + 1) * n + (25 + 1 + 1) = 53 * n + 27 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   rfl

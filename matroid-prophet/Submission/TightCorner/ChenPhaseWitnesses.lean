@@ -1,4 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.TightCorner.ResidualCredit
 import Submission.TightCorner.NominalGenerators
 import Submission.OAI.Probability.MatroidProphet.Residual.Deterministic
 
@@ -13,7 +14,8 @@ open Set OAI.MatroidProphet OAI.MatroidProphet.Pivots
 pointwise charge and containment of the surviving projected residual. -/
 theorem chen_phase_witnesses {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     (κ : ℕ) (D C T : ℕ → Set (Fin n)) (h : ℕ) (Y : Finset (Fin n))
-    (O I : Set (Fin n)) (hI : I ⊆ D h) (ε : Fin 2) :
+    (O I : Set (Fin n)) (hI : I ⊆ D h) (ε : Fin 2) (credit : Finset (Fin n))
+    (hcredit : Refund M hE κ D C T h Y O ε credit) :
     let a := activation h
     let X := nominalPath M hE κ D C h
     let K := fun b : ParityWindow a ε => lowerCompetition M hE κ D C T b.val.val h
@@ -27,7 +29,7 @@ theorem chen_phase_witnesses {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
         W b ⊆ (nominalLayerSet M hE κ D C h (Y : Set (Fin n)) ε b \ O) \ M.closure (base b)) ∧
       let R := integerResidual M X (groupLabel Y) a ε K (fun z : Z => z.val) β
       (∀ i ∈ R, groupLabel Y i ∈ O) ∧
-      safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε ≤ κ * Z.card + R.card := by
+      safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε + credit.card ≤ κ * Z.card + R.card := by
   classical
   let a := activation h
   let X := nominalPath M hE κ D C h
@@ -77,7 +79,7 @@ theorem chen_phase_witnesses {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
         M.closure_union_closure_left_eq, hSpan b]
       exact subset_union_right.trans (M.subset_closure _ (by simp [hE]))
     exact residualUnion_subset_mask M P base W O hs ((Set.Finite.mem_toFinset _).mp hmem)
-  · have hdet := safeStatistic_le_witness_residual M hE κ D C T h (Y : Set (Fin n)) I hI ε W
+  · have hdet := safe_refund M hE κ D C T h Y I O hI ε credit hcredit W (fun b _ he => (hW b he).1)
     have hc : S.ncard ≤ R.card := by
       rw [Set.ncard_eq_toFinset_card, ← hEq]
       exact Finset.card_image_le

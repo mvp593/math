@@ -13,7 +13,7 @@ theorem chen_fixed_family_mean {n k : ℕ} {a : ℤ} {e : Fin 2}
     (M : Matroid (Fin n)) (hE : M.E = Set.univ) (fallback : Fin n)
     (F : ℤ → Set (Fin n)) (L : ParityWindow a e → Set (Fin n))
     (label : Fin k → Fin n) (hl : Function.Injective label) (Y : Finset (Fin k)) :
-    uniformAverage (softErr (chenFixedRoleFamily M F L label Y)) ≤ ((alpha : ℝ) * k + (bY : ℝ) * Y.card + 7) / (d : ℝ) := by
+    uniformAverage (softErr (chenFixedRoleFamily M F L label Y)) ≤ ((alpha : ℝ) * k + (bY : ℝ) * Y.card + 9) / (d : ℝ) := by
   obtain ⟨vfun, cfun, ha⟩ := chenFixedRoleFamily_affine M hE fallback F L label hl Y
   refine soft_mean _ Y (chen_frozen_family_tailM Y _ ?_ vfun cfun ha)
   intro r R hR

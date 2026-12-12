@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.TightCorner.ChenFocalResource
+import Submission.TightCorner.ChenFocalEvent
 import Submission.TightCorner.ChenChoiceBatches
 import Submission.TightCorner.ChenResidualExcessM
 import Submission.TightCorner.ChenFocalCertificate
@@ -9,7 +9,7 @@ open Set OAI.MatroidProphet OAI.MatroidProphet.Pivots
 
 /-- Chen's pointwise resource charge on a listed slice, multiplicity version.
 Every density choice in the pi-family `𝒮` of `chen_nominal_choice_first_stream`
-(at the fixed `κ = kappa = 127`) yields, via the generic focal certificate, a
+(at the fixed `κ = kappa = 86`) yields, via the generic focal certificate, a
 live pair `(r_S, R_S)` in the fixed family `Q`. All of these pairs share the
 same generator count `J = Σ d_j`, the same class-1 count `j₀` and the same
 class-5 count `z`, and there are at least `κ^J` distinct such pairs, so the
@@ -26,13 +26,15 @@ theorem chen_focal_resourceM {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
         recordCMask (chenFocalSeed s U o b) → x ∈ D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n)))
     (F : ℤ → Set (Fin n)) (L : ParityWindow (activation h) ε → Set (Fin n))
     (hF : guardedPath M hE kappa D C h = F)
-    (hL : (fun b : ParityWindow (activation h) ε => lowerCompetition M hE kappa D C T b.val.val h) = L) :
+    (hL : (fun b : ParityWindow (activation h) ε => lowerCompetition M hE kappa D C T b.val.val h) = L)
+    (credit : Finset (Fin n)) (hcredit : Refund M hE kappa D C T h Y
+      (D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) ε credit) :
     let a := activation h
     let label := groupLabel U
     let Yloc := Finset.univ.filter (fun i => label i ∈ Y)
     let Q := chenFixedRoleFamily M F L label Yloc
     let err := chenMultiplicityExcess Q (chenFocalRoleEvent b)
-    let sigma := safeLayerStatistic M hE kappa D C T h (Y : Set (Fin n)) (D h) ε
+    let sigma := safeLayerStatistic M hE kappa D C T h (Y : Set (Fin n)) (D h) ε + credit.card
     let j₀ := natRank M (nominalPath M hE kappa D C h a)
     let z := nominalRankStatistic M hE kappa D C T h (Y : Set (Fin n)) (D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) ε
     (sigma : ℝ) + (j₀ : ℝ) / 4 ≤ (K : ℝ) * z + (mGen : ℝ) * ((D h).ncard / (kappa : ℝ)) + err := by
@@ -74,7 +76,7 @@ theorem chen_focal_resourceM {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       hX, hIndep0, hret⟩ := hchoices S hS
     letI : Fintype G := Fintype.ofFinite G
     have hcert := chen_focal_certificate M hE kappa D C T h U Y hYU hY hU (D h) Subset.rfl ε
-      (D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) subset_union_left
+      (D h ∪ (recordCMask (chenFocalSeed s U o b) : Set (Fin n))) subset_union_left credit hcredit
       Subtype.val Subtype.val_injective
       (by rintro _ ⟨i, rfl⟩; exact hGD i.property)
       (by

@@ -7,7 +7,7 @@ namespace TightCorner
 
 open Finset MeasureTheory
 
-/-! `mGen` is now imported from `ChenResidualExcessM` (the single definition `132 / 8`
+/-! `mGen` is now imported from `ChenResidualExcessM` (the single definition `97 / 8`
 in `TightCorner`); this file previously defined its own copy, removed to avoid a
 name collision when both files are imported together. -/
 
@@ -46,12 +46,12 @@ noncomputable def recordSixRoleExcM {ι : Type*} [Fintype ι] [DecidableEq ι]
     (mGen : ℝ) * (recordSixRoleAssignmentClass f 4).card -
     (nu : ℝ) * (recordSixRoleAssignmentClass f 5).card
 
-/-- Since `mGen = μ - 12`, the `m`-excess exceeds the `μ`-excess by exactly twelve per
+/-- Since `mGen = μ - 8`, the `m`-excess exceeds the `μ`-excess by exactly eight per
 generator label. -/
 theorem recordSixRoleExcM_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : ι → Fin 6) (R : Finset ι) :
     recordSixRoleExcM f R =
-      recordSixRoleExcMu f R + 12 * (recordSixRoleGenCount f : ℝ) := by
+      recordSixRoleExcMu f R + 8 * (recordSixRoleGenCount f : ℝ) := by
   unfold recordSixRoleExcM recordSixRoleExcMu recordSixRoleGenCount mGen mu
   push_cast
   ring
@@ -189,25 +189,25 @@ theorem recordSixRole_classes_tilt_product_bound_any
       simpa only [Real.rpow_natCast] using h
     _ = _ := congrArg (fun z : ℝ => (p : ℝ) ^ y * (v : ℝ) ^ cutoff * z) hprod.symm
 
-/-- `κ · p^12 > 1` at the certified parameters, in rational form. -/
-theorem kappa_mul_p_pow_twelve_gt_one : (1 : ℚ) < kappa * p ^ 12 := by
+/-- `κ · p^8 > 1` at the certified parameters, in rational form. -/
+theorem kappa_mul_p_pow_eight_gt_one : (1 : ℚ) < kappa * p ^ 8 := by
   rw [p_eq]
   norm_num [kappa]
 
-/-- The comparison factor `κ^{-j} · p^{x-12j} ≤ p^x`: since `κ p^12 > 1`, the factor
-`(κ p^12)^{-j} ≤ 1`. -/
+/-- The comparison factor `κ^{-j} · p^{x-8j} ≤ p^x`: since `κ p^8 > 1`, the factor
+`(κ p^8)^{-j} ≤ 1`. -/
 theorem kappa_inv_mul_rpow_le {x : ℝ} {j : ℕ} :
-    ((kappa : ℝ) ^ j)⁻¹ * ((p : ℝ) ^ (x - 12 * (j : ℝ))) ≤ (p : ℝ) ^ x := by
+    ((kappa : ℝ) ^ j)⁻¹ * ((p : ℝ) ^ (x - 8 * (j : ℝ))) ≤ (p : ℝ) ^ x := by
   have hp : (0 : ℝ) < (p : ℝ) := by exact_mod_cast (show (0 : ℚ) < p by decide +kernel)
-  have hk : (1 : ℝ) < (kappa : ℝ) * (p : ℝ) ^ 12 := by
-    have h := kappa_mul_p_pow_twelve_gt_one
-    have h' : ((1 : ℚ) : ℝ) < (((kappa * p ^ 12 : ℚ) : ℝ)) := by exact_mod_cast h
-    have hcast : ((kappa * p ^ 12 : ℚ) : ℝ) = (kappa : ℝ) * (p : ℝ) ^ 12 := by
+  have hk : (1 : ℝ) < (kappa : ℝ) * (p : ℝ) ^ 8 := by
+    have h := kappa_mul_p_pow_eight_gt_one
+    have h' : ((1 : ℚ) : ℝ) < (((kappa * p ^ 8 : ℚ) : ℝ)) := by exact_mod_cast h
+    have hcast : ((kappa * p ^ 8 : ℚ) : ℝ) = (kappa : ℝ) * (p : ℝ) ^ 8 := by
       push_cast
       ring
     rw [hcast] at h'
     simpa using h'
-  have hsplit : (p : ℝ) ^ (x - 12 * (j : ℝ)) = (p : ℝ) ^ x / ((p : ℝ) ^ 12) ^ j := by
+  have hsplit : (p : ℝ) ^ (x - 8 * (j : ℝ)) = (p : ℝ) ^ x / ((p : ℝ) ^ 8) ^ j := by
     rw [Real.rpow_sub hp]
     congr 1
     rw [← pow_mul, ← Real.rpow_natCast]
@@ -215,15 +215,15 @@ theorem kappa_inv_mul_rpow_le {x : ℝ} {j : ℕ} :
     push_cast
     ring
   rw [hsplit]
-  have hone : (1 : ℝ) ≤ ((kappa : ℝ) * (p : ℝ) ^ 12) ^ j :=
+  have hone : (1 : ℝ) ≤ ((kappa : ℝ) * (p : ℝ) ^ 8) ^ j :=
     one_le_pow₀ hk.le
   rw [div_eq_mul_inv]
-  have heq : (((p : ℝ) ^ 12) ^ j)⁻¹ * (((kappa : ℝ) ^ j))⁻¹ =
-      (((kappa : ℝ) * (p : ℝ) ^ 12) ^ j)⁻¹ := by
+  have heq : (((p : ℝ) ^ 8) ^ j)⁻¹ * (((kappa : ℝ) ^ j))⁻¹ =
+      (((kappa : ℝ) * (p : ℝ) ^ 8) ^ j)⁻¹ := by
     rw [mul_pow, mul_inv_rev, mul_comm]
   calc
-    (((kappa : ℝ) ^ j)⁻¹ * ((p : ℝ) ^ x * (((p : ℝ) ^ 12) ^ j)⁻¹))
-        = (p : ℝ) ^ x * (((kappa : ℝ) * (p : ℝ) ^ 12) ^ j)⁻¹ := by
+    (((kappa : ℝ) ^ j)⁻¹ * ((p : ℝ) ^ x * (((p : ℝ) ^ 8) ^ j)⁻¹))
+        = (p : ℝ) ^ x * (((kappa : ℝ) * (p : ℝ) ^ 8) ^ j)⁻¹ := by
         rw [← heq]; ring
     _ ≤ (p : ℝ) ^ x * 1 :=
         mul_le_mul_of_nonneg_left (inv_le_one_of_one_le₀ hone) (Real.rpow_nonneg hp.le x)
@@ -259,12 +259,12 @@ theorem recordSixRole_weighted_tilt_comparison
   classical
   set j := recordSixRoleGenCount f with hj
   -- From `x < excM f R = excMu f R + 5j` we get `x - 5j ≤ excMu f R`.
-  have hExcessMu : x - 12 * (j : ℝ) ≤ recordSixRoleExcMu f R := by
+  have hExcessMu : x - 8 * (j : ℝ) ≤ recordSixRoleExcMu f R := by
     have hrel := recordSixRoleExcM_eq f R
     have hM : x < recordSixRoleExcM f R := by simpa [recordSixRoleExcM] using hExcessM
     rw [hrel, ← hj] at hM
     linarith
-  have htilt := recordSixRole_classes_tilt_product_bound_any Y R f cutoff (x - 12 * (j : ℝ)) h5
+  have htilt := recordSixRole_classes_tilt_product_bound_any Y R f cutoff (x - 8 * (j : ℝ)) h5
     hExcessMu hCutoff
   have hweight := kappa_inv_mul_rpow_le (x := x) (j := j)
   calc
@@ -277,7 +277,7 @@ theorem recordSixRole_weighted_tilt_comparison
             (p : ℝ) ^ ((recordSixRoleAssignmentClass f 2 ∪
               recordSixRoleAssignmentClass f 4) ∩ Y).card)
         ≤ ((kappa : ℝ) ^ j)⁻¹ *
-          ((p : ℝ) ^ (x - 12 * (j : ℝ)) * ((v : ℝ) ^ cutoff *
+          ((p : ℝ) ^ (x - 8 * (j : ℝ)) * ((v : ℝ) ^ cutoff *
             (∏ e, recordSixRoleChoiceWeight Y
               ((rho : ℝ) * (p : ℝ) ^ ((mu : ℝ) - 1 / 4))
               ((rho : ℝ) * (p : ℝ) ^ (mu : ℝ) / (v : ℝ)) (p : ℝ)
@@ -287,7 +287,7 @@ theorem recordSixRole_weighted_tilt_comparison
       calc
         _ ≤ _ := htilt
         _ = _ := by ring
-    _ = (((kappa : ℝ) ^ j)⁻¹ * (p : ℝ) ^ (x - 12 * (j : ℝ))) *
+    _ = (((kappa : ℝ) ^ j)⁻¹ * (p : ℝ) ^ (x - 8 * (j : ℝ))) *
         ((v : ℝ) ^ cutoff *
           (∏ e, recordSixRoleChoiceWeight Y
             ((rho : ℝ) * (p : ℝ) ^ ((mu : ℝ) - 1 / 4))

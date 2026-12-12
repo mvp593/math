@@ -39,7 +39,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     let d := masks (chenFocalSeed s U o b)
     ((d.D ∩ Y).card : ℝ) ≤ (K : ℝ) * (d.C ∩ U).card +
       ((mGen : ℝ) + 3/4) * ((d.D ∩ U).card / (kappa : ℝ)) + softErr Q b +
-      4 * (listedMiss M hE d w i Y).card := by
+      (3/2) * (listedMiss M hE d w i Y).card := by
   classical
   intro d₀ r j label Yloc F L Q d
   have hk : 0 < kappa := by norm_num [kappa]
@@ -118,7 +118,10 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       rw [dd_odd,hD]
       rcases Finset.mem_union.mp hm with h | h
       · exact Or.inl (Finset.mem_inter.mpr ⟨(hd' _ (hYU hx)).mp h,hYU hx⟩)
-      · exact Or.inr h) F L hF hL
+      · exact Or.inr h) F L hF hL W (by
+        rw [dd_odd]
+        exact double_refund M hE kappa D C j hk Y (C j) _ subset_union_left
+          (fun x hx => Or.inr (hcover x (hYU (Finset.mem_filter.mp hx).1) (Or.inr hx))))
     dsimp only at hc
     have hlisted : i ∈ groups M d w := by
       rw [hd, focal_listed_iff_nonempty M d₀ w i A G T hA]
@@ -143,13 +146,13 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     have hdraw : (D j).ncard = A.card := by rw [hD, Set.ncard_coe_finset]
     have hcost : (C j).ncard = G.card := by rw [hC, Set.ncard_coe_finset]
     rw [hcost] at hr
-    rw [dd_odd, double_nom M hE kappa hk D C, show activation (2*j+1)/2 = activation j by rw [act2]; omega, hdraw] at hc
+    rw [Nat.cast_add, dd_odd, double_nom M hE kappa hk D C, show activation (2*j+1)/2 = activation j by rw [act2]; omega, hdraw] at hc
     rw [show listedMiss M hE d w i Y = W by rw [listedMiss,ite_eq_left hlisted,hj]]
     have hr' := Nat.cast_le (α := ℝ) |>.mpr hr
     have hs' := Nat.cast_le (α := ℝ) |>.mpr hs
     rw [Nat.cast_add] at hs'
     have hc' := mul_le_mul_of_nonneg_left hr' (by norm_num [K,kappa,nu] : 0 ≤ (K : ℝ))
-    linear_combination hc + hc' + hs' + 3/4 * hbase' + herr + 4 * hcard
+    linear_combination hc + hc' + hs' + 3/4 * hbase' + herr + 5/2 * hcard
   · have hnil : d.D ∩ Y = ∅ := Finset.not_nonempty_iff_eq_empty.mp (fun ⟨x,hx⟩ =>
       hne ⟨x,Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hx).1,hYU (Finset.mem_inter.mp hx).2⟩⟩)
     obtain ⟨J,_,herr⟩ := exists_aug_le Q b ∅

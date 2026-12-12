@@ -14,30 +14,30 @@ private def groupDrawTop {n : ℕ} (H : Fin n → Fin 8 → Bool)
   (fun e => (false, (H e, s.1 e)), (fun _ => false, (fun _ => false, s.2)))
 
 noncomputable def observedMask {n : ℕ} (H : Fin n → Fin 8 → Bool) : Finset (Fin n) :=
-  localMask (fun _ b => recordBitCode b < 169) H
+  localMask (fun _ b => recordBitCode b < 167) H
 
 private theorem groupDraw_masks {n : ℕ} (H : Fin n → Fin 8 → Bool) (x : ChenGroupDraw n) :
     masks ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
     ⟨observedMask H,
-      localMask (fun _ b => recordBitCode b < 149) (fun i => (x.1 i).1),
-      localMask (fun _ b => recordBitCode b < 525) (fun i => (x.1 i).2) \
-        localMask (fun _ b => recordBitCode b < 149) (fun i => (x.1 i).1),
-      localMask (fun _ b => recordBitCode b < 525) x.2.1 \
-        localMask (fun _ b => recordBitCode b < 149) (fun i => (x.1 i).1), x.2.2⟩ := by
+      localMask (fun _ b => recordBitCode b < 110) (fun i => (x.1 i).1),
+      localMask (fun _ b => recordBitCode b < 405) (fun i => (x.1 i).2) \
+        localMask (fun _ b => recordBitCode b < 110) (fun i => (x.1 i).1),
+      localMask (fun _ b => recordBitCode b < 405) x.2.1 \
+        localMask (fun _ b => recordBitCode b < 110) (fun i => (x.1 i).1), x.2.2⟩ := by
   classical
   have hH : recordHMask ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) = observedMask H := by
     unfold recordHMask observedMask localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   have hD : recordDMask ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
-      localMask (fun _ b => recordBitCode b < 149) (fun i => (x.1 i).1) := by
+      localMask (fun _ b => recordBitCode b < 110) (fun i => (x.1 i).1) := by
     unfold recordDMask localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   have hC : liveC ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
-      localMask (fun _ b => recordBitCode b < 525) (fun i => (x.1 i).2) := by
+      localMask (fun _ b => recordBitCode b < 405) (fun i => (x.1 i).2) := by
     unfold liveC localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   have hT : liveT ((recordDCLayoutEquiv n).symm (x.1, groupDrawTop H x.2)) =
-      localMask (fun _ b => recordBitCode b < 525) x.2.1 := by
+      localMask (fun _ b => recordBitCode b < 405) x.2.1 := by
     unfold liveT localMask
     exact filter_eq_of_iff Finset.univ _ _ _ _ (fun _ => Iff.rfl)
   simp only [masks, hH, hD, hC, hT]
@@ -87,9 +87,9 @@ set_option maxHeartbeats 1400000
 
 private theorem miss_lower (y u z e : ℝ)
     (hr : (rho : ℝ) * y ≤ (K : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) * u) +
-      ((mGen : ℝ) + 3/4) * ((rho : ℝ) * u / kappa) + e + 4 * z)
-    (ht : e ≤ ((alpha : ℝ) * u + (bY : ℝ) * y + 7) / (d : ℝ)) :
-    (gamma : ℝ) * y - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u - (a0 : ℝ) ≤ z := by
+      ((mGen : ℝ) + 3/4) * ((rho : ℝ) * u / kappa) + e + (3/2) * z)
+    (ht : e ≤ ((alpha : ℝ) * u + (bY : ℝ) * y + 9) / (d : ℝ)) :
+    (gamma : ℝ) * y - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * u - (a0 : ℝ) ≤ (3/8) * z := by
   rw [gamma, epsilon_eq, a0]
   push_cast
   simp only [div_eq_mul_inv] at hr ht ⊢
@@ -105,7 +105,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
     let ET := bitsExpectation (fun _ : Fin n => (tau : ℝ)) Finset.univ
     let U := trueGroup M ⟨observedMask H, ∅, ∅, ∅, false⟩ w i
     (gamma : ℝ) * Y.card - ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * (tau : ℝ) / 4) * U.card - (a0 : ℝ) ≤
-      ED (fun D => ET (fun C => ((listedMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y).card : ℝ))) := by
+      (3/8) * ED (fun D => ET (fun C => ((listedMiss M hE ⟨observedMask H,D,C \ D,∅,false⟩ w i Y).card : ℝ))) := by
   classical
   intro ED ET U
   obtain ⟨fallback⟩ := nonempty
@@ -127,14 +127,14 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
       (univ.filter (fun a => groupLabel U a ∈ Y))) b
   let err := fun x : ChenGroupDraw n => E x.2 (focalCoordinates U x.1).2 (focalCoordinates U x.1).1
   have each (s : (Fin n → Fin 18 → Bool) × Bool) (o : {e // e ∉ U} → ChenDCSeed) :
-      uniformAverage (E s o) ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 7) / (d : ℝ) := by
+      uniformAverage (E s o) ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 9) / (d : ℝ) := by
     dsimp only [E]
     generalize hbase : masks (chenFocalSeed (groupDrawTop H s) U o b₀) = base
     rw [← focal_card hY]
     exact chen_fixed_family_mean M hE fallback _ _ (groupLabel U) (groupLabel_inj U)
       (Finset.univ.filter (fun a => groupLabel U a ∈ Y))
-  have htail : uniformAverage err ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 7) / (d : ℝ) := by
-    let rhs := ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 7) / (d : ℝ)
+  have htail : uniformAverage err ≤ ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 9) / (d : ℝ) := by
+    let rhs := ((alpha : ℝ) * U.card + (bY : ℝ) * Y.card + 9) / (d : ℝ)
     have h := uniformAverage_adaptive_focal_bound (fun _ : (Fin n → Fin 18 → Bool) × Bool => U)
       (fun x s => E s (focalCoordinates U x).2 (focalCoordinates U x).1) (fun _ => rhs) (by
         intro s o
@@ -142,7 +142,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
         exact each s o)
     rwa [uniformAverage_const] at h
   have hresource (x : ChenGroupDraw n) : cnt x ≤ (K : ℝ) * guard x +
-      ((mGen : ℝ) + 3/4) * (draw x / kappa) + err x + 4 * z x := by
+      ((mGen : ℝ) + 3/4) * (draw x / kappa) + err x + (3/2) * z x := by
     let b := (focalCoordinates U x.1).1
     let o := (focalCoordinates U x.1).2
     have hb : masks (chenFocalSeed (groupDrawTop H x.2) U o b) = md x := by
@@ -179,7 +179,7 @@ theorem chen_group_nominal_mean {n : ℕ} (nonempty : Nonempty (Fin n))
   have hh := uniformAverage_mono hresource
   simp only [uniformAverage_add,uniformAverage_mul_left,uniformAverage_div_const,hg,
     show uniformAverage draw = _ from hd U,show uniformAverage cnt = _ from hd Y] at hh
-  exact (miss_lower _ _ _ _ hh htail).trans_eq hz
+  exact (miss_lower _ _ _ _ hh htail).trans_eq (congrArg (fun x : ℝ => 3/8 * x) hz)
 
 end TightCorner.ChenPolicy
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

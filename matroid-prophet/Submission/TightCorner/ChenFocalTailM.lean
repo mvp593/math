@@ -31,7 +31,7 @@ theorem mem_recordSixRoleFlattenM {k : ℕ}
     exact Finset.mem_biUnion.mpr ⟨r, Finset.mem_univ _, Finset.mem_image.mpr ⟨R, h, rfl⟩⟩
 
 /-- ChenResidualExcessM's `chenRoleExcessM` and RoleTiltBridgeM's `recordSixRoleExcM`
-are the same function (both use the single `mGen = 132 / 8` now imported from
+are the same function (both use the single `mGen = 97 / 8` now imported from
 `ChenResidualExcessM`). -/
 theorem chenRoleExcessM_eq_recordSixRoleExcM {ι : Type*} [Fintype ι] [DecidableEq ι]
     (r : ι → Fin 6) (R : Finset ι) :

@@ -1,7 +1,7 @@
-# One-sample matroid prophet inequality via mixed hazards
+# One-sample matroid prophet inequality via refunded residual witnesses
 
-[Submission.lean](Submission.lean) proves `Race.bound : Bound (1 / 1000000 : ℚ)`.
-For every finite matroid the policy guarantees **one millionth** of the expected
+[Submission.lean](Submission.lean) proves `Race.bound : Bound (3 / 2000000 : ℚ)`.
+For every finite matroid the policy guarantees **three parts in two million** of the expected
 offline optimum. It uses one sample per element. The measurable adversarial order
 may depend on the samples, all live values and the entire random seed. The stronger
 [one-sample theorem](Submission/TightCorner/ChenFixedVector.lean) uses 53n+27
@@ -28,6 +28,13 @@ separate worst-case bill for all those guards after thinning.
   therefore gives a tail bound summing over sizes, not subsets. This retains
   the κ^j generator multiplicity estimate. Neither the auxiliary clock nor the
   extra bits are used by the policy.
+* [ResidualCredit](Submission/TightCorner/ResidualCredit.lean) proves that
+  each deleted label survives in the residual for **every** allowed choice
+  of layer witnesses: these witnesses are spanned by the preceding flat
+  and the focal guards, whereas the deleted label is not. The residual needed
+  for the safe statistic can be restricted to density labels, disjoint from
+  the deletion set. Thus the cover costs 5/2 per label gross, but only 3/2
+  net after the refund.
 * [MixedReset](Submission/TightCorner/MixedReset.lean) uses the potential
   `ps − sa + (1−p)b` for nested increasing events, with reset failure
   probabilities p,s and actual failures a,b. Only the smaller event needs to
@@ -42,10 +49,10 @@ separate worst-case bill for all those guards after thinning.
   [ZenGroup](Submission/TightCorner/ZenGroup.lean) combine this with parity
   and charge only later groups for the remaining path extension.
 
-The physical density, observation and guard/test rates are respectively 149/256,
-169/256 and 525/262144. Guard and test masks exclude density labels. The cover
-rate 54000/262144 is analytical only. The density threshold is 127. The maximum
-branch has probability 1/2 in the first 367943 of 33554432 phases and zero in
+The physical density, observation and guard/test rates are respectively 110/256,
+167/256 and 405/262144. Guard and test masks exclude density labels. The cover
+rate 66113/262144 is analytical only. The density threshold is 86. The maximum
+branch has probability 1/2 in the first 442437 of 33554432 phases and zero in
 the rest. See [Parameters](Submission/TightCorner/Parameters.lean) and
 [BranchRetune](Submission/TightCorner/BranchRetune.lean) for the exact definitions,
 which supersede historical examples in inherited comments.
