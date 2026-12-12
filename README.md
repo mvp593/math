@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 6537/25
+# Catalan's constant: irrationality measure at most 25997/100
 
-`Submission.lean` proves `Race.bound` at the reduced rational `6537/25` (261.48).
+`Submission.lean` proves `Race.bound` at the reduced rational `25997/100` (259.97).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-6537/25) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-25997/100) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -42,7 +42,7 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    `X^i` for `i ≥ 2N` by `X^(i−2N)(X² + 11X/32 + 1)^N`. This preserves the
    determinant and contributes `|2 Re z + 11/32|^N` on the unit circle.
    A 1024-cell certificate and a product-one rescaling combine the two
-   column costs. Together with a separate estimate saving 2.66 above
+   column costs. Together with a separate estimate saving 2.65 above
    marked fraction 0.22, this gives the effective cost
    `rho = 58 * 3.933197 + 33.052 + 9.61 = 270.787426`.
 6. Apply a common degree-64 Chebyshev correction to the free-row field
@@ -50,11 +50,22 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    the corrected fields by exact polynomial squares with a bounded
    remainder. Both row caps decrease by 64/10⁶. `LiftLin` accounts for
    the changed intercept by integration over the 704 reference row cells;
-   `LiftData` checks the quadratic terms. The signed and unsigned estimates
-   now permit increasing the target by 59/10⁶, with the same `rho`.
-7. This increases the decay rate by `58² * 59/10⁶ = 0.198476` to
-   `54.887006101`. Combine the decay and arithmetic estimates with the
-   nonvanishing theorem. The payment inequality holds at `6537/25`.
+   `LiftData` supplies the first corrected row estimates.
+7. Localize the near logarithmic terms and the column polynomial on the
+   **same** subintervals. For the regular nodes, `ColTaylor` exploits
+   cancellation in `(1-x) log(1-x)` after degree six. For the inner nodes,
+   `ColGrid` bounds `y log |y|` using a certified 513-point table and the
+   interior maximum on the negative half. `ColBox` uses outward integer
+   Horner bounds. `ColChecks` and `ColComplete` assemble 384 central units
+   and two end units. A degree-80 column change lowers the three caps by
+   200, 194 and 198 millionths. A compensating row sequence leaves only a
+   constant row correction of at most 15.68 millionths (`ColComp`).
+8. Integrate the change over 628 column cells, bound the two quadratic
+   terms and check the cubic interaction. The signed and physical budgets
+   in `ColPoint` now permit increasing the target by 154/10⁶ at fixed `rho`.
+   This increases the decay rate by `58² * 154/10⁶ = 0.518056` to
+   `55.206586101`. Combine the decay and arithmetic estimates with the
+   nonvanishing theorem. The payment inequality holds at `25997/100`.
 
 ## Reproduction
 

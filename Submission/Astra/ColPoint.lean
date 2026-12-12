@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.LiftRegions
+import Submission.Astra.ColRegions
 import Submission.Astra.RadWeight
 import Submission.Astra.TriWeight
 import Submission.Astra.PairJoint
@@ -62,28 +62,28 @@ theorem transfer (b : Band) (hN : 1000 ≤ N) (h : p+m=P.n N) (hp : 40*N ≤ p) 
       (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (phys_nn hs) ha m) (mul_nonneg hf hcost))
 
 set_option maxHeartbeats 1800000 in
-theorem point : Point P nodes Gd (T296+59/1000000) rho := by
-  have h1 : FreeFirstBoundZ P Gd (3/4) δc (T296+59/1000000) (58*costC-157/100) := by
+theorem point (ev : Column.Evidence) : Point P nodes Gd (T296+154/1000000) rho := by
+  have h1 : FreeFirstBoundZ P Gd (3/4) δc (T296+154/1000000) (58*costC-157/100) := by
     rw [T296_tQ]
     have he : 58*costC-157/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.midSigma) := by
       change _ = (58:ℝ)*_
       norm_num [costC,sigmaC,c2Q,Far.midSigma]
     rw [he]; exact Far.firstSheet_mid
-  have h3 : FreeLargeBoundZ P Gd (3/4) δc (T296+59/1000000) (58*costC-157/100) alpha296 := by
+  have h3 : FreeLargeBoundZ P Gd (3/4) δc (T296+154/1000000) (58*costC-157/100) alpha296 := by
     rw [T296_tQ]
     have he : 58*costC-157/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.midSigma) := by
       change _ = (58:ℝ)*_
       norm_num [costC,sigmaC,c2Q,Far.midSigma]
     rw [he]; exact Far.largeSheet_mid
-  have he : 58*costC-266/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.sig) := by
+  have he : 58*costC-265/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.sig) := by
     change _ = (58:ℝ)*_
     norm_num [costC,sigmaC,c2Q,Far.sig]
-  have h4 : Far.First P Gd (3/4) δc (T296+59/1000000) (58*costC-266/100) := by
+  have h4 : Far.First P Gd (3/4) δc (T296+154/1000000) (58*costC-265/100) := by
     rw [T296_tQ,he]; exact Far.firstSheet
-  have h5 : FreeLargeBoundZ P Gd (3/4) δc (T296+59/1000000) (58*costC-266/100) (1/5) := by
+  have h5 : FreeLargeBoundZ P Gd (3/4) δc (T296+154/1000000) (58*costC-265/100) (1/5) := by
     rw [T296_tQ,he]; exact Far.largeSheet
   refine of_three_regions P dc58.admissible δc nodes Gd (_root_.CatalanMeasure.Signed.NodeSub nodes)
-    (fun _ _ _ a ha h => ⟨a,ha,h⟩) h1 (Tri.unshifted _) (fun i => Tri.sheet (some i)) h3 h4 h5 ?_
+    (fun _ _ _ a ha h => ⟨a,ha,h⟩) h1 (Tri.unshifted ev _) (fun i => Tri.sheet ev (some i)) h3 h4 h5 ?_
   filter_upwards [weights near,weights bridge,weights middle,unit_weights,eventually_all.mpr Tri.weights,PairBasis.joint_pair,eventually_ge_atTop (1000:ℕ)]
     with N hn hb hd hw hmoment hpair hbig p m hpm x y s a hx hx0 hy hy0 hs hxi hsi hcoord
   have hN : 0 < N := by omega
@@ -110,7 +110,7 @@ theorem point : Point P nodes Gd (T296+59/1000000) rho := by
       Tri.wt Tri.wt_pos Tri.wt_prod ?_
     intro j i; rw [hcoord]
     exact hmoment ι p m hpm hm s hs hav a j i
-  have hfar : 58*costC-266/100 ≤ rho-farCharge := by norm_num [rho,farCharge,Tri.price,Tri.rate]; linarith
+  have hfar : 58*costC-265/100 ≤ rho-farCharge := by norm_num [rho,farCharge,Tri.price,Tri.rate]; linarith
   have hnear : 58*costC-58/100 ≤ rho-price near := by norm_num [rho,price,rate,Tri.price,Tri.rate]; linarith
   have hmed : 58*costC-11/100 ≤ rho-Tri.price .low := by norm_num [rho,Tri.price,Tri.rate]; linarith
   have hmid : 58*costC-157/100 ≤ rho-middleCharge := by norm_num [rho,middleCharge,Tri.price,Tri.rate]; linarith

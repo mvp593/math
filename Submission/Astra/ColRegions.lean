@@ -1,7 +1,7 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Astra.Sheets
-import Submission.Astra.LiftOuter
-import Submission.Astra.LiftSheet
+import Submission.Astra.ColOuter
+import Submission.Astra.ColSheet
 namespace Astra
 open Polynomial OAI.InternalCatalan Set Finset MeasureTheory Matrix Filter CatalanMeasure.Parametric
 open CatalanMeasure CatalanMeasure.GenD.Analytic

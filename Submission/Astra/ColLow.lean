@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.LiftSlack
+import Submission.Astra.ColSlack
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -20,8 +20,8 @@ set_option maxHeartbeats 1600000
 open CatalanMeasure.GenD.Signed.RouteI.IntervalNodesData
 
 abbrev Test := ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop
-abbrev Low (ι : Option Mode) (Q : Test) := SelectedLowOrPick P58 (3 / 4) δc ((tQ : ℝ) + 59/1000000) (58 * ((c2Q : ℝ) + (lit ι).σ)) Gd Q
-abbrev Cmp (ι : Option Mode) (Q : Test) := SelectedComparisonOnPick P58 (3 / 4) δc ((tQ : ℝ) + 59/1000000) (58 * ((c2Q : ℝ) + (lit ι).σ)) Gd Q
+abbrev Low (ι : Option Mode) (Q : Test) := SelectedLowOrPick P58 (3 / 4) δc ((tQ : ℝ) + 154/1000000) (58 * ((c2Q : ℝ) + (lit ι).σ)) Gd Q
+abbrev Cmp (ι : Option Mode) (Q : Test) := SelectedComparisonOnPick P58 (3 / 4) δc ((tQ : ℝ) + 154/1000000) (58 * ((c2Q : ℝ) + (lit ι).σ)) Gd Q
 
 def frac (N m : ℕ) := (m:ℝ) / (P58.n N:ℝ)
 
@@ -33,7 +33,7 @@ theorem strict_low_on_cell {P : Parameters} [Shape58 P] (hg0 : gC0 P = 6 / 29) (
     (hres : residual = rs) (hnear : nearCap = np - Real.log 2)
     (hN : D.normCap ≤ nC) (hF : D.fieldCap ≤ fC)
     (hWγ : ∀ α ∈ W, α ≤ γ) (hW0 : ∀ α ∈ W, 0 ≤ α) (hW1 : ∀ α ∈ W, α ≤ 1)
-    (hV : ∀ α ∈ W, wV nC fC rs np α ≤ σ * α + ((Δ:ℝ) - 59/1000000))
+    (hV : ∀ α ∈ W, wV nC fC rs np α ≤ σ * α + ((Δ:ℝ) - 154/1000000))
     {F0 U FU s p2lo s' β : ℝ} (hF0 : F0 = testF 0)
     (hphi : ∀ α ∈ W, 0 ≤ phiS F0 U FU s α β)
     (hom : ∀ α ∈ W, 0 ≤ 5 / 6 * (48 / 58) - (1 - (1 - α + p2lo - s') / 2 + 1 / 1000))
@@ -43,7 +43,7 @@ theorem strict_low_on_cell {P : Parameters} [Shape58 P] (hg0 : gC0 P = 6 / 29) (
     (hole : PhaseHole)
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ W) :
-    SelectedLowOrPick P ζ δ ((tQ : ℝ) + 59/1000000) (58 * ((c2Q : ℝ) + σ)) G Q := by
+    SelectedLowOrPick P ζ δ ((tQ : ℝ) + 154/1000000) (58 * ((c2Q : ℝ) + σ)) G Q := by
   have hlo : (loQ : ℝ) < Real.log 2 := by
     have := Real.log_two_gt_d9; norm_num [loQ] at this ⊢; linarith
   subst hF0
@@ -86,7 +86,7 @@ theorem lowCell (ι : Option Mode) {lo β : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ 
     dsimp only [D0]; rw [nearRp_fieldCap]; unfold tauN
     norm_num [K590.fieldCap, evalQ, physFC, X2cap, Y2ray]; linarith
   have hV : ∀ α ∈ Icc lo β, wV (evalQ physNC β) (evalQ physFC β) (evalQ physRS β) (evalQ physNP β) α ≤
-      ((lit ι).σ : ℝ) * α + ((Δ:ℝ) - 59/1000000) := fun α hα => by
+      ((lit ι).σ : ℝ) * α + ((Δ:ℝ) - 154/1000000) := fun α hα => by
     have h := hcell α hα
     unfold deficit at h hΔ'
     linarith only [h,hΔ']
