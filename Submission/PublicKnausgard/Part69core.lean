@@ -164,7 +164,7 @@ theorem verified16_of_check (bd : Base) (ce : Cert) (hc : check ce = true) (hs :
     (hgain : (515 : ℝ) / 10 ^ 10 ≤
       (∑ a, ∑ b, Z0W ce a b * (toProgramme16 bd ce).Mtap a b)
         - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b)) :
-    (toProgramme16 bd ce).Verified ((343002679 : ℝ) / 400000000) := by
+    (toProgramme16 bd ce).Verified ((857507304417251 : ℝ) / 1000000000000000) := by
   have hfin := final_ineq ce bd hc hs hm hf
   refine ⟨Z0W ce, ZuW ce, HW ce, betaW16 bd ce, sW ce, kapW ce, BW ce, Z0W_psd ce, ZuW_psd ce,
     HW_psd ce hs, fun ι => ?_, ?_, ?_⟩
@@ -179,10 +179,10 @@ theorem verified16_of_check (bd : Base) (ce : Cert) (hc : check ce = true) (hs :
   · intro c t ht
     exact boundOK16_of bd ce t (BW ce c t) (bounds_ok ce bd hc hs hm c t ht)
   · rw [betaW16_eq bd ce]
-    have hnum : ((343002679 : ℝ) / 400000000) =
-        (857506646000000 / 1000000000000000 : ℝ) + 515 / 10 ^ 10 := by norm_num
+    have hnum : ((857507304417251 : ℝ) / 1000000000000000) =
+        (857507252917251 / 1000000000000000 : ℝ) + 515 / 10 ^ 10 := by norm_num
     rw [hnum]
-    calc (857506646000000 / 1000000000000000 : ℝ) + 515 / 10 ^ 10
+    calc (857507252917251 / 1000000000000000 : ℝ) + 515 / 10 ^ 10
         ≤ (betaW ce bd - ∑ c, (kapW ce c).sum fun t k => |k| * BW ce c t) +
           ((∑ a, ∑ b, Z0W ce a b * (toProgramme16 bd ce).Mtap a b)
             - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b)) := add_le_add hfin hgain

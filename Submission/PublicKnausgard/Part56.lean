@@ -2788,7 +2788,7 @@ theorem blockSum_eq (hc : check ce = true) (hs : StructOK ce) (ι : Fin 3 → Sy
   exact LB.blockSum_eq_of ce bd hc hs ⟨hs.locK, hs.mu, hs.bq, hs.tot⟩ ι
 theorem verified_of_check (hc : check ce = true) (hs : StructOK ce) (hm : MomentHyp bd ce)
     (hf : finalOK ce = true) :
-    (toProgramme bd ce).Verified (857506646000000 / 1000000000000000) := by
+    (toProgramme bd ce).Verified (857507252917251 / 1000000000000000) := by
   refine ⟨Z0W ce, ZuW ce, HW ce, betaW ce bd, sW ce, kapW ce, BW ce, Z0W_psd ce, ZuW_psd ce,
     HW_psd ce hs, fun ι => ?_, bounds_ok ce bd hc hs hm, ?_⟩
   · rw [blockSum_eq ce bd hc hs ι, coef_split ce bd hc hs ι, betaW]

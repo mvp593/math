@@ -4,15 +4,15 @@ import Submission.PublicKnausgard.Part16b
 
 noncomputable section
 /-- Simple-zero proportion from the extended Titan20 distinct-zero bound:
-`2 * (343002679/400000000) - 1 = 143002679/200000000`. -/
-def candidateKappa : ℝ := 143002679 / 200000000
+`2 * (857507304417251/1000000000000000) - 1 = 357507304417251/500000000000000`. -/
+def candidateKappa : ℝ := 357507304417251 / 500000000000000
 def currentRecordKappa : ℝ := 19 / 27
 
 theorem candidate_strict_improvement : currentRecordKappa < candidateKappa := by
   norm_num [currentRecordKappa, candidateKappa]
 
 private theorem simple_of_distinct (a b ε : ℝ)
-    (hd : (343002679 / 400000000 - ε / 2) * (Zeta23.Ncount a b : ℝ) ≤ Zeta23.N0star a b) :
+    (hd : (857507304417251 / 1000000000000000 - ε / 2) * (Zeta23.Ncount a b : ℝ) ≤ Zeta23.N0star a b) :
     (candidateKappa - ε) * (Zeta23.Ncount a b : ℝ) ≤ Zeta23.Nsimple a b := by
   unfold candidateKappa
   linarith [ThirdMoment.two_N0star_le a b]

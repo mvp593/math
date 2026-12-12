@@ -5,7 +5,7 @@ namespace Distinct67.WPF
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 200000
 
-theorem ei_sum_P : bsum 0 Nat.add (eiPureFast bpEvs) = 648465734751894725969756888297466436504070584 := by
+theorem ei_sum_P : bsum 0 Nat.add (eiPureFast bpEvs) = 312795224462253827830039417479760207010421136 := by
   rw [bsumN_eq_sum _ ei_whole_len_leP, eiProd_decompP, ei_drop_tail_nilP]
   simp only [List.append_nil]
   repeat rw [sumN_append]
