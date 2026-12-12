@@ -5,6 +5,9 @@ import Submission.Record.OneNinthPrimeScale
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open Filter
 
 /-- For the 4194303967198445607/100663296000000000000 prime scale, the actual affine key-word
@@ -21,10 +24,10 @@ theorem eventually_oneNinth_actual_keyWord_entropy :
       Real.log (((CyclicColoring.affineProgressions s.q s.D dilation k).image
         (fun ad (j : Fin k) => perturbationKey mesh s.q s.D dilation
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card : ℝ) ≤
-        (4194303967198445607 / 4194304000000000000 + 8 * (1 / 3355443200 : ℝ)) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k +
+        ((8 * fcC) + 8 * (fcE : ℝ)) * (k : ℝ) ^ (1 - fcA : ℝ) * Real.log k +
           120 * s.D * Real.log k := by
   have hq := OneNinthPrimeScale.eventually_log_upper
-    (η := (1 / 3355443200 : ℝ)) (by norm_num)
+    (η := (fcE : ℝ)) fcEpos
   filter_upwards [hq] with k hq
   intro s mesh dilation hDk hlabel hNpos
   have hDpos : 0 < s.D := by
@@ -63,13 +66,13 @@ theorem log_affineProgression_globalKeyWords_le (mesh : AdaptiveMesh)
       (fun ad (j : Fin k) => perturbationKey mesh q D dilation
         (ad.1 + (j.val : CyclicGroup q D) * ad.2))).card)
     {η : ℝ}
-    (hqLog : Real.log q ≤ (4194303967198445607 / 33554432000000000000 + η) * (k : ℝ) ^
-      (1677721601 / 3355443200 : ℝ) * Real.log k) :
+    (hqLog : Real.log q ≤ (fcC + η) * (k : ℝ) ^
+      (1 - fcA : ℝ) * Real.log k) :
     Real.log (((CyclicColoring.affineProgressions q D dilation k).image
       (fun ad => globalKeyWord (fun x : CyclicGroup q D =>
         perturbationKey mesh q D dilation x)
         (fun j : Fin k => ad.1 + (j.val : CyclicGroup q D) * ad.2))).card : ℝ) ≤
-      (4194303967198445607 / 4194304000000000000 + 8 * η) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) * Real.log k +
+      ((8 * fcC) + 8 * η) * (k : ℝ) ^ (1 - fcA : ℝ) * Real.log k +
         120 * D * Real.log k := by
   have hcard := affineProgression_globalKeyWord_card_eq (mesh := mesh)
     (q := q) (D := D) (dilation := dilation) (k := k)

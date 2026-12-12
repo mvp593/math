@@ -5,6 +5,9 @@ import Submission.OAI.Combinatorics.ProgressionColoring.MeshPartitions
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open scoped BigOperators
 
 /-- The actual cyclic full-label word at an arbitrary first-system modulus and
@@ -67,12 +70,12 @@ theorem exists_oneNinth_source_fullLabelWord_family {k : ℕ}
     (s : OneNinthPrimeScale k) :
     ∃ words : Finset (Fin k → FullLabel s.D
         (Fin (k ^ 2 * OAI.QuantitativeVanDerWaerden.dilation
-          (shortRunCodeScale k) k)) s.mesh.Label),
+          (fixedScale k) k)) s.mesh.Label),
       (∀ a d : CyclicGroup s.q s.D,
         oneNinthFullLabelWord s s.mesh
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (k ^ 2 * OAI.QuantitativeVanDerWaerden.dilation
-            (shortRunCodeScale k) k)
+            (fixedScale k) k)
           (by
             have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
             exact Nat.mul_pos (pow_pos hk 2)
@@ -80,9 +83,9 @@ theorem exists_oneNinth_source_fullLabelWord_family {k : ℕ}
       words.card ≤
         (16 * (3 * k ^ 2 *
           (k ^ 2 * OAI.QuantitativeVanDerWaerden.dilation
-            (shortRunCodeScale k) k + Fintype.card s.mesh.Label) + 1) ^ 6) ^
+            (fixedScale k) k + Fintype.card s.mesh.Label) + 1) ^ 6) ^
           (2 * s.D) := by
-  let lam := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k
+  let lam := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k
   have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
   have hlam : 0 < lam := by exact OAI.QuantitativeVanDerWaerden.dilation_pos _ _
   have hn : 0 < k ^ 2 * lam := Nat.mul_pos (pow_pos hk 2) hlam

@@ -8,6 +8,9 @@ import Submission.Record.RunCodeGlobalPeriods
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open Filter Topology
 open FiniteProbability
 
@@ -17,24 +20,24 @@ noncomputable def oneNinthGlobalRunCodeKeyWords (k : ℕ) (s : OneNinthPrimeScal
     Finset (Fin k → GlobalKeySpace
       (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)) :=
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)) :=
   (CyclicColoring.affineProgressions s.q s.D
-    (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k).image
+    (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) k).image
     (fun ad => globalKeyWord
       (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
       (fun j : Fin k => ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))
 
 theorem oneNinthGlobalRunCodeKeyWords_contains_affine
     (k : ℕ) (s : OneNinthPrimeScale k)
     {ad : CyclicGroup s.q s.D × CyclicGroup s.q s.D}
     (had : ad ∈ CyclicColoring.affineProgressions s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k) :
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) k) :
     globalKeyWord
       (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
       (fun j : Fin k => ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2) ∈
       oneNinthGlobalRunCodeKeyWords k s := by
   unfold oneNinthGlobalRunCodeKeyWords
@@ -64,21 +67,21 @@ theorem oneNinthGlobalRunCodeKeyWords_contains_heavyReturnClass
     (ad := (a + j • d, h • d)) had
 
 theorem oneNinthGlobalRunCodeKeyWords_nonempty (k : ℕ)
-    (s : OneNinthPrimeScale k) (hscale : shortRunCodeScale k < k) :
+    (s : OneNinthPrimeScale k) (hscale : fixedScale k < k) :
     (oneNinthGlobalRunCodeKeyWords k s).Nonempty := by
   unfold oneNinthGlobalRunCodeKeyWords
   exact (s.runCode_affineProgressions_nonempty hscale).image _
 
 theorem oneNinthGlobalRunCodeKeyWords_fiber_card_le_two
-    {k : ℕ} (s : OneNinthPrimeScale k) (hscale : shortRunCodeScale k < k)
+    {k : ℕ} (s : OneNinthPrimeScale k) (hscale : fixedScale k < k)
     (w : Fin k → GlobalKeySpace
       (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x))
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x))
     (hw : w ∈ oneNinthGlobalRunCodeKeyWords k s) :
     ∀ a : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x),
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x),
       (Finset.univ.filter fun j : Fin k => w j = a).card ≤ 2 := by
   classical
   unfold oneNinthGlobalRunCodeKeyWords at hw
@@ -89,7 +92,7 @@ theorem oneNinthGlobalRunCodeKeyWords_fiber_card_le_two
   exact globalKeyWord_fiber_card_le_two (k := k)
     (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
     (fun j : Fin k => ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)
     (s.runCode_dilation_key_fiber_card_le_two hscale ad.1 ad.2 hd) a
 
@@ -104,7 +107,7 @@ theorem oneNinthGlobalRunCodeKeyWords_heavyReturnClass_fiber_card_le_two
     {j h : ℕ}
     (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
-    (hk : 64 ≤ k) (hscale : shortRunCodeScale k < k) (hd : d ≠ 0)
+    (hk : 64 ≤ k) (hscale : fixedScale k < k) (hd : d ≠ 0)
     (key : GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
       perturbationKey s.mesh s.q s.D (oneNinthSourceDilation k) x)) :
     (Finset.univ.filter fun z : Fin k =>
@@ -127,9 +130,9 @@ theorem oneNinthGlobalRunCode_lowLight_period_union
     (keyWords : Finset (Fin k → GlobalKeySpace
       (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)))
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)))
     (hWords : keyWords = oneNinthGlobalRunCodeKeyWords k s)
-    (hscale : shortRunCodeScale k < k)
+    (hscale : fixedScale k < k)
     (target : Bool) (p : ℝ) (hp : 0 ≤ p) (hpHalf : p ≤ 1 / 2)
     (hmargin : Real.log ((keyWords.card * (H + 1) : ℕ) : ℝ) +
       (M : ℝ) * Real.log ((2 * H * k * k + 1 : ℕ) : ℝ) ≤ p * k / 8) :
@@ -149,90 +152,90 @@ unused half of the low-light entropy budget by doubling the Bernoulli rate. -/
 theorem eventually_oneNinth_globalRunCode_period_margin :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       let keyWords := oneNinthGlobalRunCodeKeyWords k s
-      0 ≤ 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) ∧
-      2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) ≤ 1 / 2 ∧
+      0 ≤ 2 * (k : ℝ) ^ (-fcB : ℝ) ∧
+      2 * (k : ℝ) ^ (-fcB : ℝ) ≤ 1 / 2 ∧
       Real.log ((keyWords.card * (2 * k + 1) : ℕ) : ℝ) +
-        (shortRunCodeScale k : ℝ) *
+        (fixedScale k : ℝ) *
           Real.log ((4 * k * k * k + 1 : ℕ) : ℝ) ≤
-        (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8 := by
+        (2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8 := by
   have hlog := Scaling.eventually_rpow_log_le
-    (a := 0) (b := 2048000003 / 4096000000) (C := 2) (eps := 1 / 8)
-    (by norm_num) (by norm_num) (by norm_num)
+    (a := 0) (b := (1 - fcB)) (C := 2) (eps := 1 / 8)
+    (by linarith [fcBlt, fcAlt]) (by norm_num) (by norm_num)
   have hsmall := Scaling.eventually_rpow_le
-    (a := -2047999997 / 4096000000) (b := 0) (C := 1) (eps := 1 / 4)
-    (by norm_num) (by norm_num) (by norm_num)
+    (a := -fcB) (b := 0) (C := 1) (eps := 1 / 4)
+    (by linarith [fcBpos]) (by norm_num) (by norm_num)
   have hent := OneNinthPrimeScale.eventually_actual_keyWord_entropy_runCode_dilation
-  have hsource := eventually_oneNinth_source_runCode_entropy_eight
-    (C := 120) (η := (1 / 3355443200 : ℝ)) (by norm_num) (by norm_num)
-  have hscale := OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k
+  have hsource := fixed_eventually_oneNinth_source_runCode_entropy_eight
+    (C := 120) (η := fcE) (by norm_num) (by linarith [fcCe,fcEpos])
+  have hscale := OneNinthPrimeScale.eventually_fixedScale_lt_k
   filter_upwards [hlog, hsmall, hent, hsource, hscale,
       eventually_ge_atTop (3 : ℕ)] with k hlog hsmall hent hsource hscale hk
   intro s
   let keyWords := oneNinthGlobalRunCodeKeyWords k s
   have hkR : (3 : ℝ) ≤ k := by exact_mod_cast hk
   have hkpos : (0 : ℝ) < k := by linarith
-  have hp0 : 0 ≤ (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) := Real.rpow_nonneg (by positivity) _
-  have hp0small : (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) ≤ 1 / 4 := by
+  have hp0 : 0 ≤ (k : ℝ) ^ (-fcB : ℝ) := Real.rpow_nonneg (by positivity) _
+  have hp0small : (k : ℝ) ^ (-fcB : ℝ) ≤ 1 / 4 := by
     simpa only [Real.rpow_zero, one_mul, mul_one] using hsmall
-  have hprate : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) := by positivity
-  have hprateHalf : 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) ≤ 1 / 2 := by
+  have hprate : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-fcB : ℝ) := by positivity
+  have hprateHalf : 2 * (k : ℝ) ^ (-fcB : ℝ) ≤ 1 / 2 := by
     calc
       _ ≤ 2 * (1 / 4 : ℝ) := mul_le_mul_of_nonneg_left hp0small (by norm_num)
       _ = 1 / 2 := by norm_num
-  have hlogsmall : 2 * Real.log k ≤ (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) / 8 := by
-    have hh : 2 * Real.log k ≤ (1 / 8 : ℝ) * (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := by
+  have hlogsmall : 2 * Real.log k ≤ (k : ℝ) ^ ((1 - fcB) : ℝ) / 8 := by
+    have hh : 2 * Real.log k ≤ (1 / 8 : ℝ) * (k : ℝ) ^ ((1 - fcB) : ℝ) := by
       simpa [Real.rpow_zero] using hlog
     calc
-      _ ≤ (1 / 8 : ℝ) * (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := hh
-      _ = (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) / 8 := by ring
+      _ ≤ (1 / 8 : ℝ) * (k : ℝ) ^ ((1 - fcB) : ℝ) := hh
+      _ = (k : ℝ) ^ ((1 - fcB) : ℝ) / 8 := by ring
   have hnat : 2 * k + 1 ≤ k * k := by nlinarith
   have hlogperiod : Real.log ((2 * k + 1 : ℕ) : ℝ) ≤
-      (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * k / 8 := by
+      (k : ℝ) ^ (-fcB : ℝ) * k / 8 := by
     have hreal : (2 * k + 1 : ℝ) ≤ (k : ℝ) ^ 2 := by
       calc
         _ ≤ (k : ℝ) * k := by exact_mod_cast hnat
         _ = (k : ℝ) ^ 2 := by ring
     have hlogs := Real.log_le_log (by positivity : (0 : ℝ) < (2 * k + 1 : ℝ)) hreal
     rw [Real.log_pow] at hlogs
-    have hpow : (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * k =
-        (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := by
+    have hpow : (k : ℝ) ^ (-fcB : ℝ) * k =
+        (k : ℝ) ^ ((1 - fcB) : ℝ) := by
       calc
-        _ = (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-        _ = (k : ℝ) ^ ((-2047999997 / 4096000000 : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
-        _ = _ := by norm_num
+        _ = (k : ℝ) ^ (-fcB : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+        _ = (k : ℝ) ^ ((-fcB : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
+        _ = _ := by ring_nf
     have hlogs' : Real.log ((2 * k + 1 : ℕ) : ℝ) ≤ 2 * Real.log k := by
       exact_mod_cast hlogs
     calc
       Real.log ((2 * k + 1 : ℕ) : ℝ) ≤ 2 * Real.log k := hlogs'
-      _ ≤ (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) / 8 := hlogsmall
-      _ = (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * k / 8 := by rw [hpow]
+      _ ≤ (k : ℝ) ^ ((1 - fcB) : ℝ) / 8 := hlogsmall
+      _ = (k : ℝ) ^ (-fcB : ℝ) * k / 8 := by rw [hpow]
   have hNposRaw : 0 < ((CyclicColoring.affineProgressions s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k).image
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) k).image
       (fun ad (j : Fin k) => perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
         (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2))).card := by
     exact Finset.card_pos.mpr <| (s.runCode_affineProgressions_nonempty hscale).image _
   have hglobalCard := affineProgression_globalKeyWord_card_eq (mesh := s.mesh)
     (q := s.q) (D := s.D)
-    (dilation := OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) (k := k)
+    (dilation := OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) (k := k)
   have hNpos : 0 < keyWords.card := by
     change 0 < (oneNinthGlobalRunCodeKeyWords k s).card
     rw [oneNinthGlobalRunCodeKeyWords, ← hglobalCard]
     exact hNposRaw
   have hNentropyRaw := hent s
   have hNentropy : Real.log (keyWords.card : ℝ) ≤
-      (4194303967198445607 / 4194304000000000000 + 8 * (1 / 3355443200 : ℝ)) * (k : ℝ) ^ (1677721601 / 3355443200 : ℝ) *
+      ((8 * fcC) + 8 * fcE) * (k : ℝ) ^ ((1 - fcA) : ℝ) *
         Real.log k + 120 * s.D * Real.log k := by
     change Real.log ((oneNinthGlobalRunCodeKeyWords k s).card : ℝ) ≤ _
     rw [oneNinthGlobalRunCodeKeyWords, ← hglobalCard]
     exact hNentropyRaw
-  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) + 1 := by
+  have hDceil : (s.D : ℝ) < (k : ℝ) ^ (fcA : ℝ) + 1 := by
     rw [s.hD]
     exact Nat.ceil_lt_add_one (Real.rpow_nonneg (by positivity) _)
-  have hDpow1 : 1 ≤ (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) :=
-    Real.one_le_rpow (by linarith) (by norm_num)
-  have hDupper : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (1677721599 / 3355443200 : ℝ) := by nlinarith
-  have hNrun := hsource (keyWords.card) s.D (2 * k) (shortRunCodeScale k)
+  have hDpow1 : 1 ≤ (k : ℝ) ^ (fcA : ℝ) :=
+    Real.one_le_rpow (by linarith) fcApos.le
+  have hDupper : (s.D : ℝ) ≤ 2 * (k : ℝ) ^ (fcA : ℝ) := by nlinarith
+  have hNrun := hsource (keyWords.card) s.D (2 * k) (fixedScale k)
     (by exact_mod_cast hDupper) (by omega) (by rfl) hNentropy
   have hlogprod : Real.log ((keyWords.card * (2 * k + 1) : ℕ) : ℝ) =
       Real.log (keyWords.card : ℝ) + Real.log ((2 * k + 1 : ℕ) : ℝ) := by
@@ -325,28 +328,28 @@ theorem oneNinth_actualAffine_local_bad_mem_globalPeriodFamily
     {L : Type*} [DecidableEq L] (k H M h : ℕ) (s : OneNinthPrimeScale k)
     {ad : CyclicGroup s.q s.D × CyclicGroup s.q s.D}
     (had : ad ∈ CyclicColoring.affineProgressions s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) k)
     (hh : h ≤ H) (word : Fin k → L) (heavy : Finset L)
     (code : ColoredRunDescriptions h k M) (color : L → Bool)
     (ξ : FiniteKeyImage (fun j : Fin k => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
       (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)) → Bool)
     (hcode : ∀ i b, HasRunColor code i b ↔ word i ∈ heavy ∧ color (word i) = b)
     (hmono : ∀ i, word i ∈ heavy →
       flipColor (color (word i))
         (ξ (finiteKeyOf (fun j : Fin k => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)) i)) = false)
     (hlarge : 2 * (runCodeHeavyPositions word heavy).card > k) :
     extendFiniteKeyAssignment
       (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
       (fun j : Fin k => ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2) ξ ∈
       runCodePositionFlipPeriodFamily (H := H) (k := k) (M := M)
         (oneNinthGlobalRunCodeKeyWords k s) false := by
   let rawKey : CyclicGroup s.q s.D → (Fin s.D → s.mesh.Label) × ℤ :=
     fun x => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x
   let point : Fin k → CyclicGroup s.q s.D :=
     fun j => ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2
   have hkey : globalKeyWord rawKey point ∈ oneNinthGlobalRunCodeKeyWords k s := by
@@ -365,11 +368,11 @@ theorem oneNinth_actualAffine_monochromatic_mem_globalPeriodFamily
     {L : Type*} [DecidableEq L] (k H M h : ℕ) (s : OneNinthPrimeScale k)
     {ad : CyclicGroup s.q s.D × CyclicGroup s.q s.D}
     (had : ad ∈ CyclicColoring.affineProgressions s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) k)
     (hh : h ≤ H) (word : Fin k → L)
     (code : ColoredRunDescriptions h k M) (color : L → Bool)
     (ξ : FiniteKeyImage (fun j : Fin k => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
       (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)) → Bool)
     (hcode : ∀ i b, HasRunColor code i b ↔
       word i ∈ heavySupport word M ∧ color (word i) = b)
@@ -377,17 +380,17 @@ theorem oneNinth_actualAffine_monochromatic_mem_globalPeriodFamily
     (hmono : ξ ∈ SparsePerturbation.targetEvent
       (fun i => (color (word i), finiteKeyOf
         (fun j : Fin k => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2)) i)) false) :
     extendFiniteKeyAssignment
       (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-        (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+        (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
       (fun j : Fin k => ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2) ξ ∈
       runCodePositionFlipPeriodFamily (H := H) (k := k) (M := M)
         (oneNinthGlobalRunCodeKeyWords k s) false := by
   let rawKey : CyclicGroup s.q s.D → (Fin s.D → s.mesh.Label) × ℤ :=
     fun x => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x
   let point : Fin k → CyclicGroup s.q s.D :=
     fun j => ad.1 + (j.val : CyclicGroup s.q s.D) * ad.2
   have hkey : globalKeyWord rawKey point ∈ oneNinthGlobalRunCodeKeyWords k s :=
@@ -418,34 +421,34 @@ theorem oneNinth_heavyReturn_monochromatic_mem_globalPeriodFamily
     (hlow : (lightPositions
       (fun i : Fin k => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2))
-      (shortRunCodeScale k)).card < (k : ℝ) / 2)
+      (fixedScale k)).card < (k : ℝ) / 2)
     (ξ : FiniteKeyImage (fun i : Fin k => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
       (ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2)) → Bool)
     (hmono : ξ ∈ SparsePerturbation.targetEvent
       (fun i => (color (literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2)),
         finiteKeyOf (fun z : Fin k => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (ad.1 + (z.val : CyclicGroup s.q s.D) * ad.2)) i)) false) :
     extendFiniteKeyAssignment
       (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
         (oneNinthSourceDilation k) x)
       (fun i : Fin k => ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2) ξ ∈
       runCodePositionFlipPeriodFamily (H := H) (k := k)
-        (M := shortRunCodeScale k) (oneNinthGlobalRunCodeKeyWords k s) false := by
+        (M := fixedScale k) (oneNinthGlobalRunCodeKeyWords k s) false := by
   obtain ⟨code, hcode₀⟩ := OneNinthOuterChoice.heavyReturn_runCode s R color hk
   let word : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label :=
     fun i => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2)
   have hcode : ∀ i b, HasRunColor code i b ↔
-      word i ∈ heavySupport word (shortRunCodeScale k) ∧ color (word i) = b := by
+      word i ∈ heavySupport word (fixedScale k) ∧ color (word i) = b := by
     intro i b
     have h := hcode₀ i b
     simpa [word, mem_heavySupport_iff, wordMultiplicity,
       oneNinthSourceDilation] using h
   exact oneNinth_actualAffine_monochromatic_mem_globalPeriodFamily
-    k H (shortRunCodeScale k) h s had hh word code color ξ hcode hlow
+    k H (fixedScale k) h s had hh word code color ξ hcode hlow
     (by simpa [word] using hmono)
 
 /-- Expose the particular key-word/period component forced by a low-light
@@ -466,53 +469,53 @@ theorem oneNinth_heavyReturn_monochromatic_mem_periodWord
     (hlow : (lightPositions
       (fun i : Fin k => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2))
-      (shortRunCodeScale k)).card < (k : ℝ) / 2)
+      (fixedScale k)).card < (k : ℝ) / 2)
     (ξ : FiniteKeyImage (fun i : Fin k => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
       (ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2)) → Bool)
     (hmono : ξ ∈ SparsePerturbation.targetEvent
       (fun i => (color (literalFullLabel s.mesh s.q s.D
         (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU
         (ad.1 + i.val • ad.2)),
         finiteKeyOf (fun z : Fin k => perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k)
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k)
           (ad.1 + (z.val : CyclicGroup s.q s.D) * ad.2)) i)) false) :
       extendFiniteKeyAssignment
         (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
           (oneNinthSourceDilation k) x)
         (fun i : Fin k => ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2) ξ ∈
         runCodePositionFlipFamily (h := h) (k := k)
-          (M := shortRunCodeScale k)
+          (M := fixedScale k)
           (globalKeyWord
             (fun x : CyclicGroup s.q s.D => perturbationKey s.mesh s.q s.D
-              (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)
+              (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)
             (fun i : Fin k => ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2)) false := by
   obtain ⟨code, hcode₀⟩ := OneNinthOuterChoice.heavyReturn_runCode s R color hk
   let word : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label :=
     fun i => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) hU (ad.1 + i.val • ad.2)
   have hcode : ∀ i b, HasRunColor code i b ↔
-      word i ∈ heavySupport word (shortRunCodeScale k) ∧ color (word i) = b := by
+      word i ∈ heavySupport word (fixedScale k) ∧ color (word i) = b := by
     intro i b
     have h := hcode₀ i b
     simpa [word, mem_heavySupport_iff, wordMultiplicity,
       oneNinthSourceDilation] using h
   have hlarge : 2 * (runCodeHeavyPositions word
-      (heavySupport word (shortRunCodeScale k))).card > k :=
+      (heavySupport word (fixedScale k))).card > k :=
     runCodeHeavyPositions_large_of_lowLight word hlow
   let rawKey : CyclicGroup s.q s.D → (Fin s.D → s.mesh.Label) × ℤ :=
     fun x => perturbationKey s.mesh s.q s.D
-      (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x
+      (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x
   let point : Fin k → CyclicGroup s.q s.D :=
     fun i => ad.1 + (i.val : CyclicGroup s.q s.D) * ad.2
   have hkey : globalKeyWord rawKey point ∈ oneNinthGlobalRunCodeKeyWords k s := by
     simpa [rawKey, point, oneNinthSourceDilation] using
       oneNinthGlobalRunCodeKeyWords_contains_affine k s had
   change extendFiniteKeyAssignment rawKey point ξ ∈
-    runCodePositionFlipFamily (h := h) (k := k) (M := shortRunCodeScale k)
+    runCodePositionFlipFamily (h := h) (k := k) (M := fixedScale k)
       (globalKeyWord rawKey point) false
   apply exactRunCode_bad_mem_positionFlipFamily
-    word (globalKeyWord rawKey point) (heavySupport word (shortRunCodeScale k))
+    word (globalKeyWord rawKey point) (heavySupport word (fixedScale k))
     code color hcode false (extendFiniteKeyAssignment rawKey point ξ) ?_ hlarge
   intro i hi
   have hxor := (SparsePerturbation.mem_targetEvent _ _ _).mp hmono i
@@ -531,25 +534,25 @@ theorem oneNinth_heavyReturn_monochromatic_mem_periodWord
 low-light probability estimate at the one-ninth scale. -/
 theorem eventually_oneNinth_global_lowLight_period_union :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
-      prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)))
+      prob (bernoulliWeight (2 * (k : ℝ) ^ (-fcB : ℝ)))
         (runCodePositionFlipPeriodFamily (H := 2 * k)
-          (M := shortRunCodeScale k)
+          (M := fixedScale k)
           (oneNinthGlobalRunCodeKeyWords k s) false) ≤
-        Real.exp (-(2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8) := by
+        Real.exp (-(2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8) := by
   filter_upwards [eventually_oneNinth_globalRunCode_period_margin,
-      OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k] with k hmargin hscale
+      OneNinthPrimeScale.eventually_fixedScale_lt_k] with k hmargin hscale
   intro s
   have hmargin := hmargin s
   rcases hmargin with ⟨hp, hpHalf, hm⟩
   have hm' : Real.log (((oneNinthGlobalRunCodeKeyWords k s).card * (2 * k + 1) : ℕ) : ℝ) +
-      (shortRunCodeScale k : ℝ) * Real.log ((2 * (2 * k) * k * k + 1 : ℕ) : ℝ) ≤
-      (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8 := by
+      (fixedScale k : ℝ) * Real.log ((2 * (2 * k) * k * k + 1 : ℕ) : ℝ) ≤
+      (2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8 := by
     convert hm using 1
     push_cast
     ring_nf
   exact oneNinthGlobalRunCode_lowLight_period_union s
     (oneNinthGlobalRunCodeKeyWords k s) rfl hscale false
-    (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) hp hpHalf hm'
+    (2 * (k : ℝ) ^ (-fcB : ℝ)) hp hpHalf hm'
 
 /-- The checked low-light union bound is strictly below one, so a single
 ambient key assignment avoids every low-light monochromatic run-code event
@@ -558,28 +561,28 @@ theorem eventually_oneNinth_global_lowLight_avoided :
     ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ∃ ξ : (GlobalKeySpace (fun x : CyclicGroup s.q s.D =>
         perturbationKey s.mesh s.q s.D
-          (OAI.QuantitativeVanDerWaerden.dilation (shortRunCodeScale k) k) x)) → Bool,
+          (OAI.QuantitativeVanDerWaerden.dilation (fixedScale k) k) x)) → Bool,
         ξ ∉ runCodePositionFlipPeriodFamily (H := 2 * k)
-          (M := shortRunCodeScale k)
+          (M := fixedScale k)
           (oneNinthGlobalRunCodeKeyWords k s) false := by
   filter_upwards [eventually_oneNinth_global_lowLight_period_union] with k hunion
   intro s
-  let p : ℝ := 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)
+  let p : ℝ := 2 * (k : ℝ) ^ (-fcB : ℝ)
   have hkpos : (0 : ℝ) < k := by
     have h := s.k_lower
     exact_mod_cast (show 0 < k by omega)
   have hp : 0 < p := by
     dsimp [p]
     exact mul_pos (by norm_num) (Real.rpow_pos_of_pos hkpos _)
-  have hexp' : Real.exp (-(2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8) < 1 := by
+  have hexp' : Real.exp (-(2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8) < 1 := by
     rw [← Real.exp_zero]
     apply Real.exp_lt_exp.mpr
-    have hrpow : 0 < (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) :=
+    have hrpow : 0 < (k : ℝ) ^ (-fcB : ℝ) :=
       Real.rpow_pos_of_pos (by exact_mod_cast hkpos) _
     nlinarith [hrpow]
   have hprob : prob (bernoulliWeight p)
       (runCodePositionFlipPeriodFamily (H := 2 * k)
-        (M := shortRunCodeScale k)
+        (M := fixedScale k)
         (oneNinthGlobalRunCodeKeyWords k s) false) < 1 := by
     have hbound := hunion s
     exact lt_of_le_of_lt hbound hexp'
@@ -691,20 +694,20 @@ theorem eventually_oneNinth_actual_low_high_budget :
         (Fin (oneNinthSourceUniformCount s)) s.mesh.Label),
       0 < words.card →
       words.card ≤ oneNinthSourceWordBound s →
-      Real.exp (-(2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8) < 1 / 4 ∧
+      Real.exp (-(2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8) < 1 / 4 ∧
       2 * ((words.card * (oneNinthGlobalRunCodeKeyWords k s).card : ℕ) : ℝ) *
-          (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) ^ (k / 9) < 1 / 4 ∧
+          (2 * (k : ℝ) ^ (-fcB : ℝ)) ^ (k / 9) < 1 / 4 ∧
       2 * ((words.card * (oneNinthGlobalRunCodeKeyWords k s).card : ℕ) : ℝ) *
-          (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) ^ (k / 400) < 1 / 4 := by
+          (2 * (k : ℝ) ^ (-fcB : ℝ)) ^ (k / 400) < 1 / 4 := by
   have hwordSmall := eventually_oneNinthOuterWord_log_small
   have hkeySmall := eventually_oneNinth_globalRunCode_period_margin
   have hpowerSmall := Scaling.eventually_rpow_le
-    (a := 2048000003 / 4096000000) (b := 1) (C := 1 / 4) (eps := 1 / 1280)
-    (by norm_num) (by norm_num) (by norm_num)
+    (a := (1 - fcB)) (b := 1) (C := 1 / 4) (eps := 1 / 1280)
+    (by linarith [fcBpos]) (by norm_num) (by norm_num)
   have hpowerLarge := Scaling.eventually_le_nat_rpow
-    (t := 2048000003 / 4096000000) (by norm_num) 8
+    (t := (1 - fcB)) (by linarith [fcBlt,fcAlt]) 8
   filter_upwards [hwordSmall, hkeySmall, hpowerSmall, hpowerLarge,
-      OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k,
+      OneNinthPrimeScale.eventually_fixedScale_lt_k,
       Filter.eventually_ge_atTop (40000 : ℕ)] with k hwordSmall hkeySmall hpowerSmall hpowerLarge hscale hk
   intro s words hwordsPos hwordsCard
   let keyWords := oneNinthGlobalRunCodeKeyWords k s
@@ -719,12 +722,12 @@ theorem eventually_oneNinth_actual_low_high_budget :
       Real.log (keyWords.card : ℝ) + Real.log ((2 * k + 1 : ℕ) : ℝ) := by
     rw [Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
   have hkeyLog : Real.log (keyWords.card : ℝ) ≤
-      (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8 := by
+      (2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8 := by
     have hlogPeriodNonneg : 0 ≤ Real.log ((2 * k + 1 : ℕ) : ℝ) :=
       Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ 2 * k + 1))
     have hproductBound : Real.log ((keyWords.card * (2 * k + 1) : ℕ) : ℝ) ≤
-        (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8 := by
-      have hdescriptor : 0 ≤ (shortRunCodeScale k : ℝ) *
+        (2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8 := by
+      have hdescriptor : 0 ≤ (fixedScale k : ℝ) *
           Real.log ((4 * k * k * k + 1 : ℕ) : ℝ) := by
         have hlogNonneg : 0 ≤ Real.log ((4 * k * k * k + 1 : ℕ) : ℝ) :=
           Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ 4 * k * k * k + 1))
@@ -732,16 +735,16 @@ theorem eventually_oneNinth_actual_low_high_budget :
       nlinarith [hm, hdescriptor]
     rw [hlogProduct] at hproductBound
     linarith
-  have hpowIdentity : (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * k =
-      (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := by
+  have hpowIdentity : (k : ℝ) ^ (-fcB : ℝ) * k =
+      (k : ℝ) ^ ((1 - fcB) : ℝ) := by
     calc
-      _ = (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = (k : ℝ) ^ ((-2047999997 / 4096000000 : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
-      _ = _ := by norm_num
+      _ = (k : ℝ) ^ (-fcB : ℝ) * (k : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = (k : ℝ) ^ ((-fcB : ℝ) + 1) := by rw [← Real.rpow_add hkpos]
+      _ = _ := by ring_nf
   have hkeyLogSmall : Real.log (keyWords.card : ℝ) ≤ (k : ℝ) / 1280 := by
     calc
-      _ ≤ (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8 := hkeyLog
-      _ = (1 / 4 : ℝ) * (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := by rw [← hpowIdentity]; ring
+      _ ≤ (2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8 := hkeyLog
+      _ = (1 / 4 : ℝ) * (k : ℝ) ^ ((1 - fcB) : ℝ) := by rw [← hpowIdentity]; ring
       _ ≤ (1 / 1280 : ℝ) * (k : ℝ) := by
         simpa [div_eq_mul_inv, mul_comm] using hpowerSmall
       _ = (k : ℝ) / 1280 := by ring
@@ -752,16 +755,16 @@ theorem eventually_oneNinth_actual_low_high_budget :
   have hwordLogSmall : Real.log (words.card : ℝ) ≤ (k : ℝ) / 1280 := by
     exact (Real.log_le_log (by exact_mod_cast hwordsPos) hwordsCardR).trans
       (hwordSmall s)
-  have hp : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) := by positivity
-  have hpHalf : 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) ≤ 1 / 2 := (hkeySmall s).2.1
+  have hp : (0 : ℝ) ≤ 2 * (k : ℝ) ^ (-fcB : ℝ) := by positivity
+  have hpHalf : 2 * (k : ℝ) ^ (-fcB : ℝ) ≤ 1 / 2 := (hkeySmall s).2.1
   have hkHigh : 40 ≤ k := le_trans (by norm_num) hk
   have hhigh := oneNinth_highLight_entropy_budget hkHigh words.card keyWords.card
     hwordsPos hkeypos hwordLogSmall hkeyLogSmall
-    (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) hp hpHalf
-  have hlowArg : 2 ≤ (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8 := by
+    (2 * (k : ℝ) ^ (-fcB : ℝ)) hp hpHalf
+  have hlowArg : 2 ≤ (2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8 := by
     calc
-      _ = (1 / 4 : ℝ) * ((k : ℝ) ^ (-2047999997 / 4096000000 : ℝ) * k) := by ring
-      _ = (1 / 4 : ℝ) * (k : ℝ) ^ (2048000003 / 4096000000 : ℝ) := by rw [hpowIdentity]
+      _ = (1 / 4 : ℝ) * ((k : ℝ) ^ (-fcB : ℝ) * k) := by ring
+      _ = (1 / 4 : ℝ) * (k : ℝ) ^ ((1 - fcB) : ℝ) := by rw [hpowIdentity]
       _ ≥ 2 := by nlinarith [hpowerLarge]
   have hloghi : Real.log 2 < 1 := by
     have := Real.log_two_lt_d9
@@ -778,19 +781,19 @@ theorem eventually_oneNinth_actual_low_high_budget :
         rw [show -2 * Real.log 2 = -Real.log 4 by rw [hlog4]; ring,
           Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 4)]
         norm_num
-  have hlow : Real.exp (-(2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8) < 1 / 4 := by
+  have hlow : Real.exp (-(2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8) < 1 / 4 := by
     calc
       _ ≤ Real.exp (-2) := Real.exp_le_exp.mpr (by linarith [hlowArg])
       _ < 1 / 4 := hexpQuarter
   have hrich := oneNinth_rich_entropy_budget hk words.card keyWords.card
     hwordsPos hkeypos hwordLogSmall hkeyLogSmall
-    (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) hp hpHalf
+    (2 * (k : ℝ) ^ (-fcB : ℝ)) hp hpHalf
   have hsum := add_lt_add (add_lt_add hlow hhigh) hrich
-  have hsum' : Real.exp (-(2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) * k / 8) +
+  have hsum' : Real.exp (-(2 * (k : ℝ) ^ (-fcB : ℝ)) * k / 8) +
       2 * ((words.card * keyWords.card : ℕ) : ℝ) *
-        (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) ^ (k / 9) +
+        (2 * (k : ℝ) ^ (-fcB : ℝ)) ^ (k / 9) +
       2 * ((words.card * keyWords.card : ℕ) : ℝ) *
-        (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)) ^ (k / 400) < 1 := by
+        (2 * (k : ℝ) ^ (-fcB : ℝ)) ^ (k / 400) < 1 := by
     norm_num at hsum
     linarith
   refine ⟨?_, ?_, ?_⟩
@@ -809,7 +812,7 @@ theorem exists_ambient_assignment_avoiding_low_and_high_signatures
     (wordFamily : Finset (Fin k → FullLabel D (Fin n) mesh.Label))
     (keyWords : Finset (Fin k → Key))
     (ω : FullLabel D (Fin n) mesh.Label → Bool)
-    (havoid : ∀ w,
+    (havoid : ∀ w ∈ wordFamily,
       IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms)
         (D := D) (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w →
       ω ∉ shortBad w Ms (1 / 3355443200 : ℝ))
@@ -854,7 +857,7 @@ theorem exists_ambient_assignment_avoiding_low_high_rich_signatures
     (richWords : Finset (Fin k → FullLabel D (Fin n) mesh.Label))
     (keyWords : Finset (Fin k → Key))
     (ω : FullLabel D (Fin n) mesh.Label → Bool)
-    (havoid : ∀ w,
+    (havoid : ∀ w ∈ wordFamily,
       IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms)
         (D := D) (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w →
       ω ∉ shortBad w Ms (1 / 3355443200 : ℝ))

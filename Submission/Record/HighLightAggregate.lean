@@ -664,7 +664,7 @@ theorem highLight_wordFamily_keyFamily_union_bound
     (wordFamily : Finset (Fin k → FullLabel D (Fin n) mesh.Label))
     (keyWords : Finset (Fin k → Key))
     (ω : FullLabel D (Fin n) mesh.Label → Bool)
-    (havoid : ∀ w,
+    (havoid : ∀ w ∈ wordFamily,
       IsEligibleActualShortWord mesh (n := n) (M := M) (Ms := Ms)
         (D := D) (k := k) (h₀ := h₀) (hn := hn) (1 / 2 : ℝ) w →
       ω ∉ shortBad w Ms (1 / 3355443200 : ℝ))
@@ -692,7 +692,7 @@ theorem highLight_wordFamily_keyFamily_union_bound
     have heligible := (Finset.mem_filter.mp hw).2
     exact high_light_target_oppositeKeys_card_ge_div_nine
       (fun j => wk.1 j) (fun j => wk.2 j)
-      (hmult wk.2 hkey) ω (havoid wk.1 heligible) heligible.2 b
+      (hmult wk.2 hkey) ω (havoid wk.1 (Finset.mem_filter.mp hw).1 heligible) heligible.2 b
   have hprob := high_light_signature_family_probability_le signatures pflip hp hp1 hsupport
   have hsig : (signatures.card : ℝ) ≤
       ((wordFamily.card * keyWords.card : ℕ) : ℝ) := by

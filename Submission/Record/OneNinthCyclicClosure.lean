@@ -4,6 +4,9 @@ import Submission.Record.OneNinthAssembly
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open Filter FiniteProbability
 
 noncomputable section
@@ -25,7 +28,7 @@ positions of outer color `!b`. The rank and no-repeat estimates both use this
 threshold, not the one-percent notion in the affine dichotomy. -/
 def OneNinthTargetRich {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
     (a d : CyclicGroup s.q s.D) (b : Bool) : Prop :=
-  (2047999987 / 4096000000 : ℝ) * (k : ℝ) ≤ (SparsePerturbation.oppositePositions (signature s o a d) b).card
+  (fcG : ℝ) * (k : ℝ) ≤ (SparsePerturbation.oppositePositions (signature s o a d) b).card
 
 /-- Fiber multiplicity one for the actual ambient key, not for full labels. -/
 def OneNinthDistinctKeys {k : ℕ} (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
@@ -169,7 +172,7 @@ theorem oneNinth_cyclicAvoids_of_joint_avoidance {k : ℕ} (s : OneNinthPrimeSca
 def OneNinthRepeatedRichBudget : Prop :=
   ∀ᶠ k : ℕ in atTop, ∀ (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s),
     OneNinthShortAvoids s o →
-    prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)))
+    prob (bernoulliWeight (2 * (k : ℝ) ^ (-fcB : ℝ)))
       (oneNinthRepeatedRichEvents s o) ≤ 1 / 8
 
 /-- Conditional all-step closure at exponent `4194303967198445607/100663296000000000000`. The rank input is a
@@ -181,9 +184,9 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_nondividing_return
     (houter : ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ∃ o : OneNinthOuterChoice s, OneNinthShortAvoids s o ∧
         OneNinthUnderdenseHasReturn s o ∧
-        prob (bernoulliWeight (2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)))
+        prob (bernoulliWeight (2 * (k : ℝ) ^ (-fcB : ℝ)))
           (oneNinthUnderdenseNondivEvents s o) ≤ 1 / 8) :
-    UniformTarget (4194303967198445607 / 33554432000000000000 : ℝ) := by
+    UniformTarget (fcC : ℝ) := by
   apply uniformTarget_fortySevenOverFourHundred_of_finite_blocks
   unfold OneNinthRepeatedRichBudget at hrank
   filter_upwards [eventually_oneNinth_joint_ambient_choice_with_extra, hrank, houter,
@@ -192,7 +195,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_nondividing_return
   classical
   intro s
   obtain ⟨o, hshort, hclass, hlong⟩ := houter s
-  let p := 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)
+  let p := 2 * (k : ℝ) ^ (-fcB : ℝ)
   let rankEvents := oneNinthRepeatedRichEvents s o
   let longEvents := oneNinthUnderdenseNondivEvents s o
   have hp0 : 0 ≤ p := by dsimp [p]; positivity
@@ -224,7 +227,7 @@ theorem uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (4194303967198445607 / 33554432000000000000 : ℝ) := by
+    UniformTarget (fcC : ℝ) := by
   apply uniformTarget_fortySevenOverFourHundred_of_rank_and_nondividing_return hrank
   filter_upwards [houter] with k houter
   intro s

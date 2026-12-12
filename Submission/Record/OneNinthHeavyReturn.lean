@@ -7,6 +7,9 @@ import Submission.Record.RunGeometry
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open scoped Classical
 
 noncomputable section
@@ -14,16 +17,16 @@ noncomputable section
 /-- Once `log k ≥ 2`, the local run-code cutoff dominates four times the
 ambient digit dimension. This is the linear denominator threshold needed by
 the prospective weakened long-period regularity estimate. -/
-theorem oneNinth_four_dimension_le_shortRunCodeScale
+theorem oneNinth_four_dimension_le_fixedScale
     {k : ℕ} (s : OneNinthPrimeScale k)
     (hlog : (2 : ℝ) ≤ Real.log (k : ℝ)) :
-    4 * s.D ≤ shortRunCodeScale k := by
+    4 * s.D ≤ fixedScale k := by
   have hceil : 2 ≤ (⌈Real.log (k : ℝ)⌉₊ : ℕ) := by
     exact_mod_cast (le_trans hlog (Nat.le_ceil (Real.log (k : ℝ))))
   have hsq : 4 ≤ (⌈Real.log (k : ℝ)⌉₊ : ℕ) ^ 2 := by nlinarith
-  have hscale : shortRunCodeScale k = s.D *
+  have hscale : fixedScale k = s.D *
       (⌈Real.log (k : ℝ)⌉₊ : ℕ) ^ 2 := by
-    simp [shortRunCodeScale, s.hD]
+    simp [fixedScale, s.hD]
   rw [hscale]
   nlinarith
 
@@ -31,14 +34,14 @@ theorem oneNinth_four_dimension_le_shortRunCodeScale
 uniformly for every prime-scale witness once `k` is sufficiently large. -/
 theorem eventually_oneNinth_four_dimension_cutoff :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ s : OneNinthPrimeScale k,
-      4 * s.D ≤ shortRunCodeScale k := by
+      4 * s.D ≤ fixedScale k := by
   have hlog := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop : Filter.Tendsto (fun k : ℕ => (k : ℝ))
       Filter.atTop Filter.atTop)).eventually
       (Filter.eventually_ge_atTop (2 : ℝ))
   filter_upwards [hlog] with k hk
   intro s
-  exact oneNinth_four_dimension_le_shortRunCodeScale s (by simpa using hk)
+  exact oneNinth_four_dimension_le_fixedScale s (by simpa using hk)
 
 /-- The natural-index fiber of an actual one-ninth full-label progression. -/
 def oneNinthLabelFiber {k : ℕ} (s : OneNinthPrimeScale k)
@@ -47,7 +50,7 @@ def oneNinthLabelFiber {k : ℕ} (s : OneNinthPrimeScale k)
   fullLabelFiber s.mesh s.q s.D (oneNinthSourceDilation k)
     (oneNinthSourceUniformCount s) (by
       exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-        (dilation_pos (shortRunCodeScale k) k)) k a d beta
+        (dilation_pos (fixedScale k) k)) k a d beta
 
 /-- Fiber cardinality agrees with the `Fin k` multiplicity used by the
 outer-word dichotomy. -/
@@ -61,7 +64,7 @@ theorem card_oneNinthLabelFiber {k : ℕ} (s : OneNinthPrimeScale k)
           (by
             exact Nat.mul_pos
               (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-              (dilation_pos (shortRunCodeScale k) k)) a d j = beta)).card := by
+              (dilation_pos (fixedScale k) k)) a d j = beta)).card := by
   unfold oneNinthLabelFiber fullLabelFiber
   refine (card_labelFiber k
     (fun i => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
@@ -69,7 +72,7 @@ theorem card_oneNinthLabelFiber {k : ℕ} (s : OneNinthPrimeScale k)
       (by
         exact Nat.mul_pos
           (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-          (dilation_pos (shortRunCodeScale k) k)) (a + i • d)) beta).trans ?_
+          (dilation_pos (fixedScale k) k)) (a + i • d)) beta).trans ?_
   apply congrArg (Finset.card : Finset (Fin k) → ℕ)
   apply Finset.ext
   intro j
@@ -95,9 +98,9 @@ theorem OneNinthOuterChoice.heavyLabel_has_return {k : ℕ}
       (oneNinthSourceUniformCount s) k (k / 2)
       (by
         exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-          (dilation_pos (shortRunCodeScale k) k)) a d beta j h := by
+          (dilation_pos (fixedScale k) k)) a d beta j h := by
   have hk : 0 < k := Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-  have hlam : 0 < oneNinthSourceDilation k := dilation_pos (shortRunCodeScale k) k
+  have hlam : 0 < oneNinthSourceDilation k := dilation_pos (fixedScale k) k
   have hU : 0 < oneNinthSourceUniformCount s := Nat.mul_pos (pow_pos hk 2) hlam
   have hk3 : 3 ≤ k := s.k_lower
   have hM : 0 < k / 2 := by omega
@@ -162,9 +165,9 @@ theorem oneNinth_heavy_label_has_return_at_scale {k : ℕ}
       (oneNinthSourceUniformCount s) k M
       (by
         exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-          (dilation_pos (shortRunCodeScale k) k)) a d beta j h := by
+          (dilation_pos (fixedScale k) k)) a d beta j h := by
   have hk : 0 < k := Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-  have hlam : 0 < oneNinthSourceDilation k := dilation_pos (shortRunCodeScale k) k
+  have hlam : 0 < oneNinthSourceDilation k := dilation_pos (fixedScale k) k
   have hU : 0 < oneNinthSourceUniformCount s := Nat.mul_pos (pow_pos hk 2) hlam
   have hUcast : (oneNinthSourceUniformCount s : ℝ) =
       (k : ℝ) ^ 2 * (oneNinthSourceDilation k : ℝ) := by
@@ -223,13 +226,13 @@ theorem OneNinthOuterChoice.rich_or_return {k : ℕ}
         (oneNinthSourceUniformCount s)
         (by
           exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d j) = b).card) ∨
+            (dilation_pos (fixedScale k) k)) a d j) = b).card) ∨
     ∃ beta j h,
       IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
         (oneNinthSourceUniformCount s) k (k / 2)
         (by
           exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d beta j h := by
+            (dilation_pos (fixedScale k) k)) a d beta j h := by
   rcases OneNinthOuterChoice.rich_or_heavyLabel s o a d with hrich | ⟨beta, hheavy⟩
   · exact Or.inl hrich
   · have hh : k < (k / 2) * (oneNinthLabelFiber s a d beta).card := by
@@ -250,9 +253,9 @@ theorem OneNinthOuterChoice.heavyReturn_runCode {k : ℕ}
       (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
     (color : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label → Bool)
     (hk : 64 ≤ k) :
-    ∃ code : ColoredRunDescriptions h k (shortRunCodeScale k),
+    ∃ code : ColoredRunDescriptions h k (fixedScale k),
       ∀ i b, HasRunColor code i b ↔
-        k < shortRunCodeScale k *
+        k < fixedScale k *
           (Finset.univ.filter (fun z : Fin k =>
             literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
               (oneNinthSourceUniformCount s) hU (a + z.val • d) =
@@ -261,7 +264,7 @@ theorem OneNinthOuterChoice.heavyReturn_runCode {k : ℕ}
           color (literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
             (oneNinthSourceUniformCount s) hU (a + i.val • d)) = b := by
   have hkpos : 0 < k := by omega
-  have hlam : 0 < oneNinthSourceDilation k := dilation_pos (shortRunCodeScale k) k
+  have hlam : 0 < oneNinthSourceDilation k := dilation_pos (fixedScale k) k
   have hUcast : (oneNinthSourceUniformCount s : ℝ) =
       (k : ℝ) ^ 2 * (oneNinthSourceDilation k : ℝ) := by
     simp [oneNinthSourceUniformCount, Nat.cast_mul, Nat.cast_pow]
@@ -305,7 +308,7 @@ theorem OneNinthOuterChoice.heavyReturn_runCode {k : ℕ}
     field_simp
     nlinarith [hineq]
   exact R.shortPeriod_heavyColorCode (by have hq := s.two_le; omega)
-    hwidth hUhalf hsmall hbox color (shortRunCodeScale k)
+    hwidth hUhalf hsmall hbox color (fixedScale k)
 
 /-- The heavy return itself gives an affine lift along its repeated-return
 subprogression, even when the return gap does not divide the dilation. The
@@ -637,9 +640,9 @@ theorem IsHeavyLabelReturn.nondividing_gap_gt_cutoff {k : ℕ}
     (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
       (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
     (hnd : ¬ h ∣ oneNinthSourceDilation k) :
-    shortRunCodeScale k < h := by
+    fixedScale k < h := by
   by_contra hnot
-  have hshort : h ≤ shortRunCodeScale k := Nat.le_of_not_gt hnot
+  have hshort : h ≤ fixedScale k := Nat.le_of_not_gt hnot
   have hmax : h ≤ 2 * k := by
     have hh := R.gap_le
     omega
@@ -709,345 +712,6 @@ theorem IsHeavyLabelReturn.gap_le_of_density {k : ℕ}
   have hgap : ((M : ℝ) + 1) * ((k / M : ℕ) : ℝ) > (k : ℝ) - 1 := by
     nlinarith [hqR, hrR, hdecompR, hM]
   linarith
-
-/-- If a heavy-return gap does not divide the source dilation, primitivity
-exhibits a coordinate whose reduced denominator exceeds the short-period
-cutoff. This is the exact conclusion of the available primary-part lemma;
-it is not yet the stronger `D^2` bound required by the long-period LLL. -/
-theorem IsHeavyLabelReturn.nondividing_coordinate_denominator {k : ℕ}
-    {s : OneNinthPrimeScale k} {hU : 0 < oneNinthSourceUniformCount s}
-    {a d : CyclicGroup s.q s.D}
-    {beta : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label}
-    {j h : ℕ}
-    (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
-      (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
-    (hnd : ¬ h ∣ oneNinthSourceDilation k) :
-    ∃ t : Fin s.D → ℤ, PrimitiveVector h t ∧ ∃ i : Fin s.D,
-      shortRunCodeScale k <
-        h / Nat.gcd h (oneNinthSourceDilation k * (t i).natAbs) := by
-  classical
-  have hq : 0 < s.q := by have hq := s.two_le; omega
-  obtain ⟨t, _, ht, _, _⟩ := R.primitive_return_path hq
-  have hndZ : ¬ (h : ℤ) ∣ (oneNinthSourceDilation k : ℤ) := by
-    intro hz
-    apply hnd
-    exact Int.natCast_dvd_natCast.mp hz
-  obtain ⟨i, hcoord⟩ := ht.exists_not_dvd_mul R.gap_pos hndZ
-  have hmax : h ≤ 2 * k := by have hh := R.gap_le; omega
-  have hden := reducedDenominator_eq_one_or_gt_of_primary_parts
-    (h₀ := shortRunCodeScale k)
-    (L := oneNinthSourceDilation k) (t := (t i).natAbs) R.gap_pos
-    (fun p hp hp0 => primary_part_dvd_dilation
-      (h₀ := shortRunCodeScale k) (M := k) hp hp0 R.gap_pos hmax)
-  rcases hden with hqone | hqbig
-  · have hg : Nat.gcd h (oneNinthSourceDilation k * (t i).natAbs) ∣ h :=
-      Nat.gcd_dvd_left _ _
-    have hmul : (h / Nat.gcd h (oneNinthSourceDilation k * (t i).natAbs)) *
-        Nat.gcd h (oneNinthSourceDilation k * (t i).natAbs) = h :=
-      Nat.div_mul_cancel hg
-    rw [hqone, one_mul] at hmul
-    have hdivprod : h ∣ oneNinthSourceDilation k * (t i).natAbs := by
-      rw [← hmul]
-      exact Nat.gcd_dvd_right _ _
-    have hcoordNat : h ∣ ((oneNinthSourceDilation k : ℤ) * (t i : ℤ)).natAbs := by
-      simpa [Int.natAbs_mul] using hdivprod
-    have hdivZ : (h : ℤ) ∣ (oneNinthSourceDilation k : ℤ) * (t i : ℤ) :=
-      Int.natCast_dvd.mpr hcoordNat
-    have hfalse : False := hcoord hdivZ
-    exact hfalse.elim
-  · exact ⟨t, ht, i, hqbig⟩
-
-/-- The non-dividing return denominator already clears four times the digit
-rank dimension once the checked short-run cutoff does. This weaker linear
-threshold is a candidate for replacing the inherited long-period lemma's
-quadratic `D^2` requirement. -/
-theorem IsHeavyLabelReturn.nondividing_coordinate_denominator_gt_four_dimension
-    {k : ℕ} {s : OneNinthPrimeScale k} {hU : 0 < oneNinthSourceUniformCount s}
-    {a d : CyclicGroup s.q s.D}
-    {beta : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label}
-    {j h : ℕ}
-    (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
-      (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
-    (hnd : ¬ h ∣ oneNinthSourceDilation k)
-    (hcut : 4 * s.D ≤ shortRunCodeScale k) :
-    ∃ t : Fin s.D → ℤ, PrimitiveVector h t ∧ ∃ i : Fin s.D,
-      4 * s.D < h / Nat.gcd h (oneNinthSourceDilation k * (t i).natAbs) := by
-  obtain ⟨t, ht, i, hi⟩ := R.nondividing_coordinate_denominator hnd
-  exact ⟨t, ht, i, lt_of_le_of_lt hcut hi⟩
-
-/-- In the jointly selected outer coloring, every heavy-return word with
-at least half its positions light is rich in both colors. The return witness
-itself supplies the realized-short-word membership, and the shared LLL choice
-supplies the avoidance hypothesis. -/
-theorem OneNinthOuterChoice.heavyReturn_rich_of_light {k : ℕ}
-    (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
-    {hU : 0 < oneNinthSourceUniformCount s}
-    (havoid : ∀ w : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label,
-      IsEligibleActualShortWord s.mesh (n := oneNinthSourceUniformCount s)
-        (M := k / 2) (Ms := shortRunCodeScale k) (D := s.D) (k := k)
-        (h₀ := 2 * k) (hn := hU) (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 3355443200 : ℝ))
-    {a d : CyclicGroup s.q s.D}
-    {beta : FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label}
-    {j h : ℕ}
-    (R : IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
-      (oneNinthSourceUniformCount s) k (k / 2) hU a d beta j h)
-    (hlight : (1 / 2 : ℝ) * k ≤
-      (lightPositions (fun z : Fin k =>
-        literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
-          (oneNinthSourceUniformCount s) hU (a + z.val • d))
-        (shortRunCodeScale k)).card) :
-    ∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-      o.color (literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s) hU (a + z.val • d)) = b).card := by
-  let word : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label :=
-    fun z => literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
-      (oneNinthSourceUniformCount s) hU (a + z.val • d)
-  have hgapR : h ≤ 2 * (k / 2) := R.gap_le
-  have hgap : h ≤ 2 * k := by omega
-  have hactual : IsActualShortWord s.mesh
-      (n := oneNinthSourceUniformCount s) (M := k / 2) (D := s.D)
-      (k := k) (h₀ := 2 * k) (hn := hU) word := by
-    refine ⟨s.q, oneNinthSourceDilation k, j, h, a, d, beta,
-      pow_pos s.prime.pos _, hgap, ⟨R⟩, ?_⟩
-    rfl
-  have heligible : IsEligibleActualShortWord s.mesh
-      (n := oneNinthSourceUniformCount s) (M := k / 2)
-      (Ms := shortRunCodeScale k) (D := s.D) (k := k)
-      (h₀ := 2 * k) (hn := hU) (1 / 2 : ℝ) word := ⟨hactual, hlight⟩
-  have hrich := eligible_short_words_are_rich o.color havoid word heligible
-  simpa only [word] using hrich
-
-/-- A progression that is not rich has many heavy-position occurrences. A
-label from this support has density above the run-code reciprocal, so its
-closest return gap is at most the cutoff and hence divides the dilation. -/
-theorem OneNinthOuterChoice.nonrich_has_short_return {k : ℕ}
-    (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
-    (a d : CyclicGroup s.q s.D) (hk5 : 5 ≤ k)
-    (havoid : ∀ w : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label,
-      IsEligibleActualShortWord s.mesh (n := oneNinthSourceUniformCount s)
-        (M := k / 2) (Ms := shortRunCodeScale k) (D := s.D) (k := k)
-        (h₀ := 2 * k) (hn := by
-          have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-          exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
-        (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 3355443200 : ℝ))
-    (hMs : 0 < shortRunCodeScale k)
-    (h2Ms : 2 * shortRunCodeScale k ≤ k)
-    (hMsSq : shortRunCodeScale k ^ 2 ≤ k)
-    (hnrich : ¬ (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-      o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s)
-        (by
-          exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d z) = b).card)) :
-    ∃ beta j h,
-      IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s) k (shortRunCodeScale k)
-        (by
-          exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d beta j h ∧
-      h ≤ shortRunCodeScale k := by
-  have hU : 0 < oneNinthSourceUniformCount s := by
-    have hk : 0 < k := by omega
-    exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k)
-  rcases OneNinthOuterChoice.rich_or_return s o a d with hrich | ⟨beta₀, j₀, h₀, R₀⟩
-  · exact (hnrich hrich).elim
-  · let word : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label :=
-      oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s) hU a d
-    have hwordEq : word = fun z : Fin k =>
-        literalFullLabel s.mesh s.q s.D (oneNinthSourceDilation k)
-          (oneNinthSourceUniformCount s) hU (a + z.val • d) := by
-      funext z
-      simp [word, oneNinthFullLabelWord, nsmul_eq_mul]
-    have hlightNot : ¬ ((1 / 2 : ℝ) * k ≤ (lightPositions word
-        (shortRunCodeScale k)).card) := by
-      intro hlight
-      have hlight' : (1 / 2 : ℝ) * k ≤
-          (lightPositions (fun z : Fin k => literalFullLabel s.mesh s.q s.D
-            (oneNinthSourceDilation k) (oneNinthSourceUniformCount s) hU
-            (a + z.val • d)) (shortRunCodeScale k)).card := by
-        simpa only [hwordEq] using hlight
-      have hrich := o.heavyReturn_rich_of_light s havoid R₀ hlight'
-      apply hnrich
-      intro b
-      change k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-        o.color (word z) = b).card
-      simpa only [hwordEq] using hrich b
-    have hlightNat : 2 * (lightPositions word (shortRunCodeScale k)).card < k := by
-      have hreal : (lightPositions word (shortRunCodeScale k)).card < (k : ℝ) / 2 := by
-        have hlt := lt_of_not_ge hlightNot
-        nlinarith
-      by_contra hbad
-      have hbad' : k ≤ 2 * (lightPositions word (shortRunCodeScale k)).card := by omega
-      have hbadR : (k : ℝ) ≤ 2 * (lightPositions word (shortRunCodeScale k)).card := by
-        exact_mod_cast hbad'
-      nlinarith [hreal, hbadR]
-    have hheavyPos : 0 < (heavyPositions word (shortRunCodeScale k)).card := by
-      have hsum := light_heavy_positions_card_add word (shortRunCodeScale k)
-      omega
-    obtain ⟨i, hi⟩ := Finset.card_pos.mp hheavyPos
-    have hiHeavy : word i ∈ heavySupport word (shortRunCodeScale k) := by
-      have hi' : i ∈ heavyPositions word (shortRunCodeScale k) := hi
-      exact (mem_heavySupport_iff word i).2 (Finset.mem_filter.mp hi').2
-    have hcount : k < shortRunCodeScale k *
-        (oneNinthLabelFiber s a d (word i)).card := by
-      have hmult := (mem_heavySupport_iff word i).mp hiHeavy
-      have hcard : (oneNinthLabelFiber s a d (word i)).card =
-          wordMultiplicity word (word i) := by
-        rw [card_oneNinthLabelFiber]
-        unfold wordMultiplicity
-        apply congrArg Finset.card
-        ext z
-        simp [word, oneNinthFullLabelWord]
-      simpa [hcard, Nat.mul_comm] using hmult
-    obtain ⟨j, h, R⟩ := oneNinth_heavy_label_has_return_at_scale
-      s a d (word i) (shortRunCodeScale k) hMs h2Ms hcount
-    have hgap := R.gap_le_of_density hMs hMsSq hcount
-    exact ⟨word i, j, h, R, hgap⟩
-
-/-- Under the actual third-family avoidance hypothesis, every non-rich
-progression is affine: its dense heavy-label support supplies a return gap no
-larger than the source dilation cutoff. -/
-theorem OneNinthOuterChoice.rich_or_affine_of_avoid {k : ℕ}
-    (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
-    (a d : CyclicGroup s.q s.D) (hk5 : 5 ≤ k)
-    (havoid : ∀ w : Fin k → FullLabel s.D (Fin (oneNinthSourceUniformCount s)) s.mesh.Label,
-      IsEligibleActualShortWord s.mesh (n := oneNinthSourceUniformCount s)
-        (M := k / 2) (Ms := shortRunCodeScale k) (D := s.D) (k := k)
-        (h₀ := 2 * k) (hn := by
-          have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-          exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
-        (1 / 2 : ℝ) w →
-      o.color ∉ shortBad w (shortRunCodeScale k) (1 / 3355443200 : ℝ))
-    (hMs : 0 < shortRunCodeScale k)
-    (h2Ms : 2 * shortRunCodeScale k ≤ k)
-    (hMsSq : shortRunCodeScale k ^ 2 ≤ k) :
-    (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-      o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s)
-        (by
-          exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d z) = b).card) ∨
-    (∃ A B : Fin s.D → ℝ, ∀ z : Fin k,
-      yRep s.q s.D (oneNinthSourceDilation k)
-        (a + (z.val : CyclicGroup s.q s.D) * d) =
-        fun i => A i + (z.val : ℝ) * B i) := by
-  let Rich : Prop := ∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-    o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-      (oneNinthSourceUniformCount s)
-      (by
-        exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-          (dilation_pos (shortRunCodeScale k) k)) a d z) = b).card
-  by_cases hrich : Rich
-  · exact Or.inl hrich
-  · obtain ⟨beta, j, h, R, hgap⟩ := o.nonrich_has_short_return s a d hk5 havoid
-      hMs h2Ms hMsSq hrich
-    have hmax : h ≤ 2 * k := by omega
-    have hdiv := OAI.QuantitativeVanDerWaerden.short_period_dvd_dilation
-      R.gap_pos hgap hmax
-    exact Or.inr (OneNinthOuterChoice.heavyReturn_affine s R h2Ms hk5
-      (by simpa [oneNinthSourceDilation] using hdiv))
-
-/-- A heavy return whose gap divides the dilation yields the affine lift,
-regardless of its numerical size. Only non-dividing return gaps remain in the
-long-return branch. -/
-theorem OneNinthOuterChoice.rich_or_affine_or_nondivReturn {k : ℕ}
-    (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
-    (a d : CyclicGroup s.q s.D) (hk5 : 5 ≤ k) :
-    (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-      o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s)
-        (by
-          exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d z) = b).card) ∨
-    (∃ A B : Fin s.D → ℝ, ∀ z : Fin k,
-      yRep s.q s.D (oneNinthSourceDilation k)
-        (a + (z.val : CyclicGroup s.q s.D) * d) =
-        fun i => A i + (z.val : ℝ) * B i) ∨
-    ∃ beta j h,
-      IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s) k (k / 2)
-        (by
-          exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d beta j h ∧
-      ¬ h ∣ oneNinthSourceDilation k ∧
-      shortRunCodeScale k < h ∧
-      ∃ t : Fin s.D → ℤ, PrimitiveVector h t ∧ ∃ i : Fin s.D,
-        shortRunCodeScale k <
-          h / Nat.gcd h (oneNinthSourceDilation k * (t i).natAbs) := by
-  rcases OneNinthOuterChoice.rich_or_return s o a d with hrich | ⟨beta, j, h, R⟩
-  · exact Or.inl hrich
-  · by_cases hdiv : h ∣ oneNinthSourceDilation k
-    · exact Or.inr (Or.inl (OneNinthOuterChoice.heavyReturn_affine s R
-        (by omega) hk5 hdiv))
-    · have hden := R.nondividing_coordinate_denominator hdiv
-      exact Or.inr (Or.inr ⟨beta, j, h, R, hdiv,
-        R.nondividing_gap_gt_cutoff hdiv, hden⟩)
-
-/-- The outer dichotomy exposes the stronger linear denominator threshold
-needed by the adapted long-period route whenever the logarithmic cutoff is
-large enough. The rich and affine alternatives are unchanged. -/
-theorem OneNinthOuterChoice.rich_or_affine_or_fourDimensionNondivReturn {k : ℕ}
-    (s : OneNinthPrimeScale k) (o : OneNinthOuterChoice s)
-    (a d : CyclicGroup s.q s.D) (hk5 : 5 ≤ k)
-    (hlog : (2 : ℝ) ≤ Real.log (k : ℝ)) :
-    (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-      o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s)
-        (by
-          exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d z) = b).card) ∨
-    (∃ A B : Fin s.D → ℝ, ∀ z : Fin k,
-      yRep s.q s.D (oneNinthSourceDilation k)
-        (a + (z.val : CyclicGroup s.q s.D) * d) =
-        fun i => A i + (z.val : ℝ) * B i) ∨
-    ∃ beta j h,
-      IsHeavyLabelReturn s.mesh s.q s.D (oneNinthSourceDilation k)
-        (oneNinthSourceUniformCount s) k (k / 2)
-        (by
-          exact Nat.mul_pos (pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 3) s.k_lower) 2)
-            (dilation_pos (shortRunCodeScale k) k)) a d beta j h ∧
-      ¬ h ∣ oneNinthSourceDilation k ∧
-      shortRunCodeScale k < h ∧
-      ∃ t : Fin s.D → ℤ, PrimitiveVector h t ∧ ∃ i : Fin s.D,
-        4 * s.D < h / Nat.gcd h (oneNinthSourceDilation k * (t i).natAbs) := by
-  have hcut := oneNinth_four_dimension_le_shortRunCodeScale s hlog
-  rcases OneNinthOuterChoice.rich_or_affine_or_nondivReturn s o a d hk5 with
-      hrich | haffine | ⟨beta, j, h, R, hnd, hperiod, ⟨t, ht, i, hi⟩⟩
-  · exact Or.inl hrich
-  · exact Or.inr (Or.inl haffine)
-  · exact Or.inr (Or.inr ⟨beta, j, h, R, hnd, hperiod, t, ht, i,
-      lt_of_le_of_lt hcut hi⟩)
-
-/-- For all sufficiently large lengths, the short-family outer coloring makes
-every actual progression either rich or affine. This combines the endpoint
-third-family avoidance with the sharp closest-return cutoff. -/
-theorem eventually_oneNinth_rich_or_affine_actual_progressions :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ s : OneNinthPrimeScale k,
-      ∃ o : OneNinthOuterChoice s, ∀ a d : CyclicGroup s.q s.D,
-        (∀ b : Bool, k ≤ 100 * (Finset.univ.filter fun z : Fin k =>
-          o.color (oneNinthFullLabelWord s s.mesh (oneNinthSourceDilation k)
-            (oneNinthSourceUniformCount s)
-            (by
-              have hk : 0 < k := lt_of_lt_of_le (by decide : 0 < 3) s.k_lower
-              exact Nat.mul_pos (pow_pos hk 2) (dilation_pos (shortRunCodeScale k) k))
-            a d z) = b).card) ∨
-        ∃ A B : Fin s.D → ℝ, ∀ z : Fin k,
-          yRep s.q s.D (oneNinthSourceDilation k)
-            (a + (z.val : CyclicGroup s.q s.D) * d) =
-            fun i => A i + (z.val : ℝ) * B i := by
-  have hout := eventually_exists_oneNinthOuterChoice_and_short
-  have hbounds := eventually_shortRunCodeScale_return_bounds
-  filter_upwards [hout, hbounds, Filter.eventually_ge_atTop (5 : ℕ)]
-    with k hout hbounds hk5
-  intro s
-  obtain ⟨o, havoid⟩ := hout s
-  refine ⟨o, ?_⟩
-  intro a d
-  exact o.rich_or_affine_of_avoid s a d (by omega)
-    (fun w hw => havoid w hw) hbounds.1 hbounds.2.1 hbounds.2.2
 
 end
 

@@ -5,13 +5,16 @@ import Submission.Record.OneNinthCyclicClosure
 
 namespace OAI.QuantitativeVanDerWaerden
 
+set_option linter.unusedSectionVars false
+variable [cfg : FixedCoeff]
+
 open Filter FiniteProbability
 
 /-- Use the same finite descriptor family for the start-free certificate count
 and for the fallback progression count. -/
 theorem oneNinth_descriptor_realization_fiber_bound {k : ℕ}
     (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k)
+    (hscale : fixedScale k < k)
     (C : CollisionCarryDescriptor s.mesh.Label k s.D)
     (a : CyclicGroup s.q s.D) (S : Finset (CyclicGroup s.q s.D))
     (hS : ∀ d ∈ S, C.Realizes s.mesh (dilation := oneNinthSourceDilation k) a d) :
@@ -33,7 +36,7 @@ theorem oneNinth_descriptor_realization_fiber_bound {k : ℕ}
 witness retained by the bound belongs to that very family. -/
 theorem oneNinth_ranked_pairs_of_descriptor_family {k : ℕ}
     (s : OneNinthPrimeScale k) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k)
+    (hscale : fixedScale k < k)
     (F : Finset (CollisionCarryDescriptor s.mesh.Label k s.D))
     (hF : F.card ≤ certificateDescriptorBudget k s.D (Fintype.card s.mesh.Label)) :
     ∃ pairs : Fin (s.D + 1) → Finset (OneNinthRankPair s),
@@ -84,7 +87,7 @@ so the rank used by the split is valid for both counts. -/
 theorem oneNinth_repeatedRich_probability_le_actual_rank_sum {k : ℕ}
     (s : OneNinthPrimeScale k) (hk : 4 < k) (hD : s.D ≤ k)
     (hlabel : Fintype.card s.mesh.Label ≤ k ^ 4) (h32D : 32 * s.D < k)
-    (hscale : shortRunCodeScale k < k)
+    (hscale : fixedScale k < k)
     (o : OneNinthOuterChoice s) (hU : 0 < oneNinthSourceUniformCount s)
     (b : Bool) (p : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     prob (bernoulliWeight p) (oneNinthRepeatedRichEvent s o hU b) ≤
@@ -134,11 +137,11 @@ theorem oneNinth_repeatedRichBudget : OneNinthRepeatedRichBudget := by
   unfold OneNinthRepeatedRichBudget
   filter_upwards [eventually_oneNinth_repeatedRich_probability_lt_sixteenth 17 300 300 2048,
     OneNinthPrimeScale.eventually_mesh_label_card_le, OneNinthPrimeScale.eventually_dimension_le_k,
-    OneNinthPrimeScale.eventually_32_dimension_lt_k, OneNinthPrimeScale.eventually_shortRunCodeScale_lt_k,
+    OneNinthPrimeScale.eventually_32_dimension_lt_k, OneNinthPrimeScale.eventually_fixedScale_lt_k,
     eventually_oneNinth_rank_tails, eventually_ge_atTop (5 : ℕ)]
       with k htail hlabel hD h32D hscale hp hk
   intro s o _
-  let p := 2 * (k : ℝ) ^ (-2047999997 / 4096000000 : ℝ)
+  let p := 2 * (k : ℝ) ^ (-fcB : ℝ)
   let hU := oneNinthSourceUniformCount_pos s
   obtain ⟨⟨hp0, hp1⟩, _⟩ := hp s (0 : Fin (s.D + 1))
   have hw := bernoulliWeight_nonneg (Key := OneNinthRankKey s) hp0 hp1
@@ -171,14 +174,14 @@ theorem oneNinth_repeatedRichBudget : OneNinthRepeatedRichBudget := by
   linarith [h false, h true]
 
 /-- After discharging the rank budget, only the outer-coloring condition
-is required to construct the uniform `247251/2000000` witness. -/
+is required to construct the uniform witness at `fcC`. -/
 theorem uniformTarget_fortySevenOverFourHundred_of_sharp_outer
     (houter : ∀ᶠ k : ℕ in atTop, ∀ s : OneNinthPrimeScale k,
       ∃ o : OneNinthOuterChoice s, OneNinthShortAvoids s o ∧
         ∀ a d : CyclicGroup s.q s.D, d ≠ 0 →
           (a, d) ∉ CyclicColoring.affineProgressions s.q s.D (oneNinthSourceDilation k) k →
           ∀ b : Bool, OneNinthTargetRich s o a d b) :
-    UniformTarget (4194303967198445607 / 33554432000000000000 : ℝ) :=
+    UniformTarget (fcC : ℝ) :=
   uniformTarget_fortySevenOverFourHundred_of_rank_and_sharp_outer oneNinth_repeatedRichBudget houter
 
 end OAI.QuantitativeVanDerWaerden
