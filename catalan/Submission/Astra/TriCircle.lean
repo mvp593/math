@@ -92,16 +92,16 @@ theorem circle_factor (ι : Mode) (z : ℂ) (hz : ‖z‖ = 51/64) :
     ‖z-1‖^6 * Real.exp (ivlL ivlLo ivlHi z) * field ι z ≤ (M ι:ℝ)*‖z‖^48 := by
   have hRe := abs_le.mp (Complex.abs_re_le_norm z)
   rw [hz] at hRe
-  let x := (z.re*(64/51)+1)*2048
+  let x := (z.re*(64/51)+1)*4096
   have hx0 : 0 ≤ x := by dsimp [x]; linarith [hRe.1]
-  have hx1024 : x ≤ 4096 := by dsimp [x]; linarith [hRe.2]
-  let i := min (Nat.floor x) 4095
-  have hi : i < 4096 := by dsimp [i]; omega
+  have hx1024 : x ≤ 8192 := by dsimp [x]; linarith [hRe.2]
+  let i := min (Nat.floor x) 8191
+  have hi : i < 8192 := by dsimp [i]; omega
   have hil : (i : ℝ) ≤ x := le_trans (Nat.cast_le.mpr (min_le_left _ _)) (Nat.floor_le hx0)
   have hir : x ≤ (i : ℝ)+1 := by
-    by_cases hh : Nat.floor x ≤ 4095
+    by_cases hh : Nat.floor x ≤ 8191
     · simpa [i, min_eq_left hh] using (Nat.lt_floor_add_one x).le
-    · norm_num [i, min_eq_right (by omega : 4095 ≤ Nat.floor x)]
+    · norm_num [i, min_eq_right (by omega : 8191 ≤ Nat.floor x)]
       exact hx1024
   have boxbound (t : ℚ) : ‖z-(t:ℂ)‖^2 ≤ (bx i t : ℝ) :=
     on_box hz i (by dsimp [leftR]; push_cast; dsimp [x] at hil; linarith)
@@ -158,7 +158,7 @@ theorem line_factor (ι : Mode) {x : ℝ} (hx : 51/64 ≤ |x|) (hx1 : |x| ≤ 1)
     cases hs : side <;> simp only [hs, Bool.false_eq_true, ite_true, ite_false, Rat.cast_neg,
       Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at hil hir ⊢ <;> exact ends _ _ hil hir
   have checked (v : Bool) : (lineBox v 1)^12 * (∏ n ∈ range 106, pairBound (lineBox v) n) *
-      max 1 ((16/49*lineBox v 1)^116) * (1000/893)^24 ≤ (14512:ℚ)^4 * (51/64 : ℚ)^192 := by
+      max 1 ((16/49*lineBox v 1)^116) * (1000/893)^24 ≤ (14427:ℚ)^4 * (51/64 : ℚ)^192 := by
     cases v <;> decide +kernel
   have hb := base_box _ _ bx
   have hc := (Rat.cast_le (K := ℝ)).mpr (checked side)
@@ -176,7 +176,7 @@ theorem line_factor (ι : Mode) {x : ℝ} (hx : 51/64 ≤ |x|) (hx1 : |x| ≤ 1)
     ← pow_mul (1000/893:ℝ),mul_pow _ _ 4,← pow_mul ‖(x:ℂ)‖,Complex.norm_real,Real.norm_eq_abs]
   simp only [Nat.cast_ofNat,show 6*4=24 by decide,show 48*4=192 by decide,show 6*4=24 by decide]
   push_cast at hb hc ha
-  have hm : (14512:ℝ) ≤ M ι := by cases ι <;> norm_num [M]
+  have hm : (14427:ℝ) ≤ M ι := by cases ι <;> norm_num [M]
   refine ((mul_le_mul_of_nonneg_right (mul_le_mul hb ha (by positivity) (le_trans (by positivity) hb))
     (by positivity : 0 ≤ (1000/893:ℝ)^24)).trans hc).trans ?_
   gcongr

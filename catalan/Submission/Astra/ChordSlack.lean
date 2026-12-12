@@ -29,15 +29,15 @@ def lit (ι : Option Mode) : SigLits := { lC with
   L0 := 11614 / 1000000000
   Q00 := 1716 / 1000000000
   Q01 := -1338 / 1000000000
-  c0R := -2579740254/1000000000 - 64/1000000 - 7/2000000 - 5748/100000000 + 1568/100000000
-  c1R := -2574009165/1000000000 - 64/1000000 - 7/2000000 - 5748/100000000 + 1568/100000000
+  c0R := -2579740254/1000000000 - 6434/100000000 - 7/2000000 - 5748/100000000 + 1568/100000000
+  c1R := -2574009165/1000000000 - 6434/100000000 - 7/2000000 - 5748/100000000 + 1568/100000000
   c0C := -2946894099/1000000000
   c1C := -2889101917/1000000000
   c2C := -2854411720/1000000000 }
 
-def tiny (ι : Mode) (α β : ℝ) := ((lit (some ι)).σ : ℝ) * α - sigV (sigJ1 (lit (some ι)) β + adj ι (β / aeQ) α + 22704/100000000) (sigR1 (lit (some ι)) β) (sigC1 (lit (some ι)) β) α
-def small (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + 22704/100000000) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
-def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι) + 22704/100000000) (lit ι).c1R (sigC2 (lit ι) β) α
+def tiny (ι : Mode) (α β : ℝ) := ((lit (some ι)).σ : ℝ) * α - sigV (sigJ1 (lit (some ι)) β + adj ι (β / aeQ) α + 22738/100000000) (sigR1 (lit (some ι)) β) (sigC1 (lit (some ι)) β) α
+def small (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ1 (lit ι) β + 22738/100000000) (sigR1 (lit ι) β) (sigC1 (lit ι) β) α
+def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (sigJ2 (lit ι) + 22738/100000000) (lit ι).c1R (sigC2 (lit ι) β) α
 
 theorem tiny_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < tiny ι α α := by
   cases ι <;> norm_num [tiny,sigJ1,sigV,sigR1,sigC1,adj,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q]
