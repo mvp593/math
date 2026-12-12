@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape
 getcontext().prec = 105
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/results.csv"
-Row = namedtuple("Row", "problem date commit value note")
+Row = namedtuple("Row", "problem date commit value note description external", defaults=("", ""))
 VDW, MAT, CAT, SUM, ZERO, HEIL, AVG, BLOCK, GRID, CHAIN, SID, PATH = (
     "van-der-waerden matroid-prophet catalan 3sum critical-line-zeros "
     "heilbronn-triangle average-sensitivity block-sensitivity "
@@ -46,6 +46,7 @@ SPECIAL = {
     "ed93c2c5": "26 → 24 at D ≥ 28",
     "71e19ed2": "20 → 17 at D ≥ 29",
 }
+COLLAPSE_THRESHOLD = 8
 
 
 def git(*args):
@@ -73,8 +74,9 @@ def scan(rows):
             if delta < 0:
                 raise ValueError(f"Weaker or changed statement at {sha}. Review manually.")
             if delta:
+                subj = git("show", "-s", "--format=%s", sha)
                 print("New result", key, day, sha)
-                rows[key].append(Row(key, day, sha, str(value), ""))
+                rows[key].append(Row(key, day, sha, str(value), "", subj, ""))
 
 
 def decimal(v):
@@ -118,7 +120,7 @@ def label(row):
 def change(prev, row):
     k = row.problem
     if prev is None:
-        return "Baseline"
+        return "—"
     if k == SID:
         return SPECIAL[row.commit[:8]]
     diff = value(row) - value(prev)
@@ -133,6 +135,38 @@ def change(prev, row):
     return ("+" if diff > 0 else "−") + fmt(abs(diff), 8)
 
 
+def progress(k, series):
+    first, last = series[0], series[-1]
+    v0, v1 = value(first), value(last)
+    if k == VDW:
+        return "1/9 → c < 1/8"
+    if k == MAT:
+        mult = f"{decimal(v1 / v0):,.0f}"
+        return f"{fmt(v0, 3)} → {label(last)} ({mult}×)"
+    if k == CAT:
+        return f"{label(first)} → {label(last)}"
+    if k == SUM:
+        return f"−{fmt(v0 - v1, 3)}"
+    if k == ZERO:
+        return f"{fmt(v0 * 100, 4)}% → {fmt(v1 * 100, 6)}%"
+    if k == HEIL:
+        mult = fmt(v1 / v0, 2)
+        return f"1/177,022 → η < 1/37,778 ({mult}×)"
+    if k == AVG:
+        return f"{fmt(v0, 5)} → {fmt(v1, 5)} (−25%)"
+    if k == BLOCK:
+        return f"{fmt(v0, 4)} → {fmt(v1, 5)}"
+    if k == GRID:
+        return f"{label(first)} → {label(last)} edges"
+    if k == CHAIN:
+        return f"{int(first.value):,} d^{first.note} → {int(last.value):,} d^{last.note}"
+    if k == SID:
+        return "C = 33 → offset 17 (D ≥ 29)"
+    if k == PATH:
+        return f"log^{v0} → log^{v1}"
+    return f"{label(first)} → {label(last)}"
+
+
 # Tick spacing is in displayed units. Log scales are labelled with powers of ten.
 # Keep the exact subtraction for small reductions before scaling for the chart.
 AXES = {
@@ -141,7 +175,7 @@ AXES = {
     CAT: ("Upper bound on the irrationality measure", 1, 3),
     SUM: ("Reduction in the time exponent since result 1  (×10⁻¹⁵)", 10**15, 1),
     ZERO: ("Simple zeros on the critical line · lower bound (%)", 100, .25),
-    HEIL: ("Power saving η  (×10⁻⁶)", 10**6, .2),
+    HEIL: ("Power saving η  (×10⁻⁶)", 10**6, 5),
     AVG: ("Coefficient of d√n", 1, .2),
     BLOCK: ("Separation exponent α", 1, .04),
     GRID: ("Edges in the final grid", 1, 1),
@@ -155,7 +189,7 @@ def power_label(n):
     return "10" + str(int(n)).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
 
-def chart(metric, values, labels, step, final, *, log=False):
+def chart(metric, values, labels, step, final, *, log=False, external=None):
     """Draw a self-contained figure for GitHub's light and dark backgrounds."""
     left, right, top = 83, 752, 51
     base = 213
@@ -171,16 +205,19 @@ def chart(metric, values, labels, step, final, *, log=False):
         return base - (base-top)*(v/step-lo)/(hi-lo)
 
     points = [(left + i*(right-left)/(len(values)-1), y(v)) for i, v in enumerate(values)]
+    ext = external or [False] * len(values)
     xlabel = "Result number"
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
            f'viewBox="0 0 {width} {height}" role="img">',
            f'<title>{escape(metric)} by {xlabel.lower()}</title>',
            '<style>',
            'text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}',
-           '.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}',
-           '.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}',
+           '.label{font-weight:600;fill:#202936}.legend{font-size:13px}.axis{stroke:#788595}.grid{stroke:#dce1e7}',
+           '.line{stroke:#2158ad}.ext-line{stroke:#d97706;stroke-dasharray:6 4}',
+           '.point{fill:#2158ad}.ext-point{fill:#ffffff;stroke:#d97706;stroke-width:2.4}.last{fill:#174c9e;font-weight:600}',
            '@media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}',
-           '.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}',
+           '.grid{stroke:#323d48}.line{stroke:#84b9ff}.ext-line{stroke:#fbbf24}',
+           '.point,.last{fill:#84b9ff}.ext-point{fill:#0d1117;stroke:#fbbf24}}',
            '</style>']
 
     def text(x, y, s, anchor="start", css=""):
@@ -188,11 +225,14 @@ def chart(metric, values, labels, step, final, *, log=False):
                    f'class="{css}">{escape(str(s))}</text>')
 
     text(left, 23, metric, css="label")
+    if any(ext):
+        svg.append(f'<circle class="ext-point" cx="{width-196:.2f}" cy="18.5" r="4"/>')
+        text(width-187, 23, "builds on external record", css="legend")
     for j in range(lo, hi+1):
         v = j*step
         yy = y(v)
-        label = power_label(v) if log else f"{v:g}"
-        text(left-13, yy+5.5, label, "end")
+        lbl = power_label(v) if log else f"{v:g}"
+        text(left-13, yy+5.5, lbl, "end")
         if j != lo:
             svg.append(f'<path class="grid" d="M{left} {yy:.2f}H{right}"/>')
         svg.append(f'<path class="axis" d="M{left-5} {yy:.2f}h5"/>')
@@ -202,13 +242,15 @@ def chart(metric, values, labels, step, final, *, log=False):
         svg.append(f'<path class="axis" d="M{x:.2f} {base}v5"/>')
         text(x, base+25, tick, "middle")
     text((left+right)/2, base+53, xlabel, "middle")
-    path = f'M{points[0][0]} {points[0][1]:.2f}'
-    for x, yy in points[1:]:
-        path += f'L{x:.2f} {yy:.2f}'
-    svg.append(f'<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="{path}"/>')
+    for i in range(1, len(points)):
+        x0, y0 = points[i-1]
+        x1, y1 = points[i]
+        cls = "ext-line" if ext[i] else "line"
+        svg.append(f'<path class="{cls}" fill="none" stroke-width="2.4" d="M{x0:.2f} {y0:.2f}L{x1:.2f} {y1:.2f}"/>')
     for i, (x, yy) in enumerate(points):
-        radius = 5 if i == len(points)-1 else 3 if len(points) > 25 else 4
-        svg.append(f'<circle class="point" cx="{x:.2f}" cy="{yy:.2f}" r="{radius}"/>')
+        radius = 5 if i == len(points)-1 else 3.5 if len(points) > 25 else 4.5
+        cls = "ext-point" if ext[i] else "point"
+        svg.append(f'<circle class="{cls}" cx="{x:.2f}" cy="{yy:.2f}" r="{radius}"/>')
     text(right+13, points[-1][1]+5, final, css="last")
     return "\n".join(svg + ["</svg>\n"])
 
@@ -241,11 +283,15 @@ def graph(k, series):
     for j in range(interval, n, interval):
         if min(j-1, n-j)/(n-1) >= .055:
             ticks[j-1] = j
-    return chart(metric, values, ticks, step, end, log=scale is None)
+    return chart(metric, values, ticks, step, end, log=scale is None,
+                 external=[bool(r.external) for r in series])
 
 
 def table(k, series):
-    lines = [f"| # | Commit date | {METRICS[k][2]} | Change | Source |", "|---:|---|---:|---:|---|"]
+    lines = [
+        f"| # | Date | {METRICS[k][2]} | Δ | What changed | Commit |",
+        "|---:|---|---:|---:|---|---|",
+    ]
     prev = None
     for r in series:
         if not re.fullmatch("[0-9a-f]{40}", r.commit) or value(r) <= 0:
@@ -254,14 +300,24 @@ def table(k, series):
         if prev and (prev.date > r.date or
                      (k != SID and (value(r)-value(prev)) * (1 if k in UP else -1) <= 0)):
             raise ValueError(f"Check order and improvement for {r.commit}")
-        note = " · " + r.note if r.note and k not in (SID, CHAIN) else ""
         result = label(r)
         if r == series[-1]:
             result = f"**{result}**"
+        desc = r.description.replace("|", "\\|")
+        if r.external:
+            desc = "○ " + desc
         source = f"[{r.commit[:8]}]({GITHUB}{r.commit})"
-        lines.append(f"| {len(lines)-1} | {r.date} | {result}{note} | {change(prev, r)} | {source} |")
+        lines.append(f"| {len(lines)-1} | {r.date} | {result} | {change(prev, r)} | {desc} | {source} |")
         prev = r
-    return "\n".join(lines)
+    body = "\n".join(lines)
+    if len(series) > COLLAPSE_THRESHOLD:
+        return (
+            f"<details>\n"
+            f"<summary>History ({len(series)} entries)</summary>\n\n"
+            f"{body}\n\n"
+            f"</details>"
+        )
+    return body
 
 
 def render(rows):
@@ -270,7 +326,8 @@ def render(rows):
     texts = dict(part.strip().split("\n", 1) for part in notes.split("## ") if part.strip())
     if set(rows) != set(METRICS) or set(rows) != set(texts):
         raise ValueError("Missing or unknown history")
-    index = ["| Problem | Result in this repository | History |", "|---|---|---:|"]
+    multiple = f"{decimal(value(rows[MAT][-1])/value(rows[MAT][0])):,.0f}"
+    index = ["| Problem | Current bound | Progress | History |", "|---|---|---|---|"]
     sections = []
     files = {}
     for k, (name, title, unit) in METRICS.items():
@@ -278,26 +335,31 @@ def render(rows):
         if len({r.commit for r in series}) != len(series):
             raise ValueError("Duplicate commit in " + k)
         n = len(series)
-        copy = texts[k].replace("{{value}}", label(series[-1]))
+        copy = texts[k].replace("{{value}}", label(series[-1])).replace("{{multiple}}", multiple)
         if "{{percent}}" in copy:
-            copy = copy.replace("{{percent}}", fmt(100*value(series[-1]), 10))
+            copy = copy.replace("{{percent}}", fmt(100*value(series[-1]), 6))
         summary, body = copy.split("\n\n", 1)
-        index.append(f"| [{name}]({k}/README.md) | {summary} | [{n} entries](#{k}) |")
+        index.append(f"| [{name}]({k}/README.md) | {summary} | {progress(k, series)} | [{n} entries](#{k}) |")
         image = f"docs/progress/{k}.svg"
         files[image] = graph(k, series)
         entry = "Audit.lean" if k == SID else "Submission.lean"
         heading = f"### {name}"
         if k != name.lower().replace(" ", "-"):
             heading = f'<a name="{k}"></a>\n\n' + heading
-        sections.extend([heading, body,
-                         f"[Proof and credits]({k}/README.md) · [Lean entry point]({k}/{entry}) · [Index](#proof-index)",
-                         f"![{title} across {n} results]({image})", table(k, series)])
+        sections.extend([
+            heading,
+            body,
+            f"[{k}/README.md]({k}/README.md) · [{entry}]({k}/{entry})",
+            f"![{title}]({image})",
+            table(k, series),
+        ])
     dates = [r.date for s in rows.values() for r in s]
-    more = template.split("### Other proof")[1].split("## Result histories")[0].count("\n- **[")
-    fields = dict(packages=len(rows)+more, histories=len(rows), steps=len(dates)-len(rows),
-                  date=max(dates),
-                  multiple=f"{decimal(value(rows[MAT][-1])/value(rows[MAT][0])):,.0f}",
-                  vdw_steps=len(rows[VDW])-1, catalan=label(rows[CAT][-1]))
+    fields = dict(
+        date=max(dates),
+        multiple=multiple,
+        vdw_steps=len(rows[VDW])-1,
+        catalan=label(rows[CAT][-1]),
+    )
     page = template.replace("{{index}}", "\n".join(index)).replace("{{sections}}", "\n\n".join(sections))
     files["README.md"] = re.sub(r"\{\{(\w+)\}\}", lambda m: str(fields[m[1]]), page)
     return files

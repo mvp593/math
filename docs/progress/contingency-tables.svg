@@ -2,10 +2,12 @@
 <title>Inverse gap bound at d = 100 · log scale by result number</title>
 <style>
 text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
-.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
-.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+.label{font-weight:600;fill:#202936}.legend{font-size:13px}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.ext-line{stroke:#d97706;stroke-dasharray:6 4}
+.point{fill:#2158ad}.ext-point{fill:#ffffff;stroke:#d97706;stroke-width:2.4}.last{fill:#174c9e;font-weight:600}
 @media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
-.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.ext-line{stroke:#fbbf24}
+.point,.last{fill:#84b9ff}.ext-point{fill:#0d1117;stroke:#fbbf24}}
 </style>
 <text x="83.00" y="23.00" text-anchor="start" class="label">Inverse gap bound at d = 100 · log scale</text>
 <text x="70.00" y="218.50" text-anchor="end" class="">10¹⁰</text>
@@ -38,10 +40,12 @@ text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:
 <path class="axis" d="M752.00 213v5"/>
 <text x="752.00" y="238.00" text-anchor="middle" class="">4</text>
 <text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
-<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 59.22L306.00 60.13L529.00 195.43L752.00 201.22"/>
-<circle class="point" cx="83.00" cy="59.22" r="4"/>
-<circle class="point" cx="306.00" cy="60.13" r="4"/>
-<circle class="point" cx="529.00" cy="195.43" r="4"/>
+<path class="line" fill="none" stroke-width="2.4" d="M83.00 59.22L306.00 60.13"/>
+<path class="line" fill="none" stroke-width="2.4" d="M306.00 60.13L529.00 195.43"/>
+<path class="line" fill="none" stroke-width="2.4" d="M529.00 195.43L752.00 201.22"/>
+<circle class="point" cx="83.00" cy="59.22" r="4.5"/>
+<circle class="point" cx="306.00" cy="60.13" r="4.5"/>
+<circle class="point" cx="529.00" cy="195.43" r="4.5"/>
 <circle class="point" cx="752.00" cy="201.22" r="5"/>
 <text x="765.00" y="206.22" text-anchor="start" class="last">1.52 × 10¹²</text>
 </svg>

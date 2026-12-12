@@ -1,63 +1,59 @@
 ## van-der-waerden
-Every fixed real $c < 1/8$, uniformly in the number of colours
+Every fixed $c < 1/8$, uniform in $r$
 
-For each real $c < 1/8$ the [uniform theorem](van-der-waerden/Submission/Record/FixedCoefficient.lean) gives a threshold $K(c)$ such that for every $k \ge K(c)$ and every $r \ge 2$,
-
-$$W_r(k) > k^{c k \lfloor\log_2 r\rfloor}.$$
-
-Counting repeated labels separately from injective words lets one application of the local lemma handle the outer colouring. The final row uses $d=10^{1300}-7$ for the concrete verifier fraction. The proof leaves the endpoint $1/8$ open.
+For every real $c < 1/8$, [FixedCoefficient.lean](van-der-waerden/Submission/Record/FixedCoefficient.lean) proves $W_r(k) > k^{c k \lfloor\log_2 r\rfloor}$ for all $r \ge 2$ and $k \ge K(c)$. Separating repeated labels from injective words lets one local-lemma step handle the outer coloring (the concrete verifier fraction uses $d = 10^{1300}-7$; $c = 1/8$ remains open).
 
 ## matroid-prophet
-**{{value}}** of expected offline optimum
+**{{value}}** of offline optimum
 
-The key change was to compare the policy’s reward with almost the entire candidate weight. That comparison set can be dependent even though the selected set must be independent. The [fair-bit theorem](matroid-prophet/Submission/TightCorner/ChenFixedVector.lean) uses 53n + 27 independent bits.
+Against an omniscient adversary choosing the arrival order after seeing samples, values, and random bits, the policy guarantees **{{value}}** of the expected offline optimum (up **{{multiple}}×** from the initial benchmark) by comparing reward against a non-independent trimmed candidate set using $53n + 27$ fair bits ([ChenFixedVector.lean](matroid-prophet/Submission/TightCorner/ChenFixedVector.lean)).
 
 ## catalan
-Irrationality measure at most **{{value}}**
+$\mu(G) \le$ **{{value}}**
 
-For all sufficiently large positive integers $b$ and every integer $a$, the proof gives $\lvert G-a/b\rvert>b^{-{{value}}}$. The largest single drop came from expanding by sets of atom labels. Later estimates tightened the determinant using finer angular subdivisions. The proof builds on S. Litsey’s CatalanMeasure development.
+Proves $|G - a/b| > b^{-{{value}}}$ for all sufficiently large $b$ and every integer $a$ (down from 270), building on S. Litsey’s CatalanMeasure development. The largest drops came from atom-set expansion, coupled column estimates, and finer angular grids.
 
 ## 3sum
-Time exponent {{value}}
+Exponent {{value}}
 
-The deterministic word-RAM algorithm runs in $O(n^p)$ time. The table keeps every decimal place of $p$. The improvements come from retuning the ternary profile, balancing query and storage costs, and tightening the certified logarithm intervals.
+Deterministic word-RAM 3SUM via retuned ternary profiles, query/storage rebalancing, and tighter certified logarithm intervals.
 
 ## critical-line-zeros
-Lower limiting proportion **{{percent}}%**
+**{{percent}}%** simple zeros
 
-For each $\varepsilon>0$ and sufficiently large $T$, the fraction of counted zeros that are simple and on the critical line is at least $({{value}})-\varepsilon$. The package integrates [Kristian Muri Knausgård’s certificate](critical-line-zeros/README.md). Changes are in percentage points (pp).
+Unconditionally proves at least $({{value}}) - \varepsilon$ of counted $\zeta(s)$ zeros are simple and on the critical line for large $T$, extending Kristian Muri Knausgård’s and Rafał Wiktorowicz’s (NovaraX) Titan20 certificate to a degree-24 detector space.
 
 ## heilbronn-triangle
-Every rational saving $0 \le \eta < 4/619517$
+Every rational $\eta < 1/37778$
 
-For every rational $0 \le \eta < 4/619517$, the [family theorem](heilbronn-triangle/Submission/GiraudinFamily.lean) gives $n$ points in the unit square with every triangle of area at least $c n^{-2+\eta}$ for all sufficiently large $n$. The table follows the concrete savings in the submissions. Several refinements approach the same limit in Giraudin’s construction.
+For every rational $0 \le \eta < 2/75556 = 1/37778$, [GiraudinFamily.lean](heilbronn-triangle/Submission/GiraudinFamily.lean) constructs $n$ points in the unit square with every triangle of area $\ge c n^{-2+\eta}$. Counting ray partners by residue classes mod $hq$ and retaining the slab-cap factor lifted the limit more than 4× over $4/619517$.
 
 ## average-sensitivity
-Coefficient {{value}} multiplying $d\sqrt n$
+{{value}} $d\sqrt{n}$
 
-The average sensitivity of a degree-$d$ polynomial threshold function on the sign cube is at most $C d\sqrt n$ for $1\le d\le n$. A sharper edge estimate cut the coefficient by about a quarter. The other two changes tighten the rational rounding. [Proof lineage and credits](average-sensitivity/NOTICE)
+Upper bound $C d\sqrt{n}$ on the average sensitivity of degree-$d$ polynomial threshold functions on $\{-1,1\}^n$ ($1 \le d \le n$). A sharper edge estimate cut $C$ from $8/\sqrt{2\pi}$ to $6/\sqrt{2\pi}$.
 
 ## block-sensitivity
-Separation exponent **{{value}}**
+Exponent **{{value}}**
 
-The first three rows are finite seed inequalities of the form $A^p < B^q$, scored here by $p/q$. The later rows give exponents for families of Boolean functions. The last proof uses the same ten stages as the previous one and strengthens the power comparison at the all-false input.
+Separates block sensitivity from sensitivity with exponent $\alpha = 3201/1493 \approx 2.1440$ via a 10-stage periodic Boolean-function family (following three initial finite seed checks).
 
 ## unit-distance-grid
-**{{value}} edges** in a 6 × 5 grid
+**{{value}} edges** ($6 \times 5$ grid)
 
-A spanning-tree complement preserves the kernel of the bar equations. Square independence of the distance radicands then gives a smaller final obstruction in the planar unit-distance argument, building on Rohan Arun’s construction.
+Reduces the final grid obstruction in the planar unit-distance argument from 32 edges ($8 \times 4$) to 30 edges ($6 \times 5$) via a spanning-tree complement and square independence of distance radicands, building on Rohan Arun’s construction.
 
 ## contingency-tables
-Ideal-chain inverse gap ≤ {{value}}
+Inverse gap $\le 152\, d^5$
 
-The inverse spectral gap of the **ideal auxiliary chain** is bounded above by $A d^p$. Moving to a constant cutoff reduced the power from 17 to 5. The chart evaluates each formula at the same illustrative dimension.
+Upper bound on the inverse spectral gap of the ideal auxiliary chain. A constant cutoff dropped the exponent from $d^{17}$ to $d^5$, and setting $\beta' = 1/(2D)$ cut the prefactor from $1792$ to $152$.
 
 ## sidorenko
-Residual $R \le 28d$, offset 17 for $D \ge 29$
+Offset 17 for $D \ge 29$
 
-For the 35-vertex construction, $C$ is the common threshold and offset in $-Dd+R\le -D+C$ for $D\ge C$ and positive defect $d$. Separate offsets can be smaller. The chart compares offsets at D ≥ 33, while the table also shows improvements at 28, 29 and 30.
+Sharpens the residual estimate $-Dd + R \le -D + C$ for the 35-vertex construction from $C = 33$ down to $C = 28$ ($R \le 28d$) and offset 17 at $D \ge 29$.
 
 ## directed-sssp
-$n\lfloor\log_2 n\rfloor^6$ edge threshold, $O(n\log^7 n)$ time
+$n\lfloor\log_2 n\rfloor^6$ edges, $O(n\log^7 n)$ time
 
-Each row gives the log powers after removing the common factor $n$ from the edge threshold and time bound. A larger threshold lets more graphs use binary-heap Dijkstra before the Bellman–Ford fallback. The time allowance grows with it.
+Raises the binary-heap Dijkstra dispatch threshold (before Bellman–Ford fallback) from $n\log^2 n$ to $n\log^6 n$ edges.

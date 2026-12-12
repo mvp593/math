@@ -2,40 +2,64 @@
 <title>Simple zeros on the critical line · lower bound (%) by result number</title>
 <style>
 text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
-.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
-.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+.label{font-weight:600;fill:#202936}.legend{font-size:13px}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.ext-line{stroke:#d97706;stroke-dasharray:6 4}
+.point{fill:#2158ad}.ext-point{fill:#ffffff;stroke:#d97706;stroke-width:2.4}.last{fill:#174c9e;font-weight:600}
 @media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
-.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.ext-line{stroke:#fbbf24}
+.point,.last{fill:#84b9ff}.ext-point{fill:#0d1117;stroke:#fbbf24}}
 </style>
 <text x="83.00" y="23.00" text-anchor="start" class="label">Simple zeros on the critical line · lower bound (%)</text>
+<circle class="ext-point" cx="684.00" cy="18.5" r="4"/>
+<text x="693.00" y="23.00" text-anchor="start" class="legend">builds on external record</text>
 <text x="70.00" y="218.50" text-anchor="end" class="">70.25</text>
 <path class="axis" d="M78 213.00h5"/>
-<text x="70.00" y="186.10" text-anchor="end" class="">70.5</text>
-<path class="grid" d="M83 180.60H752"/>
-<path class="axis" d="M78 180.60h5"/>
-<text x="70.00" y="153.70" text-anchor="end" class="">70.75</text>
-<path class="grid" d="M83 148.20H752"/>
-<path class="axis" d="M78 148.20h5"/>
-<text x="70.00" y="121.30" text-anchor="end" class="">71</text>
-<path class="grid" d="M83 115.80H752"/>
-<path class="axis" d="M78 115.80h5"/>
-<text x="70.00" y="88.90" text-anchor="end" class="">71.25</text>
-<path class="grid" d="M83 83.40H752"/>
-<path class="axis" d="M78 83.40h5"/>
-<text x="70.00" y="56.50" text-anchor="end" class="">71.5</text>
+<text x="70.00" y="191.50" text-anchor="end" class="">70.5</text>
+<path class="grid" d="M83 186.00H752"/>
+<path class="axis" d="M78 186.00h5"/>
+<text x="70.00" y="164.50" text-anchor="end" class="">70.75</text>
+<path class="grid" d="M83 159.00H752"/>
+<path class="axis" d="M78 159.00h5"/>
+<text x="70.00" y="137.50" text-anchor="end" class="">71</text>
+<path class="grid" d="M83 132.00H752"/>
+<path class="axis" d="M78 132.00h5"/>
+<text x="70.00" y="110.50" text-anchor="end" class="">71.25</text>
+<path class="grid" d="M83 105.00H752"/>
+<path class="axis" d="M78 105.00h5"/>
+<text x="70.00" y="83.50" text-anchor="end" class="">71.5</text>
+<path class="grid" d="M83 78.00H752"/>
+<path class="axis" d="M78 78.00h5"/>
+<text x="70.00" y="56.50" text-anchor="end" class="">71.75</text>
 <path class="grid" d="M83 51.00H752"/>
 <path class="axis" d="M78 51.00h5"/>
 <path class="axis" fill="none" d="M83 45V213H752"/>
 <path class="axis" d="M83.00 213v5"/>
 <text x="83.00" y="238.00" text-anchor="middle" class="">1</text>
+<path class="axis" d="M194.50 213v5"/>
+<text x="194.50" y="238.00" text-anchor="middle" class="">2</text>
+<path class="axis" d="M306.00 213v5"/>
+<text x="306.00" y="238.00" text-anchor="middle" class="">3</text>
 <path class="axis" d="M417.50 213v5"/>
-<text x="417.50" y="238.00" text-anchor="middle" class="">2</text>
+<text x="417.50" y="238.00" text-anchor="middle" class="">4</text>
+<path class="axis" d="M529.00 213v5"/>
+<text x="529.00" y="238.00" text-anchor="middle" class="">5</text>
+<path class="axis" d="M640.50 213v5"/>
+<text x="640.50" y="238.00" text-anchor="middle" class="">6</text>
 <path class="axis" d="M752.00 213v5"/>
-<text x="752.00" y="238.00" text-anchor="middle" class="">3</text>
+<text x="752.00" y="238.00" text-anchor="middle" class="">7</text>
 <text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
-<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 197.40L417.50 175.05L752.00 72.00"/>
-<circle class="point" cx="83.00" cy="197.40" r="4"/>
-<circle class="point" cx="417.50" cy="175.05" r="4"/>
-<circle class="point" cx="752.00" cy="72.00" r="5"/>
-<text x="765.00" y="77.00" text-anchor="start" class="last">71.338%</text>
+<path class="ext-line" fill="none" stroke-width="2.4" d="M83.00 200.00L194.50 181.38"/>
+<path class="ext-line" fill="none" stroke-width="2.4" d="M194.50 181.38L306.00 95.50"/>
+<path class="line" fill="none" stroke-width="2.4" d="M306.00 95.50L417.50 77.86"/>
+<path class="ext-line" fill="none" stroke-width="2.4" d="M417.50 77.86L529.00 77.84"/>
+<path class="line" fill="none" stroke-width="2.4" d="M529.00 77.84L640.50 77.84"/>
+<path class="line" fill="none" stroke-width="2.4" d="M640.50 77.84L752.00 77.84"/>
+<circle class="point" cx="83.00" cy="200.00" r="4.5"/>
+<circle class="ext-point" cx="194.50" cy="181.38" r="4.5"/>
+<circle class="ext-point" cx="306.00" cy="95.50" r="4.5"/>
+<circle class="point" cx="417.50" cy="77.86" r="4.5"/>
+<circle class="ext-point" cx="529.00" cy="77.84" r="4.5"/>
+<circle class="point" cx="640.50" cy="77.84" r="4.5"/>
+<circle class="point" cx="752.00" cy="77.84" r="5"/>
+<text x="765.00" y="82.84" text-anchor="start" class="last">71.5015%</text>
 </svg>

@@ -2,12 +2,16 @@
 <title>Reduction in the time exponent since result 1  (×10⁻¹⁵) by result number</title>
 <style>
 text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:tabular-nums}
-.label{font-weight:600;fill:#202936}.axis{stroke:#788595}.grid{stroke:#dce1e7}
-.line{stroke:#2158ad}.point{fill:#2158ad}.last{fill:#174c9e;font-weight:600}
+.label{font-weight:600;fill:#202936}.legend{font-size:13px}.axis{stroke:#788595}.grid{stroke:#dce1e7}
+.line{stroke:#2158ad}.ext-line{stroke:#d97706;stroke-dasharray:6 4}
+.point{fill:#2158ad}.ext-point{fill:#ffffff;stroke:#d97706;stroke-width:2.4}.last{fill:#174c9e;font-weight:600}
 @media(prefers-color-scheme:dark){text{fill:#b6c2ce}.label{fill:#e6edf3}.axis{stroke:#8290a0}
-.grid{stroke:#323d48}.line{stroke:#84b9ff}.point,.last{fill:#84b9ff}}
+.grid{stroke:#323d48}.line{stroke:#84b9ff}.ext-line{stroke:#fbbf24}
+.point,.last{fill:#84b9ff}.ext-point{fill:#0d1117;stroke:#fbbf24}}
 </style>
 <text x="83.00" y="23.00" text-anchor="start" class="label">Reduction in the time exponent since result 1  (×10⁻¹⁵)</text>
+<circle class="ext-point" cx="684.00" cy="18.5" r="4"/>
+<text x="693.00" y="23.00" text-anchor="start" class="legend">builds on external record</text>
 <text x="70.00" y="218.50" text-anchor="end" class="">0</text>
 <path class="axis" d="M78 213.00h5"/>
 <text x="70.00" y="178.00" text-anchor="end" class="">1</text>
@@ -25,39 +29,59 @@ text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:
 <path class="axis" fill="none" d="M83 45V213H752"/>
 <path class="axis" d="M83.00 213v5"/>
 <text x="83.00" y="238.00" text-anchor="middle" class="">1</text>
-<path class="axis" d="M127.60 213v5"/>
-<text x="127.60" y="238.00" text-anchor="middle" class="">2</text>
-<path class="axis" d="M216.80 213v5"/>
-<text x="216.80" y="238.00" text-anchor="middle" class="">4</text>
-<path class="axis" d="M306.00 213v5"/>
-<text x="306.00" y="238.00" text-anchor="middle" class="">6</text>
-<path class="axis" d="M395.20 213v5"/>
-<text x="395.20" y="238.00" text-anchor="middle" class="">8</text>
-<path class="axis" d="M484.40 213v5"/>
-<text x="484.40" y="238.00" text-anchor="middle" class="">10</text>
-<path class="axis" d="M573.60 213v5"/>
-<text x="573.60" y="238.00" text-anchor="middle" class="">12</text>
-<path class="axis" d="M662.80 213v5"/>
-<text x="662.80" y="238.00" text-anchor="middle" class="">14</text>
+<path class="axis" d="M122.35 213v5"/>
+<text x="122.35" y="238.00" text-anchor="middle" class="">2</text>
+<path class="axis" d="M201.06 213v5"/>
+<text x="201.06" y="238.00" text-anchor="middle" class="">4</text>
+<path class="axis" d="M279.76 213v5"/>
+<text x="279.76" y="238.00" text-anchor="middle" class="">6</text>
+<path class="axis" d="M358.47 213v5"/>
+<text x="358.47" y="238.00" text-anchor="middle" class="">8</text>
+<path class="axis" d="M437.18 213v5"/>
+<text x="437.18" y="238.00" text-anchor="middle" class="">10</text>
+<path class="axis" d="M515.88 213v5"/>
+<text x="515.88" y="238.00" text-anchor="middle" class="">12</text>
+<path class="axis" d="M594.59 213v5"/>
+<text x="594.59" y="238.00" text-anchor="middle" class="">14</text>
+<path class="axis" d="M673.29 213v5"/>
+<text x="673.29" y="238.00" text-anchor="middle" class="">16</text>
 <path class="axis" d="M752.00 213v5"/>
-<text x="752.00" y="238.00" text-anchor="middle" class="">16</text>
+<text x="752.00" y="238.00" text-anchor="middle" class="">18</text>
 <text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
-<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="M83.0 213.00L127.60 176.55L172.20 160.35L216.80 119.85L261.40 111.75L306.00 107.80L350.60 107.80L395.20 81.92L439.80 81.71L484.40 81.59L529.00 81.59L573.60 81.47L618.20 81.36L662.80 81.25L707.40 81.25L752.00 58.63"/>
-<circle class="point" cx="83.00" cy="213.00" r="4"/>
-<circle class="point" cx="127.60" cy="176.55" r="4"/>
-<circle class="point" cx="172.20" cy="160.35" r="4"/>
-<circle class="point" cx="216.80" cy="119.85" r="4"/>
-<circle class="point" cx="261.40" cy="111.75" r="4"/>
-<circle class="point" cx="306.00" cy="107.80" r="4"/>
-<circle class="point" cx="350.60" cy="107.80" r="4"/>
-<circle class="point" cx="395.20" cy="81.92" r="4"/>
-<circle class="point" cx="439.80" cy="81.71" r="4"/>
-<circle class="point" cx="484.40" cy="81.59" r="4"/>
-<circle class="point" cx="529.00" cy="81.59" r="4"/>
-<circle class="point" cx="573.60" cy="81.47" r="4"/>
-<circle class="point" cx="618.20" cy="81.36" r="4"/>
-<circle class="point" cx="662.80" cy="81.25" r="4"/>
-<circle class="point" cx="707.40" cy="81.25" r="4"/>
+<path class="line" fill="none" stroke-width="2.4" d="M83.00 213.00L122.35 176.55"/>
+<path class="line" fill="none" stroke-width="2.4" d="M122.35 176.55L161.71 160.35"/>
+<path class="line" fill="none" stroke-width="2.4" d="M161.71 160.35L201.06 119.85"/>
+<path class="line" fill="none" stroke-width="2.4" d="M201.06 119.85L240.41 111.75"/>
+<path class="line" fill="none" stroke-width="2.4" d="M240.41 111.75L279.76 107.80"/>
+<path class="line" fill="none" stroke-width="2.4" d="M279.76 107.80L319.12 107.80"/>
+<path class="line" fill="none" stroke-width="2.4" d="M319.12 107.80L358.47 81.92"/>
+<path class="line" fill="none" stroke-width="2.4" d="M358.47 81.92L397.82 81.71"/>
+<path class="line" fill="none" stroke-width="2.4" d="M397.82 81.71L437.18 81.59"/>
+<path class="line" fill="none" stroke-width="2.4" d="M437.18 81.59L476.53 81.59"/>
+<path class="line" fill="none" stroke-width="2.4" d="M476.53 81.59L515.88 81.47"/>
+<path class="line" fill="none" stroke-width="2.4" d="M515.88 81.47L555.24 81.36"/>
+<path class="line" fill="none" stroke-width="2.4" d="M555.24 81.36L594.59 81.25"/>
+<path class="line" fill="none" stroke-width="2.4" d="M594.59 81.25L633.94 81.25"/>
+<path class="ext-line" fill="none" stroke-width="2.4" d="M633.94 81.25L673.29 58.63"/>
+<path class="line" fill="none" stroke-width="2.4" d="M673.29 58.63L712.65 58.63"/>
+<path class="line" fill="none" stroke-width="2.4" d="M712.65 58.63L752.00 58.63"/>
+<circle class="point" cx="83.00" cy="213.00" r="4.5"/>
+<circle class="point" cx="122.35" cy="176.55" r="4.5"/>
+<circle class="point" cx="161.71" cy="160.35" r="4.5"/>
+<circle class="point" cx="201.06" cy="119.85" r="4.5"/>
+<circle class="point" cx="240.41" cy="111.75" r="4.5"/>
+<circle class="point" cx="279.76" cy="107.80" r="4.5"/>
+<circle class="point" cx="319.12" cy="107.80" r="4.5"/>
+<circle class="point" cx="358.47" cy="81.92" r="4.5"/>
+<circle class="point" cx="397.82" cy="81.71" r="4.5"/>
+<circle class="point" cx="437.18" cy="81.59" r="4.5"/>
+<circle class="point" cx="476.53" cy="81.59" r="4.5"/>
+<circle class="point" cx="515.88" cy="81.47" r="4.5"/>
+<circle class="point" cx="555.24" cy="81.36" r="4.5"/>
+<circle class="point" cx="594.59" cy="81.25" r="4.5"/>
+<circle class="point" cx="633.94" cy="81.25" r="4.5"/>
+<circle class="ext-point" cx="673.29" cy="58.63" r="4.5"/>
+<circle class="point" cx="712.65" cy="58.63" r="4.5"/>
 <circle class="point" cx="752.00" cy="58.63" r="5"/>
 <text x="765.00" y="63.63" text-anchor="start" class="last">3.8116</text>
 </svg>
