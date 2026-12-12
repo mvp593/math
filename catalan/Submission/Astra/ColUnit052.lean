@@ -12,7 +12,7 @@ theorem pass173 : pass V173 32 = true := by decide +kernel
 
 theorem pass174 : pass V174 96 = true := by decide +kernel
 
-theorem pass175 : pass V175 24 = true := by decide +kernel
+theorem pass175 : pass V175 96 = true := by decide +kernel
 
 theorem pass176 : pass V176 12 = true := by decide +kernel
 

@@ -18,9 +18,9 @@ theorem pass375 : pass V375 16 = true := by decide +kernel
 
 theorem pass376 : pass V376 16 = true := by decide +kernel
 
-theorem pass377 : pass V377 32 = true := by decide +kernel
+theorem pass377 : pass V377 128 = true := by decide +kernel
 
-theorem pass378 : pass V378 32 = true := by decide +kernel
+theorem pass378 : pass V378 128 = true := by decide +kernel
 
 theorem pass379 : pass V379 4 = true := by decide +kernel
 

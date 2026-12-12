@@ -26,7 +26,7 @@ theorem pass319 : pass V319 20 = true := by decide +kernel
 
 theorem pass320 : pass V320 32 = true := by decide +kernel
 
-theorem pass321 : pass V321 24 = true := by decide +kernel
+theorem pass321 : pass V321 96 = true := by decide +kernel
 
 theorem pass322 : pass V322 16 = true := by decide +kernel
 

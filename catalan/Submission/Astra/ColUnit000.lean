@@ -14,9 +14,9 @@ theorem pass2 : pass V2 2 = true := by decide +kernel
 
 theorem pass3 : pass V3 16 = true := by decide +kernel
 
-theorem pass4 : pass V4 32 = true := by decide +kernel
+theorem pass4 : pass V4 64 = true := by decide +kernel
 
-theorem pass5 : pass V5 32 = true := by decide +kernel
+theorem pass5 : pass V5 128 = true := by decide +kernel
 
 theorem pass6 : pass V6 3 = true := by decide +kernel
 

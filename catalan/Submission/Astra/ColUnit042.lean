@@ -22,7 +22,7 @@ theorem pass148 : pass V148 1 = true := by decide +kernel
 
 theorem pass149 : pass V149 1 = true := by decide +kernel
 
-theorem pass150 : pass V150 1 = true := by decide +kernel
+theorem pass150 : pass V150 16 = true := by decide +kernel
 
 
 end Astra.Column

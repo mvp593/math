@@ -10,9 +10,9 @@ open CatalanMeasure.GenD.Signed.RouteI FreeColCert FreeColCap0 ColCert ColCert.M
 
 theorem pass222 : pass V222 16 = true := by decide +kernel
 
-theorem pass223 : pass V223 16 = true := by decide +kernel
+theorem pass223 : pass V223 32 = true := by decide +kernel
 
-theorem pass224 : pass V224 16 = true := by decide +kernel
+theorem pass224 : pass V224 64 = true := by decide +kernel
 
 theorem pass225 : pass V225 16 = true := by decide +kernel
 

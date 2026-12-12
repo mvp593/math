@@ -18,9 +18,9 @@ theorem pass94 : pass V94 16 = true := by decide +kernel
 
 theorem pass95 : pass V95 16 = true := by decide +kernel
 
-theorem pass96 : pass V96 12 = true := by decide +kernel
+theorem pass96 : pass V96 16 = true := by decide +kernel
 
-theorem pass97 : pass V97 12 = true := by decide +kernel
+theorem pass97 : pass V97 48 = true := by decide +kernel
 
 theorem pass98 : pass V98 12 = true := by decide +kernel
 
