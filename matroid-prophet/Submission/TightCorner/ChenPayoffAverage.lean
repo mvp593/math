@@ -30,7 +30,7 @@ theorem chen_main_payoff_average {α : Type*} [DecidableEq α] (V : Finset α)
   have hτ : 0 ≤ τ := by dsimp [τ]; norm_num [boost, K, kappa, nu]
   have hL : 0 ≤ (loss B : ℝ) := by
     have h₁ : 0 ≤ (epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 4 := by norm_num [epsilon, alpha, cub, mu, rho, kappa, u, d, K, nu, boost, tau, t]
-    have h₂ : 0 ≤ (K : ℝ) / (boost : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ)) := by norm_num [K, kappa, nu, rho, boost, tau, t]
+    have h₂ : 0 ≤ (K : ℝ) / (boost : ℝ) * ((boost : ℝ) / 4 * ((1 - (rho : ℝ)) * (tau : ℝ)) + ((boost : ℝ) + 1/20) * (rho : ℝ) / (kappa : ℝ)) := by norm_num [K, kappa, nu, rho, boost, tau, t]
     have hden := (sub_pos.mpr hB).le
     simpa [loss] using add_nonneg h₁ (div_nonneg h₂ hden)
   have he := bitsExpectation_mono q (fun _ => by norm_num [q, h])

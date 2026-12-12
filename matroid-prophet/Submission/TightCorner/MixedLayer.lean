@@ -9,6 +9,7 @@ noncomputable section
 variable {α : Type*} [Fintype α] [DecidableEq α]
 variable (M : Matroid α) (hE : M.E = Set.univ) (κ : ℕ) (D : ℕ → Set α) (G : ℕ → Finset α)
 variable (h : ℕ) (p : ℝ)
+variable (Zext : Set α)
 variable (hG : Pairwise (fun i j => Disjoint (G i) (G j)))
 variable (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
 
@@ -22,17 +23,18 @@ private theorem split_pair (q : α → ℝ) (U : Finset α) (f : Finset α → F
   simp_rw [bitsExpectation_split q univ U (subset_univ _)]
   rw [bitsExpectation_comm]
 
+
 def beforeRank (C T : Finset α) (b : ℤ) : ℕ :=
   conditionalRank M (unobservedBirthRegion M hE κ D (mask G C) (G h) C h b ∩ (T : Set α))
-    (guardedPath M hE κ D (mask G C) (h+1) (b-2) ∪ lowerCompetition M hE κ D (mask G C) (mask G T) b h)
+    (guardedPath M hE κ D (mask G C) (h+1) (b-2) ∪ lowerCompetition M hE κ D (mask G C) (mask G T) b h ∪ Zext)
 
 include hG hp0 hp1 in
 theorem one_layer (i : ℕ) (hi : i ∈ range (pathHorizon h-1)) :
     let q := fun _ : α => p
     p * bitsExpectation q univ (fun C => bitsExpectation q univ (fun T =>
-      ∑ e ∈ G h, bitsExpectation q (G h) (fun V => win M hE κ D G e h (V : Set α) i C T))) ≤
+      ∑ e ∈ G h, bitsExpectation q (G h) (fun V => win M hE κ D G e h (Zext ∪ (V : Set α)) i C T))) ≤
     bitsExpectation q univ (fun C => bitsExpectation q univ (fun T =>
-      (beforeRank M hE κ D G h C T (-(i:ℤ)) : ℝ))) := by
+      (beforeRank M hE κ D G h Zext C T (-(i:ℤ)) : ℝ))) := by
   intro q
   let b := -(i:ℤ)
   have hb : activation h+2 ≤ b := by
@@ -46,9 +48,9 @@ theorem one_layer (i : ℕ) (hi : i ∈ range (pathHorizon h-1)) :
   let X := nominalPath M hE κ D (mask G C) h
   let B := (G h).filter (fun e => e ∈ X b ∧ e ∉ X (b-1))
   let K := lowerCompetition M hE κ D (mask G C) (mask G T) b h
-  let P := X (b-2) ∪ K
+  let P := X (b-2) ∪ K ∪ Zext
   let A := fun V W => guardedPath M hE κ D (mask G (C ∪ V)) (h+1) (b-2) ∪
-    lowerCompetition M hE κ D (mask G (C ∪ V)) (mask G (T ∪ W)) b h
+    lowerCompetition M hE κ D (mask G (C ∪ V)) (mask G (T ∪ W)) b h ∪ Zext
   let S := fun V W => unobservedBirthRegion M hE κ D (mask G (C ∪ V)) (G h) (C ∪ V : Finset α) h b ∩
     ((T ∪ W : Finset α) : Set α)
   have ha (V : Finset α) (hV : V ⊆ G h) (W : Finset α) (hW : W ⊆ G h) :
@@ -56,11 +58,12 @@ theorem one_layer (i : ℕ) (hi : i ∈ range (pathHorizon h-1)) :
     unfold A
     rw [lower_before M hE κ D G h hG C V T W hV hW,guardedPath_succ,
       mask_at G h C V hC hV,nom_before M hE κ D G h hG C V hV,show b-2+1 = b-1 by omega]
-    apply Set.union_subset
+    refine Set.union_subset (Set.union_subset ?_ ?_) ?_
     · apply M.closure_mono
       rintro e (he|⟨hv,hx⟩)
-      · exact Or.inl (Or.inl he)
+      · exact Or.inl (Or.inl (Or.inl he))
       · exact Or.inr (mem_sdiff.mpr ⟨hv,fun he => (mem_filter.mp he).2.2 hx⟩)
+    · exact fun _ he => M.mem_closure_of_mem (Or.inl (Or.inl (Or.inr he))) (by simp [hE])
     · exact fun _ he => M.mem_closure_of_mem (Or.inl (Or.inr he)) (by simp [hE])
   have hs (V : Finset α) (hV : V ⊆ G h) (W : Finset α) (_ : W ⊆ G h) :
       S V W = (((B \ V) ∩ W : Finset α) : Set α) := by
@@ -93,7 +96,7 @@ theorem one_layer (i : ℕ) (hi : i ∈ range (pathHorizon h-1)) :
   unfold win
   dsimp only
   rw [nom_before M hE κ D G h hG C V hV,lower_before M hE κ D G h hG C V T W hV hW]
-  simp only [B,mem_filter,he,true_and,and_assoc]
+  simp only [B,mem_filter,he,true_and,and_assoc,P,Set.union_assoc]
   rfl
 
 end

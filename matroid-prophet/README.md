@@ -1,7 +1,7 @@
-# One-sample matroid prophet inequality via refunded residual witnesses
+# One-sample matroid prophet inequality via sparse rank proxies
 
-[Submission.lean](Submission.lean) proves `Race.bound : Bound (3 / 2000000 : ℚ)`.
-For every finite matroid the policy guarantees **three parts in two million** of the expected
+[Submission.lean](Submission.lean) proves `Race.bound : Bound (1 / 500000 : ℚ)`.
+For every finite matroid the policy guarantees **one part in 500,000** of the expected
 offline optimum. It uses one sample per element. The measurable adversarial order
 may depend on the samples, all live values and the entire random seed. The stronger
 [one-sample theorem](Submission/TightCorner/ChenFixedVector.lean) uses 53n+27
@@ -47,12 +47,25 @@ separate worst-case bill for all those guards after thinning.
   and all other tested labels in that layer, so every spanning witness must
   contain it. [MixedTransfer](Submission/TightCorner/MixedTransfer.lean) and
   [ZenGroup](Submission/TightCorner/ZenGroup.lean) combine this with parity
-  and charge only later groups for the remaining path extension.
+  and charge later groups for the remaining path extension.
+* **Sparse proxies.** [ProxyStep](Submission/TightCorner/ProxyStep.lean) and
+  [ProxyPath](Submission/TightCorner/ProxyPath.lean) track the residual number
+  of generators needed to span every later density update given an extra set V.
+  If this number is f(V), the decreases on inserting each later density label
+  sum to at least κ f(V). This holds simultaneously for the entire path.
+  [ProxySelect](Submission/TightCorner/ProxySelect.lean) averages the inequality
+  over the earlier guard stream **before** selecting V. Starting from the later
+  guards, at most 4m/κ insertions suffice for mean residual at most m/(20κ),
+  where m is the number of higher density labels. The sparse set is used only
+  in the analysis. It is charged at the lower pre-transfer price, not at full
+  rank. [ProxyListed](Submission/TightCorner/ProxyListed.lean) freezes the later
+  guard bits; the final expectation restores their independent law. This lets
+  the policy use a narrower geometric weight grid, with log base close to 5.
 
 The physical density, observation and guard/test rates are respectively 110/256,
 167/256 and 405/262144. Guard and test masks exclude density labels. The cover
 rate 66113/262144 is analytical only. The density threshold is 86. The maximum
-branch has probability 1/2 in the first 442437 of 33554432 phases and zero in
+branch has probability 1/2 in the first 707899 of 33554432 phases and zero in
 the rest. See [Parameters](Submission/TightCorner/Parameters.lean) and
 [BranchRetune](Submission/TightCorner/BranchRetune.lean) for the exact definitions,
 which supersede historical examples in inherited comments.

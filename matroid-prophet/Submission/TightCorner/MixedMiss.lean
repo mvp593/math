@@ -10,6 +10,7 @@ noncomputable section
 variable {α : Type*} [Fintype α] [DecidableEq α]
 variable (M : Matroid α) (hE : M.E = Set.univ) (κ : ℕ) (D : ℕ → Set α) (G : ℕ → Finset α)
 variable (q : α → ℝ) (h : ℕ) (Y : Finset α)
+variable (Zext : Set α)
 variable (hG : Pairwise (fun i j => Disjoint (G i) (G j)))
 variable (hq0 : ∀ e, 0 ≤ q e) (hq1 : ∀ e, q e ≤ 1)
 
@@ -42,14 +43,14 @@ theorem lower_before (C V T W : Finset α) (hV : V ⊆ G h) (hW : W ⊆ G h) (b 
 
 include hG in
 private theorem refresh :
-    bitsExpectation q univ (fun C => ((misses M hE κ D (mask G C) h Y (mask G C h)).card : ℝ)) =
+    bitsExpectation q univ (fun C => ((misses M hE κ D (mask G C) h Y (Zext ∪ mask G C h)).card : ℝ)) =
     bitsExpectation q (G h) (fun V => bitsExpectation q univ (fun C =>
-      ((misses M hE κ D (mask G C) h Y (V : Set α)).card : ℝ))) := by
+      ((misses M hE κ D (mask G C) h Y (Zext ∪ (V : Set α))).card : ℝ))) := by
   rw [bitsExpectation_comm q q (G h) univ, bitsExpectation_split q univ (G h) (subset_univ _),
     bitsExpectation_split q univ (G h) (subset_univ _) (fun C => bitsExpectation q (G h) _)]
   apply bitsExpectation_congr
   intro C hC
-  let f := fun V : Finset α => ((misses M hE κ D (mask G C) h Y (V : Set α)).card : ℝ)
+  let f := fun V : Finset α => ((misses M hE κ D (mask G C) h Y (Zext ∪ (V : Set α))).card : ℝ)
   refine Eq.trans (b := bitsExpectation q (G h) f) ?_ ?_
   · apply bitsExpectation_congr
     intro V hV
@@ -98,19 +99,19 @@ private theorem hit_bound (e : α) (V : Set α) :
 
 include hG hq0 hq1 in
 theorem miss_mixed (R : Finset α) (hR : ∀ e ∈ Y, e ∉ D h → e ∈ R) :
-    bitsExpectation q univ (fun C => ((misses M hE κ D (mask G C) h Y (mask G C h)).card : ℝ)) ≤
+    bitsExpectation q univ (fun C => ((misses M hE κ D (mask G C) h Y (Zext ∪ mask G C h)).card : ℝ)) ≤
     2 * bitsExpectation q univ (fun C => bitsExpectation q univ (fun T =>
       ∑ i ∈ range (pathHorizon h-1), ∑ e ∈ R, bitsExpectation q (G h) (fun V =>
-        win M hE κ D G e h (V : Set α) i C T))) := by
-  rw [refresh M hE κ D G q h Y hG]
+        win M hE κ D G e h (Zext ∪ (V : Set α)) i C T))) := by
+  rw [refresh M hE κ D G q h Y Zext hG]
   let F := fun (V C T : Finset α) => ∑ i ∈ range (pathHorizon h-1), ∑ e ∈ R,
-    win M hE κ D G e h (V : Set α) i C T
+    win M hE κ D G e h (Zext ∪ (V : Set α)) i C T
   have hF (V : Finset α) : bitsExpectation q univ (fun C =>
-      ((misses M hE κ D (mask G C) h Y (V : Set α)).card : ℝ)) ≤
+      ((misses M hE κ D (mask G C) h Y (Zext ∪ (V : Set α))).card : ℝ)) ≤
       2 * bitsExpectation q univ (fun C => bitsExpectation q univ (F V C)) := by
-    have hid (C : Finset α) : ((misses M hE κ D (mask G C) h Y (V : Set α)).card : ℝ) =
-        ∑ e ∈ R, if e ∈ misses M hE κ D (mask G C) h Y (V : Set α) then (1:ℝ) else 0 := by
-      let W := misses M hE κ D (mask G C) h Y (V : Set α)
+    have hid (C : Finset α) : ((misses M hE κ D (mask G C) h Y (Zext ∪ (V : Set α))).card : ℝ) =
+        ∑ e ∈ R, if e ∈ misses M hE κ D (mask G C) h Y (Zext ∪ (V : Set α)) then (1:ℝ) else 0 := by
+      let W := misses M hE κ D (mask G C) h Y (Zext ∪ (V : Set α))
       have he : R.filter (fun e => e ∈ W) = W := by
         ext e; rw [mem_filter,and_iff_right_of_imp]
         exact fun he => hR _ (mem_filter.mp he).1 (mem_filter.mp he).2.1
@@ -119,7 +120,7 @@ theorem miss_mixed (R : Finset α) (hR : ∀ e ∈ Y, e ∉ D h → e ∈ R) :
     rw [sum_comm (s := range _) (t := R)]
     apply sum_le_sum
     intro e _
-    simpa only [bitsExpectation_sum,mul_sum] using hit_bound M hE κ D G q h Y hG hq0 hq1 e (V : Set α)
+    simpa only [bitsExpectation_sum,mul_sum] using hit_bound M hE κ D G q h Y hG hq0 hq1 e (Zext ∪ (V : Set α))
   refine (bitsExpectation_mono q hq0 hq1 (G h) (fun V _ => hF V)).trans_eq ?_
   rw [bitsExpectation_mul_left, bitsExpectation_comm q q (G h) univ]
   congr 1

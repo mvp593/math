@@ -13,13 +13,25 @@ open TightCorner.Zen
 set_option maxHeartbeats 1600000
 
 noncomputable def listedMiss {n : ℕ} (M : Matroid (Fin n))
-    (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n)) : Finset (Fin n) := by
+    (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y V : Finset (Fin n)) : Finset (Fin n) := by
   classical
   exact if i ∈ groups M d w then
     let j := (groups M d w).idxOf i
     let C := groupMask M d w d.C
-    misses M hE kappa (groupMask M d w d.D) C j Y (C j)
+    misses M hE kappa (groupMask M d w d.D) C j Y ((V : Set (Fin n)) ∪ C j)
   else ∅
+
+/-- The certificate bounds even the cheapest adaptive proxy. The cost is
+normalized in units of escaping labels, i.e. 3/2 units of resource. -/
+noncomputable def proxyMiss {n : ℕ} (M : Matroid (Fin n))
+    (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y : Finset (Fin n)) : ℝ :=
+  Finset.univ.inf' Finset.univ_nonempty fun V =>
+    ((listedMiss M hE d w i Y V).card : ℝ) + 2/3 * (K : ℝ) * V.card
+
+theorem proxyMiss_le {n : ℕ} (M : Matroid (Fin n))
+    (hE : M.E = univ) (d : MainMasks n) (w : Fin n → Option ℤ) (i : ℤ) (Y V : Finset (Fin n)) :
+    proxyMiss M hE d w i Y ≤ ((listedMiss M hE d w i Y V).card : ℝ) + 2/3 * (K : ℝ) * V.card :=
+  Finset.inf'_le _ (Finset.mem_univ V)
 
 /-- Pointwise resource bound in the true-group index, with charge to a family
 fixed independently of the focal D/C draw, including draws that do not list the group. -/
@@ -39,10 +51,14 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     let d := masks (chenFocalSeed s U o b)
     ((d.D ∩ Y).card : ℝ) ≤ (K : ℝ) * (d.C ∩ U).card +
       ((mGen : ℝ) + 3/4) * ((d.D ∩ U).card / (kappa : ℝ)) + softErr Q b +
-      (3/2) * (listedMiss M hE d w i Y).card := by
+      (3/2) * proxyMiss M hE d w i Y := by
   classical
   intro d₀ r j label Yloc F L Q d
   have hk : 0 < kappa := by norm_num [kappa]
+  unfold proxyMiss
+  obtain ⟨V,_,hv⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
+    (fun V => ((listedMiss M hE d w i Y V).card : ℝ) + 2/3 * (K : ℝ) * V.card)
+  rw [hv]
   let A := d.D ∩ U
   let G := d.C ∩ U
   let T := d.T ∩ U
@@ -73,7 +89,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
         lowerCompetition M hE kappa (dd D) (cc C) (fun _ => ∅) a.val.val (2*j+1)) = L := by
       funext a; exact no_comp _ _ _ _ _ _ _
     have hY : ∀ x ∈ Y, x ∉ M.closure ∅ := fun x hx => indep_not_loop M Y hind hx
-    let W := misses M hE kappa D C j Y (C j)
+    let W := misses M hE kappa D C j Y ((V : Set (Fin n)) ∪ C j)
     let P := Finset.univ.filter (fun l => groupLabel U l ∈ W)
     have hP : P.image (groupLabel U) ⊆ W := by
       intro x hx
@@ -120,7 +136,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       · exact Or.inl (Finset.mem_inter.mpr ⟨(hd' _ (hYU hx)).mp h,hYU hx⟩)
       · exact Or.inr h) F L hF hL W (by
         rw [dd_odd]
-        exact double_refund M hE kappa D C j hk Y (C j) _ subset_union_left
+        exact double_refund M hE kappa D C j hk Y ((V : Set (Fin n)) ∪ C j) _ subset_union_left
           (fun x hx => Or.inr (hcover x (hYU (Finset.mem_filter.mp hx).1) (Or.inr hx))))
     dsimp only at hc
     have hlisted : i ∈ groups M d w := by
@@ -136,7 +152,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       exact ⟨fun ⟨h,hx,_⟩ => ⟨hx,h⟩,fun ⟨hx,h⟩ => ⟨h,hx,hYU h⟩⟩
     have hs := double_count M hE kappa hk D C j Y hind
     rw [hi',Set.ncard_coe_finset] at hs
-    have hr := double_rank M hE kappa hk D C j Y (C j) (D j ∪ (recordCMask z : Set (Fin n)))
+    have hr := double_rank M hE kappa hk D C j Y ((V : Set (Fin n)) ∪ C j) (D j ∪ (recordCMask z : Set (Fin n)))
       subset_union_left (fun x hx => Or.inr (hcover x (hYU (Finset.mem_filter.mp hx).1) (Or.inr hx)))
     have hbase : kappa * natRank M (nominalPath M hE kappa D C j (activation j)) ≤ A.card := by
       rw [nominalPath_baseline,hD]
@@ -145,10 +161,12 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       rw [le_div_iff₀ (by exact_mod_cast hk : 0 < (kappa : ℝ)),mul_comm]; exact_mod_cast hbase
     have hdraw : (D j).ncard = A.card := by rw [hD, Set.ncard_coe_finset]
     have hcost : (C j).ncard = G.card := by rw [hC, Set.ncard_coe_finset]
-    rw [hcost] at hr
+    have hun := Set.ncard_union_le (V : Set (Fin n)) (C j)
+    rw [hcost,Set.ncard_coe_finset] at hun
     rw [Nat.cast_add, dd_odd, double_nom M hE kappa hk D C, show activation (2*j+1)/2 = activation j by rw [act2]; omega, hdraw] at hc
-    rw [show listedMiss M hE d w i Y = W by rw [listedMiss,ite_eq_left hlisted,hj]]
-    have hr' := Nat.cast_le (α := ℝ) |>.mpr hr
+    rw [show listedMiss M hE d w i Y V = W by rw [listedMiss,ite_eq_left hlisted,hj]]
+    have hr' := Nat.cast_le (α := ℝ) |>.mpr (hr.trans hun)
+    rw [Nat.cast_add] at hr'
     have hs' := Nat.cast_le (α := ℝ) |>.mpr hs
     rw [Nat.cast_add] at hs'
     have hc' := mul_le_mul_of_nonneg_left hr' (by norm_num [K,kappa,nu] : 0 ≤ (K : ℝ))
@@ -163,7 +181,7 @@ theorem chen_listed_resource {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     have hm' : 0 ≤ (mGen : ℝ) := by norm_num [mGen]
     exact add_nonneg (add_nonneg (add_nonneg (mul_nonneg hk' (Nat.cast_nonneg _))
       (mul_nonneg (add_nonneg hm' (by norm_num)) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))) hn)
-      (mul_nonneg (by norm_num) (Nat.cast_nonneg _))
+      (mul_nonneg (by norm_num) (add_nonneg (Nat.cast_nonneg _) (mul_nonneg (mul_nonneg (by norm_num) hk') (Nat.cast_nonneg _))))
 
 end TightCorner.ChenPolicy
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

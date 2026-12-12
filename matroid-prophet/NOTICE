@@ -1,4 +1,4 @@
-One-sample matroid prophet inequality: refunded residual witnesses
+One-sample matroid prophet inequality: sparse rank proxies
 
 This package includes and modifies work by Max Petersen (@mvp593), including
 the Lean formalization of the Chen approach, and contributions by Mathing Lab 56
