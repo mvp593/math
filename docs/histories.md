@@ -37,15 +37,6 @@ Coefficient {{value}} multiplying $d\sqrt n$
 
 The average sensitivity of a degree-$d$ polynomial threshold function on the sign cube is at most $C d\sqrt n$ for $1\le d\le n$. A sharper edge estimate cut the coefficient by about a quarter. The other two changes tighten the rational rounding. [Proof lineage and credits](average-sensitivity/NOTICE)
 
-## exact-dft
-Exponential coefficient {{value}}
-
-A single planner and solver handle all positive lengths in the exact scalar and index RAM model. The bound includes root selection and preparation.
-
-$$O\!\left(n\sqrt{\log n}\exp\!\left(C\sqrt{\log\log n}\right)\right)$$
-
-The two coefficients agree at the displayed precision. The [exact comparison](exact-dft/Submission/Cube/Refinement.lean) sharpens Joseph Bebel’s cube construction.
-
 ## block-sensitivity
 Separation exponent **{{value}}**
 

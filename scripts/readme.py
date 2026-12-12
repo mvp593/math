@@ -6,7 +6,7 @@ import math
 import re
 import subprocess
 from collections import defaultdict, namedtuple
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal, getcontext
 from fractions import Fraction as Q
 from pathlib import Path
@@ -16,9 +16,9 @@ getcontext().prec = 105
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/results.csv"
 Row = namedtuple("Row", "problem date commit value note")
-VDW, MAT, CAT, SUM, ZERO, HEIL, AVG, DFT, BLOCK, GRID, CHAIN, SID, PATH = (
+VDW, MAT, CAT, SUM, ZERO, HEIL, AVG, BLOCK, GRID, CHAIN, SID, PATH = (
     "van-der-waerden matroid-prophet catalan 3sum critical-line-zeros "
-    "heilbronn-triangle average-sensitivity exact-dft block-sensitivity "
+    "heilbronn-triangle average-sensitivity block-sensitivity "
     "unit-distance-grid contingency-tables sidorenko directed-sssp"
 ).split()
 UP = {VDW, MAT, ZERO, HEIL, BLOCK, PATH}
@@ -31,7 +31,6 @@ METRICS = {
     ZERO: ("Simple critical-line zeros", "Lower bound on the limiting proportion", "proportion"),
     HEIL: ("Heilbronn triangle", "Power saving η", "η"),
     AVG: ("Average sensitivity", "Coefficient of d√n", "C"),
-    DFT: ("Exact DFT", "Exponential coefficient", "C"),
     BLOCK: ("Block sensitivity", "Separation exponent", "α"),
     GRID: ("Planar unit-distance grid", "Edges in the final obstruction", "edges"),
     CHAIN: ("Contingency tables", "Inverse gap bound at d = 100", "inverse gap"),
@@ -55,7 +54,7 @@ def git(*args):
 
 def scan(rows):
     """Opt-in import for packages exporting a literal rational in Race.bound."""
-    for key in (CAT, MAT, ZERO, SUM, HEIL, AVG, DFT, VDW):
+    for key in (CAT, MAT, ZERO, SUM, HEIL, AVG, VDW):
         last = rows[key][-1]
         path = key + "/Submission.lean"
         changes = git("log", "--first-parent", "--reverse", "--format=%H %as",
@@ -105,7 +104,7 @@ def label(row):
         return "≈ " + fmt(q, 14)
     if k in (CAT, SUM):
         return format(decimal(q), "f")
-    if k in (AVG, DFT):
+    if k == AVG:
         return "≈ " + fmt(q, 16)
     if k == PATH:
         return f"log^{q} / log^{q+1}"
@@ -144,7 +143,6 @@ AXES = {
     ZERO: ("Simple zeros on the critical line · lower bound (%)", 100, .25),
     HEIL: ("Power saving η  (×10⁻⁶)", 10**6, .2),
     AVG: ("Coefficient of d√n", 1, .2),
-    DFT: ("Reduction in the coefficient since result 1  (×10⁻⁸⁰)", 10**80, .5),
     BLOCK: ("Separation exponent α", 1, .04),
     GRID: ("Edges in the final grid", 1, 1),
     CHAIN: ("Inverse gap bound at d = 100 · log scale", None, 5),
@@ -157,10 +155,10 @@ def power_label(n):
     return "10" + str(int(n)).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
 
-def chart(metric, values, labels, step, final, *, log=False, overview=False):
+def chart(metric, values, labels, step, final, *, log=False):
     """Draw a self-contained figure for GitHub's light and dark backgrounds."""
     left, right, top = 83, 752, 51
-    base = 254 if overview else 213
+    base = 213
     width, height = 880, base + 65
     low, high = min(values), max(values)
     while (high-low)/step > 6:
@@ -173,7 +171,7 @@ def chart(metric, values, labels, step, final, *, log=False, overview=False):
         return base - (base-top)*(v/step-lo)/(hi-lo)
 
     points = [(left + i*(right-left)/(len(values)-1), y(v)) for i, v in enumerate(values)]
-    xlabel = "Commit date" if overview else "Result number"
+    xlabel = "Result number"
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
            f'viewBox="0 0 {width} {height}" role="img">',
            f'<title>{escape(metric)} by {xlabel.lower()}</title>',
@@ -206,7 +204,7 @@ def chart(metric, values, labels, step, final, *, log=False, overview=False):
     text((left+right)/2, base+53, xlabel, "middle")
     path = f'M{points[0][0]} {points[0][1]:.2f}'
     for x, yy in points[1:]:
-        path += f'H{x:.2f}V{yy:.2f}' if overview else f'L{x:.2f} {yy:.2f}'
+        path += f'L{x:.2f} {yy:.2f}'
     svg.append(f'<path class="line" fill="none" stroke-linejoin="round" stroke-width="2.4" d="{path}"/>')
     for i, (x, yy) in enumerate(points):
         radius = 5 if i == len(points)-1 else 3 if len(points) > 25 else 4
@@ -218,7 +216,7 @@ def chart(metric, values, labels, step, final, *, log=False, overview=False):
 def graph(k, series):
     metric, scale, step = AXES[k]
     points = [value(r) for r in series]
-    if k in (SUM, DFT):
+    if k == SUM:
         points = [points[0]-v for v in points]
     end = fmt(points[-1], 5)
     if scale is None:
@@ -246,18 +244,6 @@ def graph(k, series):
     return chart(metric, values, ticks, step, end, log=scale is None)
 
 
-def timeline(rows):
-    dates = sorted(date.fromisoformat(r.date) for group in rows.values() for r in group)
-    count = (dates[-1]-dates[0]).days + 1
-    days = [dates[0] + timedelta(days=i) for i in range(count)]
-    points = [sum(d <= day for d in dates) for day in days]
-    interval = math.ceil((count-1)/7)
-    ticks = {i: f"{day.day} {day:%b}" for i, day in enumerate(days)
-             if i == count-1 or (i % interval == 0 and count-1-i >= interval*.75)}
-    return chart("Cumulative results across all tracked problems",
-                 points, ticks, 50, str(points[-1]), overview=True)
-
-
 def table(k, series):
     lines = [f"| # | Commit date | {METRICS[k][2]} | Change | Source |", "|---:|---|---:|---:|---|"]
     prev = None
@@ -275,11 +261,7 @@ def table(k, series):
         source = f"[{r.commit[:8]}]({GITHUB}{r.commit})"
         lines.append(f"| {len(lines)-1} | {r.date} | {result}{note} | {change(prev, r)} | {source} |")
         prev = r
-    body = "\n".join(lines)
-    if len(series) > 8:
-        return (f"<details>\n<summary>Show all {len(series)} results and changes</summary>"
-                f"\n\n{body}\n\n</details>")
-    return body
+    return "\n".join(lines)
 
 
 def render(rows):
@@ -313,12 +295,11 @@ def render(rows):
     dates = [r.date for s in rows.values() for r in s]
     more = template.split("### Other proof")[1].split("## Result histories")[0].count("\n- **[")
     fields = dict(packages=len(rows)+more, histories=len(rows), steps=len(dates)-len(rows),
-                  date=max(dates), first=min(dates),
+                  date=max(dates),
                   multiple=f"{decimal(value(rows[MAT][-1])/value(rows[MAT][0])):,.0f}",
                   vdw_steps=len(rows[VDW])-1, catalan=label(rows[CAT][-1]))
     page = template.replace("{{index}}", "\n".join(index)).replace("{{sections}}", "\n\n".join(sections))
     files["README.md"] = re.sub(r"\{\{(\w+)\}\}", lambda m: str(fields[m[1]]), page)
-    files["docs/progress/overview.svg"] = timeline(rows)
     return files
 
 

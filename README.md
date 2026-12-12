@@ -2,15 +2,13 @@
 
 **[Max Petersen](https://github.com/mvp593)** · [Big O Speedrun](https://bigospeedrun.com/) · [Proof index](#proof-index) · [Result histories](#result-histories) · [Reproduce and cite](#reproduce-and-cite)
 
-**18 problems** · **176 improvements and extensions** across **13 tracked histories** · Updated 2026-12-12
+**17 featured problems** · **175 improvements and extensions** across **12 tracked histories** · Updated 2026-12-12
 
 ## Highlights
 
 - **[One sample per element](#matroid-prophet).** The matroid policy guarantees about **39,101×** the expected reward fraction of the first certificate here. Even an adversary who sees the samples, live values and random seed can choose the arrival order.
 - **[Every fixed coefficient below 1/8](#van-der-waerden).** A sequence of 64 refinements starting at 1/9 led to a single theorem for all real $c < 1/8$. For each such $c$, one threshold works across every number of colours.
 - **[Catalan’s constant](#catalan).** The upper bound on the irrationality measure fell from **270 to 258.87**. The proof also excludes rational approximations at the endpoint itself for all sufficiently large denominators.
-
-![Cumulative milestones in the tracked histories, from 2026-11-28 to 2026-12-12](docs/progress/overview.svg)
 
 > **Browse `main` for the full collection.** Each problem branch is intended to mirror its folder on `main`. The branches exist only because some verifiers require the package files at the repository root.
 
@@ -27,7 +25,6 @@ Each problem name opens its proof package. The history links lead to dated bound
 | [Simple critical-line zeros](critical-line-zeros/README.md) | Lower limiting proportion **71.338%** | [3 entries](#critical-line-zeros) |
 | [Heilbronn triangle](heilbronn-triangle/README.md) | Every rational saving $0 \le \eta < 4/619517$ | [7 entries](#heilbronn-triangle) |
 | [Average sensitivity](average-sensitivity/README.md) | Coefficient ≈ 2.393653682408596 multiplying $d\sqrt n$ | [4 entries](#average-sensitivity) |
-| [Exact DFT](exact-dft/README.md) | Exponential coefficient ≈ 2.207592185297429 | [2 entries](#exact-dft) |
 | [Block sensitivity](block-sensitivity/README.md) | Separation exponent **3201/1493** | [6 entries](#block-sensitivity) |
 | [Planar unit-distance grid](unit-distance-grid/README.md) | **30 edges** in a 6 × 5 grid | [2 entries](#unit-distance-grid) |
 | [Contingency tables](contingency-tables/README.md) | Ideal-chain inverse gap ≤ 152 d^5 | [4 entries](#contingency-tables) |
@@ -46,7 +43,7 @@ Each problem name opens its proof package. The history links lead to dated bound
 
 The first row of each table is the repository baseline. Each subsequent row records a new bound, a stronger certificate or a wider range. Dates come from Git commits. Repackaging, repeated scores and branch mirrors count once. The totals describe this repository’s progress, independent of leaderboard rank or verifier acceptance.
 
-Changes compare consecutive entries in the units shown. The calculations use [exact rational values](docs/results.csv) before rounding. For example, `3e-20` means $3\times10^{-20}$. The horizontal axis in each problem chart matches the numbered rows below it. Expand the longer tables to see every date, value and commit.
+Changes compare consecutive entries in the units shown. The calculations use [exact rational values](docs/results.csv) before rounding. For example, `3e-20` means $3\times10^{-20}$. The horizontal axis in each problem chart matches the numbered rows below it.
 
 <a name="van-der-waerden"></a>
 
@@ -61,9 +58,6 @@ Counting repeated labels separately from injective words lets one application of
 [Proof and credits](van-der-waerden/README.md) · [Lean entry point](van-der-waerden/Submission.lean) · [Index](#proof-index)
 
 ![Coefficient c across 65 results](docs/progress/van-der-waerden.svg)
-
-<details>
-<summary>Show all 65 results and changes</summary>
 
 | # | Commit date | c | Change | Source |
 |---:|---|---:|---:|---|
@@ -133,8 +127,6 @@ Counting repeated labels separately from injective words lets one application of
 | 64 | 2026-12-11 | 4194303967198445607/33554432000000000000 | +1.8079844e-9 | [d70a0472](https://github.com/mvp593/math/tree/d70a0472fa49e9989859d1e763f3f5be718e5ad0) |
 | 65 | 2026-12-12 | **(d − 1)/(8d)** · Every fixed real c < 1/8 | +9.775625e-10 | [8f84e7ca](https://github.com/mvp593/math/tree/8f84e7caada8cbc37c8bba82365ab954b1fc9cc7) |
 
-</details>
-
 <a name="matroid-prophet"></a>
 
 ### One-sample matroid prophet
@@ -144,9 +136,6 @@ The key change was to compare the policy’s reward with almost the entire candi
 [Proof and credits](matroid-prophet/README.md) · [Lean entry point](matroid-prophet/Submission.lean) · [Index](#proof-index)
 
 ![Fraction of expected optimum across 36 results](docs/progress/matroid-prophet.svg)
-
-<details>
-<summary>Show all 36 results and changes</summary>
 
 | # | Commit date | ratio | Change | Source |
 |---:|---|---:|---:|---|
@@ -187,8 +176,6 @@ The key change was to compare the policy’s reward with almost the entire candi
 | 35 | 2026-12-12 | 3/800000 | +1.75e-6 | [d328a54b](https://github.com/mvp593/math/tree/d328a54b482776d0fec3f9cc58959327e46b7580) |
 | 36 | 2026-12-12 | **1/50000** · Trimmed benchmark | +1.625e-5 | [aaa925b7](https://github.com/mvp593/math/tree/aaa925b730d4f715e1b420c3e732ea4e89be2bf1) |
 
-</details>
-
 <a name="catalan"></a>
 
 ### Catalan’s constant
@@ -198,9 +185,6 @@ For all sufficiently large positive integers $b$ and every integer $a$, the proo
 [Proof and credits](catalan/README.md) · [Lean entry point](catalan/Submission.lean) · [Index](#proof-index)
 
 ![Irrationality measure upper bound across 32 results](docs/progress/catalan.svg)
-
-<details>
-<summary>Show all 32 results and changes</summary>
 
 | # | Commit date | μ(G) | Change | Source |
 |---:|---|---:|---:|---|
@@ -237,8 +221,6 @@ For all sufficiently large positive integers $b$ and every integer $a$, the proo
 | 31 | 2026-12-12 | 258.88 | −0.01 | [132f1bd6](https://github.com/mvp593/math/tree/132f1bd6ab0531ece26a7212a96e46067b5a5790) |
 | 32 | 2026-12-12 | **258.87** | −0.01 | [85fd1c94](https://github.com/mvp593/math/tree/85fd1c94144438b4e914f622760599b0c685bbda) |
 
-</details>
-
 <a name="3sum"></a>
 
 ### Deterministic 3SUM
@@ -248,9 +230,6 @@ The deterministic word-RAM algorithm runs in $O(n^p)$ time. The table keeps ever
 [Proof and credits](3sum/README.md) · [Lean entry point](3sum/Submission.lean) · [Index](#proof-index)
 
 ![Word-RAM exponent across 16 results](docs/progress/3sum.svg)
-
-<details>
-<summary>Show all 16 results and changes</summary>
 
 | # | Commit date | exponent | Change | Source |
 |---:|---|---:|---:|---|
@@ -270,8 +249,6 @@ The deterministic word-RAM algorithm runs in $O(n^p)$ time. The table keeps ever
 | 14 | 2026-12-11 | 1.92027940818474284691570261657151109 | −2.7255903e-18 | [e304e47b](https://github.com/mvp593/math/tree/e304e47b80afe5264bb9add5cdd8866de519dfa6) |
 | 15 | 2026-12-11 | 1.920279408184742846885400872459526381 | −3.0301744e-20 | [74e4c23d](https://github.com/mvp593/math/tree/74e4c23de7882a5286e6d63efdbeaa7822bcdfad) |
 | 16 | 2026-12-12 | **1.920279408184742288403791585557320201** | −5.5848161e-16 | [ea0bcecc](https://github.com/mvp593/math/tree/ea0bceccf1dd3cc2f473a51f0a931b3b3d1066ba) |
-
-</details>
 
 <a name="critical-line-zeros"></a>
 
@@ -321,23 +298,6 @@ The average sensitivity of a degree-$d$ polynomial threshold function on the sig
 | 2 | 2026-12-09 | ≈ 3.191538243211461 | −9.3130951e-38 | [8610b630](https://github.com/mvp593/math/tree/8610b6303e69f31727c0317b647a8a86444f9adb) |
 | 3 | 2026-12-09 | ≈ 2.393653682408596 · Sharper edge estimate | −0.79788456 | [8a757659](https://github.com/mvp593/math/tree/8a7576591373f15cb9897db236a4be344db2f1a5) |
 | 4 | 2026-12-09 | **≈ 2.393653682408596** | −4.821301e-41 | [c30de5cb](https://github.com/mvp593/math/tree/c30de5cbb634092e7572646fccf7ef95424abeb9) |
-
-### Exact DFT
-
-A single planner and solver handle all positive lengths in the exact scalar and index RAM model. The bound includes root selection and preparation.
-
-$$O\!\left(n\sqrt{\log n}\exp\!\left(C\sqrt{\log\log n}\right)\right)$$
-
-The two coefficients agree at the displayed precision. The [exact comparison](exact-dft/Submission/Cube/Refinement.lean) sharpens Joseph Bebel’s cube construction.
-
-[Proof and credits](exact-dft/README.md) · [Lean entry point](exact-dft/Submission.lean) · [Index](#proof-index)
-
-![Exponential coefficient across 2 results](docs/progress/exact-dft.svg)
-
-| # | Commit date | C | Change | Source |
-|---:|---|---:|---:|---|
-| 1 | 2026-12-09 | ≈ 2.207592185297429 | Baseline | [837fd33d](https://github.com/mvp593/math/tree/837fd33d0f924aad619d064ac98811d1fe5b5a14) |
-| 2 | 2026-12-09 | **≈ 2.207592185297429** | −1.3326703e-80 | [5e212a2c](https://github.com/mvp593/math/tree/5e212a2c493024d4d35230526cf26231456cda46) |
 
 ### Block sensitivity
 

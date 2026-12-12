@@ -2,15 +2,13 @@
 
 **[Max Petersen](https://github.com/mvp593)** · [Big O Speedrun](https://bigospeedrun.com/) · [Proof index](#proof-index) · [Result histories](#result-histories) · [Reproduce and cite](#reproduce-and-cite)
 
-**{{packages}} problems** · **{{steps}} improvements and extensions** across **{{histories}} tracked histories** · Updated {{date}}
+**{{packages}} featured problems** · **{{steps}} improvements and extensions** across **{{histories}} tracked histories** · Updated {{date}}
 
 ## Highlights
 
 - **[One sample per element](#matroid-prophet).** The matroid policy guarantees about **{{multiple}}×** the expected reward fraction of the first certificate here. Even an adversary who sees the samples, live values and random seed can choose the arrival order.
 - **[Every fixed coefficient below 1/8](#van-der-waerden).** A sequence of {{vdw_steps}} refinements starting at 1/9 led to a single theorem for all real $c < 1/8$. For each such $c$, one threshold works across every number of colours.
 - **[Catalan’s constant](#catalan).** The upper bound on the irrationality measure fell from **270 to {{catalan}}**. The proof also excludes rational approximations at the endpoint itself for all sufficiently large denominators.
-
-![Cumulative milestones in the tracked histories, from {{first}} to {{date}}](docs/progress/overview.svg)
 
 > **Browse `main` for the full collection.** Each problem branch is intended to mirror its folder on `main`. The branches exist only because some verifiers require the package files at the repository root.
 
@@ -32,7 +30,7 @@ Each problem name opens its proof package. The history links lead to dated bound
 
 The first row of each table is the repository baseline. Each subsequent row records a new bound, a stronger certificate or a wider range. Dates come from Git commits. Repackaging, repeated scores and branch mirrors count once. The totals describe this repository’s progress, independent of leaderboard rank or verifier acceptance.
 
-Changes compare consecutive entries in the units shown. The calculations use [exact rational values](docs/results.csv) before rounding. For example, `3e-20` means $3\times10^{-20}$. The horizontal axis in each problem chart matches the numbered rows below it. Expand the longer tables to see every date, value and commit.
+Changes compare consecutive entries in the units shown. The calculations use [exact rational values](docs/results.csv) before rounding. For example, `3e-20` means $3\times10^{-20}$. The horizontal axis in each problem chart matches the numbered rows below it.
 
 {{sections}}
 
