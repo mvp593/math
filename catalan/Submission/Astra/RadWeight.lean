@@ -67,7 +67,7 @@ theorem num {N p m : ℕ} (b : Band) (h : p+m=P.n N) (s : Fin p → ℝ) (hs : �
     _ = (2*wt i*(phys s*(B*(M b:ℝ)^N))) * ‖z‖^(70*N) := by rw [show 70*N=22*N+48*N by omega, pow_add]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left ht (by positivity)
 
-theorem weights (b : Band) : ∀ᶠ N : ℕ in atTop, ∀ p m, p+m=P.n N → 2*k b*N ≤ p →
+theorem weights (b : Band) : ∀ᶠ N : ℕ in atTop, ∀ p m, p+m=P.n N → 40*N ≤ p →
     ∀ (s : Fin p → ℝ), (∀ i, s i ∈ Ioo (0:ℝ) 1) → ∑ i, Cubic.G (s i) ≤ q b*p →
     ∀ (a : Fin m → Fin (53*N)) (j i : Fin m),
       |(rowCommonFactor P N).eval (nodes N (a j))| *

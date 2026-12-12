@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 6567/25
+# Catalan's constant: irrationality measure at most 26243/100
 
-`Submission.lean` proves `Race.bound` at the reduced rational `6567/25` (262.68).
+`Submission.lean` proves `Race.bound` at the reduced rational `26243/100` (262.43).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-6567/25) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-26243/100) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -24,23 +24,29 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    the columns by factors whose product is one trades that variation for
    a uniform gain. Use AM–GM on the physical factors together with the
    radius contribution. Integer certificates check 1024 cosine cells on
-   each of the radius 7/8 and 13/16 circles; bound the real segments separately.
-3. Split on the empirical mean of `F(s) = s - 9s²/16`. Above 0.322 use
-   the second circle, with a piecewise affine slope applied to unsquared
-   norms. Below 0.322 and for small marked fractions, shift the first two
-   Chebyshev coefficients of the signed tangent. The row increment is
-   constant; the column increment is affine in F. A rational integration
-   bound on the reference cells pays for the shift. Together with new
-   bounds for the low branch this saves 0.32 in the near-sheet cost.
+   the radius 7/8 circle and 2048 on radius 51/64. Bound the real segments
+   separately, retaining the upper bound on the number of marked columns.
+3. Split on the empirical mean of `F(s) = s - s² + 11s³/32` at 0.2525 and
+   0.2585. On the second circle, use a piecewise affine slope to control
+   unsquared norms. For small marked fractions shift the first three
+   Chebyshev coefficients of the signed tangent at two different scales.
+   The row increment is constant; the column increment is affine in F.
+   Rational integration over the reference cells controls both shifts.
+   This saves 0.58 or 0.11 in the applicable near-sheet cost.
 4. Compare the physical product at nodes `s` with its value at
    `s+s(1-s)((1-s)/(1+3s/4)+1/20)/10`. The divided difference of the
    displacement separates into one-variable terms and a rank-one kernel.
    Its log gain compensates for configurations poorly controlled by the
-   radius 7/8 estimate. A separate sheet estimate saves 3.59 for atom
-   fractions at least 3/10. Together the cases give the effective cost
-   `rho = 58 * 3.933197 + 33.052 + 9.87 = 271.047426`.
-5. Combine the determinant decay and arithmetic estimates with the
-   nonvanishing theorem. The payment inequality holds at `6567/25`.
+   radius 7/8 estimate.
+5. For larger marked fractions change the residual monic basis. Replace
+   `X^i` for `i ≥ 2N` by `X^(i−2N)(X² + 11X/32 + 1)^N`. This preserves the
+   determinant and contributes `|2 Re z + 11/32|^N` on the unit circle.
+   A 1024-cell certificate and a product-one rescaling combine the two
+   column costs. Together with a separate estimate saving 2.66 above
+   marked fraction 0.22, this gives the effective cost
+   `rho = 58 * 3.933197 + 33.052 + 9.61 = 270.787426`.
+6. Combine the determinant decay and arithmetic estimates with the
+   nonvanishing theorem. The payment inequality holds at `26243/100`.
 
 ## Reproduction
 

@@ -6,7 +6,7 @@ noncomputable section
 variable {p N m : ℕ}
 
 theorem pay_tiny (b : Band) (hN : 1000 ≤ N) (hp : 57*N ≤ p) (hm : p+m=58*N) :
-    (gain b + 32/100) * (N:ℝ)*m ≤ (p*(q b*p)-(p:ℝ))/10 := by
+    (gain b + 58/100) * (N:ℝ)*m ≤ (p*(q b*p)-(p:ℝ))/10 := by
   have hpn : (p:ℝ)+m = 58*N := by exact_mod_cast hm
   have hn : (1000:ℝ) ≤ N := by exact_mod_cast hN
   have h0 : (0:ℝ) ≤ N := by positivity
@@ -17,14 +17,33 @@ theorem pay_tiny (b : Band) (hN : 1000 ≤ N) (hp : 57*N ≤ p) (hm : p+m=58*N) 
       mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg (α:=ℝ) p),congrArg (fun u => u*(N:ℝ)) hpn,
       sq_nonneg (N:ℝ)]
 
+def middleCharge : ℝ := 8263/250 + 1118/100
+def pairCharge (N m : ℕ) : ℝ := 8263/250 + (if m ≤ 11*N then 1252/100 else 1230/100)
+def farCharge : ℝ := 8263/250 + 1226/100
+
+theorem pay_pair (hN : 1000 ≤ N) (hp : 45*N ≤ p) (hm : m ≤ 13*N) :
+    (pairCharge N m - middleCharge) * (N:ℝ)*m ≤ (p*(q bridge*p)-(p:ℝ))/10 := by
+  have hn : (1000:ℝ) ≤ N := by exact_mod_cast hN
+  have h0 : (0:ℝ) ≤ N := by positivity
+  have hp' : 45*(N:ℝ) ≤ p := by exact_mod_cast hp
+  have h1 := mul_le_mul_of_nonneg_right hp' h0
+  have h2 := mul_le_mul_of_nonneg_right hp' (Nat.cast_nonneg (α:=ℝ) p)
+  have h3 := mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg (α:=ℝ) p)
+  norm_num [q,C,pairCharge,middleCharge]
+  split
+  · rename_i h
+    have h4 : (m:ℝ) ≤ 11*N := by exact_mod_cast h
+    linarith only [h1,h2,h3,mul_le_mul_of_nonneg_right h4 h0,sq_nonneg (N:ℝ)]
+  · have h4 : (m:ℝ) ≤ 13*N := by exact_mod_cast hm
+    linarith only [h1,h2,h3,mul_le_mul_of_nonneg_right h4 h0,sq_nonneg (N:ℝ)]
+
 theorem growth_bonus {P : Parameters} (hP : Admissible P) (hN : 1000 ≤ N)
-    (hb : P.b N = 9*N) (hq : P.q N = 3*N) (b : Band) (hp : 2*k b*N ≤ p) (hm : p+m=58*N) (r : ℝ)
-    (hpay : (gain b + r) * (N:ℝ)*m ≤ (p*(q b*p)-(p:ℝ))/10)
+    (hb : P.b N = 9*N) (hq : P.q N = 3*N) (b : Band) (hp0 : 40*N ≤ p) (hm : p+m=58*N) (r : ℝ)
+    (hpay : r * (N:ℝ)*m ≤ (p*(q b*p)-(p:ℝ))/10)
     (x s : Fin p → ℝ) (hx : ∀ i, x i ∈ Ioo (-1:ℝ) 1) (hs : ∀ i, s i ∈ Ioo (0:ℝ) 1)
     (hx0 : ∀ i, x i ≠ 0) (hxi : Function.Injective x) (hsi : Function.Injective s)
     (hsmall : q b*p ≤ ∑ i, G (s i)) :
-    paramPinPrincipal P N x s * exp ((gain b+r)*N*m) ≤ paramPinPrincipal P N x (f ∘ s) := by
-  have hp0 : 40*N ≤ p := by cases b <;> norm_num [k] at hp <;> omega
+    paramPinPrincipal P N x s * exp (r*N*m) ≤ paramPinPrincipal P N x (f ∘ s) := by
   have hu : p ≤ 58*N := by omega
   have hn : 0 < N := by omega
   have hs' := fun i => mem (hs i)

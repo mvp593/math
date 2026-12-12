@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.MomentNet
-namespace Astra.Mom
+import Submission.Astra.TriNet
+namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
   CatalanMeasure.GenD.Signed.RouteI.T4LeafAll CatalanMeasure.GenD.Signed.RouteI.ShiftGAsm
@@ -125,14 +125,14 @@ theorem free_selected_mom {P : Parameters} {G : ℝ → Prop} {target cost ζ : 
         dsimp only [Z]; ring
     _ ≤ M*5^m := hbound
     _ = _ := by dsimp [M]; ring
-def Cheap (P : Parameters) (G : ℝ → Prop)
+def Cheap (ι : Mode) (P : Parameters) (G : ℝ → Prop)
     (ζ : ℝ) (δ : ℝ → ℝ) (target c alpha1 : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop,
     ∀ (p m : ℕ) (hpm : p + m = P.n N)
       (x : Fin p → ℝ) (y : Fin m → ℝ) (s : Fin p → ℝ),
       (m : ℝ) ≤ alpha1 * (P.n N : ℝ) →
       (∀ i, x i ∈ Set.Ioo (-1 : ℝ) 1) → (∀ i, x i ≠ 0) →
-      (∀ j, y j ∈ Set.Ioo (-1 : ℝ) 1) → (∀ j, y j ≠ 0) → (∀ j, G (y j)) → Good N m s →
+      (∀ j, y j ∈ Set.Ioo (-1 : ℝ) 1) → (∀ j, y j ≠ 0) → (∀ j, G (y j)) → Good ι N m s →
       (∀ i, s i ∈ Set.Ioo (0 : ℝ) 1) →
       Function.Injective (Fin.append x y) → Function.Injective s →
       (∑ i : Fin (p + m), paramCaseField P N (Fin.append x y i)) ≤ -1 →
@@ -141,11 +141,11 @@ def Cheap (P : Parameters) (G : ℝ → Prop)
           Real.exp (((P.n0 : ℝ) * N) ^ 2 * (-target + Real.log 2 / 2 + ε) + c * N * m -
             N * ∑ j, δ (realCoordinateInv (y j)))
 
-theorem sheet : Cheap P58 Gd (3/4) δc T296 (58*costC-32/100) alpha296 := by
-  rw [T296_tQ, show 58*costC-32/100 = 58 * ((c2Q : ℝ) + lit.σ) by
-    norm_num [costC,sigmaC,c2Q,lit]]
-  have hlow : Low Allowed := low_all (fun _ _ _ _ _ _ h => h.1)
-  have h := selectedFree_of_lowOrPick (Shape58.adm (P := P58)) (by norm_num : (0:ℝ) ≤ 3/4) hlow cmp_all
+theorem sheet (ι : Mode) : Cheap ι P58 Gd (3/4) δc T296 (58*costC-(saving ι:ℝ)) alpha296 := by
+  rw [T296_tQ, show 58*costC-(saving ι:ℝ) = 58 * ((c2Q : ℝ) + (lit ι).σ) by
+    cases ι <;> norm_num [costC,sigmaC,c2Q,lit,saving]]
+  have hlow : Low ι (Allowed ι) := low_all ι (fun _ _ _ _ _ _ h => h.1)
+  have h := selectedFree_of_lowOrPick (Shape58.adm (P := P58)) (by norm_num : (0:ℝ) ≤ 3/4) hlow (cmp_all ι)
   intro ε hε
   filter_upwards [free_selected_mom (by norm_num : (0:ℝ) ≤ 3/4) h ε hε, eventually_gt_atTop 0] with N he hN
   intro p m hpm x y s hm hx hx0 hy hy0 hyG hg hs hzi hsi hcase
@@ -155,5 +155,5 @@ theorem sheet : Cheap P58 Gd (3/4) δc T296 (58*costC-32/100) alpha296 := by
 
 #print axioms sheet
 end
-end Astra.Mom
+end Astra.Tri
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

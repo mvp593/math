@@ -1,21 +1,17 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.CatalanMeasure.GenD.Signed.RouteI.ShiftedContourDefs
-namespace Astra.Mom
+namespace Astra.PairBasis
 open CatalanMeasure.GenD.Signed.RouteI.ShiftedContour
-def M : ℤ := 19300
-def rate : ℚ := 987/100
 def Z : ℤ := 2^80
-def distN (a : ℤ) (i : ℕ) : ℤ := 169*2^72+a^2-13*2^28*a*((i:ℤ)-512)
+def distN (a : ℤ) (i : ℕ) : ℤ := Z+a^2-2^32*a*((i:ℤ)-512)
 def boxN (i : ℕ) (a : ℤ) := max (distN a i) (distN a (i+1))
 def pairN (i n : ℕ) := boxN i (unitAN.getD n 0) + boxN i (unitBN.getD n 0)
-def L (d : ℤ) := let u := 49*2^76-d; max 0 (min (816*u-22*Z) (min (788*u-11*Z) (778*u-4*Z)))
-def den : ℤ := 10^6*Z
-def mixN (d : ℤ) := max (901400*Z) (den-161*L d)
+def fN (i : ℕ) : ℤ := |4*(i:ℤ)-2048+352|
+def facN (i : ℕ) := max (fN i) (fN (i+1))
 def check (i : ℕ) : Bool :=
   let d := boxN i (2^40)
-  let P := d^12 * ((List.range 106).map (pairN i)).prod * 16^192
-  let R := Z^12*(2*Z)^106*13^192
-  decide (P*(16*d)^116 ≤ M^4*R*(49*Z)^116 ∧ P*(mixN d)^232 ≤ M^4*R*den^232)
+  let P := d^12 * ((List.range 106).map (pairN i)).prod
+  decide (P*(max (16*d) (49*Z))^116*(facN i)^4 ≤ (166000:ℤ)^4*Z^12*(2*Z)^106*(49*Z)^116*1024^4)
 set_option maxRecDepth 12000
 set_option maxHeartbeats 0
 theorem c0 : (List.range' 0 128).all check = true := by decide +kernel
@@ -46,6 +42,6 @@ theorem checked {i : ℕ} (hi : i < 1024) : check i = true := by
   by_cases h6 : i < 896
   · exact key 768 128 c6 (List.mem_range'.mpr ⟨i - 768, by omega, by omega⟩)
   exact key 896 128 c7 (List.mem_range'.mpr ⟨i - 896, by omega, by omega⟩)
-end Astra.Mom
-#print axioms Astra.Mom.checked
+end Astra.PairBasis
+#print axioms Astra.PairBasis.checked
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
