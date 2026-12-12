@@ -47,7 +47,7 @@ theorem output_rank (Q : WeightedGlobalGoodOutputCatalog.Output m) (r : ℕ) :
 
 theorem output_cost (Q : WeightedGlobalGoodOutputCatalog.Output m) (r : ℕ) :
     WeightedGlobalBank.cacheCost (WeightedGlobalRepeatedWords.canonical (fun _ : Fin r=>Q.val))=
-      (2738*alphaRank m+6*fixedAlpha m 2)*r := by
+      (3411048638174217874777508*alphaRank m+7473793125687914907468*fixedAlpha m 2)*r := by
   have hQ : HasType Q.val (fixedPi m) := by
     simpa [TernaryCoverLocal.vertices] using Q.property
   have ht := WeightedGlobalRepeatedWords.canonical_typed (fun _ : Fin r=>Q.val) (fixedPi m) (fun _=>hQ)

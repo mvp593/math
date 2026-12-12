@@ -18,10 +18,22 @@ private theorem radix_base_le (P r : ℕ) : P≤LightRadixKeys.word P P r := by
   unfold LightRadixKeys.word LightRadixRows.word
   exact (Nat.le_add_right P _).trans ((Nat.le_add_right _ P).trans (Nat.le_add_right _ 1))
 
-private theorem cut_le (m r : ℕ) : cut m r≤(N m r+1)^2 := by
-  have hs := Nat.le_mul_self (r*m)
+private theorem square_le_four (n : ℕ) : (n+1)^2 ≤ 4^n := by
+  induction n with
+  | zero => norm_num
+  | succ n ih =>
+    calc
+      (n+1+1)^2 ≤ (2*(n+1))^2 := Nat.pow_le_pow_left (by omega) _
+      _ = 4*(n+1)^2 := by ring
+      _ ≤ 4*4^n := Nat.mul_le_mul_left _ ih
+      _ = 4^(n+1) := by rw [pow_succ 4 n, mul_comm]
+
+private theorem cut_le (m r : ℕ) : cut m r≤(4^(N m r))^2 := by
+  refine le_trans ?_ (Nat.pow_le_pow_left (square_le_four (N m r)) 2)
+  have hs := (Nat.le_mul_self (r*m)).trans (Nat.le_mul_self (r*m*(r*m)))
   simp only [cut,LightWeightedGlobalPrefixSetup.T,N,fixedLength]
-  nlinarith
+  nlinarith only [hs, Nat.zero_le (r*m), Nat.zero_le (r*m*(r*m)), Nat.zero_le ((r*m)^3)]
+
 private theorem source_rank_le (m r : ℕ) : r*alphaRank m≤2*N m r := by
   simp [alphaRank,fixedAlpha,N,fixedLength]
   ring_nf
@@ -76,7 +88,7 @@ theorem scalar_le (m p F r count B D : ℕ)
     all_goals first
       | exact hr.trans hD2 | exact hp.trans hB2 | exact hw.trans hB2 | exact hF.trans hB2
       | exact hmod.trans hB2 | exact hnb.trans hB2 | exact h2N.trans hD2
-      | exact (cut_le m r).trans (Nat.pow_le_pow_left (by omega : N m r+1≤B+D+1) 2)
+      | exact (cut_le m r).trans (Nat.pow_le_pow_left (by omega : 4^(N m r)≤B+D+1) 2)
       | exact ((source_rank_le m r).trans h2N).trans hD2
       | exact hfactor.trans hB2 | exact hgroup.trans hB2 | exact hstride | exact htail
       | exact hfour.trans hB2 | exact Nat.zero_le _ | nlinarith only [hT]

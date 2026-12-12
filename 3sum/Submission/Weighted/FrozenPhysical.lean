@@ -2,7 +2,7 @@
 /-
 Adapted from c0ldzy17/Joshua Wharton, proof-factory/3sum-bound,
 commit 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
-Local change: cache digit costs (0,1369,2740); ordinary algebraic rank unchanged.
+Local change: cache digit costs (0,1705524319087108937388754,3413539902549447179746664); ordinary algebraic rank unchanged.
 -/
 import Submission.Weighted.FrozenMain
 import Submission.ThreeSum.TernaryConvolution
@@ -17,15 +17,15 @@ set_option maxRecDepth 24000
 
 variable {lim : Limits} {P : Program}
 
-theorem cacheCost_le_linear {N : ℕ} (R : TritWord N) : cacheCost R≤2740*N := by
+theorem cacheCost_le_linear {N : ℕ} (R : TritWord N) : cacheCost R≤3413539902549447179746664*N := by
   calc
-    cacheCost R≤∑ i : Fin N, 2740 := by
+    cacheCost R≤∑ i : Fin N, 3413539902549447179746664 := by
       unfold WeightedFrozenQueryCost.cacheCost WeightedCache.cost
       apply Finset.sum_le_sum
       intro i _
       generalize R i=d
       fin_cases d <;> norm_num [WeightedFrozenQueryCost.c]
-    _=2740*N := by simp; omega
+    _=3413539902549447179746664*N := by simp; omega
 
 /-- Every leaf is instantiated by the checked physical binary search and load.
 There is no supplied value-evaluation oracle in this statement. -/
@@ -47,7 +47,7 @@ theorem meets {N pMain pLookup pSearch pDigit pZero pErase : ℕ}
     (hword : ((bankCount+nearCount+2^(2*N+1)+16 : ℕ) : ℤ)≤lim.word)
     (hNword : 2*(N : ℤ)+3≤lim.word)
     (hcutWord : (T : ℤ)+1≤lim.word)
-    (hcostWord : ((2740*N+3000 : ℕ) : ℤ)≤lim.word)
+    (hcostWord : ((3413539902549447179746664*N+3413539902549447179746924 : ℕ) : ℤ)≤lim.word)
     (hvalueWord : 4*((4^N : ℕ) : ℤ)*(U : ℤ)+3≤lim.word)
     (hpowers : Powers μ powers (2*N)) (hL : L≤2*N)
     (hbankSmall : bankCount<2^L) (hnearSmall : nearCount<2^L)

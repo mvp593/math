@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Modified for the 1.920279408184742846885400872459526381 bound. See the third-party attribution in README.md.
+-- Modified for the 1.920279408184742852448318176341826334 bound. See the third-party attribution in README.md.
 /-
 Adapted from proof-factory/3sum-bound, commit
 8af82141280754b0c46d3dacb926426265da6f99. Apache-2.0.
@@ -24,7 +24,7 @@ def nativeRate (K m : ℕ) : ℝ := Real.log (nativePrime K m : ℝ)/((fixedLeng
 theorem denominator_atTop :
     Tendsto (fun m : ℕ => (fixedLength m : ℝ)*Real.log 2) atTop atTop := by
   have h := (tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop
-    (mul_pos (by norm_num : (0 : ℝ) < 300000000000000000) log_two_pos)
+    (mul_pos (by norm_num : (0 : ℝ) < 600000000000000000000) log_two_pos)
   convert h using 1
   funext m
   simp only [fixedLength,Nat.cast_mul]
@@ -159,7 +159,7 @@ theorem incidence_charge_tendsto {K : ℕ} (hK : 0 < K) :
   · rfl
   · field_simp [Hpi_pos.ne'] <;> ring
 
-def softCertificate : ℝ := 1920279408184742846885400872459526376/1000000000000000000000000000000000000
+def softCertificate : ℝ := 1920279408184742288403791585557320196/1000000000000000000000000000000000000
 def GoodBlock (K m : ℕ) : Prop := 0 < m ∧ bankCharge K m<softCertificate ∧
   queryCharge K m<softCertificate ∧ endpointCharge K m<softCertificate ∧
   histogramCharge K m<softCertificate ∧ incidenceCharge K m<softCertificate
@@ -186,7 +186,7 @@ theorem goodBlock_eventually {K : ℕ} (hK : 10000000000000000000000000000000000
     (incidence_charge_tendsto hk).eventually (gt_mem_nhds hi)] with m hm hB hQ hA hP hI
   exact ⟨hm,hB,hQ,hA,hP,hI⟩
 
-theorem soft_certificate_margin : targetExponent-softCertificate=(178153114599127540473624/1000000000000000000000000000000000000 : ℝ) := by
+theorem soft_certificate_margin : targetExponent-softCertificate=(11596208414442679804/1000000000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent,softCertificate]
 
 end ThreeSum.WeightedGlobalOversizeRates

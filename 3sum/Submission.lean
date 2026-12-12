@@ -1,4 +1,12 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see UPSTREAM.md.
+Modified for the new 3SUM exponent by changing the weighted-cache parameters,
+scaling the integer weights and block lengths, and adapting the runtime proof.
+Based on mvp593/math at bca770d235e891cfa4f7e40911107f7daeb7d502,
+Wang Jiong-han's weighted cache and interval tools, the ternary construction
+of c0ldzy17 and floration, and work by Joshua Wharton and Hrishik Sai Bojnal.
+The original benchmark is by Anthropic, based on Alman and Vassilevska Williams.
+-/
 import Submission.Weighted.Global.TernaryFinalSolver
 
 namespace ThreeSum
@@ -6,7 +14,7 @@ open Light WeightedGlobalConcreteProfile
 
 /-- Any positive rational slack over the internal runtime exponent suffices. -/
 theorem weighted_solved_above_internal (r : ℚ)
-    (hr : (1920279408184742846885400872459526380 / 1000000000000000000000000000000000000 : ℚ) < r) :
+    (hr : (1920279408184742288403791585557320200 / 1000000000000000000000000000000000000 : ℚ) < r) :
     EndStatement.ThreeSum.SolvedInTime r := by
   have hr0 : 0 ≤ r := le_trans (by norm_num) hr.le
   apply TernaryEndBridge.endStatement_of_solvers hr0
@@ -24,7 +32,7 @@ end ThreeSum
 namespace Race
 
 theorem bound :
-    EndStatement.ThreeSum.SolvedInTime (1920279408184742846885400872459526381 / 1000000000000000000000000000000000000 : ℚ) :=
+    EndStatement.ThreeSum.SolvedInTime (1920279408184742288403791585557320201 / 1000000000000000000000000000000000000 : ℚ) :=
   ThreeSum.weighted_solved_above_internal _ (by norm_num)
 
 end Race

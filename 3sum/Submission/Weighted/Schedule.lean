@@ -9,15 +9,15 @@ These statements certify the actual natural cutoffs, including crossing slack.
 namespace ThreeSum.WeightedSchedule
 open TernaryJointType WeightedBankEnumeration
 
-def fixedLength (m : ℕ) : ℕ := 300000000000000000*m
+def fixedLength (m : ℕ) : ℕ := 600000000000000000000*m
 def fixedPi (m : ℕ) : DigitType :=
-  ![243616779619168063*m,47595325579390802*m,8787894801441135*m]
+  ![487233544661782305594*m,95190656671361034048*m,17575798666856660358*m]
 def fixedAlpha (m : ℕ) : DigitType :=
-  ![270343740676010509*m,26726961056842446*m,2929298267147045*m]
-def sourceRank (m : ℕ) : ℕ := 32585557591136536*m
-def bankCut (m : ℕ) : ℕ := 83713594770759770688*m
-def dropBudget (m : ℕ) : ℕ := 5523237703374947150*m
-def treeBudget (m : ℕ) : ℕ := dropBudget m+2739
+  ![540687472553081709404*m,53453927891299403810*m,5858599555618886786*m]
+def sourceRank (m : ℕ) : ℕ := 65171127002537177382*m
+def bankCut (m : ℕ) : ℕ := 208583773991487092477036400000000000000000000*m
+def dropBudget (m : ℕ) : ℕ := 13761895979881286928588753757614465937841904*m
+def treeBudget (m : ℕ) : ℕ := dropBudget m+3413539902549447179746663
 
 theorem fixedPi_total (m : ℕ) : ∑ d : Fin 3, fixedPi m d = fixedLength m := by
   simp [Fin.sum_univ_three,fixedPi,fixedLength]; omega
@@ -34,7 +34,7 @@ theorem marginal_schedule (m : ℕ) :
   simp [fixedPi,fixedAlpha]; omega
 
 theorem cacheCost_counts {N : ℕ} (Q : TritWord N) :
-    cacheCost Q=1369*digitCount Q 1+2740*digitCount Q 2 := by
+    cacheCost Q=1705524319087108937388754*digitCount Q 1+3413539902549447179746664*digitCount Q 2 := by
   unfold cacheCost WeightedCache.cost digitCount
   rw [Finset.mul_sum,Finset.mul_sum,←Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -75,10 +75,10 @@ theorem query_outside {m : ℕ} {Q : TritWord (fixedLength m)}
   rw [output_cost hQ]; unfold dropBudget; omega
 
 theorem query_boundary {m : ℕ} {Q : TritWord (fixedLength m)}
-    (hQ : HasType Q (fixedPi m)) : cacheCost Q+2739-bankCut m=treeBudget m := by
+    (hQ : HasType Q (fixedPi m)) : cacheCost Q+3413539902549447179746663-bankCut m=treeBudget m := by
   rw [output_cost hQ]; unfold treeBudget; omega
 
-theorem base_layer_covered (m : ℕ) : 2740*sourceRank m≤2*bankCut m := by
+theorem base_layer_covered (m : ℕ) : 3413539902549447179746664*sourceRank m≤2*bankCut m := by
   unfold sourceRank bankCut; omega
 
 theorem source_rank_bounded (m : ℕ) : sourceRank m≤2*fixedLength m := by

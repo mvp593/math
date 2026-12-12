@@ -33,7 +33,7 @@ theorem wanted_factor_bound {K k b m F : ℕ} (hK : 0<K)
     (outputCap K k m F:ℝ)≤(nativeFactor K k b m:ℝ)*((nativePrime K m:ℝ)/(partitionCap m:ℝ)):=by
   let P:=nativePrime K m
   let τ:=threshold K k m
-  let loss:=WeightedGlobalPartitionCount.partitionLoss (23797662789695401*m) (2929298267147045*m)
+  let loss:=WeightedGlobalPartitionCount.partitionLoss (47595328335680517024*m) (5858599555618886786*m)
   have hcap:=WeightedGlobalGoodOutputCatalog.cap_real_le_native (m:=m) (p:=P) τ
     (WeightedGlobalCoverCapParameters.rawThreshold_pos _ _ _) (nativePrime_base_lower hK m)
   have hbase : 2*loss*F*τ≤nativeFactor K k b m:=by
@@ -178,7 +178,7 @@ theorem volumeConstant_nonneg (K k c d m : ℕ) : 0≤volumeConstant K k c d m:=
   unfold volumeConstant
   refine mul_nonneg (Nat.cast_nonneg _) ?_
   exact add_nonneg (add_nonneg (add_nonneg (Real.exp_pos _).le (Real.exp_pos _).le) (Real.exp_pos _).le)
-    (div_nonneg (Real.exp_pos _).le (pow_pos WeightedGlobalParameters.gibbs_parameters.2.2.1 2739).le)
+    (div_nonneg (Real.exp_pos _).le (pow_pos WeightedGlobalParameters.gibbs_parameters.2.2.1 3413539902549447179746663).le)
 
 theorem scoreConstant_nonneg (K k c d m F D E κ : ℕ) : 0≤scoreConstant K k c d m F D E κ:=
   mul_nonneg (Nat.cast_nonneg _) (volumeConstant_nonneg _ _ _ _ _)

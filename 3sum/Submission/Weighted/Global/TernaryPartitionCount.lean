@@ -269,26 +269,26 @@ open WeightedGlobalLocalParameters
 
 theorem fixed_edge_mass_lower (m : ℕ) :
     (vertices (fixedLength m) (fixedPi m)).card*(2^(fixedPi m 1)*3^(fixedPi m 2)) ≤
-    partitionLoss (23797662789695401*m) (2929298267147045*m)*
+    partitionLoss (47595328335680517024*m) (5858599555618886786*m)*
       Fintype.card (LocalEdge (fixedLength m) (fixedAlpha m) (fixedPi m)) := by
-  have h := edge_mass_lower (243616779619168063*m) (23797662789695401*m) (2929298267147045*m)
-  have hL : 243616779619168063*m+2*(23797662789695401*m)+3*(2929298267147045*m) = fixedLength m := by
+  have h := edge_mass_lower (487233544661782305594*m) (47595328335680517024*m) (5858599555618886786*m)
+  have hL : 487233544661782305594*m+2*(47595328335680517024*m)+3*(5858599555618886786*m) = fixedLength m := by
     simp [fixedLength]; omega
-  have hα : alphaType (243616779619168063*m) (23797662789695401*m) (2929298267147045*m) = fixedAlpha m := by
+  have hα : alphaType (487233544661782305594*m) (47595328335680517024*m) (5858599555618886786*m) = fixedAlpha m := by
     funext d
     fin_cases d <;> simp [alphaType,fixedAlpha] <;> omega
-  have hπ : piType (243616779619168063*m) (23797662789695401*m) (2929298267147045*m) = fixedPi m := by
+  have hπ : piType (487233544661782305594*m) (47595328335680517024*m) (5858599555618886786*m) = fixedPi m := by
     funext d
     fin_cases d <;> simp [piType,fixedPi] <;> omega
-  have h1 : 2*(23797662789695401*m) = fixedPi m 1 := by simp [fixedPi]; omega
-  have h2 : 3*(2929298267147045*m) = fixedPi m 2 := by simp [fixedPi]; omega
+  have h1 : 2*(47595328335680517024*m) = fixedPi m 1 := by simp [fixedPi]; omega
+  have h2 : 3*(5858599555618886786*m) = fixedPi m 2 := by simp [fixedPi]; omega
   rw [hL,hα,hπ,h1,h2] at h
   exact h
 
 theorem fixed_prime_sq_le_poly_edges (m p : ℕ)
     (hP : p^2 ≤ 16*(vertices (fixedLength m) (fixedPi m)).card*
       (2^(fixedPi m 1)*3^(fixedPi m 2))) :
-    p^2 ≤ 16*partitionLoss (23797662789695401*m) (2929298267147045*m)*
+    p^2 ≤ 16*partitionLoss (47595328335680517024*m) (5858599555618886786*m)*
       Fintype.card (LocalEdge (fixedLength m) (fixedAlpha m) (fixedPi m)) := by
   exact hP.trans (by simpa [Nat.mul_assoc] using Nat.mul_le_mul_left 16 (fixed_edge_mass_lower m))
 

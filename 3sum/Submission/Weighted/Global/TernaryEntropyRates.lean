@@ -62,14 +62,14 @@ theorem typeCount_bits_tendsto {N r1 r2 : ℕ} (hN : 0 < N)
     · exact_mod_cast (Nat.choose_pos (Nat.mul_le_mul_right m (show r1 ≤ N-r2 by omega))).ne'
   · rfl
 
-theorem output_splitBits : splitBits 300000000000000000 47595325579390802 8787894801441135 = WeightedGlobalParameters.Hpi := by
+theorem output_splitBits : splitBits 600000000000000000000 95190656671361034048 17575798666856660358 = WeightedGlobalParameters.Hpi := by
   have h := entropy_split WeightedGlobalParameters.pi_positive.1 WeightedGlobalParameters.pi_positive.2.1
     WeightedGlobalParameters.pi_positive.2.2 WeightedGlobalParameters.pi_total
   unfold splitBits ThreeSum.Parameters.entropy WeightedGlobalParameters.Hpi WeightedCacheParameters.Hn
   norm_num [WeightedCacheParameters.pi0,WeightedCacheParameters.pi1,WeightedCacheParameters.pi2,WeightedGlobalParameters.pi0,WeightedGlobalParameters.pi1,WeightedGlobalParameters.pi2] at h ⊢
   linear_combination h / Real.log 2
 
-theorem endpoint_splitBits : splitBits 300000000000000000 26726961056842446 2929298267147045 = WeightedGlobalParameters.Halpha := by
+theorem endpoint_splitBits : splitBits 600000000000000000000 53453927891299403810 5858599555618886786 = WeightedGlobalParameters.Halpha := by
   have h := entropy_split WeightedGlobalParameters.alpha_positive.1 WeightedGlobalParameters.alpha_positive.2.1
     WeightedGlobalParameters.alpha_positive.2.2 WeightedGlobalParameters.alpha_total
   unfold splitBits ThreeSum.Parameters.entropy WeightedGlobalParameters.Halpha WeightedCacheParameters.An
@@ -77,17 +77,17 @@ theorem endpoint_splitBits : splitBits 300000000000000000 26726961056842446 2929
   linear_combination h / Real.log 2
 
 theorem output_formula_rate :
-    Tendsto (fun m : ℕ => Real.log (typeCount 300000000000000000 47595325579390802 8787894801441135 m : ℝ)/
-      (((300000000000000000*m : ℕ) : ℝ)*Real.log 2)) atTop (𝓝 WeightedGlobalParameters.Hpi) := by
+    Tendsto (fun m : ℕ => Real.log (typeCount 600000000000000000000 95190656671361034048 17575798666856660358 m : ℝ)/
+      (((600000000000000000000*m : ℕ) : ℝ)*Real.log 2)) atTop (𝓝 WeightedGlobalParameters.Hpi) := by
   simpa only [output_splitBits] using
-    (typeCount_bits_tendsto (N := 300000000000000000) (r1 := 47595325579390802) (r2 := 8787894801441135)
+    (typeCount_bits_tendsto (N := 600000000000000000000) (r1 := 95190656671361034048) (r2 := 17575798666856660358)
       (by decide) (by decide) (by decide))
 
 theorem endpoint_formula_rate :
-    Tendsto (fun m : ℕ => Real.log (typeCount 300000000000000000 26726961056842446 2929298267147045 m : ℝ)/
-      (((300000000000000000*m : ℕ) : ℝ)*Real.log 2)) atTop (𝓝 WeightedGlobalParameters.Halpha) := by
+    Tendsto (fun m : ℕ => Real.log (typeCount 600000000000000000000 53453927891299403810 5858599555618886786 m : ℝ)/
+      (((600000000000000000000*m : ℕ) : ℝ)*Real.log 2)) atTop (𝓝 WeightedGlobalParameters.Halpha) := by
   simpa only [endpoint_splitBits] using
-    (typeCount_bits_tendsto (N := 300000000000000000) (r1 := 26726961056842446) (r2 := 2929298267147045)
+    (typeCount_bits_tendsto (N := 600000000000000000000) (r1 := 53453927891299403810) (r2 := 5858599555618886786)
       (by decide) (by decide) (by decide))
 
 theorem fixedAlpha_total (m : ℕ) : fixedAlpha m 0+fixedAlpha m 1+fixedAlpha m 2=fixedLength m := by
@@ -95,20 +95,20 @@ theorem fixedAlpha_total (m : ℕ) : fixedAlpha m 0+fixedAlpha m 1+fixedAlpha m 
   omega
 
 theorem actual_output_count (m : ℕ) :
-    outputSize m=typeCount 300000000000000000 47595325579390802 8787894801441135 m := by
+    outputSize m=typeCount 600000000000000000000 95190656671361034048 17575798666856660358 m := by
   unfold outputSize
   rw [TernaryTypeCardinality.vertices_card_eq_choose (fixedPi m) (fixedPi_total m)]
-  change (300000000000000000*m).choose (8787894801441135*m)*(300000000000000000*m-8787894801441135*m).choose (47595325579390802*m)=
-    (300000000000000000*m).choose (8787894801441135*m)*((300000000000000000-8787894801441135)*m).choose (47595325579390802*m)
+  change (600000000000000000000*m).choose (17575798666856660358*m)*(600000000000000000000*m-17575798666856660358*m).choose (95190656671361034048*m)=
+    (600000000000000000000*m).choose (17575798666856660358*m)*((600000000000000000000-17575798666856660358)*m).choose (95190656671361034048*m)
   rw [← Nat.sub_mul]
 
 def endpointSize (m : ℕ) : ℕ := (vertices (fixedLength m) (fixedAlpha m)).card
 theorem actual_endpoint_count (m : ℕ) :
-    endpointSize m=typeCount 300000000000000000 26726961056842446 2929298267147045 m := by
+    endpointSize m=typeCount 600000000000000000000 53453927891299403810 5858599555618886786 m := by
   unfold endpointSize
   rw [TernaryTypeCardinality.vertices_card_eq_choose (fixedAlpha m) (fixedAlpha_total m)]
-  change (300000000000000000*m).choose (2929298267147045*m)*(300000000000000000*m-2929298267147045*m).choose (26726961056842446*m)=
-    (300000000000000000*m).choose (2929298267147045*m)*((300000000000000000-2929298267147045)*m).choose (26726961056842446*m)
+  change (600000000000000000000*m).choose (5858599555618886786*m)*(600000000000000000000*m-5858599555618886786*m).choose (53453927891299403810*m)=
+    (600000000000000000000*m).choose (5858599555618886786*m)*((600000000000000000000-5858599555618886786)*m).choose (53453927891299403810*m)
   rw [← Nat.sub_mul]
 
 def outputRate (m : ℕ) : ℝ := Real.log (outputSize m : ℝ)/((fixedLength m : ℝ)*Real.log 2)
@@ -174,7 +174,7 @@ theorem prime_rate_error_tendsto :
       atTop (𝓝 0) := by
   have hn := tendsto_natCast_atTop_atTop (R := ℝ)
   have hinv := hn.inv_tendsto_atTop
-  have h := hinv.const_mul (Real.log 16/(600000000000000000*Real.log 2))
+  have h := hinv.const_mul (Real.log 16/(1200000000000000000000*Real.log 2))
   convert h using 1
   · funext m
     unfold fixedLength
