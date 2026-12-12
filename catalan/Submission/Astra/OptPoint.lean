@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.ColRegions
+import Submission.Astra.OptRegions
 import Submission.Astra.RadWeight
 import Submission.Astra.TriWeight
 import Submission.Astra.PairJoint
@@ -14,7 +14,7 @@ noncomputable section
 
 variable {N p m : ℕ}
 
-def rho : ℝ := 58*costC + Tri.price .med
+def rho : ℝ := 58*Tri.tunedCost + Tri.price .med
 
 def factorCost (N : ℕ) (w : ℝ) (y : Fin m → ℝ) :=
   ∏ j, (N:ℝ) * Real.exp ((w + δc (realCoordinateInv (y j))) * N)
@@ -62,14 +62,14 @@ theorem transfer (b : Band) (hN : 1000 ≤ N) (h : p+m=P.n N) (hp : 40*N ≤ p) 
       (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (phys_nn hs) ha m) (mul_nonneg hf hcost))
 
 set_option maxHeartbeats 1800000 in
-theorem point (ev : Column.Evidence) : Point P nodes Gd (T296+154/1000000) rho := by
-  have h1 : FreeFirstBoundZ P Gd (3/4) δc (T296+154/1000000) (58*costC-157/100) := by
+theorem point (ev : Column.Evidence) : Point P nodes Gd (T296+16781998/100000000000) rho := by
+  have h1 : FreeFirstBoundZ P Gd (3/4) δc (T296+16781998/100000000000) (58*costC-157/100) := by
     rw [T296_tQ]
     have he : 58*costC-157/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.midSigma) := by
       change _ = (58:ℝ)*_
       norm_num [costC,sigmaC,c2Q,Far.midSigma]
     rw [he]; exact Far.firstSheet_mid
-  have h3 : FreeLargeBoundZ P Gd (3/4) δc (T296+154/1000000) (58*costC-157/100) alpha296 := by
+  have h3 : FreeLargeBoundZ P Gd (3/4) δc (T296+16781998/100000000000) (58*costC-157/100) alpha296 := by
     rw [T296_tQ]
     have he : 58*costC-157/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.midSigma) := by
       change _ = (58:ℝ)*_
@@ -78,9 +78,9 @@ theorem point (ev : Column.Evidence) : Point P nodes Gd (T296+154/1000000) rho :
   have he : 58*costC-265/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.sig) := by
     change _ = (58:ℝ)*_
     norm_num [costC,sigmaC,c2Q,Far.sig]
-  have h4 : Far.First P Gd (3/4) δc (T296+154/1000000) (58*costC-265/100) := by
+  have h4 : Far.First P Gd (3/4) δc (T296+16781998/100000000000) (58*costC-265/100) := by
     rw [T296_tQ,he]; exact Far.firstSheet
-  have h5 : FreeLargeBoundZ P Gd (3/4) δc (T296+154/1000000) (58*costC-265/100) (1/5) := by
+  have h5 : FreeLargeBoundZ P Gd (3/4) δc (T296+16781998/100000000000) (58*costC-265/100) (1/5) := by
     rw [T296_tQ,he]; exact Far.largeSheet
   refine of_three_regions P dc58.admissible δc nodes Gd (_root_.CatalanMeasure.Signed.NodeSub nodes)
     (fun _ _ _ a ha h => ⟨a,ha,h⟩) h1 (Tri.unshifted ev _) (fun i => Tri.sheet ev (some i)) h3 h4 h5 ?_
@@ -110,12 +110,13 @@ theorem point (ev : Column.Evidence) : Point P nodes Gd (T296+154/1000000) rho :
       Tri.wt Tri.wt_pos Tri.wt_prod ?_
     intro j i; rw [hcoord]
     exact hmoment ι p m hpm hm s hs hav a j i
-  have hfar : 58*costC-265/100 ≤ rho-farCharge := by norm_num [rho,farCharge,Tri.price,Tri.rate]; linarith
-  have hnear : 58*costC-58/100 ≤ rho-price near := by norm_num [rho,price,rate,Tri.price,Tri.rate]; linarith
-  have hmed : 58*costC-11/100 ≤ rho-Tri.price .low := by norm_num [rho,Tri.price,Tri.rate]; linarith
-  have hmid : 58*costC-157/100 ≤ rho-middleCharge := by norm_num [rho,middleCharge,Tri.price,Tri.rate]; linarith
-  have hbridge : 58*costC-157/100 ≤ rho-price bridge := by norm_num [rho,price,rate,Tri.price,Tri.rate]; linarith
-  have hn' : 58*costC ≤ rho-Tri.price .med := by unfold rho; linarith
+  have budget : costC ≤ Tri.tunedCost := by norm_num [costC,sigmaC,Tri.tunedCost]
+  have hfar : 58*costC-265/100 ≤ rho-farCharge := by norm_num [rho,costC,sigmaC,Tri.tunedCost,farCharge,Tri.price,Tri.rate] <;> linarith
+  have hnear : 58*Tri.tunedCost-58/100 ≤ rho-price near := by norm_num [rho,price,rate,Tri.price,Tri.rate]; linarith
+  have hmed : 58*Tri.tunedCost-11/100 ≤ rho-Tri.price .low := by norm_num [rho,Tri.price,Tri.rate]; linarith
+  have hmid : 58*costC-157/100 ≤ rho-middleCharge := by norm_num [rho,costC,sigmaC,Tri.tunedCost,middleCharge,Tri.price,Tri.rate] <;> linarith
+  have hbridge : 58*costC-157/100 ≤ rho-price bridge := by norm_num [rho,costC,sigmaC,Tri.tunedCost,price,rate,Tri.price,Tri.rate] <;> linarith
+  have hn' : 58*Tri.tunedCost ≤ rho-Tri.price .med := by unfold rho; linarith
   have hmL : (m:ℝ) ≤ alpha296 * P.n N ↔ (m:ℝ) ≤ 5916/1000*N := by
     change (m:ℝ) ≤ 51/500*((58*N:ℕ):ℝ) ↔ _
     push_cast; constructor <;> intro h <;> linarith

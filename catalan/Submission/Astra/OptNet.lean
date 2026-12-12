@@ -1,8 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.ColLow
-import Submission.Astra.ColCell
-import Submission.Astra.ColBare
-import Submission.Astra.ColGlue
+import Submission.Astra.OptLow
+import Submission.Astra.OptCell
+import Submission.Astra.OptBare
+import Submission.Astra.OptGlue
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs

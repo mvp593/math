@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.ColPoint
+import Submission.Astra.OptPoint
 import Submission.Astra.ColChecks
 import Submission.Astra.ColEq
 

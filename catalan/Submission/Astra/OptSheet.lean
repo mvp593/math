@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
-import Submission.Astra.ColNet
+import Submission.Astra.OptNet
 namespace Astra.Tri
 open Set Filter CatalanMeasure.GenD.Signed.RouteI.TerminalC CatalanMeasure.GenD.Signed.RouteI.T4Instance
   CatalanMeasure.GenD.Signed.RouteI.T4LeafDefs
@@ -141,9 +141,9 @@ def Cheap (ι : Option Mode) (P : Parameters) (G : ℝ → Prop)
           Real.exp (((P.n0 : ℝ) * N) ^ 2 * (-target + Real.log 2 / 2 + ε) + c * N * m -
             N * ∑ j, δ (realCoordinateInv (y j)))
 
-theorem sheet (ev : Column.Evidence) (ι : Option Mode) : Cheap ι P58 Gd (3/4) δc (T296+154/1000000) (58*costC-(gain ι:ℝ)) alpha296 := by
-  rw [T296_tQ, show 58*costC-(gain ι:ℝ) = 58 * ((c2Q : ℝ) + (lit ι).σ) by
-    rcases ι with _|(_|_) <;> norm_num [costC,sigmaC,c2Q,lit,gain,saving]]
+theorem sheet (ev : Column.Evidence) (ι : Option Mode) : Cheap ι P58 Gd (3/4) δc (T296+16781998/100000000000) (58*tunedCost-(gain ι:ℝ)) alpha296 := by
+  rw [T296_tQ, show 58*tunedCost-(gain ι:ℝ) = 58 * ((c2Q : ℝ) + (lit ι).σ) by
+    rcases ι with _|(_|_) <;> norm_num [tunedCost,c2Q,lit,gain,saving]]
   have hlow : Low ι (Allowed ι) := low_all ι (fun _ _ _ _ _ _ h => h.1)
   have h := selectedFree_of_lowOrPick (Shape58.adm (P := P58)) (by norm_num : (0:ℝ) ≤ 3/4) hlow (cmp_all ev ι)
   intro ε hε
@@ -154,10 +154,10 @@ theorem sheet (ev : Column.Evidence) (ι : Option Mode) : Cheap ι P58 Gd (3/4) 
     (div_le_iff₀ hN').mpr hm⟩,hg⟩ hs hzi hsi hcase
 
 theorem unshifted (ev : Column.Evidence) (Nd : ∀ (N m : ℕ), (Fin m → ℝ) → Prop) :
-    FreeNearBoundZ P58 Gd Nd (3/4) δc (T296+154/1000000) (58*costC) alpha296 := by
+    FreeNearBoundZ P58 Gd Nd (3/4) δc (T296+16781998/100000000000) (58*tunedCost) alpha296 := by
   intro ε hε
   have hh := sheet ev none ε hε
-  rw [show 58*costC-(gain none:ℝ) = 58*costC by norm_num [gain]] at hh
+  rw [show 58*tunedCost-(gain none:ℝ) = 58*tunedCost by norm_num [gain]] at hh
   filter_upwards [hh] with N h p m hpm x y s hm hx hx0 hy hy0 hyG _ hs hzi hsi hcase
   exact h p m hpm x y s hm hx hx0 hy hy0 hyG trivial hs hzi hsi hcase
 
