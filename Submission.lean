@@ -2,7 +2,7 @@
 import Submission.CatalanStatement
 import Submission.CatalanMeasure.GenD.Signed.RouteI.MeasureImproved
 import Submission.Astra.Decay
-import Submission.Astra.RadPoint
+import Submission.Astra.MomentPoint
 
 namespace Astra.Rad
 open Filter CatalanMeasure.GenD CatalanMeasure.GenD.D58 CatalanMeasure.GenD.Signed
@@ -10,12 +10,12 @@ open Filter CatalanMeasure.GenD CatalanMeasure.GenD.D58 CatalanMeasure.GenD.Sign
   CatalanMeasure.GenD.Signed.RouteI TerminalC IntervalNodesData Measure270
 noncomputable section
 
-def exponent : ℚ := 26299 / 100
+def exponent : ℚ := 6567 / 25
 
 theorem payment : PayW' (3/5) (dc58.d0 : ℝ) rho MeasureImproved.decay
     ((exponent:ℝ)/rho) MeasureImproved.primeError (exponent:ℝ) := by
   apply Signed.Generic.payB' dc58 (3/5) rho MeasureImproved.decay MeasureImproved.primeError (exponent:ℝ)
-  all_goals norm_num [rho, costC, sigmaC, price, rate, MeasureImproved.decay,
+  all_goals norm_num [rho, costC, sigmaC, Mom.price, Mom.rate, MeasureImproved.decay,
     MeasureImproved.primeError, exponent, dc58_d0]
 
 theorem measure : ∀ᶠ b : ℕ in atTop, ∀ a : ℤ, (b:ℝ)^(-(exponent:ℝ)) <
@@ -42,14 +42,14 @@ end
 end Astra.Rad
 open BigOSpeedrun.Catalan
 
-theorem Race.bound : BigOSpeedrun.Catalan.Bound ((26299 : ℚ) / 100) := by
+theorem Race.bound : BigOSpeedrun.Catalan.Bound ((6567 : ℚ) / 25) := by
   refine ⟨by norm_num, ?_⟩
-  have h : Endpoint BigOSpeedrun.Catalan.constant (26299 / 100 : ℝ) := by
+  have h : Endpoint BigOSpeedrun.Catalan.constant (6567 / 25 : ℝ) := by
     simpa [Endpoint, BigOSpeedrun.Catalan.constant,Astra.Rad.exponent] using Astra.Rad.measure
   intro s hs
   filter_upwards [h, Filter.eventually_ge_atTop 1] with b hb hb1 a
   have h1 : (1 : ℝ) ≤ b := by exact_mod_cast hb1
-  have hs' : (26299 / 100 : ℝ) ≤ s := by push_cast at hs; linarith
+  have hs' : (6567 / 25 : ℝ) ≤ s := by push_cast at hs; linarith
   exact lt_of_le_of_lt (Real.rpow_le_rpow_of_exponent_le h1 (by linarith)) (hb a)
 
 #print axioms Astra.Rad.measure
