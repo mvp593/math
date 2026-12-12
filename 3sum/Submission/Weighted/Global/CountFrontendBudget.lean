@@ -381,9 +381,9 @@ theorem all_prefix_time_bound {K k m b C A degree : ℕ}
   change _≤((A : ℝ)*D*(C : ℝ)^3)*R^(degree+4)*E
   exact htotal.trans_eq (by rw [pow_add]; ring)
 
-def frontendExponent : ℝ :=1920279408184742288403791585557320198/1000000000000000000000000000000000000
+def frontendExponent : ℝ :=1920279408184742288379071690332879328/1000000000000000000000000000000000000
 
-theorem frontend_margin : targetExponent-frontendExponent=(11596208414442679802/1000000000000000000000000000000000000 : ℝ) := by
+theorem frontend_margin : targetExponent-frontendExponent=(11620928309667120672/1000000000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent,frontendExponent]
 
 theorem principal_exponent_lt {K m : ℕ} (hK : 10000000000000000000000000000000000000≤K) (c d : ℕ)

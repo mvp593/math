@@ -67,7 +67,7 @@ def a2 : ℚ := p2/3
 def r : ℚ := 1.51660989653389764565
 def cost1 : ℚ := 1.705524319087108937388754
 def cost2 : ℚ := 3.413539902549447179746664
-def cut : ℚ := 0.347639623319145154128394
+def cut : ℚ := 0.347639623319145154132995
 def meanCost : ℚ := p1*cost1+p2*cost2
 def target : ℚ := 1.92027940818474230
 
@@ -194,14 +194,14 @@ theorem bounds_D : (7107510307164079670249 / 50000000000000000000000 : ℝ) ≤ 
   constructor
   · simpa only [Rat.cast_div, Rat.cast_ofNat] using (lt_enclosed (7107510307164079670249/50000000000000000000000) dBox (by decide +kernel)).le
   · simpa only [Rat.cast_div, Rat.cast_ofNat] using (enclosed_lt dBox (1776877576791019917563/12500000000000000000000) (by decide +kernel)).le
-theorem bounds_B : (13551392576794921772249 / 25000000000000000000000 : ℝ) ≤ B ∧ B ≤ (27102785153589843544501 / 50000000000000000000000 : ℝ) := by
+theorem bounds_B : (542055703071796870894561 / 1000000000000000000000000 : ℝ) ≤ B ∧ B ≤ (542055703071796870894621 / 1000000000000000000000000 : ℝ) := by
   constructor
-  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (lt_enclosed (13551392576794921772249/25000000000000000000000) bBox (by decide +kernel)).le
-  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (enclosed_lt bBox (27102785153589843544501/50000000000000000000000) (by decide +kernel)).le
-theorem bounds_Qtail : (2428580315443018700149 / 50000000000000000000000 : ℝ) ≤ Qtail ∧ Qtail ≤ (303572539430377337519 / 6250000000000000000000 : ℝ) := by
+  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (lt_enclosed (542055703071796870894561/1000000000000000000000000) bBox (by decide +kernel)).le
+  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (enclosed_lt bBox (542055703071796870894621/1000000000000000000000000) (by decide +kernel)).le
+theorem bounds_Qtail : (971432126177207479920041557320950738647287 / 20000000000000000000000000000000000000000000 : ℝ) ≤ Qtail ∧ Qtail ≤ (971432126177207479921241557320950738647287 / 20000000000000000000000000000000000000000000 : ℝ) := by
   constructor
-  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (lt_enclosed (2428580315443018700149/50000000000000000000000) qBox (by decide +kernel)).le
-  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (enclosed_lt qBox (303572539430377337519/6250000000000000000000) (by decide +kernel)).le
+  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (lt_enclosed (971432126177207479920041557320950738647287/20000000000000000000000000000000000000000000) qBox (by decide +kernel)).le
+  · simpa only [Rat.cast_div, Rat.cast_ofNat] using (enclosed_lt qBox (971432126177207479921241557320950738647287/20000000000000000000000000000000000000000000) (by decide +kernel)).le
 end ThreeSumCertificate
 
 namespace WeightedCacheParameters
@@ -213,9 +213,9 @@ def pi2 : ℝ := (2929299777809443393 / 100000000000000000000 : ℝ)
 def alpha0 : ℝ := (135171868138270427351 / 150000000000000000000 : ℝ)
 def alpha1 : ℝ := (5345392789129940381 / 60000000000000000000 : ℝ)
 def alpha2 : ℝ := (2929299777809443393 / 300000000000000000000 : ℝ)
-def cutSlope : ℝ := (347639623319145154128394 / 1 : ℝ)
-def dropSlope : ℝ := (286706166247526811012265703283634707038373 / 12500000000000000000 : ℝ)
-def deficit : ℝ := (286706166247526811012265703283634707038373 / 21319053988588861717359425000000000000000000 : ℝ)
+def cutSlope : ℝ := (347639623319145154132995 / 1 : ℝ)
+def dropSlope : ℝ := (286706166247526810954753203283634707038373 / 12500000000000000000 : ℝ)
+def deficit : ℝ := (286706166247526810954753203283634707038373 / 21319053988588861717359425000000000000000000 : ℝ)
 def yRoot : ℝ := Real.exp (-1/1000000000000000000000000)
 def zRoot : ℝ := Real.exp (-((ThreeSumCertificate.r : ℚ):ℝ)/1000000000000000000000000)
 theorem root_ranges : 0<yRoot ∧ yRoot<1 ∧ 0<zRoot ∧ zRoot<1 := by
@@ -241,14 +241,14 @@ theorem Bn_eq : Bn = ThreeSumCertificate.B := by
   unfold Bn ThreeSumCertificate.B
   simp only [bankArg,yRoot,Real.log_exp,← Real.exp_nat_mul]
   norm_num [pi0,pi1,pi2,alpha0,alpha1,alpha2,ThreeSumCertificate.p0,ThreeSumCertificate.p1,ThreeSumCertificate.p2,ThreeSumCertificate.a0,ThreeSumCertificate.a1,ThreeSumCertificate.a2, cutSlope, dropSlope, ThreeSumCertificate.r, ThreeSumCertificate.cut, ThreeSumCertificate.meanCost, ThreeSumCertificate.cost1, ThreeSumCertificate.cost2]
-theorem Bn_bounds : (13551392576794921772249 / 25000000000000000000000 : ℝ) ≤ Bn ∧ Bn ≤ (27102785153589843544501 / 50000000000000000000000 : ℝ) := Bn_eq ▸ ThreeSumCertificate.bounds_B
+theorem Bn_bounds : (542055703071796870894561 / 1000000000000000000000000 : ℝ) ≤ Bn ∧ Bn ≤ (542055703071796870894621 / 1000000000000000000000000 : ℝ) := Bn_eq ▸ ThreeSumCertificate.bounds_B
 theorem Qn_eq : Qn = ThreeSumCertificate.Qtail := by
   unfold Qn ThreeSumCertificate.Qtail
   simp only [queryArg1,queryArg2,zRoot,Real.log_exp,← Real.exp_nat_mul]
   norm_num [pi0,pi1,pi2,alpha0,alpha1,alpha2,ThreeSumCertificate.p0,ThreeSumCertificate.p1,ThreeSumCertificate.p2,ThreeSumCertificate.a0,ThreeSumCertificate.a1,ThreeSumCertificate.a2, cutSlope, dropSlope, ThreeSumCertificate.r, ThreeSumCertificate.cut, ThreeSumCertificate.meanCost, ThreeSumCertificate.cost1, ThreeSumCertificate.cost2]
-theorem Qn_bounds : (2428580315443018700149 / 50000000000000000000000 : ℝ) ≤ Qn ∧ Qn ≤ (303572539430377337519 / 6250000000000000000000 : ℝ) := Qn_eq ▸ ThreeSumCertificate.bounds_Qtail
+theorem Qn_bounds : (971432126177207479920041557320950738647287 / 20000000000000000000000000000000000000000000 : ℝ) ≤ Qn ∧ Qn ≤ (971432126177207479921241557320950738647287 / 20000000000000000000000000000000000000000000 : ℝ) := Qn_eq ▸ ThreeSumCertificate.bounds_Qtail
 theorem Hn_pos : 0 < Hn := by linarith [Hn_bounds.1]
-def targetExponent : ℝ := (960139704092371144201895792778660097 / 500000000000000000000000000000000000 : ℝ)
+def targetExponent : ℝ := (480069852046185572094767922583219831 / 250000000000000000000000000000000000 : ℝ)
 theorem numerator_bounds :
     2 * Bn < targetExponent * Hn ∧
     2 * Hn - Gn + 2 * Qn < targetExponent * Hn ∧
