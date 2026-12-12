@@ -26,7 +26,7 @@ set_option maxHeartbeats 10000000
 set_option maxRecDepth 24000
 attribute [local instance] Classical.propDecidable
 
-def exponent : ℝ :=1920279408184742288403791585557320200/1000000000000000000000000000000000000
+def exponent : ℝ :=1920279408184742288379071690332879330/1000000000000000000000000000000000000
 def J (m β κ n : ℕ) :=WeightedGlobalSignedPadding.paddedLength β (n^κ) (radixLength m n)
 
 /-- This function is independent of every source value, color, field

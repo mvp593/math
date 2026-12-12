@@ -13,9 +13,9 @@ def pi2 : ℝ := (2929299777809443393 / 100000000000000000000 : ℝ)
 def alpha0 : ℝ := (135171868138270427351 / 150000000000000000000 : ℝ)
 def alpha1 : ℝ := (5345392789129940381 / 60000000000000000000 : ℝ)
 def alpha2 : ℝ := (2929299777809443393 / 300000000000000000000 : ℝ)
-def deficit : ℝ := (286706166247526811012265703283634707038373 / 21319053988588861717359425000000000000000000 : ℝ)
-def cutSlope : ℝ := (347639623319145154128394 / 1 : ℝ)
-def dropSlope : ℝ := (286706166247526811012265703283634707038373 / 12500000000000000000 : ℝ)
+def deficit : ℝ := (286706166247526810954753203283634707038373 / 21319053988588861717359425000000000000000000 : ℝ)
+def cutSlope : ℝ := (347639623319145154132995 / 1 : ℝ)
+def dropSlope : ℝ := (286706166247526810954753203283634707038373 / 12500000000000000000 : ℝ)
 
 def y : ℝ := WeightedCacheParameters.yRoot
 def z : ℝ := WeightedCacheParameters.zRoot
@@ -29,7 +29,7 @@ def Halpha : ℝ := WeightedCacheParameters.An/Real.log 2
 def partitionEntropy : ℝ := WeightedCacheParameters.Gn/Real.log 2
 def bankEntropy : ℝ := WeightedCacheParameters.Bn/Real.log 2
 def queryEntropy : ℝ := WeightedCacheParameters.Qn/Real.log 2
-def certificateExponent : ℝ := 1920279408184742288403791585557320194/1000000000000000000000000000000000000
+def certificateExponent : ℝ := 1920279408184742288379071690332879324/1000000000000000000000000000000000000
 def targetExponent : ℝ := 19202794081847423/10000000000000000
 theorem log_two_pos : 0<Real.log 2 := Real.log_pos (by norm_num)
 
@@ -246,7 +246,7 @@ theorem all_costs_lt_certificate : ∀ t ∈ costLedger, t < certificateExponent
   · exact h5
   · norm_num [certificateExponent]
 
-theorem certificate_margin : targetExponent - certificateExponent = (11596208414442679806/1000000000000000000000000000000000000 : ℝ) := by
+theorem certificate_margin : targetExponent - certificateExponent = (11620928309667120676/1000000000000000000000000000000000000 : ℝ) := by
   norm_num [targetExponent, certificateExponent]
 theorem certificate_lt_target : certificateExponent < targetExponent := by
   norm_num [targetExponent, certificateExponent]
