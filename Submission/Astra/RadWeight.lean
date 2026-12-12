@@ -30,9 +30,10 @@ theorem num {N p m : ℕ} (b : Band) (h : p+m=P.n N) (s : Fin p → ℝ) (hs : �
       ‖((quadBasis (nodes N) a).map (algebraMap ℝ ℂ)).eval z‖ ≤
         C*N*Real.exp ((N:ℝ)*(pot z-pot (nodes N a)))) (z : ℂ) (hz : ‖z‖ ≤ 1)
     (u : ℝ) (hu : 0 ≤ u) (hf : ‖z-1‖^6 * Real.exp (pot z) * u ≤ (M b:ℝ)*‖z‖^48)
-    (hr : ‖((rev (P.n N) (van s * X^(i:ℕ))).map (algebraMap ℝ ℂ)).eval z‖ ≤ phys s * u ^ N) :
+    (hr : ‖((rev (P.n N) (van s * X^(i:ℕ))).map (algebraMap ℝ ℂ)).eval z‖ ≤ 2*wt i*(phys s * u ^ N)) :
     ‖((numerator N a (van s * X^(i:ℕ))).map (algebraMap ℝ ℂ)).eval z‖ ≤
-      phys s * (C*N*Real.exp ((N:ℝ)*(Real.log (M b)-pot (nodes N a)))) * ‖z‖^(P.b N+P.q N+(P.n N-1)) := by
+      (2*wt i*(phys s * (C*N*Real.exp ((N:ℝ)*(Real.log (M b)-pot (nodes N a)))))) * ‖z‖^(P.b N+P.q N+(P.n N-1)) := by
+  have hw := wt_pos i
   have hp := phys_nn hs
   have hc' := Mpos b
   let B := C*N*Real.exp (-(N:ℝ)*pot (nodes N a))
@@ -59,11 +60,11 @@ theorem num {N p m : ℕ} (b : Band) (h : p+m=P.n N) (s : Fin p → ℝ) (hs : �
   rw [show 6*N=3*N+3*N by omega, pow_add] at hpow2
   calc
     _ ≤ ‖z‖^(9*N+3*N+2*(5*N)) * ‖z-1‖^(3*N) * (B*(Real.exp (pot z))^N) *
-        ‖z-1‖^(3*N) * (phys s * u^N) := by gcongr
-    _ = (phys s*B*‖z‖^(22*N)) * (‖z-1‖^(3*N)*‖z-1‖^(3*N) * (Real.exp (pot z))^N * u^N) := by
+        ‖z-1‖^(3*N) * (2*wt i*(phys s * u^N)) := by gcongr
+    _ = (2*wt i*phys s*B*‖z‖^(22*N)) * (‖z-1‖^(3*N)*‖z-1‖^(3*N) * (Real.exp (pot z))^N * u^N) := by
       rw [show 9*N+3*N+2*(5*N)=22*N by omega]; ring
-    _ ≤ (phys s*B*‖z‖^(22*N)) * ((M b:ℝ)^N * ‖z‖^(48*N)) := by gcongr
-    _ = (phys s*(B*(M b:ℝ)^N)) * ‖z‖^(70*N) := by rw [show 70*N=22*N+48*N by omega, pow_add]; ring
+    _ ≤ (2*wt i*phys s*B*‖z‖^(22*N)) * ((M b:ℝ)^N * ‖z‖^(48*N)) := by gcongr
+    _ = (2*wt i*(phys s*(B*(M b:ℝ)^N))) * ‖z‖^(70*N) := by rw [show 70*N=22*N+48*N by omega, pow_add]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left ht (by positivity)
 
 theorem weights (b : Band) : ∀ᶠ N : ℕ in atTop, ∀ p m, p+m=P.n N → 2*k b*N ≤ p →
@@ -71,18 +72,19 @@ theorem weights (b : Band) : ∀ᶠ N : ℕ in atTop, ∀ p m, p+m=P.n N → 2*k
     ∀ (a : Fin m → Fin (53*N)) (j i : Fin m),
       |(rowCommonFactor P N).eval (nodes N (a j))| *
         ((m:ℝ) * |residual s (nodesW P nodes N a) j i|) ≤
-          phys s * ((N:ℝ) * Real.exp ((price b + δc (nodes N (a j))) * N)) := by
+          wt i * (phys s * ((N:ℝ) * Real.exp ((price b + δc (nodes N (a j))) * N))) := by
   obtain ⟨C,hC,hcard⟩ := quadBasis_tauI_le ivlLo ivlHi ivlLo_lt ivl_disj ivl_lo_ge ivl_hi_le
   let slack := price b - (Real.log (Rad.M b)+8263/250)
   have hslack : 0 < slack := sub_pos.mpr (cap_log b)
-  filter_upwards [eventually_mul_pow_le_exp (58*4*71*C) 2 hslack, eventually_gt_atTop (0:ℕ)]
+  filter_upwards [eventually_mul_pow_le_exp (2*58*4*71*C) 2 hslack, eventually_gt_atTop (0:ℕ)]
     with N hn hN p m h hlow s hs hav av j i
   let a := av j
   let t := nodes N a
   let R := van s * X^(i:ℕ)
   let Q := numerator N a R
   let I := P.b N+P.q N+(P.n N-1)
-  let M := phys s * (C*N*Real.exp ((N:ℝ)*(Real.log (Rad.M b)-pot t)))
+  let M := 2*wt i*(phys s * (C*N*Real.exp ((N:ℝ)*(Real.log (Rad.M b)-pot t))))
+  have hw := wt_pos i
   have hp := phys_nn hs
   have hvalue : residual s (nodesW P nodes N av) j i =
       Keyhole.keyholeFunctional I Q / (rowCommonFactor P N).eval t :=
@@ -99,8 +101,8 @@ theorem weights (b : Band) : ∀ᶠ N : ℕ in atTop, ∀ p m, p+m=P.n N → 2*k
     intro x hl hr
     have hz : ‖(x:ℂ)‖ ≤ 1 := by simpa using hr
     have hz0 : 0 < ‖(x:ℂ)‖ := by simpa using (show 0 < |x| by linarith)
-    have hh := hloc x hz _ (by unfold profile; positivity : 0 ≤ profile (x:ℂ)^58) (line_factor b hl hr)
-      ((rev_prod h s i hz0 hz).trans (by rw [← pow_mul]; exact product_plain h s hs _))
+    have hh := hloc x hz _ (by unfold profile; positivity : 0 ≤ profile (x:ℂ)^58 * (16/15)^58) (line_factor b hl hr)
+      (rev_line h s hs i hz0 hz)
     change ‖(Q.map (algebraMap ℝ ℂ)).eval (x:ℂ)‖ ≤ M*‖(x:ℂ)‖^I at hh
     simpa only [Keyhole.norm_eval_map_real, Complex.norm_real, Real.norm_eq_abs] using hh
   have hb := hkey hcirc hline
@@ -114,7 +116,7 @@ theorem weights (b : Band) : ∀ᶠ N : ℕ in atTop, ∀ p m, p+m=P.n N → 2*k
   have ht := hC0_d N a
   change -pot t ≤ _ at ht
   change |(rowCommonFactor P N).eval t| * ((m:ℝ) * |residual s (nodesW P nodes N av) j i|) ≤
-      phys s * ((N:ℝ)*Real.exp ((price b+δc t)*N))
+      wt i * (phys s * ((N:ℝ)*Real.exp ((price b+δc t)*N)))
   rw [hvalue,abs_div,mul_left_comm]
   by_cases hh : (rowCommonFactor P N).eval t = 0
   · rw [hh,abs_zero,zero_mul,mul_zero]; positivity
@@ -123,10 +125,11 @@ theorem weights (b : Band) : ∀ᶠ N : ℕ in atTop, ∀ p m, p+m=P.n N → 2*k
     _ ≤ (58*N:ℝ) * (4*(71*N)*M) := by
       refine (mul_le_mul hm hb (abs_nonneg _) (by positivity)).trans ?_
       dsimp [M]; gcongr
-    _ = phys s * ((58*4*71*C*(N:ℝ)^2) * (N*Real.exp ((N:ℝ)*(Real.log (Rad.M b)-pot t)))) := by dsimp [M]; ring
-    _ ≤ phys s * (Real.exp (slack*N) * (N*Real.exp ((N:ℝ)*(Real.log (Rad.M b)-pot t)))) := by gcongr
-    _ = phys s * ((N:ℝ)*Real.exp (slack*N+(N:ℝ)*(Real.log (Rad.M b)-pot t))) := by rw [Real.exp_add]; ring
+    _ = wt i * (phys s * ((2*58*4*71*C*(N:ℝ)^2) * (N*Real.exp ((N:ℝ)*(Real.log (Rad.M b)-pot t))))) := by dsimp [M]; ring
+    _ ≤ wt i * (phys s * (Real.exp (slack*N) * (N*Real.exp ((N:ℝ)*(Real.log (Rad.M b)-pot t))))) := by gcongr
+    _ = wt i * (phys s * ((N:ℝ)*Real.exp (slack*N+(N:ℝ)*(Real.log (Rad.M b)-pot t)))) := by rw [Real.exp_add]; ring
     _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_left _ hw.le
       apply mul_le_mul_of_nonneg_left _ hp
       apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
       apply Real.exp_le_exp.mpr

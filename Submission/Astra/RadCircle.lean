@@ -82,7 +82,12 @@ private theorem on_box {z : ℂ} (hz : ‖z‖ = 7/8) (i : ℕ)
     have hm := mul_le_mul_of_nonneg_left hr (show 0 ≤ -2 * (t : ℝ) by nlinarith)
     nlinarith
 
-def field (b : Band) (z : ℂ) := max (((4/7:ℝ)*‖z-1‖)^58) ((val b (‖z-1‖^2))^(k b))
+def field (b : Band) (z : ℂ) := max (((4/7:ℝ)*‖z-1‖)^58) ((mix (val b (‖z-1‖^2)))^29)
+
+theorem mix_mono : Monotone mix := by
+  intro a b h; unfold mix; exact max_le_max h (by linarith)
+
+theorem mix_pos {v : ℝ} (h : 0 < v) : 0 < mix v := lt_of_lt_of_le h (le_max_left _ _)
 
 theorem Mpos (b : Band) : 0 < (M b:ℝ) := by cases b <;> norm_num [M]
 theorem field_nn (b : Band) (z : ℂ) : 0 ≤ field b z := le_trans (by positivity) (le_max_left _ _)
@@ -112,13 +117,15 @@ theorem circle_factor (b : Band) (z : ℂ) (hz : ‖z‖ = 7/8) :
   have he : (vq b (bx i 1):ℝ) = val b (bx i 1:ℝ) := by unfold vq val slope; push_cast; rfl
   have hM := Mpos b
   apply le_of_pow_le_pow_left₀ (n:=4) (by decide) (by positivity)
-  have ha : field b z ^ 4 ≤ max ((16/49*(bx i 1:ℝ))^116) ((vq b (bx i 1):ℝ)^(4*k b)) := by
-    rcases max_choice (((4/7:ℝ)*‖z-1‖)^58) ((val b (‖z-1‖^2))^(k b)) with e|e
+  have ha : field b z ^ 4 ≤ max ((16/49*(bx i 1:ℝ))^116) ((mixQ (vq b (bx i 1)):ℝ)^116) := by
+    rcases max_choice (((4/7:ℝ)*‖z-1‖)^58) ((mix (val b (‖z-1‖^2)))^29) with e|e
     · rw [field,e,← pow_mul,show 58*4=2*116 by decide,pow_mul]
       apply le_max_of_le_left
       exact pow_le_pow_left₀ (sq_nonneg _) (by linarith) _
-    · rw [field,e,he,← pow_mul,mul_comm (k b) 4]
-      exact le_max_of_le_right (pow_le_pow_left₀ hv.le (val_mono b hd) _)
+    · have eq : (mixQ (vq b (bx i 1)):ℝ) = mix (val b (bx i 1:ℝ)) := by
+        unfold mixQ mix; push_cast; rw [he]
+      rw [field,e,eq,← pow_mul]
+      exact le_max_of_le_right (pow_le_pow_left₀ (mix_pos hv).le (mix_mono (val_mono b hd)) 116)
   rw [mul_pow,mul_pow,← Real.exp_nat_mul,← pow_mul,mul_pow,← pow_mul,hz]
   simp only [Nat.cast_ofNat,show 6*4=24 by decide,show 48*4=192 by decide]
   push_cast at hb hc ha
@@ -130,7 +137,7 @@ def lineBox (positive : Bool) (t : ℚ) : ℚ :=
   max ((l-t)^2) ((h-t)^2)
 
 theorem line_factor (b : Band) {x : ℝ} (hx : 7/8 ≤ |x|) (hx1 : |x| ≤ 1) :
-    ‖(x:ℂ)-1‖^6 * Real.exp (ivlL ivlLo ivlHi (x:ℂ)) * profile (x:ℂ)^58 ≤
+    ‖(x:ℂ)-1‖^6 * Real.exp (ivlL ivlLo ivlHi (x:ℂ)) * (profile (x:ℂ)^58 * (16/15)^58) ≤
       (M b:ℝ) * ‖(x:ℂ)‖^48 := by
   let side := decide (0 ≤ x)
   have hil : (if side then (7/8 : ℝ) else -1) ≤ x := by
@@ -157,7 +164,7 @@ theorem line_factor (b : Band) {x : ℝ} (hx : 7/8 ≤ |x|) (hx1 : |x| ≤ 1) :
     cases hs : side <;> simp only [hs, Bool.false_eq_true, ite_true, ite_false, Rat.cast_neg,
       Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at hil hir ⊢ <;> exact ends _ _ hil hir
   have checked (v : Bool) : (lineBox v 1)^12 * (∏ n ∈ range 106, pairBound (lineBox v) n) *
-      max 1 ((16/49*lineBox v 1)^116) ≤ (44500:ℚ)^4 * (7/8 : ℚ)^192 := by
+      max 1 ((16/49*lineBox v 1)^116) * (16/15)^232 ≤ (26450:ℚ)^4 * (7/8 : ℚ)^192 := by
     cases v <;> decide +kernel
   have hb := base_box _ _ bx
   have hc := (Rat.cast_le (K := ℝ)).mpr (checked side)
@@ -171,11 +178,13 @@ theorem line_factor (b : Band) {x : ℝ} (hx : 7/8 ≤ |x|) (hx1 : |x| ≤ 1) :
     · rw [e,← pow_mul,show 58*4=2*116 by decide,pow_mul]
       apply le_max_of_le_right
       exact pow_le_pow_left₀ (sq_nonneg _) (by linarith) _
-  rw [mul_pow,mul_pow,← Real.exp_nat_mul,← pow_mul,mul_pow _ _ 4,← pow_mul ‖(x:ℂ)‖,Complex.norm_real,Real.norm_eq_abs]
-  norm_num only [Nat.cast_ofNat,Nat.reduceMul]
+  rw [← mul_assoc _ (profile _ ^58), mul_pow,mul_pow,mul_pow,← Real.exp_nat_mul,← pow_mul,
+    ← pow_mul (16/15:ℝ),mul_pow _ _ 4,← pow_mul ‖(x:ℂ)‖,Complex.norm_real,Real.norm_eq_abs]
+  simp only [Nat.cast_ofNat,show 6*4=24 by decide,show 48*4=192 by decide,show 58*4=232 by decide]
   push_cast at hb hc ha
-  have hm : (44500:ℝ) ≤ M b := by cases b <;> norm_num [M]
-  refine ((mul_le_mul hb ha (by positivity) (le_trans (by positivity) hb)).trans hc).trans ?_
+  have hm : (26450:ℝ) ≤ M b := by cases b <;> norm_num [M]
+  refine ((mul_le_mul_of_nonneg_right (mul_le_mul hb ha (by positivity) (le_trans (by positivity) hb))
+    (by positivity : 0 ≤ (16/15:ℝ)^232)).trans hc).trans ?_
   gcongr
 end
 end Astra.Rad

@@ -1,11 +1,11 @@
-# Catalan's constant: irrationality measure at most 527/2
+# Catalan's constant: irrationality measure at most 26299/100
 
-`Submission.lean` proves `Race.bound` at the reduced rational `527/2` (263.50).
+`Submission.lean` proves `Race.bound` at the reduced rational `26299/100` (262.99).
 In fact `Astra.Rad.measure` proves the strict endpoint: for all sufficiently
 large positive integers `b` and all integers `a`,
 
 ```
-b^(-527/2) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
+b^(-26299/100) < |G - a/b|,    G = ∑_{j≥0} (-1)^j/(2j+1)^2.
 ```
 
 ## Proof
@@ -19,18 +19,21 @@ pointwise determinant bound is proved under `Submission/Astra/`:
    the annihilator of their weight rows and apply mixed Andréief. In a monic
    basis adapted to the physical nodes the residual determinant carries a
    common polynomial vanishing at all those nodes.
-2. Reverse this polynomial inside the keyhole functional. On the radius
-   7/8 circle use a quadratic norm estimate and AM–GM, with a separate
-   calculation on the two real segments. Integer certificates check 1024
-   cosine cells. A unit-circle estimate covers the other regimes.
-3. Compare the physical product at the nodes `s` with its value at
-   `s+s(1-s)^2/10`. The log gain from the Vandermonde, weights and Cauchy
-   factors compensates for the configurations poorly controlled by the
-   7/8 circle. A separate sheet estimate covers atom fractions at least
-   3/10. Together the cases give the effective cost
-   `rho = 58 * 3.933197 + 33.052 + 10.71 = 271.887426`.
+2. Reverse this polynomial inside the keyhole functional. Retain the
+   different powers of the contour radius in different columns. Scaling
+   the columns by factors whose product is one trades that variation for
+   a uniform gain. Use AM–GM on the physical factors together with the
+   radius contribution. Integer certificates check 1024 cosine cells on
+   the radius 7/8 circle; bound the two real segments separately.
+3. Compare the physical product at nodes `s` with its value at
+   `s+s(1-s)((1-s)/(1+3s/4)+1/20)/10`. The divided difference of the
+   displacement separates into one-variable terms and a rank-one kernel.
+   Its log gain compensates for configurations poorly controlled by the
+   radius 7/8 estimate. A separate sheet estimate saves 3.27 for atom
+   fractions at least 3/10. Together the cases give the effective cost
+   `rho = 58 * 3.933197 + 33.052 + 10.19 = 271.367426`.
 4. Combine the determinant decay and arithmetic estimates with the
-   nonvanishing theorem. The payment inequality holds at `527/2`.
+   nonvanishing theorem. The payment inequality holds at `26299/100`.
 
 ## Reproduction
 

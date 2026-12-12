@@ -6,8 +6,8 @@ open Real Set Finset OAI.InternalCatalan CatalanMeasure.Parametric Astra.Cubic B
 noncomputable section
 variable {p N m : ℕ}
 
-def q (b : Band) : ℝ := (8856-(C b:ℝ))/10000
-def gain : Band → ℝ | near => 23/100 | bridge => 275/100 | middle => 150/100
+def q (b : Band) : ℝ := (8479-(C b:ℝ))/10000
+def gain : Band → ℝ | near => 27/100 | bridge => 327/100 | middle => 202/100
 
 theorem pay (b : Band) (hN : 1000 ≤ N) (hp : 2*k b*N ≤ p) (hm : p+m=58*N) (ht : (m:ℝ) ≤ 87/5*N) :
     gain b * (N:ℝ)*m ≤ (p*(q b*p)-(p:ℝ))/10 := by

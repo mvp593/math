@@ -10,7 +10,7 @@ open Filter CatalanMeasure.GenD CatalanMeasure.GenD.D58 CatalanMeasure.GenD.Sign
   CatalanMeasure.GenD.Signed.RouteI TerminalC IntervalNodesData Measure270
 noncomputable section
 
-def exponent : ℚ := 527 / 2
+def exponent : ℚ := 26299 / 100
 
 theorem payment : PayW' (3/5) (dc58.d0 : ℝ) rho MeasureImproved.decay
     ((exponent:ℝ)/rho) MeasureImproved.primeError (exponent:ℝ) := by
@@ -42,14 +42,14 @@ end
 end Astra.Rad
 open BigOSpeedrun.Catalan
 
-theorem Race.bound : BigOSpeedrun.Catalan.Bound ((527 : ℚ) / 2) := by
+theorem Race.bound : BigOSpeedrun.Catalan.Bound ((26299 : ℚ) / 100) := by
   refine ⟨by norm_num, ?_⟩
-  have h : Endpoint BigOSpeedrun.Catalan.constant (527 / 2 : ℝ) := by
+  have h : Endpoint BigOSpeedrun.Catalan.constant (26299 / 100 : ℝ) := by
     simpa [Endpoint, BigOSpeedrun.Catalan.constant,Astra.Rad.exponent] using Astra.Rad.measure
   intro s hs
   filter_upwards [h, Filter.eventually_ge_atTop 1] with b hb hb1 a
   have h1 : (1 : ℝ) ≤ b := by exact_mod_cast hb1
-  have hs' : (527 / 2 : ℝ) ≤ s := by push_cast at hs; linarith
+  have hs' : (26299 / 100 : ℝ) ≤ s := by push_cast at hs; linarith
   exact lt_of_le_of_lt (Real.rpow_le_rpow_of_exponent_le h1 (by linarith)) (hb a)
 
 #print axioms Astra.Rad.measure

@@ -73,12 +73,12 @@ theorem point : Point P nodes Gd T296 rho := by
       change _ = (58:ℝ)*_
       norm_num [costC,sigmaC,c2Q,unitSigma_eq]
     rw [he]; exact largeSheet_unit
-  have he : 58*costC-11/4 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.sig) := by
+  have he : 58*costC-327/100 = (P.n0 : ℝ)*((c2Q : ℝ)+Far.sig) := by
     change _ = (58:ℝ)*_
     norm_num [costC,sigmaC,c2Q,Far.sig]
-  have h4 : Far.First P Gd (3/4) δc T296 (58*costC-11/4) := by
+  have h4 : Far.First P Gd (3/4) δc T296 (58*costC-327/100) := by
     rw [T296_tQ,he]; exact Far.firstSheet
-  have h5 : FreeLargeBoundZ P Gd (3/4) δc T296 (58*costC-11/4) (3/10) := by
+  have h5 : FreeLargeBoundZ P Gd (3/4) δc T296 (58*costC-327/100) (3/10) := by
     rw [T296_tQ,he]; exact Far.largeSheet
   refine of_three_regions P dc58.admissible δc nodes Gd (_root_.CatalanMeasure.Signed.NodeSub nodes)
     (fun _ _ _ a ha h => ⟨a,ha,h⟩) h1 (nearData.sheet _) h3 h4 h5 ?_
@@ -89,23 +89,24 @@ theorem point : Point P nodes Gd T296 rho := by
   have hunit : |joint hpm (paramPinRowFun P N) (originalPolyAtoms P N y) (allG P N) paramPinKernel
         (nodesW P nodes N a) (realCoordinateInv ∘ x) s| ≤ Z psi := by
     refine joint_le dc58.admissible hN hpm _ x y s hx hx0 hy hy0 hs
-      (Q := fun j => (N:ℝ)*Real.exp ((psi+δc (realCoordinateInv (y j)))*N)) ?_
-    intro j i; rw [hcoord]; exact hw p m hpm s hs a j i
+      (Q := fun j => (N:ℝ)*Real.exp ((psi+δc (realCoordinateInv (y j)))*N))
+      (fun _ => 1) (fun _ => one_pos) (by simp) ?_
+    intro j i; rw [hcoord,one_mul]; exact hw p m hpm s hs a j i
   let J0 := |joint hpm (paramPinRowFun P N) (originalPolyAtoms P N y) (allG P N) paramPinKernel
         (nodesW P nodes N a) (realCoordinateInv ∘ x) s|
   have hband (b : Band) (hp : 2*k b*N ≤ p) (hav : ∑ i, Cubic.G (s i) ≤ q b*p) : J0 ≤ Z (price b) := by
     refine joint_le dc58.admissible hN hpm _ x y s hx hx0 hy hy0 hs
-      (Q := fun j => (N:ℝ)*Real.exp ((price b+δc (realCoordinateInv (y j)))*N)) ?_
+      (Q := fun j => (N:ℝ)*Real.exp ((price b+δc (realCoordinateInv (y j)))*N)) wt wt_pos wt_prod ?_
     intro j i; rw [hcoord]
     cases b
     · exact hn p m hpm hp s hs hav a j i
     · exact hb p m hpm hp s hs hav a j i
     · exact hd p m hpm hp s hs hav a j i
-  have hfar : 58*costC-11/4 ≤ rho-psi := by norm_num [rho,psi,price,rate]; linarith
+  have hfar : 58*costC-327/100 ≤ rho-psi := by norm_num [rho,psi,price,rate]; linarith
   have hnear : 58*costC ≤ rho-price near := by unfold rho; linarith
   have hmid : 58*costC-5/4 ≤ rho-price middle := by norm_num [rho,price,rate]; linarith
-  have hf : 58*costC-11/4 ≤ rho-price middle := by linarith
-  have hf' : 58*costC-11/4 ≤ rho-price near := by linarith
+  have hf : 58*costC-327/100 ≤ rho-price middle := by linarith
+  have hf' : 58*costC-327/100 ≤ rho-price near := by linarith
   have hf1 : 58*costC-5/4 ≤ rho-price near := by linarith
   by_cases ht : (m:ℝ) ≤ 3/10 * P.n N
   · have ht' : (m:ℝ) ≤ 87/5*N := by
