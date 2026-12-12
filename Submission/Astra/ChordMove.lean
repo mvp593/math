@@ -21,9 +21,9 @@ theorem amended_eq (k : ℕ) : amended k = Astra.Lift.amended k + extra k := by
   rw [show amended = movSeq movedA DH from rfl, movedA_eq, ← movSeq_addZ]; rfl
 
 /-- Convert the reward to a signed perturbation of the trial moments. -/
-theorem centered (x : ℝ) : reward x = 4705/100000000 - 2 * barrierTrialT extra x := by
+theorem centered (x : ℝ) : reward x = 5748/100000000 - 2 * barrierTrialT extra x := by
   have eq : smulL (-2) (chebPoly 0 (weightsOf Lc boost)) = smulL Lc coeff := by decide +kernel
-  have hlen : boost.length = 16 := by decide +kernel
+  have hlen : boost.length = 24 := by decide +kernel
   have dv : ∀ j < boost.length, ((j:ℤ)+1) ∣ Lc := by
     intro j hj
     simpa using Lc_div (j+1) (by omega) (by omega)
@@ -44,7 +44,7 @@ theorem centered (x : ℝ) : reward x = 4705/100000000 - 2 * barrierTrialT extra
   linarith only [h]
 
 theorem fields (τ x : ℝ) (hx : x ∈ CapSource.rowDom) :
-    fRm amended da1S dv0S dv1S τ x = fRm Astra.Lift.amended da1S dv0S dv1S τ x + reward x - 4705/100000000 := by
+    fRm amended da1S dv0S dv1S τ x = fRm Astra.Lift.amended da1S dv0S dv1S τ x + reward x - 5748/100000000 := by
   have hu : |x| ≤ 1 := by
     rw [abs_le]; rcases hx with ⟨a,b⟩ | ⟨a,b⟩ <;> constructor <;> linarith
   have eq : (fun k => amended k + τ * da1S k) =

@@ -29,7 +29,7 @@ theorem shifted_tilt (ι : Mode) (τ : ℝ) (ht : 0 ≤ τ) :
       show trialSeqOf colMove (2^40) 1 = ((-43980465:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl,
       show trialSeqOf colMove (2^40) 2 = ((-87960930:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl,
       show trialSeqOf colMove (2^40) 3 = ((93519957:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl]
-  rw [show extra 1 = ((25630015:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl, show extra 2 = ((-35284218:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl, show extra 3 = ((259797:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl]
+  rw [show extra 1 = ((31575944:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl, show extra 2 = ((-33298686:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl, show extra 3 = ((-16385883:ℤ):ℝ) / ((2^40:ℕ):ℝ) by rfl]
   cases ι <;> norm_num [D] <;> linarith only
 
 #print axioms shifted_tilt
