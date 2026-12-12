@@ -1,4249 +1,856 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Public proof by Kristian Muri Knausgård, adapted to this package. See NOTICE.
 import Submission.PublicKnausgard.Part6
-import Lean
-section Src_BHB_SW_ZeroFree
-
-open Complex
-
-noncomputable section
-
-namespace BHB.SW
-
-theorem pow_four_ge_of_three_four_one {A B L s C D : ℝ} (hs : 0 < s) (hC : 0 < C) (hD : 0 < D)
-    (hA0 : 0 ≤ A) (hA : A ≤ C / s) (hB0 : 0 ≤ B) (hB : B ≤ D)
-    (h : 1 ≤ A ^ 3 * L ^ 4 * B) : s ^ 3 / (C ^ 3 * D) ≤ L ^ 4 := by
-  have hA3 : A ^ 3 ≤ (C / s) ^ 3 := pow_le_pow_left₀ hA0 hA 3
-  have hL4 : 0 ≤ L ^ 4 := by positivity
-  have hCs : 0 ≤ (C / s) ^ 3 := by positivity
-  have h1 : A ^ 3 * L ^ 4 * B ≤ (C / s) ^ 3 * L ^ 4 * D := by
-    apply mul_le_mul (mul_le_mul_of_nonneg_right hA3 hL4) hB hB0 (by positivity)
-  have h2 : 1 ≤ (C / s) ^ 3 * L ^ 4 * D := le_trans h h1
-  have h3 : (C / s) ^ 3 * L ^ 4 * D * s ^ 3 = L ^ 4 * (C ^ 3 * D) := by
-    field_simp
-  have hs3 : 0 < s ^ 3 := by positivity
-  rw [div_le_iff₀ (by positivity)]
-  calc s ^ 3 = 1 * s ^ 3 := (one_mul _).symm
-    _ ≤ (C / s) ^ 3 * L ^ 4 * D * s ^ 3 := mul_le_mul_of_nonneg_right h2 hs3.le
-    _ = L ^ 4 * (C ^ 3 * D) := h3
-
-theorem three_four_one {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {σ : ℝ} (hσ : 1 < σ)
-    (t : ℝ) :
-    1 ≤ ‖(1 : DirichletCharacter ℂ q).LFunction (σ : ℂ)‖ ^ 3 * ‖χ.LFunction (σ + t * I)‖ ^ 4
-      * ‖(χ ^ 2).LFunction (σ + ((2 * t : ℝ) : ℂ) * I)‖ := by
-  have h := χ.norm_LFunction_product_ge_one (x := σ - 1) (by linarith) t
-  rw [norm_mul, norm_mul, norm_pow, norm_pow] at h
-  have e1 : (1 : ℂ) + ((σ - 1 : ℝ) : ℂ) = (σ : ℂ) := by
-    push_cast
-    ring
-  rw [e1] at h
-  have e2 : (σ : ℂ) + I * t = σ + t * I := by ring
-  have e3 : (σ : ℂ) + 2 * I * t = σ + ((2 * t : ℝ) : ℂ) * I := by
-    push_cast
-    ring
-  rw [e2, e3] at h
-  exact h
-
-theorem ell_two_mul_le (q : ℕ) [NeZero q] (t : ℝ) : ell q (2 * t) ≤ 2 * ell q t := by
-  have hq : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
-  have ht : 0 ≤ |t| := abs_nonneg t
-  have hX : 2 ≤ (q : ℝ) * (|t| + 2) := by nlinarith
-  have h2 : 2 * Real.log ((q : ℝ) * (|t| + 2)) = Real.log (((q : ℝ) * (|t| + 2)) ^ 2) := by
-    rw [Real.log_pow]
-    norm_num
-  unfold ell
-  rw [abs_mul, abs_two, h2]
-  apply Real.log_le_log (by positivity)
-  nlinarith
-
-theorem ell_pos (q : ℕ) [NeZero q] (t : ℝ) : 0 < ell q t :=
-  lt_of_lt_of_le (Real.log_pos (by norm_num)) (log_two_le_ell q t)
-
-theorem norm_LFunction_ge_of_one_lt : ∃ c : ℝ, 0 < c ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q) (σ t : ℝ), 1 < σ → σ ≤ 2 →
-      c * (σ - 1) ≤ ‖χ.LFunction (σ + t * I)‖ := by
-  obtain ⟨C, hC, hT1⟩ := norm_LFunction_le_of_one_lt
-  refine ⟨1 / C, by positivity, fun q _ χ σ t hσ hσ2 => ?_⟩
-  have h341 := three_four_one χ hσ t
-  have hre1 : ((σ : ℂ)).re = σ := ofReal_re σ
-  have hre2 : ((σ : ℂ) + ((2 * t : ℝ) : ℂ) * I).re = σ := by simp
-  have hA := hT1 q (1 : DirichletCharacter ℂ q) (σ : ℂ) (by rw [hre1]; exact hσ)
-    (by rw [hre1]; exact hσ2)
-  have hB := hT1 q (χ ^ 2) ((σ : ℂ) + ((2 * t : ℝ) : ℂ) * I) (by rw [hre2]; exact hσ)
-    (by rw [hre2]; exact hσ2)
-  rw [hre1] at hA
-  rw [hre2] at hB
-  have hs : 0 < σ - 1 := by linarith
-  have key := pow_four_ge_of_three_four_one hs hC (div_pos hC hs) (norm_nonneg _) hA
-    (norm_nonneg _) hB h341
-  have e : (σ - 1) ^ 3 / (C ^ 3 * (C / (σ - 1))) = (1 / C * (σ - 1)) ^ 4 := by
-    field_simp
-  rw [e] at key
-  exact (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg _) (by norm_num)).mp key
-
-theorem norm_LFunction_pow_four_ge : ∃ c : ℝ, 0 < c ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ σ t : ℝ, 1 < σ → σ ≤ 2 →
-      c ^ 4 * ((σ - 1) ^ 3 * mfac χ t / ell q t ^ 2) ≤ ‖χ.LFunction (σ + t * I)‖ ^ 4 := by
-  obtain ⟨C, hC, hT1⟩ := norm_LFunction_le_of_one_lt
-  obtain ⟨C₁, hC₁, hU1⟩ := norm_LFunction_le_ell
-  obtain ⟨C₄, hC₄, hT4⟩ := norm_LFunction_one_le
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = C ^ 3 * (2 * C₁ + 4 * C₄) := ⟨_, rfl⟩
-  have hK0 : 0 < K := by
-    rw [hK]
-    positivity
-  have hKA : C ^ 3 * (2 * C₁) ≤ K := by
-    rw [hK]
-    have : 0 ≤ C ^ 3 * (4 * C₄) := by positivity
-    nlinarith
-  have hKB : C ^ 3 * (4 * C₄) ≤ K := by
-    rw [hK]
-    have : 0 ≤ C ^ 3 * (2 * C₁) := by positivity
-    nlinarith
-  have hc0 : 0 < min 1 (1 / K) := by positivity
-  have hc4 : (min 1 (1 / K)) ^ 4 ≤ 1 / K :=
-    le_trans (pow_le_of_le_one hc0.le (min_le_left _ _) (by norm_num)) (min_le_right _ _)
-  refine ⟨min 1 (1 / K), hc0, fun q _ χ hχ σ t hσ hσ2 => ?_⟩
-  generalize min 1 (1 / K) = c at hc0 hc4
-  have hℓ1 : 1 < ell q t := one_lt_ell hχ t
-  have hm0 : 0 ≤ mfac χ t := mfac_nonneg χ t
-  have hs : 0 < σ - 1 := by linarith
-  have h341 := three_four_one χ hσ t
-  have hre1 : ((σ : ℂ)).re = σ := ofReal_re σ
-  have hre2 : ((σ : ℂ) + ((2 * t : ℝ) : ℂ) * I).re = σ := by simp
-  have him2 : ((σ : ℂ) + ((2 * t : ℝ) : ℂ) * I).im = 2 * t := by simp
-  have hA := hT1 q (1 : DirichletCharacter ℂ q) (σ : ℂ) (by rw [hre1]; exact hσ)
-    (by rw [hre1]; exact hσ2)
-  rw [hre1] at hA
-  have hℓ2 : ell q (2 * t) ≤ 2 * ell q t := ell_two_mul_le q t
-  have hℓ2pos : 0 < ell q (2 * t) := ell_pos q (2 * t)
-
-  suffices hmain : 1 / K * ((σ - 1) ^ 3 * mfac χ t / ell q t ^ 2)
-      ≤ ‖χ.LFunction (σ + t * I)‖ ^ 4 by
-    refine le_trans ?_ hmain
-    apply mul_le_mul_of_nonneg_right hc4
-    positivity
-  generalize ell q t = ℓ at *
-  have hℓ0 : 0 < ℓ := by linarith
-  by_cases hsq : χ ^ 2 = 1
-  ·
-    have hm : mfac χ t = min |t| 1 := mfac_of_sq_eq_one hsq t
-    by_cases ht : t = 0
-    · have : mfac χ t = 0 := by
-        rw [hm, ht]
-        simp
-      rw [this]
-      simp only [mul_zero, zero_div]
-      positivity
-    · have habs : 0 < |t| := abs_pos.mpr ht
-      have hmpos : 0 < mfac χ t := by
-        rw [hm]
-        exact lt_min habs one_pos
-      have hB := hT4 q σ (2 * t) hσ hσ2 (by simpa using ht)
-      rw [← hsq] at hB
-      have hmin : mfac χ t ≤ min |2 * t| 1 := by
-        rw [hm]
-        apply min_le_min_right
-        rw [abs_mul, abs_two]
-        linarith
-      have hB' : ‖(χ ^ 2).LFunction ((σ : ℂ) + ((2 * t : ℝ) : ℂ) * I)‖
-          ≤ C₄ * (2 * ℓ) ^ 2 / mfac χ t := by
-        refine le_trans hB ?_
-        have h1 : ell q (2 * t) ^ 2 ≤ (2 * ℓ) ^ 2 := pow_le_pow_left₀ hℓ2pos.le hℓ2 2
-        calc C₄ * ell q (2 * t) ^ 2 / min |2 * t| 1
-            ≤ C₄ * (2 * ℓ) ^ 2 / min |2 * t| 1 := by gcongr
-          _ ≤ C₄ * (2 * ℓ) ^ 2 / mfac χ t :=
-            div_le_div_of_nonneg_left (by positivity) hmpos hmin
-      have hD : 0 < C₄ * (2 * ℓ) ^ 2 / mfac χ t := by positivity
-      have key := pow_four_ge_of_three_four_one hs hC hD (norm_nonneg _) hA
-        (norm_nonneg _) hB' h341
-      refine le_trans ?_ key
-      have e : (σ - 1) ^ 3 / (C ^ 3 * (C₄ * (2 * ℓ) ^ 2 / mfac χ t))
-          = 1 / (C ^ 3 * (4 * C₄)) * ((σ - 1) ^ 3 * mfac χ t / ℓ ^ 2) := by
-        field_simp
-        ring
-      rw [e]
-      apply mul_le_mul_of_nonneg_right _ (by positivity)
-      exact one_div_le_one_div_of_le (by positivity) hKB
-  ·
-    have hm : mfac χ t = 1 := mfac_of_sq_ne_one hsq t
-    rw [hm]
-    have hB := hU1 q (χ ^ 2) hsq ((σ : ℂ) + ((2 * t : ℝ) : ℂ) * I) (by
-      rw [hre2, him2]
-      have : 0 < 1 / (2 * ell q (2 * t)) := by positivity
-      linarith)
-    rw [him2] at hB
-    have hB' : ‖(χ ^ 2).LFunction ((σ : ℂ) + ((2 * t : ℝ) : ℂ) * I)‖ ≤ C₁ * (2 * ℓ) :=
-      le_trans hB (by gcongr)
-    have hD : 0 < C₁ * (2 * ℓ) := by positivity
-    have key := pow_four_ge_of_three_four_one hs hC hD (norm_nonneg _) hA
-      (norm_nonneg _) hB' h341
-    refine le_trans ?_ key
-    have e : (σ - 1) ^ 3 / (C ^ 3 * (C₁ * (2 * ℓ)))
-        = 1 / (C ^ 3 * (2 * C₁)) * ((σ - 1) ^ 3 * 1 / ℓ) := by
-      field_simp
-    rw [e]
-    have h1 : (σ - 1) ^ 3 * 1 / ℓ ^ 2 ≤ (σ - 1) ^ 3 * 1 / ℓ := by
-      apply div_le_div_of_nonneg_left (by positivity) hℓ0
-      nlinarith
-    calc 1 / K * ((σ - 1) ^ 3 * 1 / ℓ ^ 2)
-        ≤ 1 / (C ^ 3 * (2 * C₁)) * ((σ - 1) ^ 3 * 1 / ℓ ^ 2) := by
-          apply mul_le_mul_of_nonneg_right _ (by positivity)
-          exact one_div_le_one_div_of_le (by positivity) hKA
-      _ ≤ 1 / (C ^ 3 * (2 * C₁)) * ((σ - 1) ^ 3 * 1 / ℓ) := by
-          apply mul_le_mul_of_nonneg_left h1 (by positivity)
-
-theorem norm_LFunction_ge_near_one_line : ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ σ t : ℝ,
-      1 - c * mfac χ t / ell q t ^ 10 ≤ σ → σ ≤ 2 →
-        c * mfac χ t / ell q t ^ 8 ≤ ‖χ.LFunction (σ + t * I)‖ := by
-  obtain ⟨cZ, hcZ, hZ1⟩ := norm_LFunction_pow_four_ge
-  obtain ⟨C₂, hC₂, hU2⟩ := norm_deriv_LFunction_le
-
-  obtain ⟨κ, hκ0, hκ2, hκC⟩ : ∃ κ : ℝ, 0 < κ ∧ κ ≤ 1 / 2 ∧ κ ≤ cZ / (4 * C₂) :=
-    ⟨min (1 / 2) (cZ / (4 * C₂)), by positivity, min_le_left _ _, min_le_right _ _⟩
-  have hκ4 : κ ^ 4 ≤ 1 / 4 := by
-    have h1 : κ ^ 4 ≤ (1 / 2 : ℝ) ^ 4 := pow_le_pow_left₀ hκ0.le hκ2 4
-    norm_num at h1
-    linarith
-  have hκC' : 4 * C₂ * κ ≤ cZ := by
-    rw [le_div_iff₀ (by positivity)] at hκC
-    linarith
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = min (κ ^ 4) (cZ * κ ^ 3 / 2) := ⟨_, rfl⟩
-  have hc0 : 0 < c := by
-    rw [hc]
-    positivity
-  have hcA : c ≤ κ ^ 4 := by
-    rw [hc]
-    exact min_le_left _ _
-  have hcB : c ≤ cZ * κ ^ 3 / 2 := by
-    rw [hc]
-    exact min_le_right _ _
-  refine ⟨c, hc0, by linarith, fun q _ χ hχ σ t hσ hσ2 => ?_⟩
-  have hℓ1 : 1 < ell q t := one_lt_ell hχ t
-  have hm0 : 0 ≤ mfac χ t := mfac_nonneg χ t
-  have hm1 : mfac χ t ≤ 1 := mfac_le_one χ t
-  have hZ1' : ∀ σ' : ℝ, 1 < σ' → σ' ≤ 2 →
-      cZ ^ 4 * ((σ' - 1) ^ 3 * mfac χ t / ell q t ^ 2) ≤ ‖χ.LFunction (σ' + t * I)‖ ^ 4 :=
-    fun σ' => hZ1 q χ hχ σ' t
-  have hU2' : ∀ z : ℂ, z.im = t → 1 - 1 / (4 * ell q t) ≤ z.re →
-      ‖deriv χ.LFunction z‖ ≤ C₂ * ell q t ^ 2 := by
-    intro z hz hre
-    have := hU2 q χ hχ z (by rw [hz]; exact hre)
-    rwa [hz] at this
-  have hdiff : Differentiable ℂ χ.LFunction := DirichletCharacter.differentiable_LFunction hχ
-  generalize ell q t = ℓ at *
-  generalize mfac χ t = m at *
-  have hℓ0 : 0 < ℓ := by linarith
-  have p2 : 0 < ℓ ^ 2 := by positivity
-  have p8 : 0 < ℓ ^ 8 := by positivity
-  have p10 : 0 < ℓ ^ 10 := by positivity
-  rcases hm0.eq_or_lt with hm | hm
-  · rw [← hm]
-    simp only [mul_zero, zero_div]
-    exact norm_nonneg _
-  obtain ⟨δ, hδ⟩ : ∃ δ : ℝ, δ = κ ^ 4 * m / ℓ ^ 10 := ⟨_, rfl⟩
-  have hδ0 : 0 < δ := by
-    rw [hδ]
-    positivity
-  have hδ4 : δ ≤ 1 / (4 * ℓ) := by
-    rw [hδ, div_le_div_iff₀ p10 (by positivity)]
-    have h1 : ℓ ≤ ℓ ^ 10 := by
-      calc ℓ = ℓ ^ 1 := (pow_one ℓ).symm
-        _ ≤ ℓ ^ 10 := pow_le_pow_right₀ hℓ1.le (by norm_num)
-    have h2 : κ ^ 4 * m ≤ 1 / 4 := by nlinarith [pow_pos hκ0 4]
-    nlinarith
-  have hδ1 : δ ≤ 1 / 4 := by
-    refine le_trans hδ4 ?_
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    linarith
-  have hσδ : 1 - δ ≤ σ := by
-    have : c * m / ℓ ^ 10 ≤ δ := by
-      rw [hδ]
-      gcongr
-    linarith
-  have hδℓ : δ * ℓ ^ 2 = κ ^ 4 * (m / ℓ ^ 8) := by
-    rw [hδ]
-    field_simp
-
-  have hright : ∀ σ' : ℝ, 1 + δ ≤ σ' → σ' ≤ 2 →
-      cZ * κ ^ 3 * (m / ℓ ^ 8) ≤ ‖χ.LFunction (σ' + t * I)‖ := by
-    intro σ' h1 h2
-    have h4 := hZ1' σ' (by linarith) h2
-    refine (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg _)
-      (by norm_num : (4 : ℕ) ≠ 0)).mp ?_
-    calc (cZ * κ ^ 3 * (m / ℓ ^ 8)) ^ 4 = cZ ^ 4 * (δ ^ 3 * m / ℓ ^ 2) := by
-          rw [hδ]
-          field_simp
-      _ ≤ cZ ^ 4 * ((σ' - 1) ^ 3 * m / ℓ ^ 2) := by
-          have : δ ^ 3 ≤ (σ' - 1) ^ 3 := pow_le_pow_left₀ hδ0.le (by linarith) 3
-          gcongr
-      _ ≤ _ := h4
-  have hP : 0 < m / ℓ ^ 8 := by positivity
-  have hfin : c * m / ℓ ^ 8 ≤ cZ * κ ^ 3 * (m / ℓ ^ 8) / 2 := by
-    calc c * m / ℓ ^ 8 = c * (m / ℓ ^ 8) := by ring
-      _ ≤ cZ * κ ^ 3 / 2 * (m / ℓ ^ 8) := by gcongr
-      _ = _ := by ring
-  have hQ : 0 ≤ cZ * κ ^ 3 * (m / ℓ ^ 8) := by positivity
-  by_cases hcase : 1 + δ ≤ σ
-  · have := hright σ hcase hσ2
-    linarith
-  ·
-    have hcase' : σ < 1 + δ := not_le.mp hcase
-    have hR := hright (1 + δ) le_rfl (by linarith)
-    have hre : ∀ x : ℝ, ((x : ℂ) + t * I).re = x := by
-      intro x
-      simp
-    have him : ∀ x : ℝ, ((x : ℂ) + t * I).im = t := by
-      intro x
-      simp
-    have hconv : Convex ℝ ({z : ℂ | 1 - 1 / (4 * ℓ) ≤ z.re} ∩
-        ({z : ℂ | z.im ≤ t} ∩ {z : ℂ | t ≤ z.im})) :=
-      (convex_halfSpace_re_ge _).inter
-        ((convex_halfSpace_im_le _).inter (convex_halfSpace_im_ge _))
-    have hmem : ∀ x : ℝ, 1 - δ ≤ x → ((x : ℂ) + t * I) ∈ ({z : ℂ | 1 - 1 / (4 * ℓ) ≤ z.re} ∩
-        ({z : ℂ | z.im ≤ t} ∩ {z : ℂ | t ≤ z.im})) := by
-      intro x hx
-      refine ⟨?_, ?_, ?_⟩
-      · show 1 - 1 / (4 * ℓ) ≤ ((x : ℂ) + t * I).re
-        rw [hre]
-        linarith
-      · show ((x : ℂ) + t * I).im ≤ t
-        rw [him]
-      · show t ≤ ((x : ℂ) + t * I).im
-        rw [him]
-    have hmv := hconv.norm_image_sub_le_of_norm_deriv_le (f := χ.LFunction) (C := C₂ * ℓ ^ 2)
-      (fun z _ => hdiff z)
-      (fun z hz => hU2' z (le_antisymm hz.2.1 hz.2.2) hz.1)
-      (hmem (1 + δ) (by linarith)) (hmem σ hσδ)
-    have hnorm : ‖((σ : ℂ) + t * I) - (((1 + δ : ℝ) : ℂ) + t * I)‖ ≤ 2 * δ := by
-      have e : ((σ : ℂ) + t * I) - (((1 + δ : ℝ) : ℂ) + t * I) = ((σ - (1 + δ) : ℝ) : ℂ) := by
-        push_cast
-        ring
-      rw [e, Complex.norm_real, Real.norm_eq_abs, abs_le]
-      constructor <;> linarith
-    have hdiffb : ‖χ.LFunction (σ + t * I) - χ.LFunction (((1 + δ : ℝ) : ℂ) + t * I)‖
-        ≤ C₂ * ℓ ^ 2 * (2 * δ) :=
-      le_trans hmv (by gcongr)
-    have h3 := norm_sub_norm_le (χ.LFunction (((1 + δ : ℝ) : ℂ) + t * I))
-      (χ.LFunction (σ + t * I))
-    rw [norm_sub_rev] at h3
-    have hbd : C₂ * ℓ ^ 2 * (2 * δ) ≤ cZ * κ ^ 3 * (m / ℓ ^ 8) / 2 := by
-      calc C₂ * ℓ ^ 2 * (2 * δ) = 2 * C₂ * (δ * ℓ ^ 2) := by ring
-        _ = 2 * C₂ * κ * (κ ^ 3 * (m / ℓ ^ 8)) := by
-            rw [hδℓ]
-            ring
-        _ ≤ cZ / 2 * (κ ^ 3 * (m / ℓ ^ 8)) := by
-            apply mul_le_mul_of_nonneg_right _ (by positivity)
-            linarith
-        _ = _ := by ring
-    linarith
-
-end BHB.SW
-end
-end Src_BHB_SW_ZeroFree
-
-section Src_BHB_SW_RealChar
-
-open Complex
-
-noncomputable section
-
-namespace BHB.SW
-
-theorem norm_LFunction_ge_near_one : ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ s : ℂ,
-      ‖s - 1‖ ≤ c * ‖χ.LFunction 1‖ / Real.log (2 * q) ^ 2 →
-        ‖χ.LFunction 1‖ / 2 ≤ ‖χ.LFunction s‖ := by
-  obtain ⟨C₁, hC₁, hL1⟩ := norm_LFunction_one_le_log
-  obtain ⟨C₂, hC₂, hU2⟩ := norm_deriv_LFunction_le
-  obtain ⟨c, hc0, hc1, hcC₁, hcC₂⟩ :
-      ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ c ≤ 1 / (8 * C₁) ∧ c ≤ 1 / (8 * C₂) :=
-    ⟨min 1 (min (1 / (8 * C₁)) (1 / (8 * C₂))), by positivity, min_le_left _ _,
-      (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans (min_le_right _ _)⟩
-  have hcC₁' : c * C₁ ≤ 1 / 8 := by
-    rw [le_div_iff₀ (by positivity)] at hcC₁
-    linarith
-  have hcC₂' : c * C₂ ≤ 1 / 8 := by
-    rw [le_div_iff₀ (by positivity)] at hcC₂
-    linarith
-  refine ⟨c, hc0, hc1, fun q _ χ hχ s hs => ?_⟩
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast NeZero.pos q
-  have hlq1 : 1 < Real.log (2 * q) := by
-    have := one_lt_ell hχ 0
-    rwa [ell_zero] at this
-  have hΛ : ‖χ.LFunction 1‖ ≤ C₁ * Real.log (2 * q) := hL1 q χ hχ
-  have hΛ0 : 0 ≤ ‖χ.LFunction 1‖ := norm_nonneg _
-  have hdiff : Differentiable ℂ χ.LFunction := DirichletCharacter.differentiable_LFunction hχ
-
-  have hell : ∀ z : ℂ, |z.im| ≤ 1 → ell q z.im ≤ 2 * Real.log (2 * q) := by
-    intro z hz
-    have h2 : 2 * Real.log (2 * (q : ℝ)) = Real.log ((2 * (q : ℝ)) ^ 2) := by
-      rw [Real.log_pow]
-      norm_num
-    rw [h2]
-    unfold ell
-    apply Real.log_le_log (by positivity)
-    nlinarith [abs_nonneg z.im]
-  have h3 : ‖χ.LFunction 1‖ - ‖χ.LFunction s‖ ≤ ‖χ.LFunction s - χ.LFunction 1‖ := by
-    rw [norm_sub_rev]
-    exact norm_sub_norm_le _ _
-  generalize Real.log (2 * q) = lq at *
-  generalize ‖χ.LFunction 1‖ = Λ at *
-  have hlq0 : 0 < lq := by linarith
-  have plq : 0 < lq ^ 2 := by positivity
-  obtain ⟨r, hr⟩ : ∃ r : ℝ, r = c * Λ / lq ^ 2 := ⟨_, rfl⟩
-  rw [← hr] at hs
-  have hr0 : 0 ≤ r := by
-    rw [hr]
-    positivity
-  have hr8 : r ≤ 1 / (8 * lq) := by
-    rw [hr, div_le_div_iff₀ plq (by positivity)]
-    have h1 : c * Λ ≤ c * (C₁ * lq) := mul_le_mul_of_nonneg_left hΛ hc0.le
-    have h2 : c * (C₁ * lq) * (8 * lq) ≤ 1 * lq ^ 2 := by
-      have : c * (C₁ * lq) * (8 * lq) = 8 * (c * C₁) * lq ^ 2 := by ring
-      rw [this]
-      apply mul_le_mul_of_nonneg_right _ plq.le
-      linarith
-    calc c * Λ * (8 * lq) ≤ c * (C₁ * lq) * (8 * lq) :=
-          mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ ≤ 1 * lq ^ 2 := h2
-  have hr1 : r ≤ 1 := by
-    refine le_trans hr8 ?_
-    rw [div_le_one (by positivity)]
-    linarith
-
-  have hball : ∀ z ∈ Metric.closedBall (1 : ℂ) r, ‖deriv χ.LFunction z‖ ≤ C₂ * (2 * lq) ^ 2 := by
-    intro z hz
-    rw [Metric.mem_closedBall, dist_eq_norm] at hz
-    have him : |z.im| ≤ r := by
-      have h := Complex.abs_im_le_norm (z - 1)
-      rw [sub_im, one_im, sub_zero] at h
-      exact h.trans hz
-    have hre : 1 - r ≤ z.re := by
-      have h := Complex.abs_re_le_norm (z - 1)
-      rw [sub_re, one_re] at h
-      have h2 := abs_le.mp (h.trans hz)
-      linarith [h2.1]
-    have hℓz1 : 1 < ell q z.im := one_lt_ell hχ z.im
-    have hℓz : ell q z.im ≤ 2 * lq := hell z (him.trans hr1)
-    have hreg : 1 - 1 / (4 * ell q z.im) ≤ z.re := by
-      have h1 : 1 / (8 * lq) ≤ 1 / (4 * ell q z.im) := by
-        apply one_div_le_one_div_of_le (by positivity)
-        linarith
-      linarith
-    calc ‖deriv χ.LFunction z‖ ≤ C₂ * ell q z.im ^ 2 := hU2 q χ hχ z hreg
-      _ ≤ C₂ * (2 * lq) ^ 2 := by
-          have : ell q z.im ^ 2 ≤ (2 * lq) ^ 2 := pow_le_pow_left₀ (by linarith) hℓz 2
-          gcongr
-  have hmv := (convex_closedBall (1 : ℂ) r).norm_image_sub_le_of_norm_deriv_le
-    (f := χ.LFunction) (C := C₂ * (2 * lq) ^ 2) (fun z _ => hdiff z) hball
-    (Metric.mem_closedBall_self hr0)
-    (show s ∈ Metric.closedBall (1 : ℂ) r by
-      rw [Metric.mem_closedBall, dist_eq_norm]
-      exact hs)
-  have hsmall : ‖χ.LFunction s - χ.LFunction 1‖ ≤ Λ / 2 := by
-    calc ‖χ.LFunction s - χ.LFunction 1‖ ≤ C₂ * (2 * lq) ^ 2 * ‖s - 1‖ := hmv
-      _ ≤ C₂ * (2 * lq) ^ 2 * r := by gcongr
-      _ = 4 * (c * C₂) * Λ := by
-          rw [hr]
-          field_simp
-          ring
-      _ ≤ 4 * (1 / 8) * Λ := by gcongr
-      _ = Λ / 2 := by ring
-  linarith
-
-theorem norm_LFunction_ge_unified : ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ η : ℝ, 0 < η → η ≤ 1 →
-      (χ ^ 2 = 1 → η ≤ ‖χ.LFunction 1‖) → ∀ σ t : ℝ,
-        1 - c * η / ell q t ^ 12 ≤ σ → σ ≤ 2 →
-          c * η / ell q t ^ 10 ≤ ‖χ.LFunction (σ + t * I)‖ := by
-  obtain ⟨c₀, hc₀, hZ0⟩ := norm_LFunction_ge_of_one_lt
-  obtain ⟨c₂, hc₂, hc₂1, hZ2⟩ := norm_LFunction_ge_near_one_line
-  obtain ⟨cR, hcR, hcR1, hR1⟩ := norm_LFunction_ge_near_one
-  have hc : 0 < min (min (c₂ * cR / 2) (c₀ * cR / 2)) (cR / 2) :=
-    lt_min (lt_min (by positivity) (by positivity)) (by positivity)
-  have hcA : min (min (c₂ * cR / 2) (c₀ * cR / 2)) (cR / 2) ≤ c₂ * cR / 2 :=
-    le_trans (min_le_left _ _) (min_le_left _ _)
-  have hcB : min (min (c₂ * cR / 2) (c₀ * cR / 2)) (cR / 2) ≤ c₀ * cR / 2 :=
-    le_trans (min_le_left _ _) (min_le_right _ _)
-  have hcC : min (min (c₂ * cR / 2) (c₀ * cR / 2)) (cR / 2) ≤ cR / 2 := min_le_right _ _
-  generalize min (min (c₂ * cR / 2) (c₀ * cR / 2)) (cR / 2) = c at hc hcA hcB hcC
-  refine ⟨c, hc, by linarith, ?_⟩
-  intro q _ χ hχ η hη hη1 hreal σ t hσ hσ2
-  have hℓ1 : 1 < ell q t := one_lt_ell hχ t
-  have hlq1 : 1 < Real.log (2 * q) := by
-    have := one_lt_ell hχ 0
-    rwa [ell_zero] at this
-  have hlq_le : Real.log (2 * q) ≤ ell q t := by
-    have := ell_le_ell q (t := 0) (t' := t) (by simp)
-    rwa [ell_zero] at this
-  have hZ2' := hZ2 q χ hχ σ t
-  have hZ0' := hZ0 q χ σ t
-  have hR1' := hR1 q χ hχ ((σ : ℂ) + t * I)
-  generalize ell q t = ℓ at *
-  generalize Real.log (2 * q) = lq at *
-  have hℓ0 : 0 < ℓ := by linarith
-  have hlq0 : 0 < lq := by linarith
-  have p2 : 0 < ℓ ^ 2 := by positivity
-  have p8 : 0 < ℓ ^ 8 := by positivity
-  have p10 : 0 < ℓ ^ 10 := by positivity
-  have p12 : 0 < ℓ ^ 12 := by positivity
-  have e12 : ℓ ^ 12 = ℓ ^ 2 * ℓ ^ 10 := by ring
-  have e10 : ℓ ^ 10 = ℓ ^ 2 * ℓ ^ 8 := by ring
-  have one2 : 1 ≤ ℓ ^ 2 := one_le_pow₀ hℓ1.le
-  have one8 : 1 ≤ ℓ ^ 8 := one_le_pow₀ hℓ1.le
-  have one10 : 1 ≤ ℓ ^ 10 := one_le_pow₀ hℓ1.le
-  have hcη : 0 < c * η := by positivity
-  by_cases hsq : χ ^ 2 = 1
-  ·
-    have hlam := hreal hsq
-    have hlq2 : lq ^ 2 ≤ ℓ ^ 2 := pow_le_pow_left₀ hlq0.le hlq_le 2
-    have plq : 0 < lq ^ 2 := by positivity
-    have onelq : 1 ≤ lq ^ 2 := one_le_pow₀ hlq1.le
-    obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = cR * η / lq ^ 2 := ⟨_, rfl⟩
-    have hρ0 : 0 < ρ := by
-      rw [hρ]
-      positivity
-    have hρ_ge : cR * η / ℓ ^ 2 ≤ ρ := by
-      rw [hρ]
-      exact div_le_div_of_nonneg_left (by positivity) plq hlq2
-    have hρ1 : ρ ≤ 1 := by
-      rw [hρ, div_le_one plq]
-      nlinarith
-    have hρr : ρ ≤ cR * ‖χ.LFunction 1‖ / lq ^ 2 := by
-      rw [hρ]
-      gcongr
-
-    have hκ0 : 0 < cR * η / ℓ ^ 2 := by positivity
-    have hA12 : c * η / ℓ ^ 12 ≤ c₂ * (cR * η / ℓ ^ 2 / 2) / ℓ ^ 10 := by
-      rw [e12, div_le_div_iff₀ (by positivity) p10]
-      have : c * η ≤ c₂ * cR / 2 * η := by gcongr
-      have h3 : c₂ * (cR * η / ℓ ^ 2 / 2) * (ℓ ^ 2 * ℓ ^ 10) = c₂ * cR / 2 * η * ℓ ^ 10 := by
-        field_simp
-      rw [h3]
-      nlinarith
-    have hA10 : c * η / ℓ ^ 10 ≤ c₂ * (cR * η / ℓ ^ 2 / 2) / ℓ ^ 8 := by
-      rw [e10, div_le_div_iff₀ (by positivity) p8]
-      have : c * η ≤ c₂ * cR / 2 * η := by gcongr
-      have h3 : c₂ * (cR * η / ℓ ^ 2 / 2) * (ℓ ^ 2 * ℓ ^ 8) = c₂ * cR / 2 * η * ℓ ^ 8 := by
-        field_simp
-      rw [h3]
-      nlinarith
-    by_cases ht : ρ / 2 ≤ |t|
-    · have hm : mfac χ t = min |t| 1 := mfac_of_sq_eq_one hsq t
-      have hm_ge : cR * η / ℓ ^ 2 / 2 ≤ mfac χ t := by
-        rw [hm]
-        exact le_min (by linarith) (by linarith)
-      have hreg : 1 - c₂ * mfac χ t / ℓ ^ 10 ≤ σ := by
-        have : c₂ * (cR * η / ℓ ^ 2 / 2) / ℓ ^ 10 ≤ c₂ * mfac χ t / ℓ ^ 10 := by gcongr
-        linarith
-      have h := hZ2' hreg hσ2
-      calc c * η / ℓ ^ 10 ≤ c₂ * (cR * η / ℓ ^ 2 / 2) / ℓ ^ 8 := hA10
-        _ ≤ c₂ * mfac χ t / ℓ ^ 8 := by gcongr
-        _ ≤ _ := h
-    · have ht' : |t| < ρ / 2 := not_le.mp ht
-      have hsmall : c * η / ℓ ^ 12 ≤ ρ / 2 := by
-        have h1 : c * η / ℓ ^ 12 ≤ c * η / ℓ ^ 2 :=
-          div_le_div_of_nonneg_left hcη.le p2 (pow_le_pow_right₀ hℓ1.le (by norm_num))
-        have h2 : c * η / ℓ ^ 2 ≤ cR / 2 * η / ℓ ^ 2 := by gcongr
-        have h3 : cR / 2 * η / ℓ ^ 2 = cR * η / ℓ ^ 2 / 2 := by ring
-        linarith
-      by_cases hσ' : σ ≤ 1 + ρ / 2
-      · have hnorm : ‖((σ : ℂ) + t * I) - 1‖ ≤ ρ := by
-          have e : ((σ : ℂ) + t * I) - 1 = ((σ - 1 : ℝ) : ℂ) + ((t : ℝ) : ℂ) * I := by
-            push_cast
-            ring
-          rw [e]
-          calc ‖((σ - 1 : ℝ) : ℂ) + ((t : ℝ) : ℂ) * I‖
-              ≤ ‖((σ - 1 : ℝ) : ℂ)‖ + ‖((t : ℝ) : ℂ) * I‖ := norm_add_le _ _
-            _ = |σ - 1| + |t| := by
-                rw [Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-                  Real.norm_eq_abs, Real.norm_eq_abs]
-            _ ≤ ρ / 2 + ρ / 2 := by
-                apply add_le_add _ ht'.le
-                rw [abs_le]
-                constructor <;> linarith
-            _ = ρ := by ring
-        have h := hR1' (le_trans hnorm hρr)
-        have hc12 : c ≤ 1 / 2 := by linarith
-        calc c * η / ℓ ^ 10 ≤ c * η := div_le_self hcη.le one10
-          _ ≤ η / 2 := by nlinarith
-          _ ≤ ‖χ.LFunction 1‖ / 2 := by linarith
-          _ ≤ _ := h
-      · have hσ'' : 1 + ρ / 2 < σ := not_le.mp hσ'
-        have h := hZ0' (by linarith) hσ2
-        have h1 : c * η / ℓ ^ 10 ≤ c * η / ℓ ^ 2 :=
-          div_le_div_of_nonneg_left hcη.le p2 (pow_le_pow_right₀ hℓ1.le (by norm_num))
-        have h2 : c * η / ℓ ^ 2 ≤ c₀ * cR / 2 * η / ℓ ^ 2 := by gcongr
-        have h3 : c₀ * cR / 2 * η / ℓ ^ 2 = c₀ * (cR * η / ℓ ^ 2 / 2) := by ring
-        have h4 : c₀ * (cR * η / ℓ ^ 2 / 2) ≤ c₀ * (σ - 1) := by
-          apply mul_le_mul_of_nonneg_left _ hc₀.le
-          linarith
-        linarith
-  ·
-    have hm : mfac χ t = 1 := mfac_of_sq_ne_one hsq t
-    rw [hm] at hZ2'
-    have hcc₂ : c * η ≤ c₂ * 1 := by
-      have h1 : c₂ * cR ≤ c₂ * 1 := mul_le_mul_of_nonneg_left hcR1 hc₂.le
-      have h3 : c * η ≤ c * 1 := mul_le_mul_of_nonneg_left hη1 hc.le
-      linarith
-    have hreg : 1 - c₂ * 1 / ℓ ^ 10 ≤ σ := by
-      have h1 : c * η / ℓ ^ 12 ≤ c * η / ℓ ^ 10 :=
-        div_le_div_of_nonneg_left hcη.le p10 (pow_le_pow_right₀ hℓ1.le (by norm_num))
-      have h2 : c * η / ℓ ^ 10 ≤ c₂ * 1 / ℓ ^ 10 := by gcongr
-      linarith
-    have h := hZ2' hreg hσ2
-    have h1 : c * η / ℓ ^ 10 ≤ c * η / ℓ ^ 8 :=
-      div_le_div_of_nonneg_left hcη.le p8 (pow_le_pow_right₀ hℓ1.le (by norm_num))
-    have h2 : c * η / ℓ ^ 8 ≤ c₂ * 1 / ℓ ^ 8 := by gcongr
-    linarith
-
-theorem logDeriv_LFunction_bound : ∃ c C : ℝ, 0 < c ∧ c ≤ 1 ∧ 0 < C ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ η : ℝ, 0 < η → η ≤ 1 →
-      (χ ^ 2 = 1 → η ≤ ‖χ.LFunction 1‖) → ∀ s : ℂ,
-        1 - c * η / ell q s.im ^ 12 ≤ s.re → s.re ≤ 2 →
-          χ.LFunction s ≠ 0 ∧
-            ‖deriv χ.LFunction s / χ.LFunction s‖ ≤ C * ell q s.im ^ 12 / η := by
-  obtain ⟨c, hc, hc1, h2⟩ := norm_LFunction_ge_unified
-  obtain ⟨C₂, hC₂, hU2⟩ := norm_deriv_LFunction_le
-  refine ⟨c / 4, C₂ / c, by positivity, by linarith, by positivity, ?_⟩
-  intro q _ χ hχ η hη hη1 hreal s hs hs2
-  have hℓ : 1 < ell q s.im := one_lt_ell hχ s.im
-  set ℓ := ell q s.im with hℓdef
-  have hℓ0 : 0 < ℓ := by linarith
-  have h12 : 0 < ℓ ^ 12 := by positivity
-  have hreg : 1 - c * η / ℓ ^ 12 ≤ s.re := by
-    have : c / 4 * η / ℓ ^ 12 ≤ c * η / ℓ ^ 12 := by gcongr; linarith
-    linarith
-  have hlow := h2 q χ hχ η hη hη1 hreal s.re s.im hreg hs2
-  rw [Complex.re_add_im] at hlow
-  have hpos : 0 < c * η / ℓ ^ 10 := by positivity
-  have hne : χ.LFunction s ≠ 0 := by
-    intro h0
-    rw [h0, norm_zero] at hlow
-    linarith
-  refine ⟨hne, ?_⟩
-  have hreg2 : 1 - 1 / (4 * ℓ) ≤ s.re := by
-    have : c / 4 * η / ℓ ^ 12 ≤ 1 / (4 * ℓ) := by
-      rw [div_le_div_iff₀ h12 (by positivity)]
-      have h1 : ℓ ≤ ℓ ^ 12 := by
-        calc ℓ = ℓ ^ 1 := (pow_one ℓ).symm
-          _ ≤ ℓ ^ 12 := pow_le_pow_right₀ hℓ.le (by norm_num)
-      have h3 : c * η ≤ 1 := by nlinarith
-      nlinarith
-    linarith
-  have hd := hU2 q χ hχ s hreg2
-  rw [norm_div]
-  calc ‖deriv χ.LFunction s‖ / ‖χ.LFunction s‖ ≤ (C₂ * ℓ ^ 2) / (c * η / ℓ ^ 10) := by
-        gcongr
-    _ = C₂ / c * ℓ ^ 12 / η := by
-        field_simp
-
-end BHB.SW
-end
-end Src_BHB_SW_RealChar
-
-section Src_BHB_SW_SiegelCoeff
-
-open Complex
-open ArithmeticFunction (vonMangoldt)
-open scoped ComplexOrder
-
-noncomputable section
-
-namespace BHB.SW
-
-variable {q₁ q₂ : ℕ}
-
-def logMul (f : ArithmeticFunction ℂ) : ArithmeticFunction ℂ :=
-  ⟨fun n => (Real.log n : ℂ) * f n, by simp⟩
-
-def vonMul (f : ArithmeticFunction ℂ) : ArithmeticFunction ℂ :=
-  ⟨fun n => (vonMangoldt n : ℂ) * f n, by simp⟩
-
-theorem logMul_apply (f : ArithmeticFunction ℂ) (n : ℕ) :
-    logMul f n = (Real.log n : ℂ) * f n := rfl
-
-theorem vonMul_apply (f : ArithmeticFunction ℂ) (n : ℕ) :
-    vonMul f n = (vonMangoldt n : ℂ) * f n := rfl
-
-theorem logMul_mul (f g : ArithmeticFunction ℂ) :
-    logMul (f * g) = logMul f * g + f * logMul g := by
-  ext n
-  simp only [logMul_apply, ArithmeticFunction.mul_apply, ArithmeticFunction.add_apply,
-    Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun x hx => ?_
-  obtain ⟨hmul, hn⟩ := Nat.mem_divisorsAntidiagonal.mp hx
-  have h1 : (x.1 : ℝ) ≠ 0 := by
-    exact_mod_cast left_ne_zero_of_mul (hmul ▸ hn)
-  have h2 : (x.2 : ℝ) ≠ 0 := by
-    exact_mod_cast right_ne_zero_of_mul (hmul ▸ hn)
-  rw [← hmul, Nat.cast_mul, Real.log_mul h1 h2, ofReal_add]
-  ring
-
-theorem logMul_of_completelyMultiplicative {c : ArithmeticFunction ℂ}
-    (hc : ∀ m n, c (m * n) = c m * c n) : logMul c = vonMul c * c := by
-  ext n
-  rw [logMul_apply, ArithmeticFunction.mul_apply]
-  have key : ∀ x ∈ n.divisorsAntidiagonal,
-      vonMul c x.1 * c x.2 = (vonMangoldt x.1 : ℂ) * c n := by
-    intro x hx
-    obtain ⟨hmul, -⟩ := Nat.mem_divisorsAntidiagonal.mp hx
-    rw [vonMul_apply, mul_assoc, ← hc, hmul]
-  rw [Finset.sum_congr rfl key, ← Finset.sum_mul,
-    Nat.sum_divisorsAntidiagonal (f := fun d _ => (vonMangoldt d : ℂ)), ← ofReal_sum,
-    ArithmeticFunction.vonMangoldt_sum]
-
-theorem zeta_mul_apply (m n : ℕ) :
-    ((ArithmeticFunction.zeta : ArithmeticFunction ℕ) : ArithmeticFunction ℂ) (m * n) =
-      ((ArithmeticFunction.zeta : ArithmeticFunction ℕ) : ArithmeticFunction ℂ) m *
-        ((ArithmeticFunction.zeta : ArithmeticFunction ℕ) : ArithmeticFunction ℂ) n := by
-  rcases eq_or_ne m 0 with rfl | hm
-  · simp
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp
-  simp [ArithmeticFunction.natCoe_apply, ArithmeticFunction.zeta_apply, hm, hn]
-
-theorem toArithmeticFunction_char_mul_apply {q : ℕ} (χ : DirichletCharacter ℂ q) (m n : ℕ) :
-    toArithmeticFunction (fun k : ℕ => χ k) (m * n) =
-      toArithmeticFunction (fun k : ℕ => χ k) m * toArithmeticFunction (fun k : ℕ => χ k) n := by
-  rcases eq_or_ne m 0 with rfl | hm
-  · simp
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp
-  simp [toArithmeticFunction, hm, hn]
-
-theorem prodChar_apply_nat [NeZero q₁] [NeZero q₂] (χ₁ : DirichletCharacter ℂ q₁)
-    (χ₂ : DirichletCharacter ℂ q₂) (n : ℕ) : prodChar χ₁ χ₂ n = χ₁ n * χ₂ n := by
-  unfold prodChar
-  by_cases hn : n.Coprime (q₁ * q₂)
-  · have h1 := DirichletCharacter.changeLevel_eq_cast_of_dvd' χ₁ (Dvd.intro q₂ rfl) (a := (n : ℤ))
-      (Nat.isCoprime_iff_coprime.mpr hn)
-    have h2 := DirichletCharacter.changeLevel_eq_cast_of_dvd' χ₂ (Dvd.intro_left q₁ rfl)
-      (a := (n : ℤ)) (Nat.isCoprime_iff_coprime.mpr hn)
-    rw [Int.cast_natCast, Int.cast_natCast] at h1 h2
-    rw [MulChar.mul_apply, h1, h2]
-  · have hnu : ¬ IsUnit ((n : ℕ) : ZMod (q₁ * q₂)) := by rwa [ZMod.isUnit_iff_coprime]
-    rw [MulChar.map_nonunit _ hnu]
-    have hor : ¬ n.Coprime q₁ ∨ ¬ n.Coprime q₂ := by
-      by_contra h
-      rw [not_or, not_not, not_not] at h
-      exact hn (Nat.Coprime.mul_right h.1 h.2)
-    rcases hor with h | h
-    · rw [MulChar.map_nonunit χ₁ (by rwa [ZMod.isUnit_iff_coprime]), zero_mul]
-    · rw [MulChar.map_nonunit χ₂ (by rwa [ZMod.isUnit_iff_coprime]), mul_zero]
-
-theorem siegelCoeff_one (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂) :
-    siegelCoeff χ₁ χ₂ 1 = 1 := by
-  unfold siegelCoeff
-  exact (χ₁.isMultiplicative_zetaMul.mul
-    ((DirichletCharacter.isMultiplicative_toArithmeticFunction χ₂).mul
-      (DirichletCharacter.isMultiplicative_toArithmeticFunction (prodChar χ₁ χ₂)))).map_one
-
-theorem logMul_siegelCoeff (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂) :
-    logMul (siegelCoeff χ₁ χ₂) =
-      (vonMul ((ArithmeticFunction.zeta : ArithmeticFunction ℕ) : ArithmeticFunction ℂ) +
-        vonMul (toArithmeticFunction (fun n : ℕ => χ₁ n)) +
-        vonMul (toArithmeticFunction (fun n : ℕ => χ₂ n)) +
-        vonMul (toArithmeticFunction (fun n : ℕ => prodChar χ₁ χ₂ n))) * siegelCoeff χ₁ χ₂ := by
-  unfold siegelCoeff DirichletCharacter.zetaMul
-  rw [logMul_mul, logMul_mul, logMul_mul,
-    logMul_of_completelyMultiplicative zeta_mul_apply,
-    logMul_of_completelyMultiplicative (toArithmeticFunction_char_mul_apply χ₁),
-    logMul_of_completelyMultiplicative (toArithmeticFunction_char_mul_apply χ₂),
-    logMul_of_completelyMultiplicative (toArithmeticFunction_char_mul_apply (prodChar χ₁ χ₂))]
-  ring
-
-theorem log_mul_siegelCoeff [NeZero q₁] [NeZero q₂] (χ₁ : DirichletCharacter ℂ q₁)
-    (χ₂ : DirichletCharacter ℂ q₂) (n : ℕ) :
-    (Real.log n : ℂ) * siegelCoeff χ₁ χ₂ n =
-      ∑ d ∈ n.divisorsAntidiagonal,
-        (vonMangoldt d.1 : ℂ) * ((1 + χ₁ d.1) * (1 + χ₂ d.1)) * siegelCoeff χ₁ χ₂ d.2 := by
-  rw [← logMul_apply, logMul_siegelCoeff, ArithmeticFunction.mul_apply]
-  refine Finset.sum_congr rfl fun x hx => ?_
-  obtain ⟨hmul, hn⟩ := Nat.mem_divisorsAntidiagonal.mp hx
-  have h1 : x.1 ≠ 0 := left_ne_zero_of_mul (hmul ▸ hn)
-  congr 1
-  rw [ArithmeticFunction.add_apply, ArithmeticFunction.add_apply, ArithmeticFunction.add_apply,
-    vonMul_apply, vonMul_apply, vonMul_apply, vonMul_apply,
-    ← χ₁.apply_eq_toArithmeticFunction_apply h1, ← χ₂.apply_eq_toArithmeticFunction_apply h1,
-    ← (prodChar χ₁ χ₂).apply_eq_toArithmeticFunction_apply h1, prodChar_apply_nat,
-    ArithmeticFunction.natCoe_apply, ArithmeticFunction.zeta_apply_ne h1, Nat.cast_one]
-  ring
-
-theorem siegelCoeff_nonneg [NeZero q₁] [NeZero q₂] {χ₁ : DirichletCharacter ℂ q₁}
-    {χ₂ : DirichletCharacter ℂ q₂} (h₁ : χ₁ ^ 2 = 1) (h₂ : χ₂ ^ 2 = 1) (n : ℕ) :
-    0 ≤ siegelCoeff χ₁ χ₂ n := by
-
-  have hquad : ∀ {q : ℕ} {χ : DirichletCharacter ℂ q}, χ ^ 2 = 1 → ∀ d : ℕ, (0 : ℂ) ≤ 1 + χ d := by
-    intro q χ hχ d
-    rcases MulChar.isQuadratic_iff_sq_eq_one.mpr hχ (d : ZMod q) with h | h | h <;> rw [h]
-    · simp
-    · norm_num
-    · simp
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rcases Nat.lt_or_ge n 2 with hlt | hge
-    · interval_cases n
-      · simp
-      · rw [siegelCoeff_one]
-        exact zero_le_one
-    · have hlog : 0 < Real.log n := Real.log_pos (by exact_mod_cast hge)
-      have hrec := log_mul_siegelCoeff χ₁ χ₂ n
-      have hsum : 0 ≤ ∑ d ∈ n.divisorsAntidiagonal,
-          (vonMangoldt d.1 : ℂ) * ((1 + χ₁ d.1) * (1 + χ₂ d.1)) * siegelCoeff χ₁ χ₂ d.2 := by
-        refine Finset.sum_nonneg fun x hx => ?_
-        obtain ⟨hmul, hn⟩ := Nat.mem_divisorsAntidiagonal.mp hx
-        have hΛ : (0 : ℂ) ≤ (vonMangoldt x.1 : ℂ) :=
-          zero_le_real.mpr ArithmeticFunction.vonMangoldt_nonneg
-        have hle : x.2 ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (Dvd.intro_left _ hmul)
-        rcases hle.lt_or_eq with hlt' | heq
-        · exact mul_nonneg (mul_nonneg hΛ (mul_nonneg (hquad h₁ _) (hquad h₂ _))) (ih _ hlt')
-        · have hx1 : x.1 = 1 := by
-            have : x.1 * n = 1 * n := by rw [one_mul, ← heq]; exact heq ▸ hmul
-            exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hn) this
-          rw [hx1, ArithmeticFunction.vonMangoldt_apply_one]
-          simp
-      have heq : siegelCoeff χ₁ χ₂ n = (((Real.log n)⁻¹ : ℝ) : ℂ) *
-          ∑ d ∈ n.divisorsAntidiagonal,
-            (vonMangoldt d.1 : ℂ) * ((1 + χ₁ d.1) * (1 + χ₂ d.1)) * siegelCoeff χ₁ χ₂ d.2 := by
-        rw [← hrec, ← mul_assoc, ← ofReal_mul, inv_mul_cancel₀ hlog.ne', ofReal_one, one_mul]
-      rw [heq]
-      exact mul_nonneg (zero_le_real.mpr (inv_pos.mpr hlog).le) hsum
-
-theorem LSeriesSummable_siegelCoeff (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂)
-    {s : ℂ} (hs : 1 < s.re) : LSeriesSummable (fun n => siegelCoeff χ₁ χ₂ n) s := by
-  have hchar : ∀ {q : ℕ} (χ : DirichletCharacter ℂ q),
-      LSeriesSummable (fun n => toArithmeticFunction (fun k : ℕ => χ k) n) s := by
-    intro q χ
-    refine LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n hn => ?_) hs
-    simpa only [toArithmeticFunction, ArithmeticFunction.coe_mk, hn, ↓reduceIte]
-      using DirichletCharacter.norm_le_one χ _
-  unfold siegelCoeff
-  exact ArithmeticFunction.LSeriesSummable_mul (χ₁.LSeriesSummable_zetaMul hs)
-    (ArithmeticFunction.LSeriesSummable_mul (hchar χ₂) (hchar (prodChar χ₁ χ₂)))
-
-theorem LSeries_siegelCoeff [NeZero q₁] [NeZero q₂] (χ₁ : DirichletCharacter ℂ q₁)
-    (χ₂ : DirichletCharacter ℂ q₂) {s : ℂ} (hs : 1 < s.re) :
-    LSeries (fun n => siegelCoeff χ₁ χ₂ n) s = siegelF χ₁ χ₂ s := by
-  have hsum : ∀ {q : ℕ} (χ : DirichletCharacter ℂ q),
-      LSeriesSummable (fun n => toArithmeticFunction (fun k : ℕ => χ k) n) s := by
-    intro q χ
-    refine LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n hn => ?_) hs
-    simpa only [toArithmeticFunction, ArithmeticFunction.coe_mk, hn, ↓reduceIte]
-      using DirichletCharacter.norm_le_one χ _
-  have hL : ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
-      LSeries (fun n => toArithmeticFunction (fun k : ℕ => χ k) n) s = χ.LFunction s := by
-    intro q _ χ
-    rw [χ.LFunction_eq_LSeries hs]
-    exact (LSeries_congr χ.apply_eq_toArithmeticFunction_apply s).symm
-  have hζ : LSeriesSummable
-      (fun n => ((ArithmeticFunction.zeta : ArithmeticFunction ℕ) : ArithmeticFunction ℂ) n) s :=
-    ArithmeticFunction.LSeriesSummable_zeta_iff.mpr hs
-  have hζL : LSeries
-      (fun n => ((ArithmeticFunction.zeta : ArithmeticFunction ℕ) : ArithmeticFunction ℂ) n) s =
-        riemannZeta s := by
-    simp_rw [ArithmeticFunction.natCoe_apply]
-    exact ArithmeticFunction.LSeries_zeta_eq_riemannZeta hs
-  unfold siegelCoeff siegelF DirichletCharacter.zetaMul
-  rw [ArithmeticFunction.LSeries_mul' (ArithmeticFunction.LSeriesSummable_mul hζ (hsum χ₁))
-      (ArithmeticFunction.LSeriesSummable_mul (hsum χ₂) (hsum (prodChar χ₁ χ₂))),
-    ArithmeticFunction.LSeries_mul' hζ (hsum χ₁),
-    ArithmeticFunction.LSeries_mul' (hsum χ₂) (hsum (prodChar χ₁ χ₂)),
-    hL χ₁, hL χ₂, hL (prodChar χ₁ χ₂), hζL]
-  ring
-
-theorem abscissa_siegelCoeff_le (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂) :
-    LSeries.abscissaOfAbsConv (fun n => siegelCoeff χ₁ χ₂ n) ≤ 1 :=
-  LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable
-    fun _ hy => LSeriesSummable_siegelCoeff χ₁ χ₂ (by simpa using hy)
-
-end BHB.SW
-end
-end Src_BHB_SW_SiegelCoeff
-
-section Src_BHB_SW_SiegelEstermann
-
-open Complex
-
-noncomputable section
-
-namespace BHB.SW
-
-variable {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂]
-
-theorem differentiable_zetaTimes : Differentiable ℂ zetaTimes := by
-  have h := DirichletCharacter.differentiable_LFunctionTrivChar₁ 1
-  have e : DirichletCharacter.LFunctionTrivChar₁ 1 = zetaTimes := by
-    unfold DirichletCharacter.LFunctionTrivChar₁ zetaTimes DirichletCharacter.LFunctionTrivChar
-    simp [DirichletCharacter.LFunction_modOne_eq]
-  rwa [e] at h
-
-theorem differentiable_siegelH {χ₁ : DirichletCharacter ℂ q₁} {χ₂ : DirichletCharacter ℂ q₂}
-    (h₁ : χ₁ ≠ 1) (h₂ : χ₂ ≠ 1) (h₁₂ : prodChar χ₁ χ₂ ≠ 1) :
-    Differentiable ℂ (siegelH χ₁ χ₂) := by
-  unfold siegelH
-  exact ((differentiable_zetaTimes.mul (DirichletCharacter.differentiable_LFunction h₁)).mul
-    (DirichletCharacter.differentiable_LFunction h₂)).mul
-    (DirichletCharacter.differentiable_LFunction h₁₂)
-
-theorem differentiable_siegelG {χ₁ : DirichletCharacter ℂ q₁} {χ₂ : DirichletCharacter ℂ q₂}
-    (h₁ : χ₁ ≠ 1) (h₂ : χ₂ ≠ 1) (h₁₂ : prodChar χ₁ χ₂ ≠ 1) :
-    Differentiable ℂ (siegelG χ₁ χ₂) := by
-  rw [← differentiableOn_univ]
-  unfold siegelG
-  exact (Complex.differentiableOn_dslope Filter.univ_mem).mpr
-    (differentiable_siegelH h₁ h₂ h₁₂).differentiableOn
-
-theorem siegelG_of_ne_one (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂) {s : ℂ}
-    (hs : s ≠ 1) : siegelG χ₁ χ₂ s = siegelF χ₁ χ₂ s - siegelLam χ₁ χ₂ / (s - 1) := by
-  have hs' : s - 1 ≠ 0 := sub_ne_zero.mpr hs
-  rw [siegelG, dslope_of_ne _ hs, slope, siegelH_one, siegelH_of_ne_one χ₁ χ₂ hs, vsub_eq_sub,
-    smul_eq_mul]
-  field_simp
-
-theorem norm_LFunction_le_seven_mul {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
-    {s : ℂ} (hs : s ∈ Metric.closedBall (2 : ℂ) (3 / 2)) : ‖χ.LFunction s‖ ≤ 7 * q := by
-  rw [mem_closedBall_iff_norm] at hs
-  have hq : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
-  have hre : 1 / 2 ≤ s.re := by
-    have h1 := Complex.abs_re_le_norm (s - 2)
-    have h2 : (s - 2).re = s.re - 2 := by simp
-    rw [h2] at h1
-    have := (abs_le.mp (h1.trans hs)).1
-    linarith
-  have hn : ‖s‖ ≤ 7 / 2 := by
-    have h1 : ‖s‖ ≤ ‖s - 2‖ + ‖(2 : ℂ)‖ := by
-      simpa using norm_add_le (s - 2) 2
-    have h2 : ‖(2 : ℂ)‖ = 2 := by simp
-    linarith
-  have hpos : 0 < s.re := by linarith
-  refine (BHB.LFacts.norm_LFunction_le_of_re_pos hχ hpos).trans ?_
-  rw [div_le_iff₀ hpos]
-  nlinarith [norm_nonneg s]
-
-theorem norm_siegelH_le : ∃ C : ℝ, 0 < C ∧ ∀ (q₁ q₂ : ℕ) [NeZero q₁] [NeZero q₂]
-    (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂),
-    χ₁ ≠ 1 → χ₂ ≠ 1 → prodChar χ₁ χ₂ ≠ 1 → ∀ s ∈ Metric.closedBall (2 : ℂ) (3 / 2),
-      ‖siegelH χ₁ χ₂ s‖ ≤ C * ((q₁ : ℝ) * q₂) ^ 2 := by
-  obtain ⟨CZ, hCZ⟩ := (isCompact_closedBall (2 : ℂ) (3 / 2)).exists_bound_of_continuousOn
-    differentiable_zetaTimes.continuous.continuousOn
-  refine ⟨343 * max CZ 1, by positivity, fun q₁ q₂ _ _ χ₁ χ₂ h₁ h₂ h₁₂ s hs => ?_⟩
-  have hq₁ : (0 : ℝ) < q₁ := by exact_mod_cast NeZero.pos q₁
-  have hq₂ : (0 : ℝ) < q₂ := by exact_mod_cast NeZero.pos q₂
-  have hZ : ‖zetaTimes s‖ ≤ max CZ 1 := (hCZ s hs).trans (le_max_left _ _)
-  have hL₁ := norm_LFunction_le_seven_mul h₁ hs
-  have hL₂ := norm_LFunction_le_seven_mul h₂ hs
-  have hL₁₂ := norm_LFunction_le_seven_mul h₁₂ hs
-  rw [Nat.cast_mul] at hL₁₂
-  unfold siegelH
-  rw [norm_mul, norm_mul, norm_mul]
-  calc ‖zetaTimes s‖ * ‖χ₁.LFunction s‖ * ‖χ₂.LFunction s‖ * ‖(prodChar χ₁ χ₂).LFunction s‖
-      ≤ max CZ 1 * (7 * q₁) * (7 * q₂) * (7 * ((q₁ : ℝ) * q₂)) := by gcongr
-    _ = 343 * max CZ 1 * ((q₁ : ℝ) * q₂) ^ 2 := by ring
-
-theorem norm_siegelG_le : ∃ C : ℝ, 0 < C ∧ ∀ (q₁ q₂ : ℕ) [NeZero q₁] [NeZero q₂]
-    (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂),
-    χ₁ ≠ 1 → χ₂ ≠ 1 → prodChar χ₁ χ₂ ≠ 1 → ∀ s ∈ Metric.sphere (2 : ℂ) (3 / 2),
-      ‖siegelG χ₁ χ₂ s‖ ≤ C * ((q₁ : ℝ) * q₂) ^ 2 := by
-  obtain ⟨C, hC, hH⟩ := norm_siegelH_le
-  refine ⟨4 * C, by positivity, fun q₁ q₂ _ _ χ₁ χ₂ h₁ h₂ h₁₂ s hs => ?_⟩
-  have hs' : ‖s - 2‖ = 3 / 2 := mem_sphere_iff_norm.mp hs
-  have hHs := hH q₁ q₂ χ₁ χ₂ h₁ h₂ h₁₂ s (Metric.sphere_subset_closedBall hs)
-  have hH1 := hH q₁ q₂ χ₁ χ₂ h₁ h₂ h₁₂ 1 (by
-    rw [mem_closedBall_iff_norm]
-    have : ‖(1 : ℂ) - 2‖ = 1 := by norm_num
-    rw [this]; norm_num)
-  have hsub : 1 / 2 ≤ ‖s - 1‖ := by
-    have h1 : ‖s - 2‖ ≤ ‖s - 1‖ + ‖(1 : ℂ)‖ := by
-      have := norm_sub_le (s - 1) 1
-      rwa [show s - 1 - 1 = s - 2 by ring] at this
-    rw [hs', norm_one] at h1
-    linarith
-  have hne : s ≠ 1 := by
-    intro h
-    rw [h, sub_self, norm_zero] at hsub
-    linarith
-  rw [siegelG, dslope_of_ne _ hne, slope, vsub_eq_sub, norm_smul, norm_inv]
-  have hpos : 0 < ‖s - 1‖ := by linarith
-  rw [inv_mul_le_iff₀ hpos]
-  have hQ : 0 ≤ C * ((q₁ : ℝ) * q₂) ^ 2 := by positivity
-  calc ‖siegelH χ₁ χ₂ s - siegelH χ₁ χ₂ 1‖ ≤ ‖siegelH χ₁ χ₂ s‖ + ‖siegelH χ₁ χ₂ 1‖ := norm_sub_le _ _
-    _ ≤ C * ((q₁ : ℝ) * q₂) ^ 2 + C * ((q₁ : ℝ) * q₂) ^ 2 := add_le_add hHs hH1
-    _ ≤ ‖s - 1‖ * (4 * C * ((q₁ : ℝ) * q₂) ^ 2) := by nlinarith
-
-open scoped ComplexOrder in
-
-theorem iteratedDeriv_siegelF_two {χ₁ : DirichletCharacter ℂ q₁} {χ₂ : DirichletCharacter ℂ q₂}
-    (h₁ : χ₁ ^ 2 = 1) (h₂ : χ₂ ^ 2 = 1) :
-    ∃ b : ℕ → ℝ, (∀ m, 0 ≤ b m) ∧ 1 ≤ b 0 ∧
-      ∀ m : ℕ, iteratedDeriv m (siegelF χ₁ χ₂) 2 = (-1) ^ m * (m.factorial : ℂ) * (b m : ℂ) := by
-  set a : ℕ → ℂ := fun n => siegelCoeff χ₁ χ₂ n with ha
-  have ha0 : 0 ≤ a := fun n => siegelCoeff_nonneg h₁ h₂ n
-  have habs : LSeries.abscissaOfAbsConv a < ((2 : ℝ) : EReal) :=
-    lt_of_le_of_lt (abscissa_siegelCoeff_le χ₁ χ₂) (by norm_cast)
-  have halt : ∀ m, 0 ≤ (-1) ^ m * iteratedDeriv m (LSeries a) ((2 : ℝ) : ℂ) :=
-    fun m => LSeries.iteratedDeriv_alternating ha0 habs m
-  have hopen : IsOpen {s : ℂ | 1 < s.re} := continuous_re.isOpen_preimage _ isOpen_Ioi
-  have heq : Set.EqOn (siegelF χ₁ χ₂) (LSeries a) {s : ℂ | 1 < s.re} :=
-    fun s hs => (LSeries_siegelCoeff χ₁ χ₂ hs).symm
-  have h2mem : ((2 : ℝ) : ℂ) ∈ {s : ℂ | 1 < s.re} := by
-    simp
-  have hid : ∀ m, iteratedDeriv m (siegelF χ₁ χ₂) 2
-      = iteratedDeriv m (LSeries a) ((2 : ℝ) : ℂ) := fun m => by
-    have := heq.iteratedDeriv_of_isOpen hopen m h2mem
-    simpa using this
-  refine ⟨fun m => ((-1) ^ m * iteratedDeriv m (LSeries a) ((2 : ℝ) : ℂ)).re / m.factorial,
-    fun m => ?_, ?_, fun m => ?_⟩
-  · have := (Complex.nonneg_iff.mp (halt m)).1
-    positivity
-  · have hsum : LSeriesSummable a ((2 : ℝ) : ℂ) :=
-      LSeriesSummable_siegelCoeff χ₁ χ₂ (by simp)
-    have hle : LSeries.term a ((2 : ℝ) : ℂ) 1 ≤ LSeries a ((2 : ℝ) : ℂ) :=
-      le_hasSum hsum.LSeriesHasSum 1 (fun j _ => LSeries.term_nonneg (ha0 j) 2)
-    have h1 : LSeries.term a ((2 : ℝ) : ℂ) 1 = 1 := by
-      rw [LSeries.term_of_ne_zero one_ne_zero]
-      simp [ha, siegelCoeff_one]
-    rw [h1] at hle
-    have hre := (Complex.le_def.mp hle).1
-    simpa using hre
-  · rw [hid m]
-    beta_reduce
-    have him := (Complex.nonneg_iff.mp (halt m)).2
-    set z := (-1) ^ m * iteratedDeriv m (LSeries a) ((2 : ℝ) : ℂ) with hz
-    have hz' : (z.re : ℂ) = z := by
-      apply Complex.ext
-      · simp
-      · simpa using him
-    have hmz : iteratedDeriv m (LSeries a) ((2 : ℝ) : ℂ) = (-1) ^ m * z := by
-      rw [hz, ← mul_assoc, ← pow_add, Even.neg_one_pow ⟨m, rfl⟩, one_mul]
-    have hfac : (m.factorial : ℂ) ≠ 0 := by exact_mod_cast m.factorial_ne_zero
-    rw [hmz, ofReal_div, hz', ofReal_natCast]
-    field_simp
-
-theorem iteratedDeriv_const_div_sub_one (c : ℂ) (m : ℕ) :
-    iteratedDeriv m (fun s : ℂ => c / (s - 1)) 2 = (-1) ^ m * (m.factorial : ℂ) * c := by
-  have h1 : (fun s : ℂ => c / (s - 1)) = fun s : ℂ => c * (fun z : ℂ => Inv.inv (z - 1)) s := by
-    funext s
-    rw [div_eq_mul_inv]
-  rw [h1, iteratedDeriv_const_mul_field, iteratedDeriv_comp_sub_const, iteratedDeriv_eq_iterate]
-  beta_reduce
-  rw [iter_deriv_inv]
-  norm_num
-  ring
-
-theorem iteratedDeriv_siegelG_two {χ₁ : DirichletCharacter ℂ q₁} {χ₂ : DirichletCharacter ℂ q₂}
-    (h₁ : χ₁ ≠ 1) (h₂ : χ₂ ≠ 1) (h₁₂ : prodChar χ₁ χ₂ ≠ 1) {b : ℕ → ℝ}
-    (hb : ∀ m : ℕ, iteratedDeriv m (siegelF χ₁ χ₂) 2 = (-1) ^ m * (m.factorial : ℂ) * (b m : ℂ))
-    (m : ℕ) :
-    iteratedDeriv m (siegelG χ₁ χ₂) 2
-      = (-1) ^ m * (m.factorial : ℂ) * ((b m : ℂ) - siegelLam χ₁ χ₂) := by
-  have hGd := differentiable_siegelG h₁ h₂ h₁₂
-  have hopen : IsOpen {s : ℂ | s ≠ 1} := isOpen_ne
-  have heq : Set.EqOn (siegelF χ₁ χ₂)
-      (siegelG χ₁ χ₂ + fun s : ℂ => siegelLam χ₁ χ₂ / (s - 1)) {s : ℂ | s ≠ 1} := by
-    intro s hs
-    rw [Pi.add_apply, siegelG_of_ne_one χ₁ χ₂ hs]
-    ring
-  have h2 : (2 : ℂ) ∈ {s : ℂ | s ≠ 1} := by
-    show (2 : ℂ) ≠ 1
-    norm_num
-  have hF := heq.iteratedDeriv_of_isOpen hopen m h2
-  have hc1 : ContDiffAt ℂ m (siegelG χ₁ χ₂) 2 := hGd.contDiff.contDiffAt
-  have hc2 : ContDiffAt ℂ m (fun s : ℂ => siegelLam χ₁ χ₂ / (s - 1)) 2 :=
-    contDiffAt_const.div (contDiffAt_id.sub contDiffAt_const) (by norm_num)
-  rw [iteratedDeriv_add hc1 hc2, iteratedDeriv_const_div_sub_one, hb m] at hF
-  linear_combination -hF
-
-theorem siegel_series : ∃ C : ℝ, 0 < C ∧ ∀ (q₁ q₂ : ℕ) [NeZero q₁] [NeZero q₂]
-    (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂),
-    χ₁ ≠ 1 → χ₂ ≠ 1 → χ₁ ^ 2 = 1 → χ₂ ^ 2 = 1 → prodChar χ₁ χ₂ ≠ 1 →
-    ∃ b : ℕ → ℝ, (∀ m, 0 ≤ b m) ∧ 1 ≤ b 0 ∧
-      (∀ m : ℕ, ‖(b m : ℂ) - siegelLam χ₁ χ₂‖ ≤ C * ((q₁ : ℝ) * q₂) ^ 2 * (2 / 3) ^ m) ∧
-      ∀ β : ℝ, β < 1 →
-        HasSum (fun m : ℕ => ((b m : ℂ) - siegelLam χ₁ χ₂) * ((2 - β : ℝ) : ℂ) ^ m)
-          (siegelF χ₁ χ₂ β - siegelLam χ₁ χ₂ / ((β : ℂ) - 1)) := by
-  obtain ⟨C, hC, hG⟩ := norm_siegelG_le
-  refine ⟨C, hC, fun q₁ q₂ _ _ χ₁ χ₂ h₁ h₂ hs₁ hs₂ h₁₂ => ?_⟩
-  obtain ⟨b, hb, hb0, hbF⟩ := iteratedDeriv_siegelF_two hs₁ hs₂
-  have hGd := differentiable_siegelG h₁ h₂ h₁₂
-  have hder := iteratedDeriv_siegelG_two h₁ h₂ h₁₂ hbF
-  refine ⟨b, hb, hb0, fun m => ?_, fun β hβ => ?_⟩
-  · have hcauchy := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le m
-      (by norm_num : (0 : ℝ) < 3 / 2) (hGd.diffContOnCl (s := Metric.ball (2 : ℂ) (3 / 2)))
-      (hG q₁ q₂ χ₁ χ₂ h₁ h₂ h₁₂)
-    rw [hder m, norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
-      Complex.norm_natCast] at hcauchy
-    have hfac : (0 : ℝ) < m.factorial := by exact_mod_cast m.factorial_pos
-    have h3 : ((m.factorial : ℝ) * (C * ((q₁ : ℝ) * q₂) ^ 2) / (3 / 2) ^ m)
-        = m.factorial * (C * ((q₁ : ℝ) * q₂) ^ 2 * (2 / 3) ^ m) := by
-      rw [show (2 / 3 : ℝ) = (3 / 2)⁻¹ by norm_num, inv_pow]
-      field_simp
-    rw [h3] at hcauchy
-    exact le_of_mul_le_mul_left hcauchy hfac
-  · have hβne : (β : ℂ) ≠ 1 := by
-      intro h
-      have : β = 1 := by exact_mod_cast h
-      linarith
-    have hT := Complex.hasSum_taylorSeries_of_entire hGd 2 (β : ℂ)
-    rw [siegelG_of_ne_one χ₁ χ₂ hβne] at hT
-    have hfun : (fun n : ℕ => ((n.factorial : ℂ))⁻¹ • ((β : ℂ) - 2) ^ n •
-          iteratedDeriv n (siegelG χ₁ χ₂) 2)
-        = fun m : ℕ => ((b m : ℂ) - siegelLam χ₁ χ₂) * ((2 - β : ℝ) : ℂ) ^ m := by
-      funext n
-      have hfac : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
-      have hpow : ((2 - β : ℝ) : ℂ) ^ n = ((β : ℂ) - 2) ^ n * (-1) ^ n := by
-        rw [← mul_pow]
-        push_cast
-        ring
-      rw [hder n, smul_eq_mul, smul_eq_mul, hpow]
-      field_simp
-    rw [hfun] at hT
-    exact hT
-
-theorem estermann_real_core (C : ℝ) (hC : 1 ≤ C) : ∃ K : ℝ, 0 < K ∧
-    ∀ (Q : ℝ) (lam : ℂ) (b : ℕ → ℝ) (β : ℝ) (S : ℂ), 1 ≤ Q → (∀ m, 0 ≤ b m) → 1 ≤ b 0 →
-      (∀ m : ℕ, ‖(b m : ℂ) - lam‖ ≤ C * Q ^ 2 * (2 / 3) ^ m) → 7 / 8 ≤ β → β < 1 →
-      HasSum (fun m : ℕ => ((b m : ℂ) - lam) * ((2 - β : ℝ) : ℂ) ^ m) S →
-        1 / 2 - K * ‖lam‖ * Q ^ (8 * (1 - β)) / (1 - β) ≤ S.re - lam.re / (1 - β) := by
-  refine ⟨Real.exp (1 / 4) * (8 * C), by positivity, ?_⟩
-  intro Q lam b β S hQ hb hb0 hbd hβ hβ1 hS
-  have hQ0 : 0 < Q := by linarith
-  have hδ : 0 < 1 - β := by linarith
-  have hδ8 : 1 - β ≤ 1 / 8 := by linarith
-  set y : ℝ := 2 - β with hy
-  have hy1 : 1 < y := by rw [hy]; linarith
-  have hy0 : 0 < y := by linarith
-  have hy98 : y ≤ 9 / 8 := by rw [hy]; linarith
-  set D : ℝ := C * Q ^ 2 with hD
-  have hD1 : 1 ≤ D := by
-    have : 1 ≤ Q ^ 2 := one_le_pow₀ hQ
-    exact one_le_mul_of_one_le_of_one_le hC this
-
-  set L : ℝ := Real.log (8 * D) with hL
-  have hL0 : 0 ≤ L := Real.log_nonneg (by linarith)
-  set M : ℕ := ⌈4 * L⌉₊ + 1 with hM
-  have hM_lb : 4 * L ≤ M := by
-    rw [hM]
-    push_cast
-    have := Nat.le_ceil (4 * L)
-    linarith
-  have hM_ub : (M : ℝ) ≤ 4 * L + 2 := by
-    rw [hM]
-    push_cast
-    have := Nat.ceil_lt_add_one (by positivity : 0 ≤ 4 * L)
-    linarith
-
-  have hA : 8 * D * (3 / 4) ^ M ≤ 1 := by
-    have h34 : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 4)) := by
-      have := Real.add_one_le_exp (-(1 / 4) : ℝ)
-      linarith
-    have h1 : (3 / 4 : ℝ) ^ M ≤ Real.exp (-(1 / 4)) ^ M :=
-      pow_le_pow_left₀ (by norm_num) h34 M
-    have h2 : Real.exp (-(1 / 4)) ^ M = Real.exp (-(M / 4)) := by
-      rw [← Real.exp_nat_mul]
-      congr 1
-      ring
-    have h3 : Real.exp (-(M / 4 : ℝ)) ≤ Real.exp (-L) := Real.exp_le_exp.mpr (by linarith)
-    have h4 : Real.exp (-L) = (8 * D)⁻¹ := by
-      rw [Real.exp_neg, hL, Real.exp_log (by linarith)]
-    have h5 : (3 / 4 : ℝ) ^ M ≤ (8 * D)⁻¹ := by
-      rw [h2] at h1
-      rw [← h4]
-      exact h1.trans h3
-    calc 8 * D * (3 / 4) ^ M ≤ 8 * D * (8 * D)⁻¹ := by gcongr
-      _ = 1 := mul_inv_cancel₀ (by linarith)
-
-  have hB : y ^ M ≤ Real.exp (1 / 4) * (8 * C) * Q ^ (8 * (1 - β)) := by
-    have hy_exp : y ≤ Real.exp (1 - β) := by
-      have := Real.add_one_le_exp (1 - β)
-      rw [hy]
-      linarith
-    have h1 : y ^ M ≤ Real.exp (1 - β) ^ M := pow_le_pow_left₀ hy0.le hy_exp M
-    have h2 : Real.exp (1 - β) ^ M = Real.exp (M * (1 - β)) := by
-      rw [← Real.exp_nat_mul]
-    have h3 : (M : ℝ) * (1 - β) ≤ 1 / 4 + 4 * (1 - β) * L := by
-      calc (M : ℝ) * (1 - β) ≤ (4 * L + 2) * (1 - β) := mul_le_mul_of_nonneg_right hM_ub hδ.le
-        _ = 4 * (1 - β) * L + 2 * (1 - β) := by ring
-        _ ≤ 1 / 4 + 4 * (1 - β) * L := by linarith
-    have h4 : Real.exp (1 / 4 + 4 * (1 - β) * L)
-        = Real.exp (1 / 4) * ((8 * C) ^ (4 * (1 - β)) * Q ^ (8 * (1 - β))) := by
-      rw [Real.exp_add]
-      congr 1
-      rw [Real.rpow_def_of_pos (by linarith : 0 < 8 * C), Real.rpow_def_of_pos hQ0,
-        ← Real.exp_add]
-      congr 1
-      rw [hL, hD, show 8 * (C * Q ^ 2) = (8 * C) * Q ^ 2 by ring,
-        Real.log_mul (by positivity) (by positivity), Real.log_pow]
-      push_cast
-      ring
-    have h5 : (8 * C) ^ (4 * (1 - β)) ≤ 8 * C := by
-      calc (8 * C) ^ (4 * (1 - β)) ≤ (8 * C) ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-        _ = 8 * C := Real.rpow_one _
-    have hQpos : 0 < Q ^ (8 * (1 - β)) := Real.rpow_pos_of_pos hQ0 _
-    calc y ^ M ≤ Real.exp (M * (1 - β)) := h2 ▸ h1
-      _ ≤ Real.exp (1 / 4 + 4 * (1 - β) * L) := Real.exp_le_exp.mpr h3
-      _ = Real.exp (1 / 4) * ((8 * C) ^ (4 * (1 - β)) * Q ^ (8 * (1 - β))) := h4
-      _ ≤ Real.exp (1 / 4) * (8 * C * Q ^ (8 * (1 - β))) := by gcongr
-      _ = Real.exp (1 / 4) * (8 * C) * Q ^ (8 * (1 - β)) := by ring
-
-  set r : ℝ := lam.re with hr
-  set t : ℕ → ℝ := fun m => (b m - r) * y ^ m with ht
-  have hre : HasSum t S.re := by
-    have h := Complex.hasSum_re hS
-    have e : (fun m : ℕ => (((b m : ℂ) - lam) * ((y : ℝ) : ℂ) ^ m).re) = t := by
-      funext m
-      rw [← ofReal_pow, re_mul_ofReal, sub_re, ofReal_re]
-    rwa [e] at h
-  have htb : ∀ m, |t m| ≤ D * (3 / 4) ^ m := by
-    intro m
-    have h1 : |b m - r| ≤ D * (2 / 3) ^ m := by
-      have := Complex.abs_re_le_norm ((b m : ℂ) - lam)
-      rw [sub_re, ofReal_re] at this
-      exact this.trans (hbd m)
-    have h2 : |t m| = |b m - r| * y ^ m := by
-      rw [ht]
-      beta_reduce
-      rw [abs_mul, abs_pow, abs_of_pos hy0]
-    rw [h2]
-    calc |b m - r| * y ^ m ≤ D * (2 / 3) ^ m * (9 / 8) ^ m := by gcongr
-      _ = D * (3 / 4) ^ m := by
-        rw [mul_assoc, ← mul_pow]
-        norm_num
-  have htail : HasSum (fun m => t (m + M)) (S.re - ∑ i ∈ Finset.range M, t i) :=
-    (hasSum_nat_add_iff' M).mpr hre
-  have hgeo : HasSum (fun m : ℕ => -(D * (3 / 4) ^ M) * (3 / 4) ^ m)
-      (-(D * (3 / 4) ^ M) * (1 - 3 / 4)⁻¹) :=
-    (hasSum_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
-  have hle : -(D * (3 / 4) ^ M) * (1 - 3 / 4)⁻¹ ≤ S.re - ∑ i ∈ Finset.range M, t i := by
-    refine hasSum_le (fun m => ?_) hgeo htail
-    have := (abs_le.mp (htb (m + M))).1
-    rw [pow_add] at this
-    linarith
-  have hfin : ∑ i ∈ Finset.range M, t i
-      = ∑ i ∈ Finset.range M, b i * y ^ i - r * ((y ^ M - 1) / (y - 1)) := by
-    rw [← geom_sum_eq hy1.ne' M, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [ht]
-    ring
-  have hb0' : 1 ≤ ∑ i ∈ Finset.range M, b i * y ^ i := by
-    have h0 : (0 : ℕ) ∈ Finset.range M := Finset.mem_range.mpr (by rw [hM]; omega)
-    have := Finset.single_le_sum (f := fun i => b i * y ^ i)
-      (fun i _ => mul_nonneg (hb i) (pow_nonneg hy0.le i)) h0
-    simp only [pow_zero, mul_one] at this
-    linarith
-  have hy1' : y - 1 = 1 - β := by
-    rw [hy]
-    ring
-  rw [hy1'] at hfin
-  have h4 : (1 - 3 / 4 : ℝ)⁻¹ = 4 := by norm_num
-  rw [h4] at hle
-  have hmain : 1 / 2 - r * y ^ M / (1 - β) ≤ S.re - r / (1 - β) := by
-    have : r * ((y ^ M - 1) / (1 - β)) = r * y ^ M / (1 - β) - r / (1 - β) := by ring
-    linarith
-  have hrn : r ≤ ‖lam‖ := Complex.re_le_norm lam
-  have hfinal : r * y ^ M / (1 - β)
-      ≤ Real.exp (1 / 4) * (8 * C) * ‖lam‖ * Q ^ (8 * (1 - β)) / (1 - β) := by
-    apply div_le_div_of_nonneg_right _ hδ.le
-    calc r * y ^ M ≤ ‖lam‖ * y ^ M := by gcongr
-      _ ≤ ‖lam‖ * (Real.exp (1 / 4) * (8 * C) * Q ^ (8 * (1 - β))) := by gcongr
-      _ = Real.exp (1 / 4) * (8 * C) * ‖lam‖ * Q ^ (8 * (1 - β)) := by ring
-  linarith
-
-theorem siegel_main_inequality : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (q₁ q₂ : ℕ) [NeZero q₁] [NeZero q₂]
-    (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂),
-    χ₁ ≠ 1 → χ₂ ≠ 1 → χ₁ ^ 2 = 1 → χ₂ ^ 2 = 1 → prodChar χ₁ χ₂ ≠ 1 →
-    ∀ β : ℝ, 7 / 8 ≤ β → β < 1 →
-      1 / 2 - C₀ * ‖siegelLam χ₁ χ₂‖ * ((q₁ : ℝ) * q₂) ^ (8 * (1 - β)) / (1 - β)
-        ≤ (siegelF χ₁ χ₂ β).re := by
-  obtain ⟨C, hC, hser⟩ := siegel_series
-  obtain ⟨K, hK, hcore⟩ := estermann_real_core (max C 1) (le_max_right _ _)
-  refine ⟨K, hK, fun q₁ q₂ _ _ χ₁ χ₂ h₁ h₂ hs₁ hs₂ h₁₂ β hβ hβ1 => ?_⟩
-  obtain ⟨b, hb, hb0, hbd, hsum⟩ := hser q₁ q₂ χ₁ χ₂ h₁ h₂ hs₁ hs₂ h₁₂
-  have hQ : (1 : ℝ) ≤ (q₁ : ℝ) * q₂ := by
-    have h1 : (1 : ℝ) ≤ q₁ := by exact_mod_cast NeZero.pos q₁
-    have h2 : (1 : ℝ) ≤ q₂ := by exact_mod_cast NeZero.pos q₂
-    nlinarith
-  have hbd' : ∀ m : ℕ, ‖(b m : ℂ) - siegelLam χ₁ χ₂‖
-      ≤ max C 1 * ((q₁ : ℝ) * q₂) ^ 2 * (2 / 3) ^ m := fun m =>
-    (hbd m).trans (by gcongr; exact le_max_left _ _)
-  have h := hcore _ _ b β _ hQ hb hb0 hbd' hβ hβ1 (hsum β hβ1)
-  have hβ' : (1 : ℝ) - β ≠ 0 := by linarith
-  have hre : (siegelF χ₁ χ₂ β - siegelLam χ₁ χ₂ / ((β : ℂ) - 1)).re
-      - (siegelLam χ₁ χ₂).re / (1 - β) = (siegelF χ₁ χ₂ β).re := by
-    have h1 : ((β : ℂ) - 1) = ((β - 1 : ℝ) : ℂ) := by push_cast; ring
-    rw [sub_re, h1, div_ofReal_re]
-    have : β - 1 ≠ 0 := by linarith
-    field_simp
-    ring
-  rw [hre] at h
-  exact h
-
-end BHB.SW
-end
-end Src_BHB_SW_SiegelEstermann
-
-section Src_BHB_SW_Siegel
-
-open Complex
-
-noncomputable section
-
-namespace BHB.SW
-
-theorem LFunction_im_eq_zero_of_sq_eq_one {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hχ : χ ≠ 1) (hsq : χ ^ 2 = 1) (x : ℝ) : (χ.LFunction x).im = 0 := by
-  have hinv : χ⁻¹ = χ := inv_eq_of_mul_eq_one_left (by rw [← sq]; exact hsq)
-  have h := BHB.LFacts.LFunction_conj hχ (x : ℂ)
-  rw [hinv, Complex.conj_ofReal] at h
-  exact Complex.conj_eq_iff_im.mp h.symm
-
-theorem LFunction_re_pos_of_no_zero {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hχ : χ ≠ 1) (hsq : χ ^ 2 = 1) {β : ℝ} (hβ : β ≤ 1)
-    (h : ∀ x : ℝ, β ≤ x → x < 1 → χ.LFunction x ≠ 0) : 0 < (χ.LFunction β).re := by
-  set f : ℝ → ℝ := fun x => (χ.LFunction (x : ℂ)).re with hf
-  have hcont : Continuous f := Complex.continuous_re.comp
-    ((DirichletCharacter.differentiable_LFunction hχ).continuous.comp Complex.continuous_ofReal)
-  have hne : ∀ x : ℝ, β ≤ x → f x ≠ 0 := by
-    intro x hx h0
-    have him := LFunction_im_eq_zero_of_sq_eq_one hχ hsq x
-    have hz : χ.LFunction x = 0 := Complex.ext h0 him
-    by_cases hx1 : x < 1
-    · exact h x hx hx1 hz
-    · exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (.inl hχ)
-        (by simpa using not_lt.mp hx1) hz
-  have h2 : 0 < f 2 := by
-    have h := BHB.LFacts.norm_LFunction_sub_one_le (χ := χ) (s := ((2:ℝ):ℂ)) (by simp)
-    have h' := Zeta23.RvM.pi_sq_div_six_sub_one_lt_one
-    have hre : |(χ.LFunction ((2:ℝ):ℂ) - 1).re| ≤ ‖χ.LFunction ((2:ℝ):ℂ) - 1‖ :=
-      Complex.abs_re_le_norm _
-    rw [Complex.sub_re, Complex.one_re] at hre
-    have := abs_lt.mp (lt_of_le_of_lt (hre.trans h) h')
-    show 0 < (χ.LFunction ((2:ℝ):ℂ)).re
-    linarith [this.1]
-  by_contra hneg
-  have hneg : f β ≤ 0 := not_lt.mp hneg
-  have hβ2 : β ≤ 2 := by linarith
-  obtain ⟨x, hx, hx0⟩ := intermediate_value_Icc hβ2 hcont.continuousOn ⟨hneg, h2.le⟩
-  exact hne x hx.1 hx0
-
-theorem riemannZeta_real_neg {β : ℝ} (h1 : 1 / 2 ≤ β) (h2 : β < 1) :
-    (riemannZeta β).im = 0 ∧ (riemannZeta β).re < 0 := by
-  constructor
-  · have h := riemannZeta_conj (β : ℂ)
-    rw [Complex.conj_ofReal] at h
-    exact Complex.conj_eq_iff_im.mp h.symm
-  · have hσ : 0 < ((β : ℝ) : ℂ).re := by simp; linarith
-    have hs : ((β : ℝ) : ℂ) ≠ 1 := by
-      intro h; have := congrArg Complex.re h; simp at this; linarith
-    have hs0 : ((β : ℝ) : ℂ) ≠ 0 := by
-      intro h; have := congrArg Complex.re h; simp at this; linarith
-    have hint := ZetaBnd_aux1b 1 le_rfl (σ := ((β : ℝ) : ℂ).re) (t := ((β : ℝ) : ℂ).im) hσ
-    rw [re_add_im] at hint
-    simp only [Nat.cast_one, Real.one_rpow] at hint
-    rw [← Zeta0EqZeta (N := 1) one_pos hσ hs]
-    simp only [riemannZeta0, Finset.sum_range_succ, Finset.sum_range_zero, Nat.cast_zero,
-      Complex.zero_cpow hs0, Nat.cast_one, Complex.one_cpow, div_one, div_zero, zero_add]
-    set J := ∫ x in Set.Ioi (1 : ℝ), ((⌊x⌋ : ℂ) + 1 / 2 - x) / (x : ℂ) ^ ((β : ℂ) + 1) with hJ
-    have hJn : ‖J‖ ≤ 1 / β := by simpa using hint
-    have hβ0 : 0 < β := by linarith
-    have hsJ : ((β : ℂ) * J).re ≤ 1 := by
-      calc ((β : ℂ) * J).re ≤ ‖(β : ℂ) * J‖ := Complex.re_le_norm _
-        _ = β * ‖J‖ := by rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hβ0.le]
-        _ ≤ β * (1 / β) := by gcongr
-        _ = 1 := by field_simp
-    have e : (-1 / (1 - (β : ℂ))).re = -1 / (1 - β) := by
-      have : (-1 / (1 - (β : ℂ))) = ((-1 / (1 - β) : ℝ) : ℂ) := by push_cast; ring
-      rw [this, Complex.ofReal_re]
-    simp only [Complex.add_re, Complex.one_re, e]
-    have e2 : ((-1 : ℂ) / 2).re = -1 / 2 := by norm_num
-    rw [e2]
-    have hb : 2 ≤ 1 / (1 - β) := by
-      rw [le_div_iff₀ (by linarith)]; linarith
-    have : -1 / (1 - β) = -(1 / (1 - β)) := by ring
-    linarith
-
-theorem siegelF_re_neg {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] {χ₁ : DirichletCharacter ℂ q₁}
-    {χ₂ : DirichletCharacter ℂ q₂} (h₁ : χ₁ ≠ 1) (h₂ : χ₂ ≠ 1) (hs₁ : χ₁ ^ 2 = 1)
-    (hs₂ : χ₂ ^ 2 = 1) (h₁₂ : prodChar χ₁ χ₂ ≠ 1) {β : ℝ} (hβ : 1 / 2 ≤ β) (hβ1 : β < 1)
-    (hz₁ : ∀ x : ℝ, β ≤ x → x < 1 → χ₁.LFunction x ≠ 0)
-    (hz₂ : ∀ x : ℝ, β ≤ x → x < 1 → χ₂.LFunction x ≠ 0)
-    (hz₁₂ : ∀ x : ℝ, β ≤ x → x < 1 → (prodChar χ₁ χ₂).LFunction x ≠ 0) :
-    (siegelF χ₁ χ₂ β).re < 0 := by
-  obtain ⟨hz_im, hz_re⟩ := riemannZeta_real_neg hβ hβ1
-  have i1 := LFunction_im_eq_zero_of_sq_eq_one h₁ hs₁ β
-  have i2 := LFunction_im_eq_zero_of_sq_eq_one h₂ hs₂ β
-  have i3 := LFunction_im_eq_zero_of_sq_eq_one h₁₂ (prodChar_sq hs₁ hs₂) β
-  have p1 := LFunction_re_pos_of_no_zero h₁ hs₁ hβ1.le hz₁
-  have p2 := LFunction_re_pos_of_no_zero h₂ hs₂ hβ1.le hz₂
-  have p3 := LFunction_re_pos_of_no_zero h₁₂ (prodChar_sq hs₁ hs₂) hβ1.le hz₁₂
-  unfold siegelF
-  simp only [Complex.mul_re, Complex.mul_im, hz_im, i1, i2, i3, mul_zero, zero_mul, sub_zero,
-    add_zero]
-  have hpos : 0 < (χ₁.LFunction β).re * (χ₂.LFunction β).re
-      * ((prodChar χ₁ χ₂).LFunction β).re := by positivity
-  nlinarith
-
-theorem prod_primeFactors_one_sub_inv_ge (δ : ℝ) (hδ : 0 < δ) : ∃ c : ℝ, 0 < c ∧
-    ∀ q : ℕ, 0 < q → c * (q : ℝ) ^ (-δ) ≤ ∏ p ∈ q.primeFactors, (1 - (p : ℝ)⁻¹) := by
-  set N : ℕ := ⌈(2 : ℝ) ^ (1 / δ)⌉₊ with hN
-  refine ⟨(1 / 2 : ℝ) ^ N, by positivity, fun q hq => ?_⟩
-
-  have hterm : ∀ p ∈ q.primeFactors,
-      (if p < N then (1 / 2 : ℝ) else 1) * (p : ℝ) ^ (-δ) ≤ 1 - (p : ℝ)⁻¹ := by
-    intro p hp
-    have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hpp.two_le
-    have hp0 : (0 : ℝ) < p := by linarith
-    have hhalf : (1 / 2 : ℝ) ≤ 1 - (p : ℝ)⁻¹ := by
-      have : (p : ℝ)⁻¹ ≤ 2⁻¹ := inv_anti₀ (by norm_num) hp2
-      linarith
-    have hle1 : (p : ℝ) ^ (-δ) ≤ 1 :=
-      Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by linarith)
-    have hpos : 0 ≤ (p : ℝ) ^ (-δ) := Real.rpow_nonneg hp0.le _
-    split_ifs with hpN
-    · nlinarith
-    · rw [one_mul]
-      refine le_trans ?_ hhalf
-      have hNp : (2 : ℝ) ^ (1 / δ) ≤ p :=
-        (Nat.le_ceil _).trans (by exact_mod_cast not_lt.mp hpN)
-      have h2 : (2 : ℝ) ≤ (p : ℝ) ^ δ := by
-        calc (2 : ℝ) = ((2 : ℝ) ^ (1 / δ)) ^ δ := by
-              rw [← Real.rpow_mul (by norm_num)]
-              rw [one_div, inv_mul_cancel₀ hδ.ne', Real.rpow_one]
-          _ ≤ (p : ℝ) ^ δ := Real.rpow_le_rpow (by positivity) hNp hδ.le
-      rw [Real.rpow_neg hp0.le, one_div]
-      exact inv_anti₀ (by norm_num) h2
-  have hprod : ∏ p ∈ q.primeFactors, ((if p < N then (1 / 2 : ℝ) else 1) * (p : ℝ) ^ (-δ))
-      ≤ ∏ p ∈ q.primeFactors, (1 - (p : ℝ)⁻¹) := by
-    refine Finset.prod_le_prod (fun p hp => ?_) hterm
-    have : (0 : ℝ) ≤ (p : ℝ) ^ (-δ) := Real.rpow_nonneg (Nat.cast_nonneg p) _
-    split_ifs <;> positivity
-  refine le_trans ?_ hprod
-  rw [Finset.prod_mul_distrib]
-  have h1 : (1 / 2 : ℝ) ^ N ≤ ∏ p ∈ q.primeFactors, (if p < N then (1 / 2 : ℝ) else 1) := by
-    rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one]
-    refine pow_le_pow_of_le_one (by norm_num) (by norm_num) ?_
-    calc (q.primeFactors.filter (· < N)).card ≤ (Finset.range N).card :=
-          Finset.card_le_card (fun p hp => by
-            simp only [Finset.mem_filter] at hp
-            exact Finset.mem_range.mpr hp.2)
-      _ = N := Finset.card_range N
-  have h2 : (q : ℝ) ^ (-δ) ≤ ∏ p ∈ q.primeFactors, (p : ℝ) ^ (-δ) := by
-    rw [Real.finsetProd_rpow _ _ (fun p _ => Nat.cast_nonneg p)]
-    have hdvd : ∏ p ∈ q.primeFactors, p ≤ q := Nat.le_of_dvd hq (Nat.prod_primeFactors_dvd q)
-    have hpos : 0 < ∏ p ∈ q.primeFactors, p :=
-      Finset.prod_pos (fun p hp => (Nat.prime_of_mem_primeFactors hp).pos)
-    have hcast : ∏ p ∈ q.primeFactors, (p : ℝ) = ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) := by
-      push_cast; rfl
-    rw [hcast]
-    exact Real.rpow_le_rpow_of_nonpos (by exact_mod_cast hpos) (by exact_mod_cast hdvd)
-      (by linarith)
-  exact mul_le_mul h1 h2 (Real.rpow_nonneg (Nat.cast_nonneg q) _)
-    (Finset.prod_nonneg (fun p _ => by split_ifs <;> positivity))
-
-theorem char_prime_eq_zero_of_dvd {q : ℕ} (χ : DirichletCharacter ℂ q) {p : ℕ} (hp : p.Prime)
-    (hpq : p ∣ q) : χ (p : ZMod q) = 0 :=
-  MulChar.map_nonunit χ (fun hu => (ZMod.isUnit_prime_iff_not_dvd hp).mp hu hpq)
-
-theorem norm_LFunction_one_ge_of_prodChar_eq_one {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂]
-    {χ₁ : DirichletCharacter ℂ q₁} {χ₂ : DirichletCharacter ℂ q₂} (h₁ : χ₁ ≠ 1) (h₂ : χ₂ ≠ 1)
-    (hs₁ : χ₁ ^ 2 = 1) (h₁₂ : prodChar χ₁ χ₂ = 1) :
-    ‖χ₁.LFunction 1‖ * ∏ p ∈ q₂.primeFactors, (1 - (p : ℝ)⁻¹)
-      ≤ 2 ^ q₁ * ‖χ₂.LFunction 1‖ := by
-  have hd1 : q₁ ∣ q₁ * q₂ := Dvd.intro q₂ rfl
-  have hd2 : q₂ ∣ q₁ * q₂ := Dvd.intro_left q₁ rfl
-  have heq : DirichletCharacter.changeLevel hd2 χ₂ = DirichletCharacter.changeLevel hd1 χ₁ := by
-    have h12 : DirichletCharacter.changeLevel hd1 χ₁ * DirichletCharacter.changeLevel hd2 χ₂ = 1 :=
-      h₁₂
-    have hsq : DirichletCharacter.changeLevel hd1 χ₁ * DirichletCharacter.changeLevel hd1 χ₁ = 1 := by
-      rw [← sq, ← map_pow, hs₁, map_one]
-    calc DirichletCharacter.changeLevel hd2 χ₂
-        = (DirichletCharacter.changeLevel hd1 χ₁ * DirichletCharacter.changeLevel hd1 χ₁)
-            * DirichletCharacter.changeLevel hd2 χ₂ := by rw [hsq, one_mul]
-      _ = DirichletCharacter.changeLevel hd1 χ₁
-            * (DirichletCharacter.changeLevel hd1 χ₁ * DirichletCharacter.changeLevel hd2 χ₂) :=
-          mul_assoc _ _ _
-      _ = DirichletCharacter.changeLevel hd1 χ₁ := by rw [h12, mul_one]
-  have hL1 := DirichletCharacter.LFunction_changeLevel hd1 χ₁ (s := 1) (.inl h₁)
-  have hL2 := DirichletCharacter.LFunction_changeLevel hd2 χ₂ (s := 1) (.inl h₂)
-  rw [heq, hL1] at hL2
-  have hn := congrArg norm hL2
-  rw [norm_mul, norm_mul, norm_prod, norm_prod] at hn
-  have hq₁ : q₁ ≠ 0 := NeZero.ne q₁
-  have hq₂ : q₂ ≠ 0 := NeZero.ne q₂
-  have hpf : (q₁ * q₂).primeFactors = q₁.primeFactors ∪ q₂.primeFactors :=
-    Nat.primeFactors_mul hq₁ hq₂
-
-  have hpinv : ∀ p : ℕ, p.Prime → ‖(p : ℂ) ^ (-(1 : ℂ))‖ = (p : ℝ)⁻¹ := by
-    intro p _
-    rw [Complex.cpow_neg_one, norm_inv, Complex.norm_natCast]
-  have hlow : ∏ p ∈ q₂.primeFactors, (1 - (p : ℝ)⁻¹)
-      ≤ ∏ p ∈ (q₁ * q₂).primeFactors, ‖1 - χ₁ (p : ZMod q₁) * (p : ℂ) ^ (-(1 : ℂ))‖ := by
-    have e : ∏ p ∈ q₂.primeFactors, (1 - (p : ℝ)⁻¹)
-        = ∏ p ∈ (q₁ * q₂).primeFactors,
-            (if p ∈ q₂.primeFactors then (1 - (p : ℝ)⁻¹) else 1) := by
-      rw [Finset.prod_ite_mem, hpf, Finset.union_inter_cancel_right]
-    rw [e]
-    refine Finset.prod_le_prod (fun p hp => ?_) (fun p hp => ?_)
-    · have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
-      have : (p : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast hpp.one_le)
-      split_ifs
-      · linarith
-      · exact zero_le_one
-    · have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
-      have hinv0 : 0 ≤ (p : ℝ)⁻¹ := by positivity
-      by_cases hp1 : p ∣ q₁
-      · rw [char_prime_eq_zero_of_dvd χ₁ hpp hp1, zero_mul, sub_zero, norm_one]
-        split_ifs
-        · linarith
-        · exact le_rfl
-      · have hp2 : p ∈ q₂.primeFactors := by
-          rw [hpf, Finset.mem_union] at hp
-          rcases hp with hp | hp
-          · exact absurd (Nat.dvd_of_mem_primeFactors hp) hp1
-          · exact hp
-        rw [if_pos hp2]
-        have hnm : ‖χ₁ (p : ZMod q₁) * (p : ℂ) ^ (-(1 : ℂ))‖ ≤ (p : ℝ)⁻¹ := by
-          rw [norm_mul, hpinv p hpp]
-          exact mul_le_of_le_one_left hinv0 (DirichletCharacter.norm_le_one χ₁ _)
-        have := norm_sub_norm_le (1 : ℂ) (χ₁ (p : ZMod q₁) * (p : ℂ) ^ (-(1 : ℂ)))
-        rw [norm_one] at this
-        linarith
-  have hupp : ∏ p ∈ (q₁ * q₂).primeFactors, ‖1 - χ₂ (p : ZMod q₂) * (p : ℂ) ^ (-(1 : ℂ))‖
-      ≤ 2 ^ q₁ := by
-    have e : ∏ p ∈ (q₁ * q₂).primeFactors, (if p ∈ q₁.primeFactors then (2 : ℝ) else 1)
-        = 2 ^ q₁.primeFactors.card := by
-      rw [Finset.prod_ite_mem, hpf, Finset.union_comm, Finset.union_inter_cancel_right,
-        Finset.prod_const]
-    have hcard : q₁.primeFactors.card ≤ q₁ := by
-      calc q₁.primeFactors.card ≤ (Finset.Icc 1 q₁).card :=
-            Finset.card_le_card (fun p hp => Finset.mem_Icc.mpr
-              ⟨(Nat.prime_of_mem_primeFactors hp).one_le, Nat.le_of_mem_primeFactors hp⟩)
-        _ = q₁ := by simp
-    calc ∏ p ∈ (q₁ * q₂).primeFactors, ‖1 - χ₂ (p : ZMod q₂) * (p : ℂ) ^ (-(1 : ℂ))‖
-        ≤ ∏ p ∈ (q₁ * q₂).primeFactors, (if p ∈ q₁.primeFactors then (2 : ℝ) else 1) := by
-          refine Finset.prod_le_prod (fun p _ => norm_nonneg _) (fun p hp => ?_)
-          have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
-          have hinv0 : 0 ≤ (p : ℝ)⁻¹ := by positivity
-          have hinv1 : (p : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast hpp.one_le)
-          by_cases hp2 : p ∣ q₂
-          · rw [char_prime_eq_zero_of_dvd χ₂ hpp hp2, zero_mul, sub_zero, norm_one]
-            split_ifs
-            · norm_num
-            · exact le_rfl
-          · have hp1 : p ∈ q₁.primeFactors := by
-              rw [hpf, Finset.mem_union] at hp
-              rcases hp with hp | hp
-              · exact hp
-              · exact absurd (Nat.dvd_of_mem_primeFactors hp) hp2
-            rw [if_pos hp1]
-            have hnm : ‖χ₂ (p : ZMod q₂) * (p : ℂ) ^ (-(1 : ℂ))‖ ≤ (p : ℝ)⁻¹ := by
-              rw [norm_mul, hpinv p hpp]
-              exact mul_le_of_le_one_left hinv0 (DirichletCharacter.norm_le_one χ₂ _)
-            have := norm_sub_le (1 : ℂ) (χ₂ (p : ZMod q₂) * (p : ℂ) ^ (-(1 : ℂ)))
-            rw [norm_one] at this
-            linarith
-      _ = 2 ^ q₁.primeFactors.card := e
-      _ ≤ 2 ^ q₁ := pow_le_pow_right₀ (by norm_num) hcard
-  calc ‖χ₁.LFunction 1‖ * ∏ p ∈ q₂.primeFactors, (1 - (p : ℝ)⁻¹)
-      ≤ ‖χ₁.LFunction 1‖
-          * ∏ p ∈ (q₁ * q₂).primeFactors, ‖1 - χ₁ (p : ZMod q₁) * (p : ℂ) ^ (-(1 : ℂ))‖ :=
-        mul_le_mul_of_nonneg_left hlow (norm_nonneg _)
-    _ = ‖χ₂.LFunction 1‖
-          * ∏ p ∈ (q₁ * q₂).primeFactors, ‖1 - χ₂ (p : ZMod q₂) * (p : ℂ) ^ (-(1 : ℂ))‖ := hn
-    _ ≤ ‖χ₂.LFunction 1‖ * 2 ^ q₁ := mul_le_mul_of_nonneg_left hupp (norm_nonneg _)
-    _ = 2 ^ q₁ * ‖χ₂.LFunction 1‖ := mul_comm _ _
-
-theorem siegel_pair_bound : ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ (q₁ q₂ : ℕ) [NeZero q₁] [NeZero q₂]
-    (χ₁ : DirichletCharacter ℂ q₁) (χ₂ : DirichletCharacter ℂ q₂),
-    χ₁ ≠ 1 → χ₂ ≠ 1 → χ₁ ^ 2 = 1 → χ₂ ^ 2 = 1 → prodChar χ₁ χ₂ ≠ 1 →
-    ∀ β : ℝ, 7 / 8 ≤ β → β < 1 → (siegelF χ₁ χ₂ β).re ≤ 0 →
-      (1 - β) * ((q₁ : ℝ) * q₂) ^ (-(8 * (1 - β)))
-        ≤ C₁ * Real.log (2 * q₁) * Real.log (2 * q₁ * q₂) * ‖χ₂.LFunction 1‖ := by
-  obtain ⟨C₀, hC₀, hmain⟩ := siegel_main_inequality
-  obtain ⟨C, hC, hup⟩ := norm_LFunction_one_le_log
-  refine ⟨2 * C₀ * C ^ 2, by positivity,
-    fun q₁ q₂ _ _ χ₁ χ₂ h₁ h₂ hs₁ hs₂ h₁₂ β hβ hβ1 hF => ?_⟩
-  have hm := hmain q₁ q₂ χ₁ χ₂ h₁ h₂ hs₁ hs₂ h₁₂ β hβ hβ1
-  have hq1 : (1 : ℝ) ≤ q₁ := by exact_mod_cast NeZero.pos q₁
-  have hq2 : (1 : ℝ) ≤ q₂ := by exact_mod_cast NeZero.pos q₂
-  have hQ : 0 < (q₁ : ℝ) * q₂ := by positivity
-  have h1β : 0 < 1 - β := by linarith
-  set e : ℝ := 8 * (1 - β) with he
-  set lam : ℝ := ‖siegelLam χ₁ χ₂‖ with hlam
-  set P : ℝ := ((q₁ : ℝ) * q₂) ^ e with hP
-  have hP0 : 0 < P := Real.rpow_pos_of_pos hQ _
-  have h3 : 1 / 2 ≤ C₀ * lam * P / (1 - β) := by linarith
-  have h4 : 1 - β ≤ 2 * C₀ * lam * P := by
-    rw [le_div_iff₀ h1β] at h3
-    linarith
-  have hpow : P * ((q₁ : ℝ) * q₂) ^ (-e) = 1 := by
-    rw [hP, ← Real.rpow_add hQ, add_neg_cancel, Real.rpow_zero]
-  have h5 : (1 - β) * ((q₁ : ℝ) * q₂) ^ (-e) ≤ 2 * C₀ * lam := by
-    calc (1 - β) * ((q₁ : ℝ) * q₂) ^ (-e)
-        ≤ 2 * C₀ * lam * P * ((q₁ : ℝ) * q₂) ^ (-e) :=
-          mul_le_mul_of_nonneg_right h4 (Real.rpow_nonneg hQ.le _)
-      _ = 2 * C₀ * lam := by rw [mul_assoc, hpow, mul_one]
-  have hl1 := hup q₁ χ₁ h₁
-  have hl12 := hup (q₁ * q₂) (prodChar χ₁ χ₂) h₁₂
-  have hcast : (2 : ℝ) * ((q₁ * q₂ : ℕ) : ℝ) = 2 * q₁ * q₂ := by push_cast; ring
-  rw [hcast] at hl12
-  have hlog1 : 0 ≤ Real.log (2 * q₁) := Real.log_nonneg (by linarith)
-  have hlog12 : 0 ≤ Real.log (2 * q₁ * q₂) := Real.log_nonneg (by nlinarith)
-  have hlam_le : lam ≤ (C * Real.log (2 * q₁)) * ‖χ₂.LFunction 1‖
-      * (C * Real.log (2 * q₁ * q₂)) := by
-    rw [hlam, siegelLam, norm_mul, norm_mul]
-    exact mul_le_mul (mul_le_mul_of_nonneg_right hl1 (norm_nonneg _)) hl12 (norm_nonneg _)
-      (mul_nonneg (mul_nonneg hC.le hlog1) (norm_nonneg _))
-  calc (1 - β) * ((q₁ : ℝ) * q₂) ^ (-e) ≤ 2 * C₀ * lam := h5
-    _ ≤ 2 * C₀ * ((C * Real.log (2 * q₁)) * ‖χ₂.LFunction 1‖
-          * (C * Real.log (2 * q₁ * q₂))) := mul_le_mul_of_nonneg_left hlam_le (by positivity)
-    _ = 2 * C₀ * C ^ 2 * Real.log (2 * q₁) * Real.log (2 * q₁ * q₂) * ‖χ₂.LFunction 1‖ := by
-        ring
-
-theorem siegel_of_good_pair (ε : ℝ) (hε : 0 < ε) (q₁ : ℕ) [NeZero q₁]
-    (χ₁ : DirichletCharacter ℂ q₁) (h₁ : χ₁ ≠ 1) (hs₁ : χ₁ ^ 2 = 1) (β : ℝ) (hβ : 7 / 8 ≤ β)
-    (hβ1 : β < 1) (hβε : 8 * (1 - β) ≤ ε / 2)
-    (hF : ∀ (q₂ : ℕ) [NeZero q₂] (χ₂ : DirichletCharacter ℂ q₂), χ₂ ≠ 1 → χ₂ ^ 2 = 1 →
-      prodChar χ₁ χ₂ ≠ 1 → (siegelF χ₁ χ₂ β).re ≤ 0) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (q₂ : ℕ) [NeZero q₂] (χ₂ : DirichletCharacter ℂ q₂),
-      χ₂ ≠ 1 → χ₂ ^ 2 = 1 → c * (q₂ : ℝ) ^ (-ε) ≤ ‖χ₂.LFunction 1‖ := by
-  obtain ⟨C₁, hC₁, hpair⟩ := siegel_pair_bound
-  obtain ⟨c₅, hc₅, hprod⟩ := prod_primeFactors_one_sub_inv_ge ε hε
-  have hq1 : (1 : ℝ) ≤ q₁ := by exact_mod_cast NeZero.pos q₁
-  have hq10 : (0 : ℝ) < q₁ := by linarith
-  have hL1 : 0 < ‖χ₁.LFunction 1‖ :=
-    norm_pos_iff.mpr (DirichletCharacter.LFunction_apply_one_ne_zero h₁)
-  have hlog1 : 0 < Real.log (2 * q₁) := Real.log_pos (by linarith)
-  have h1β : 0 < 1 - β := by linarith
-  set a : ℝ := ε / 2 with ha
-  have ha0 : 0 < a := by positivity
-
-  set D : ℝ := C₁ * Real.log (2 * q₁) * ((2 * q₁ : ℝ) ^ a / a) with hD
-  set E : ℝ := (1 - β) * (q₁ : ℝ) ^ (-a) with hE
-  have hD0 : 0 < D := by
-    have : 0 < (2 * q₁ : ℝ) ^ a := Real.rpow_pos_of_pos (by linarith) _
-    positivity
-  have hE0 : 0 < E := mul_pos h1β (Real.rpow_pos_of_pos hq10 _)
-  set cA : ℝ := E / D with hcA
-  set cB : ℝ := ‖χ₁.LFunction 1‖ * c₅ / 2 ^ q₁ with hcB
-  have hcA0 : 0 < cA := div_pos hE0 hD0
-  have hcB0 : 0 < cB := by positivity
-  refine ⟨min cA cB, lt_min hcA0 hcB0, fun q₂ _ χ₂ h₂ hs₂ => ?_⟩
-  have hq2 : (1 : ℝ) ≤ q₂ := by exact_mod_cast NeZero.pos q₂
-  have hq20 : (0 : ℝ) < q₂ := by linarith
-  have hqε : 0 < (q₂ : ℝ) ^ (-ε) := Real.rpow_pos_of_pos hq20 _
-  by_cases h₁₂ : prodChar χ₁ χ₂ = 1
-  ·
-    have h6 := norm_LFunction_one_ge_of_prodChar_eq_one h₁ h₂ hs₁ h₁₂
-    have h5 := hprod q₂ (NeZero.pos q₂)
-    have h2pow : (0 : ℝ) < 2 ^ q₁ := by positivity
-    calc min cA cB * (q₂ : ℝ) ^ (-ε) ≤ cB * (q₂ : ℝ) ^ (-ε) :=
-          mul_le_mul_of_nonneg_right (min_le_right _ _) hqε.le
-      _ = ‖χ₁.LFunction 1‖ * (c₅ * (q₂ : ℝ) ^ (-ε)) / 2 ^ q₁ := by rw [hcB]; ring
-      _ ≤ ‖χ₁.LFunction 1‖ * (∏ p ∈ q₂.primeFactors, (1 - (p : ℝ)⁻¹)) / 2 ^ q₁ := by
-          gcongr
-      _ ≤ ‖χ₂.LFunction 1‖ := by
-          rw [div_le_iff₀ h2pow]
-          linarith
-  ·
-    have h7 := hpair q₁ q₂ χ₁ χ₂ h₁ h₂ hs₁ hs₂ h₁₂ β hβ hβ1 (hF q₂ χ₂ h₂ hs₂ h₁₂)
-    have hQ1 : (1 : ℝ) ≤ (q₁ : ℝ) * q₂ := by nlinarith
-
-    have hleft : E * (q₂ : ℝ) ^ (-a) ≤ (1 - β) * ((q₁ : ℝ) * q₂) ^ (-(8 * (1 - β))) := by
-      have h1 : ((q₁ : ℝ) * q₂) ^ (-a) ≤ ((q₁ : ℝ) * q₂) ^ (-(8 * (1 - β))) :=
-        Real.rpow_le_rpow_of_exponent_le hQ1 (by linarith)
-      have h2 : ((q₁ : ℝ) * q₂) ^ (-a) = (q₁ : ℝ) ^ (-a) * (q₂ : ℝ) ^ (-a) :=
-        Real.mul_rpow hq10.le hq20.le
-      calc E * (q₂ : ℝ) ^ (-a) = (1 - β) * (((q₁ : ℝ) * q₂) ^ (-a)) := by rw [hE, h2]; ring
-        _ ≤ (1 - β) * ((q₁ : ℝ) * q₂) ^ (-(8 * (1 - β))) :=
-          mul_le_mul_of_nonneg_left h1 h1β.le
-
-    have hlog12 : Real.log (2 * q₁ * q₂) ≤ (2 * q₁ : ℝ) ^ a / a * (q₂ : ℝ) ^ a := by
-      have h := Real.log_le_rpow_div (x := 2 * (q₁ : ℝ) * q₂) (by positivity) ha0
-      rw [Real.mul_rpow (by positivity) hq20.le] at h
-      calc Real.log (2 * q₁ * q₂) ≤ (2 * q₁ : ℝ) ^ a * (q₂ : ℝ) ^ a / a := h
-        _ = (2 * q₁ : ℝ) ^ a / a * (q₂ : ℝ) ^ a := by ring
-    have hright : C₁ * Real.log (2 * q₁) * Real.log (2 * q₁ * q₂) * ‖χ₂.LFunction 1‖
-        ≤ D * (q₂ : ℝ) ^ a * ‖χ₂.LFunction 1‖ := by
-      have : C₁ * Real.log (2 * q₁) * Real.log (2 * q₁ * q₂)
-          ≤ C₁ * Real.log (2 * q₁) * ((2 * q₁ : ℝ) ^ a / a * (q₂ : ℝ) ^ a) :=
-        mul_le_mul_of_nonneg_left hlog12 (by positivity)
-      calc C₁ * Real.log (2 * q₁) * Real.log (2 * q₁ * q₂) * ‖χ₂.LFunction 1‖
-          ≤ C₁ * Real.log (2 * q₁) * ((2 * q₁ : ℝ) ^ a / a * (q₂ : ℝ) ^ a)
-              * ‖χ₂.LFunction 1‖ := mul_le_mul_of_nonneg_right this (norm_nonneg _)
-        _ = D * (q₂ : ℝ) ^ a * ‖χ₂.LFunction 1‖ := by rw [hD]; ring
-    have hkey : E * (q₂ : ℝ) ^ (-a) ≤ D * (q₂ : ℝ) ^ a * ‖χ₂.LFunction 1‖ :=
-      hleft.trans (h7.trans hright)
-    have hqa : 0 < (q₂ : ℝ) ^ (-a) := Real.rpow_pos_of_pos hq20 _
-    have hcancel : (q₂ : ℝ) ^ a * (q₂ : ℝ) ^ (-a) = 1 := by
-      rw [← Real.rpow_add hq20, add_neg_cancel, Real.rpow_zero]
-    have hdouble : (q₂ : ℝ) ^ (-a) * (q₂ : ℝ) ^ (-a) = (q₂ : ℝ) ^ (-ε) := by
-      rw [← Real.rpow_add hq20]
-      congr 1
-      rw [ha]; ring
-    have hkey2 : E * (q₂ : ℝ) ^ (-ε) ≤ D * ‖χ₂.LFunction 1‖ := by
-      calc E * (q₂ : ℝ) ^ (-ε) = E * (q₂ : ℝ) ^ (-a) * (q₂ : ℝ) ^ (-a) := by
-            rw [← hdouble]; ring
-        _ ≤ D * (q₂ : ℝ) ^ a * ‖χ₂.LFunction 1‖ * (q₂ : ℝ) ^ (-a) :=
-            mul_le_mul_of_nonneg_right hkey hqa.le
-        _ = D * ‖χ₂.LFunction 1‖ * ((q₂ : ℝ) ^ a * (q₂ : ℝ) ^ (-a)) := by ring
-        _ = D * ‖χ₂.LFunction 1‖ := by rw [hcancel, mul_one]
-    calc min cA cB * (q₂ : ℝ) ^ (-ε) ≤ cA * (q₂ : ℝ) ^ (-ε) :=
-          mul_le_mul_of_nonneg_right (min_le_left _ _) hqε.le
-      _ = E * (q₂ : ℝ) ^ (-ε) / D := by rw [hcA]; ring
-      _ ≤ ‖χ₂.LFunction 1‖ := by
-          rw [div_le_iff₀ hD0]
-          linarith
-
-theorem siegel (ε : ℝ) (hε : 0 < ε) : ∃ c : ℝ, 0 < c ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → χ ^ 2 = 1 → c * (q : ℝ) ^ (-ε) ≤ ‖χ.LFunction 1‖ := by
-  set δ : ℝ := min (ε / 16) (1 / 8) with hδ
-  have hδ0 : 0 < δ := lt_min (by positivity) (by norm_num)
-  have hδ1 : δ ≤ 1 / 8 := min_le_right _ _
-  have hδ2 : δ ≤ ε / 16 := min_le_left _ _
-  by_cases hA : ∃ (q₁ : ℕ) (_ : NeZero q₁) (χ₁ : DirichletCharacter ℂ q₁) (β : ℝ),
-      χ₁ ≠ 1 ∧ χ₁ ^ 2 = 1 ∧ 1 - δ < β ∧ β < 1 ∧ χ₁.LFunction β = 0
-  ·
-    obtain ⟨q₁, _, χ₁, β, h₁, hs₁, hβ, hβ1, hzero⟩ := hA
-    refine siegel_of_good_pair ε hε q₁ χ₁ h₁ hs₁ β (by linarith) hβ1 (by linarith) ?_
-    intro q₂ _ χ₂ _ _ _
-    have h0 : siegelF χ₁ χ₂ β = 0 := by simp [siegelF, hzero]
-    rw [h0]
-    simp
-  · by_cases hB : ∃ (q₁ : ℕ) (_ : NeZero q₁) (χ₁ : DirichletCharacter ℂ q₁), χ₁ ≠ 1 ∧ χ₁ ^ 2 = 1
-    ·
-      obtain ⟨q₁, _, χ₁, h₁, hs₁⟩ := hB
-      have hnz : ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 → χ ^ 2 = 1 →
-          ∀ x : ℝ, 1 - δ < x → x < 1 → χ.LFunction x ≠ 0 := by
-        intro q _ χ hχ hsq x hx hx1 h0
-        exact hA ⟨q, inferInstance, χ, x, hχ, hsq, hx, hx1, h0⟩
-      refine siegel_of_good_pair ε hε q₁ χ₁ h₁ hs₁ (1 - δ / 2) (by linarith) (by linarith)
-        (by linarith) ?_
-      intro q₂ _ χ₂ h₂ hs₂ h₁₂
-      exact (siegelF_re_neg h₁ h₂ hs₁ hs₂ h₁₂ (by linarith) (by linarith)
-        (fun x hx hx1 => hnz q₁ χ₁ h₁ hs₁ x (by linarith) hx1)
-        (fun x hx hx1 => hnz q₂ χ₂ h₂ hs₂ x (by linarith) hx1)
-        (fun x hx hx1 => hnz (q₁ * q₂) (prodChar χ₁ χ₂) h₁₂ (prodChar_sq hs₁ hs₂) x
-          (by linarith) hx1)).le
-    ·
-      refine ⟨1, one_pos, fun q _ χ hχ hsq => ?_⟩
-      exact absurd ⟨q, inferInstance, χ, hχ, hsq⟩ hB
-
-end BHB.SW
-end
-end Src_BHB_SW_Siegel
-
-section Src_BHB_SW_Perron
-
-open Complex
-open ArithmeticFunction (vonMangoldt)
-
-noncomputable section
-
-namespace BHB.SW
-
-theorem perron_kernel {c : ℝ} (hc : 0 < c) {y : ℝ} (hy : 0 < y) :
-    (1 / (2 * Real.pi) : ℂ) *
-        ∫ t : ℝ, (y : ℂ) ^ ((c : ℂ) + t * I) / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1))
-      = ((max (1 - y⁻¹) 0 : ℝ) : ℂ) := by
-  set g : ℝ → ℂ := fun u => (Set.Ioc (0:ℝ) 1).indicator (fun _ => (1:ℂ)) u
-    - (Set.Ioc (0:ℝ) 1).indicator (fun t : ℝ => (t:ℂ) ^ (1:ℂ)) u with hg
-  have hM : ∀ s : ℂ, 0 < s.re → HasMellin g s (1 / (s * (s + 1))) := by
-    intro s hs
-    have h1 := hasMellin_one_Ioc hs
-    have h2 := hasMellin_cpow_Ioc 1 (s := s) (by simp; linarith)
-    have h3 := hasMellin_sub h1.1 h2.1
-    rw [h1.2, h2.2] at h3
-    have hs0 : s ≠ 0 := by rintro rfl; simp at hs
-    have hs1 : s + 1 ≠ 0 := by
-      intro h
-      have := congrArg Complex.re h
-      simp at this
-      linarith
-    have e : 1 / (s * (s + 1)) = 1 / s - 1 / (s + 1) := by
-      field_simp
-      ring
-    rw [e]
-    exact h3
-  have hgx : ∀ u : ℝ, 0 < u → g u = ((max (1 - u) 0 : ℝ) : ℂ) := by
-    intro u hu
-    by_cases h1 : u ≤ 1
-    · simp [hg, Set.indicator, Set.mem_Ioc, hu, h1]
-    · have h1' : 1 - u ≤ 0 := by linarith [not_le.mp h1]
-      simp [hg, Set.indicator, Set.mem_Ioc, hu, h1, max_eq_right h1']
-  have hpos : 0 < y⁻¹ := inv_pos.mpr hy
-  have hcont : ContinuousAt g y⁻¹ := by
-    have h : g =ᶠ[nhds y⁻¹] fun u => ((max (1 - u) 0 : ℝ) : ℂ) := by
-      filter_upwards [lt_mem_nhds hpos] with u hu using hgx u hu
-    exact ContinuousAt.congr (by fun_prop) h.symm
-  have hVI : Complex.VerticalIntegrable (mellin g) c := by
-    unfold Complex.VerticalIntegrable
-    have hfun : (fun t : ℝ => mellin g ((c : ℂ) + t * I))
-        = fun t : ℝ => 1 / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1)) := by
-      funext t
-      exact (hM _ (by simp [hc])).2
-    rw [hfun]
-    have hn1 : ∀ t : ℝ, ‖(c : ℂ) + t * I‖ = Real.sqrt (c ^ 2 + t ^ 2) := fun t => by
-      rw [Complex.norm_eq_sqrt_sq_add_sq]
-      simp
-    have hn2 : ∀ t : ℝ, ‖(c : ℂ) + t * I + 1‖ = Real.sqrt ((c + 1) ^ 2 + t ^ 2) := fun t => by
-      rw [Complex.norm_eq_sqrt_sq_add_sq]
-      simp
-    have hprod : ∀ t : ℝ, c ^ 2 + t ^ 2 ≤ ‖(c : ℂ) + t * I‖ * ‖(c : ℂ) + t * I + 1‖ := fun t => by
-      rw [hn1, hn2]
-      have h0 : 0 ≤ c ^ 2 + t ^ 2 := by positivity
-      calc c ^ 2 + t ^ 2 = Real.sqrt (c ^ 2 + t ^ 2) * Real.sqrt (c ^ 2 + t ^ 2) :=
-            (Real.mul_self_sqrt h0).symm
-        _ ≤ Real.sqrt (c ^ 2 + t ^ 2) * Real.sqrt ((c + 1) ^ 2 + t ^ 2) := by
-            gcongr
-            nlinarith
-    have hc2 : 0 < c ^ 2 := by positivity
-    have hcont : Continuous fun t : ℝ => 1 / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1)) := by
-      apply Continuous.div continuous_const (by fun_prop)
-      intro t h0
-      have h1 := hprod t
-      rw [← norm_mul, h0, norm_zero] at h1
-      nlinarith [sq_nonneg t]
-    refine MeasureTheory.Integrable.mono' (integrable_inv_one_add_sq.const_mul (max 1 (1 / c ^ 2)))
-      hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun t => ?_)
-    have hpos : 0 < c ^ 2 + t ^ 2 := by positivity
-    have hK1 : (1 : ℝ) ≤ max 1 (1 / c ^ 2) := le_max_left _ _
-    have hK2 : 1 / c ^ 2 ≤ max 1 (1 / c ^ 2) := le_max_right _ _
-    have hK3 : 1 ≤ max 1 (1 / c ^ 2) * c ^ 2 := by
-      calc (1 : ℝ) = 1 / c ^ 2 * c ^ 2 := by field_simp
-        _ ≤ max 1 (1 / c ^ 2) * c ^ 2 := by gcongr
-    rw [norm_div, norm_one, norm_mul]
-    calc 1 / (‖(c : ℂ) + t * I‖ * ‖(c : ℂ) + t * I + 1‖) ≤ 1 / (c ^ 2 + t ^ 2) := by
-          gcongr
-          exact hprod t
-      _ ≤ max 1 (1 / c ^ 2) * (1 + t ^ 2)⁻¹ := by
-          have h1t : 0 < 1 + t ^ 2 := by positivity
-          have hmain : 1 + t ^ 2 ≤ max 1 (1 / c ^ 2) * (c ^ 2 + t ^ 2) := by
-            nlinarith [sq_nonneg t]
-          rw [div_le_iff₀ hpos]
-          calc (1 : ℝ) = (1 + t ^ 2) * (1 + t ^ 2)⁻¹ := (mul_inv_cancel₀ h1t.ne').symm
-            _ ≤ (max 1 (1 / c ^ 2) * (c ^ 2 + t ^ 2)) * (1 + t ^ 2)⁻¹ := by gcongr
-            _ = max 1 (1 / c ^ 2) * (1 + t ^ 2)⁻¹ * (c ^ 2 + t ^ 2) := by ring
-  have key := mellinInv_mellin_eq c g hpos (hM c (by simpa using hc)).1 hVI hcont
-  rw [hgx _ hpos] at key
-  rw [← key, mellinInv]
-  rw [Complex.real_smul]
-  congr 1
-  · push_cast; ring
-  · congr 1
-    funext t
-    rw [(hM _ (by simp [hc])).2, smul_eq_mul]
-    have hy0 : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
-    have e : ((y⁻¹ : ℝ) : ℂ) ^ (-((c : ℂ) + t * I)) = (y : ℂ) ^ ((c : ℂ) + t * I) := by
-      rw [Complex.ofReal_inv, Complex.inv_cpow _ _ (by rw [Complex.arg_ofReal_of_nonneg hy.le]; exact Real.pi_pos.ne), Complex.cpow_neg, inv_inv]
-    rw [e]
-    ring
-
-namespace Perron
-
-def twistLam {q : ℕ} (χ : DirichletCharacter ℂ q) : ℕ → ℂ :=
-  (fun n : ℕ => (χ n : ℂ)) * (fun n : ℕ => (vonMangoldt n : ℂ))
-
-theorem twistLam_apply {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
-    twistLam χ n = χ n * (vonMangoldt n : ℂ) := rfl
-
-theorem neg_logDeriv_LFunction_eq_LSeries {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
-    (hs : 1 < s.re) :
-    -(deriv χ.LFunction s / χ.LFunction s) = LSeries (twistLam χ) s := by
-  unfold twistLam
-  rw [DirichletCharacter.LSeries_twist_vonMangoldt_eq χ hs,
-    DirichletCharacter.deriv_LFunction_eq_deriv_LSeries χ hs,
-    DirichletCharacter.LFunction_eq_LSeries χ hs, neg_div]
-
-theorem LSeriesSummable_twistLam {q : ℕ} (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 1 < s.re) :
-    LSeriesSummable (twistLam χ) s :=
-  DirichletCharacter.LSeriesSummable_twist_vonMangoldt χ hs
-
-theorem norm_term_twistLam_le {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) (n : ℕ) :
-    ‖LSeries.term (twistLam χ) s n‖
-      ≤ ‖LSeries.term (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ) n‖ := by
-  rw [LSeries.norm_term_eq, LSeries.norm_term_eq]
-  split_ifs with h
-  · exact le_rfl
-  · rw [Complex.ofReal_re, twistLam_apply, norm_mul]
-    gcongr
-    calc ‖(χ n : ℂ)‖ * ‖(vonMangoldt n : ℂ)‖ ≤ 1 * ‖(vonMangoldt n : ℂ)‖ := by
-          gcongr
-          exact DirichletCharacter.norm_le_one χ _
-      _ = ‖(vonMangoldt n : ℂ)‖ := one_mul _
-
-theorem twistLam_zero {q : ℕ} (χ : DirichletCharacter ℂ q) : twistLam χ 0 = 0 := by
-  simp [twistLam_apply]
-
-theorem re_line (c t : ℝ) : ((c : ℂ) + t * I).re = c := by simp
-
-theorem line_ne_zero {c : ℝ} (hc : 0 < c) (t : ℝ) : (c : ℂ) + t * I ≠ 0 := by
-  intro h
-  have := congrArg Complex.re h
-  rw [re_line] at this
-  simp at this
-  linarith
-
-theorem line_add_one_ne_zero {c : ℝ} (hc : 0 < c) (t : ℝ) : (c : ℂ) + t * I + 1 ≠ 0 := by
-  intro h
-  have := congrArg Complex.re h
-  simp at this
-  linarith
-
-theorem sq_add_sq_le_norm_mul {c : ℝ} (hc : 0 < c) (t : ℝ) :
-    c ^ 2 + t ^ 2 ≤ ‖(c : ℂ) + t * I‖ * ‖(c : ℂ) + t * I + 1‖ := by
-  have hn1 : ‖(c : ℂ) + t * I‖ = Real.sqrt (c ^ 2 + t ^ 2) := by
-    rw [Complex.norm_eq_sqrt_sq_add_sq]
-    simp
-  have hn2 : ‖(c : ℂ) + t * I + 1‖ = Real.sqrt ((c + 1) ^ 2 + t ^ 2) := by
-    rw [Complex.norm_eq_sqrt_sq_add_sq]
-    simp
-  rw [hn1, hn2]
-  have h0 : 0 ≤ c ^ 2 + t ^ 2 := by positivity
-  calc c ^ 2 + t ^ 2 = Real.sqrt (c ^ 2 + t ^ 2) * Real.sqrt (c ^ 2 + t ^ 2) :=
-        (Real.mul_self_sqrt h0).symm
-    _ ≤ Real.sqrt (c ^ 2 + t ^ 2) * Real.sqrt ((c + 1) ^ 2 + t ^ 2) := by
-        gcongr
-        nlinarith
-
-theorem norm_kernel_le {c : ℝ} (hc : 0 < c) (t : ℝ) :
-    ‖1 / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1))‖ ≤ 1 / (c ^ 2 + t ^ 2) := by
-  have hpos : 0 < c ^ 2 + t ^ 2 := by positivity
-  rw [norm_div, norm_one, norm_mul]
-  gcongr
-  exact sq_add_sq_le_norm_mul hc t
-
-theorem continuous_kernel {c : ℝ} (hc : 0 < c) :
-    Continuous fun t : ℝ => 1 / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1)) := by
-  apply Continuous.div continuous_const (by fun_prop)
-  intro t
-  exact mul_ne_zero (line_ne_zero hc t) (line_add_one_ne_zero hc t)
-
-theorem integrable_kernel {c : ℝ} (hc : 0 < c) :
-    MeasureTheory.Integrable fun t : ℝ => 1 / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1)) := by
-  have hc2 : 0 < c ^ 2 := by positivity
-  refine MeasureTheory.Integrable.mono' (integrable_inv_one_add_sq.const_mul (max 1 (1 / c ^ 2)))
-    (continuous_kernel hc).aestronglyMeasurable (Filter.Eventually.of_forall fun t => ?_)
-  have hpos : 0 < c ^ 2 + t ^ 2 := by positivity
-  have hK1 : (1 : ℝ) ≤ max 1 (1 / c ^ 2) := le_max_left _ _
-  have hK2 : 1 / c ^ 2 ≤ max 1 (1 / c ^ 2) := le_max_right _ _
-  have hK3 : 1 ≤ max 1 (1 / c ^ 2) * c ^ 2 := by
-    calc (1 : ℝ) = 1 / c ^ 2 * c ^ 2 := by field_simp
-      _ ≤ max 1 (1 / c ^ 2) * c ^ 2 := by gcongr
-  refine (norm_kernel_le hc t).trans ?_
-  have h1t : 0 < 1 + t ^ 2 := by positivity
-  have hmain : 1 + t ^ 2 ≤ max 1 (1 / c ^ 2) * (c ^ 2 + t ^ 2) := by
-    nlinarith [sq_nonneg t]
-  rw [div_le_iff₀ hpos]
-  calc (1 : ℝ) = (1 + t ^ 2) * (1 + t ^ 2)⁻¹ := (mul_inv_cancel₀ h1t.ne').symm
-    _ ≤ (max 1 (1 / c ^ 2) * (c ^ 2 + t ^ 2)) * (1 + t ^ 2)⁻¹ := by gcongr
-    _ = max 1 (1 / c ^ 2) * (1 + t ^ 2)⁻¹ * (c ^ 2 + t ^ 2) := by ring
-
-theorem integrable_cpow_mul_kernel {c : ℝ} (hc : 0 < c) {y : ℝ} (hy : 0 < y) (a : ℂ) :
-    MeasureTheory.Integrable fun t : ℝ =>
-      (y : ℂ) ^ ((c : ℂ) + t * I + a) / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1)) := by
-  have hy0 : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
-  have hcont : Continuous fun t : ℝ => (y : ℂ) ^ ((c : ℂ) + t * I + a) :=
-    Continuous.const_cpow (by fun_prop) (Or.inl hy0)
-  have h := (integrable_kernel hc).bdd_mul (c := y ^ (c + a.re)) hcont.aestronglyMeasurable
-    (Filter.Eventually.of_forall fun t => by
-      rw [Complex.norm_cpow_eq_rpow_re_of_pos hy]
-      simp)
-  refine h.congr (Filter.Eventually.of_forall fun t => ?_)
-  simp only [mul_one_div]
-
-theorem continuousOn_perronIntegrand {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x : ℝ}
-    (hx : 0 < x) : ContinuousOn (perronIntegrand χ x) {s : ℂ | 1 < s.re} := by
-  have hU : IsOpen {s : ℂ | 1 < s.re} := isOpen_lt continuous_const Complex.continuous_re
-  have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
-  have hne1 : ∀ s ∈ {s : ℂ | 1 < s.re}, s ≠ 1 := by
-    intro s hs h
-    rw [h] at hs
-    simp at hs
-  have hL : DifferentiableOn ℂ χ.LFunction {s : ℂ | 1 < s.re} := fun s hs =>
-    (DirichletCharacter.differentiableAt_LFunction χ s (Or.inl (hne1 s hs))).differentiableWithinAt
-  have hL' : DifferentiableOn ℂ (deriv χ.LFunction) {s : ℂ | 1 < s.re} := hL.deriv hU
-  have hnz : ∀ s ∈ {s : ℂ | 1 < s.re}, χ.LFunction s ≠ 0 := fun s hs =>
-    DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inr (hne1 s hs)) (le_of_lt hs)
-  have hden : ∀ s ∈ {s : ℂ | 1 < s.re}, s * (s + 1) ≠ 0 := by
-    intro s hs
-    have hs' : 1 < s.re := hs
-    refine mul_ne_zero ?_ ?_
-    · intro h
-      rw [h] at hs'
-      simp at hs'
-      linarith
-    · intro h
-      have := congrArg Complex.re h
-      simp at this
-      linarith
-  have hcpow : ContinuousOn (fun s : ℂ => (x : ℂ) ^ (s + 1)) {s : ℂ | 1 < s.re} :=
-    (Continuous.const_cpow (by fun_prop) (Or.inl hx0)).continuousOn
-  have hid : ContinuousOn (fun s : ℂ => s * (s + 1)) {s : ℂ | 1 < s.re} := by fun_prop
-  exact (((hL'.continuousOn.div hL.continuousOn hnz).neg).mul hcpow).div hid hden
-
-end Perron
-
-open Perron
-
-theorem norm_logDeriv_LFunction_le_of_one_lt : ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q) (s : ℂ), 1 < s.re →
-      ‖deriv χ.LFunction s / χ.LFunction s‖ ≤ (s.re - 1)⁻¹ + C := by
-  obtain ⟨C, hC, hζ⟩ := triv_bound_zeta
-  refine ⟨C + 1, by linarith, fun q _ χ s hs => ?_⟩
-  have hσ : 1 < ((s.re : ℝ) : ℂ).re := by simpa using hs
-  have hsumΛ : LSeriesSummable (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ) :=
-    ArithmeticFunction.LSeriesSummable_vonMangoldt hσ
-  have hsumχ := LSeriesSummable_twistLam χ hs
-
-  have hterm : ∀ n : ℕ, LSeries.term (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ) n
-      = ((‖LSeries.term (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ) n‖ : ℝ) : ℂ) := by
-    intro n
-    rw [LSeries.norm_term_eq, LSeries.term_def]
-    split_ifs with h
-    · simp
-    · have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-      rw [Complex.ofReal_re, Complex.norm_real,
-        Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg, Complex.ofReal_div,
-        Complex.ofReal_cpow hn]
-      simp
-  have hreal : LSeries (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ)
-      = ((∑' n : ℕ, ‖LSeries.term (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ) n‖ : ℝ) : ℂ) := by
-    rw [Complex.ofReal_tsum, LSeries]
-    exact tsum_congr hterm
-  have h1 : ‖deriv χ.LFunction s / χ.LFunction s‖ = ‖LSeries (twistLam χ) s‖ := by
-    rw [← neg_logDeriv_LFunction_eq_LSeries χ hs, norm_neg]
-  have h2 : ‖LSeries (twistLam χ) s‖
-      ≤ ∑' n : ℕ, ‖LSeries.term (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ) n‖ := by
-    rw [LSeries]
-    refine (norm_tsum_le_tsum_norm hsumχ.norm).trans ?_
-    exact Summable.tsum_le_tsum (norm_term_twistLam_le χ s) hsumχ.norm hsumΛ.norm
-  have h3 : ∑' n : ℕ, ‖LSeries.term (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ) n‖
-      = ‖LSeries (fun n : ℕ => (vonMangoldt n : ℂ)) (s.re : ℂ)‖ := by
-    rw [hreal, Complex.norm_real, Real.norm_of_nonneg]
-    exact tsum_nonneg fun n => norm_nonneg _
-  have h4 := hζ s.re 0 hs
-  rw [show ((s.re : ℝ) : ℂ) + ((0 : ℝ) : ℂ) * I = (s.re : ℂ) by simp,
-    ← ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hσ] at h4
-  rw [h1]
-  linarith
-
-theorem integrable_perronIntegrand {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x c : ℝ}
-    (hx : 0 < x) (hc : 1 < c) :
-    MeasureTheory.Integrable (fun t : ℝ => perronIntegrand χ x ((c : ℂ) + t * I)) := by
-  obtain ⟨C, hC, hbd⟩ := norm_logDeriv_LFunction_le_of_one_lt
-  have hc0 : 0 < c := by linarith
-  have hcont : Continuous fun t : ℝ => perronIntegrand χ x ((c : ℂ) + t * I) := by
-    refine (continuousOn_perronIntegrand χ hx).comp_continuous (by fun_prop) fun t => ?_
-    show 1 < ((c : ℂ) + t * I).re
-    rw [re_line]
-    exact hc
-  refine MeasureTheory.Integrable.mono'
-    ((integrable_kernel hc0).norm.const_mul (((c - 1)⁻¹ + C) * x ^ (c + 1)))
-    hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun t => ?_)
-  have h1 := hbd q χ ((c : ℂ) + t * I) (by rw [re_line]; exact hc)
-  rw [re_line] at h1
-  have hre : ((c : ℂ) + t * I + 1).re = c + 1 := by simp
-  have hxc : 0 ≤ x ^ (c + 1) := Real.rpow_nonneg hx.le _
-  unfold perronIntegrand
-  rw [norm_div, norm_mul, norm_neg, Complex.norm_cpow_eq_rpow_re_of_pos hx, hre, one_div, norm_inv,
-    ← div_eq_mul_inv]
-  gcongr
-
-theorem psi1_eq_integral {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x c : ℝ}
-    (hx : 0 < x) (hc : 1 < c) :
-    psi1 χ x = (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, perronIntegrand χ x ((c : ℂ) + t * I) := by
-  have hc0 : 0 < c := by linarith
-  have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
-  set k : ℝ → ℂ := fun t =>
-    (x : ℂ) ^ ((c : ℂ) + t * I + 1) / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1)) with hk
-  set F : ℕ → ℝ → ℂ := fun n t => LSeries.term (twistLam χ) ((c : ℂ) + t * I) n * k t with hF
-  have hsum : LSeriesSummable (twistLam χ) (c : ℂ) := LSeriesSummable_twistLam χ (by simpa using hc)
-  have hkint : MeasureTheory.Integrable k := integrable_cpow_mul_kernel hc0 hx 1
-
-  have hP : ∀ t : ℝ, perronIntegrand χ x ((c : ℂ) + t * I) = ∑' n : ℕ, F n t := by
-    intro t
-    have hs : 1 < ((c : ℂ) + t * I).re := by rw [re_line]; exact hc
-    simp only [hF]
-    rw [tsum_mul_right]
-    unfold perronIntegrand
-    rw [neg_logDeriv_LFunction_eq_LSeries χ hs, mul_div_assoc]
-    rfl
-  have hnormterm : ∀ (n : ℕ) (t : ℝ),
-      ‖LSeries.term (twistLam χ) ((c : ℂ) + t * I) n‖ = ‖LSeries.term (twistLam χ) (c : ℂ) n‖ := by
-    intro n t
-    rw [LSeries.norm_term_eq, LSeries.norm_term_eq, re_line, Complex.ofReal_re]
-  have hnorm : ∀ (n : ℕ) (t : ℝ), ‖F n t‖ = ‖LSeries.term (twistLam χ) (c : ℂ) n‖ * ‖k t‖ := by
-    intro n t
-    simp only [hF]
-    rw [norm_mul, hnormterm]
-  have hFint : ∀ n : ℕ, MeasureTheory.Integrable (F n) := by
-    intro n
-    have hcont : Continuous fun t : ℝ => LSeries.term (twistLam χ) ((c : ℂ) + t * I) n := by
-      simp only [LSeries.term_def₀ (twistLam_zero χ)]
-      exact continuous_const.mul (Continuous.const_cpow (by fun_prop)
-        (Or.inr fun t => neg_ne_zero.mpr (line_ne_zero hc0 t)))
-    exact hkint.bdd_mul (c := ‖LSeries.term (twistLam χ) (c : ℂ) n‖) hcont.aestronglyMeasurable
-      (Filter.Eventually.of_forall fun t => (hnormterm n t).le)
-  have hFsum : Summable fun n : ℕ => ∫ t : ℝ, ‖F n t‖ := by
-    simp_rw [hnorm, MeasureTheory.integral_const_mul]
-    exact hsum.norm.mul_right _
-  have hswap := MeasureTheory.integral_tsum_of_summable_integral_norm hFint hFsum
-
-  have hint : ∀ n : ℕ, ∫ t : ℝ, F n t = (2 * Real.pi : ℂ) *
-      (if n ∈ Finset.Icc 1 ⌊x⌋₊ then (vonMangoldt n : ℂ) * χ n * ((x : ℂ) - n) else 0) := by
-    intro n
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [hF]
-    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-      have hy : 0 < x / n := div_pos hx hn0
-      have hker := perron_kernel hc0 hy
-      have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-      have hFn : ∀ t : ℝ, F n t = (twistLam χ n * x) *
-          (((x / n : ℝ) : ℂ) ^ ((c : ℂ) + t * I)
-            / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1))) := by
-        intro t
-        simp only [hF, hk]
-        rw [LSeries.term_of_ne_zero hn.ne', Complex.cpow_add _ _ hx0, Complex.cpow_one,
-          Complex.ofReal_div, Complex.div_cpow_ofReal_nonneg hx.le hn0.le, Complex.ofReal_natCast]
-        ring
-      have hval : ∫ t : ℝ, ((x / n : ℝ) : ℂ) ^ ((c : ℂ) + t * I)
-            / (((c : ℂ) + t * I) * ((c : ℂ) + t * I + 1))
-          = (2 * Real.pi : ℂ) * ((max (1 - (x / n)⁻¹) 0 : ℝ) : ℂ) := by
-        have h2pi : (2 * Real.pi : ℂ) * (1 / (2 * Real.pi)) = 1 := by field_simp
-        rw [← hker, ← mul_assoc, h2pi, one_mul]
-      simp_rw [hFn]
-      rw [MeasureTheory.integral_const_mul, hval]
-      split_ifs with hmem
-      · have hnx : (n : ℝ) ≤ x := (Nat.le_floor_iff hx.le).mp (Finset.mem_Icc.mp hmem).2
-        have hmax : max (1 - (x / n)⁻¹) 0 = 1 - n / x := by
-          rw [inv_div, max_eq_left]
-          rw [sub_nonneg, div_le_one hx]
-          exact hnx
-        rw [hmax, twistLam_apply]
-        push_cast
-        field_simp
-      · have hnx : x ≤ n := by
-          by_contra h
-          rw [not_le] at h
-          exact hmem (Finset.mem_Icc.mpr ⟨hn, (Nat.le_floor_iff hx.le).mpr h.le⟩)
-        have hmax : max (1 - (x / n)⁻¹) 0 = 0 := by
-          rw [inv_div, max_eq_right]
-          rw [sub_nonpos, one_le_div hx]
-          exact hnx
-        rw [hmax]
-        simp
-  rw [show (fun t : ℝ => perronIntegrand χ x ((c : ℂ) + t * I)) = fun t => ∑' n : ℕ, F n t
-    from funext hP, ← hswap]
-  simp_rw [hint]
-  rw [tsum_mul_left, ← mul_assoc]
-  have hpi : (1 / (2 * Real.pi) : ℂ) * (2 * Real.pi) = 1 := by
-    have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-    field_simp
-  rw [hpi, one_mul, tsum_eq_sum (s := Finset.Icc 1 ⌊x⌋₊) (fun n hn => if_neg hn)]
-  unfold psi1
-  exact Finset.sum_congr rfl fun n hn => (if_pos hn).symm
-
-end BHB.SW
-end
-end Src_BHB_SW_Perron
-
-section Src_BHB_SW_Contour
-
-open Complex
-
-noncomputable section
-
-namespace BHB.SW
-
-theorem one_lt_log_of_three_le {x : ℝ} (hx : 3 ≤ x) : 1 < Real.log x := by
-  rw [Real.lt_log_iff_exp_lt (by linarith)]
-  have := Real.exp_one_lt_d9
-  linarith
-
-theorem rpow_perron_line {x c : ℝ} (hx : 1 < x) (hc : c = 1 + (Real.log x)⁻¹) :
-    x ^ (c + 1) = Real.exp 1 * x ^ 2 := by
-  have hx0 : 0 < x := by linarith
-  have hlog : 0 < Real.log x := Real.log_pos hx
-  rw [Real.rpow_def_of_pos hx0, hc]
-  have e : Real.log x * (1 + (Real.log x)⁻¹ + 1) = 1 + ((2 : ℕ) : ℝ) * Real.log x := by
-    field_simp
-    push_cast
-    ring
-  rw [e, Real.exp_add, Real.exp_nat_mul, Real.exp_log hx0]
-
-theorem sq_im_le_norm_mul (s : ℂ) : s.im ^ 2 ≤ ‖s‖ * ‖s + 1‖ := by
-  have h1 : |s.im| ≤ ‖s‖ := Complex.abs_im_le_norm s
-  have h2 : |s.im| ≤ ‖s + 1‖ := by simpa using Complex.abs_im_le_norm (s + 1)
-  calc s.im ^ 2 = |s.im| * |s.im| := by rw [← sq, sq_abs]
-    _ ≤ ‖s‖ * ‖s + 1‖ := mul_le_mul h1 h2 (abs_nonneg _) (norm_nonneg _)
-
-theorem quarter_add_sq_le_norm_mul {s : ℂ} (hs : 1 / 2 ≤ s.re) :
-    1 / 4 + s.im ^ 2 ≤ ‖s‖ * ‖s + 1‖ := by
-  have h1 : ‖s‖ ^ 2 = s.re ^ 2 + s.im ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    ring
-  have h2 : ‖s + 1‖ ^ 2 = (s.re + 1) ^ 2 + s.im ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    simp only [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im, add_zero]
-    ring
-  have h3 : ‖s‖ ≤ ‖s + 1‖ := by
-    rw [← pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero, h1, h2]
-    nlinarith
-  calc 1 / 4 + s.im ^ 2 ≤ s.re ^ 2 + s.im ^ 2 := by nlinarith
-    _ = ‖s‖ * ‖s‖ := by rw [← h1]; ring
-    _ ≤ ‖s‖ * ‖s + 1‖ := mul_le_mul_of_nonneg_left h3 (norm_nonneg _)
-
-theorem norm_perronIntegrand_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x : ℝ}
-    (hx : 0 < x) {s : ℂ} {M D : ℝ}
-    (hM : ‖deriv χ.LFunction s / χ.LFunction s‖ ≤ M) (hD : 0 < D) (hDs : D ≤ ‖s‖ * ‖s + 1‖) :
-    ‖perronIntegrand χ x s‖ ≤ M * x ^ (s.re + 1) / D := by
-  have hxp : 0 ≤ x ^ (s.re + 1) := Real.rpow_nonneg hx.le _
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
-  have hre : (s + 1).re = s.re + 1 := by simp
-  unfold perronIntegrand
-  rw [norm_div, norm_mul, norm_neg, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx, hre]
-  calc ‖deriv χ.LFunction s / χ.LFunction s‖ * x ^ (s.re + 1) / (‖s‖ * ‖s + 1‖)
-      ≤ M * x ^ (s.re + 1) / (‖s‖ * ‖s + 1‖) := by
-        apply div_le_div_of_nonneg_right _ (hD.le.trans hDs)
-        exact mul_le_mul_of_nonneg_right hM hxp
-    _ ≤ M * x ^ (s.re + 1) / D := div_le_div_of_nonneg_left (mul_nonneg hM0 hxp) hD hDs
-
-theorem norm_setIntegral_Ioi_le {g : ℝ → ℂ} {K T : ℝ} (hT : 0 < T)
-    (hg : ∀ t, T < t → ‖g t‖ ≤ K / t ^ 2) : ‖∫ t in Set.Ioi T, g t‖ ≤ K / T := by
-  have hint : MeasureTheory.IntegrableOn (fun t : ℝ => K * t ^ (-2 : ℝ)) (Set.Ioi T) :=
-    (integrableOn_Ioi_rpow_of_lt (by norm_num) hT).const_mul K
-  have hle : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioi T)), ‖g t‖ ≤ K * t ^ (-2 : ℝ) := by
-    refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
-      (Filter.Eventually.of_forall fun t ht => ?_)
-    have ht0 : 0 < t := hT.trans ht
-    have h := hg t ht
-    rw [Real.rpow_neg ht0.le, Real.rpow_two, ← div_eq_mul_inv]
-    exact h
-  calc ‖∫ t in Set.Ioi T, g t‖ ≤ ∫ t in Set.Ioi T, K * t ^ (-2 : ℝ) :=
-        MeasureTheory.norm_integral_le_of_norm_le hint hle
-    _ = K / T := by
-        rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num) hT]
-        have e : (-2 : ℝ) + 1 = -1 := by norm_num
-        rw [e, Real.rpow_neg_one]
-        field_simp
-
-theorem differentiableOn_perronIntegrand {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hχ : χ ≠ 1) {x : ℝ} (hx : 0 < x) {a b T : ℝ} (ha : 0 < a) (hab : a ≤ b) (hT : 0 ≤ T)
-    (hL : ∀ s : ℂ, a ≤ s.re → s.re ≤ b → |s.im| ≤ T → χ.LFunction s ≠ 0) :
-    DifferentiableOn ℂ (perronIntegrand χ x) (Set.uIcc a b ×ℂ Set.uIcc (-T) T) := by
-  intro s hs
-  rw [Set.uIcc_of_le hab, Set.uIcc_of_le (by linarith : -T ≤ T), Complex.mem_reProdIm] at hs
-  obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩ := hs
-  have hL' : χ.LFunction s ≠ 0 := hL s h1 h2 (abs_le.mpr ⟨h3, h4⟩)
-  have hs0 : s ≠ 0 := by
-    rintro rfl
-    simp at h1
-    linarith
-  have hs1 : s + 1 ≠ 0 := by
-    intro h
-    have := congrArg Complex.re h
-    simp at this
-    linarith
-  have hdL : Differentiable ℂ χ.LFunction := DirichletCharacter.differentiable_LFunction hχ
-  have hddL : DifferentiableAt ℂ (deriv χ.LFunction) s := hdL.deriv.differentiableAt
-  have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
-  have hpow : DifferentiableAt ℂ (fun s : ℂ => (x : ℂ) ^ (s + 1)) s :=
-    DifferentiableAt.const_cpow (by fun_prop) (Or.inl hx0)
-  have hden : DifferentiableAt ℂ (fun s : ℂ => s * (s + 1)) s := by fun_prop
-  apply DifferentiableAt.differentiableWithinAt
-  unfold perronIntegrand
-  exact DifferentiableAt.div (DifferentiableAt.mul
-    (DifferentiableAt.neg (DifferentiableAt.div hddL hdL.differentiableAt hL')) hpow) hden
-    (mul_ne_zero hs0 hs1)
-
-theorem norm_perron_tail_le : ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q) (x T : ℝ), 3 ≤ x → 1 ≤ T →
-      ‖(∫ t : ℝ, perronIntegrand χ x (((1 + (Real.log x)⁻¹ : ℝ) : ℂ) + t * I))
-        - ∫ t in (-T)..T, perronIntegrand χ x (((1 + (Real.log x)⁻¹ : ℝ) : ℂ) + t * I)‖
-        ≤ C * x ^ 2 * Real.log x / T := by
-  obtain ⟨C, hC, hP2⟩ := norm_logDeriv_LFunction_le_of_one_lt
-  refine ⟨2 * (Real.exp 1 * (1 + C)), by positivity, fun q _ χ x T hx hT => ?_⟩
-  have hx0 : 0 < x := by linarith
-  have hx1 : 1 < x := by linarith
-  have hlog1 : 1 < Real.log x := one_lt_log_of_three_le hx
-  have hlog : 0 < Real.log x := by linarith
-  have hT0 : 0 < T := by linarith
-  set c : ℝ := 1 + (Real.log x)⁻¹ with hc_def
-  have hc : 1 < c := by
-    have : 0 < (Real.log x)⁻¹ := inv_pos.mpr hlog
-    linarith
-  set f : ℝ → ℂ := fun t => perronIntegrand χ x ((c : ℂ) + t * I) with hf
-  have hint : MeasureTheory.Integrable f := integrable_perronIntegrand χ hx0 hc
-  set K : ℝ := (Real.log x + C) * (Real.exp 1 * x ^ 2) with hK
-  have hbound : ∀ t : ℝ, t ≠ 0 → ‖f t‖ ≤ K / t ^ 2 := by
-    intro t ht
-    have hre : ((c : ℂ) + t * I).re = c := by simp
-    have him : ((c : ℂ) + t * I).im = t := by simp
-    have hM : ‖deriv χ.LFunction ((c : ℂ) + t * I) / χ.LFunction ((c : ℂ) + t * I)‖
-        ≤ Real.log x + C := by
-      have h := hP2 q χ ((c : ℂ) + t * I) (by rw [hre]; exact hc)
-      rw [hre] at h
-      have e : (c - 1)⁻¹ = Real.log x := by
-        rw [hc_def, add_sub_cancel_left, inv_inv]
-      rwa [e] at h
-    have hD : 0 < t ^ 2 := by positivity
-    have hDs : t ^ 2 ≤ ‖(c : ℂ) + t * I‖ * ‖(c : ℂ) + t * I + 1‖ := by
-      have h := sq_im_le_norm_mul ((c : ℂ) + t * I)
-      rwa [him] at h
-    have h := norm_perronIntegrand_le χ hx0 hM hD hDs
-    rw [hre, rpow_perron_line hx1 hc_def] at h
-    exact h
-  have h1 := intervalIntegral.integral_Iic_sub_Iic (hint.integrableOn (s := Set.Iic (-T)))
-    (hint.integrableOn (s := Set.Iic T))
-  have h2 := intervalIntegral.integral_Iic_add_Ioi (hint.integrableOn (s := Set.Iic T))
-    (hint.integrableOn (s := Set.Ioi T))
-  have h3 : ∫ t in Set.Iic (-T), f t = ∫ t in Set.Ioi T, f (-t) := (integral_comp_neg_Ioi T f).symm
-  have e : (∫ t : ℝ, f t) - ∫ t in (-T)..T, f t
-      = (∫ t in Set.Ioi T, f (-t)) + ∫ t in Set.Ioi T, f t := by
-    rw [← h1, ← h2, h3]
-    ring
-  have b1 : ‖∫ t in Set.Ioi T, f (-t)‖ ≤ K / T := norm_setIntegral_Ioi_le hT0 fun t ht => by
-    have h := hbound (-t) (by linarith)
-    rwa [neg_sq] at h
-  have b2 : ‖∫ t in Set.Ioi T, f t‖ ≤ K / T :=
-    norm_setIntegral_Ioi_le hT0 fun t ht => hbound t (by linarith)
-  have hK2 : K ≤ Real.exp 1 * (1 + C) * x ^ 2 * Real.log x := by
-    have h : Real.log x + C ≤ (1 + C) * Real.log x := by nlinarith
-    calc K = (Real.log x + C) * (Real.exp 1 * x ^ 2) := hK
-      _ ≤ ((1 + C) * Real.log x) * (Real.exp 1 * x ^ 2) :=
-          mul_le_mul_of_nonneg_right h (by positivity)
-      _ = Real.exp 1 * (1 + C) * x ^ 2 * Real.log x := by ring
-  rw [e]
-  calc ‖(∫ t in Set.Ioi T, f (-t)) + ∫ t in Set.Ioi T, f t‖
-      ≤ K / T + K / T := (norm_add_le _ _).trans (add_le_add b1 b2)
-    _ = 2 * K / T := by ring
-    _ ≤ 2 * (Real.exp 1 * (1 + C) * x ^ 2 * Real.log x) / T := by gcongr
-    _ = 2 * (Real.exp 1 * (1 + C)) * x ^ 2 * Real.log x / T := by ring
-
-theorem norm_perron_segment_le : ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ (x W T M : ℝ), 3 ≤ x → 0 < W → W ≤ 1 / 2 → 1 ≤ T →
-      0 ≤ M →
-      (∀ s : ℂ, 1 - W ≤ s.re → s.re ≤ 2 → |s.im| ≤ T →
-        χ.LFunction s ≠ 0 ∧ ‖deriv χ.LFunction s / χ.LFunction s‖ ≤ M) →
-      ‖∫ t in (-T)..T, perronIntegrand χ x (((1 + (Real.log x)⁻¹ : ℝ) : ℂ) + t * I)‖
-        ≤ C * x ^ 2 * (M / T ^ 2 + M * x ^ (-W)) := by
-  refine ⟨3 * Real.exp 1 + 4 * Real.pi, by positivity,
-    fun q _ χ hχ x W T M hx hW hW' hT hM hreg => ?_⟩
-  have hx0 : 0 < x := by linarith
-  have hx1 : 1 < x := by linarith
-  have hlog1 : 1 < Real.log x := one_lt_log_of_three_le hx
-  have hlog : 0 < Real.log x := by linarith
-  have hT0 : 0 < T := by linarith
-  have hxW : 0 ≤ x ^ (-W) := Real.rpow_nonneg hx0.le _
-  set c : ℝ := 1 + (Real.log x)⁻¹ with hc_def
-  have hc1 : 1 < c := by
-    have : 0 < (Real.log x)⁻¹ := inv_pos.mpr hlog
-    linarith
-  have hc2 : c ≤ 2 := by
-    have : (Real.log x)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hlog1.le
-    linarith
-  have ha : 0 < 1 - W := by linarith
-  have hac : 1 - W ≤ c := by linarith
-  set f : ℂ → ℂ := perronIntegrand χ x with hf
-  have H : DifferentiableOn ℂ f (Set.uIcc (1 - W) c ×ℂ Set.uIcc (-T) T) :=
-    differentiableOn_perronIntegrand hχ hx0 ha hac hT0.le
-      (fun s h1 h2 h3 => (hreg s h1 (h2.trans hc2) h3).1)
-
-  have hrect : (∫ σ : ℝ in (1 - W)..c, f (σ + ((-T : ℝ) : ℂ) * I))
-      - (∫ σ : ℝ in (1 - W)..c, f (σ + (T : ℂ) * I))
-      + I • (∫ y : ℝ in (-T)..T, f ((c : ℂ) + y * I))
-      - I • (∫ y : ℝ in (-T)..T, f (((1 - W : ℝ) : ℂ) + y * I)) = 0 :=
-    Complex.integral_boundary_rect_eq_zero_of_differentiableOn f ⟨1 - W, -T⟩ ⟨c, T⟩ H
-
-  set E : ℝ := M * (Real.exp 1 * x ^ 2) / T ^ 2 with hE
-  have hE0 : 0 ≤ E := by positivity
-  have hedge : ∀ σ τ : ℝ, 1 - W ≤ σ → σ ≤ c → |τ| = T → ‖f ((σ : ℂ) + (τ : ℂ) * I)‖ ≤ E := by
-    intro σ τ h1 h2 h3
-    have hre : ((σ : ℂ) + τ * I).re = σ := by simp
-    have him : ((σ : ℂ) + τ * I).im = τ := by simp
-    have hMs := (hreg ((σ : ℂ) + τ * I) (by rw [hre]; exact h1) (by rw [hre]; linarith)
-      (by rw [him, h3])).2
-    have hDs : T ^ 2 ≤ ‖(σ : ℂ) + τ * I‖ * ‖(σ : ℂ) + τ * I + 1‖ := by
-      have h := sq_im_le_norm_mul ((σ : ℂ) + τ * I)
-      rwa [him, ← sq_abs, h3] at h
-    have h := norm_perronIntegrand_le χ hx0 hMs (by positivity : 0 < T ^ 2) hDs
-    rw [hre] at h
-    refine h.trans ?_
-    have hmono : x ^ (σ + 1) ≤ x ^ (c + 1) :=
-      Real.rpow_le_rpow_of_exponent_le hx1.le (by linarith)
-    rw [rpow_perron_line hx1 hc_def] at hmono
-    rw [hE]
-    gcongr
-  have hlen : |c - (1 - W)| ≤ 3 / 2 := by
-    rw [abs_of_nonneg (by linarith)]
-    linarith
-  have hhor : ∀ τ : ℝ, |τ| = T →
-      ‖∫ σ : ℝ in (1 - W)..c, f (σ + (τ : ℂ) * I)‖ ≤ E * (3 / 2) := by
-    intro τ hτ
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := 1 - W) (b := c) (C := E)
-      (f := fun σ : ℝ => f (σ + (τ : ℂ) * I)) (fun σ hσ => by
-        rw [Set.uIoc_of_le hac] at hσ
-        exact hedge σ τ hσ.1.le hσ.2 hτ)
-    exact h.trans (mul_le_mul_of_nonneg_left hlen hE0)
-  have hA := hhor (-T) (by rw [abs_neg, abs_of_pos hT0])
-  have hB := hhor T (abs_of_pos hT0)
-
-  set P : ℝ := M * (x ^ 2 * x ^ (-W)) with hP
-  have hP0 : 0 ≤ P := by positivity
-  have hleft_pt : ∀ y : ℝ, |y| ≤ T →
-      ‖f (((1 - W : ℝ) : ℂ) + y * I)‖ ≤ P * 4 * (1 + y ^ 2)⁻¹ := by
-    intro y hy
-    have hre : (((1 - W : ℝ) : ℂ) + y * I).re = 1 - W := by simp
-    have him : (((1 - W : ℝ) : ℂ) + y * I).im = y := by simp
-    have hMs := (hreg (((1 - W : ℝ) : ℂ) + y * I) (by rw [hre]) (by rw [hre]; linarith)
-      (by rw [him]; exact hy)).2
-    have hDs : 1 / 4 + y ^ 2 ≤ ‖((1 - W : ℝ) : ℂ) + y * I‖ * ‖((1 - W : ℝ) : ℂ) + y * I + 1‖ := by
-      have h := quarter_add_sq_le_norm_mul (s := ((1 - W : ℝ) : ℂ) + y * I)
-        (by rw [hre]; linarith)
-      rwa [him] at h
-    have h := norm_perronIntegrand_le χ hx0 hMs (by positivity : (0 : ℝ) < 1 / 4 + y ^ 2) hDs
-    rw [hre] at h
-    have hpow : x ^ (1 - W + 1) = x ^ 2 * x ^ (-W) := by
-      rw [show 1 - W + 1 = (2 : ℝ) + -W by ring, Real.rpow_add hx0, Real.rpow_two]
-    rw [hpow] at h
-    refine h.trans ?_
-    have h1y : 0 < 1 + y ^ 2 := by positivity
-    have hq : 0 < 1 / 4 + y ^ 2 := by positivity
-    rw [div_le_iff₀ hq]
-    calc M * (x ^ 2 * x ^ (-W)) = P * ((1 + y ^ 2) * (1 + y ^ 2)⁻¹) := by
-          rw [mul_inv_cancel₀ h1y.ne', mul_one]
-      _ ≤ P * ((4 * (1 / 4 + y ^ 2)) * (1 + y ^ 2)⁻¹) := by
-          gcongr
-          nlinarith [sq_nonneg y]
-      _ = P * 4 * (1 + y ^ 2)⁻¹ * (1 / 4 + y ^ 2) := by ring
-  have hgint : MeasureTheory.Integrable (fun y : ℝ => P * 4 * (1 + y ^ 2)⁻¹) :=
-    integrable_inv_one_add_sq.const_mul (P * 4)
-  have hL : ‖∫ y : ℝ in (-T)..T, f (((1 - W : ℝ) : ℂ) + y * I)‖ ≤ 4 * Real.pi * P := by
-    have hTT : -T ≤ T := by linarith
-    have h := intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume)
-      (f := fun y : ℝ => f (((1 - W : ℝ) : ℂ) + y * I))
-      (g := fun y : ℝ => P * 4 * (1 + y ^ 2)⁻¹) hTT
-      (Filter.Eventually.of_forall fun y hy => hleft_pt y (abs_le.mpr ⟨hy.1.le, hy.2⟩))
-      hgint.intervalIntegrable
-    refine h.trans ?_
-    rw [intervalIntegral.integral_of_le hTT]
-    have h0 : 0 ≤ᵐ[MeasureTheory.volume] fun y : ℝ => P * 4 * (1 + y ^ 2)⁻¹ :=
-      Filter.Eventually.of_forall fun y => by
-        have : 0 < 1 + y ^ 2 := by positivity
-        show 0 ≤ P * 4 * (1 + y ^ 2)⁻¹
-        positivity
-    refine (MeasureTheory.setIntegral_le_integral hgint h0).trans ?_
-    rw [MeasureTheory.integral_const_mul, integral_univ_inv_one_add_sq]
-    exact le_of_eq (by ring)
-
-  set J₀ : ℂ := ∫ y : ℝ in (-T)..T, f ((c : ℂ) + y * I) with hJ₀
-  set A : ℂ := ∫ σ : ℝ in (1 - W)..c, f (σ + ((-T : ℝ) : ℂ) * I) with hAdef
-  set B : ℂ := ∫ σ : ℝ in (1 - W)..c, f (σ + (T : ℂ) * I) with hBdef
-  set L : ℂ := ∫ y : ℝ in (-T)..T, f (((1 - W : ℝ) : ℂ) + y * I) with hLdef
-  have hJ : I • J₀ = I • L - A + B := by linear_combination hrect
-  have hnorm : ‖J₀‖ = ‖I • J₀‖ := by rw [norm_smul, Complex.norm_I, one_mul]
-  have hnormL : ‖I • L‖ = ‖L‖ := by rw [norm_smul, Complex.norm_I, one_mul]
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have he : 0 < Real.exp 1 := Real.exp_pos 1
-  have hx2 : 0 ≤ x ^ 2 := sq_nonneg x
-  have hMT : 0 ≤ M / T ^ 2 := by positivity
-  have hMx : 0 ≤ M * x ^ (-W) := by positivity
-  rw [hnorm, hJ]
-  calc ‖I • L - A + B‖ ≤ ‖I • L‖ + ‖A‖ + ‖B‖ :=
-        (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
-    _ = ‖L‖ + ‖A‖ + ‖B‖ := by rw [hnormL]
-    _ ≤ 4 * Real.pi * P + E * (3 / 2) + E * (3 / 2) := add_le_add (add_le_add hL hA) hB
-    _ = 3 * Real.exp 1 * (x ^ 2 * (M / T ^ 2)) + 4 * Real.pi * (x ^ 2 * (M * x ^ (-W))) := by
-        rw [hE, hP]
-        ring
-    _ ≤ (3 * Real.exp 1 + 4 * Real.pi) * (x ^ 2 * (M / T ^ 2))
-        + (3 * Real.exp 1 + 4 * Real.pi) * (x ^ 2 * (M * x ^ (-W))) := by
-        gcongr <;> linarith
-    _ = (3 * Real.exp 1 + 4 * Real.pi) * x ^ 2 * (M / T ^ 2 + M * x ^ (-W)) := by ring
-
-theorem norm_psi1_le_of_logDeriv_bound : ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q]
-    (χ : DirichletCharacter ℂ q), χ ≠ 1 → ∀ (x W T M : ℝ), 3 ≤ x → 0 < W → W ≤ 1 / 2 → 1 ≤ T →
-      0 ≤ M →
-      (∀ s : ℂ, 1 - W ≤ s.re → s.re ≤ 2 → |s.im| ≤ T →
-        χ.LFunction s ≠ 0 ∧ ‖deriv χ.LFunction s / χ.LFunction s‖ ≤ M) →
-      ‖psi1 χ x‖ ≤ C * x ^ 2 * (Real.log x / T + M / T ^ 2 + M * x ^ (-W)) := by
-  obtain ⟨C₁, hC₁, htail⟩ := norm_perron_tail_le
-  obtain ⟨C₂, hC₂, hseg⟩ := norm_perron_segment_le
-  refine ⟨C₁ + C₂, by positivity, fun q _ χ hχ x W T M hx hW hW' hT hM hreg => ?_⟩
-  have hx0 : 0 < x := by linarith
-  have hlog : 0 < Real.log x := Real.log_pos (by linarith)
-  have hc : 1 < 1 + (Real.log x)⁻¹ := by
-    have : 0 < (Real.log x)⁻¹ := inv_pos.mpr hlog
-    linarith
-  have h1 := htail q χ x T hx hT
-  have h2 := hseg q χ hχ x W T M hx hW hW' hT hM hreg
-  rw [psi1_eq_integral χ hx0 hc]
-  set J : ℂ := ∫ t : ℝ, perronIntegrand χ x (((1 + (Real.log x)⁻¹ : ℝ) : ℂ) + t * I) with hJ
-  set J₀ : ℂ := ∫ t in (-T)..T, perronIntegrand χ x (((1 + (Real.log x)⁻¹ : ℝ) : ℂ) + t * I)
-    with hJ₀
-  have hJle : ‖J‖ ≤ C₁ * x ^ 2 * Real.log x / T + C₂ * x ^ 2 * (M / T ^ 2 + M * x ^ (-W)) := by
-    calc ‖J‖ = ‖(J - J₀) + J₀‖ := by ring_nf
-      _ ≤ ‖J - J₀‖ + ‖J₀‖ := norm_add_le _ _
-      _ ≤ _ := add_le_add h1 h2
-  have hpi : ‖(1 / (2 * Real.pi) : ℂ)‖ ≤ 1 := by
-    rw [norm_div, norm_one, norm_mul, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]
-    have h3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
-    have h2' : ‖(2 : ℂ)‖ = 2 := by simp
-    rw [h2', div_le_one (by positivity)]
-    linarith
-  have hT0 : 0 < T := by linarith
-  have hxW : 0 ≤ x ^ (-W) := Real.rpow_nonneg hx0.le _
-  have hA : 0 ≤ Real.log x / T := by positivity
-  have hB : 0 ≤ M / T ^ 2 + M * x ^ (-W) := by positivity
-  calc ‖(1 / (2 * Real.pi) : ℂ) * J‖ = ‖(1 / (2 * Real.pi) : ℂ)‖ * ‖J‖ := norm_mul _ _
-    _ ≤ 1 * ‖J‖ := by gcongr
-    _ = ‖J‖ := one_mul _
-    _ ≤ C₁ * x ^ 2 * Real.log x / T + C₂ * x ^ 2 * (M / T ^ 2 + M * x ^ (-W)) := hJle
-    _ = C₁ * x ^ 2 * (Real.log x / T) + C₂ * x ^ 2 * (M / T ^ 2 + M * x ^ (-W)) := by ring
-    _ ≤ (C₁ + C₂) * x ^ 2 * (Real.log x / T) + (C₁ + C₂) * x ^ 2 * (M / T ^ 2 + M * x ^ (-W)) := by
-        gcongr <;> linarith
-    _ = (C₁ + C₂) * x ^ 2 * (Real.log x / T + M / T ^ 2 + M * x ^ (-W)) := by ring
-
-end BHB.SW
-end
-end Src_BHB_SW_Contour
-
-section Src_BHB_SW_Range
-
-open Complex
-
-noncomputable section
-
-namespace BHB.SW
-
-theorem ell_le_in_range {A B : ℝ} (hB : 0 < B) {x : ℝ} (hx : 16 ≤ x) {q : ℕ}
-    [NeZero q] (hq : (q : ℝ) ≤ Real.log x ^ A) {t : ℝ} (ht : |t| ≤ Real.log x ^ B) :
-    ell q t ≤ (A + B + 2) * Real.log (Real.log x) := by
-  set L := Real.log x with hL
-  have hlog2 : (0.69 : ℝ) < Real.log 2 := by
-    have := Real.log_two_gt_d9
-    linarith
-  have hL2 : 2 ≤ L := by
-    have h16 : Real.log 16 ≤ L := Real.log_le_log (by norm_num) hx
-    have e : Real.log 16 = 4 * Real.log 2 := by
-      rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
-      push_cast
-      ring
-    linarith
-  have hL0 : 0 < L := by linarith
-  have hLB : 1 ≤ L ^ B := Real.one_le_rpow (by linarith) hB.le
-  have hLA : 0 < L ^ A := Real.rpow_pos_of_pos hL0 A
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
-  have hbound : (q : ℝ) * (|t| + 2) ≤ L ^ (A + B + 2) := by
-    have e : L ^ (A + B + 2) = L ^ A * (L ^ B * L ^ 2) := by
-      rw [Real.rpow_add hL0, Real.rpow_add hL0, Real.rpow_two]
-      ring
-    rw [e]
-    have h4 : (4 : ℝ) ≤ L ^ 2 := by nlinarith
-    have h5 : L ^ B * 4 ≤ L ^ B * L ^ 2 := mul_le_mul_of_nonneg_left h4 (by linarith)
-    have h1 : |t| + 2 ≤ L ^ B * L ^ 2 := by linarith
-    have h0 : 0 ≤ |t| + 2 := by positivity
-    exact mul_le_mul hq h1 h0 hLA.le
-  unfold ell
-  calc Real.log ((q : ℝ) * (|t| + 2)) ≤ Real.log (L ^ (A + B + 2)) :=
-        Real.log_le_log (by positivity) hbound
-    _ = (A + B + 2) * Real.log L := Real.log_rpow hL0 _
-
-open Asymptotics in
-
-theorem eventually_range_ineq (D θ : ℝ) (hθ : 0 < θ) (k : ℕ) : ∃ x₀ : ℝ, 16 ≤ x₀ ∧
-    ∀ x : ℝ, x₀ ≤ x → D * Real.log (Real.log x) ^ k ≤ Real.log x ^ θ := by
-  have hD : (0 : ℝ) < 1 / (|D| + 1) := by positivity
-  have ho : (fun x : ℝ => Real.log (Real.log x) ^ (k : ℝ)) =o[Filter.atTop]
-      fun x : ℝ => Real.log x ^ θ :=
-    (isLittleO_log_rpow_rpow_atTop (k : ℝ) hθ).comp_tendsto Real.tendsto_log_atTop
-  obtain ⟨x₁, hx₁⟩ := Filter.eventually_atTop.mp (ho.bound hD)
-  refine ⟨max x₁ 16, le_max_right _ _, fun x hx => ?_⟩
-  have hx16 : 16 ≤ x := le_trans (le_max_right _ _) hx
-  have hb := hx₁ x (le_trans (le_max_left _ _) hx)
-  have hL : 0 < Real.log x := Real.log_pos (by linarith)
-  have hP : 0 < Real.log x ^ θ := Real.rpow_pos_of_pos hL θ
-  rw [Real.rpow_natCast, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hP] at hb
-  calc D * Real.log (Real.log x) ^ k ≤ |D * Real.log (Real.log x) ^ k| := le_abs_self _
-    _ = |D| * |Real.log (Real.log x) ^ k| := abs_mul _ _
-    _ ≤ |D| * (1 / (|D| + 1) * Real.log x ^ θ) := by gcongr
-    _ = |D| / (|D| + 1) * Real.log x ^ θ := by ring
-    _ ≤ 1 * Real.log x ^ θ := by
-        gcongr
-        rw [div_le_one (by positivity)]
-        linarith
-    _ = Real.log x ^ θ := one_mul _
-
-theorem logDeriv_bound_in_range (A B : ℝ) (hA : 0 < A) (hB : 0 < B) : ∃ x₀ : ℝ, 16 ≤ x₀ ∧
-    ∀ x : ℝ, x₀ ≤ x → ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ Real.log x ^ A →
-      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ∀ s : ℂ,
-        1 - Real.log x ^ (-(1 / 2 : ℝ)) ≤ s.re → s.re ≤ 2 → |s.im| ≤ Real.log x ^ B →
-          χ.LFunction s ≠ 0 ∧
-            ‖deriv χ.LFunction s / χ.LFunction s‖ ≤ Real.log x ^ (1 / 2 : ℝ) := by
-  obtain ⟨cS, hcS, hsiegel⟩ := siegel (1 / (8 * A)) (by positivity)
-  obtain ⟨c, C, hc, hc1, hC, hR3⟩ := logDeriv_LFunction_bound
-  have hm0 : 0 < min 1 cS := lt_min one_pos hcS
-  have hm1 : min 1 cS ≤ 1 := min_le_left _ _
-  have hmS : min 1 cS ≤ cS := min_le_right _ _
-  generalize min 1 cS = m at hm0 hm1 hmS
-  have hAB : 0 < A + B + 2 := by linarith
-  obtain ⟨x₁, hx₁, h1⟩ :=
-    eventually_range_ineq ((A + B + 2) ^ 12 / (c * m)) (3 / 8) (by norm_num) 12
-  obtain ⟨x₂, hx₂, h2⟩ :=
-    eventually_range_ineq (C * (A + B + 2) ^ 12 / m) (3 / 8) (by norm_num) 12
-  refine ⟨max x₁ x₂, le_trans hx₁ (le_max_left _ _), ?_⟩
-  intro x hx q _ hq χ hχ s hs hs2 hst
-  have hxx₁ : x₁ ≤ x := le_trans (le_max_left _ _) hx
-  have hxx₂ : x₂ ≤ x := le_trans (le_max_right _ _) hx
-  have hx16 : 16 ≤ x := le_trans hx₁ hxx₁
-  have h1' := h1 x hxx₁
-  have h2' := h2 x hxx₂
-  have hℓle := ell_le_in_range (A := A) hB hx16 hq hst
-  have hℓ1 : 1 < ell q s.im := one_lt_ell hχ s.im
-  have hR : ∀ η : ℝ, 0 < η → η ≤ 1 → (χ ^ 2 = 1 → η ≤ ‖χ.LFunction 1‖) →
-      1 - c * η / ell q s.im ^ 12 ≤ s.re → s.re ≤ 2 →
-        χ.LFunction s ≠ 0 ∧
-          ‖deriv χ.LFunction s / χ.LFunction s‖ ≤ C * ell q s.im ^ 12 / η :=
-    fun η h0 h1 hr => hR3 q χ hχ η h0 h1 hr s
-  have hL2 : 2 ≤ Real.log x := by
-    have h16 : Real.log 16 ≤ Real.log x := Real.log_le_log (by norm_num) hx16
-    have e : Real.log 16 = 4 * Real.log 2 := by
-      rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
-      push_cast
-      ring
-    have := Real.log_two_gt_d9
-    linarith
-  generalize Real.log x = L at *
-  generalize ell q s.im = ℓ at *
-  have hL0 : 0 < L := by linarith
-  have hLL : 0 < Real.log L := Real.log_pos (by linarith)
-  have hℓ0 : 0 < ℓ := by linarith
-  have hpow12 : ℓ ^ 12 ≤ ((A + B + 2) * Real.log L) ^ 12 := pow_le_pow_left₀ hℓ0.le hℓle 12
-  rw [mul_pow] at hpow12
-  have hP8 : 0 < L ^ (-(1 / 8 : ℝ)) := Real.rpow_pos_of_pos hL0 _
-  have hP8le : L ^ (-(1 / 8 : ℝ)) ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
-  have hP38 : 0 < L ^ (3 / 8 : ℝ) := Real.rpow_pos_of_pos hL0 _
-  have hP18 : 0 < L ^ (1 / 8 : ℝ) := Real.rpow_pos_of_pos hL0 _
-  have hPm12 : 0 < L ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hL0 _
-  have e12 : L ^ (-(1 / 2 : ℝ)) * L ^ (3 / 8 : ℝ) = L ^ (-(1 / 8 : ℝ)) := by
-    rw [← Real.rpow_add hL0]
-    norm_num
-  have e12' : L ^ (3 / 8 : ℝ) * L ^ (1 / 8 : ℝ) = L ^ (1 / 2 : ℝ) := by
-    rw [← Real.rpow_add hL0]
-    norm_num
-  have e8 : L ^ (-(1 / 8 : ℝ)) * L ^ (1 / 8 : ℝ) = 1 := by
-    rw [← Real.rpow_add hL0]
-    norm_num
-  have hη0 : 0 < m * L ^ (-(1 / 8 : ℝ)) := by positivity
-  have hη1 : m * L ^ (-(1 / 8 : ℝ)) ≤ 1 := by
-    calc m * L ^ (-(1 / 8 : ℝ)) ≤ 1 * 1 := mul_le_mul hm1 hP8le hP8.le zero_le_one
-      _ = 1 := one_mul 1
-  have hreal : χ ^ 2 = 1 → m * L ^ (-(1 / 8 : ℝ)) ≤ ‖χ.LFunction 1‖ := by
-    intro hsq
-    have hS := hsiegel q χ hχ hsq
-    have hq0 : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
-    have hε : 0 < 1 / (8 * A) := by positivity
-    have hle : L ^ (-(1 / 8 : ℝ)) ≤ (q : ℝ) ^ (-(1 / (8 * A))) := by
-      calc L ^ (-(1 / 8 : ℝ)) = (L ^ A) ^ (-(1 / (8 * A))) := by
-            rw [← Real.rpow_mul hL0.le]
-            congr 1
-            field_simp
-        _ ≤ (q : ℝ) ^ (-(1 / (8 * A))) := Real.rpow_le_rpow_of_nonpos hq0 hq (by linarith)
-    calc m * L ^ (-(1 / 8 : ℝ)) ≤ cS * (q : ℝ) ^ (-(1 / (8 * A))) :=
-          mul_le_mul hmS hle hP8.le hcS.le
-      _ ≤ ‖χ.LFunction 1‖ := hS
-  have hcm : 0 < c * m := by positivity
-  have h1'' : (A + B + 2) ^ 12 * Real.log L ^ 12 ≤ c * m * L ^ (3 / 8 : ℝ) := by
-    calc (A + B + 2) ^ 12 * Real.log L ^ 12
-        = c * m * ((A + B + 2) ^ 12 / (c * m) * Real.log L ^ 12) := by field_simp
-      _ ≤ c * m * L ^ (3 / 8 : ℝ) := by gcongr
-  have h2'' : C * ((A + B + 2) ^ 12 * Real.log L ^ 12) ≤ m * L ^ (3 / 8 : ℝ) := by
-    calc C * ((A + B + 2) ^ 12 * Real.log L ^ 12)
-        = m * (C * (A + B + 2) ^ 12 / m * Real.log L ^ 12) := by field_simp
-      _ ≤ m * L ^ (3 / 8 : ℝ) := by gcongr
-  have hregion : 1 - c * (m * L ^ (-(1 / 8 : ℝ))) / ℓ ^ 12 ≤ s.re := by
-    have hkey : L ^ (-(1 / 2 : ℝ)) ≤ c * (m * L ^ (-(1 / 8 : ℝ))) / ℓ ^ 12 := by
-      rw [le_div_iff₀ (by positivity)]
-      calc L ^ (-(1 / 2 : ℝ)) * ℓ ^ 12
-          ≤ L ^ (-(1 / 2 : ℝ)) * ((A + B + 2) ^ 12 * Real.log L ^ 12) := by gcongr
-        _ ≤ L ^ (-(1 / 2 : ℝ)) * (c * m * L ^ (3 / 8 : ℝ)) := by gcongr
-        _ = c * m * (L ^ (-(1 / 2 : ℝ)) * L ^ (3 / 8 : ℝ)) := by ring
-        _ = c * (m * L ^ (-(1 / 8 : ℝ))) := by rw [e12]; ring
-    linarith
-  obtain ⟨hne, hbd⟩ := hR (m * L ^ (-(1 / 8 : ℝ))) hη0 hη1 hreal hregion hs2
-  refine ⟨hne, le_trans hbd ?_⟩
-  rw [div_le_iff₀ hη0]
-  calc C * ℓ ^ 12 ≤ C * ((A + B + 2) ^ 12 * Real.log L ^ 12) := by gcongr
-    _ ≤ m * L ^ (3 / 8 : ℝ) := h2''
-    _ = m * L ^ (3 / 8 : ℝ) * (L ^ (-(1 / 8 : ℝ)) * L ^ (1 / 8 : ℝ)) := by rw [e8, mul_one]
-    _ = L ^ (3 / 8 : ℝ) * L ^ (1 / 8 : ℝ) * (m * L ^ (-(1 / 8 : ℝ))) := by ring
-    _ = L ^ (1 / 2 : ℝ) * (m * L ^ (-(1 / 8 : ℝ))) := by rw [e12']
-
-theorem eventually_contour_ineq (K : ℝ) (hK : 0 < K) : ∃ x₀ : ℝ, 16 ≤ x₀ ∧ ∀ x : ℝ, x₀ ≤ x →
-    Real.log x ^ (1 / 2 : ℝ) * x ^ (-(Real.log x ^ (-(1 / 2 : ℝ)))) ≤ Real.log x ^ (-K) := by
-
-  have _ := hK
-
-  have ht : Filter.Tendsto (fun u : ℝ => u ^ (2 * K + 1) * Real.exp (-1 * u)) Filter.atTop
-      (nhds 0) := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (2 * K + 1) 1 one_pos
-  have hu : Filter.Tendsto (fun x : ℝ => Real.log x ^ (1 / 2 : ℝ)) Filter.atTop Filter.atTop :=
-    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp Real.tendsto_log_atTop
-  have hev := (ht.comp hu).eventually (eventually_le_nhds (zero_lt_one' ℝ))
-  obtain ⟨x₁, hx₁⟩ := Filter.eventually_atTop.mp hev
-  refine ⟨max x₁ 16, le_max_right _ _, fun x hx => ?_⟩
-  have hx16 : 16 ≤ x := le_trans (le_max_right _ _) hx
-  have hb := hx₁ x (le_trans (le_max_left _ _) hx)
-  have hx0 : 0 < x := by linarith
-  have hL : 0 < Real.log x := Real.log_pos (by linarith)
-  simp only [Function.comp_apply] at hb
-
-  have e1 : x ^ (-(Real.log x ^ (-(1 / 2 : ℝ)))) = Real.exp (-1 * Real.log x ^ (1 / 2 : ℝ)) := by
-    rw [Real.rpow_def_of_pos hx0]
-    congr 1
-    have h : Real.log x * Real.log x ^ (-(1 / 2 : ℝ)) = Real.log x ^ (1 / 2 : ℝ) := by
-      nth_rewrite 1 [← Real.rpow_one (Real.log x)]
-      rw [← Real.rpow_add hL]
-      norm_num
-    linarith
-  generalize Real.log x = L at *
-  have e2 : (L ^ (1 / 2 : ℝ)) ^ (2 * K + 1) = L ^ (K + 1 / 2) := by
-    rw [← Real.rpow_mul hL.le]
-    congr 1
-    ring
-  have e3 : L ^ (1 / 2 : ℝ) = L ^ (-K) * L ^ (K + 1 / 2) := by
-    rw [← Real.rpow_add hL]
-    congr 1
-    ring
-  have hP : 0 ≤ L ^ (-K) := (Real.rpow_pos_of_pos hL _).le
-  rw [e1]
-  calc L ^ (1 / 2 : ℝ) * Real.exp (-1 * L ^ (1 / 2 : ℝ))
-      = L ^ (-K) * ((L ^ (1 / 2 : ℝ)) ^ (2 * K + 1) * Real.exp (-1 * L ^ (1 / 2 : ℝ))) := by
-        rw [e2]
-        nth_rewrite 1 [e3]
-        ring
-    _ ≤ L ^ (-K) * 1 := mul_le_mul_of_nonneg_left hb hP
-    _ = L ^ (-K) := mul_one _
-
-theorem norm_psi1_le (A K : ℝ) (hA : 0 < A) (hK : 0 < K) : ∃ C x₀ : ℝ, 0 < C ∧ 16 ≤ x₀ ∧
-    ∀ x : ℝ, x₀ ≤ x → ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ Real.log x ^ A →
-      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ‖psi1 χ x‖ ≤ C * x ^ 2 / Real.log x ^ K := by
-  obtain ⟨x₁, hx₁, hreg⟩ := logDeriv_bound_in_range A (K + 1) hA (by linarith)
-  obtain ⟨x₂, hx₂, hcont⟩ := eventually_contour_ineq K hK
-  obtain ⟨C, hC, hK4⟩ := norm_psi1_le_of_logDeriv_bound
-  refine ⟨3 * C, max (max x₁ x₂) (Real.exp 4), by positivity,
-    le_trans hx₁ (le_trans (le_max_left _ _) (le_max_left _ _)), ?_⟩
-  intro x hx q _ hq χ hχ
-  have hxx₁ : x₁ ≤ x := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hx
-  have hxx₂ : x₂ ≤ x := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hx
-  have hxe : Real.exp 4 ≤ x := le_trans (le_max_right _ _) hx
-  have hx16 : 16 ≤ x := le_trans hx₁ hxx₁
-  have hx0 : 0 < x := by linarith
-  have hL4 : 4 ≤ Real.log x := by
-    have := Real.log_le_log (Real.exp_pos 4) hxe
-    rwa [Real.log_exp] at this
-  have hreg' := hreg x hxx₁ q hq χ hχ
-  have hcont' := hcont x hxx₂
-  set L := Real.log x with hL
-  have hL0 : 0 < L := by linarith
-  have hL1 : 1 ≤ L := by linarith
-  have hW0 : 0 < L ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hL0 _
-  have h4 : (4 : ℝ) ^ (1 / 2 : ℝ) = 2 := by
-    rw [show (4 : ℝ) = 2 ^ (2 : ℝ) by rw [Real.rpow_two]; norm_num,
-      ← Real.rpow_mul (by norm_num)]
-    norm_num
-  have hW : L ^ (-(1 / 2 : ℝ)) ≤ 1 / 2 := by
-    calc L ^ (-(1 / 2 : ℝ)) ≤ (4 : ℝ) ^ (-(1 / 2 : ℝ)) :=
-          Real.rpow_le_rpow_of_nonpos (by norm_num) hL4 (by norm_num)
-      _ = 1 / 2 := by rw [Real.rpow_neg (by norm_num), h4]; norm_num
-  have hT : 1 ≤ L ^ (K + 1) := Real.one_le_rpow hL1 (by linarith)
-  have hM : 0 ≤ L ^ (1 / 2 : ℝ) := (Real.rpow_pos_of_pos hL0 _).le
-  have h := hK4 q χ hχ x (L ^ (-(1 / 2 : ℝ))) (L ^ (K + 1)) (L ^ (1 / 2 : ℝ)) (by linarith) hW0
-    hW hT hM hreg'
-  have hLK : 0 < L ^ K := Real.rpow_pos_of_pos hL0 K
-  have t1 : L / L ^ (K + 1) = L ^ (-K) := by
-    rw [Real.rpow_add hL0, Real.rpow_one, Real.rpow_neg hL0.le]
-    field_simp
-  have t2 : L ^ (1 / 2 : ℝ) / (L ^ (K + 1)) ^ 2 ≤ L ^ (-K) := by
-    rw [← Real.rpow_natCast (L ^ (K + 1)) 2, ← Real.rpow_mul hL0.le, ← Real.rpow_sub hL0]
-    apply Real.rpow_le_rpow_of_exponent_le hL1
-    push_cast
-    linarith
-  have hx2 : 0 ≤ C * x ^ 2 := by positivity
-  calc ‖psi1 χ x‖ ≤ C * x ^ 2 * (L / L ^ (K + 1) + L ^ (1 / 2 : ℝ) / (L ^ (K + 1)) ^ 2
-        + L ^ (1 / 2 : ℝ) * x ^ (-(L ^ (-(1 / 2 : ℝ))))) := h
-    _ ≤ C * x ^ 2 * (L ^ (-K) + L ^ (-K) + L ^ (-K)) := by
-        rw [t1]
-        gcongr
-    _ = 3 * C * x ^ 2 / L ^ K := by
-        rw [Real.rpow_neg hL0.le]
-        field_simp
-        ring
-
-end BHB.SW
-end
-end Src_BHB_SW_Range
-
-section Src_BHB_SW_Main
-
-open Complex
-open ArithmeticFunction (vonMangoldt)
-
-noncomputable section
-
-namespace BHB.SW
-
-theorem psi_mul_eq {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) {h : ℝ} (hh : 0 ≤ h) :
-    psi χ x * h = psi1 χ (x + h) - psi1 χ x
-      - ∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊, (vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n) := by
-  unfold psi psi1
-  have hfl : ⌊x⌋₊ ≤ ⌊x + h⌋₊ := Nat.floor_le_floor (by linarith)
-  have e1 : ∀ M : ℕ, Finset.Icc 1 M = Finset.Ioc 0 M := fun M => by
-    ext n; simp only [Finset.mem_Icc, Finset.mem_Ioc]; omega
-  rw [e1, e1, ← Finset.sum_Ioc_consecutive _ (Nat.zero_le _) hfl]
-  have h1 : ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n)
-      = ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n * ((x : ℂ) - n)
-        + (∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n) * h := by
-    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro n _
-    push_cast
-    ring
-  rw [h1]
-  ring
-
-theorem norm_short_sum_le {q : ℕ} (χ : DirichletCharacter ℂ q) {x h : ℝ} (hx : 1 ≤ x)
-    (hh : 0 ≤ h) :
-    ‖∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊, (vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n)‖
-      ≤ h * (h + 1) * Real.log (x + h) := by
-  have hxh : 0 ≤ x + h := by linarith
-  have hlog : 0 ≤ Real.log (x + h) := Real.log_nonneg (by linarith)
-  have hterm : ∀ n ∈ Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊,
-      ‖(vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n)‖ ≤ Real.log (x + h) * h := by
-    intro n hn
-    rw [Finset.mem_Ioc] at hn
-    have hn1 : x < n := Nat.lt_of_floor_lt hn.1
-    have hn2 : (n : ℝ) ≤ x + h := le_trans (by exact_mod_cast hn.2) (Nat.floor_le hxh)
-    have hnpos : (0 : ℝ) < n := by linarith
-    have hΛ : ‖(vonMangoldt n : ℂ)‖ ≤ Real.log (x + h) := by
-      rw [Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-      exact ArithmeticFunction.vonMangoldt_le_log.trans (Real.log_le_log hnpos hn2)
-    have hχ : ‖χ n‖ ≤ 1 := χ.norm_le_one _
-    have hd : ‖(((x + h : ℝ) : ℂ) - n)‖ ≤ h := by
-      have : (((x + h : ℝ) : ℂ) - n) = ((x + h - n : ℝ) : ℂ) := by push_cast; ring
-      rw [this, Complex.norm_real, Real.norm_eq_abs, abs_le]
-      constructor <;> linarith
-    calc ‖(vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n)‖
-        = ‖(vonMangoldt n : ℂ)‖ * ‖χ n‖ * ‖(((x + h : ℝ) : ℂ) - n)‖ := by
-          rw [norm_mul, norm_mul]
-      _ ≤ Real.log (x + h) * 1 * h := by gcongr
-      _ = Real.log (x + h) * h := by ring
-  have hcard : ((Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊).card : ℝ) ≤ h + 1 := by
-    rw [Nat.card_Ioc]
-    have hfl : ⌊x⌋₊ ≤ ⌊x + h⌋₊ := Nat.floor_le_floor (by linarith)
-    rw [Nat.cast_sub hfl]
-    have h1 : (⌊x + h⌋₊ : ℝ) ≤ x + h := Nat.floor_le hxh
-    have h2 : x < ⌊x⌋₊ + 1 := Nat.lt_floor_add_one x
-    linarith
-  calc ‖∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊, (vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n)‖
-      ≤ ∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊,
-          ‖(vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n)‖ := norm_sum_le _ _
-    _ ≤ ∑ _n ∈ Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊, Real.log (x + h) * h := Finset.sum_le_sum hterm
-    _ = (Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊).card * (Real.log (x + h) * h) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (h + 1) * (Real.log (x + h) * h) := by gcongr
-    _ = h * (h + 1) * Real.log (x + h) := by ring
-
-theorem norm_psi_le_of_psi1 {q : ℕ} (χ : DirichletCharacter ℂ q) {x h : ℝ} (hx : 1 ≤ x)
-    (hh : 0 < h) :
-    ‖psi χ x‖ ≤ (‖psi1 χ (x + h)‖ + ‖psi1 χ x‖) / h + (h + 1) * Real.log (x + h) := by
-  have h1 := psi_mul_eq χ x hh.le
-  have h2 := norm_short_sum_le χ hx hh.le
-  set S : ℂ := ∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊x + h⌋₊,
-    (vonMangoldt n : ℂ) * χ n * (((x + h : ℝ) : ℂ) - n) with hS
-  have h3 : ‖psi χ x‖ * h = ‖psi χ x * h‖ := by
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hh.le]
-  have h4 : ‖psi χ x‖ * h ≤ ‖psi1 χ (x + h)‖ + ‖psi1 χ x‖ + h * (h + 1) * Real.log (x + h) := by
-    rw [h3, h1]
-    calc ‖psi1 χ (x + h) - psi1 χ x - S‖ ≤ ‖psi1 χ (x + h) - psi1 χ x‖ + ‖S‖ := norm_sub_le _ _
-      _ ≤ ‖psi1 χ (x + h)‖ + ‖psi1 χ x‖ + h * (h + 1) * Real.log (x + h) :=
-        add_le_add (norm_sub_le _ _) h2
-  rw [show (‖psi1 χ (x + h)‖ + ‖psi1 χ x‖) / h + (h + 1) * Real.log (x + h)
-      = (‖psi1 χ (x + h)‖ + ‖psi1 χ x‖ + h * (h + 1) * Real.log (x + h)) / h by
-    field_simp]
-  rw [le_div_iff₀ hh]
-  exact h4
-
-theorem norm_psi_le_trivial {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 ≤ x) :
-    ‖psi χ x‖ ≤ (Real.log 4 + 4) * x := by
-  unfold psi
-  calc ‖∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n‖
-      ≤ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ‖(vonMangoldt n : ℂ) * χ n‖ := norm_sum_le _ _
-    _ ≤ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, vonMangoldt n := by
-        apply Finset.sum_le_sum
-        intro n _
-        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-        exact mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg (χ.norm_le_one _)
-    _ ≤ ∑ n ∈ Finset.Icc 0 ⌊x⌋₊, vonMangoldt n :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_left (Nat.zero_le 1))
-          (fun _ _ _ => ArithmeticFunction.vonMangoldt_nonneg)
-    _ = Chebyshev.psi x := (Chebyshev.psi_eq_sum_Icc x).symm
-    _ ≤ (Real.log 4 + 4) * x := Chebyshev.psi_le_const_mul_self hx
-
-theorem eventually_log_rpow_le (a : ℝ) : ∃ x₀ : ℝ, 16 ≤ x₀ ∧
-    ∀ x : ℝ, x₀ ≤ x → 2 * Real.log x ^ a ≤ x := by
-  have h := (Real.isLittleO_pow_log_id_atTop (n := ⌈a⌉₊)).bound (show (0 : ℝ) < 1 / 2 by norm_num)
-  obtain ⟨x₁, hx₁⟩ := Filter.eventually_atTop.mp h
-  refine ⟨max x₁ 16, le_max_right _ _, fun x hx => ?_⟩
-  have hx16 : 16 ≤ x := le_trans (le_max_right _ _) hx
-  have hb := hx₁ x (le_trans (le_max_left _ _) hx)
-  have hL1 : 1 ≤ Real.log x := by
-    have h16 : Real.log 16 ≤ Real.log x := Real.log_le_log (by norm_num) hx16
-    have e : Real.log 16 = 4 * Real.log 2 := by
-      rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
-      push_cast
-      ring
-    have := Real.log_two_gt_d9
-    linarith
-  have hle : Real.log x ^ a ≤ Real.log x ^ (⌈a⌉₊ : ℕ) := by
-    rw [← Real.rpow_natCast]
-    exact Real.rpow_le_rpow_of_exponent_le hL1 (Nat.le_ceil a)
-  simp only [id, Real.norm_eq_abs] at hb
-  rw [abs_of_nonneg (by positivity), abs_of_nonneg (by linarith)] at hb
-  linarith
-
-theorem siegelWalfisz_large (A : ℝ) (hA : 0 < A) : ∃ C x₀ : ℝ, 0 < C ∧ 16 ≤ x₀ ∧
-    ∀ x : ℝ, x₀ ≤ x → ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ Real.log x ^ A →
-      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → ‖psi χ x‖ ≤ C * x / Real.log x ^ A := by
-  obtain ⟨C, x₁, hC, hx₁, hpsi1⟩ := norm_psi1_le A (2 * A + 1) hA (by linarith)
-  obtain ⟨x₂, hx₂, hbig⟩ := eventually_log_rpow_le (A + 1)
-  refine ⟨5 * C + 3, max x₁ x₂, by positivity, le_trans hx₁ (le_max_left _ _), ?_⟩
-  intro x hx q _ hq χ hχ
-  have hxx₁ : x₁ ≤ x := le_trans (le_max_left _ _) hx
-  have hxx₂ : x₂ ≤ x := le_trans (le_max_right _ _) hx
-  have hx16 : 16 ≤ x := le_trans hx₁ hxx₁
-  have hx0 : 0 < x := by linarith
-  have hbig' := hbig x hxx₂
-  have e1 := hpsi1 x hxx₁ q hq χ hχ
-  have hL1 : 1 ≤ Real.log x := by
-    have h16 : Real.log 16 ≤ Real.log x := Real.log_le_log (by norm_num) hx16
-    have e : Real.log 16 = 4 * Real.log 2 := by
-      rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
-      push_cast
-      ring
-    have := Real.log_two_gt_d9
-    linarith
-  set L := Real.log x with hL
-  have hL0 : 0 < L := by linarith
-  have hLA : 0 < L ^ A := Real.rpow_pos_of_pos hL0 A
-  have hLA1 : 0 < L ^ (A + 1) := Real.rpow_pos_of_pos hL0 _
-  have hLA1' : 1 ≤ L ^ (A + 1) := Real.one_le_rpow hL1 (by linarith)
-  have hsplit : L ^ (A + 1) = L ^ A * L := by rw [Real.rpow_add hL0, Real.rpow_one]
-  have hsplit2 : L ^ (2 * A + 1) = L ^ A * (L ^ A * L) := by
-    rw [show (2 * A + 1) = A + (A + 1) by ring, Real.rpow_add hL0, hsplit]
-  set h : ℝ := x / L ^ (A + 1) with hh
-  have hh0 : 0 < h := by positivity
-  have hhx : h ≤ x := by
-    rw [hh]
-    exact div_le_self hx0.le hLA1'
-  have hlogmono : L ≤ Real.log (x + h) := Real.log_le_log hx0 (by linarith)
-  have hq' : (q : ℝ) ≤ Real.log (x + h) ^ A :=
-    le_trans hq (Real.rpow_le_rpow hL0.le hlogmono hA.le)
-  have e2 := hpsi1 (x + h) (by linarith) q hq' χ hχ
-  have hK : 0 < L ^ (2 * A + 1) := Real.rpow_pos_of_pos hL0 _
-  have hKmono : L ^ (2 * A + 1) ≤ Real.log (x + h) ^ (2 * A + 1) :=
-    Real.rpow_le_rpow hL0.le hlogmono (by linarith)
-  have e2' : ‖psi1 χ (x + h)‖ ≤ 4 * C * x ^ 2 / L ^ (2 * A + 1) := by
-    calc ‖psi1 χ (x + h)‖ ≤ C * (x + h) ^ 2 / Real.log (x + h) ^ (2 * A + 1) := e2
-      _ ≤ C * (2 * x) ^ 2 / L ^ (2 * A + 1) := by
-          gcongr
-          linarith
-      _ = 4 * C * x ^ 2 / L ^ (2 * A + 1) := by ring
-  have e3 := norm_psi_le_of_psi1 χ (by linarith : (1 : ℝ) ≤ x) hh0
-  have hlog2x : Real.log (x + h) ≤ 2 * L := by
-    calc Real.log (x + h) ≤ Real.log (x * x) := Real.log_le_log (by linarith) (by nlinarith)
-      _ = 2 * L := by
-          rw [Real.log_mul hx0.ne' hx0.ne']
-          ring
-  have key1 : (‖psi1 χ (x + h)‖ + ‖psi1 χ x‖) / h ≤ 5 * C * x / L ^ A := by
-    calc (‖psi1 χ (x + h)‖ + ‖psi1 χ x‖) / h
-        ≤ (4 * C * x ^ 2 / L ^ (2 * A + 1) + C * x ^ 2 / L ^ (2 * A + 1)) / h := by
-          gcongr
-      _ = 5 * C * x / L ^ A := by
-          rw [hh, hsplit2, hsplit]
-          field_simp
-          ring
-  have key2 : (h + 1) * Real.log (x + h) ≤ 3 * x / L ^ A := by
-    have hhL : h * L = x / L ^ A := by
-      rw [hh, hsplit]
-      field_simp
-    have h2L : 2 * L ≤ x / L ^ A := by
-      rw [le_div_iff₀ hLA]
-      calc 2 * L * L ^ A = 2 * L ^ (A + 1) := by rw [hsplit]; ring
-        _ ≤ x := hbig'
-    calc (h + 1) * Real.log (x + h) ≤ (h + 1) * (2 * L) := by gcongr
-      _ = 2 * (h * L) + 2 * L := by ring
-      _ = 2 * (x / L ^ A) + 2 * L := by rw [hhL]
-      _ ≤ 2 * (x / L ^ A) + x / L ^ A := by linarith
-      _ = 3 * x / L ^ A := by ring
-  calc ‖psi χ x‖ ≤ (‖psi1 χ (x + h)‖ + ‖psi1 χ x‖) / h + (h + 1) * Real.log (x + h) := e3
-    _ ≤ 5 * C * x / L ^ A + 3 * x / L ^ A := add_le_add key1 key2
-    _ = (5 * C + 3) * x / L ^ A := by ring
-
-end BHB.SW
-
-theorem BHB.siegelWalfisz (A : ℝ) (hA : 0 < A) :
-    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x → ∀ q : ℕ, 0 < q → (q : ℝ) ≤ Real.log x ^ A →
-      ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
-        ‖∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * χ n‖ ≤ C * x / Real.log x ^ A := by
-  obtain ⟨C₁, x₀, hC₁, hx₀, hlarge⟩ := BHB.SW.siegelWalfisz_large A hA
-  have hlogx₀ : 0 < Real.log x₀ := Real.log_pos (by linarith)
-  have hC₂ : 0 < (Real.log 4 + 4) * Real.log x₀ ^ A := by
-    have h4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
-    have := Real.rpow_pos_of_pos hlogx₀ A
-    positivity
-  refine ⟨max C₁ ((Real.log 4 + 4) * Real.log x₀ ^ A), lt_max_of_lt_left hC₁, ?_⟩
-  intro x hx q hq hqx χ hχ
-  have : NeZero q := ⟨hq.ne'⟩
-  change ‖BHB.SW.psi χ x‖ ≤ _
-  have hx0 : 0 < x := by linarith
-  have hlogx : 0 < Real.log x := Real.log_pos (by linarith)
-  have hpow : 0 < Real.log x ^ A := Real.rpow_pos_of_pos hlogx A
-  rcases le_or_gt x₀ x with h | h
-  · calc ‖BHB.SW.psi χ x‖ ≤ C₁ * x / Real.log x ^ A := hlarge x h q hqx χ hχ
-      _ ≤ max C₁ ((Real.log 4 + 4) * Real.log x₀ ^ A) * x / Real.log x ^ A := by
-        gcongr
-        exact le_max_left _ _
-  · have h1 := BHB.SW.norm_psi_le_trivial χ hx0.le
-    have h2 : Real.log x ^ A ≤ Real.log x₀ ^ A :=
-      Real.rpow_le_rpow hlogx.le (Real.log_le_log hx0 h.le) hA.le
-    have h4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
-    calc ‖BHB.SW.psi χ x‖ ≤ (Real.log 4 + 4) * x := h1
-      _ = (Real.log 4 + 4) * x * Real.log x ^ A / Real.log x ^ A := by
-        field_simp
-      _ ≤ (Real.log 4 + 4) * x * Real.log x₀ ^ A / Real.log x ^ A := by
-        gcongr
-      _ = (Real.log 4 + 4) * Real.log x₀ ^ A * x / Real.log x ^ A := by ring
-      _ ≤ max C₁ ((Real.log 4 + 4) * Real.log x₀ ^ A) * x / Real.log x ^ A := by
-        gcongr
-        exact le_max_right _ _
-end
-end Src_BHB_SW_Main
-
-section Src_BHB_Arith_Basic
-
-open MeasureTheory Complex
-open scoped BigOperators ArithmeticFunction Real
-
-noncomputable section
-
-namespace BHB.Arith
-
-def eps (θ : ℝ) : ℝ := (1 - 2 * θ) / 40
-
-def A0 (θ T : ℝ) : ℝ := T ^ (1 - 3 * eps θ)
-
-def zcut (θ T : ℝ) : ℝ := T ^ (1 - θ - 8 * eps θ)
-
-def c0 (θ T : ℝ) : ℝ := T ^ (θ + 5 * eps θ)
-
-def X0 (θ T : ℝ) : ℝ := T ^ (1 + θ + 2 * eps θ)
-
-def Wsc (θ T : ℝ) : ℝ := T ^ ((1 - θ) / 2 - eps θ)
-
-def X1 (θ T : ℝ) : ℝ := T ^ (1 - 2 * eps θ)
-
-def delta (n : ℕ) : ℝ := if n = 1 then 1 else 0
-
-def lg (i n : ℕ) : ℝ := if n = 0 then 0 else Real.log n ^ i
-
-def vm (i n : ℕ) : ℝ := Λ n * Real.log n ^ i
-
-def cut (X : ℝ) (a : ℕ → ℝ) (n : ℕ) : ℝ := if (n : ℝ) ≤ X then a n else 0
-
-def cutgt (X : ℝ) (a : ℕ → ℝ) (n : ℕ) : ℝ := if X < (n : ℝ) then a n else 0
-
-def dconv (a b : ℕ → ℝ) (n : ℕ) : ℝ := ∑ d ∈ n.divisorsAntidiagonal, a d.1 * b d.2
-
-def convL : List (ℕ → ℝ) → ℕ → ℝ
-  | [] => delta
-  | f :: l => dconv f (convL l)
-
-def rd (a : ℕ → ℝ) (g r : ℕ) (m : ℕ) : ℝ := if Nat.Coprime m r then a (g * m) else 0
-
-def sml (i g D : ℕ) (x : ℕ) : ℝ :=
-  if x ≠ 0 ∧ Nat.Coprime x D then Real.log ((g : ℝ) * x) ^ i else 0
-
-def smoothConv (is : List ℕ) : ℕ → ℝ := convL (is.map lg)
-
-def seqA (F : ℕ → ℝ) (is : List ℕ) (i : ℕ) : ℕ → ℝ := dconv (dconv F (smoothConv is)) (vm i)
-
-def bT (θ T : ℝ) (k : ℕ) : ℝ := if k ∈ Krange θ T then bcoef θ T k else 0
-
-def bTlog (θ T : ℝ) (k : ℕ) : ℝ := bT θ T k * Real.log k
-
-def dtau : ℕ → ℕ → ℝ
-  | 0, n => if n = 1 then 1 else 0
-  | s + 1, n => ∑ d ∈ n.divisors, dtau s d
-
-def DB (s : ℕ) (B : ℝ) (a : ℕ → ℝ) : Prop :=
-  ∀ n : ℕ, |a n| ≤ B * (1 + Real.log n) ^ s * dtau s n
-
-def SuppLe (X : ℝ) (a : ℕ → ℝ) : Prop := ∀ n : ℕ, X < (n : ℝ) → a n = 0
-
-def SuppGt (X : ℝ) (a : ℕ → ℝ) : Prop := ∀ n : ℕ, (n : ℝ) ≤ X → a n = 0
-
-def IsRough (θ T B : ℝ) (f : ℕ → ℝ) : Prop := DB 2 B f ∧ SuppLe (zcut θ T) f
-
-def IsSmooth (B : ℝ) (f : ℕ → ℝ) : Prop :=
-  ∃ i g D : ℕ, i ≤ 2 ∧ 1 ≤ g ∧ 1 ≤ D ∧ f = sml i g D ∧ (1 + Real.log g) ^ 2 * dtau 2 D ≤ B
-
-def wt (g r : ℕ) : ℝ := dtau 2 g ^ 16 * dtau 2 r ^ 8
-
-structure Adm (H : ℝ → ℝ) : Prop where
-  zero : H 0 = 0
-  decay : ∀ K : ℕ, ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → |H x| ≤ C / (1 + x) ^ K
-  deriv : ∃ H' : ℝ → ℝ, (∀ x, HasDerivAt H (H' x) x) ∧ Continuous H' ∧
-    ∀ K : ℕ, ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → |H' x| ≤ C / (1 + x) ^ K
-  mellin0 : ∃ G : ℝ → ℂ, Integrable G ∧ ∀ x : ℝ, 0 < x →
-    (H x : ℂ) = ∫ t : ℝ, G t * Complex.exp (I * t * Real.log x)
-  mellin2 : ∃ G : ℝ → ℂ, Integrable G ∧ ∀ x : ℝ, 0 < x →
-    ((x ^ 2 * H x : ℝ) : ℂ) = ∫ t : ℝ, G t * Complex.exp (I * t * Real.log x)
-
-def hside (h : ℝ → ℝ) (s : ℤ) (x : ℝ) : ℝ := h ((s : ℝ) * x)
-
-def TW0 (H : ℝ → ℝ) (b : ℕ → ℝ) (c : ℝ) {q : ℕ} (ψ : DirichletCharacter ℂ q) : ℂ :=
-  ∑' m : ℕ, (b m : ℂ) * ψ (m : ZMod q) * (H (c * m) : ℂ)
-
-open scoped Classical in
-
-def P0 (H : ℝ → ℝ) (b : ℕ → ℝ) (r : ℕ) (T : ℝ) (Q : ℕ) : ℝ :=
-  ∑ q ∈ Finset.Ioc Q (2 * Q), ((q : ℝ) / (Nat.totient q : ℝ)) *
-    ∑ ψ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (fun ψ => ψ.IsPrimitive),
-      ‖TW0 H b (2 * π / (q * r * T)) ψ‖
-
-def LCB (θ : ℝ) (H : ℝ → ℝ) (T : ℝ) (g₀ : ℕ) (b : ℕ → ℝ) (K : ℝ) : Prop :=
-  ∀ r Q : ℕ, 1 ≤ r → 1 ≤ Q → ((g₀ * r * Q : ℕ) : ℝ) ≤ T ^ θ →
-    P0 H b r T Q ≤ K * (r * T * (Q + (Q : ℝ) ^ (3 / 2 : ℝ) * T ^ (-eps θ)))
-
-def SCB (θ : ℝ) (H : ℝ → ℝ) (T A : ℝ) (g₀ : ℕ) (b : ℕ → ℝ) (K : ℝ) : Prop :=
-  ∀ (r q : ℕ) (ψ : DirichletCharacter ℂ q), 1 ≤ r → 2 ≤ q → (q : ℝ) ≤ Real.log T ^ A →
-    ((g₀ * r * q : ℕ) : ℝ) ≤ T ^ θ → ψ.IsPrimitive →
-    ‖TW0 H b (2 * π / (q * r * T)) ψ‖ ≤ K * (q * r * T)
-
-def LCU (θ : ℝ) (H : ℝ → ℝ) (T : ℝ) (a : ℕ → ℝ) (K : ℝ) : Prop :=
-  ∀ g r Q : ℕ, 1 ≤ g → 1 ≤ r → 1 ≤ Q → ((g * r * Q : ℕ) : ℝ) ≤ T ^ θ →
-    P0 H (rd a g r) r T Q
-      ≤ K * wt g r * (r * T * (Q + (Q : ℝ) ^ (3 / 2 : ℝ) * T ^ (-eps θ)))
-
-def SCU (θ : ℝ) (H : ℝ → ℝ) (T A : ℝ) (a : ℕ → ℝ) (K : ℝ) : Prop :=
-  ∀ (g r q : ℕ) (ψ : DirichletCharacter ℂ q), 1 ≤ g → 1 ≤ r → 2 ≤ q →
-    (q : ℝ) ≤ Real.log T ^ A → ((g * r * q : ℕ) : ℝ) ≤ T ^ θ → ψ.IsPrimitive →
-    ‖TW0 H (rd a g r) (2 * π / (q * r * T)) ψ‖ ≤ K * wt g r * (q * r * T)
-
-def cdev (k : ℕ) (s : ℤ) (u : ℕ) : ℂ := e ((s : ℝ) * u / k) - ((rmean k u : ℝ) : ℂ)
-
-def Dev (h : ℝ → ℝ) (T : ℝ) (a : ℕ → ℝ) (k : ℕ) (s : ℤ) : ℂ :=
-  ∑' u : ℕ, (a u : ℂ) * (cdev k s u * (h ((s : ℝ) * (2 * π * ((u : ℝ) / k) / T)) : ℂ))
-
-def DevSum (h : ℝ → ℝ) (θ T : ℝ) (a : ℕ → ℝ) (s : ℤ) : ℝ :=
-  ∑ k ∈ Krange θ T, (1 / (k : ℝ)) * ‖Dev h T a k s‖
-
-end BHB.Arith
-end
-end Src_BHB_Arith_Basic
-
-section Src_BHB_Arith_Divisor
-
-open scoped BigOperators ArithmeticFunction Real
-
-noncomputable section
-
-namespace BHB.Arith
-
-theorem dtau_zero_right (s : ℕ) : dtau s 0 = 0 := by
-  cases s with
-  | zero => simp [dtau]
-  | succ s => simp [dtau]
-
-theorem dtau_nonneg (s n : ℕ) : 0 ≤ dtau s n := by
-  induction s generalizing n with
-  | zero => unfold dtau; split_ifs <;> norm_num
-  | succ s ih => unfold dtau; exact Finset.sum_nonneg fun d _ => ih d
-
-theorem dtau_one_right (s : ℕ) : dtau s 1 = 1 := by
-  induction s with
-  | zero => simp [dtau]
-  | succ s ih => simp [dtau, ih]
-
-theorem dtau_succ (s n : ℕ) : dtau (s + 1) n = ∑ d ∈ n.divisors, dtau s d := by
-  rw [dtau]
-
-theorem dtau_zero_left (n : ℕ) : dtau 0 n = if n = 1 then 1 else 0 := by
-  rw [dtau]
-
-theorem dtau_eq_zeta_pow (s n : ℕ) :
-    dtau s n
-      = (((ArithmeticFunction.zeta : ArithmeticFunction ℕ) : ArithmeticFunction ℝ) ^ s) n := by
-  induction s generalizing n with
-  | zero => rw [dtau_zero_left, pow_zero, ArithmeticFunction.one_apply]
-  | succ s ih =>
-    rw [dtau_succ, pow_succ, ArithmeticFunction.coe_mul_zeta_apply]
-    exact Finset.sum_congr rfl fun d _ => ih d
-
-theorem dtau_one {n : ℕ} (hn : n ≠ 0) : dtau 1 n = 1 := by
-  rw [dtau_succ]
-  simp only [dtau_zero_left]
-  rw [Finset.sum_ite_eq' n.divisors 1 (fun _ => (1 : ℝ))]
-  simp [hn]
-
-theorem dtau_two (n : ℕ) : dtau 2 n = n.divisors.card := by
-  rw [dtau_succ,
-    Finset.sum_congr rfl fun d hd => dtau_one (Nat.ne_of_gt (Nat.pos_of_mem_divisors hd))]
-  simp
-
-theorem dtau_le_succ (s n : ℕ) : dtau s n ≤ dtau (s + 1) n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [dtau_zero_right, dtau_zero_right]
-  · rw [dtau_succ]
-    exact Finset.single_le_sum (f := fun d => dtau s d) (fun d _ => dtau_nonneg s d)
-      (Nat.mem_divisors_self n hn.ne')
-
-theorem dtau_mono {s t : ℕ} (h : s ≤ t) (n : ℕ) : dtau s n ≤ dtau t n := by
-  induction t, h using Nat.le_induction with
-  | base => exact le_rfl
-  | succ t _ ih => exact ih.trans (dtau_le_succ t n)
-
-theorem one_le_dtau {s : ℕ} (hs : 1 ≤ s) {n : ℕ} (hn : n ≠ 0) : 1 ≤ dtau s n := by
-  rw [← dtau_one hn]
-  exact dtau_mono hs n
-
-theorem dtau_add (s t n : ℕ) :
-    dtau (s + t) n = ∑ d ∈ n.divisorsAntidiagonal, dtau s d.1 * dtau t d.2 := by
-  rw [dtau_eq_zeta_pow, pow_add, ArithmeticFunction.mul_apply]
-  exact Finset.sum_congr rfl fun d _ => by rw [dtau_eq_zeta_pow, dtau_eq_zeta_pow]
-
-theorem dtau_mul_le (s a b : ℕ) : dtau s (a * b) ≤ dtau s a * dtau s b := by
-  induction s generalizing a b with
-  | zero =>
-    simp only [dtau_zero_left]
-    by_cases ha : a = 1
-    · subst ha; simp
-    · have : a * b ≠ 1 := fun h => ha (Nat.eq_one_of_mul_eq_one_right h)
-      simp [ha, this]
-  | succ s ih =>
-    rw [dtau_succ, dtau_succ, dtau_succ, Nat.divisors_mul, Finset.mul_def, Finset.sum_mul_sum,
-      ← Finset.sum_product']
-    refine (Finset.sum_image_le_of_nonneg fun u _ => dtau_nonneg s u).trans ?_
-    exact Finset.sum_le_sum fun p _ => ih p.1 p.2
-
-theorem dtau_dvd_le {s : ℕ} (hs : 1 ≤ s) {d n : ℕ} (h : d ∣ n) (hn : n ≠ 0) :
-    dtau s d ≤ dtau s n := by
-  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le' hs
-  rw [dtau_succ, dtau_succ]
-  exact Finset.sum_le_sum_of_subset_of_nonneg (Nat.divisors_subset_of_dvd hn h)
-    fun i _ _ => dtau_nonneg s i
-
-theorem dtau_mul_dtau_le (s t n : ℕ) : dtau s n * dtau t n ≤ dtau (s * t) n := by
-  induction t generalizing n with
-  | zero =>
-    rw [Nat.mul_zero, dtau_zero_left]
-    split_ifs with h
-    · subst h; rw [dtau_one_right, mul_one]
-    · rw [mul_zero]
-  | succ t ih =>
-    rw [Nat.mul_succ, dtau_add (s * t) s, dtau_succ t n,
-      ← Nat.sum_divisorsAntidiagonal (fun i _ => dtau t i),
-      Finset.mul_sum]
-    refine Finset.sum_le_sum fun p hp => ?_
-    obtain ⟨hpn, -⟩ := Nat.mem_divisorsAntidiagonal.mp hp
-    calc dtau s n * dtau t p.1 ≤ (dtau s p.1 * dtau s p.2) * dtau t p.1 := by
-          rw [← hpn]
-          exact mul_le_mul_of_nonneg_right (dtau_mul_le s p.1 p.2) (dtau_nonneg t p.1)
-      _ = (dtau s p.1 * dtau t p.1) * dtau s p.2 := by ring
-      _ ≤ dtau (s * t) p.1 * dtau s p.2 :=
-          mul_le_mul_of_nonneg_right (ih p.1) (dtau_nonneg s p.2)
-
-theorem dtau_succ_le_pow (s n : ℕ) : dtau (s + 1) n ≤ dtau 2 n ^ s := by
-  induction s generalizing n with
-  | zero =>
-    rw [pow_zero]
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · rw [dtau_zero_right]; exact zero_le_one
-    · rw [dtau_one hn.ne']
-  | succ s ih =>
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · rw [dtau_zero_right]; exact pow_nonneg (dtau_nonneg 2 0) _
-    · rw [dtau_succ]
-      calc ∑ d ∈ n.divisors, dtau (s + 1) d ≤ ∑ _d ∈ n.divisors, dtau 2 n ^ s := by
-            refine Finset.sum_le_sum fun d hd => (ih d).trans ?_
-            exact pow_le_pow_left₀ (dtau_nonneg 2 d)
-              (dtau_dvd_le (by norm_num) (Nat.dvd_of_mem_divisors hd) hn.ne') s
-        _ = dtau 2 n ^ (s + 1) := by
-            rw [Finset.sum_const, nsmul_eq_mul, ← dtau_two, pow_succ, mul_comm]
-
-theorem dtau_pow_le (s e : ℕ) {n : ℕ} (hn : n ≠ 0) : dtau s n ^ e ≤ dtau (s ^ e) n := by
-  induction e with
-  | zero => rw [pow_zero, pow_zero, dtau_one hn]
-  | succ e ih =>
-    rw [pow_succ, pow_succ]
-    exact (mul_le_mul_of_nonneg_right ih (dtau_nonneg s n)).trans (dtau_mul_dtau_le (s ^ e) s n)
-
-theorem sum_Icc_sum_antidiag_le (N : ℕ) (F : ℕ → ℕ → ℝ) (hF : ∀ d e, 0 ≤ F d e) :
-    ∑ n ∈ Finset.Icc 1 N, ∑ p ∈ n.divisorsAntidiagonal, F p.1 p.2
-      ≤ ∑ d ∈ Finset.Icc 1 N, ∑ e ∈ Finset.Icc 1 N, F d e := by
-  have h : ∀ (n : ℕ) (p : ℕ × ℕ), n ∈ Finset.Icc 1 N ∧ p ∈ n.divisorsAntidiagonal ↔
-      n ∈ ({p.1 * p.2} : Finset ℕ) ∧
-        p ∈ (Finset.Icc 1 N ×ˢ Finset.Icc 1 N).filter fun p => p.1 * p.2 ≤ N := by
-    intro n p
-    simp only [Finset.mem_Icc, Nat.mem_divisorsAntidiagonal, Finset.mem_singleton,
-      Finset.mem_filter, Finset.mem_product]
-    constructor
-    · rintro ⟨⟨-, h2⟩, h3, h4⟩
-      subst h3
-      have hp1 : 0 < p.1 := Nat.pos_of_ne_zero (left_ne_zero_of_mul h4)
-      have hp2 : 0 < p.2 := Nat.pos_of_ne_zero (right_ne_zero_of_mul h4)
-      exact ⟨rfl, ⟨⟨hp1, (Nat.le_mul_of_pos_right _ hp2).trans h2⟩,
-        ⟨hp2, (Nat.le_mul_of_pos_left _ hp1).trans h2⟩⟩, h2⟩
-    · rintro ⟨rfl, ⟨⟨h1, -⟩, ⟨h2, -⟩⟩, h3⟩
-      exact ⟨⟨Nat.mul_pos h1 h2, h3⟩, rfl, (Nat.mul_pos h1 h2).ne'⟩
-  rw [Finset.sum_comm' h]
-  simp only [Finset.sum_singleton]
-  rw [← Finset.sum_product']
-  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun p _ _ => hF p.1 p.2
-
-theorem sum_Icc_one_div_le_one_add_log (N : ℕ) :
-    ∑ e ∈ Finset.Icc 1 N, (1 : ℝ) / e ≤ 1 + Real.log N := by
-  have h := harmonic_le_one_add_log N
-  rw [harmonic_eq_sum_Icc] at h
-  push_cast at h
-  simpa only [one_div] using h
-
-theorem one_add_log_natCast_nonneg (n : ℕ) : 0 ≤ 1 + Real.log n := by
-  have := Real.log_natCast_nonneg n
-  linarith
-
-theorem one_le_one_add_log_natCast (n : ℕ) : 1 ≤ 1 + Real.log n := by
-  have := Real.log_natCast_nonneg n
-  linarith
-
-theorem sum_dtau_div_le (s N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, dtau s n / n ≤ (1 + Real.log N) ^ s := by
-  induction s with
-  | zero =>
-    rw [pow_zero]
-    calc ∑ n ∈ Finset.Icc 1 N, dtau 0 n / n
-        ≤ ∑ n ∈ Finset.Icc 1 N, if n = 1 then (1 : ℝ) else 0 := by
-          refine Finset.sum_le_sum fun n _ => ?_
-          rw [dtau_zero_left]
-          split_ifs with h
-          · subst h; simp
-          · simp
-      _ ≤ 1 := by
-          rw [Finset.sum_ite_eq' (Finset.Icc 1 N) 1 (fun _ => (1 : ℝ))]
-          split_ifs <;> norm_num
-  | succ s ih =>
-    calc ∑ n ∈ Finset.Icc 1 N, dtau (s + 1) n / n
-        = ∑ n ∈ Finset.Icc 1 N, ∑ p ∈ n.divisorsAntidiagonal,
-            (dtau s p.1 / p.1) * (1 / p.2) := by
-          refine Finset.sum_congr rfl fun n _ => ?_
-          rw [dtau_succ, ← Nat.sum_divisorsAntidiagonal (fun i _ => dtau s i), Finset.sum_div]
-          refine Finset.sum_congr rfl fun p hp => ?_
-          obtain ⟨hpn, -⟩ := Nat.mem_divisorsAntidiagonal.mp hp
-          rw [← hpn, Nat.cast_mul, div_mul_div_comm, mul_one]
-      _ ≤ ∑ d ∈ Finset.Icc 1 N, ∑ e ∈ Finset.Icc 1 N, (dtau s d / d) * (1 / e) :=
-          sum_Icc_sum_antidiag_le N (fun d e => (dtau s d / d) * (1 / e)) fun d e =>
-            mul_nonneg (div_nonneg (dtau_nonneg s d) (Nat.cast_nonneg d))
-              (div_nonneg zero_le_one (Nat.cast_nonneg e))
-      _ = (∑ d ∈ Finset.Icc 1 N, dtau s d / d) * ∑ e ∈ Finset.Icc 1 N, (1 : ℝ) / e := by
-          rw [Finset.sum_mul_sum]
-      _ ≤ (1 + Real.log N) ^ s * (1 + Real.log N) :=
-          mul_le_mul ih (sum_Icc_one_div_le_one_add_log N)
-            (Finset.sum_nonneg fun e _ => div_nonneg zero_le_one (Nat.cast_nonneg e))
-            (pow_nonneg (one_add_log_natCast_nonneg N) s)
-      _ = (1 + Real.log N) ^ (s + 1) := (pow_succ _ _).symm
-
-theorem sum_dtau_le (s N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, dtau s n ≤ N * (1 + Real.log N) ^ s := by
-  calc ∑ n ∈ Finset.Icc 1 N, dtau s n ≤ ∑ n ∈ Finset.Icc 1 N, N * (dtau s n / n) := by
-        refine Finset.sum_le_sum fun n hn => ?_
-        obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hn
-        have hn0 : (0 : ℝ) < n := by exact_mod_cast h1
-        have hnN : (n : ℝ) ≤ N := by exact_mod_cast h2
-        rw [← mul_div_assoc, le_div_iff₀ hn0, mul_comm]
-        exact mul_le_mul_of_nonneg_right hnN (dtau_nonneg s n)
-    _ = N * ∑ n ∈ Finset.Icc 1 N, dtau s n / n := by rw [Finset.mul_sum]
-    _ ≤ N * (1 + Real.log N) ^ s :=
-        mul_le_mul_of_nonneg_left (sum_dtau_div_le s N) (Nat.cast_nonneg N)
-
-theorem sum_dtau_pow_div_le (s e N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, dtau s n ^ e / n ≤ (1 + Real.log N) ^ (s ^ e) := by
-  refine le_trans (Finset.sum_le_sum fun n hn => ?_) (sum_dtau_div_le (s ^ e) N)
-  have h1 := (Finset.mem_Icc.mp hn).1
-  exact div_le_div_of_nonneg_right (dtau_pow_le s e (by omega)) (Nat.cast_nonneg n)
-
-theorem div_totient_le {r : ℕ} (hr : 1 ≤ r) : (r : ℝ) / (Nat.totient r : ℝ) ≤ dtau 2 r := by
-  have hφ : 0 < Nat.totient r := Nat.totient_pos.mpr hr
-  have h : r ≤ r.divisors.card * Nat.totient r := by
-    calc r = ∑ d ∈ r.divisors, Nat.totient d := (Nat.sum_totient r).symm
-      _ ≤ ∑ _d ∈ r.divisors, Nat.totient r :=
-          Finset.sum_le_sum fun d hd =>
-            Nat.le_of_dvd hφ (Nat.totient_dvd_of_dvd (Nat.dvd_of_mem_divisors hd))
-      _ = r.divisors.card * Nat.totient r := by rw [Finset.sum_const, smul_eq_mul]
-  rw [dtau_two, div_le_iff₀ (by exact_mod_cast hφ)]
-  exact_mod_cast h
-
-theorem DB.zero {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) : a 0 = 0 := by
-  have h0 := h 0
-  rw [dtau_zero_right, mul_zero] at h0
-  exact abs_eq_zero.mp (le_antisymm h0 (abs_nonneg _))
-
-theorem DB.nonneg {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) : 0 ≤ B := by
-  have h1 := h 1
-  rw [dtau_one_right, Nat.cast_one, Real.log_one, add_zero, one_pow, mul_one, mul_one] at h1
-  exact (abs_nonneg _).trans h1
-
-theorem DB.abs_le_of_le {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) {n N : ℕ}
-    (hnN : n ≤ N) : |a n| ≤ B * (1 + Real.log N) ^ s * dtau s n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [h.zero, abs_zero, dtau_zero_right, mul_zero]
-  · refine (h n).trans ?_
-    have hl : 1 + Real.log n ≤ 1 + Real.log N := by
-      have := Real.log_le_log (by exact_mod_cast hn : (0 : ℝ) < n)
-        (by exact_mod_cast hnN : (n : ℝ) ≤ N)
-      linarith
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (one_add_log_natCast_nonneg n) hl s) hB)
-      (dtau_nonneg s n)
-
-theorem DB.mono {s t : ℕ} {B B' : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hst : s ≤ t) (hB : B ≤ B')
-    (hB0 : 0 ≤ B) : DB t B' a := by
-  intro n
-  have h0 := one_add_log_natCast_nonneg n
-  have h1 := one_le_one_add_log_natCast n
-  calc |a n| ≤ B * (1 + Real.log n) ^ s * dtau s n := h n
-    _ ≤ B' * (1 + Real.log n) ^ t * dtau t n :=
-        mul_le_mul (mul_le_mul hB (pow_le_pow_right₀ h1 hst) (pow_nonneg h0 s) (hB0.trans hB))
-          (dtau_mono hst n) (dtau_nonneg s n) (mul_nonneg (hB0.trans hB) (pow_nonneg h0 t))
-
-theorem DB.add {s : ℕ} {B B' : ℝ} {a b : ℕ → ℝ} (ha : DB s B a) (hb : DB s B' b) :
-    DB s (B + B') (fun n => a n + b n) := by
-  intro n
-  have := abs_add_le (a n) (b n)
-  have h1 := ha n
-  have h2 := hb n
-  have e : (B + B') * (1 + Real.log n) ^ s * dtau s n
-      = B * (1 + Real.log n) ^ s * dtau s n + B' * (1 + Real.log n) ^ s * dtau s n := by ring
-  rw [e]
-  linarith
-
-theorem DB.smul {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (ha : DB s B a) (c : ℝ) :
-    DB s (|c| * B) (fun n => c * a n) := by
-  intro n
-  rw [abs_mul, mul_assoc, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (by simpa [mul_assoc] using ha n) (abs_nonneg c)
-
-theorem DB.cut {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) (X : ℝ) :
-    DB s B (cut X a) := by
-  intro n
-  unfold BHB.Arith.cut
-  split_ifs
-  · exact h n
-  · rw [abs_zero]
-    have h1 := dtau_nonneg s n
-    have h2 : 0 ≤ 1 + Real.log n := by
-      have := Real.log_natCast_nonneg n
-      linarith
-    exact mul_nonneg (mul_nonneg hB (pow_nonneg h2 s)) h1
-
-theorem DB.cutgt {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) (X : ℝ) :
-    DB s B (cutgt X a) := by
-  intro n
-  unfold BHB.Arith.cutgt
-  split_ifs
-  · exact h n
-  · rw [abs_zero]
-    have h1 := dtau_nonneg s n
-    have h2 : 0 ≤ 1 + Real.log n := by
-      have := Real.log_natCast_nonneg n
-      linarith
-    exact mul_nonneg (mul_nonneg hB (pow_nonneg h2 s)) h1
-
-theorem DB.dconv {s t : ℕ} {B B' : ℝ} {a b : ℕ → ℝ} (ha : DB s B a) (hb : DB t B' b)
-    (hB : 0 ≤ B) (hB' : 0 ≤ B') : DB (s + t) (B * B') (dconv a b) := by
-  intro n
-  unfold BHB.Arith.dconv
-  have hL := one_add_log_natCast_nonneg n
-  calc |∑ p ∈ n.divisorsAntidiagonal, a p.1 * b p.2|
-      ≤ ∑ p ∈ n.divisorsAntidiagonal, |a p.1 * b p.2| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ p ∈ n.divisorsAntidiagonal,
-          (B * B' * (1 + Real.log n) ^ (s + t)) * (dtau s p.1 * dtau t p.2) := by
-        refine Finset.sum_le_sum fun p hp => ?_
-        obtain ⟨hpn, hn0⟩ := Nat.mem_divisorsAntidiagonal.mp hp
-        have hp1 : 0 < p.1 := Nat.pos_of_ne_zero (left_ne_zero_of_mul (hpn ▸ hn0))
-        have hp2 : 0 < p.2 := Nat.pos_of_ne_zero (right_ne_zero_of_mul (hpn ▸ hn0))
-        have h1 : p.1 ≤ n := hpn ▸ Nat.le_mul_of_pos_right _ hp2
-        have h2 : p.2 ≤ n := hpn ▸ Nat.le_mul_of_pos_left _ hp1
-        rw [abs_mul]
-        calc |a p.1| * |b p.2|
-            ≤ (B * (1 + Real.log n) ^ s * dtau s p.1)
-                * (B' * (1 + Real.log n) ^ t * dtau t p.2) :=
-              mul_le_mul (ha.abs_le_of_le hB h1) (hb.abs_le_of_le hB' h2) (abs_nonneg _)
-                (mul_nonneg (mul_nonneg hB (pow_nonneg hL s)) (dtau_nonneg s p.1))
-          _ = (B * B' * (1 + Real.log n) ^ (s + t)) * (dtau s p.1 * dtau t p.2) := by
-              rw [pow_add]; ring
-    _ = B * B' * (1 + Real.log n) ^ (s + t) * dtau (s + t) n := by
-        rw [← Finset.mul_sum, dtau_add]
-
-theorem DB.rd {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) {g : ℕ} (hg : 1 ≤ g)
-    (r : ℕ) : DB s (B * ((1 + Real.log g) ^ s * dtau s g)) (rd a g r) := by
-  intro m
-  unfold BHB.Arith.rd
-  have hg0 := Real.log_natCast_nonneg g
-  have hm0 := Real.log_natCast_nonneg m
-  have hRHS : 0 ≤ B * ((1 + Real.log g) ^ s * dtau s g) * (1 + Real.log m) ^ s * dtau s m :=
-    mul_nonneg (mul_nonneg (mul_nonneg hB (mul_nonneg (pow_nonneg (one_add_log_natCast_nonneg g) s)
-      (dtau_nonneg s g))) (pow_nonneg (one_add_log_natCast_nonneg m) s)) (dtau_nonneg s m)
-  split_ifs with hc
-  · rcases Nat.eq_zero_or_pos m with rfl | hm
-    · rw [Nat.mul_zero, h.zero, abs_zero]; exact hRHS
-    · have hlog : Real.log ((g * m : ℕ) : ℝ) = Real.log g + Real.log m := by
-        rw [Nat.cast_mul, Real.log_mul (by exact_mod_cast (by omega : g ≠ 0))
-          (by exact_mod_cast hm.ne')]
-      have h1 : 1 + Real.log ((g * m : ℕ) : ℝ) ≤ (1 + Real.log g) * (1 + Real.log m) := by
-        rw [hlog]; nlinarith [mul_nonneg hg0 hm0]
-      calc |a (g * m)| ≤ B * (1 + Real.log ((g * m : ℕ) : ℝ)) ^ s * dtau s (g * m) := h _
-        _ ≤ B * ((1 + Real.log g) * (1 + Real.log m)) ^ s * (dtau s g * dtau s m) :=
-            mul_le_mul
-              (mul_le_mul_of_nonneg_left
-                (pow_le_pow_left₀ (one_add_log_natCast_nonneg _) h1 s) hB)
-              (dtau_mul_le s g m) (dtau_nonneg _ _)
-              (mul_nonneg hB (pow_nonneg (mul_nonneg (one_add_log_natCast_nonneg g)
-                (one_add_log_natCast_nonneg m)) s))
-        _ = B * ((1 + Real.log g) ^ s * dtau s g) * (1 + Real.log m) ^ s * dtau s m := by
-            rw [mul_pow]; ring
-  · rw [abs_zero]; exact hRHS
-
-theorem DB_lg {i : ℕ} (hi : i ≤ 2) : DB 2 1 (lg i) := by
-  intro n
-  unfold lg
-  split_ifs with h
-  · subst h; simp [dtau_zero_right]
-  · have h0 := Real.log_natCast_nonneg n
-    have h1 : 1 ≤ dtau 2 n := one_le_dtau (by norm_num) h
-    rw [abs_of_nonneg (pow_nonneg h0 i), one_mul]
-    calc Real.log n ^ i ≤ (1 + Real.log n) ^ i := pow_le_pow_left₀ h0 (by linarith) i
-      _ ≤ (1 + Real.log n) ^ 2 := pow_le_pow_right₀ (by linarith) hi
-      _ ≤ (1 + Real.log n) ^ 2 * dtau 2 n :=
-          le_mul_of_one_le_right (pow_nonneg (by linarith) 2) h1
-
-theorem DB_vm {i : ℕ} (hi : i ≤ 1) : DB 2 1 (vm i) := by
-  intro n
-  unfold vm
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [dtau_zero_right]
-  · have h0 := Real.log_natCast_nonneg n
-    have hΛ0 : 0 ≤ Λ n := ArithmeticFunction.vonMangoldt_nonneg
-    have hΛ : Λ n ≤ Real.log n := ArithmeticFunction.vonMangoldt_le_log
-    have h1 : 1 ≤ dtau 2 n := one_le_dtau (by norm_num) hn.ne'
-    rw [abs_of_nonneg (mul_nonneg hΛ0 (pow_nonneg h0 i)), one_mul]
-    calc Λ n * Real.log n ^ i ≤ (1 + Real.log n) * (1 + Real.log n) ^ i :=
-          mul_le_mul (by linarith) (pow_le_pow_left₀ h0 (by linarith) i) (pow_nonneg h0 i)
-            (by linarith)
-      _ = (1 + Real.log n) ^ (i + 1) := (pow_succ' _ _).symm
-      _ ≤ (1 + Real.log n) ^ 2 := pow_le_pow_right₀ (by linarith) (by omega)
-      _ ≤ (1 + Real.log n) ^ 2 * dtau 2 n :=
-          le_mul_of_one_le_right (pow_nonneg (by linarith) 2) h1
-
-theorem DB_sml {i g : ℕ} (hi : i ≤ 2) (hg : 1 ≤ g) (D : ℕ) :
-    DB 2 ((1 + Real.log g) ^ 2) (sml i g D) := by
-  intro x
-  unfold sml
-  have hg0 := Real.log_natCast_nonneg g
-  have hx0 := Real.log_natCast_nonneg x
-  split_ifs with h
-  · obtain ⟨hx, -⟩ := h
-    have hlog : Real.log ((g : ℝ) * x) = Real.log g + Real.log x :=
-      Real.log_mul (by exact_mod_cast (by omega : g ≠ 0)) (by exact_mod_cast hx)
-    have hb0 : 0 ≤ Real.log ((g : ℝ) * x) := by rw [hlog]; linarith
-    have hb1 : Real.log ((g : ℝ) * x) ≤ (1 + Real.log g) * (1 + Real.log x) := by
-      rw [hlog]; nlinarith [mul_nonneg hg0 hx0]
-    have hone : 1 ≤ (1 + Real.log g) * (1 + Real.log x) := by nlinarith [mul_nonneg hg0 hx0]
-    have h1 : 1 ≤ dtau 2 x := one_le_dtau (by norm_num) hx
-    rw [abs_of_nonneg (pow_nonneg hb0 i)]
-    calc Real.log ((g : ℝ) * x) ^ i ≤ ((1 + Real.log g) * (1 + Real.log x)) ^ i :=
-          pow_le_pow_left₀ hb0 hb1 i
-      _ ≤ ((1 + Real.log g) * (1 + Real.log x)) ^ 2 := pow_le_pow_right₀ hone hi
-      _ = (1 + Real.log g) ^ 2 * (1 + Real.log x) ^ 2 := mul_pow _ _ _
-      _ ≤ (1 + Real.log g) ^ 2 * (1 + Real.log x) ^ 2 * dtau 2 x :=
-          le_mul_of_one_le_right (by positivity) h1
-  · rw [abs_zero]
-    exact mul_nonneg (by positivity) (dtau_nonneg 2 x)
-
-theorem DB_zero_delta : DB 0 1 delta := by
-  intro n
-  unfold delta
-  rw [dtau_zero_left]
-  split_ifs <;> simp
-
-theorem DB_convL {B : ℝ} (hB : 1 ≤ B) (l : List (ℕ → ℝ)) (h : ∀ f ∈ l, DB 2 B f) :
-    DB (2 * l.length) (B ^ l.length) (convL l) := by
-  induction l with
-  | nil => simpa [convL] using DB_zero_delta
-  | cons f l ih =>
-    have h1 := DB.dconv (h f List.mem_cons_self)
-      (ih fun f' hf' => h f' (List.mem_cons_of_mem _ hf')) (by linarith)
-      (pow_nonneg (by linarith) _)
-    rw [List.length_cons, Nat.mul_succ, Nat.add_comm, pow_succ']
-    exact h1
-
-theorem DB.sum_abs_le {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) (N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, |a n| ≤ B * N * (1 + Real.log N) ^ (2 * s) := by
-  have hL := one_add_log_natCast_nonneg N
-  calc ∑ n ∈ Finset.Icc 1 N, |a n|
-      ≤ ∑ n ∈ Finset.Icc 1 N, B * (1 + Real.log N) ^ s * dtau s n :=
-        Finset.sum_le_sum fun n hn => h.abs_le_of_le hB (Finset.mem_Icc.mp hn).2
-    _ = B * (1 + Real.log N) ^ s * ∑ n ∈ Finset.Icc 1 N, dtau s n := by rw [Finset.mul_sum]
-    _ ≤ B * (1 + Real.log N) ^ s * (N * (1 + Real.log N) ^ s) :=
-        mul_le_mul_of_nonneg_left (sum_dtau_le s N) (mul_nonneg hB (pow_nonneg hL s))
-    _ = B * N * (1 + Real.log N) ^ (2 * s) := by rw [two_mul, pow_add]; ring
-
-theorem DB.sum_abs_div_le {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) (N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, |a n| / n ≤ B * (1 + Real.log N) ^ (2 * s) := by
-  have hL := one_add_log_natCast_nonneg N
-  calc ∑ n ∈ Finset.Icc 1 N, |a n| / n
-      ≤ ∑ n ∈ Finset.Icc 1 N, B * (1 + Real.log N) ^ s * (dtau s n / n) := by
-        refine Finset.sum_le_sum fun n hn => ?_
-        rw [← mul_div_assoc]
-        exact div_le_div_of_nonneg_right (h.abs_le_of_le hB (Finset.mem_Icc.mp hn).2)
-          (Nat.cast_nonneg n)
-    _ = B * (1 + Real.log N) ^ s * ∑ n ∈ Finset.Icc 1 N, dtau s n / n := by rw [Finset.mul_sum]
-    _ ≤ B * (1 + Real.log N) ^ s * (1 + Real.log N) ^ s :=
-        mul_le_mul_of_nonneg_left (sum_dtau_div_le s N) (mul_nonneg hB (pow_nonneg hL s))
-    _ = B * (1 + Real.log N) ^ (2 * s) := by rw [two_mul, pow_add]; ring
-
-theorem DB.sum_sq_le {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) (N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, a n ^ 2 ≤ B ^ 2 * N * (1 + Real.log N) ^ (2 * s + s * s) := by
-  have hL := one_add_log_natCast_nonneg N
-  calc ∑ n ∈ Finset.Icc 1 N, a n ^ 2
-      ≤ ∑ n ∈ Finset.Icc 1 N, B ^ 2 * (1 + Real.log N) ^ (2 * s) * dtau (s * s) n := by
-        refine Finset.sum_le_sum fun n hn => ?_
-        have h1 := h.abs_le_of_le hB (Finset.mem_Icc.mp hn).2
-        calc a n ^ 2 = |a n| ^ 2 := (sq_abs _).symm
-          _ ≤ (B * (1 + Real.log N) ^ s * dtau s n) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h1 2
-          _ = B ^ 2 * (1 + Real.log N) ^ (2 * s) * (dtau s n * dtau s n) := by
-              rw [two_mul, pow_add]; ring
-          _ ≤ B ^ 2 * (1 + Real.log N) ^ (2 * s) * dtau (s * s) n :=
-              mul_le_mul_of_nonneg_left (dtau_mul_dtau_le s s n)
-                (mul_nonneg (sq_nonneg B) (pow_nonneg hL _))
-    _ = B ^ 2 * (1 + Real.log N) ^ (2 * s) * ∑ n ∈ Finset.Icc 1 N, dtau (s * s) n := by
-        rw [Finset.mul_sum]
-    _ ≤ B ^ 2 * (1 + Real.log N) ^ (2 * s) * (N * (1 + Real.log N) ^ (s * s)) :=
-        mul_le_mul_of_nonneg_left (sum_dtau_le (s * s) N)
-          (mul_nonneg (sq_nonneg B) (pow_nonneg hL _))
-    _ = B ^ 2 * N * (1 + Real.log N) ^ (2 * s + s * s) := by
-        rw [pow_add (1 + Real.log N) (2 * s) (s * s)]; ring
-
-theorem decay_le_dyadic (K : ℕ) {X : ℝ} (hX : 0 < X) (n J : ℕ) (hn : (n : ℝ) ≤ 2 ^ J * X) :
-    1 / (1 + (n : ℝ) / X) ^ K
-      ≤ ∑ j ∈ Finset.range (J + 1),
-          if (n : ℝ) ≤ 2 ^ j * X then (2 : ℝ) ^ K / 2 ^ (j * K) else 0 := by
-  have hnX : 0 ≤ (n : ℝ) / X := div_nonneg (Nat.cast_nonneg n) hX.le
-  induction J with
-  | zero =>
-    rw [Finset.sum_range_one, if_pos hn, Nat.zero_mul, pow_zero, div_one]
-    have h1 : 1 ≤ (1 + (n : ℝ) / X) ^ K := one_le_pow₀ (by linarith)
-    calc 1 / (1 + (n : ℝ) / X) ^ K ≤ 1 := by
-          rw [div_le_one (by positivity)]; exact h1
-      _ ≤ 2 ^ K := one_le_pow₀ (by norm_num)
-  | succ J ih =>
-    rw [Finset.sum_range_succ]
-    by_cases h : (n : ℝ) ≤ 2 ^ J * X
-    · refine (ih h).trans (le_add_of_nonneg_right ?_)
-      rw [if_pos hn]
-      positivity
-    · rw [not_le] at h
-      rw [if_pos hn]
-      refine le_trans ?_ (le_add_of_nonneg_left
-        (Finset.sum_nonneg fun j _ => by split_ifs <;> positivity))
-      have h2 : (2 : ℝ) ^ J ≤ 1 + n / X := by
-        have : (2 : ℝ) ^ J < n / X := by rw [lt_div_iff₀ hX]; exact h
-        linarith
-      have e : (2 : ℝ) ^ K / 2 ^ ((J + 1) * K) = 1 / (2 ^ J) ^ K := by
-        rw [Nat.succ_mul, pow_add, ← pow_mul]
-        field_simp
-      rw [e]
-      exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ (by positivity) h2 K)
-
-theorem sum_decay_le_dyadic (K : ℕ) {X : ℝ} (hX : 0 < X) (f : ℕ → ℝ) (hf : ∀ n, 0 ≤ f n)
-    (hf0 : f 0 = 0) (M J : ℕ) (hJ : (M : ℝ) ≤ 2 ^ J * X) :
-    ∑ n ∈ Finset.range M, f n / (1 + (n : ℝ) / X) ^ K
-      ≤ ∑ j ∈ Finset.range (J + 1),
-          (2 : ℝ) ^ K / 2 ^ (j * K) * ∑ n ∈ Finset.Icc 1 ⌊(2 : ℝ) ^ j * X⌋₊, f n := by
-  calc ∑ n ∈ Finset.range M, f n / (1 + (n : ℝ) / X) ^ K
-      ≤ ∑ n ∈ Finset.range M, ∑ j ∈ Finset.range (J + 1),
-          if (n : ℝ) ≤ 2 ^ j * X then (2 : ℝ) ^ K / 2 ^ (j * K) * f n else 0 := by
-        refine Finset.sum_le_sum fun n hn => ?_
-        have hnJ : (n : ℝ) ≤ 2 ^ J * X :=
-          le_trans (by exact_mod_cast (Finset.mem_range.mp hn).le) hJ
-        have h1 := mul_le_mul_of_nonneg_left (decay_le_dyadic K hX n J hnJ) (hf n)
-        rw [Finset.mul_sum, mul_one_div] at h1
-        refine h1.trans (le_of_eq (Finset.sum_congr rfl fun j _ => ?_))
-        split_ifs
-        · ring
-        · ring
-    _ = ∑ j ∈ Finset.range (J + 1), ∑ n ∈ Finset.range M,
-          if (n : ℝ) ≤ 2 ^ j * X then (2 : ℝ) ^ K / 2 ^ (j * K) * f n else 0 := Finset.sum_comm
-    _ ≤ ∑ j ∈ Finset.range (J + 1),
-          (2 : ℝ) ^ K / 2 ^ (j * K) * ∑ n ∈ Finset.Icc 1 ⌊(2 : ℝ) ^ j * X⌋₊, f n := by
-        refine Finset.sum_le_sum fun j _ => ?_
-        have hc : (0 : ℝ) ≤ 2 ^ K / 2 ^ (j * K) := by positivity
-        rw [Finset.mul_sum, ← Finset.sum_filter,
-          ← Finset.sum_erase _ (a := 0) (by rw [hf0, mul_zero])]
-        refine Finset.sum_le_sum_of_subset_of_nonneg (fun n hn => ?_)
-          fun n _ _ => mul_nonneg hc (hf n)
-        obtain ⟨hn0, hn1⟩ := Finset.mem_erase.mp hn
-        have hn2 := (Finset.mem_filter.mp hn1).2
-        exact Finset.mem_Icc.mpr ⟨Nat.one_le_iff_ne_zero.mpr hn0, Nat.le_floor hn2⟩
-
-theorem log_floor_two_pow_mul_le {X : ℝ} (hX : 0 < X) (j : ℕ) :
-    Real.log (⌊(2 : ℝ) ^ j * X⌋₊ : ℝ) ≤ j + |Real.log X| := by
-  have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-  rcases Nat.eq_zero_or_pos ⌊(2 : ℝ) ^ j * X⌋₊ with h | h
-  · rw [h, Nat.cast_zero, Real.log_zero]
-    exact add_nonneg hj (abs_nonneg _)
-  · have hpos : (0 : ℝ) < 2 ^ j * X := by positivity
-    have h1 : (⌊(2 : ℝ) ^ j * X⌋₊ : ℝ) ≤ 2 ^ j * X := Nat.floor_le hpos.le
-    have h2 : Real.log (⌊(2 : ℝ) ^ j * X⌋₊ : ℝ) ≤ Real.log (2 ^ j * X) :=
-      Real.log_le_log (by exact_mod_cast h) h1
-    have h3 : Real.log ((2 : ℝ) ^ j * X) = j * Real.log 2 + Real.log X := by
-      rw [Real.log_mul (by positivity) hX.ne', Real.log_pow]
-    have h4 : Real.log 2 ≤ 1 := by
-      have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
-      linarith
-    have h5 : (j : ℝ) * Real.log 2 ≤ j := by nlinarith
-    have h6 := le_abs_self (Real.log X)
-    linarith
-
-theorem DB.sum_range_decay_le {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) (hB : 0 ≤ B) (K : ℕ)
-    {X : ℝ} (hX : 0 < X) (M J : ℕ) (hJ : (M : ℝ) ≤ 2 ^ J * X) :
-    ∑ n ∈ Finset.range M, |a n| / (1 + (n : ℝ) / X) ^ K
-      ≤ ∑ j ∈ Finset.range (J + 1), (2 : ℝ) ^ K / 2 ^ (j * K) *
-          (B * (2 ^ j * X) * ((1 + (j : ℝ)) * (1 + |Real.log X|)) ^ (2 * s)) := by
-  refine (sum_decay_le_dyadic K hX (fun n => |a n|) (fun n => abs_nonneg _)
-    (by simp [h.zero]) M J hJ).trans ?_
-  refine Finset.sum_le_sum fun j _ => ?_
-  have hpos : (0 : ℝ) < 2 ^ j * X := by positivity
-  have hN : (⌊(2 : ℝ) ^ j * X⌋₊ : ℝ) ≤ 2 ^ j * X := Nat.floor_le hpos.le
-  have hlog := log_floor_two_pow_mul_le hX j
-  have hL0 := one_add_log_natCast_nonneg ⌊(2 : ℝ) ^ j * X⌋₊
-  have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-  have hlog' : 1 + Real.log (⌊(2 : ℝ) ^ j * X⌋₊ : ℝ) ≤ (1 + (j : ℝ)) * (1 + |Real.log X|) := by
-    nlinarith [mul_nonneg hj (abs_nonneg (Real.log X))]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  calc ∑ n ∈ Finset.Icc 1 ⌊(2 : ℝ) ^ j * X⌋₊, |a n|
-      ≤ B * (⌊(2 : ℝ) ^ j * X⌋₊ : ℝ) * (1 + Real.log (⌊(2 : ℝ) ^ j * X⌋₊ : ℝ)) ^ (2 * s) :=
-        h.sum_abs_le hB _
-    _ ≤ B * (2 ^ j * X) * ((1 + (j : ℝ)) * (1 + |Real.log X|)) ^ (2 * s) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hN hB) (pow_le_pow_left₀ hL0 hlog' _)
-          (pow_nonneg hL0 _) (mul_nonneg hB hpos.le)
-
-theorem DB.summable_decay {s : ℕ} {B : ℝ} {a : ℕ → ℝ} (h : DB s B a) {c : ℝ} (hc : 0 < c) :
-    Summable fun n : ℕ => |a n| / (1 + c * n) ^ 2 := by
-  have hB : 0 ≤ B := h.nonneg
-  have hX : 0 < 1 / c := by positivity
-  have hS : Summable fun j : ℕ => (1 + (j : ℝ)) ^ (2 * s) * (1 / 2 : ℝ) ^ j := by
-    have h1 := summable_pow_mul_geometric_of_norm_lt_one (R := ℝ) (2 * s) (r := 1 / 2)
-      (by rw [Real.norm_eq_abs, abs_of_nonneg (by norm_num)]; norm_num)
-    have h2 := ((summable_nat_add_iff 1).mpr h1).mul_left 2
-    refine h2.congr fun j => ?_
-    rw [pow_succ]
-    push_cast
-    ring
-  have e : (fun n : ℕ => |a n| / (1 + c * n) ^ 2)
-      = fun n : ℕ => |a n| / (1 + (n : ℝ) / (1 / c)) ^ 2 := by
-    funext n
-    rw [div_div_eq_mul_div, div_one, mul_comm (n : ℝ) c]
-  rw [e]
-  refine summable_of_sum_range_le
-    (c := 4 * B * (1 / c) * (1 + |Real.log (1 / c)|) ^ (2 * s)
-      * ∑' j : ℕ, (1 + (j : ℝ)) ^ (2 * s) * (1 / 2 : ℝ) ^ j)
-    (fun n => by positivity) fun M => ?_
-  obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt ((M : ℝ) / (1 / c)) one_lt_two
-  have hJ' : (M : ℝ) ≤ 2 ^ J * (1 / c) := by
-    rw [div_lt_iff₀ hX] at hJ
-    exact hJ.le
-  refine (h.sum_range_decay_le hB 2 hX M J hJ').trans ?_
-  calc ∑ j ∈ Finset.range (J + 1), (2 : ℝ) ^ 2 / 2 ^ (j * 2) *
-        (B * (2 ^ j * (1 / c)) * ((1 + (j : ℝ)) * (1 + |Real.log (1 / c)|)) ^ (2 * s))
-      = (4 * B * (1 / c) * (1 + |Real.log (1 / c)|) ^ (2 * s))
-          * ∑ j ∈ Finset.range (J + 1), (1 + (j : ℝ)) ^ (2 * s) * (1 / 2 : ℝ) ^ j := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [mul_pow, pow_mul, one_div, one_div, inv_pow]
-        field_simp
-        ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left
-        (hS.sum_le_tsum _ fun j _ => by positivity) (by positivity)
-
-theorem DB.tsum_decay_le (s : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ (B : ℝ) (a : ℕ → ℝ), 0 ≤ B → DB s B a →
-    ∀ X : ℝ, 1 ≤ X → ∑' n : ℕ, |a n| / (1 + n / X) ^ (2 * s + 2)
-      ≤ C * B * X * (1 + Real.log X) ^ (2 * s) := by
-  refine ⟨2 ^ (2 * s + 3), by positivity, fun B a hB h X hX => ?_⟩
-  have hX0 : 0 < X := by linarith
-  have hlogX : 0 ≤ Real.log X := Real.log_nonneg hX
-  refine Real.tsum_le_of_sum_range_le (fun n => by positivity) fun M => ?_
-  have hJ : (M : ℝ) ≤ 2 ^ M * X := by
-    have h1 : (M : ℝ) ≤ 2 ^ M := by exact_mod_cast (Nat.lt_two_pow_self (n := M)).le
-    have h2 : (0 : ℝ) ≤ 2 ^ M := by positivity
-    nlinarith
-  refine (h.sum_range_decay_le hB (2 * s + 2) hX0 M M hJ).trans ?_
-  rw [abs_of_nonneg hlogX]
-  have hLX : 0 ≤ 1 + Real.log X := by linarith
-  calc ∑ j ∈ Finset.range (M + 1), (2 : ℝ) ^ (2 * s + 2) / 2 ^ (j * (2 * s + 2)) *
-        (B * (2 ^ j * X) * ((1 + (j : ℝ)) * (1 + Real.log X)) ^ (2 * s))
-      ≤ ∑ j ∈ Finset.range (M + 1),
-          (2 ^ (2 * s + 2) * B * X * (1 + Real.log X) ^ (2 * s)) * (1 / 2 : ℝ) ^ j := by
-        refine Finset.sum_le_sum fun j _ => ?_
-        have hj : 1 + (j : ℝ) ≤ 2 ^ j := by
-          have := Nat.lt_two_pow_self (n := j)
-          exact_mod_cast (by omega : 1 + j ≤ 2 ^ j)
-        have hj0 : (0 : ℝ) ≤ 1 + (j : ℝ) := by positivity
-        have hpow : ((1 + (j : ℝ)) * (1 + Real.log X)) ^ (2 * s)
-            ≤ ((2 : ℝ) ^ j) ^ (2 * s) * (1 + Real.log X) ^ (2 * s) := by
-          rw [mul_pow]
-          exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hj0 hj _) (pow_nonneg hLX _)
-        have e : (2 : ℝ) ^ (j * (2 * s + 2)) = ((2 : ℝ) ^ j) ^ (2 * s) * 2 ^ j * 2 ^ j := by
-          have e' : j * (2 * s + 2) = j * (2 * s) + j + j := by ring
-          rw [e', pow_add, pow_add, pow_mul]
-        calc (2 : ℝ) ^ (2 * s + 2) / 2 ^ (j * (2 * s + 2)) *
-              (B * (2 ^ j * X) * ((1 + (j : ℝ)) * (1 + Real.log X)) ^ (2 * s))
-            ≤ (2 : ℝ) ^ (2 * s + 2) / 2 ^ (j * (2 * s + 2)) *
-              (B * (2 ^ j * X) * (((2 : ℝ) ^ j) ^ (2 * s) * (1 + Real.log X) ^ (2 * s))) :=
-              mul_le_mul_of_nonneg_left
-                (mul_le_mul_of_nonneg_left hpow (mul_nonneg hB (by positivity))) (by positivity)
-          _ = (2 ^ (2 * s + 2) * B * X * (1 + Real.log X) ^ (2 * s)) * (1 / 2 : ℝ) ^ j := by
-              rw [e, one_div, inv_pow]
-              field_simp
-    _ = (2 ^ (2 * s + 2) * B * X * (1 + Real.log X) ^ (2 * s))
-          * ∑ j ∈ Finset.range (M + 1), (1 / 2 : ℝ) ^ j := by rw [Finset.mul_sum]
-    _ ≤ (2 ^ (2 * s + 2) * B * X * (1 + Real.log X) ^ (2 * s)) * 2 :=
-        mul_le_mul_of_nonneg_left (sum_geometric_two_le _) (by positivity)
-    _ = 2 ^ (2 * s + 3) * B * X * (1 + Real.log X) ^ (2 * s) := by ring
-
-end BHB.Arith
-end
-end Src_BHB_Arith_Divisor
-
-section Src_BHB_Arith_Weight
-
-open MeasureTheory Complex
-open scoped BigOperators Real FourierTransform SchwartzMap
-
-noncomputable section
-
-namespace BHB.Arith
-
-namespace WeightAux
-
-theorem abs_sign_mul {s : ℤ} (hs : s = 1 ∨ s = -1) (x : ℝ) : |(s : ℝ) * x| = |x| := by
-  rcases hs with rfl | rfl
-  · simp
-  · simp
-
-theorem schwartz_decay (F : 𝓢(ℝ, ℂ)) (K : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, ‖F x‖ ≤ C / (1 + |x|) ^ K := by
-  refine ⟨2 ^ K * (Finset.Iic ((K, 0) : ℕ × ℕ)).sup
-    (fun m => SchwartzMap.seminorm ℝ m.1 m.2) F, by positivity, fun x => ?_⟩
-  have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := ((K, 0) : ℕ × ℕ))
-    (k := K) (n := 0) le_rfl le_rfl F x
-  rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h
-  rw [le_div_iff₀ (by positivity), mul_comm]
-  exact h
-
-theorem schwartz_re_hasDerivAt (F : 𝓢(ℝ, ℂ)) (x : ℝ) :
-    HasDerivAt (fun x : ℝ => (F x).re) ((SchwartzMap.derivCLM ℝ ℂ F) x).re x := by
-  have h1 : HasDerivAt (⇑F) (deriv (⇑F) x) x := F.differentiableAt.hasDerivAt
-  exact Complex.reCLM.hasFDerivAt.comp_hasDerivAt x h1
-
-theorem weight_eq_re (w : Weight) : ∃ H : 𝓢(ℝ, ℂ), w.h = fun x : ℝ => (H x).re := by
-  obtain ⟨H, hH⟩ := w.exists_schwartz
-  refine ⟨H, funext fun x => ?_⟩
-  rw [hH, Complex.ofReal_re]
-
-theorem weight_contDiff (w : Weight) (n : ℕ) : ContDiff ℝ n w.h := by
-  obtain ⟨H, hH⟩ := weight_eq_re w
-  rw [hH]
-  exact Complex.reCLM.contDiff.comp (H.smooth n)
-
-end WeightAux
-
-open WeightAux
-
-theorem hside_decay (w : Weight) {s : ℤ} (hs : s = 1 ∨ s = -1) :
-    ∀ K : ℕ, ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → |hside w.h s x| ≤ C / (1 + x) ^ K := by
-  intro K
-  obtain ⟨C, hC⟩ := w.h_decay K
-  refine ⟨C, fun x hx => ?_⟩
-  have h := hC ((s : ℝ) * x)
-  rw [abs_sign_mul hs, abs_of_nonneg hx] at h
-  exact h
-
-theorem weight_hasDerivAt (w : Weight) :
-    ∃ h' : ℝ → ℝ, (∀ x, HasDerivAt w.h (h' x) x) ∧ Continuous h' ∧
-      ∀ K : ℕ, ∃ C : ℝ, ∀ x : ℝ, |h' x| ≤ C / (1 + |x|) ^ K := by
-  obtain ⟨H, hH⟩ := weight_eq_re w
-  set H1 : 𝓢(ℝ, ℂ) := SchwartzMap.derivCLM ℝ ℂ H with hH1
-  refine ⟨fun x => (H1 x).re, fun x => ?_, ?_, fun K => ?_⟩
-  · rw [hH]
-    exact schwartz_re_hasDerivAt H x
-  · exact Complex.continuous_re.comp H1.continuous
-  · obtain ⟨C, -, hC⟩ := schwartz_decay H1 K
-    exact ⟨C, fun x => (Complex.abs_re_le_norm _).trans (hC x)⟩
-
-theorem weight_hasDerivAt_two (w : Weight) :
-    ∃ h' h'' : ℝ → ℝ, (∀ x, HasDerivAt w.h (h' x) x) ∧ (∀ x, HasDerivAt h' (h'' x) x) ∧
-      Continuous h'' ∧ ∀ K : ℕ, ∃ C : ℝ, ∀ x : ℝ, |h' x| + |h'' x| ≤ C / (1 + |x|) ^ K := by
-  obtain ⟨H, hH⟩ := weight_eq_re w
-  set H1 : 𝓢(ℝ, ℂ) := SchwartzMap.derivCLM ℝ ℂ H with hH1
-  set H2 : 𝓢(ℝ, ℂ) := SchwartzMap.derivCLM ℝ ℂ H1 with hH2
-  refine ⟨fun x => (H1 x).re, fun x => (H2 x).re, fun x => ?_, fun x => ?_, ?_, fun K => ?_⟩
-  · rw [hH]
-    exact schwartz_re_hasDerivAt H x
-  · exact schwartz_re_hasDerivAt H1 x
-  · exact Complex.continuous_re.comp H2.continuous
-  · obtain ⟨C1, -, hC1⟩ := schwartz_decay H1 K
-    obtain ⟨C2, -, hC2⟩ := schwartz_decay H2 K
-    refine ⟨C1 + C2, fun x => ?_⟩
-    rw [add_div]
-    exact add_le_add ((Complex.abs_re_le_norm _).trans (hC1 x))
-      ((Complex.abs_re_le_norm _).trans (hC2 x))
-
-namespace WeightAux
-
-theorem fourier_continuous_of_integrable {g : ℝ → ℂ} (h0 : Integrable g) : Continuous (𝓕 g) :=
-  VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
-    (innerSL ℝ).continuous₂ h0
-
-theorem norm_fourier_le_integral_norm (g : ℝ → ℂ) (ξ : ℝ) : ‖𝓕 g ξ‖ ≤ ∫ v, ‖g v‖ :=
-  VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
-
-theorem fourier_integrable_of_contDiff_two {g : ℝ → ℂ} (hg : ContDiff ℝ 2 g) (h0 : Integrable g)
-    (h1 : Integrable (deriv g)) (h2 : Integrable (deriv (deriv g))) : Integrable (𝓕 g) := by
-  have hd : Differentiable ℝ g := hg.differentiable (by norm_num)
-  have hg1 : ContDiff ℝ 1 (deriv g) := by
-    have h : ContDiff ℝ (1 + 1) g := by
-      norm_num
-      exact hg
-    exact h.deriv'
-  have hd1 : Differentiable ℝ (deriv g) := hg1.differentiable (by norm_num)
-  have e1 := Real.fourier_deriv h0 hd h1
-  have e2 := Real.fourier_deriv h1 hd1 h2
-  set A : ℝ := ∫ v, ‖g v‖ with hA
-  set B : ℝ := ∫ v, ‖deriv (deriv g) v‖ with hB
-  have hA0 : 0 ≤ A := integral_nonneg fun _ => norm_nonneg _
-  have hB0 : 0 ≤ B := integral_nonneg fun _ => norm_nonneg _
-  have hbound : ∀ ξ : ℝ, ‖𝓕 g ξ‖ ≤ (A + B) * (1 + ξ ^ 2)⁻¹ := by
-    intro ξ
-    have b1 : ‖𝓕 g ξ‖ ≤ A := norm_fourier_le_integral_norm g ξ
-    have b2 : ‖𝓕 (deriv (deriv g)) ξ‖ ≤ B := norm_fourier_le_integral_norm _ ξ
-    have e3 : 𝓕 (deriv (deriv g)) ξ = (2 * π * I * ξ) • ((2 * π * I * ξ) • 𝓕 g ξ) := by
-      rw [e2, e1]
-    rw [e3, norm_smul, norm_smul] at b2
-    have n1 : ‖(2 * π * I * ξ : ℂ)‖ = 2 * π * |ξ| := by
-      rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-        Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
-      norm_num
-    rw [n1] at b2
-    have h4 : (1 : ℝ) ≤ (2 * π) ^ 2 := by nlinarith [Real.pi_gt_three]
-    have hx : ξ ^ 2 * ‖𝓕 g ξ‖ ≤ B := by
-      have h5 : 2 * π * |ξ| * (2 * π * |ξ| * ‖𝓕 g ξ‖) = (2 * π) ^ 2 * (ξ ^ 2 * ‖𝓕 g ξ‖) := by
-        rw [← sq_abs ξ]
-        ring
-      rw [h5] at b2
-      exact (le_mul_of_one_le_left (by positivity) h4).trans b2
-    rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-    nlinarith
-  exact Integrable.mono' (integrable_inv_one_add_sq.const_mul (A + B))
-    (fourier_continuous_of_integrable h0).aestronglyMeasurable (Filter.Eventually.of_forall hbound)
-
-end WeightAux
-
-theorem fourier_rep {g : ℝ → ℂ} (hg : ContDiff ℝ 2 g) (h0 : Integrable g)
-    (h1 : Integrable (deriv g)) (h2 : Integrable (deriv (deriv g))) :
-    ∃ G : ℝ → ℂ, Integrable G ∧ ∀ v : ℝ, g v = ∫ t : ℝ, G t * Complex.exp (I * t * v) := by
-  have hF : Integrable (𝓕 g) := fourier_integrable_of_contDiff_two hg h0 h1 h2
-  have hpi : (0 : ℝ) < 2 * π := by positivity
-  refine ⟨fun t => (1 / (2 * π) : ℂ) * 𝓕 g (t / (2 * π)), ?_, fun v => ?_⟩
-  · exact (hF.comp_div hpi.ne').const_mul _
-  · have h3 := h0.fourierInv_fourier_eq hF (hg.continuous.continuousAt (x := v))
-    rw [← h3, Real.fourierInv_eq']
-    have h4 := MeasureTheory.Measure.integral_comp_div
-      (fun ξ : ℝ => Complex.exp ((↑(2 * π * inner ℝ ξ v) * Complex.I)) • 𝓕 g ξ) (2 * π)
-    rw [abs_of_pos hpi] at h4
-    have h5 : (∫ ξ : ℝ, Complex.exp ((↑(2 * π * inner ℝ ξ v) * Complex.I)) • 𝓕 g ξ)
-        = (1 / (2 * π) : ℂ) * ∫ t : ℝ, Complex.exp ((↑(2 * π * inner ℝ (t / (2 * π)) v) * Complex.I))
-          • 𝓕 g (t / (2 * π)) := by
-      rw [h4, Complex.real_smul, ← mul_assoc]
-      have h7 : (1 / (2 * π) : ℂ) * ((2 * π : ℝ) : ℂ) = 1 := by
-        have : (2 * (π : ℂ)) ≠ 0 := by exact_mod_cast hpi.ne'
-        push_cast
-        field_simp
-      rw [h7, one_mul]
-    rw [h5, ← integral_const_mul]
-    apply integral_congr_ae
-    filter_upwards with t
-    have hpi' : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-    rw [smul_eq_mul, Real.inner_apply]
-    have h6 : (↑(2 * π * (t / (2 * π) * v)) : ℂ) * Complex.I = I * t * v := by
-      push_cast
-      field_simp
-    rw [h6]
-    ring
-
-namespace WeightAux
-
-def expAtom (s : ℝ) (m : ℕ) (φ : ℝ → ℝ) (v : ℝ) : ℝ := Real.exp v ^ m * φ (s * Real.exp v)
-
-theorem expAtom_hasDerivAt (s : ℝ) (m : ℕ) {φ φ' : ℝ → ℝ} (hφ : ∀ x, HasDerivAt φ (φ' x) x)
-    (v : ℝ) :
-    HasDerivAt (expAtom s m φ) (m * expAtom s m φ v + s * expAtom s (m + 1) φ' v) v := by
-  have h1 : HasDerivAt (fun v => Real.exp v ^ m) (m * Real.exp v ^ m) v := by
-    have h : HasDerivAt (fun v => Real.exp v ^ m) (m * Real.exp v ^ (m - 1) * Real.exp v) v :=
-      (Real.hasDerivAt_exp v).pow m
-    have hv : (m : ℝ) * Real.exp v ^ m = m * Real.exp v ^ (m - 1) * Real.exp v := by
-      cases m with
-      | zero => simp
-      | succ n =>
-        rw [Nat.add_sub_cancel]
-        ring
-    rw [hv]
-    exact h
-  have h2 : HasDerivAt (fun v => φ (s * Real.exp v)) (φ' (s * Real.exp v) * (s * Real.exp v)) v :=
-    (hφ _).comp v ((Real.hasDerivAt_exp v).const_mul s)
-  have h3 : HasDerivAt (expAtom s m φ) (m * Real.exp v ^ m * φ (s * Real.exp v)
-      + Real.exp v ^ m * (φ' (s * Real.exp v) * (s * Real.exp v))) v := h1.mul h2
-  have hv : (m : ℝ) * expAtom s m φ v + s * expAtom s (m + 1) φ' v
-      = m * Real.exp v ^ m * φ (s * Real.exp v)
-        + Real.exp v ^ m * (φ' (s * Real.exp v) * (s * Real.exp v)) := by
-    unfold expAtom
-    ring
-  rw [hv]
-  exact h3
-
-theorem expAtom_continuous (s : ℝ) (m : ℕ) {φ : ℝ → ℝ} (hφ : Continuous φ) :
-    Continuous (expAtom s m φ) := by
-  unfold expAtom
-  fun_prop
-
-theorem integrable_exp_neg_abs : Integrable (fun v : ℝ => Real.exp (-|v|)) := by
-  have hb : ∀ v : ℝ, ‖Real.exp (-|v|)‖ ≤ 2 * (1 + v ^ 2)⁻¹ := by
-    intro v
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_neg, ← div_eq_mul_inv,
-      inv_le_comm₀ (Real.exp_pos _) (by positivity), inv_div]
-    have h1 := Real.quadratic_le_exp_of_nonneg (abs_nonneg v)
-    rw [sq_abs] at h1
-    have h2 : (1 + v ^ 2) / 2 ≤ 1 + |v| + v ^ 2 / 2 := by
-      linarith [abs_nonneg v]
-    exact h2.trans h1
-  exact Integrable.mono' (integrable_inv_one_add_sq.const_mul 2)
-    (by fun_prop : Continuous fun v : ℝ => Real.exp (-|v|)).aestronglyMeasurable
-    (Filter.Eventually.of_forall hb)
-
-theorem expAtom_integrable {s : ℝ} {m : ℕ} {φ : ℝ → ℝ} (hφ : Continuous φ) {C : ℝ}
-    (hb : ∀ v, |expAtom s m φ v| ≤ C * Real.exp (-|v|)) : Integrable (expAtom s m φ) :=
-  Integrable.mono' (integrable_exp_neg_abs.const_mul C)
-    (expAtom_continuous s m hφ).aestronglyMeasurable (Filter.Eventually.of_forall hb)
-
-theorem pow_div_le_inv {X : ℝ} (hX : 0 < X) (m : ℕ) : X ^ m / (1 + X) ^ (m + 1) ≤ X⁻¹ := by
-  rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ hX, ← pow_succ]
-  exact pow_le_pow_left₀ hX.le (by linarith) _
-
-theorem expAtom_le_of_nonneg {s : ℤ} (hs : s = 1 ∨ s = -1) {m : ℕ} {φ : ℝ → ℝ} {C : ℝ}
-    (hφ : ∀ x, |φ x| ≤ C / (1 + |x|) ^ (m + 1)) {v : ℝ} (hv : 0 ≤ v) :
-    |expAtom (s : ℝ) m φ v| ≤ C * Real.exp (-|v|) := by
-  have hX : 0 < Real.exp v := Real.exp_pos v
-  have hC : 0 ≤ C := by
-    have h := (abs_nonneg _).trans (hφ 0)
-    rw [abs_zero, add_zero, one_pow, div_one] at h
-    exact h
-  have h1 := hφ ((s : ℝ) * Real.exp v)
-  rw [abs_sign_mul hs, abs_of_pos hX] at h1
-  unfold expAtom
-  rw [abs_mul, abs_of_pos (pow_pos hX m), abs_of_nonneg hv, Real.exp_neg]
-  calc Real.exp v ^ m * |φ ((s : ℝ) * Real.exp v)|
-      ≤ Real.exp v ^ m * (C / (1 + Real.exp v) ^ (m + 1)) :=
-        mul_le_mul_of_nonneg_left h1 (pow_pos hX m).le
-    _ = C * (Real.exp v ^ m / (1 + Real.exp v) ^ (m + 1)) := by ring
-    _ ≤ C * (Real.exp v)⁻¹ := mul_le_mul_of_nonneg_left (pow_div_le_inv hX m) hC
-
-theorem expAtom_le_of_nonpos {s : ℝ} {m : ℕ} (hm : 1 ≤ m) {φ : ℝ → ℝ} {C : ℝ}
-    (hφ : ∀ x, |φ x| ≤ C) {v : ℝ} (hv : v ≤ 0) :
-    |expAtom s m φ v| ≤ C * Real.exp (-|v|) := by
-  have hX : 0 < Real.exp v := Real.exp_pos v
-  have hX1 : Real.exp v ≤ 1 := Real.exp_le_one_iff.mpr hv
-  have hC : 0 ≤ C := (abs_nonneg _).trans (hφ 0)
-  unfold expAtom
-  rw [abs_mul, abs_of_pos (pow_pos hX m), abs_of_nonpos hv, neg_neg, mul_comm]
-  exact mul_le_mul (hφ _) (pow_le_of_le_one hX.le hX1 (by omega)) (pow_pos hX m).le hC
-
-theorem expAtom_integrable_of_decay {s : ℤ} (hs : s = 1 ∨ s = -1) {m : ℕ} (hm : 1 ≤ m) {φ : ℝ → ℝ}
-    (hc : Continuous φ) (hφ : ∀ K : ℕ, ∃ C : ℝ, ∀ x, |φ x| ≤ C / (1 + |x|) ^ K) :
-    Integrable (expAtom (s : ℝ) m φ) := by
-  obtain ⟨C1, hC1⟩ := hφ 0
-  obtain ⟨C2, hC2⟩ := hφ (m + 1)
-  have hC1' : ∀ x, |φ x| ≤ C1 := fun x => by
-    have h := hC1 x
-    rwa [pow_zero, div_one] at h
-  refine expAtom_integrable hc (C := max C1 C2) fun v => ?_
-  have he : 0 ≤ Real.exp (-|v|) := (Real.exp_pos _).le
-  rcases le_total v 0 with hv | hv
-  · exact (expAtom_le_of_nonpos hm hC1' hv).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) he)
-  · exact (expAtom_le_of_nonneg hs hC2 hv).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) he)
-
-theorem weight_abs_le_mul (w : Weight) : ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, |w.h x| ≤ C * |x| := by
-  obtain ⟨h', hd, -, hdec⟩ := weight_hasDerivAt w
-  obtain ⟨C, hC⟩ := hdec 0
-  have hC' : ∀ x, |h' x| ≤ C := fun x => by
-    have h := hC x
-    rwa [pow_zero, div_one] at h
-  refine ⟨C, (abs_nonneg _).trans (hC' 0), fun x => ?_⟩
-  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := w.h) (f' := h') (s := Set.univ)
-    (C := C) (fun t _ => (hd t).hasDerivWithinAt) (fun t _ => hC' t) convex_univ
-    (Set.mem_univ (0 : ℝ)) (Set.mem_univ x)
-  rw [w.h_zero, sub_zero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs] at h
-  exact h
-
-theorem expAtom_weight_integrable (w : Weight) {s : ℤ} (hs : s = 1 ∨ s = -1) (m : ℕ) :
-    Integrable (expAtom (s : ℝ) m w.h) := by
-  obtain ⟨C1, hC10, hC1⟩ := weight_abs_le_mul w
-  obtain ⟨C2, hC2⟩ := w.h_decay (m + 1)
-  have hc : Continuous w.h := (weight_contDiff w 0).continuous
-  refine expAtom_integrable hc (C := max C1 C2) fun v => ?_
-  have he : 0 ≤ Real.exp (-|v|) := (Real.exp_pos _).le
-  rcases le_total v 0 with hv | hv
-  · refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_left _ _) he)
-    have hX : 0 < Real.exp v := Real.exp_pos v
-    have hX1 : Real.exp v ≤ 1 := Real.exp_le_one_iff.mpr hv
-    have h1 := hC1 ((s : ℝ) * Real.exp v)
-    rw [abs_sign_mul hs, abs_of_pos hX] at h1
-    unfold expAtom
-    rw [abs_mul, abs_of_pos (pow_pos hX m), abs_of_nonpos hv, neg_neg]
-    calc Real.exp v ^ m * |w.h ((s : ℝ) * Real.exp v)|
-        ≤ 1 * (C1 * Real.exp v) :=
-          mul_le_mul (pow_le_one₀ hX.le hX1) h1 (abs_nonneg _) zero_le_one
-      _ = C1 * Real.exp v := one_mul _
-  · exact (expAtom_le_of_nonneg hs hC2 hv).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) he)
-
-end WeightAux
-
-theorem hside_exp_regular (w : Weight) {s : ℤ} (hs : s = 1 ∨ s = -1) {j : ℕ} (hj : j ≤ 2) :
-    let g : ℝ → ℂ := fun v => ((Real.exp v ^ j * hside w.h s (Real.exp v) : ℝ) : ℂ)
-    ContDiff ℝ 2 g ∧ Integrable g ∧ Integrable (deriv g) ∧ Integrable (deriv (deriv g)) := by
-  intro g
-  obtain ⟨h', h'', hd1, hd2, hc2, hdec⟩ := weight_hasDerivAt_two w
-  have hc1 : Continuous h' := continuous_iff_continuousAt.2 fun x => (hd2 x).continuousAt
-  have hdec1 : ∀ K : ℕ, ∃ C : ℝ, ∀ x, |h' x| ≤ C / (1 + |x|) ^ K := fun K => by
-    obtain ⟨C, hC⟩ := hdec K
-    exact ⟨C, fun x => le_trans (le_add_of_nonneg_right (abs_nonneg _)) (hC x)⟩
-  have hdec2 : ∀ K : ℕ, ∃ C : ℝ, ∀ x, |h'' x| ≤ C / (1 + |x|) ^ K := fun K => by
-    obtain ⟨C, hC⟩ := hdec K
-    exact ⟨C, fun x => le_trans (le_add_of_nonneg_left (abs_nonneg _)) (hC x)⟩
-
-  have i0 : Integrable (expAtom (s : ℝ) j w.h) := expAtom_weight_integrable w hs j
-  have i1 : Integrable (expAtom (s : ℝ) (j + 1) h') :=
-    expAtom_integrable_of_decay hs (by omega) hc1 hdec1
-  have i2 : Integrable (expAtom (s : ℝ) (j + 1 + 1) h'') :=
-    expAtom_integrable_of_decay hs (by omega) hc2 hdec2
-
-  have hg : g = fun v => ((expAtom (s : ℝ) j w.h v : ℝ) : ℂ) := rfl
-  set g1 : ℝ → ℝ := fun v => (j : ℝ) * expAtom (s : ℝ) j w.h v + (s : ℝ) * expAtom (s : ℝ) (j + 1) h' v
-    with hg1
-  set g2 : ℝ → ℝ := fun v => (j : ℝ) * g1 v + (s : ℝ) * (((j + 1 : ℕ) : ℝ) *
-    expAtom (s : ℝ) (j + 1) h' v + (s : ℝ) * expAtom (s : ℝ) (j + 1 + 1) h'' v) with hg2
-  have hD1 : ∀ v, HasDerivAt (expAtom (s : ℝ) j w.h) (g1 v) v := fun v => expAtom_hasDerivAt _ _ hd1 v
-  have hD2 : ∀ v, HasDerivAt g1 (g2 v) v := fun v =>
-    ((expAtom_hasDerivAt _ _ hd1 v).const_mul (j : ℝ)).add
-      ((expAtom_hasDerivAt _ _ hd2 v).const_mul (s : ℝ))
-  have e1 : deriv g = fun v => ((g1 v : ℝ) : ℂ) := by
-    funext v
-    rw [hg]
-    exact (hD1 v).ofReal_comp.deriv
-  have e2 : deriv (deriv g) = fun v => ((g2 v : ℝ) : ℂ) := by
-    funext v
-    rw [e1]
-    exact (hD2 v).ofReal_comp.deriv
-  have ig1 : Integrable g1 := (i0.const_mul _).add (i1.const_mul _)
-  have ig2 : Integrable g2 := (ig1.const_mul _).add (((i1.const_mul _).add (i2.const_mul _)).const_mul _)
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have hh : ContDiff ℝ 2 w.h := weight_contDiff w 2
-    have h3 : ContDiff ℝ 2 (expAtom (s : ℝ) j w.h) := by
-      unfold expAtom
-      exact (Real.contDiff_exp.pow j).mul (hh.comp (contDiff_const.mul Real.contDiff_exp))
-    rw [hg]
-    exact Complex.ofRealCLM.contDiff.comp h3
-  · rw [hg]
-    exact i0.ofReal
-  · rw [e1]
-    exact ig1.ofReal
-  · rw [e2]
-    exact ig2.ofReal
-
-theorem adm_hside (w : Weight) {s : ℤ} (hs : s = 1 ∨ s = -1) : Adm (hside w.h s) := by
-  refine ⟨?_, hside_decay w hs, ?_, ?_, ?_⟩
-  · unfold hside
-    rw [mul_zero]
-    exact w.h_zero
-  · obtain ⟨h', hd, hc, hdec⟩ := weight_hasDerivAt w
-    refine ⟨fun x => h' ((s : ℝ) * x) * (s : ℝ), fun x => ?_, by fun_prop, fun K => ?_⟩
-    · have h1 : HasDerivAt (fun x : ℝ => (s : ℝ) * x) (s : ℝ) x := by
-        simpa using (hasDerivAt_id x).const_mul (s : ℝ)
-      exact (hd _).comp x h1
-    · obtain ⟨C, hC⟩ := hdec K
-      refine ⟨C, fun x hx => ?_⟩
-      have h := hC ((s : ℝ) * x)
-      rw [abs_sign_mul hs, abs_of_nonneg hx] at h
-      have h1 : |(s : ℝ)| = 1 := by
-        have := abs_sign_mul hs 1
-        simpa using this
-      rw [abs_mul, h1, mul_one]
-      exact h
-  · obtain ⟨hcd, hi0, hi1, hi2⟩ := hside_exp_regular w hs (j := 0) (by norm_num)
-    obtain ⟨G, hG, hrep⟩ := fourier_rep hcd hi0 hi1 hi2
-    refine ⟨G, hG, fun x hx => ?_⟩
-    rw [← hrep (Real.log x), Real.exp_log hx, pow_zero, one_mul]
-  · obtain ⟨hcd, hi0, hi1, hi2⟩ := hside_exp_regular w hs (j := 2) le_rfl
-    obtain ⟨G, hG, hrep⟩ := fourier_rep hcd hi0 hi1 hi2
-    refine ⟨G, hG, fun x hx => ?_⟩
-    rw [← hrep (Real.log x), Real.exp_log hx]
-
-theorem Adm.abs_le_mul {H : ℝ → ℝ} (hH : Adm H) : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 0 ≤ x →
-    |H x| ≤ C * x := by
-  obtain ⟨H', hd, -, hdec⟩ := hH.deriv
-  obtain ⟨C, hC⟩ := hdec 0
-  have hC' : ∀ x ∈ Set.Ici (0 : ℝ), ‖H' x‖ ≤ C := fun x hx => by
-    have h := hC x hx
-    rwa [pow_zero, div_one] at h
-  refine ⟨max C 1, lt_of_lt_of_le one_pos (le_max_right _ _), fun x hx => ?_⟩
-  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := H) (f' := H')
-    (s := Set.Ici (0 : ℝ)) (C := C) (fun t _ => (hd t).hasDerivWithinAt) hC' (convex_Ici 0)
-    (Set.self_mem_Ici) (Set.mem_Ici.mpr hx)
-  rw [hH.zero, sub_zero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hx] at h
-  exact h.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hx)
-
-theorem Adm.decay' {H : ℝ → ℝ} (hH : Adm H) (K : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 0 ≤ x →
-    |H x| ≤ C / (1 + x) ^ K := by
-  obtain ⟨C, hC⟩ := hH.decay K
-  refine ⟨max C 1, lt_of_lt_of_le one_pos (le_max_right _ _), fun x hx => ?_⟩
-  have h1 : (0 : ℝ) < (1 + x) ^ K := by positivity
-  exact le_trans (hC x hx) (div_le_div_of_nonneg_right (le_max_left _ _) h1.le)
-
-end BHB.Arith
-
-end
-end Src_BHB_Arith_Weight
+section Src_Distinct67_WPF_Data_Rowsm2
+
+namespace Distinct67.WPF.D
+
+noncomputable def m2_r0 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025496989074551234135460682355181254536312168128724073523818604911433829517757800499659697530442914043347328303091743144281302923922719434350451054363922146033439988149885912022892)
+
+noncomputable def m2_r1 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025496989074551234135460682355181254536312168128724073523818604911433829517757800499659697530442914043347328303091743144281302923922719434350451054911426405232898827198123474852774)
+
+noncomputable def m2_r2 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025496989074551234135460682355181254536312168128724073523818604911433829517757800499659697530442914043347328303091743144281317182796354629082550000278799421209096345399986216680460)
+
+noncomputable def m2_r3 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025496989074551234135460682355181254536312168128724073523818604911433829517757800499659697530442914049107229967667738850548163727232603632626961574512447899990698506920108536518450)
+
+noncomputable def m2_r4 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025496989074551234135460682355181254536312168128724073523818604911433829517759077960548574631089609503572029318903700614744495064888415939206463854338154537169746398030001611174540)
+
+noncomputable def m2_r5 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025496989074551234135460682355181254536312168128724073743584798682812590879881148695352649867630676843048920293324074427157285732680884356657799593441696672803160069641487869242524)
+
+noncomputable def m2_r6 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025496989074551234135460682355069658333155705980463828417178639391858934763557812232906821213120632944431418246478542473716054806833848821042711499963005509925556551903257220698934)
+
+noncomputable def m2_r7 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913651627712661743924025497035276287446754267955037214832026954339868696324316428896872731159693419688714869113534977449960209549277378304735576916382378697168487621496875961685391777572547248777646284)
+
+noncomputable def m2_r8 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943711678961789893418913648445160544011890668776527237339062980718225168751071120752384164472065378746937647038646160127382724010223335577743368670213623601157748060831539412549487348953268501334981511263646362142893445496)
+
+noncomputable def m2_r9 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620496903807306083888206943299599494451721714486510837733582406512986015060478993712828869295263932538409650992179773819659705487090476791055234081053588353171256292048181638321676233875036665915022529682994722115794672581930066893286703709077056)
+
+noncomputable def m2_r10 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373150931933660628596064261620971195801979431022654274629255436791810767403802695712686970940926492581412880263515639338948277888520515924004314400839515465781999315858035080996636146300184362682426119573418480275019139840391669505079358612863592391384539670874387638874098)
+
+noncomputable def m2_r11 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025375680434589808845373151089480784286403632067257631932346502741937581598650883931531910062260653478104861202459461494175900833426582049212822221654830322804423017958112970902170684299004201790913236823332741677497447246171874317152107562871849603110472306385360276376552425323922544249229868)
+
+noncomputable def m2_r12 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785322482687177460076963025390592103063652803631263612556769393877670046854812597312694614546550684547201980217531698622964623381480694323168602301802433210020462672848504771195340793542907593917329993866773272192454376827267901864421958531394869310258122392168710805366951287629434139532135532673505272254071124300532)
+
+noncomputable def m2_r13 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129909324870185648362785325230928112977862546770356772704248376518422463318080721822554806299393860435963343601135896693544767832248543242203655100266981616879973384049974791942510240126876409509581912219284757607323455062454361988543120823962346410273768634890032852231783869428681980385135841492659921848935366449866541281206023011433368)
+
+noncomputable def m2_r14 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332137620137425742008651506129714582744914878200026154523606366067594214516580597968349659982859254824408817992687249104262470596000903830242385233820163479795790135973047030008159950645196710899333210875241393766027707353305950201143063663371740193288540094043683414727487157845300827846991933134171567351823289846536192048093501851822498169534567620677379519077834)
+
+noncomputable def m2_r15 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183717878790161822357332136182851709476606143696474814054716189780819481080719871481541066292560085171241632891074624910460478190474432292662418000245439370527167718967651168552978631887930907783134928251010355511694335488170081157411036525667172744196115637899495333400363266710703702065909491587481103461627503463553728350511563146339671802751144478386323787213831200121660835510865828)
+
+noncomputable def m2_r16 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249288237494746300164912183759477278286678771519136077769520664515067701017869848544420292953093777907376933149717048347353976121406301712943443728883359988130065801553145516277766939166069032265160765359152641817156855759777980018839234351287962657735213157357389709517767998469362774633990229373781319526024078855592440065702754809244678740746489066766457609816581719620726093046729184851516592989485856476124)
+
+noncomputable def m2_r17 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885317114545840020264146249277202076482859617260038142090534809281363247815035156163116009575772310868648866103787781612176880566816365766121334719244625744296235676804917779635333120859524374811207349929497775195464286648528936848787277233688928700940807980827712757841710259712891863930029362203784112701647423078544754414523200570315320110329432040588604409106173123994891458672583824162580054900718928727681207053478030569575790774)
+
+noncomputable def m2_r18 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707345991707227614604885319069508438292480653343391924960150531569718739300234159397570036862694924558990531493657083038524787331781746967409197065288779212030089164012558949806500183958640207326360628577512459198761552534897429508940037672181375799365633354989208379171779932991616372696667995667813989730177727948436113253838087100460690917018811472668405818863249688338321264021205315481880584387753489065832548433434003447231460649181230195562009486580)
+
+noncomputable def m2_r19 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447883626037097410237492707613419414716686121539573548128661558678884003684858526351941947357291714740718249710228296993642860901541034000084543292792956444340977119692710117123294455526344876760303605413954298416389575283388834631570202532619346287164423686204071567982601608399063514610685940379814491444174881699445421619586894163496699252220236882754960864259398902771038994260959190603575639569181609009967758846169670968388401215600734577136206846712929953676505439904358414)
+
+noncomputable def m2_r20 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026191447793015402254708447944587712553231049999622300056697258867266046610835419129824383147759893598448338237908664699922901875291630697759989772748001481598648220437456493062891298338681678860264123042046141795173677469803847267486683795749055371892060441355195974390804841760542806417995207441056296132484185450638618036766846823829164314837171059804654415150744080365033904484067180263036555511660935571040037239603083438198560003852175183602257169671124450684600856799537490436958314386726403177070)
+
+noncomputable def m2_r21 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745716633371958671335784026328942029456319088630471921590861012825477616041106123550711235050345170276106336908515660728651185990856090069262866138976291110855449227234445679728831127938781901369537209911958156437740303359561218324073842518061865254901437157141611796075021388410640772589969424585971813373273026368031620344363567199935780288210578002407966670030778579594885922703789321851268641399560280186171628765915524870688459915933653229841993227325488302735642974865042834863761834545435020937630969507012910652147816136)
+
+noncomputable def m2_r22 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576629713287993936991088745705474002073240336178698345038783107962773918739155752168253989526300861180732812466685006826964350950640221121448904198555667003651265246847768006071203578422008305955166674500186601369844279565881410313910443786195940265278273262670286038914906682531093301188905553082571535419769205140930344495177826005889296968187230158813864721985232438172256408526007419700763202848839005419554724173667171959512982893670953483106270192160732880938703017619595154990081602511711658595504048939388481851654537489221907274590135804300420)
+
+noncomputable def m2_r23 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228105835803960054521811576632305016554013767780906020113875659942133973898833697881991287570497015887864561544418983103123934118492383677846160898674051049525439906556540366009587384939351151406492956814420683581233558008507665219537056286874657901285499592947712262187237706307233547004613155195778434749560947514406334200061828320448544604862544154335935759195452196916199397589652594658480632497822026116036526787131562044973959434680714030589966431918419599297435645167492528981355811798769178596229755757517709036245092843442786838054729254465545409858858931850650913824)
+
+noncomputable def m2_r24 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503497692201034024482228106310347625358124448422493473157887770718524780767378502073534448034582512253822744664009899790603457741739032341518601920422388945980398586323475916040696469505735216777362054679122747986963417526241755504787524991777654504518892160356584625447085931163075227005908710836965746203619973179353158720196089773555918521754390580887553362057451757951138186398884896217957923540045702233190815424753730412840578289297128726211535299231334090312873944732595115778747246051653466457970405283132825975375945122250597558170923238259442278393578229179456932290973615779358772962740)
+
+noncomputable def m2_r25 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031095810905994820655033503387607883087520580949471876839246916522560408967805112303229668354184408120501837290207092057390472437230385116300424351480037714421623889343160466075624519441477683727223545995543395087800630518615400652762918612231471767061794071381865041339510936935179789891988705782377845708908020722664623796161495452007566987061533494383892079173161726052876492712449306628667736333717142307749762079731020337563090873313800432383359518611076937765240905465636471529065056275193182590017302953797340696390302010917029862730333670989173682788964660283412382971586177732101395548794783410454965865338853080)
+
+noncomputable def m2_r26 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888388844675020534155099031075428042727603190660528180124687892636527890184119864003050661959054868067279039331443086371785462896001291773399872778619271788286404393939963013192867984292549547191340155332640312959286132747886135090035877228243393747806784470590128059497017309909020458705431650434515360824442488462310866191366940684347406389603831484580769240501168899814096905551600535741701597658990104373579899748991452294259528886439474664245584950975071524429190285722616546664764632021199046348147737163128868506623855769620781097587801512776785084132607198335654347278252310002167800468063824195194991760682040331014518987624470706158724)
+
+noncomputable def m2_r27 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523634355178693010796220888387176590877039301449077345216162222303336995483343219435250860090258407312735513007756789736288984740551132984492090929344376774936465133728708165620144412499001921132143279049661414323656157519188901212502953287270508242045230518361642303147235351529355369520065190769277086164527055118468658900587074540218899596476628437422659044163461539906259977037167654932152139162418515211301009889820629921876313099841984713340602186028227338031388659876221685559931451982967105396122951324236481775450459827884298261479735145981709624585469465211994960260586248974587051842318389258480423714720250833444521774446710304021119669611330415226387471982)
+
+noncomputable def m2_r28 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555544334280223704879915523612453404476811358739971602475466899173521591376974939259142825932547740157842117780618661134793891627436453159205333546579451939353268416839111112139640019551309667710987118517605094542191383791748535145059637397629416028180483674114224334108129996902111611774027299441729147977676996668380289219482082868523486274227169150236173879234925942613752318511545389369864359084012171592916675209824432034119922320987016439558875786854513037767408213916351008756293138934420739059246211270852328345306668245687029485530696831162357732320309079394974224183896214051772620710241175034886858290892765741620489415283805447321442329108314265335692188865267468215705156464457058)
+
+noncomputable def m2_r29 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948821228538365624477555547414418966935118173612333478128863222117583916643669349469788821046649990997736498765911602942235769709068463820304264578282313532906626815864911863234956468561651838840421811164582591316152395282490950750184773142277218279023472518448357832438511056297517957802169951272184134787137502972615986420599491173842103066598631323873633031384744502326744567054977796213248403134083133814561425882928496968804187017842865801624703611276572457854610443661737029975619213699419752927162408497887620327393506731661492238686106879649262741713679041039304259785141250042149066810258795760356724912071259991055887347710786931027362570979307412367045449684886964077041732964828767222869245552482584342)
+
+noncomputable def m2_r30 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684547279582512390920750948140112175801358038914738137597324181204929205960700158346035983410812096325090454578795147060361953920096228042910298409319995507522110504680632395161051465957933047164013030747322759032207442729379995750599013585426562216975000595526798636105809917713905034781698311657885011259142220844207461302193153054566879383364845112375646130632086434868575759994134068243274592688633957061879558774968383674946079362528147653708670762394081692563149211894733971548590300684282218942195582042206016979313056923973957705705989496903337685227863456743883991906626383669239979854906552343580337628509815549279768605214001197279938030312375148506177134965757421650952697943716785428238764885980476420574124211611085484589092)
+
+noncomputable def m2_r31 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473027361454273676251501684414135812504555306942672010511540668450124804242740624382109489711113523469643187806432355175274400422534916796463831364391804901867548957685099566848268269548371442994894644013889656870345783795764148370431491545341471188822726465868998819792181213069970712660788122056371687452070793647191830032584528474572093781753216579028197449809884566558212570335364129805263857607765064595654482626507671039228244957478106333694845151254615774007233667260219011401250840010683255332183784431345693403554603699610125263103478918772201975744824278525985445663648259237402935631443408474190719646495028337277797996356588161342760892951984878929305442897798973765536996329375954462611922749457835324637290898663412050096961656945045358847839733188)
+
+noncomputable def m2_r32 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357616994914222947677919716473057571732240049400357665148676415284810852416349609585609570894242005703971772563813833419422593231889253478943166632481681486868569968681580081066343705366315778099541464295417578738332388860724844628109541076430931586525114913419357521508516666845104633983576994663823207879322477449145178621064462903441047007492757457100234673568424815691845774222950816999755882062522737661005747260682304495192635621493058457722805882574865937901202074911870055408072269749457271633387290819484957161413121206112570177270129612224677043320217782939738536836526600196220369254321530231334183579515315341891652314193802943032380349380041685945098949887588805582060913775373138133756637610090602562195109572698697088103980105575067315664812965989160528045111839875743559188)
+
+noncomputable def m2_r33 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012437824260446411766357617002815210382666218933108130049938962327413884244234727055447718998006249305714354036767464296798480362849767140623546351277082613122470041548348537267948318962729377548096917620027308282730838975034075465518523015363294243587739441768519300097773963781937908793931236924812821286120360666548672887895449482760001030265920043781167310705252636414204373030301114599386510439935271135083262856155642105102657280344497783663093533716539926913875308446668129710802796311318894684587595297323571730730997843528940395912906923707645245779648160846840412348668357539096664084405434595984997997625464264261733032692755395437012663687960004505976604491553379123958066494481277550905501514121222903949336454793895578060285668518000868039506264592771109266337135446195444407496853971299344132496)
+
+noncomputable def m2_r34 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795222459360490082498012438893729835862697839166437685871744548905113513715674061506356689428610565400514829730851595218946274982765252565613440582871512135665908747980453059604799155312685674049574469739358806648047163587014093001276093315175501600330874761807090749743956894950408214584141364859123186112787496302040541687338696447470203446459051436456262198313554898571849688470320964591782888405812010735592269806600335212934553106962791252771967902909609131509510641183636657605979789662867081253264662780902669993599450351540155636564078717623831324683804987471955133470908822801881781051064814070851949124508286360419729588423607244164304331347713054293025608713522017318005763906645230357622298664166614393347840505522951317419262740523086693374861692097067761803478144163268416752497224425565654833103536629670879386508784)
+
+noncomputable def m2_r35 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669931561584472894376472795544201659642440449003595817360224032549129226290797214212289393204447426925710454412691090846864307578017737309085226552003147974725975238860199208922450995552530520113029572979594240423664143199863669261032179108355411877689628321522551619639032005572124414451439654058388202956010374086591495607295591951663727615008081342786124734432911472482108535036411051496308403634727010568644667037044105561347928099384252745300224576252006168245775553795027964771438831726996694080797846164903457950640328194568551633734918371163257430344541591515988609845536926473757439693325256853493809852100145342484809052887944628768539998168079079000169424912631037247426355639419679162956073303427958328014079538417478216814426386365670108336981275062787102156292460437791429316254759730425800774018699226047216772709565008852554909216653595230)
+
+noncomputable def m2_r36 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317866347382952115801388669372442879230729970150314031504287335199770472212150189975647005000180784404832940166812766528848640462336961753489346442221543505304330759160134289186331150704532100821179669049547520587959418692000505287379756519895576992584784977988739539904170874606097795136644087152674598230464094289068597494343000335000302033152324465950662836061114689523455335642048700949392067248075772607172126969551379381264224233107864184678960247198587261027384287187125806771842232224562472316882618200389275731430150862809311352601296956012670172424206144795839250478034822605352770525498662317230319717620764792719667021698090781546188169326280297310266103813952935100288349826355510514541051576144384563587086529859831703662101473434136853130490735817786579905852730249799450975641282264567235169338080837700920146648718235084038891200238294941674251990611830092735750)
+
+noncomputable def m2_r37 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470568771252273901232290317798989875818744764036542296148663911459401592817628933501797405672560550671002036896504050945207079222718538081689494590870042153566726472234368125485664476775187673345610595311845126900126480033726730024928443169374634605855079999621067576854679368904331780621152653191828599106054072911154367132786477735028586006449186948417365743721085355290179046496300839063224147350783314370713583043985783765481072005424303692417628595831832365549693794383750887971986899749961707849128470595596606208070335055351948372473344462047364670481106434662828131173534782252281808469129856179536634373108664481950404186728528782466039322695559957140318211914214589222966803247836132002751620632764354708823613415298744590813830132016355920241642993908452038432958899620115553328110250505848710663486438507307784148457295495039284905909388996944862950732014738293021747964505008192802156518708)
+
+noncomputable def m2_r38 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312398605617772613199770470583283444913030576079841152741165562105120578787004874895248045282284167891853262932746742443285109223722832732128754240554274790668846994586918200901241862948903526793160303361946381623548174258299584308666135535426082469125500606351924355880210147669760238258966222560578525994614901559839456904102701595359177814994281991754907877750592947398263373998224212616802164140583224824352037793719006384567618397839157009793745914209588606875746856247541117161424630153813342458187494414457483807532422225500639660177441629588876802235278228564068284601718793284583525097186648811306148536997563290179510460566195671613759350819036380033748772462567910790519519834898306840217783892305185350286382638498982516051839186841020206209518089326483194769057261511753811335820454217023239558292782169155019618131450690218188431453662378847746741233710702240113634226234357438201484588391930002945763992678191626)
+
+noncomputable def m2_r39 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792254252944132267493312396863680382087032412737568711011776848160211925570391553011877616346250735455354815809692901646422859447399093604399602344116115378975045349220133338921717377112667678807626425992282075369325429838812693975497414949841508003059751749104181484653248635699064843562355415520676466908438535292350096441028891721122469085503357730610884297716954753838251791785544718449175592960617450431829029472278716281436651670097832780466567021187972013151520891296619605399371027925603824530662745820018050404018443094560875299181464701177958945119830215436368991385179797165669784425862395464441550472825101560120085516301201326370273775233013329052090358280979606105162919936795347788464995537432578251177850270187895594254917893753492766631819022201873793392279215662655698879681923633455402994391864302774747935587470865341558921765084508788562441961348551100525625259133598268718271420441982010363950129845171162010966263102126932660)
+
+noncomputable def m2_r40 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604294372471816045296676792710990514014526566131117329607507025902205470749023969388414555073584495277784036032938618214332909675614287456475032624312544052654212014263211347659294796969636824107151541927649913595141564766524446355117279586217467214473066320265913592268799912277317067556615226774595034511588040092793274201897233980150162442772797164279011585833121607886577253756362558474667587591223456063110373641220816799348069023108902585572247525822967840942606496701344872263026591850483902621990618765097896253070014837284926473481890573533073706727354692270519387483426254209743824638705018352851714733126749706513409138218444980565220771406572682516157544131523341329375904329724573598735211877546384234085647396010180874600668717072532594002977393696655375278419598739138141110982061797715058057604074552489351629480475815062692802290982490365600934243913166246901655860824883908103134594947249067958796814837929117994525730946677083105155074616536303231054522)
+
+noncomputable def m2_r41 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774524174327144854365232604142599430705116911191976346416131422634750184455155851648193782980543899857452865292133873166724661942240590375016305355508431941684601110824199256198757876248140756078176762948247859011230824056824713051144885086839702123761262181382308590235381872818359683435106944905922576249372468932399584651757332132377799831808846742221672720174245284573948089492303223902194369112450390037645521716961856767032379828914648624920153621079164246052124329168118396244596422648740308610413898012526505532312177400319499275735050501045297543791488676402888666810926472410751913303965030606003301627422523343624442463515881296047654735384264815911864375679392356135724971011347510982311728622117893170330183269573455850275324704965913565804378235161369231533522889657749834322692433350814190475512820218559170521960683525690614857698319095101934504445993349633093435759761762952289290536240858968275275891390277385818021378577865495979660564263945248606716951779030323593944920021656)
+
+noncomputable def m2_r42 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532496079846208415257986774538006364775799180370507673178787706516411648851129682021453309136958574297706649414693624677125965212459781337981113470065668692889866964641936866769110492352125197030252562131689209848697930236833579055406537703527904774229687792695939074885642159936243206682203377137322589136494708842296157949540174683743723917039079044002477383922238258680354254297499206914495681015690242813541218522396530641806283152150801493628841044466611714318989193039167380386151305481186156611162866839628956009724627509185897136142646624226640651062495411906868679625718573988732713036490243226280506325158579911888508681188230485949787776985848343206991746487174672132017827920042203890330301479234344983951085335303290461251374925686764113089267747607112914380758253765185302337945443899025313969601396884667513958197233722858404038650220042654593254724320582581099131375063131987624630533384167387766380933128668214613453900873138636985407087797964834196226855413482463996484918974828757614082826255128883168)
+
+noncomputable def m2_r43 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330284811745573001281549532483620127295672935861462468303112063347069293419759187397356370923011388972916924078383671258782100115573444807217512548173875230478995597351050539699564708864702150936982251835712448701603215249594760490857256632679133924005868690016136939074328433466218323690347681064440591305796849341536775415130017573461400339900478889749639218232931254384031072688249023483188917546748663526634038563154248462558271537539975017628811586379111762418952272037299185565165246626385154252989067983609715787290061283063083786438976358439488931094270850404578748684777784911024573292294520138592592739275876039408500608894517697768449315595315057498196202345020121852842202671960062805014197663440392344624528085120528227243790808786694387574616978264924179687827431426077363574691655304670466741857097581707696228178170134083679558429284989154823243028407067730012948674626363238759945339118689179884538922313011342498149568593893811849236293003677977479749053394478876560904031036367562842679988011449692544730565046295088418719520)
+
+noncomputable def m2_r44 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268835665374205218330285837509542468587224460800527278474002114813337508844484661931538750502443519795264180591285093815876143886776328508889982254520798168439850697800832098982478764500435879392962885255224927486925379261377381471305218300230641335768188636556591800087202076244526013059992363674623511537069927774747821733221120512411194588284788585591446452342971147207531192550563889817550132591806251173273271635139047703582360342452684313825380779180125672256970631671304652089813087703731071855268590980656945989199730152631214510717866696294971199964928815057642111752198082403695835170476255150457598107464408375144637923501504223765461187367252918434727938936591973013219486185056897219311225979994240898419603417086323262624018950612692600548940937581883787559930249666808425461726544891585500336247332063052414838029626677766974733487841554832599847682785413054383088453890183196177045943700767104386163454521305437396502376842210313860421033415666992306203889329417845917555703041029513755072794321702554076527600150184908818610301969204915856195750)
+
+noncomputable def m2_r45 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525013099388700330903239429806456866215023862915503437527646929001898570429605334503625904080689120085236243178237239806108977079961012173692255809439970206511286117525650841422490564327618276912299014290721438486861876763949175495859688320125981422489472352690161167385337450484493986320705443799570996068667844475992401174668687764478160026068760075052236900195168504545055195592871702963232351840807133787567114495072393775593440050394846137035548832073714318582748503523590626373708724008994842449611670777497679024245088800277144668400643558803120396357102955999730243781287556472748603819504222364873212405172658044258636292861039555422054358787075763039528222699205879234254438621804659813278131828971204646475611178748836497636786931077984061662702462167346257514937829525972181605077801352012917399169617933646784424419001592618494886149826296238687888657666921632256853070048567369912096841040510208503960286998974065342415956303234184879691390075200783759357256999411315914715161525864751179557348278525071405086881220190161873123226454238201288445264473337641763964463347842600680)
+
+noncomputable def m2_r46 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841875234127139348187086041129145850666346398478060609908687081571108391572401422153607002915577995661285598278639097409625670175308713194373779215741477517845772646601234730279179481130518129280248340608673702585144076980110025245953230016566860717800449237445978989865433453641882259389734792364858181604282839594633556793012821462333067768261133822812150968135112217280200573248393573384466646992413834375959423713365166418513136730539679808337846962825955555064342674993225972135310647261480632662614448332175291066885860688900586397023943680694946204112837435237028779626383601378978401643256221091130281598559850892239556725824520013780875009554504678898645560839728584548194260012305550172737727622997737239848825533905342836559545059434111209486187243862579871422828047377360065789277329837521275713461663784727461549445479145897584789033723522084875983850539979019806402304101681193425086094258867379280776360709479416724545799274070110181457019419037628290147952392048937339640031462707255792358664540628156143836676438034361862136093872628777313983547462521165663689647740225969110814746823935329332605303401936617800160048345004529185808473449392464845095079987142663419475922574770972104331523060281712722058386525775448416981413289940205902293008624039443167757325417474085936172832108807427241125489748326193206695992971111826618669897618867433010156441348348057058263448256212270765351946960985838760443349007714426326268111134236134518427032725716927919262110122572857935474719151970129238025358922073063708600200539492714)
+
+noncomputable def m2_r47 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024273745839550290858060367218856032927129376279516517286446724931116458725498203567823855714031650175054379085076241463102437607924190570373879463777481908678385445019170029090164573378423652106999759118767594294449760544450272147213820501413054139210412140928644592170926783818481394388882750122294147536768905715723464701144939022781782697726456303502129903802253341366265950824329525437611741615150137481193306501334312766550566878082953006875375538434313163675056704484912979876226114668926681109017182548919756904596101238380735297703826757446070854355870701882208858348557065615855720500151906934477393874427660300154429716773823112449662247941730573283936963471994861135843236848209599775860253673576725213177411157794607412594466945427158734327795114007574842201178145670181779965671406846130102657897400523333834964463790200001075122430838819426089472334959650290975480930438080648308179313358875814725539993245873710387790294695653633420477378231944262537059162908187881236361600133128050582887161265934426803619874164652226598484221614917272592774751250719249115118526102901123384120773843232938535955226001624646192930176834787111417362460575331468717468042728765337467390191417294839266784385818461552538792103021846275162696535032652626708182532573348027223179140334345353444456742831111813929576777529726169457204547774264162757595524796470318870284631768647070383073474506443259579606827811588069536827607235778266774988822396860320887458608856733123056566302335151842174152729113707057339476693220412983167739338131069354643919488421878376856)
+
+noncomputable def m2_r48 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092396120603209711881212654696003307033622941133431257247477139952300241255120021090747970334093680686482650871588451392981026605044751605473337676863420727575403628698942043272037646668774962845535993894555730179937199068080394697321550726050356613805629348458524025843815510638000145614849779926393448461154663819713825172875002176134851861822997998387610710241199567600706611035330463460384480076358812092317262679497736824484848407660925548085618051897410026330914013803616960294492787488991722055452937089681385741558050866724555547255757921353680329019539169738204095459947783172423682056145383636382877576698169240994956498831598117535143021263155237526406395325489611342514226894038605561582465615679985368708419324576869529033649727430804912127311261297845205223203100715785435812002533715587401933295792069207682473831150474808698430053742819065345182864383284787537078123853100029367200887189411229371546212851093009506425834483545189349198702956069709351454237667917020109544154141025244139944825056055138066330973359745244683621410432718407298394858498305867767915943884317467682606207736745458049294847817231602558698843601305913212493035368378672386515947948864697076861379014300380732455862312784143650083155059014344766115280418690654462290782444620558069274280109559289608200960260214444336799319531479308635125604934026775548819537304544078545428069771860275247004699784840702637371907686308934894324298486164086198350842550336471709379868470171138889039106336210028403572145404343215598469978216737496422188838593672496501589889615225510772087952124316028378610042)
+
+noncomputable def m2_r49 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706378317515542609217536525771095409502708934153857914323965594426161351469569724209143836093496865435299559120900721874764302983478454773294592272064421174346602645844880524290692139777153668938889053242324439751431957143764146719397945803566296166999982476113837328018659329200794816396487271594438979202862172969374046344606118250220061361142056549511802298081335298108942953545571135202868715668797751141214618011179041239851941083026328192313416385505815582121115683483992823758782836268293421736346720453886904822237483347185291174621289009145007015392333058003251381608839568659957952275928081400303513069539205122241182714297686941202102386535543097291616104857896429888644619793033026370299520023304396878186809556020587245889974209191392992350491776256773780639138844302027488404116119989123358361046540313899162688244089740796552658145691758665770202206977039614066499090435628265536895466485599595419469561024204339398827739048174074363526130810750108956096276865553880111373869689243295659248320905106678144310870137752256887744002293675374133076015140398776677697783805023426050140952749013778320217266862018070938890688076001977640349711248869515477362547250274457941919758195368788963800678580944978629279933346234247903022825182887802983666656933502197521134559257377770591382604888051583300466249779867309366993890971344524658371764695127962511398197420930165115020440268093537733695817050376528493280933854295682217459390710513610007540452319355267700248944461447006511214656470388997361175637143689732974428329540594144732773737912363483995761482774959616649555907767451685084647617230258)
+
+noncomputable def m2_r50 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856926946686893429152852553552822908158152021293170748338884028455651178730499195916649042206998077569581450463593439341467844391040098174395836604268773975098454224169496565284835707914499276082303948758002166447173421005406054617608497557298111287710069721609683425038121003468746226400259690778560547854592559746727347123209656380127851360500578590491294328901330135769864842759225019948866352516802932965243362865016725239972944427154023111426825583269279267784335878960365720603370755443448998333312824004686132641911386716207339302913306637960311457743199927104575257877588868904348603556241906827542069299529003919531926860548626258074521362147175100848457261904406498134859187958074285173541443866062949712971209238230367433362836532194573320631017248401670055082624541400309148455337940655019266668721980773727759234819150075875067073173677635228575195757035013024916136816265478936194145635790395033202467502799372594904009805293787643010728385747259968448469028175959585430982924304818766894776364197256077101557827166052882348585378732496086679180354838128861601636968360332716444944002652566879721444864)
+
+noncomputable def m2_r51 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883868067814816830502022366200989175792204745759140322481455993813737835690762952136377989863609822584482471828386255259887938654409412481610079188896386404626928917741547004221865125711926463807286894015130764433412364038037400268749972100066898918839503871071695921382600131682452684577807485849113656712666051442572432274107191482108803572128728983933731625993642181945022128816403193097993192551602484943230829691473501888014058316228437627158071949007184082969788705631871264639352321835716777055359129211288949638509694685512748147653909649885872102212253309569518500465678045848371107353573092977663695655925549660120900290567752899030684822598525024485455433918552247447539455361083784088853659497899793572065406334385229519871800951909869964035639319153297290575295371346753062117437712027346776731029671160219740871529547471231671264740031828863406364085946173525294335632765065121208342151820684387208837496393510911662380693364451232168723716178712753376210860842561100206961223296941883178048867396217609161915133549810944928105828234319731813477497462356059922742385474886988922474924011601876588924172661422053232222664355240608888922537475741234589790253839904837821238873411505267883925971629576676175275974559122115747998661359710740649599018135775743378127493355832021997702674270966939564969181075986453605414095865696572068030158302408489949447184078081577136649952605651105955017384004419145757209452487516424729324644045170509917025134243085683560429196644640390601689365677338813495018579998407692993394494241062808673637680774876696273142998585181043244109618310174260212176706434930277585925096027186373571138055977559989824662404957232718959453682431691705216534843330367310529101194294769877753193060836068500903634325794010864278196151169310400838254623878833815430289700420938582410125227038898133163330659775072431572261902370689775053720297143135327062520876805081957857911679711662837358524624420111288169674316202285740083514496459250492398163110972988823437955628274320123148394385810993743953980733134861472334112109439742621852030778921275327732898746692500208136)
+
+noncomputable def m2_r52 : Nat := (nat_lit 928874292212755804985482859655114402134036881389362329340151464121435226406127701681415211948567937115319176628788107984317145180224459783555455994243143614693934429259245739480490680325298689665538209433010737926196929897924227491933439557155056751969065631700665872796767242426573291072978476455869732651137681263322610790264879906771714857288848883342052087893409856732864673711345148107644966991392811370362642112363482010714813733242012742771593828137427743134450720093846044250643795676980494475548675401749606271760238802145935677141839689247335756423698945751444151555273932873006185751860668261563691045028790294670573810875993927319518890573360325116974224227460823915201892701086625108136817880153418454162820477429224726948046830323591426616526361691166445501049805510329362520543685004954707088522406427348471558900893043321762723616517960166438844697730134409353330697299822664727077502322339695454234818440976278390762440063285175666753088631662244409103693967650674029929359445084247485251880905664623651644322114886751188747211501327201411227899133674087774412962853836660250807988682118408984429557401926644375870384433524276818549944356800273759018420152713685695233532191587061069247875267917133219372936981085304380232904512408749660181278452715915528877068692398483025324488038819790933922627072740162713339329511499687813289698626460323522638443448873933671426855594257471134528234681409840251028040211258694300758508725106242656654018581488277352818138252213397889931688521464093027111413258700289636092426106518930905527025749906541633110169375159202020329651839116895294957913964917738495896862563507134206264462857283254960228548983768597973630852941947722716372074342650545790318832147531433731311900601650402985761690526541446193519771869217396582546312012484200400140051635574839448516923313774892373133699941451096054510505593569285639773275531570248830726038036587360906225951950173848686817028632209945286763444162045187096836663287135069860290620234210518274697813533823417823199308491738822654873718497158669900154233141137888121836402777439340698433468802078513595112565516707488419624709028916442778881191292132233637404688011777175762788156024274779899060480895367346415333698020133562328155739762250602920148826652482629853508391546830841888128772394571789624225998548003867537166890230671613087186137406631177003215100)
+
+noncomputable def m2_r53 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154306398834768663857881853949618566635320129413639054604315440430839061851929979087686126992734735824065766786567911478005831901294060444105396069879902566276217143494589620339090421770537234692839190105791889795005486675330820937315052743365922901010967698601877863189723211170152655633926407506464236285503030665844721181507965117815933489229047340892207292243347478817652621384460065440904492184409647290659102221673985077614043626625873273284771327999739990499965446964018345037164123390193385843169781926683259528846891166650774467704490533426279933348407347458726690722692488954401071376248811803017154006310519165607939445849476650556593951061109513309582192916561006468648774468823565748369419441350391661580293365179332083816679114218782779930840565343203171176603593016277293506236185477566177291849741330335181360157074014910608711147236263572841610078919461009085458065439890033137725442824959718190654181362477344259351458600113843295018344988991126169281801005403644975534351595921959433599615349891037976188027107496552458812259009431159672432467033736718394262868286663107989729837095467979861379420280188165561448919819669425848124471685406396467773394217932630631500736765284480406893182540364727976224024750291801478940709929200813155384118874914040748005040885484746969842999608958536250031807025706310031493555257610045318008373863115314785935483405281339083032974110391482804645415165857161162339081561336335777519554391827528024814815996400171189256857981706738625394829972019813112097944379369328347173205956271754214290006714636920193807177325202866405606856131681630698556888558807723111531013033862527930)
+
+noncomputable def m2_r54 : Nat := (nat_lit 928872893811275591992586618099539693239628580663808271931023025204507844531133034102232918556612111883259472778017477780821295928597828271910044183275554989456224194904214134959831757049256647406543290348356049602139864481916823964192413801689555163122263278234029744304829808915217612868391156767196613756758069301335832303930795123748857660847977259102523502608026619393424030852843964164327897449445553892257898324851909786037017994238679734539544666313566386061739795915797187117369016422409893784812361216584357465658251667575006614146685017362455155674985668734125257970876354792531712994594383727243278161830642564707095394987160731234601932934360974843754963321186584911310986808781724898114076450154300340478267866071352264272073434533031039274488719382322156145948429175996328657446783680494518307843008457833392100234299044396407948142100142487999161110456805642321136396594734963718738024782024185257616776664373207663714673889839784100928301522690158257789601567790517984169490489128994278556094981360450280520400078291825046164800244056105366510792887569219249586158413805368687899946029804110185510536238093944713160160905127796015228009235941742421958309022347085648430994924516404685053716192869650040431139704959835519543998207267889793329124424872784015289528509251883926651550907593272685707542934184773331517290566561659775373316610741864327638671152338071183870465805370356787261423270959451456228070199978630183946811337708447261197753578659468752812965845174844733569191410561557501381788161580328424199170446993126914152351258996347852956140766997719046948830903715038843218288506276371594209855675048038734776980698899619226793676971872875610452209170459110591301760501844992014146978563345668991761292002176832318779822733833947795609744328634000041754700818213269139931176797917118966010891685062247612412047722288593029018761160302650119800831723146717847891535789907940491120613958757054113841897991143527964198217314360497769653210355768689939610510939808460035181545716639446422711487016954291498860060560320461835880457595465749979527417657503111908824872126492639906666561173717002631219575121553382455965495626312900309350623695308851051304559775718236780583404798197845876381688195921953963933696610488626740386148808861108766296475138374890967692647021994397965092944974920424214651441288136877502070290728448447978937442)
+
+noncomputable def m2_r55 : Nat := (nat_lit 928877845960532306671110920524393345760399020918721115759188541261943375815793341493303820198166755399277993590985730782466747318150580166261166245614944296628068203022580288436895347072715304430761039624985189533791291465619398973291968070260675120721327791577519872547580200538232766506552911093620080145042317611743532497925276041992775767750063525070407096178524494427322803787906245467225763866457949212536345247276792732259930029112999338314301944144380744690210467476065966051224733321912757127657074598136125970167097959064982943965970293754663180998253327866490256929124263570556231336520032729403524145246611044792573520253570770709640057071839419105258577158465991619808114773154423075643155719851921367491857784138328815249923728891068302687114274570202654200560910617980966303831341136271662461627838585362318953519454971035418057187367943376598313483640404052845252515593900353490731130335075589363786592787804510157889443192679572015425282841730668900559546489500098621469049339240438784885864649099196187779622770499566014989315325306548353406627419292625397191088281851363717183801666563093292479034457363280855491949075498398331155497902415901354795228454143853548300939728529935380350277760410358311122352254585272664771085624159011539679469903170733460692796246792563773399257587707878286553774066907083500846584910576376024804869932019901473250689416064129838256943088509744681227786647800266299352748294670191579149584480971162734799749919799422706965064644365036535908413350130538593141035185292621064985529978725454635780158371369237563837592299623108608337325585046062182627194101925065557587905895049396439582765747833719635501964274292462080838055927444394689690601959040906956306834848511839167198940571597457661204489888879552038174479209836376986210864080864526508589870575230705657063375670766190820990039309845280448245005958174073639454006149151979332972907831787225356661793117049980762559614632226691685207033616035045356541063132076246178918661726509235679155715916324814093298685212481161647776080457305107878747998547728262098228844470776607138655773369872687400252579837814686763216433959432139443260016547344996217480515856850916750280115214726881241013724115083271949348126156772104997940273032070606487561398737769908229417636604623109079119969394643282874804746978327938508763738462404341680903836082035324486923206)
+
+noncomputable def m2_r56 : Nat := (nat_lit 928872097505329080356359590335275818059410720257149478273668015114120546585529459635257865038748888735482732860916971434894580770186997374480128955871517333475697565032076135564110391988248907838140465057423694873345482811687358124144598579762581876154030322976144619071065854714672861893075426912844181708536503369781333267394313794280913606657538499001231610546513445223297252226590251497352464237937974011828667587043033998549927376774762012727200315257066965442063231878359083164139392287267305067736038384650082968644303192688418832715776929410816120298016973468753718069124676888131572584153155290052271738439262376008397742966661117897581798256443539327708951865492769963890777937242979683546240321551928317149412729198009599887368013685798443526489441915849084626057566814705384617394662400440652162582103126644859381456555538613294314392183440035921612869054646941850804474709579967157697749477685003026383453793887412763958581110674997768062579811418215097673261113393673843235767190996927099978922321176116378341983725793721521425798415380041070180108586678163207911612741230485193972490746383463158528272894431613000817570664192815770814084908737195457401891997012525886463091897172111311157823707992513045100243016172649143646105947114748458906460379746226675487818883014359977261756664963212445513646311746725481232677652485037384108176905692759847318720523031783437016303327749442978866428588597156318243711491478700741017942426918420324376710790959342818822695366993092778226317802479015904036983992688099453180208561354833106317566550541959329997080946551602000582398357487072208910976122374869046872444160923471797189865334353145523996602571133277495012478558982022219607549433227272574361302716093245731615831040178453743324249764626498019820231945001178957244724053147525482026335655935204451957598731510684743509164355373656719085252230075801100189220720017002791394317493952831729037813853152696598684130530678059721170809960941162565725296425626081267810700430600212091752693638466959824016493133517072171220501535811067797235109148796667819821695621356461189759229980705586628621650796979889875076564609847440594787934522431225890420488357892023972540702740034992193974505434089973307853365599343267674893608459662989662628202879788623097616270946625163059537384570705463649387698755139251181339741760599073000926794313622599237638636)
+
+noncomputable def m2_r57 : Nat := (nat_lit 928872436184066787369486023109952308619933907863644936744644468715102190493923559878140871622404250214228986676121663186798569770534507109225262799712344431498408576335665501418529583080698698108713910054536818290009515772621860485618335287227579265476765488538031084470367056983202909766660778177059010112457661002402033368850476725971419204018884427752045203520138963176031612289478161254815527396132396519410121014342733950032491402655215568224058630216011397240560863440118448753458916850368033706986623268346085429602070565848967656452991428163316194497712865326014248776972289620755745003137617924079151953954938937628798517506956248792216939845151097373116644604933794358480441786196864083641615445602444026640393945240397650299094981039121676719199799787872244761266231446308559375679135815512542468574545733528083080158292823780878132964612881344775836635599619297193746588522787745772610218700396312983796686006345824241273579482722256725624594403168125991015227143362045693111523025002577779763227499863180065819839055719775943016853999371236746973975566409765372234250482142366813959777313458212127422213825122452209530812294859097335927501327020455911257108588126770536734558280976583275030267659498110082995895107571690872744213382018589352563321811769244176432913127466506585970245031418708590019243854839940253750435598936347137265016819238924234963748496285781009111989220702035315966095459213195689579782301877816303477409982504255506921881605517730579765312885574084860764028077525700289377373114280447712790032305798263423735546172463807394962125141865049380316611811056601875481988752452767697251433476254759191325654174432433233934713777351974909560378997083634654132033156460202728070721377132371445259960090239570096682587456140392609377068540906812003421043557941115342280326073746286643883593985020380324519043621595804704982436567963387510496429945726609248609452789541135328161943028369183245792021816350698860174228573707611687235015897795410403341092054374036385909820938192850900214209583803768203068406801866943441453960557396153497794994319595012038599795530714762446930033084113378979168277343235041344944671408094042315233786730677429939758113946612216308874640533229315280503108477933650233140231702670313951333878343414799490073396898930906353312780146125589767728911880180478820171079843880716599613577240488829847081716)
+
+noncomputable def m2_r58 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968381365878238660311867731372138904730842033135001808211690059969839042119815910391284640529488453806458624980963878290143920717118816221333060008160337514648703899843223548798915908112502210946547768846067194754847086063238040717047010087068170915286892722682836405820578230209712649564402570427345940280941018720786733994116573343349477756109110119127523800470703727963477998364308666107500695432978412991333080087587039263356425816196224469411527115982841004093491805834848000288557250870036054386230856591048585667837397146280429824032545967538924428568964145863146461684369568350723709120544739839831075051074156651193230605980698775028635534744582733386161373701792580388354746361929550013892661870212430754618940966434519692461291927481951327903579216034350489838749597623804231091497496499292790082005857446208265051761827145520978787483266120146034828582103710183122669693927606001660467050845413931289861696606370122923754420765572507034611456813528613213380433810513773055115008806454252460914450863712765443194828534603230673500729058234772277407663364897660463217426693202092976129033784784828745366370237554733902536693923316)
+
+noncomputable def m2_r59 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093695509030129374767272046621144851441516953764821930504662076092696431849484353977277276455660734792191827172956235359783095977227309865636713444678764947173554870317359236113495922717172166054860682077382982517868787459769595213494464240231808605290207031459910018797655732166099770475904472088648230700773865383181235425310908971990464833168348860202799483488048781254487023389736041352841697676419863535124232267583991904234062946939338614058828123766454733859473557111211140081303432873936211148549108889582529422558736589621707684870866289008330338192517047539086816697466859113713349657097185935502389286729792036780029612313910652793476665373515701085652531105523629724163768371370730874095417835483708575801319616479577481591739227306086169777124438109895304300400163670458163510405797745936283200711855979747042970668786355812828940877317058150302746027857666146460416290195873267092506353329766025303425010058865526734847948050908871801526843526347313406635208233022303732568017973441839581614549506846285660804567839131659124150779420506509306658784548640545303819329945837806796024204908596490857736010987570759804390599231593142807158678744962849806660721450806871746327187281090995994952935003989917793834569702638926455146348896966563260177444645651781459778281077013305703703673801092167725437676968163051925674401889479864337900430717820841431265768879995660358738038373926457100092111349333431387445928059408658806461413855098832094386316008666143184587375341610295113313690445049766789819017050691619310750582943831229805403028716456440164692306701927584242920924700770024871976248044074769802243004092391824904774564872328680744236823383274945609919667936592793679068440128843614979354699629526939842133314730109670563934984614622682414846727946194344274354549129678618077592412513740693275079726430243327868282347163999315424865025778353451560626796753466498299671353790870757853547023314322783781088145463711652499177562432743264434571497865275748411815733808015261987205932856014929611067463614656630293490)
+
+noncomputable def m2_r60 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055914748476205666895722809643899530623456629066147604918229264596401441454654097469249170160315785747663246855278058372463787146065566435073851388580326280420785948893139102515087140095187014019754622481854703560507764627428017631271026365969194336071962381632583844879445219569153670705734276470287728409553147190431483842797795755109979932517254895332123460384400755155416803613788012035348576953215563573559543088614400515455508219424133139526382126728310936392710144122624613192670322117888547941685325486247517614593757265492381989457705400321911350277389649492968382220255419335687089239333034663210194886404305852073666492019538030216109286925356331246902051103808622770169757441105912993763576308473305086059669927346208526812480890228770166752503614744381877057503224838244349489663697069354487941236752237397423308877620597050727727497795835388492832289857566182068935657873274717300391116480271219934622098556710129047399781337746494403465738052652438138151747875764971212511131096281226327009854016666210843881856861956990285686200558717116168453442316983365523656808067737144504892633841145129778426713564190233337617552368469015264242367059686246084014063422067104157333220968016900426575181259006302010191129639751619995391956464166858171111753923483397925080208352393885473002940181931502894524212287739459610084734840712353244356928197409132553338762039041033752412415867588330926455713848874405672002053645519049693730305217567236222217743270228696039462178387224581850529522134797194023275761599310212469108207510178840982740849369889483200113532176923586796483415444532067367987567578277514797809111432729666661618328181569132426883419161850454066340418981262740264893390430901723858846977790737685758838961683804029896294518261452558306468768903189152584757610421188506675588386027522609991519474752916016637796625201375441864080914198947387367511811458651926374378543784596702149381314732796131125042614647616753752443540053889960382109642020499564056015331472772685326540791753434063384517955747147007732752005694451117633113722978237319914353792890523688883912198338932309368606498677283581110112017056141812570165096025903073079222475236185697088713289193349471855853291914900050633218956680)
+
+noncomputable def m2_r61 : Nat := (nat_lit 928871364350207224178518845043362691244128866751290212169486528793893449801439174663383085571933747723374490893500279431212501316822377869643468175593854954995690215672063936313565117859537079379406772816285081540941705737732778982822593934862473047336589626385640332029249421798493690875420223732875788159639423864493954550169589674633187421771969867815524876197700325425341738748295989417863203685885048144401808906491114104858869056452273336437834663055565827749172372870173088983644563325435122384896946008371170827276571831035978452345635394457399139748256006645421025019642862236921327419997195159133526839503782392832266892223321691223100599782205588861661800748566781800223769873690553658761567400202488626612348910546050840297182785747034140417020800186432942859175530479833882119876659263973689786545214454513946276335416688350626674463383317537945509537551057293549352008761537123048521729184451699241211421844283258046271541410402023561617074166158911094332627281621692298007016107685857047875013191570880449506552114928597276212312886365449400170145114961526444607711659224684082278387003199113129778371988568221162920570035594367232561032396895060550276442341140838743805806156287254691240809323746283492200027770042724003895926742851055497519752083374394079983181913143992104866045190316181768861946198744293934371625745759223164012092791654961145159328395239460126835585100796023998971465495134690623479667958547067787273445330490681321005738815831725675674847996771254449254252038934757375479789381138553778363593826699793754110404030884840433335455286707851065755700339293872482343257595420425883959557045377356275053507624052930578040245314049737323793310318064218887876271701794812663710406906075652917046000790571338073154496582210298970427995269625975460572007372768102812461575243721581210083800297923169631517392697177712765988244128863655828466377899462447003891211798147891962504546918193930758216390833331608902210744268937303556191191659715426795497766649027370138692086784588611682165779803285951497161628161483351171559772445123394513555857698335243199623369563857260315205910216692382617606948008360950174525613660568845628533880617584481568661475497752581994812040114600440052625502940925330258870254008008334379061456937633381719101055098941957836315006286958449139334942990887607177388673996615797308366514239789380887424540)
+
+noncomputable def m2_r62 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441272929935862392856402296134829815310299858122015846845897268210404417426662583073524745435290145688741640299934574758822712922027869263720695848975391855756749634639539511876499312719602956842722698614508640102820126499656565629450440799656935920455159764134059213931605480044826486304592790617489489177827468189582328055965718065084867248854331282911695831910721433721629620939762637492973292802026139617136514764778214783224426049304219424482419810663705810891377905275364600332950715577500882240021374590657796344971858846187246563886493412185210904167978854122820376710279972483683923292037409665293624146888783423006185693114532117206555171461508126020500197545704141417108410545887276744499280587860921962594667447580150871887301387410749365408001489445614198913894973027027393375612961315127245079263492278978298115546176532013487613069920299947585713281791163712490273412350239067548650599095062848398484042365606321103504090483030541326870938173172385080181396642332397911320091497322487414960729467365434815489133399621197331964626943167600928718252472925890097867977211099189608679992218172520565548822539022914955683054034921662846132742185717670269811058786383554574383672986262641376897093220768348253084724908104930613162954791541558356314197599537935614735632256463763433638561245525938833152692017549808660681710083016030295445163344169141217320715407040022295708011203804424144727205929527711229797072272225653203431510981056493274822069088448613039838267428997673189596655199228705522472698058960605613218836747679685632346879121648222294900069332161330171576466339003050016939699467396005166120227998539885117424560510639320842101608)
+
+noncomputable def m2_r63 : Nat := (nat_lit 928872270521287040516322008100950767371507419858216783417676618410037201446655407037686873500444136097751706228878347787021777719553900270132937185672579207762024752101220096316445215780836250567344189640525448895651883121798896001749564551221827256529912254494835590480313090775990954032290056284843471929191307969610323426181237188634247867289721646565485580971976478994564171014997629208910819500831936124944149786306238042888259388229334810154776471119217596121050362295774516012645918872950312302219623377227617591045483897588358634690919579805558848573040142458984450530869918925856723296668244024942829633918482177895480041069433467345124870563320000596679727983764742207357259495124898445615444785581268918883648973570052887564248804231854315089064062714076517742808169197131028554372077566158648014170324680570055401593939571065552461079753068310378406795368894136236245050339640983188508319932319093783837974536608403250994603364149174858747581651519581107908592858139464230977303322714545695925693048362963055937021407655289637400845859002952183579073789581504447188121674437060849976066002485406833727117338563464410612862098439382116562643154159595809955724602857396697659228524679423949070969314653658614333361095367278991370358919248048719694451411010032827557139163459802115743999348175416408321475968834546647291638922189715637452545376059473882397160937897234536376932567124793594779168295052374721431478927606120446252461519058413942065892093876862932077339938137039228715917162626191551672594501074954175762630876360732839574407873658437497583277717267100389078566432443003140736156189385523731536315830396219831855115988538096358316772385540165677106788061569760877568765901086397394691570744563450557321382240614271234388679810198796663431128191077475392982420044156008741291717951941372296923418827840662126235965157437091225035088185377549313008958487701308821596288612097965964203999739813199883593321693765670056390922937663748909214104093923909073357984644065972477169864310506172425719176946106008755316356065102468031604961106703889567457592248363105860785417108972035474429226845329434398823133583630823590218914240287280859373529417265428936537098049292400671883579775985816404767230514197898403322593187026186256099652130673523575766150482516206907774603258110272199655109213960870348947096891991517243783237648430179287040062)
+
+noncomputable def m2_r64 : Nat := (nat_lit 928872914356920599761582155184025923451004760760384597377868790986759471263372835165472012177159763716941495784635881563983511508260698863508645686991947283649138098845644647661044053772391759110252943941082474711735407919406592796843169625208141070279762682240188797092550402659523995606935401947063188727225640366319517254690542851236842250655956107558430571938137037117483188999877172862736006059670058018480790170253112200699411552683494854216088914880901665298076303596791192857101455637678101168442095116120127071344839687291372826098791348176434428780191267783044011542933511053654393219722672457936937163472370046438806381271998376602008052978658462015399081001792731890461306954684103517319836110313983226694672171571023081406177858014206562103821172025279262705174392732161357398868321818798797786934732832160537860423336895568524470289626105831274421051560891741739098621583187398533846468676864531103676905910131205006134145545408852836175720526293522679280964542519404131614674038259811217487673806118806499256549189084337530977648738088356139237828455444760178332939181895369410941779816712283700020516896464264041276548517748805830372284865266522732808019598793633606015210030993809257553880317721855152341182168366166891343822253481746432564666521259019095901823362205143322815791750559555472065831797200353313341629139303982470949757821389186496316700360448946456422725758206121660887715799877921216843455587310925519359053046668731053202895354661726749492347144658236197435498257320751483913505936025900407112024735510024963396121523005742903016467097448448674217678778737332998189272107321915254418354755226967328743072629132370818067518166239480507233936455211637425881279321890802825480087599155077152023449657194464841431149633095231051019780446257396184337646258999784083030843748348783022352165915136817434688486038847514474770492963527396982495104207133276663991644854673731446876928983697504783003761775630348888217862818220880707271869285655270885300253573505660736749630715229978162236068943358470048856660781509675379508950251196736084056352955205401999445390995991007634825524974526253185255300085067661187370534849962194318457943750606597052284914050869155724298350754810325697743493110661652390153662126802951361065055073977664329879062552397320829281814065112417313786028070783047466034996611643564314748704624406794401901214)
+
+noncomputable def m2_r65 : Nat := (nat_lit 928872586275410317808253420518443681983665640229030088966247805599793323530613329719429395947137694890046838607306893577284382342711739027947830980034802469521403986954984613924665752785935887014153921618470090218098253678911462798715074631595215857518077660948279492511849459377962282985254211172336012096027657463737620620661924228303445596311995758065664855121787666777221870232169387216363474933275518865164698277717161015744728258678654559613570131084030313816794173677852585585473241360458636083473995092752523794398636279439710647209750114621116772294312681493270724311910991232173641025075985171482532121234662736435309372903448768567640698948576250725785860751091275601960580830228836594295509013679021419295716265756486699712341096790515694905103668351306890649380875422971333449064704630633057527583297932885781350013626166090372113079753265291008740236899489180305615410991087488715595585549921201031793920863937203193878364495293658428039015107363121164768577602806679484097014360632357714293057057849229969148858780132748869528668205065889130073607281536523595029431265803490783561512251700199230058318684585380811391741894058464420747164713277840556418756808092073680411221091404167356592190522980817155988934046408370438397104910151211584860333124161716493109168896340815252707486961406760308570759830899332314471325406707279436117730534705809222366790784874957640625827136561669967966234762891572973031112282063165729049679802096716645982162857755876883910055628689365752107034874960066510952259892919185245015115276206504272196124988405940747654897440807306001243824535717799709673977561445422583747392932195665160881410926054336491080720006073487569882831056526693824630119844252370929285584304676220244989670005550855274578955085653290071614633523892703028845313716490693955795767138514415357233008723326475051182017337252399971717280400594231016836491527125272841150568107657669667306055452472193909898247728228642229129387684613758636817314768712474466743609973031998584024751151664340117384992521512315167326498780570078957125954676777057459011997990627255628845549954508671729262779138427285204382222624345474792483830935572077887189949844512553001665895242292362152516469134615133543936773669110005480759497091706327510822941286648915029797648305683055811743448347675819653644563415259974304535012346593741544315648466171100804439196)
+
+noncomputable def m2_r66 : Nat := (nat_lit 928872508850769130636670238569078996025763169146005468683193387706504538636438480855820895504802587508811681439197933042539490508255443787161947466153749568689611912720646487999039321487810908642888626076279423488692314599709462976660060679984967509138775802032429087880919329461927055087460194948314994161182472695222119482319822012811891286225604404346228860951360136080110739426486015063074331314298783188643025789903404904849965947769840591953535670949194051127223739062793189322447264179240104518931864642547862088349678614033139615132101446224367663800565906947582014533206761086363257352564066082189446913083052143840781055319542303282682173646394900378975849369306859719595543791413210539979570078065110852991992071780352317401350370489312377203625204421791115581471209359463128505158570191335634387714726382739737316631615011006839253672339755729317678527657812579449621138219731405383628095918502695433173664983032749851487516912372822114785947846379029548029349902154669862738242893957761326647863161439930280485486435502307040645296435618124672606987541824603475353379794080399827424263349746314413944439305726135660086288638880620587211912736365095055461027622420753370300373173550339784825810081604428282833756757439980345246995834304232683230932118146727164504710701696813211458965564889038220723551739643301824083499066383166686968562784629412830272736722990114411507615473430953751972116049319324327680054021962326589122103176544933596768997124345353270352833022415197136283468694903025729820346165777573870208042637134350260931648467916451965411114741956619439520848658467167559163257127768742312734158800311940035571613733261918107118786399077599711091256943990964048707037983692339406872749652161216597101716550384437734273012981421965403598263501615402429500717016132377823764497178361935768744685751376590188219252002759789003015512303365447910507115549554606045665767120142127696793323647049287158529744033946836340019992812394350617495260483449096863584661904037127595533808411340703029926391213515865097550423187735952165858045232901793167988489513867164223975907243779168535455214741304379198048559784415955142776381788110739852398524776741528005321737786523508334597265013563528666835944321011411227227442321365642131982222993646533773491104612847874727334235846246082291855870689565722139839291030562536141466919431255264965177280)
+
+noncomputable def m2_r67 : Nat := (nat_lit 928873952885208255621756567825757552732652783756406307014465710049528073656045062778988200258431620576296566457818718119925940022935047091508334112488328647368297190368001547611442019506279357962627131398477417658035281167359822252749061305960675543922160387527380785504120696669914200223739370187385089784513482734378208098373196388868264472886330446239105598946308442857081079935493365740152383627468138085482596662348518313609938637969863406904336297584104028703428188278755499763826678537040473486316222783986239840675085758511960852308133164817764237419289503412546766132920632004027552569390876353970360343726555091862531459249580246148760111813363398614877421126011206128662781697200307073142655556927469954549791623397004702622565173626725962971433850970070621526278434919700328321361413381525041277789101537135402682278812698395886775715210712316985271818006456752951754574072830746307574281705585964058526606525274746142335680831283561475800522097805159555257279738612960020273061984164636729378783716020159768857177560489304961166373031464155520143430271207955830110365424489590513874190224719520579975487085088297478691845967634235963826235606904626499485860422152996910055713173315285433966968382479108001356096908489516615334535842011869390077403147868748934499939800296422183434327940867600785418723913443171304196215405672396410576205402601073315536000839784268459665037990457669618777180722973813921715769694519961479404337962424579666424981137437648700747954640609774691730026901515720950014844192125792045742150546143850269808672585875414001835515202997193614628198075394435395613287854510321331124275365060886991476548663174478207725081381552690493540857802100217832762150934182612456047581253523325539692672858040385050566207712352579534480239306212192985360980419862489149826984434239980337640075510220248463509512510366741013838164560394330000543805273648562663323637713346229551649815512497811245316746483677186725943111613339958323504772486580252477079158628536027044226200752139747902724375116615119789771032993300400519787861834461557068846581098720512878742767576640159451966020948068461426328661234144897600570655649044956117148023113319034733044386514782528557912050403687389445795875348500924536883305714647133229894505798307958352732184653608847152896583247288325613455616737640968619576078558145465985987400502868373173907376)
+
+noncomputable def m2_r68 : Nat := (nat_lit 928872514690057711792068970168978890155429183148885083944675045779153542092614757576038619408369371261847105789590874599724001317605968971942877032348317892679190991114300359277115555079783555724547073090473960792094943969014161612220775456727129071387255620674184728672729774323562946585412355303052661666072783891183314122079587327555364785085898152949332249080950692362104805754379516222217469198244680560016457495796736897329640121129353754881745708230708223887419662000756586025678184441442712017621087159244319972694531325043928754699156011934197953827242916672256597317413718975387842649458442498438221474115459378089058332734526899854696037345350117893009751083665566125416569705486642834485225884196195579178347902199064499644162737921104280855891417351431947189273139353655837677562941854963933258078753712307367597021205203764316703595803667727629713869331097337968010748173842559299310015202722399618955055811786906142252510453345863927550998522785239446196516841249226805961229433515411278396949263509913722907946612606591508677375864090742731357925225272068737242186195688780040584585591395260707286544315388774852054412703471666236102376250368811638962647489604998823325403494911114523535055580891065446650035819941693791658597297018390181099114281336049776810217555915103568052182552481511683887948052118926025027698317063229552530542321279457728199911375972491613923511310850093965915858158804020447030714299205080579799567018110854317977293933858444562905958861600510742990913294786130529294225387992417267827919956734410600584417770599707500585374092512570615056202999950137947850072823452478300837236536292231685759526987162636585117688678624227785650799223586875549667348475925844362321833959214740547134339058889607398011999519842209630593089776746023576321809264694756726835513211115132933865384643997728607919528350230779817399319712373994816906088005182014316052223839015814334164271083780712994961362587461683132917008580008818164675416967825286331783444274819355219549257788206393091406234593666795398322313750238541558820085752469696371294278988661358343020878332513667673067539285009890177026064652792730530344862302802121536579838683645064079831532046576790825015114301769511392401231113571814335153910933907322964541864534986914748190676224332222678641168320016273030892104320607164941368430852498971075351637001064548912865074)
+
+noncomputable def m2_r69 : Nat := (nat_lit 928872625204000858844244964514649237017772892298475639550006960273602512558231546649761868858903538325404051188018639776509833467813379297523853978902518413059403822740135505198582972016112084118684275862372720374364311546483610472186129659516596745904441391583830098948020578230842815213914474808552330011708058068467067747868324786451912097274598637388046051831094893150135731207148014338449658380218276932520843219131305964338906771164252713514873046800769129861204311794796476491231098749088608538812714175137122733830640902979920242470568698551012468612378203643300985662317125048130824753976906939487111338659642856798958114213704391081957609565126304223002010066785188948064534896234993606972932746027334982056213945410007286148494454132885727031795575121053249023851332352229213363063902581424829839949188767093327090141787499346009351568963702537527850887661611806009504100418825815544014554599620009473188465810036989267165319018080515745886614922532373847671177779290499517706129982558390146319067190029574708638355960116610218011516775225778090882874086652853543584425042305334129529983017741512851920523802723239699558219386157773981419464058729831709154543672236396578386808866227548417298117999690819031727159568827356996288924260933102696105185904714551950090766659113416635533146417560899239850314470752221095357665980037209083243470548140937217265650623048858080234377002727048286053558807655627465495079075479178235812369733912562475247277975792804600949105302922431868171353615411154558320512887059215178986582557643441996466007063449141286212745151670147417811574833141439871484353911004881881627139290705343805137156669178814054336061140224840968578115448055334976466226464584532832934950811475028394741761575880062579996123079163885704251670512809989520047904211071479482826285385484930367148564128590405265230189073235082993521502056979048626477623749667966414135138201452072894405307926370762250194837903886156574753727057579883798531441401080851786830075695398308259747637442647100108617708789444063887930263423908447222479679231014176988207848329421551796466531335751770321990506082071506683599610152711096177535562500410029111236077314243908010690977490194428476058579660778498087126526232673599481258064972110469574060162386328228103058416534037608195835852602121725540609298119360029308322416438500841287661826507114903664341756)
+
+noncomputable def m2_r70 : Nat := (nat_lit 928872523124585662349867138034792537995705324508440167541323103597792546746993433854290512761051165283425283518116098307142931037892235276379027591088178602328032399287043231475587188752083907012970410916250099582887693601433848238658740337956003369832348341417895917319192400249665161435328984814894183168125920411593501661253004390032693973576142596228734271389216047384046561621745915985893447460713017310755551912319942382241849059261618164332523981428102288393677605041797215738716118045715083756405466538814099993133194714495930019720934102423660628493649611405438262281598624145426774538027728348943397389755831602733669563613856633922744200967378930065901920814512372046754763928788332407229872965114063661792058617602550435002983024713831127182123931146583332536131941081434279404799296631487987515665932861360628527841093146572887868188088233450856869303909788877171042905927115404035182101174130347208548315831085873123265027453935912506638135077716152445145856580069875397658518336435441211341014096791275168401554166178566535732848551813361473292752397693910528424404323293462286604372262563255432293034495071990715904126819449139631414239198777978301260368386418208273322883180621793837136577074940665036256531498326278723605626456597498780215975546488726055809098677620876712844373070283361997863494222217970080687687838343003746082162725516969174075732738056673329830489899513236879197980578553336713319242387388295463369813203784362379707223196078003917694899046697557575931139804126173607317585257199906403157926397087529948099574106927453267900674855179815495793567771540194009238927649829097171034952284573204376659525284661541573394965344173889212242789175670937566729837066369428131629158684679341263397797948541300995499377152424521077464128160589676443806395765183278822651762050074480876007669922966077832204956674954543301993366094712778887311137688856005392870012452413612941117744778317948353455638393244279127134163389558458802481005078982567337988776310662953345180322515289525167692276444537230733889392707600740917647924417752501814844806712853509282142813138832732011827345991984708463907743492922713982048754711097800327471649935108048596661922331560658153398680320756508710460272774144960740964977821292036024570044276566932764513002433561148311449528053608666533592549006071356368178745397438686243019254326549942865234418)
+
+noncomputable def m2_r71 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345281160282801464787652474923578828294147888231683509293615660999733429442091206446583309338253810908155751638135484722751123412586966907872808824774775382249763511376769282778276560693474424103575810667509472995703383606092011878391375585270502820146391638876298027826606736532960035672537765291450446439348083146587817674736637987035599312879103721997779644415396686244592170787245510275792035387176215806622535296819490322016244671092433625990649350390618826693410793486939721973639623781487478905757185589275740977513608678139101028323972605673206022185629704548149526305230543033060497943546842643783644066362694031583115373234142971683421301529437929340260142510890332799977399063427222137084084284372147363664540068677728581850923262744915260878085807715102414432620488726645368679706044032663476701352277128887483538507609945341612711278095362040750008076432109304555772345919938799432846533816518614299283339810343563592189725471220357046105467885075270316864226068190217862186095173660218448667452743890269984775515169961100923631930982653067472815172411271995170917370890225418363663066928077447488371156722335967477214891909606447586193388975216544)
+
+noncomputable def m2_r72 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275930549825268442577918599506847796393356167106077436433752803185213415508120265544052176932920005995349193326330698040298368925958155739623358474008690295764748143793043091865960642501180961082364341188385919521641824713390387240423081316455407569843565882183178284711555136628259003260365558177987369850025232557594341209846395744033990523385316283977253145255559604385765588363278872077196619227391430724505580960044829763813789383430958537566418380774386517870987818837756761698939891065594756910690508960808123561483759971072611373544023383869647375601858051611252592982877461727641233318245472784904111477651995160027836203567187580288832471968591326574716711097366249405848339170202652618643670580260345972838958217014926279031582213213440965030186429892068555514612576422754378617146928272788639946358126974164307483579193656470394747998621731685874633793793431049923740281953625200158455606554762621307316349006679596523588990482471795457743355866706276221211737767240495716098278258645610018554514427242473493657466278710870367645192494224994686991580231990607419514739881875170688108149643739877675618337552747656726898658643015964295302013576538952691047748400837226308186088231177644527382044225234848747650490029302277219143173173004170061351436029984798618641018609876679154677234737686670536531575054013645765516031184850010759956446298731837097287124099160930950706241305924762323777547667447140000741631064561599502320209711196052319147330049605043184627838519001908766799989985406091754034912897666892741915002195746512918886710706308788791063788049723064310959898882668135660181494926528155971066407219909582877858919037955811123396930501639808502395479160714147578791014094823442883129087107819030793997199111942774358653215688813595507738248152671458032876160740100987486402616993582533185997662462845908648479290572870697841906625181015054253368482251057964709052781796953219427005432257801725989884007913428606955979677103705965498522805532004105918848473519326786716806677121451554166708332317762384249026911930106688794384745408)
+
+noncomputable def m2_r73 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327863111321267747607639969891921258402692776205602270667313414691697418663689063529199896859092526267545753262694122181002046188478761328113911076924191696170870064220179462924603500052131433675320287695643601829841143547773352843749615355171264532246182081717226174193752870055755194700727356148640192932016694138461033562820080271487540475497287993719740271130301975163307531203043177088871846556180633017119646740460210675667545820376930518637671926352621251297996687913505124714762476751113832590124615272775621507508096140353584465291446800339232005364093214870744757874550831796889324328496718568718600853220476536670570574131886502845962259639682259885592759901276790975978289547310457929353006884962704462056998859607009317659543876340299829977265771098469151730643383561978916249205669247273448986739669468369195682547545648724718419784056605251539566589372530782865616273122123362524647953790544152499353165978549363750396958853529622886342087383184816628605853564920798464655283307281392258811455522542411224913922050205613328772355901284446799618883278091428199035536586077154244945106387981992964975549303061726740289931332867496946128809534886048257900839976569551109106725350944115209782507947853308786164152722220400302990431116662847049773755675099795299917727570260180300446175584481279456267195092176372715213295758527416378662141792026733985529919046346802519344122745384342452549042060359388280514016521057457264914069778253474488158629839084499420550176210476352777991325614095003763142216772051420134673768739002252826211792857379856510039612905502346881778060873685256059198942476892638045818644062783739928425689363268146967687728045660338032385155280423045701765870883713594723619273160816283459731009311805763823869668548172149855773848836197797737843740948964184452198603528443872424095054686623734098675044263508312722671431980258544085670238343614688611000198932092535201797841479990105249784817432598148786569908191900438651327541865335369319728046729641959532775131721859526230060866291072461727507250688763004484935099612346317718571985875866768523525261795234596898990369309634722386276440579028606821140614969422587714785074637927060371449597673606669655258374621537099782124734335905707318669328359668182)
+
+noncomputable def m2_r74 : Nat := (nat_lit 928870308736593719752548143752531923727047476193691343738199175506956530406727591520092337302503618667890062735761325974778085467173220556120751580332120389899707634900405390874044510854353712361368291362140403282071158275351261072901424016430226305584655663855358030925904327054024954809262998436529919583203839132530634720034045322646959020951783620741005705376482769994449872229235090273288978584756580672232902946002931302370156333604308697578599955093754735466385129580824316421205173590642352502003424832608838466295669489220733678365415893704483642215874475854879583301708958220959848518598816968779910649399771393269299787813417755845504781552077940434650301862284538793691224555642809837218064945020901884153104341922596935484005349462080567635419108507101682422830772757976817910938477703085334969780186769634000450429339884359198395121300934949377993386676579964812021557116900722867343430750930832712539580158645114166222907151318084909684692973634680433695328071545854919244318273632147782775016432339736139661565886749997710979174579527730603470502140121863940412812200671909320015781264793977780883220251909724887631623658912858123789996667305020670843474888861405169815373696094598943458482479004295403859630905921754250652148368188127846873955125901605310403795843784407380858611894933556752375399210642936297968929298831039731049780686178005844601889281430206487198627161525594140053625061967603594602620260448071377684225571382470654386315959752792235484715363996334891760130338868051119828712094560897176807232413770032505715161038457891375768900292006954707946937986881334714539972491242142538727494833138349977949086552774532156890541416629629988713126989498254760400754955395976777993718351127479148992968804663880099577351717331575109579286735162385090325973606636891332976921988552545120030115007636823684108939675116620414436335518523795761310563823520265163671292254382216102582103175725337502751373377700551881783703837820984195506865374274906860251759246959619902438024218312394528847044915221633087916509098557650908242186255662843877028585407941805736079956338964919265786196605935902919523360576229963365834278029105271182869352214358561487489401401343775378793389018865088891911249536743165897637075809708396807228036065507960259376725197828203222101227576565313852830793096151679865834011369801399912984944566153318822483176)
+
+noncomputable def m2_r75 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420199749942322822455099149917704461290295580147776103593915977809540109974701348121555914498865705743662738485307516353203724407185785833648568390012185572752569008940220751347131331492153913480886245985347034791879043568529227687436356354015484226606487298627617107784612990674584533741509999621455305047054523621201626479602238726534859586612503771415730204170310860574114714724828125514881366333985401155262618477298808362495872395079709897957052430072217424633253493372152352811357875974691366322903164671009046557751778669705762653718985476726841884282993237272658483762708782944764510902945089359425284910988396414859318032462761273303584624797004681201175262887811645671869982385698558616414572552823643265346175904393874777070573360920529856732153916160060360961623582269915337282865369689278850828096434316239709452227899612366505233480411245944207065643965331380702391956596643796022447838038672818384125271272020674658659479544629591598234875087323499205091529506178317585850434913342344767648747121440493240945632926793654531921316460612904628348325957529733140455700149329764758712905406854283861493350188853470850955389253838036602851041425318193367267290009076478542327185075812244985790499039993445201591667880375135577132454095134024512916121694792110542983784515794384013608062742355006332860180631244863997079678734323535742805797136714668288635376072998509761739516567397120744610881854081562175492659662306812791740852493390132511298173076559901224547942439320458629044219619034879619463105245020032348268593933591442796673104467859144288315110355470138273543912568796745792574270776317349183051213691709930740977423889481631602512617717289818308464898504)
+
+noncomputable def m2_r76 : Nat := (nat_lit 928872485061074911114675406129747549128160471571355321646918900322321982676772347233564049457358550099327571276868379037052029325647423331834990056354632836150784703724914266736186814316237648259537972559292480214448366939621434341631007877548596124978082756639347233665897001653332309835368087247435795166058426424467713387504457890859810961322131950601274646128139013397394442166305310776209251130870218313987082834613270978200689129839112704914406396629062059172064902421301288854793326279940086058019204794883608445190941465153048922749304689383350149286454178614134983116639308262293938450951497351409216692456184588826276059104597820456947626023393891618364891072181347609979949991623119867097025948815990206928149713745866573555722617106307170198963053806824808022159611989895291110310335025904815918939288070659364202830969365055000947953632174945125560037947929651546253375852093843932261367089396655769713984308476986936138730430103798443844356105412097564787923835122691767107609247091381244736167812356499674504053242820810749018558124239906127216948038913252213161698782517647101050243454875996178518172071459285783654336754071157733541093451547750574866283256983582872276043800306030913885824947029376088251520657175848370945098402046121839683239126450887500551938827116770619893822916032666366968791933425061621802836351986764616624889635103042905286401401829976684456128969546430176301816939298596527626146311793053177330393218180823584258933441757940174117747478467408285026966137075596592143682817290685666318198546538362061920461420454465235130596204348801095429856614025651845809480252227481644996559816743552261923595239247192836792240697970538067951548607157763297469375995517472248673693157493243980086488681731539840532644644756662081200131849587816176188086298887773581987132831042232387069583102251022670087139743954572285571498690094498798319885855047045703430904250405084861501219929509009549512225392525758439731359994674316659715690433831467987711390604770421519229974117005024674739539229883870250530940995612253156596273718087288672959808881811609168863970292534345152718085052795343463999228181118472197324698341484666458911464728655382187301539680366109287113160822750284176281097893673954306693577624827330960735524154085014196635703930151291513557720721612993340407482902773438116749434739944313140025460020817228780798264)
+
+noncomputable def m2_r77 : Nat := (nat_lit 928874819046347793672568421767159554585463339027501546594942952614316574566864482786140716069538562937147715211760035132662497681336143174323771048054711433780356760580943710258644417584182998221582015490470962724409684121074707233007795736049434236433090175046375478398004784885608904498139206911447606376853475179596448906561996518818659818100225279341395966919572420603330618269784238443666675381504304314608095629833979280619588479127355336420900723447978437199294633271092385546652583105270194905837261274142314122994961897500168161222518912443267342991917412318709116002482480703396323155389310436343486357494657681538772291616910622094324378048118297429765933240168542876512060374209197841474721055579301570797049616494267915874842035871293151769496447209243328207168714049243674867895148318111310933631695281534927406073899542007480410783362402826903891190590670948635987329052153527746277810591891096146849950260070349124726939552977508021492206131282934704403217236276999412711636755192680042848154499473346455971847902574510281892177996515907633479578565492634594330652128373403272361335615022754721889742491539965183714240805393957002709991485743652778240405617122325841360133206484325329097454494037661404700331900643377112115929742411551436453059488176798084612057336133408604710256712314100304654286493061899528519437071876436449892980241767192508090076547478188866476185688766034287815672958384831326854237272140173132704502277106828316831403696773455372533480053755776654224306498798082801185457511620329539211534292290104932595525364478655069870821397697988592570466618133004680797152073048419305717127523005585074512417542253236567027844859569529066524038805853470867802112589441165323645780860732025724487644963675116380969740950346150323657779124900020444691562775753279669969927883960046830776201652889609984766872853521923830403130222559497315443914280795997521067456171645056443697020744921844991528425198546710558598197515457317754402381148104464429041533550082466607554406973040162052076781158800347384522550710083315797910077560686074386673615422831331891212568354014267977147483167462885857787232416841948302431345994121108851157266839432608033201712028226628730734486486147885652099394681425395827001482768181597734113972017781961677607518729128843774926386069781451778963056102310900203650676763588450442738423592552430706407410)
+
+noncomputable def m2_r78 : Nat := (nat_lit 928872402013415090237893445600029041208057009771927830918038245192972617325962521822282979762597235794733082786518617894379187148588810491587816773312353958512223234585330328066586709748037645858155720528986215204155016155414876648574925146461068904711575424351500513373085187973678526375951282217366609729316154955586481318386376621217209041489208466210999528754627337848395107280779045337302889099399825534522566263469935283826699506610333282165352715129937477724590822557264233507897926488219513784756976292405813374387635127919433633213032097550299908097062630967215687941610298147894434721865384371277452549433551143362719182159154346109627740111073069075323044824589462583882611923926278172857410186613845196441590895695605167887778347906704988946511022970866302874741995867494924876984124716201107903265732028840899043759575691832071499168928120012293768514569612797319421265548900829589221570648824011062950144645901682214028174239558884845015002917945185188338521231948686556837048860335826489152333334863253020148518811044599563473821214763418960513840748183097918069384483900829100587338313693353083922329103630897638699647944687493033318690848700571036760149815913237154508478959176763511128094481228145425434828430404346700429483717814607641198533293111010419310868479655717213381721900483038086597463860994844543210785933115823939450143388392811318287052987032152856512662980511765403437639770809379223498545772760150711398878167091375664272940337408642491189271885910469248799174927869008279533601625509765639028169044599552888252195381375522090246271423363107631337649853588020651487852127948425636174903037247235239860044037030090815042937260336178088307106930745421201390091107960313154187564611641608049983793098720696238855080971531703453051670882034068656352653073548298177647691249150774269308801964258506780760596644970276742078995428859708403607456483915692444673409819060687788041811061965576120243320851805994622936299887232987470339650556104117798921862964720919628906530466606999753803403449882850150263052901252569153643519548408369579353107524453772154828019707746291935234700814655745466531045492253743798990467777545105841607038756398660095173664646920333427565566540725781523611666506683229000682475490211329283067448765830310730223090954873919370791753167487492138419399494604759178300375476363551463122776441865222766998444)
+
+noncomputable def m2_r79 : Nat := (nat_lit 928872645100836024262640642557807063930968670111022230209129645667464034954666563362177716769532511360018059998580287831443535609284713102235204525376570958585566687572249909703937494502974321946264297094908866105587829982557733959622108647382092394564088084745283303884456923925160028064988429745771681880221360662511712031345689394959944436114533682955294448736647656955651056550261024193559805573169465243479403951262302653571019095374121809587472053756855392674983551656899218674712590969143370294341602432083534693033930239905536392138758642689415488697322395630008323241536678905794553952598511329762293560178964733974546980110652420557754307045655835750645671900201703968980348042062509473823845984443577046747015316517377208850320750095402640064558058839248226312681697507063737254695843118114571591463367209390465630229592173535342157251206338977684717557798072678429314911414530472751856041274493144998052161777228904642706811544573217044269134161382845357019916512561911104209606658979504677200596159316348494410232161787771598130137328180520826254812941339202225671332510178634506402108324135082359233031665256471292708122724064043317002201602757103995070037499332779516233156783765982272762823947489947015910875488754498211955044100963801233469672948389195040382775945592677286201635909498624832390330245948477637554756366821296167474503503747607745205682612763679761815334036426066059773046308221951214154471933601650061524306756024437616325785726751182387004933322415314225106668361477346410630577058784463830593481466368016377618887810757122760141939200886402545300697722566814744291299928732324986690159959451313144823561971377368462881246014305824591190634310058002337839559933752790529595306167300185941524842972946667425462322887844840264179969253764802516881925701807245845611298642504823574291019637446504239994422024616428450729893440173824868003475838924295424164438168094846416615200908199676806402216297290855013197114124842122277385196403273405979334761079259390357962651634779484469282119417413769035934232512803935861059232144877951232467528851755375608068389629438380072305478852336184659261774663898851469843204894035663391342506089819795919429535165623202947281746836634712364863922302308893913211221424695145374866711212144092513489434452799009316759407036955065418729874762291095063999992896915394268116222704115467929265400)
+
+noncomputable def m2_r80 : Nat := (nat_lit 928860751118806053066024233429837644070461495723491681607897529146540056766975671045348218081939967546742806784242981992709516859468033679132603540494846768568259953306164720513226513256124514978498517026792200295654111264977204630591191232630871647584815952088358967746788819631500910708360008128566053439384189795003904408636247819274305660950976267644353425659880821682326697436371001391087830624094248041355996772280208382178673802208631528057738684870336250353444214569374845214586225974701274987871715987901296629712205465409188811309597749082480463178553390457096195332595448251743669323144171738066017336445359593543988478658463429206654768756258700766592934123251749742939652145218003663555280023691952423616715377041737721390060498691686618436834750201838429293888404905079581665381110977933409420236163707647978585248033692113254451690335792901594637371593512073762538329966992973881704007017102412919475226759734643432084783658205342271024459414714412628074368766395837225355540555937912132031661433247761050847364451221096827515433623723221533728091486788950982913770783145376468216947559660087485373814090980493610631282899752255891018083540393980578172556964669586244703058360938229574902416551281608335289424973196539175262849644983559956569888286902846887823128247273717570056105541161745495470760601022634167294294296676152885883159708154130482797776129421417197549291586623244572490286872559733127097188803148659448489722529346834545228147492593718655499593136169655101737947767196668571151276466961704136300036978110791911822340368286222201295666342628239387227749634549231127596063952075310297818340203103173033208507486924032453067759904623015409875394777338980596835099822257022082474626295901371014889954670543824629466809330732243252055265619615307376843496341843771293055175466558346295404947781519576463773810254247021923677222632349323046945335218330039867882079022374117531101029998952757746544562969228428670603766891976923674208019212125530097396437424528570725850371817630045481380550443941899610808928380790704170794410976380962804508694103245396339357711751137762575411056729124741406239570433300318348086488350786236437461917332339731923969909374070686085310794344314377852481635718952128345102791465230027071334926048068114751825247861780164982840705347238640071166593453299348497598993821849467398466027764401736523563658)
+
+noncomputable def m2_r81 : Nat := (nat_lit 928872672783389297888234629401053245291820547630937651948781534712428653491048934900557696496784401717308383623390125420243761315393954358689510195217399734422042984849325317161598466035403709988364933555111439506627741466217139217002501497752715888991804293558774282376515946946731040942386214237821916763908436513438404628267385433897573318796487014584266002813161953723449219189244530491638572716133537881368403196175222146409790956250057219675374853299463469152830392378557958739329264689710442943933486213727979979235546189686780713445113831184960072536406851068813142398906827995201710912068315881734079663861948210112966671183062273708379994194638358988553696469590849593368833986774903914388617374289984018200230830476085623151461070792256334316452310426953749971048338840955585693038748337069140598019571109239500196843288444664383388149542775857296364866751729389872204429723887911706171852401062649544489545083474150031622397255711874524886280948326993406843141466060934082511310811082211979225075400396393741009914080485151754633692406597759864501617350619102673291296294811348440263502252174615156550033300744479373001154850089183838328845607125023671630389962500767768551350365423664825668252282307967926635745335181008603028538976195234620299637932582427171531444853279817730179893638378755761064677209222946270952840205585801531704838876947122106608366634897940280177698772233908507350163332678147225247084517959926026424392323677425477247247143162266600872077086892436630756875984373424317542577571290924881154646270261023876854894852405764669091636841634723948982971360891359737948412436122880020396895397845004369830053729371243232193673457231432326358811407154110737986480794231584447040235407538197525635375362981618342047713043021390994097148584335296832768317559630462427617287301625435906366330134711778891843458028850948190840865406080738706506303026384721397435154278219066274714351372250986748992207235072913327251235549763215397816225978615805715326837740967148683401991165591896780670397309467620592729906033522018289635202008470085385757598788174280124832630139294982697750963000145790824541225393812542355115698111265989284085055379747938846142953628640573890011315089503732519173048935017631234050351642666112161122576225909586700582794499860981054334356171110630743536744713419041672975149232843705504637545587140717034082340)
+
+noncomputable def m2_r82 : Nat := (nat_lit 928873020545464797809759089102414916731201551561950755666441830755635723699790568994088309149541187852413974156356842458326919022108468619976081108811309571981243014659455215790271519905634352730022255842193700310460594295175701850916139671996066559604562043170268732985229192816179713699273002920963288543415118811940542386256350277594721204085953942810953909540510344579584989305387727565205580186487854470784714592329836276434501143688274671015006224370726584599027639169905821544469567078796787553878198735094947855043812645721677724538189724315852584694340145250455813008880591281225304496304410200256406782230372590881550705719074183477792494706946115189474012305103038440192032591677960720660543240105769239009944315130219134213840643081409102049516924301980285994759650918520512756300155421259444947506736101902056547145919270891330551551251070695798767876592520464125145544980422147665317659713610665016886443720319623485435951227290060826647087135942738599343232962354998178101129222110776774213996514257547726591405496942162288393510305804729536724389264588898539539252835306251475400192459097530764078323656646885885646932047633925859091721564597826231280915448183251842972256583754382920808882944981342373631291612205913880464889326636586800613845866268820865315035632782809758783230386568744114746929207361403366518883094893675163696256280128689980081330909479770328318269735152713529039424067680606834170415889174001968746936746584281202516102369397770918450678733190436535363828690432175799677679959548696884020120282859969834228701901816279859574653105594668412458796312812724703567509392012951223820852969098398161228865010439222693077956890975726391596618881591910337158941025770242941566998798399908524058807177849714031695269754066412001556439019248834603945939428498284384060193168330724593738003561700856406446800124892353359798817634762279562548805033535753542645203367292589468740490760799482215731384622421729140132980295106800540883980697364460886577869777030836858702539512130074829966383584593362064183577241177261523607465516195376481571589525101351226916433578867675311394570044038465257966123733321470117273921680706609849928681993386736375186291341305696564976812563553674152441539183183561140964180612385936481098966213795511649905691750813287084389759865365035473609236087846267979146864038062406314271873635055507590873124)
+
+noncomputable def m2_r83 : Nat := (nat_lit 928872799085038608805007194367173399683063104213309653128007847157056304548463582620040968725605454309581746624633531644488647315127316614956487140191565974533421456763556277358552944598441716384068497332687511080331362734862183022689273096406708589702306982453691680176995646398988303591269889169108619538788014253888722741461892186746061117245305854500358017573733543114396162338483602010813289924219079669847522984467312951807339270168944227765511856605939610208057552655382150820582708419368907003997660605224120324793330927340311547677579092629604113464772978265053539361317075414664233285533120194875892685224911232701538277219229747930399785964164105471047085776918381336929689315373242260411144370349907073341883912242193475797225301440657642000642938048817041858807884840093657459665941568371057462273875155507679251196623595693030754306204272160738788658420343926163658450705739520188388947000617232139314008698169366234253641560203498350836840566118021799206111141636965885721897750847198475689223871462159897398651597168279126534802975864153165394044831393352207191265464108164189008861729740363034194714030941199296788009298324125216416342938037219381112178682650270813184934794251071755760721970570684719613569883629562533756978907551415121771932833722144050115826077746519551340814185818000656599015850520864044684901563563058268811513918285045611610123999402236916812761797930449689466736322311881614121765800990704689340936043204606707824349483729066918324037874791579092536092015070536112237377309767221666405897408319434668990686254602154644245815619506326873933710629746456436111571106711991429443354636629760253720951820297280957024983453842954461579649310378285643809423319270542475539446800746323050965199686514795207412818577947840886688986241453618070783663921986632541280885810839184865189698494914689273228829938162684988643783858914245454109321573462764367267480630581403101590629635827884553490552942810933951138481626610066712009262822071555913707744468174386525229368397622712059002599269919884573198715718999853951596839384418221392265955936452201827507870336873216974034902160223651399059064882162075643885950443986270268031112610524879092821470244038703809396499031434609160757102361493827626984936765772445034076361631313330597772642738719758023697930056203230076476167670281859899097745359683360479999872805620496841308360)
+
+noncomputable def m2_r84 : Nat := (nat_lit 928873832206577578410182781420754357617835983974377006665550252295525670058047161607319047970697426344834136086645785667406577657882735325996173099947124941932645828501845842696214541606806794445707378437503703403473360084757459342945176319203681704903599471892025901287193063047522919153882478926090565070621444769086096253468672217184139469294522081493411709890377408976366965074260663328538009885857455178682923473856433095051358746717265149769378123388168499677313953908835854171586574609361502994635762298009958327859707975814212312838359338629778615923310182003034671203697748019871113622270443909341164734304247624630015751169180297268264866743285350097793062040456429877257990002489655405909509420345326086447759677400454410153272285058487251834594383764557880139768303159838066739814344378570081616889556897246787333339178575333383928442236291717932937063379246662065077228783074494874449721039669857824232443861806457162728894984812855127533942702946141009139387404668837176263418718198512587151243804256115267319894328509636361010550135932336236235439133721557884829921580699961588462212860346109632461382287176617538814291506434269511191309314814662682863051477957398687630301602270528458591025234097463231057943718555425918306440882049192349502016376853148467210041316980857297483908380833910638551837931281458333380820354787415054833373207112345982375115060079501666794188137624803425096315674197024510282125596746793798385811803104970903943312924765554889362146451207134276953764483290063991363740991500885906966754576809656090073045113529748046562782080696122734076139292597850411857896349045144742493537168834029562442712551752060192947097807510858610251906180869684429387093685247230911073555082321293653385887109781224961223077800779633043320163076244427100939983073657472644739497599317284264534583372984953505091158928088516981993580359863938070423238266998414970957952215118762087220571443205404535298366376039368063641388163810483800212623276213857829049028838325570526687724506815058775427654003552003239306353736524375580247251711099841194069092673504386069383233109604921821482940561483708181159264382381895655368195339448581636373678307067137546281747990791294449363352538709508579612908909366700449947197813434861044162062412746032760576508297215091750170960063439072335008592653704939998727955370264196162314880488438833645380028)
+
+noncomputable def m2_r85 : Nat := (nat_lit 928872513608707974541069205059339177471979853717022500837170941187997249862602986458914823330518972100990529281630225054208625321356407398980989541242519070925757617918780072820477088654901023797106910776882583659664329742841597211677445170872548371796717591117987523133266272327071949363873198878412640333845707536060667622730130958251470076106670137988917861407709072839525812875847353330322535453266543890082278058369325566032378436961317645063850778758734983583521510846285706949682868366882216348187319266811422317698344797694665927022047533502265204744688282717285021216881162295918281707051811356283267779053356315276213638425296397942106851760590519166905420872940694522122929719814416785231111531583221839997433475232290671769309424760046280010578094052897118644071407614270395759733413886869405129983771897622208348764296959800217794581096766359481475306687143364969456372348394513555965176200747444297689094677706377322656837661878586615701942678884968830870269024098072597737006939818857799739451237867132963315189455918468601626822884059729917901854570009154557622633030932781040803750242334954087238124720655159803519660908738216631110461833788586132661005290993948413434365840800116828399300907709828532221880493798872793322885550061824102506967520990499835577087015221066384173984699251372566610461123609944660222966217970320157709335733114811262050618062648971211288514583989040548413622027225919422872576526111406884463439981653053027598950297450751334881175813690522700852522634041217963922348529883417539148298586354479328326911489343807758735486142303762974841913200033166048740074828770165533805013056764078899354221364656434694225091138253472947899455454055574723620799628838135549764901215888485865186098362082837475829501920890081974909745551014581208605522269539590433229062887532953581078550116156809906090708215791024259256942240856042286196022674118537485818693115367479291304570239382097050804399051097367481928147628228893816074777353450191987043442244511503995055256132049540839813734386369416090845743730440681142761169363577766482682244992412458780926175000003080960074427783435171245911834250100358311082738605747254485934098692588248303568532709022340463150924294589039562794781933540171551162764874786248261356761632043763110606260438022514564815943089975061155707182421985377735225775240071750143456056348804449392652540)
+
+noncomputable def m2_r86 : Nat := (nat_lit 928872656130603344222838246690205676924002659297931800202585298402020724408399850327469047188842507910669518746672862648966368945273877079958078303795236950908791832099054995353481607408291410069241374861811054035902948418365244852445601616236766361740373353655086704485380413246079642996464837577569933552410328191411973102517236934151417894250111496363997554082714659084364690447511941426374556812612765205355555376038449096748174223731668159265304909833409349619214223170813951970577267788001262643502731396737181580891131625056427045080561848475073568479910293729563488332656540992252456736666979108415543849695590662726016799771427780385403801981996029444833081926069991061539068939108154536965890087484599492749407532595090549188591176658576572451686863823998996282547848831879289821264798675764676418634465463309544022367043663139271448953968402321525992995180893350573182792093961512972061199884704220633395101162879841039388063931181508713830035209484200010200650690435378254890328832161928999160389607061544722381762768646994794761633891269109879798587130190364284721453996873348152959592498764322187701025919274098630423755982739297525078013549390907929096056976786815405764989567757938226737560223950144801585405492878714169450827497624107977756764494778061352321948942508560475581530786725217073339728526431636322724250771385382582732649578127730461763498114841145350662621839265690166029246532176975079475007813355301474181032576307616555455663207517005804822464642795974512780908567826799572319141884691336869815769359110748165672634595178076608493352395634026761885387300801132481523995768014163784937479255658771535677719820518002559196728470884257182175000552877508174257790019965452547159047583901571453139606014589079759185585162698663447948176197334828114004482561204465856329836552642596187442550483355406780558251807918404531014587753897387958135414594475223874477192918527826836252640781751927906498112376071495625819937010756266821915049794424593780577112728543853748541259057604224767615838313637118903135581779217182351394922734700912624642816995546122916685551848121593707590895488733123174130674464550056694696445414879834122007111764575058804156327090322321672049069847661275023643468034459782034070815825574148526699642327512074653754499321691775661038504909385818269460197539327067036032762492362749637525454729274222794764140)
+
+noncomputable def m2_r87 : Nat := (nat_lit 928872540642451405816063332833152659809329664255766533999187239273229581501051749724814082605116873927866826271718567758546945761117267966876496890960455943110116376424546991366032745460585582838718463152250119227213315760780731499637185829680239517131093539427370766488450039189715606749695695019656643784279473029191833415049028658326863087406161708429346149536120945016226754854884583982378234364387090725747234102067477798115287367542291123081384769554707741998535229380836176040920183972826414645497851439252760986960025130396433865012104097136312231246188050644116955887910590917224724113426372093633377923877541037990461914202996001129979347680146339696351611466834512493869884835624842769772731123613566332819234295980905265352356911283209523961465516099601583250752060107066663914062305667216033919376359276189703626583093022125756421646642165363425140503777799120458716022960058050138431834595794405729396366060148964879535914832250049566965516569802353451856392600566646636421392743735575893546241288628853128192779885603572579479751260237235471909966426330471246985689298728769001132346218730047470207200472098783747281134271991101516884162593128216518687416609483693071752690030923190638149476872231226165571740022770559473256121531430480837848483765620948345465994008659601871136336794514068885428618536961572804501027523815862767238836600344960348876695280516716385904573652701956270598420274233344665597378372633419793746091302434748172399524915895923675507192950640185495522539992311344207667870717058640630694546657471281838098773892109262576173473536150877942699904998552814888990010852256297390389614942721353119547244270689480193079320656622337830385441428728011357588360601940229561083030718178625856943883782437095887000325551873019158221182289939949901574597190246040130395716849137872308067503811602742429837572445906889143355763698872842620857754626717033241849531925347459231583389582455132746643625614736294199350068112237955907325308995887640363232292644848700082147401056488173032305192516534197118529926284367594541822027722576735998523493913772080512515486842464113841276699099789315424852744159312447451539907409546429226189270179896786436114538136380248461739151127566043055999418644850831390718585569715273904864125680658957280093469519919358793845374165188670772332214585025088722108708007859811123364496144954025517762834)
+
+noncomputable def m2_r88 : Nat := (nat_lit 928872298636380209042315900986666617594940986404822427769975860369155617345546746305041240679169389100138649612037780520093970667680651303351742678970082732297794183581109819143401202101802985986722069920557835520731648698223676778406608175258783048547462595656658307732604127572687347500321559175264190228979100273547886262792905273200421627873184194751070100914875219942715019507292490363910605335085532298610634111402989800628877375403576925951237905984490631714092176284393148137326360824708537240551709288789397850924790539207001630978850425396669191407179178188638434331300742788747874036087932563041505147209621971118864524771194456377330663813450762496088455653002246565298710515330871289614463352226392746794096708739083875768146209284639300413919597657557225026242019563174946322394571121460122565389191293629343766658308373468466581961392782373657837805336152737535021454804984936153148466182567087682550046763199155588840720731296888405810476832070603395715576616139924147263243820276843030569682881181545904580118007655372025738859242164009240508243271244220809117719017973176437681360342195562265256638016376276693366345646385982763759824528262443183674823683044756818206705790497267312566730973680307053345263342122613820011602207561078042588144570464485125156812998646391338175459139641350637155111245302526505051834428673694018048023322094763195227759072613012031185128801947284506753650187043991855536728710112383479221497885944617492579476270986267019841309886788365867078722951218135171237751843818845574104252192839848359921667602231811570173101545220809743298246983578543378500307749521978110015155895813131371210979615424814680803205428622266885795410965044615501617546567799398278445996951718669552371593807531131394548039355511984033240370334313288456889368850353036441877671273991272383214556362759428543351769484770027841908664254860396168321006010329793062741659217521259982103533219978186335774904287425581403587565496514661035377155790481474202682475577321511911917767262165199706492969434562497407832316281168120798782233646189614230715085535882375481239098006435267394984642935070647967624781576355909321566169576712482548264359606087649400911039011711312082380885123658923442115762178909587145341975491594502833309060203775801626769366338738522985349053002144694941438682443190300493689311196730349570818469051556013128282148)
+
+noncomputable def m2_r89 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722581811272476217190910443155793713413121181950265553384018642963382411337617583518895122640079848827425359470630576627012597411413644362401027540729983081268994280617083210239408018408213227117725735573098122259076047340421297090305435676360533886663785476439951462659774583629754992353016328953728370718666611339278743029565094768258621199594080989704557331493670282515541669584530224122048094757110509841942742888895267986369712872155987267425324314334284067297630164059270471112143998601125406176774881383512654536742370014084593316846054067616900413176359169058201088769191706355931501489238779049608658681327258507990149025369201078328852484437215619198886003110526610468599461048841117813377681063812126164986013241064149744701149664065969342539170890142552840693988431180470453257585835689277529283688915450828671936998697219564480492225764551595644289597803252199137617817571714525029492350006513377041087874183175002234113256942590290383249601335269949466273771429623178036260183538086150103139496729261438674859377856090214833446613305790081128192781020808038762507027954355133906944097254241050221481389664832037594046717937037855803959274069795372120021972261621907441864)
+
+noncomputable def m2_r90 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954329686532508148376784843449285927935519367940063011441890270189577922506250758442281149512099980992633499115964505751468956082269748076783517147252926794119740252744176382381425950891138790792975244165810985569869237059459767339917295317675754154159867269955231831299722499162274174225902246627028461322015726225128454015571890658412369289965575840507498956914387874073827765788498924483001174718204642761267043001549081642432763982838406122614424249255496444432030151994719020183382237806605878656612875953327505642283989244654266642626621480617326801836355142584816421423178039227682563415652652028180275052591621522260174237874635860881170829980380253298090657141167200407782037393873583347737091709611940987201332625935629981066881139005998533311770065028489659044494056164506812480837262782079524937450582619371164623624839432994559131529150363639300188595698402803766449464966351256740287648014625853877026904457730220939322248768113523622035930922212516861203282702936809699336118055054959165321443051539349972464512918672308426739557989838999280423723723658134147427532332417173212589597526812651607200615995460933337499639238514024326107470419348496946348182754569651811660260323626981402169888169286702173327154976352196131636210351355804647856463063910116630976765793765465835964980811069987014287664169904101947607407397272587027739593400965431452560934310049033181149814832074628233706452608641399590543898722317766129145599536665135263937977538382472047615730724618953336860067807080485912316025772479093800199337292889369229702540247774461867301732609828315368976924953244113162649902972649571178443538103651496288109495321025723209176273012151489066624786610157778841587918250722436893356748483545165857057406126183352535269964380711708493314536684700087508003598904585592728123586504749971843685978875012132407656921424085283635826274639261571196751036536334281305721925891316263170618467498556838733552031604928931565402835323517032120704510244450872926507276310267899213577771964798307642293594911707485282893292209805314448333307138385548312101012265750)
+
+noncomputable def m2_r91 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047303793075692279446519451799605756354713206666472171425775663766814894803874433786600296578217905550713720830012852659981822144125549295288517299939171260480823685869755093172341162613425280138394510710555307569473282393578363082165805705899952434999103314973676943983394042704066348241553129078424834752980223473718511571565712582548906700958755260432175652295174939113496937490002390279685656625715682567151041994370463043966661757824047665659532838614747737634728662688047822309555138858025449420073253043571802049728790062368175408182370422235320613445667982491546996760809289410587714160689613132789392963245855345914800454968957308740771289275802290562629084354315783013193087226060782135705495399428759167645211953158473329190722335230028154090799723889536519395509377765372489864295925237291988640400704799668575825374940468312665331274426120416950129884125115543345003642792129354607899035139784225036552229071871790411039628864846229429586586877876142713206561069667390343454801056031461109533862441419890907215082215086245028827111316780694782697091320255013943719518113152908685341243258488614559498073271014333821300271592173945840169841166942240272216883757356740348178831217233129431902725275161473649399536365557175547996243968249559900930455880606482508534101958310111612170713503752916672126826674835766788330831771400100893489731032254389582862656828595179787558885306416968491299438882826373530878253000276444094074513198570302133719912196504497971340450933967126799509398981544082930913137366777120318131911479566164779272639262625591481994520317202900422823550495502036472461801436859234891710638060661045665793725377565105466831111687082008568841553516902514507980024923724265537057917893077672696477441669275873961361514244651444455312211293342574059760147416770071924476024330607021043594410092726843245867314445876786555701053266686127079646998724305780142705060095174124107681632097884187211098011878475294868571736613936972924747002312174317065097290337490501949613479226959580695367165008984329541720596817832756716093439823993527320040088082338843433443868355402836200661398010188020395275263596584418621070057507836700442041606039155508726406672556539100018675719806910325754046516695184854960533021062410199201842495883731740238988)
+
+noncomputable def m2_r92 : Nat := (nat_lit 928862510042288665542242163056304123272783572023726909463735563895669550226352595574076790154583561747543307292670909682294604223033057053272776952985480298082532175318607893692992162702939433053381373674478038626024141678205847057214708760766576805275263331923129795442342000321071755837561955516258655489521725792159109733402758942692887353008328142078664777528200359322842944329425701787197903946209401082777376401652028328585283347264861179680201950690092528150625987844560166237709600428880570263949777670905750805238741910719465023180307046259983577147007211830515872273823960605768545847136988705072634458719354684363990004722165862895585044187132118106085686109741803816819100277158176661835137800913173444359408663914211638565014622677789782792923799768966366496593277516801946267457911029528796714680030377750866900776467301955978783870394510875061283418736511850266833774930372871366506440380908170118398260751826031174350267132162961293822939362480801477363265149187536100087509676475345050832725595965313169195705091967026677312703189662513691140592712581149125240118683699992677303848833038515635345042833744591566247177932575501373350886445994099587620853989988180973461393363516381877893825081283252915570375073794968466904245840327404631745683051204794132450338696079947159939274198731888703456725712550719555962155383328350202130061865537711863385978547039028736467324713371843083327191470668524498540191972246094743524076887834608441708855093470500165999364231086031158417066337574882031621849285011453642361646654181326583139836983087658735226688094298103289419057272961161045885807288103981248739848064458279106794913129107740109217405984995888291507756897740309016251258299550949280482518428871152807664548724726578061462405473771538164580298121462191214307406812159472919698698537756136724912247831496580856490510129160193255697117177179955253636867869218196346477509865628931314211209742722548486026116333826388115205405314503964578149961641703227321189456767902160759912335234914267621556619624622166393195328283448201818970764231761652626930087724936484870133230461782033390461931167054570489116642895729058060475772493473087374940213638117393323193062797904655861856459407626029599269200328052384296367129724666018278210216029671151511270925888073305335467815985246704895061737259476281855726335990375487991226574576052845539904228)
+
+noncomputable def m2_r93 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208952948835662725690200599123229089641164051689923889660659679611781458067010188386760952612244471614170363251393802667908848191475083860431349644011396920459051719132969071979224081282967645234266213450960691694075251601040315558409510874016304433952327683833354887691006895467768373473783334584418949013914870502801469732730507050832915307293052028225074340697867924951615498778441451143577612660881940188558778581462217437627584726869319711152221422785127944254343968130886387488846935529852412473974239957548010311579224913680286312850426006294267273873981842166676126636527585949491407009316576247506972181055254635193667918245551370884552909975625240367480325818660517451863174221845373894706723959681363498024155638476629391440517680958706993131077335925587565799913704205367887461855984410828579004054132631373820902128832361955419738605363320491475126585178033029202449951392317953147893773797178864380871201437505324175758483522617274002250213160226432398534780990699844991386823496029030485736860823985038040458744470876629076776608915394911490443170297737008479712478887758030820427140010896708220268867848383154636382903466240293538072508362720901293398353908053826980642428467134252295245101663148175277892825235832666134100048595048404476811927395735502276878171987344064660248042419809277424722195789344995253339852457373693407864875056550340554752697418524411569693191752509868610746811186362820018119533394090135749063764656114248828024160224882911253531492290943883242732617346260189114133809876883609140751793310378221676674385513946831515817106365853391172604734662435763337592168958027864895085712616849471940160037402172607133441928021430145077438249343601387540951355937614965132)
+
+noncomputable def m2_r94 : Nat := (nat_lit 928872390767377822827495888447517618881053738649524655220410225993956900135330203433601028336495142423770807539551111862468343526914166325742527414830552487347987790803725296079674970510801050892207118749152499135151636930386038216489959485203084675822832219570228886838315458219236657765562087242622370170538488953734048390817408572085803517095140463273746520537590075747651968904655817486570601062575459735275670503102458030194411587585855868659561560596946161663608188798932739153904095626748140312504251805505789639675983582483502316589545180003905515856359543658107672914909084438812126221596287836779782756721445806727439873474792255788594136779184278417168859265886670618711141507877403630388613622048287788193145455415853140793068549016294454354788338687989803969772390006097426181892838773256505445813863486926614191586459328675650443332641886730678187077381778958788653011885496021803910948436153225287562658692240126923179967317176535002771971399609310401264436516456529304264699657694175982874938146418741593123032223935269494160457464303596314026129066676686409521138179527090937699766042778363911971674978613209056818418601095259685404958129026773132960790118754716695080305707899389161733511657337993152947903807226812879708995421466001745963434006549904967315257291477816266027798546150602572813035637147978535891974230279910232243886122091163098650767941135728983153706253518509704103318211579679458374561240503916863426157167355480028070747247636933109452513476280024242705708054571252311350445279429032646774253537765980917519285157259030395698576092256593819603100141018073424719736719585705172719888531946727357780129179853642860345953912531631561201110003223726795921346837332634921711645868696636536475241634276433338703181091478696632591779484766310775654973213585598955172507867216619446694817232477190969039839772931868086278749081003629866579744218448154275179071218605490953473113600180178699486015423742655685131901762960143817988994621432741453863685925313534562345301314092832652106332319230951712617265401435949082645349159840688399776084608945362861629263023156478727342111541085427858292778182154589641658388197223433698715253729717341362047689902416276319206960580028726526179559045784915562028049229012179525367834643755158305906289848685283074378910340278597160209147025920059968622677267575997896618914262441469010769270)
+
+noncomputable def m2_r95 : Nat := (nat_lit 928860618329058318643253077795491178924302857994669649901449263462575809988934980122562829149584288957871716543066665102160814365685756557563171303180508094974238075340598690623877153303640913908648600410986582648163588807684802178518002867428673017991911288407736078063761864263976925319124804699311171705825459696606004569579698386189105929097282200864254308061384226691101978434902417945170010277971316895908658631569115049236687120197517197900531639940782288730793126107353586877927216572126888884683524228214395895276474093701249607183579536004060595853554286260470952400175050378845739091466549428126385993051030864041016778180448793654631116633912856751207583738487782494418065089297685146286012979704188123716445730842026528076617797962103145292829211446897733317190788656126670359480124620978327709161338697942745269890481854098218723153948215544272838264137778912978975623361794764024264977733271826273431269770832985542083221075210670752991104269105337974296436047002060078739625300375528400009483602544128721094335464729015159172817157559496861395415594365633511483123141558850988423062901985032247779246833678818556763445736067529857226349626579987881722445486390061991312992155286869722392414331165326783658612311973116980988004671989745052145772491368475895124956687799160367622272454683362329585486713845615375229278940671814834025561686424421990190084850776240046708985000497597269856783352054501272051513338177003809372208144704717953824826777204369961835797638835000525718119186765760319278475459424720607442678171775454427725678314580821417689716394107415225715031399072181899012681174983601031436517075465240381381943330212299838766600477520635129735221877757860779086933668244768882180299107771718825624837043784189213283422046947169085306291873777154295532135654810864449361800966824856850840396722551224698134001136886977817649135364114864847522736031567243479883959737518690811483622445906652849154776907635207142733490031584317555041475378633531744935398187706669492111110155955061306175469363825584299814100728156197442497067525703911547550397323180477381951716629564081528973644782873673278689027397723802537651313019748154293573429059293114430905907369076793251039960365431149336656006010124249547157095791358543488265789904386174809295861075617643075980903509250919656087244586284078651501783325342591315578750965018097402103104)
+
+noncomputable def m2_r96 : Nat := (nat_lit 928872474680117433505077661061961506934420612168928511454292752476249981957687855815867578494213216166698322247548710688945941390945410687431037755149622495930703427899567330416976976615518853395651923415183104722624623629737030195007907226305025741985120643381065277330672407581848566641240137274151512687772451884627314724287696933710102882861046751034534748742828231827070648486604825899777664544371353765334240044903338710690336614271061302684994371958184189895356709215866904064116140982939043371419423854714882170715625478882002055397295932465983343681942410296186459518027841244795647895964508734375724822168634619284870390182625545104785345889647303403456808201392934531177455494270878000277506712690743090687511861959741479831694313461831974489820617744669729882397277135071961188772833009018968746954180770572797915452432039189370659292322871375834314743358654783069483343423384454894184923200610245130016452625461632495066001934869214885603760379871508932494122456950423448605657883437276375031592733539930676755797079531800024016777348149953009607535540995250641053534064106797806781956433305547225698904161782761862595792342390056437676308929173197817818752167873729406575672948359975234646775762334883376528360684328687215801024294453548193256373576287674646496648661599661699495357138479537671244349786044871098005836096826946932291484506919232353776043990474920297534608618494393203645126412910264920778322532397009215917331527934996022142556179857022014498232598590187229879978822649481632921356399332482678979061216469026823492521401745646208734714432642193596107723329026358170466045908623888397246769016003450101481735522918334109949615053929396989137984202451619733933887476325059832878298476594706603831636663995152979823571678559966381233186380466445414692478042761035288074535467544064586771475141417141481153885288201344785203718241943332864343833670888919847210355180396454465204557893844228372907783874377504659949278275856474485463107637791271605714925208059880724721478295343993219137955366701956189789118420803538910385788666982902203685202850213146081815249631101026596086642922840395394324322667322024837867850067208603911801546185767464920198487448629086212232229386490696343157529970764252851724789621588566122665539913010141700374598085716685163492481877597773337535404440335802766639185271649157046202789885651797095226448)
+
+noncomputable def m2_r97 : Nat := (nat_lit 928872593196048636214651917230164368195145857858473450332910141967313607305192302104549571673158042246748611930177459966791994528753092728188483555703668053152276940407617994770916537116364303661246218543029168215252899808072853986313702081112102882308577659512265880017113606128198280669766017074200388140576722481405091968545369930757754742321149660474239297730188983861016406995844993104770108768681400665276358276622566821288671513689470735820063779487892351800930706878237338790641433360013435835317430337257905563096777266984713778193911981671673706103761073668152692835278521056712878683572233305006215728225235606406698490908701390167195623096710229565453989933591548946483027154926955144342992558783716733784721072679513803974740526061819794281378261333853981411549562300213383294645133444851562790972151323817125052014209947410712239396547888640357648711631328816439136300081642675323858387553812542953226107899099181454010047187817461444622348769970003592964127090951549324468190608687897124916861986702086330695241290914794419236205279184638527683530793879230437649997687919944143408546715426840040880029704414437567647675987273652499949936803106090939832882758786606529987722492041561145944438046523899631585395057437149096089658308102797656580948590625222801363531559498255455650334033528261898757456945373820367670769737028411402662456732477760383824279912053835130730470201969566511178457010755964943860935862251769596597878738026392540683665427361491655434044656640037741693332588159451705953495739061056405623891099295787000329793306347033601804770098292808794217460553337074086994047764056131388946590066123191287902409932884470282696100535066666953649442837880599968866821896464447584434660771588022311787818255006658341906678205573191562421143885400751313137051364386371143078932445550833500698364866811832954232305190166703694042617673004432854796860886251100180903192748907420565797870642863171010572104964108114626393086837800237492623031478377996188738442702645722555804123324566862862492556445718916595313836838809156391847812610363835466750363645656887928531077891963424465225433211034709017261231368859758565280834044925642176191115233475238205613786192054902225355277287203430423536506000462179761440245615869478708202439198303745374797848449860902102847606842878933464024819967820478482189416590536823986763382320197722171246692)
+
+noncomputable def m2_r98 : Nat := (nat_lit 928876685455994288898163003366078083113404031712433406555930856492624687032100004679463768951594033568375083846135252226509355006666177972557763084383323814611972103643781700591607379204970194834664880634364318759135977572220521542097930806812531084262102954321313127848616069684327234956900972988703049647812414110257137912208208875286665124628731399416258748663233062853324654833486362522602705695901839620216566757577772607827034281612856853227807797383747613536136523955472151371910713475042676387730287780817459808379127131610251381205453163822639374182282184476821677363043787584880995202519035759065145452406345830137062048580995348905543404058812155267409043819562687848642396218486548561912963781209638224924491848758145657357135804841784296610990093535322690471218350443891670770937396068730185273924981997462207598841649573617367342232951640400335464218315560815623142473895799605269858610332071449665201998027645558223939132899007122701600031780735216327440079309705275910122646508530237764031761326808385220884051163779178720832175021320339506988569531641322662848279600160805194522166563921222969908460073619441430606995805879761265794864256656582351092440289472344260525423022906175022710221992176061211091122750272985597248918663682552584662187332203342328766464902293991523382959339288317509085462699667370470150327599699076792416077051694695413829393730521155730057939901583597629409986051920030852070915825473142730746413708007872416337092977666552121308787174945742147095457755639233783088212472490419326456192658163733516383019596839431110108300799905640964365048867561836544878988844107323871167405000670034856633570042789221214230137581036395689527305583752962518781018697993640305734967035542058846861913822480595063070950539453619832489916888968586089077903608505620135260781675330140629349885804917734256616454093880011544212438188050945466527770555039351334132615135376542159797629854281412213910324259341121699013833308803696455320627563604732144394207975330283941273130829509129416036351131530657083213571429360985464597370984904633082772877545957698755449003173067016726796307490528294150374954642653936553452310240783217489793786191222324896529946228896401438779419967449342600806557494179440270195254113960493170731849720885991184169747571315308482817770246339384753162504165500819964246772194255053536619811225518762103409154)
+
+noncomputable def m2_r99 : Nat := (nat_lit 928872703493721835816627958554415977277977012301792963328726798038777531817441542029814177111573060003773644852788082895820307095809310555905650093121437869696661141100783661633540217671870348397507888685853871343757152523535297564991629245363387009849472209757459276104345958113131528731868893813135561151705253174170325990919171301944212771728802688141797901529205054062932649604367104506723350564418297434684024217536694226088581725451405109721899067919601293201507534996454498621946754445271328813726469281563499761240844545637611314372199816171316875366696209561153253066806955060010081223677172596578547348967853392245406152729617731906431675153200819940229933740821779379964367292817431885767751197133253746766004813984851897681121641612921608097757997140480060093548831208552627433668024502102423682186214579884606723418635580103171682188179435302089804160452833109728580258669711872282675401586658374797909015094343424117482093215850086838792986313403159370449720214968006977349913642956415113231641440959761165227613578133392024938066611245878890056943350571772110963313968076721209591548035648538092232605532116930894204882711485371930495104860123684835869404907572323408239721390423985950961574556941218875349820874413765962739827218024888658606767918446325911137203580658523184615755186883736468460189731512337862572209644691623429763526967257537385191905734581308886236374478736356639246297611673749019324185433214060236898209597794914023824289834338648732901146885824727388168725714688327791347928943112154725241694889201212861581004447061718677867510874842853227131920929379023045285160176775141451679504171855252989524723524874802377495917196550108064147172137092574154069926985859680467500217823652690052444657901615128457162267425685673912436426100380627936241728788955540701203267486585766794248140391253277303785455992449189138966526634691857068267337963002220527106494241958353161911000977962348250220362502104624668957648825244904161117051183106981031545411746767097757575715391771126763714947801189812185691354010877727640175862279673263706370461455405945488592335592478666928111406620129132144250024920579246798277347507993713496709861554833836114406129363977027336959257778003348357213195480599547864455849635967509058179577826784099060166476196218653122985779716414657575087509630601554679116322833609655571404819798996641000711912)
+
+noncomputable def m2_r100 : Nat := (nat_lit 928872770969945440279013301482506585679446763903394268742948993499933662006409809735867524924579440407029205996441113225568181705433351124923880226770726192990624425676401291626371798258654165592365791519759360034274053804313761868145275962729069353867877679414572339353620651759136696691976724820913946775471546438861383895152590236363653990377021901895716835899247453067861477504908944231164208345670504220559131289141523822375160422698622945594634498396279595153324705046126782726628062991643668290554047216453921709008603587682119621375257789781622672678995664235315526667887824797032107826434332352065402665800465659159873919362283157891897647801867279487130135895255073116615219258229043910783390644377813713806407353541506703087671480364675986447024843206581456381871254720420255097235590502255853369964591331248847912169013847866591424502068752572244986906161334730907012528322835323416535265713892968989756301487475466783983645846814402209102226751806803856211423678935127896724702458728484168505849803908664500296256719429894304549761834040845348945421011901469906107488864942833159901562639535105077947072615377029215282512420281956506282595168251824681669955429160404693753521228990810663962871883421088060839997933994294501852993512977525899405689904104497412869070544125632487199930478491697460651795315868821654301469695448332117192660561056062408588285626722771939646008003433536058816628679290895774572837358398813830416142561269048735373166161742056143934100062806373840071515882278588573400424691578782932786896685628962512312109765218287477338638957595363341012308238855587977659975947182404301770099736083107763825053732469662721874870538673316692586578554142789265013799545714929909513526507635039212546159648462195187380130667446049694292848360714035331592959012497800382058373444758933440805920020704198026927885106085113149298018230687007095809503151436945106453741472752225612303810499963179571500082576971411220007343957352424585728454637423027584632689701379874912164753281728732112277440345653557771517952257448596968858670878596418760184004172742765781638761796394963690294115183618998405201745561685437639982892863165685613309392579046281200058119503983932403170019924043221625565638235435922381613041854254549895059208685709803227983882460806680302690577908598553160671929892057364228393983961784812005795058153884493633541824)
+
+noncomputable def m2_r101 : Nat := (nat_lit 928872357029266020596303216983624732630401447561148989532543194381052512780493050869692371470870896767817869805088984774112568293309880306536195932833580257175295138919349630232759756705790382420617537669313410201845158963070229609087422353589027411096872002927933213178284495865005362935886900944499875152494815432972996788757326055590242822503511968046485138497999643506090796645407316286975604685797189707806196628514450608196673199956063503583641719448011336245379212969397372691948596311547161754702636239392762554576891844312184564957414930561774624122016720883942813827328760479125396469076265967067758979115577870506791112615347595952092084912830028185389176382892212913231684618259085336840696890876871314930242524279085995251784472516194511059168041848135807152510635420457407556384631649772724075596563066975250372019391750912525718481466915319548401100242439898808351662730383797382343634892801020360353143351059433609934833305291992642861538817515062846753113657743066466744813510021719817828841595594880919487773584361068149170013754949301935836607280967704074034106789569524060034551496785969434819904026952550651445247609715290532465225143287261147809712897611584655553259999687925123890073216186768841546362462105824345313101259176274289985205244773826506013796508442418577066103209247457841446205501016539531303181164726955113364440495034020479502683051549173857471323396392359731018288046384302765061975492687626598441493376821342107667001464850499121550369327273512487293321115830930059406924607846513722058235774534887318159287219229865572948441507896496995320289084189351175984987622160605008025671573751588249707129591778258545986161587687906439502430530362932761550747889676670968564097698616786415068385897605059056693977222444036670529844816015182773386816568778657190289156323299138981157988713161948187376768173244122318322616596307028479163146849798824733530777792934116545363407155060914648484200664557075132031755762233644979191564259516805214068378604775169369651695517891342237390481250710363427510715915381324031206545049241380367282522094414684322007042339833595316832548572075669081440496692191695819260187986766409092811549143398673241408807642344883981889857394270204184578614001264866922145884963781619296211172783763532405411496333970705666108361757720712765694207320725541958821466597477136156974155288883288585790838)
+
+noncomputable def m2_r102 : Nat := (nat_lit 928869501617149835606323464756227533065601143450309017845312574905313966271238150234064315567513447881055437472444440552391533679353843500963899836010657550509792608758604077936545274522271578436905242946278974772153886052456517753791761009749646021399029994988984569318169362004762270512453802277514847751004150442376701520977451824063520289657958798646285718077383026839571204861682085433667503153639175113176095849180248601732938283432035467195518552862902055362451783352786830309406259666838196600644331534258140511476191813671440487671533094349551956556588792495192462352763332803033275344775390580070939416071334934281765980313831200966125692189433405432652699643461193301015706443397744150813684982623048333753718151888171913885268821746313499777619834954093890049311311804113708693001544559487470210053012991856228377380474297186540790211495375871398928963909377617752949849460013824450859413848319885953891082234525772318019406911065519552462513204317890235564826739744582906786288464511896098669740753900987140370572303594113169868584556030996388176587799456113675668388005814582992530310543916453789832682290231990971567113274631711656252831166705740049306072160974540667122577936149075055007901323094141862390567292730271134305537583054510743129604806441323187947643590464777866467094097390836278064477671900765210800814652890247630033473306329959178538168695760549857410324893736957441066281998238412209912042909351645605389065765081414878264755229978307095873549862068127677714448866163143019054175739962362856270753786153681866177403524244193138736265451452410711775734942249727413245143164445045352101789741914334039838114889276953719447304636112511687276366573505446732375667294961416950873679587229622774846757544190938566503672484341416369784726894372991175374533675409574518553494576847019516736594091482012927385475366078755113607680953323794940277666055099215419203891337315467496584898785550634054701700325687009825292976705194610345161043301393200177587747839035356577162694434798097078044663934731785286736374369058579313000300470816493879693889484541646624128566874936250784185055793912293901255527320826552292819974067462560737187985929380855575628483841151250497398499710523854790915216498807928718022875379307167448766026208043132965350074450428263626038283100823229603388642144260699128983909069921834463313582384910098605151000)
+
+noncomputable def m2_r103 : Nat := (nat_lit 928872603793276061274449615318574141865385353584522674098576971683036995595573422329917100482492479081351749647881390255047908096582973801722851224185372363352904410750878767062828969726737533958290107243208213157323047374117137687069801875178075212741340405242068623223453356648237746515752993606622226352959683073688591443593946479262908847717077916016477612006572720105724946618183857956327032877655342045584769075306534035720649330746881450108638489722280544121644276585075821120281775452380091475122723448765535435679533563886426196538784091475813488121007188727600737844567594606795392752316739381745643349415060732278549697846039891754327324526726547227877247704320412839210370904628707003786358954687862793773469073025957189614215043320152065569255138493001409580802789139364338916687108112226283960312020007578800975166647291871884386624628680224274201695334010012613699998733913034723554215917801459822894971895578431458420783654105368322627225303382306168288049226754297781792138925615489776779297051389839302347057846427597810407725684957315055586416386228659147397693364071011517971561730065547229802714595442506434751392381145718004380487304340692093935703752988376280064728947373586721219314459368710027600894843982324608660783850490597594242594158001502261287222385356854459396732950679699691185384659040400252667103374692705401723758144832570323390452148154785174842172945232105432593898425951449669030455374985028906744981716493077951282806991827981350752462126079136856874496328446661296525510791778822471559532048211728603402594326966326303017750171827269524491341359087009659467964939177316264600245808077328223708405269704402339930701226292774225697499789100857007110820984070659220100680146593962463635223765959021760392894680244760977307394853415663333775436360446993652631961582534019025174320266813364497354183719608249640938202881979015655355267614528163066345624341634221091459300563881180862346245275722805893320084158955891383789671017356491960621423309082412569708365747830133151785926328311079191213909969232069920431428460202600758449914849597918106759894477555328258163728652729841898635476811111283110365207686863275172150060659455086148212656603240408651995558578921059726806717376620900868678187896760377111187639547421247767845095907124900283368821169316982862586689619489368813485952435728289221972309483367120471314736)
+
+noncomputable def m2_r104 : Nat := (nat_lit 928872889485876642988587557648884009425333166393896334828651339322819007402499281455567971778520722625888328472528457264394415876205585419163061278366031266127315802874293706558869008369445707158767927596920351322626619130107410779153297754542035185347013570759312162539556912210853819074667129708456078710584816530233327089961542229229162333437364768052495354063527517091409324170749808924491008205379274796848577705827127735694449202428860564327224839398220365399890117190937089777894473698856531629396434589270550417110466458220186753409269714938727373980936810288881244946175604521168903474735282858965253271471090962398307840662650310096991708550103909794636768168895622661689788636423162128683452320264213464346091345964013148511599352807602792403490148137443033637055678412424357142552381949643864375688072012139618064808885587833863430535524897661534893494398496744660707772609151351170936646580248309774006212110442297683550848553871495815015834296036053492225950781123110440360405685299800801571521963488801668878245588651711791283152269853194249661801706044430122633759524430442843495962376785533939314981330558421311839864081203844269809418674667500057668445624476592951181661106055440787917528325777366689842622779259767193545690944793236428668711050195735263627031776940445607824215262312950811685177857690685149845305805515449962615740850666620633522154587134698770984675944508084527103242813435447821875608134992106847318387465150887685901557537526543463039826114632870634609419071199428364585332423267523710219388318157425035849755804086177372450156469514141313272103759949210853848660640735955379354283354213917446777522549110219947649624056868345981327496705211891539727392315276316299010621405532779827491658901299056935673058922009285746658756730665776885732526558978208948491395479193901015290445229054801078021404526392332778710594550840682512797339888525006577984587665774497063262010067744707497594904856646483306269078070079223631158032948382010409273859826934139360757170038951378690217077877676495815848361153908394040684729518681832709973775644292154140395696952040871404990777959262758023634141471546219246913422827091940814452797566921763743957646308345323206943658387740756904346323532363395524499233030392401818237725119747649544177050352832580920547014734358441174948332499834295622408176218781236582827900717282525894905992)
+
+noncomputable def m2_r105 : Nat := (nat_lit 928871878640142260754007131862957657475895914287606371511788325307307401474285584199742055933736208400816319724384638815222645524717076122621608823590206721519868340962795261338121722393912258626842188283146512525358314718118359632896332014697737727380068703223949177125439219023408936895003955337436129836418557776215372001589820214208047237428270225608322248860249579990594054420342796254972478477913031149813059767801503528446092446994078822710477871138132233941067354377552331883389205395335231907239443309486514681781705630389024470121412230731249723113591521659471721575874687970619412761969242692431612742030241825542047978165608593065492645344103516903965638746572574013983674903164508911547813968867073130483020767815354112326140988575815680240999015837772134334716487469402589807339260897509098996172379538751112872169493919666072992460725711995528477497692027111607422454956592735646709765393468652780670629623872070809542869751619067558049808557532272198297711787978282055067721139474409766040430747797045865310134698187065904332819851341117422208743380610423572645057739526095791052781765687178138429782819206705070427069397599238171660217490970044266592009774073485865349038408938890659408963755750285123839834698397169984165067668339936109099013719627330061745971765954745340874811751059186854615378786134490162617518469584228421301554716545605936395679804241124591306896619288869577093190923670100220956460410204028072571871939793314618401453399446537526443799985602200610859953534392108869417221714790289133658446392418111046025474608620839901754932531482778668852948133892777918726266176138745817221437017982712804751951880443551672368698539370951527375847888187571815979174897612616909667375405585150634353969774064936889689982635843115569203364314947295834617995157992722927141827546528884069303233971754055508770382719817133814326312322454914942055037142540373092170971328321979406943490644603091635665864190742341389325623673685380676953089418888531153136064632928918374003947462532099924219643922634916677068212716213539117557034249012363859972667118203684234622845518091304280721200978653952568649432519133269220082623208176438700660756932801268047913336244853834374068281217491161115198744436152551703418347099519360658255796607426412329296169627928676667752333194577325815085041115995277222150256503862268984043679128552380133508408)
+
+noncomputable def m2_r106 : Nat := (nat_lit 928871783913905277566427708135417216761381852393887469025400831939222421944132552176340874841119813526400645228667424324196292289149405641402496603391464797052802307665838805324350236725840913371814815573835428235044078033741148802430165339867917140453055842422926440396225918551071777707936808257660319412876164594642706378117241070256187282420682871617572609095384215852879404560651701813930005587048792757693797593455238466051500218778459554759039450539669433160919516943525175045659540009549898435360946103573514852802077251240612268553056686060970688751935571786434333556365989404855848349800441343963229401553151661117627221036460086079103010029093224530295124689262894266173729846913977861730296853252457371676747707579148674661232160377669039150483161734680188667578841332873927920714789807116794338886074144814122716713268914705509557010154682476670671332430315627065220721116332218017169140249041823398455000095063502477790509018843458162139540250410564532345600960073727225985707223822535819279428806792100052095245681912087066053132263728395570886510878438449120139905646974251484135188580599554898900995503357170234575362454509920878965465483228375518465637013416739256162877902699405073618045187563135231258511670554605376701780047904684146266206743652852768491526499187501352804003189103691160293058579136555662132583713435947312555022833405895424675350667354630791421433601573950256225779597007807047428117958765928479358903436860889912714374356293449258168371954888864856864346278887699568450609166836466248988743526571148388322852730760790431717610066142599097697890309719751605647469691482758617449310236216941744096559282355866613528744359745644903533784121688345993797598341766344876451833176825621421285819093106038901579729515084632872071557251253748994903596917241791755414062505404806140415005380294288500679453142689097393962525642090654745715386182380388374293892261541131702449753169446068559434008632050040278643476213728363931039253709473773316287940907080780066782193930767306725325026995614616160318461966739375482084339944201827854640408771526328272463676360871805819852129998037330711704245310089977755588621486452569461383812297572108846665600701621229204868502449821618884412307764124517424001689213750446554703105955187617506179097167379466984156317076931934702112641768286894162784378318730224874113337101223867459814574)
+
+noncomputable def m2_r107 : Nat := (nat_lit 928873450057580433906865791201872770770141613185286471985134674560705697558380952901969517682811578003327524998343886170576207298632273996654139569019662451566154072442893677622029188610585631709440707721729015135517317934249510898863355849013171077984215177402905811865646803962095158722703879627307171665450035134531454260787111824148816914951210269423012676149610093929352830321275804030346166072450634176227941541854610618283514200844265600760522208122684781189276970768893191387993367406742833306441151228576047596973853705777159969843894025983180714409566928230915710600353368816543567640622389797309309657077270136246454583325322277735457921220284962229854075162569545856837999561697530828259648085923041958629197697030555220832484280873637168113595778864891440677936563971832789223560645325816611771176596080172864386003272113326489993962719267155520851868444958567248717051781203044865454447099842072322824273157044067107527479545746701309193454380077577465062559372182590718891499208018184029458764710319312380665872914037932611266286977278449710184469928760200789613548204691971851407502121076513499706415874298174442418554579974570720877803010795430086212662336304988587624285671095771038993267063242649160446020163612584602333677547671538988797872404784797436811981065211630501921157693477929171995508434510756961105966392977781383044701234269074359657279058400514306591109682158964244028764498128495637511090640818753158367818522526852831041010071099512707377873884911432656452821790679526240170564210189119813064084880829911991154877950150610738103804005344655286037865953968682358614731374703977640943724643586995991535374849676560304046586235096905371314609531052006000085243839619678129721487503327875615734026053528932276474535666632862153357515702467108075468280729220583616536996924516043226077070568077505061984221853166207535422684312510726296553268169456223534681259813898455198572684811995427006274988836810022144285327254424914404433280028075623525783415568751006794325257434731991147727476015998398765244654655278302958850826231291147989128824458034880231722870134895112190550447524190775560113724961652661522485778336983863574952036280267310489221720074509209721784313738559095101797929665013659182157196903777320535083366804747796978223111969819271316213621439451296273543308532812692184428669163315672321096988213007502296352112)
+
+noncomputable def m2_r108 : Nat := (nat_lit 928872573515483418246456192209599541296605928240880479210444496198304572258134066886454633064672014412641454197527514559158962200132979901340075238781000417264793919345948040424429929269460136188520788649111571404150698877891048324398928633749324224912373101441452891286613543402312941879346393743160901074059485663537269021892104868585215982751236974777265044567571066988080195965363690468143101225326653427686201739689200228602662240812698174946502770109646811864897921948661500843827782578010688131885277799882263767034277162297198397380187267829231128831604617163374200569100833677838504685243048136216670732818083282445530197311072932842551975508423168037432021212174993303047260148011880912491326696052774798908261232272424260833933256388973840015796777103066016313465494650432311626001788658708680670814305235066068503971287090601313216623891796437133060794886128889734939091978067680236539954593538375669679465773465841284177184165271343158441559869737168660461184897306692299148228598410111686727110622019687510203295715962875932925069868108786553516089095842841717276667754845955217648391961428161896925332553694902497782131720457321842983017117892696489597409729642757555032643777549190436756938434088327125058081863272318797818538251229705600031882193001767865959135600665801599540016601424391483234832050486681131057294136965920660666960494468584730331541045703161406598679574038423681780752703138429072195007286603486206181291598330841060028325667425370121867676990574951261318454088544711256263131018602215532555987369992345162774308766709335654940477507285056454880318707607704494396138664232019176549321693694198947650745093173805572130588140294016872247494469803806296136635406322161683126627538565474033874421354545880715189966688700128931621134783460035914425388153716410714218665520566078233450140161677323017225690071995064491993210414224268332687167762531583611315901235749267937557559544032013747855448873243354264774453921635985743038138153866349717964406701548533819059640703581943271128883526223249022642667895897991029849573375947965819100302981833040037538219399600448111576388500163167849440811103365063719271349999349639294554031093117750713616895670415709144408521282008390466085319156851160465972597340515156017405127669486079422415380781658081827244308533643629329043802974322983721573056934556206547011581673858541016830780)
+
+noncomputable def m2_r109 : Nat := (nat_lit 928872213858560808563934316284403193463911188036213944676855726700155091948893083409616258852772949307110721095664739490204550860686205551228085793669874306681341582906195664928284151040895925277459074432089374228981696650703094804594024044837776876148933088975955309774851505801467345344876059089715282767640662575898137289941538945571242353277366541844767292715790820647315873544892039137464006414191040368079422286856643251047580814534270232533973194313078245448969667767730380569826031156117217839741139878536019250931388737067909729301979139650071091919631318256187129974238461797438015597328603069379013656531888207263138573061958052707724354812384513668397285626889311591246004505442837535399899972650879154787849486959749251086116435916315787457004318277545008030655552141094396056703568634676898068709912375710928777510737790565468014881513050640601133849596522612586350103034035819552995061292112844062194259486505250791699940431502618034657120998530579751809712086312820497096941675913406068458469313680663433486147872449472428837578842610293102117758975527346394380468794422360814647328477205218498198212539527790189031116472515397741761268138219284171867567050059875600096827378475809097022890900425259563380031329674559591052262571389610709770256548322765813958587448993321906458674088818968101025040801698435331885929282552899267082793645609150500587486552149336383904072961580361529581764404376785935312381469021892408802339203448475889112432234086107649793758968719525874504809340957643246306818133799119986278634106874670146865474577506811199544678009952954219458205184973664141877830937711620517855410330485388750136195747004336008002451686809090133028231188837687915029601086961404244304709873126573748374275246520999505364641271126399518814834997823850174811286306102153131950721976340118868702883231976944799716227600662572333779969570464477976512532142841989829652965019159413062899711399154160419766537825370924780233748837101393223959221862694445097930774857627824548677846639811293685899949646627821753560440861469786253471453812449305496286992038761610858767886294871472999845257526656925565314369329210676454662297875472431811143130406568164476719635390235873195537237739821638184688474989236769797931308880259527350796066758795523301285106203436761956732170195821579199621927069137778837170886011454647457327182368935815428422456)
+
+noncomputable def m2_r110 : Nat := (nat_lit 928871885993320474060805534619095813771200992714729638934905739448168182651241942306791931342399624192764808701357595086449043564020530944086694008901309342888269732917525474965616733178952803766797112289331428536044845947852285365193573443839016549417304638301997607253861544516357347170767806982833266969985369678411621420902283333326004373695033576446974278907184705304366301333861881855422617565614612197449801832450054155896925983818480310192778551264408743940340354934170917645534962594590342207901153100511124079716274122833014161042916010187389585173528977624217338807016680643058267047134104035376835998359545902673169672824644449617956727287987338671563019646240085182530821726116540931028794196481388710695016153847372720420899534724254250337428115766835158382226434085568443788307679014214974740928770826305700095257853083636401999779402769225218361651590608881348371869012839076179742472113957722959705500944256151685525643654132174389282646767235519621590979791874257591473532213221617049008517368912584953922308410074263575209838012385934118277861478903986445912337044906024019482558832422899367204967729115265624713903612793330030139936234868192317477365486389544714860012933208092026776706475832819179492840982416507116997814522464544220327325402944916410487386641586836059456676552796141959783906170100913588367993189941571167423676104911086322194279426579633681393997380549970031701287921007802217324908863131912106129549720143435521390706698329531009835985416199188206051810881829002012255207197656136016576412488049988016244554770861953627787869661794524199206960921167858848195835795498275587410181741365995774680536623601477294891662949201315709400650422516858713762558356172436335089060520705734217341372662734858584217054665391828095236653179090035969164047799489943026983962743351675346456709860629630880364728892467700858832427113568017119853550004728555803939622568410112632434641701314826055613564767852161672239450278365521182250962816665833992590471301492043978128000704611158122312591085554491697129609044186317825633685461355892159809995686313884870640336193582086437624702906415820442464080597289946087427636800336260671164477809356584061409046890709020119015602642340640752172094747367612570367498092077218343466369211444176693116266637761518046348463737429890298718636843394147307543526424204721162127264589848473084351716)
+
+noncomputable def m2_r111 : Nat := (nat_lit 928871934870328597805994917638758672491797142470333820431736701227678499438050499554036113075179072140780859993607248294850908572192107766033410795959732546354189530761705459889164097078830217365638604016848973893815556609810873192440847381038210847065883387477225779058510055210724988770376471095976867758456536878320239967256946611094441546674406720788626373814467065769120515665925961433936477552200627996133517185144168164256780215341281344568845097451360848848319355776879874139523679963772945607048995860984109278725559982805127067692723266205775521953367352844961660969116160552237942897718848721608218945985199966333355843930461986244569187464205136209316526935702868464944725803528866101498972019216320997212407605534654615844396637704673774571810228624195657422266282865913808488622872183566040401887455645225392719645900011626279733927966970471156713839162124613921066415239383746861614041318238233962464097303307815536851925709613575517731348181161178569208963039507604430067825574890297787504067843976046659000887590745196286383316601877902381574894581746140760073778057611347703130463944151277811701823649123827332861868728630362112318101090574138420640743975592370950234593487644243188944659128762882348136592155709255001291213236598111881580056328672719542379798733929044312329462161058276141550739766939893761739507260336450847212749065106409997445139741332042964884290968626329076519634932765662468465354050308330931740783786666573482199215056637536147659155531797466256992856975639907512576172291441827505720106694937691042128905826805294219691940223343322168345587645748806125183777595343069618284225086971597894644350654920825083136710920147359786552426389185578670492263679299891788178175778416673176477570029118568809834434038293847277277671834549135104393836790131468172755520350078835785001158533401783933674654009558175797361592818004831732511428743852810250583226982495654617206669443307650752754444211246387108294677519638477710177011734603202991038787674919773053827598565525899815108537330139702261233566607856246319626441412802733798524060421633266122624845866057137888802851838905236122300248651798689601474238359950088807332887595634397597985622364211734396282362211346821037277143566974839593547554865479698212592083155905396657620133346189028071333725255978456786562180765702241079453912290965483287281220605421082491467792)
+
+noncomputable def m2_r112 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644662791855362215034985409379461377076193192200387921715462299146112707780800872355113621750777031983884777463338760784322514397482826521791380280180564842995602874038609048675533476135634682038823910621580465333093047060401180270410678507398025254731717941201946959404583198972132525186709371184865414407062276170001984177053819148921173067771903204571132963736870843056515264451100226912859784180176417777499685039827640990072662985044491831065117359023551850288110985039771806150256152630555088014212763565840837308195596077397358286404499607086221501126157767271495892677559240571156546683077742521782087077009731574519862109974886620488472137952071283708744200956628602966839375216736102656995099241083805842493059994399982371371609844433046562454767853383089537154841089602378666771337907904705432237387959625404654402925495848958314012242614187550134158500572840106225351333091059282253766674327943590025109263702842594815208534672058201033446454295496165489492257559580031022876824149542565673282801329576598789382586722197714864748988571009647759432251130329000500982286575565578719853364870630371495857227761463336891929134845393150110509231026224877598758814488962838012654663505963207763507173242)
+
+noncomputable def m2_r113 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589083386555997151740428528445542065578767781817436399766925248026730132109285505070568086330466564427798514074916540715488070325885191463911276190177805478026182643815501329399711367462665634978335830658468868346454743192476777266025247542696343608532732718400133759389334839473158734267120795941337998691402295429642617181557772626280705034078288920941145399426967129448879220776212025451559180529854693614284467120134879427127559907737531881962348992249462898842470736363214914250388673338706771513271954687716948222419780786255064956354234516421804512556060663151613673179592743208232804927657601496593654326794296792468247089057148781703094725973541735770826805282215892815133744029309167279860856117204685032597621223739036124462688852185511064031525993947300566103490235154796039869940729852393588168774570903831023922516835133012737942721193302988744551896528683207911190620767823653319389099840687056488072589623437323460393332277176885231562375683616963169884192784359217023276684014067731940513350170807259241221110998518463613995661398507900384464515880210178322378778202306738277741550123239556731135710833224256865970174243008169674150840791866936590685366981125402549556984696538891625144750720033237080376713729729029924705538062261967282888958336392585833656846350477648522330879252757286357526530811432221652688565321959414241557540814347205723156122067458539179136376549068552680507204630563873654053678685143792396541177633928600409636938025276434630474408262783621268465350236986110698375157129264362954596899739572433748801427198132581004653409612258942878414227504696827173452765430500330799488592265645296736716061053625544919545102338267099629912161773817724962591237942129708925170933381085957864631624201556465664655851743274564043901716280092775766791287601105916970060473952819797308239764308172537052845528190709129940987696975901157493890985386415643605840476643511392778352000897996032734034631424493683798468851148507861463225681149126140213301506060509474134000149380301970313445292958963695569040076975094218745232380395579076163134604353321429818638403588537019734182222337808633153515398)
+
+noncomputable def m2_r114 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541399204797361462673452433421894532108406895409129892536144366646010374961661394424624039258861485831536974914519000463497976451593597729091000158223690325599616043352905219896824128694433579135585145194753657684470275879655666598068705546813112679632529034940178413292045186232950520641738037311627772421686555456112971757031034850346919741659302657671437134234814753325000909095603777203290061162915465419461584256695725912570514087323012393917446071135555151050449542876499180595381455595480582084706684352276781115568440373256732923144055003773834742212571345982661581014364167849804256078710228677052865746193691108540811551296717529964633337357172022012073490152441969294141979992627526223711289793069580359289932943500100586936040630505667255023783004906460502883661102730454952896189549138357512626909897932074918793167869797938448521724226370726404503897317364041860419925329773556092609942770563990661919748513153853233528047662449571136557381514108181242626874262063222888280513406271359095491995805224214944473127346582520473546188708279807896270957086751158369912206222971485723124473016769451013264157995354722103540793676683368107591316568822778325662455924808376767099529758097707290162161325159387624911049349374716669617510598019878773132367173411497693364758409704818536195846290620019760351089577868132504589085222908797742934931043199637198664857344002741645388068325140596436822530575554872370664647109404033836213452807443899262291004206530502962836568426249340375208916422669237380545070235579583046036407927963093485675619003341840306541663721598451848129167207917804378245473409095686736243548819344705340971040506548571385031770946857001145840926961924475110037316041886769181236280211877234651229425868521591848458963207506244767004236748827107483346386129402043545121820771464604247441573909189047531428456518432972097093225463007713691768212940539442871679779233877193082863319377755389481530896721335721152506750269115088267189702276086423765908512720767019656055832181487898102726888795905182645313510349371363617076757845420400954316595835374549167556197859740090369608080071812587119268790103558462276939639131753442136862709334013102732617595962392849262026789776660086504248584585838990524507485046946142328162513364982611782561709411151092603525990)
+
+noncomputable def m2_r115 : Nat := (nat_lit 928882704681171722863255517308768457593572032438059650121858861350307498069241547571271395641330036685351593768558645204271873823727242297317387439166581069524013572381981422764504270391086266073787225952912977689423306199127141510187554081512321465394615603469914719888967230321124159642118426592430514573454790017395800086291692730339482311945919790971945176785587573641378679409402199126692278175427329346670477787288188070879343083109741839716171879844099173898058442148228523891387714884589996937052951602885385672152383050895187787257019872956834551373122206468600118671080446455715133899550500035695327405081619068012597784664176484225371557388917552461224237295541064407066613942465310296537841119059706699610305716564835428838970525089167030832495536128469703221664962427113118295198666257721725643661578010735653318297801201711996541961292405828515164630343522033908904506913589511635941491787381738676647689160070015655414499736251272261979418621510795041124713165592634136158793051229509300243650017510385193645690027160866614490337965745712261525103080189941684045427365344049608690946398958537051276152748229193857365929618158685476456320866363426562618784245382661755693983630380108588002910779855993135444467769292229733737542861536645299983686732778476517280643174799609998305121967913029058725622777971522285936350150378311420291904999378127748597031554170518019710619150759758731848905082704314961240870339593097804636351532686702166071574396196647217961127839322829701697533412090092705357772141206851217764320639259697242106455812828220021225599573815975347577557087388192419510477229984318988278507771473421542029809771274349412824638211665360982566247173184154167396106574407466838363237593435605322808347730733876029857725107775553454958523382393539359272882781327132179584206200206416267506342131300810079815766116181630220152273757187708157260211207061650516369954389732597230800173153090731538375422242846595919116579160109771108439514404453269499497029661633079620826882412109323972867024714195708458048572624366837042762590900550551416375271080749576452579178189653408451454966570313953857757223569962560427963727346086618636385226032774697219388616624500417493907854163933991550627217344906517226646994751062926122434891001945518961014695477078113880215876342159487584142989637371566983400667633548663193381700344235692026235776)
+
+noncomputable def m2_r116 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339786719615703155812120121810510378818084641428852792338907433200094752374893527887055963012767415417158888588146882355108653620617593488737644219323645122343280818302723727674090146200102266417607414019286594108135265840776666069142818527096766549095017252724310157800592294427981518687155915264775642770948198374874687597869030454543437090203771184992597437369417757760274073797599247042862329667861964336197415667546996382685162088003198260123639932745111156894405652835504662140648294363155662744647153945715039530481195531721159186054143859663479260205329243791716707738687655860052635049775683170773049555819391086932611909024643137745634669223735193661636654760271499148422077689417959496002537528964271014197032881335150071525644059626024525876207228118219584896241446201079680005483559199230782858308357097390201681276261012751923540763694098513780261173708736580682398017155567771517263762487761869266639261930789701014154408467006453447296271854940765185598742605903089996449165668998872690611938586986427260075699614506732380607857796051666823668294498640912143329296927698687748243056150964343720716918809084783336700151066389779055663486042409738072665985219852558358777381570486172846862342375590813540681545877690988583147201638168296667000601765412651788975046328019690026545369828141386293551806761767710692081403189805631112710936671171398972940612912257953454984042947287454733739067178909192154821689206142515233119134189208848659020028848700588680584976708583026161882381031936487986430242303421986554397757185641084226742002447483862479723006371284835236802699732673340363750640813778651703161704986352946447308138944641092463702762072006812085393495886664253144330542763760996578729638527469849605028)
+
+noncomputable def m2_r117 : Nat := (nat_lit 928876771531433374077744306171031613984043656287832742924542245035182995681508484093961174811150164082414357963240312682745737436064346679922970233661541740416205227831430340990029144430340988294510815578597526299457071345486307502625452743786818990778487964682494163490456828997923298148871519522941715546134238846411516091078946829572569275255387402266418555114400036985613507905155573238024949309588104052044228202565673837214294827865387747977143737507045280353067244533643844655075188646864503591246824751829932503441262033566984301312646851731487328294251608810140537209771765214497759466370332980130152311634678423658012458454874290866059718507115194333469590139857295299687856011172159701547196870429978956466936596450845811572621633820197836457883396818561597893535794394529375638680927987985369147904048848116750141697711445055667624760604175635562343754944263613856243391974318727987635334130236235081553762952565649826359720627656793019053558642147733367592720446572651058163374282196411486212480257359596610228409472089391135016460865935881998608692570780260384886953902700473251254404894264742022926757622976748563103650140252954434267406940783773429334856794690571855551350698314528429827347855788707866066169895983084519317427956571975463690054964979517969307875599126981673055504126283375028503393089523560532413397449852535028355844852289254833772463533242862125021118419130972135980838355936869538144614262669085685392857953558738062977099651687124140519183727766291044250623050772028387477620451446595182194203087820269667549095079060199118085499444737614673554443963442415743174520420145782015792625141220280412390875703103746283222367940623897580396550226876812575802005804319788985488449774957505292761630935435989205505350654138240227875471925700594094889198550649815014740418123575774021180933127018086980798766583771244690072808043166488689528655371096549572956610423648189896087879729137310031562255432820768832234238444663360695367117306432776328850162168521547724470079326254708046436795620778043679698315145979452485804209117101521503454799805402783872008156300812657065640086805696837286055327539132433060906248415869224654909030659071202341419558402209719969933726885481483926032319965323459512429098608039725096548292825602393276230584083182463917165403172512956795985361168062685723854240621168433660756378634760998810138416)
+
+noncomputable def m2_r118 : Nat := (nat_lit 928872408068973618843492130225729152499187062960788178172782561718717952116183686954952848372683977187469422483237177377243249012407071693592689520543061696600128783092535686901666383905842457167422987833739297784721546763846933300750020711962843723234800584972745977345723184242735671489678738053224090078566494653002490473373868173015916526134461439946619461529758991645255606690482291143090839481805112485641178237408010637352729991016728856911444663318688563782991715476219071753108041043550973988102045403358313116008126392789633863665077403126548597892091056438917101759494825230233695287311462846400156822857272139151722897313330250087307063291198932507383405588655835446655180319017484437643791889311882878333842781578427465263897878858898228191479100038764350416309463581969998786171584954819924433325260882267072627143920921053989458907568567439388980741594714787418415750668140163326351978860284375109548389426471585907377415598513801500031940304577816962916767534726117984997839959947335198391898422534586153455583614902961007041875066705312024829881911477478068341941600372994602221132673733412425140058385013771391490854671089050161242945058484414383660937793787859733311607965238413500058675811092212372234639004192772114864288639397745975090501074857749345714850684203961443834461410336187810800870376592726773968168420089970736106388815754863133691678412492853123297949221715776004955311582773041549204768577248452274768957305138695506478512446591694873984476182811601251896608572564889718151514690707220166431381543676695729450500022050396898264488904216217365819136279321240491942808745008965223659345569948832409335826363469510890731475582076579430304515151221700412758199562734869024139545850539515647718203321347986791951959709328793941948245002376861172839297476076936341797517161155475872561505047342098019039111716795406587149484025588717835060101710527862565329295001988426105024609087541270539001425298610761155551507825418010025414531766177802793742736186501918657662894636207461695635958686024668024401174971919009304765090461686563574252120671329598645806391318576801875174637808173469425789591019618455111045243509129248527559383257676716354723240241946901833887252026489140833132020120085474891115731417150366960667243738944210456496379276210264563814768772261006287950361349597820619852937001407625213522198812982365653034544)
+
+noncomputable def m2_r119 : Nat := (nat_lit 928872368491573235456900727160458705138021164296023079726511929207664975758827735449303065626221669978331562531719342608579712725298374222752646893746376357888831909222984995292054277310876018005101262724514939838253639830121997817068185473413721499977186085342147683522117953288275324448720180583521327164929736003125176135963836856154152995909916282225046124490017635202053109909581937977191805438133457912399949262699077283757060311892929870253463721698839535276551892765955383033102097441784895468300846513497194582840112142159946985238503734395773963755614697480486394455017821794264882439849394993923208157169137697001073094689729861234950853823429845942178214312882438865570143501566453655993417842155245730440683642220282021491259808114196784919987379376044389286990497504916449136724185059985472087238780028037981436258888653256952448588836777257837583204074216719796850096126390144939481583206166238613387142215581164232254670368139726607848012593710521338983462453926875964782058504302465853646019292275390979396483111317163367021124902086013129670816308377004596926498407318188809154155724477209757707886597448251969401632181764210289438784709768648659452971850463315848938964594223415248019622480298065555534320257747087163383411555601758568761886774011767600867524256411476099053679262115380973401310289183109587789665900551703863940395278314882848046611175135983844364694057856190791438077119248387163313190737579523020478477048647803219726584716822848064763809857381619317231838767497576943567511741877291408663309161137967900167803933102013330908006846639331565464215539177151502056006497966381938122580385189477033759120603923007573961435648444119829678520495225155485463049501102726064288695072975578616243563306315631253195494475138982663962023401380937601083699682213470307473478576535202684861237989935305157364803471600956770734355094410176784055341035516398170483853891210531486902906851887569709883522523395222818222470203705378097285457165779277722015180097056649903783452702415584684245691765844009117921129212105032828864375718890465704955287853412869865864673734287075667080499294342674020847341353527660767053808677039764751920256430800422050134349463193352895524303565876012615003161732919125579984113666508360739940695095772854212682298053690607447948530367722299312839358484137091594270179094338101991914013129619636435805592)
+
+noncomputable def m2_r120 : Nat := (nat_lit 928870546417265967522296515066470192721736234331813521441216884287586088926016361388751828105489227492592420245767724104351773338088248993577056897448375603999382284560003235033522596209158712727065670800972605527699838508459711661744875784312084593775316011150942948570272831454366686331088309902075688576878538081950672987388439330559812688531229529401484553428522962918603653131079567285840111736182088160921146642885693686728761303755831410333667594709971183090676729379030602829552988702682774651203038103720003510852066425618426999459387925364445910180374193540045254484924835390563032225576516988886714037888114723549319287237731487332974906303795601399170836139814990322219047166982586073753484263716035667216480796790945788689898515431474607038293402582369354538456863006868187572633062288346362927601258893145459638765474356767925269640586321936057243136326116747086332265831405878959944032906564179347661131250852401200230554466970410086117439545991259895689945056608017998512333219304955747563445023634353432923297463934721479675657618673869081147161501849560213725909284629373773052051894190915296030607192207020646275509864704046403242328853145871290330162214655489294491106840402157143236451664008907163665124646747841551875123849798008642071522839817091966064580992802671437797699632130924224586520943293293034910149838191953853367416458064915811971203375989915959750349760829525085687129647698029980648219511925739448174477676841126615768189733558528810248856875355473363418600751138300827587838934040938397986215678138148164179585681033545499569482527699263675065316498281307699959793626818980816938487413556413813455727025041101051827985361630035089903977078083392449364798799204957112657679654552773136584428329104144417236506175761211732736573314156892766703537750567116012448110459187951958734914831654522648644704683088575887639648980375782279838849215363159009640257065564028614813157978951960464963962404473425493191271770081272976278452728808345379175399228648998714245022875242261494372299905033135384110101187451132480361720437877919266336735017781539308489696140154779933249281321234150286623591777909596027791313766167681826807968125988122442137418436438968095480295256438372650203994664782835752480418797361094897353826039387267284038433898935936085281010597495011664290160594473699313925505926181872057213005056555180834313520)
+
+noncomputable def m2_r121 : Nat := (nat_lit 928872583896440895856053937277162323394450170599755208612839266829635425424364457331839785242093397696940621409301049687013040147370540378330699370341267211343573409250048489685383093501231869670738386809841886249046005387837186977140476279292798062126149164330194604929523614495086287554535694857027440212600431850069382109061968675429065639001939492625287448228041944330386697384053348946695391356398677410681435786703903064986251298138521603075515058381312416639016287572609891642901447029521391098983321072740371685385141122813279620408292951155000987632207861004128115982014035360804133757199608125090661794954006778799682590079825695083526810324784455241293438602780650805909831585986883461755352815341284626364952900836666467184783213398292555717264947034048081450095910006717389215025955932211328179233394758793090136981538505525843913146598732301428446267866762066201094433095541320470805916994509453326515000787529712903010578348332959200215383381262004441117835579175073845835525890627818986371232711015443814513572093198555085591373061953331702627139344289862486990970057189950179727276875989301181509728477863871075308130141978297821558305386627439734995783978887927246200626785484088384169657995687367230901808536479824045914887833572407231925670891945811674095971130353704061734095026624719653665809452924976033208283318618148528183168830427801964051244064085477361046529866036624257152155833585432217079480572712727486001440827527624485732642956294978440956644297696405936734903780829459657063722146521755043223449672003622592369731509480631965620573384129297552209670940577835880296567930110019873329471668665544413290190796682460410718387423050845126192614899912078245517512683675631263844494811091150182197668181171720119271813770397076449589157903266381270762566784526794707695661401487843124560039318349538370854846847084566225386415911848147276789827799046947539335120231472143146053141904231593412220231857303391495731976804929726949587420979604878412096530792690960483312115564589066405291139495331638703170085647601126529689312291561027717170181844356919194398231711490384228702687638699384111098882516533188640215994300080414518418922763505779523246698941273488702629846771167539809549631764557259796629637909338502130669666188761947785445209476734468633108124857435468701681157062509963400291220577411663385204042096246714173220652)
+
+noncomputable def m2_r122 : Nat := (nat_lit 928872566378575152389857742476858693822965267101507460767456235759063902781570701134924231246794027449178106227321455304637476930172758233130324592818234152251047214141919113034656483628439917223216960694721684937638559864666464164179098310527060711330552722772504582632514408188979122943539603725491641130180257235061946785389039181723085251453002895170181051132496469978189343849188740211933631478122634224135714445394143210686728934061420215468191925547233824239755398409573318326127663248233597637577848808813623420250651230315105179271558364451596376173753870738588778108446713661352394807542725056261967046054725547791031725971031643126886141802257361165158294263588189073785016510333618354977645268874876591493062138153143411537146087663500348083341165125373703398741187479791190161302343461105103084646618906529504805876012958162058471400978668576195979314513120024769712804922029410878188137741471398469744381078614103204836417869056814023397940287678833218709211021742475611986826414122838850626076449198702099095140387143515279404369036094399330940167944962103523152887281664563782619664369894353150871615506202771760298215844907154675404117731010049363974238704491836229698980222987544998509361841884969919380217217369554153478762814156367496783726183052265506733927409298470784012188132883417233154022859456417575162439800570275278835919322455361151959663258007269145122147557310134120821331238319498664213945521353830251333928825490674417810384305630966185418473000857094654543679585387896893466109809735511584596559148755416071483468692315354562510780983256987529832562152628740827522845220595710167920252146945631587274750539594510025959792976311987373338023834503070628399502486510036905081489004849471191477675409468048506268924081262660305288995464220201135591617295415893621466751567951540984509286063916617055967124688277999674988438953597392285137798366851274296187373487462157995152948954783148723555723652138866012868401437690015815451436712642733181323469064644031191146175722624556584557462326400515686360041466027196147797666100815223578538132740621604466598428611972880995308933774109395596366949839820496565945226241102389728874536418007965128540881915428949809724485557246428445475834639741927811674890788011052194013046484710564421078127829014113018648162863797692920092761545851789928923472600681686799332451041798423960336182)
+
+noncomputable def m2_r123 : Nat := (nat_lit 928872039544983163702772180386189264399083272043457681363252280682073751968848304323228007459188854842801669303494204436313125793301785462168817698015435456396781455632849173928967601276008409454099298899344279994173485423376111650012040571041941347062671522713370444210614322580444318812473959710181908464039058309855170193485011711642300133719790020437180809989561842405530988004910485985322984445946263516753397241483214818465898645932170800356005030509082166802511068217622724213011389348077961388895394130767437149709328366862719347627054803792371560102927887970580324087404762339686297765189688211693832280524844500594326325834429447823929356790772904278993223663710434739199679293049814754182511680364701813011211475554071430995239519809639987674987655292533024668862666391453400375838669887354246680500170105554733695728923897615159428211780071462566138295647038511032734060989190598931886290461767609956835450135931444650470466009027130229680430384299849826685172949064667696771410025275241938445677630831553637366046059246945548351709976123125360990991930410540821837145115348936215472483727334438459317289119565736306761002818477456331629149330493623381023301152672420171507616612565765681970322622384812771361903505645977762620971014138417662397371372711757857663462881745574974833649081007059955390656952917283526632271652930492168650499070416750620670909174910857395070254354687569186139063943902454026418798256729113729073539192220163197378315130879609978940595897846155651213979882088793458029514597864236298374018989991647974300468009275267518844925669110623727240761955743005663292552440957256465859732796939637243672854981231876075604736370160032711217916156333468978964408864386173250824162622830719357770961030324112459101550543504043530588550305908939408504962939590797360783071621612595949997213084189090530477811276702063469251436173478572194117377700357810344358079749317829038883356963900219904438899387044760781225812179831831734809018573467700418683137599521831453871007200874201624847299261308660507876989483781549264117701284442933568834406819922379860176219894551275622283607901504617276584868327320752870147852673027904720984795103112239664997627041675743010195978140919681884091415846799705151641333694152422402913861857195025206480794628271795054408913993486952893032457807491264279352855856167596672484391004965677706497480)
+
+noncomputable def m2_r124 : Nat := (nat_lit 928869108654655318593008823471144747353295683483012265045704105920595945293681620039575726292359012137165650828557750284992844523281414154741582675474515986960212043126379910452847773867117288927715532738641576801061900079953673079601136542743474809164557947861109277137353947082648094420413402910965079455793953507855957329607208675192192143825642284273390826909733392372243136327621876307552577751067851584080046573272826883559725713259195857020599686484606530382683013729078117684457055227967449231400037378400199130385338274553622782386429841394524677901159542409045330481886000660110459405151152406749149335436983943826526043982391688720603724283105960928937890493864158817284420553713616399954670447959537840680921503945551242993441348460542768109362650396195918781871565888130329239095528201393136123811304575990012317307859757082071205360183093821016821623236063225303290526192586422250847362072637704194185532841387274816259632544949494160775978543607566746483916823004377492977870028927732507391922298219061542295080686590713890554028143474162543282310033697503224822601626030847286927410726696574457961467699490482113598598553032777134709157662065100968880427659105031095411774601773728622154100143941804381728719284004627669764387811590352013905550677381476996333327594407261748202311215145626124282175319733208481604358116655157716526867495349296332428895801919573995141340475858549534729627094727481889590581091796296169596860661504765515997469948630402164058564727670606589300892830955418166921374729557792202893145576017065195222896410812841550182537018442373449673981801587350803510758606143727094374446842632372000688396559748652738518165401638217407468692190109444644583942460604992647164676846532122062327814345469741270609091550800787019989609632815771830345550905022793743013082479540623073168329061667584115162343216244050931391835043910366386394663786510573604131686526429433119712430845838714110148790356939216746290504347034683289428162822140143288456655772360312214199549280215507664693703035619875499959382253878966380757580718639357953610304641103477442761397278915229321327639956475764660056559705104792893287063649392065566204733045725566264778545235369893888493128547043611047371388279663281195429966252970427103808504483046628305869806221584333041748062584549090708447271992923784742187325588896934812548061432862375280453056)
+
+noncomputable def m2_r125 : Nat := (nat_lit 928872726850876160438222884954628803483123580513068328447853315906894736949794050192291121746192604238015795470653544395240783998018957777495639094910334247231006558057981670648236769044808123517446620539824634971422496563401558736941422379857539866313482737416568413261917422823375345849799661771163593423363080494589884399213055014188508619453974597270855470172265096724185993429432869288117948815428523006120385552507830886988078102283781913430707357025787804105375578629115145792917923797312869284292369687764943054029222743954193659267283393872944617612314037296379315769003815356917814812123756205566620537952906784948958415365546954588580770749536180333164902792768180877247049270119746905115209804634025574291413410736319218502030192007064197771449081502535300255893313929058720183071477047888463193095996949125925089257471703667025770027909493167996556754809577195623785044041704842053829996999089450675149469497521569133204633884985495503487259444670212058506395195736213365962063614825454656700557433329311163728567277707529567922336091281280886126600839342478566500538585445990949726918044230931374367131438704735366380981274471039716858271679936395686821229098190481202594356579617375798965567208977555266496286754863432693529864522130181674698921123707994317452548564842807886884446513114732300952206827684899071250957743904896804998640860246967884567581588142644498758323861070978424753111558806468769230914827553353020774833835745568405328755680330250732383475572292146864052744286000882056886959053952773916214770730141897460259906032308789618430395580132982674799212138143167134724330047331623887374502425963366329504118330311604384057816704797178529434534242048536414140841147299682156970168311657582209410592325803413794505495017559478587783724837011119954365048225410662535133892367114610497445608044023217117772876131204412527841020211802660053295666969013443496713799576438974562878704192629096232824012174246276471177882062060202416721777908080159540715417513680792351588510335599654112102662626377535996434524609265127870355583943030945674500429520848609643948751434141000179054467447417372659424072373001240046105768357203744881108810983187640651630310086707571988420020898770475453266771569035717967153314901437692606179664665668443076796657740465302043106469918226910016941295816642065860875288546546976277504163788453517279086940)
+
+noncomputable def m2_r126 : Nat := (nat_lit 928872071985475281232765133717236188265147873305260275931322616150403759769663548953279092323301708855827103356303617125697336581789705472961969448924508085894917031339497685198178860666576375738589922523541798907461484245412124826534803849260012651001645543235901709885745075991729250065905249133817752440483001748349838864741608197225123106799970610699096273972044607644108420499221347877800171218364990364492664884138976579034979251541213024996743975666016180798996569428478599015410327646436341128545090980026141998466818255226674880391810849470638859604078455431658291956288185738764802732961458300044723432271820938586072854515068595395537935150245177778126788158062408705095212385375126586488267718330248796528713867894998197966827838115672296297678294600576346382003336338215361043176798003848559411700548300516186095482154644381714967024038722205631465925505987051160550322419133421910901016516366109853073031358578152735490492760270064270128411141408670916027990467884359198751448203620869723485680544014769023453712874473538107811519794343259985878592893681893222052775943863169095143152663778998205227249693274761155400959560106006929321651665875138374684710191562877751458137720703209923595954976773530053360326645238060928414574786417924874138952983800393220935410736915542321411955195746050640853217786428934556511528933527367951014161478067077552127492298578716870180270529053178873460445817285212819728562566271862086512977969503500293141771476829629319183256194796197088366804007364267575836107301158258701523235545801036455984817018862168357425247177002685450254601957267124126155682276819931180515565970353722631246056288586009021853422970552458040554482023967701032662207371305339392884621135843804995037551481803045111985873738848927903585955156630758114326296010222707029371080062779111972522592075324436116408208858318619577919158717870341152357532055904039382202980516511189691699873772484058962907357868460491547982398447172620717352199024253121371290270846091093235828307186578792384600829584053636830435711298531477516555365269953828964500825268219496106136614806479578488302243713017952544023689302276232376031349495427606711461628615128711170782726270554429087568112680534436529549293767636897189099201914931411364872811221990397791117510434568279739523610140077088719927074229113564408941849099583111482320421141445032519125948)
+
+noncomputable def m2_r127 : Nat := (nat_lit 928871401548638185612910764875090747763230251959908193448842439772070496333230343635585746389513930787251004708691352266431746334766679821885201712383372088130029850063644363163698299628635390067524457497718675031018621036566023789647324090536090069105585268916749538043798726993844843498595046367806096412076932670120854611655987226864470764405278954933542957772513617731010622378472854363403061490863881361776135295561122433777068916974109374969964799161563105871105428026473607829681023287332501270975714431674913651065487459252994287836544190670219784177094690518682991982405181414430131975809957747580625590451723416814881725541429749020529907682750947813716640055232970906827400087172687369706327623673944022430219079049951385204707602709462945428745426843216358780974721403158353163158648477014527269685114628100566151521995221759892467933673656532876057423530641628209183908681177899128287458987793955588318383912638097462801727844534876232211250489019936753905603297362181137008893920882502953719740597450509546309152680434445079106893330366670784125731453354605938944034678781638934728458235253797765308271073627421594145377029326891471954261872284456850711023208397226331173820389353911180916630272821744958138506474201999316543536052611106043435322147037309440152312418504983368422863455828979003760795606544843627725451102961277792414021996721457717132805968988840197594807815834559249973088986858571872132176269092000034397300453395189908155869787795620750045312159139131025334083019436693401590118201516508568081139423182096277449094627621570888300778227258891950372650607937591450998276478870246793864664406751889677138886025765104584844400356020714935311705314344040728167831108548054769903902070482089787406757891446177017833954602307020008791381620766797878801472254363628214545834855065683912241862970268834103120808555789860087449622349633059460772485160765295194903302694440540384655815024586638392356911535416326086292867950070510221323877230243437228142062347799444732840172759196972154226305713413374579782086047582492942620060601824976806894634596688400921184180713291381610766908613165530180598380174588620048100241597908782388569141596431670730733088185543599433424396395870727592738356935637513304968543627006932922015643982246112766231701236081657315036456546441675156680146989081022420728354143691186127330752048324709120434110)
+
+noncomputable def m2_r128 : Nat := (nat_lit 928872122592642984579554140910495146148178889876769852869184316843864337503757638212083127320730551412651159278913854347057836704830291923999567978276711567758173779160662405062414291807222896044432297121721891390756821787824193798072645256918135858990452440367141640033570697746774457361769271638562146527194935869498684686690151812546237954326849285090150307948576345115734918143067630810720830727365202824823801968350694004506506580101542945477009398062417259136730403563202402003723689044308216235124035638775027727312776868205377812173931861854611717258562287678506241517436300151119432576246179402561475246699799361239711741593652740435273251699901940474705479127662839097623173673835495566962397136101885180736573773723192752302420379999691044517148788033133153062378379279720534615096775926720763016868014603382653010755070682065202935823488511684857923828403977798100919657741488879450566463713244128132270610740145404655945051555651408725611262403741762198666749595526703068727643074037551175353163057891292464614786975912167290411691388485790316152815287701860215044167586452256359685417915426134181315996061775386815680535670259112942033094672861114936439952650390348364451185537178126061962399090352598389732086493417819681578317577076012691222161591102404432922449067499441393235548865184767727184430615080434000246924679957646154178405929274770796826641323076292044898076522600046299547983993138175695250214047631905740883253380849617952709991462523463648097996074591918590902391108894032860633777371233857533584745011263465708741725744237713668379371985716458332458666612906256253765467955362496789764198918696432062070071529996220985989033256326150374838453104156487982550652422676284004041478069154380570819150556160579290664829763927859252036714795483299526829983622970643607346363547021639128412152309981538299452520850295745224003957095763575951741529573031317233289333074501928659624750409779431249684525014020499775152707065231713045870905249474360136351459859606784898367183195853064420758856811625415575246668937535535811686260487457795992525089117586457108031017975504587833063193552176027520682192628625536833947498808438131986100366432515924052049664657556299852493502193383945660796971339848905450392676185906714418184453118492027481911023555675687644403261901917476414089847126963274791293255194946551629928118415736699787133100)
+
+noncomputable def m2_r129 : Nat := (nat_lit 928872247164132715894727081684253904086067793264679065036250868026602905276738175495715804905768283664800059250486660733333326073068487976480191895002371993704238173031506755387613536449248026744003670428580631632405234118195463005586801290796118932770543299982797593987584385339295725976574864647337241112471447402940429060785888783300587821375914831978095767906470240632136572484894605288317409055709976328315793809783850386695328927386341180465179305706663522649757454758050821594877311916441633926784583323386262631140589146429509236108828766527632237575707394845295610698580598893262427270213344112841298829049591892550850321997342150581150209583921007131830485797326025901101236329997009108376089216204724239469810726235906718301808568279873584422537112061754961596178666946161255703545423794164415111883300629134299742814560572654581044212663279221066953615812064442859572782175641582086559108192421233678204726219147299769934838836883357757192319600497322845827810236291521056925432220157118459249984333378715555691014255590672755867703483460685386973863482082283431141258232914080700259340271446782423864132115911901021672064447585778755783741909512301457490065767499516863679812609128804937778538488975539673826109440915182969221250993923842323567155385654472187324108727176866533656954735273767054170323554362779702428383810158251708674798706584922622474823024384793452014618672184314299856356603053630020130405737461603239623302448863296866827852297394475483893907890478607015451668882688634333577163178463543975000469553928750660803326130520910721122499302382645012417909155593155700265390714310376523764989775990500889777298414516349385621153812408145191034805832086760443868281467801992149463166074742910433333783617153851969402732991136164504955046241420219241712646463189535573977751908496270428742934432661106638023697852011191191126974080990173127191191202308203304190410330290003289657830326849120897458552472306405911874372454522193302187335387149318818131323285936425904125157887732468376917336741635830366702715588667908596319204266517377180257195348639657611919359082943135094199251640722489506027481568243278372217750202446355988866674498675633287601214924505780052343064732197745515519155072281596211935081718284744011925218385738255277816641856982984114072073902252045298146717816317664024076611372769225584549789478616274410122754)
+
+noncomputable def m2_r130 : Nat := (nat_lit 928872422559060098006888982708974416732920645527651201372407659704515658994507890854568851818516280064296667748038907850976814699162781551594608539789453732328509262171700803134027771935489065229602534257283037490242691493839867557906111282927768875494855438118320639289743102114819133052588858548830471807300727058516655657366295231564960579358546276044216865356719692421800034714141439485189692910692177622883628427210964257301399985729330363377188018119810954129167923591910319219856043847232767735263580018098871095337586872995161959038460223669705391104720935883081496167655117437303569658660453415256449369268798630558516069082784540593218146783921115847531621783671179041700486520014304534580037483840990103255839726340859826552501223655584905845621531304268020299400443010102032085427116797454010286088984764942540324343617488689634475297851658489213140531741655531381992926255672926530177355610944130105525331439835496490871618992813198498857420102819338364039758764925909674110677258209697858076263436389765177012067998069750894090748706721988404797424660601500850132624970771521145008767338156941116929370560501390362231754558270608569555513450583460237928032262569562588505570587675095939957740541334168970492079441198377139071808420178430951317757351018135293596654225657998402382248743266798595573290900370238267467400176843290176635558441997150729886497068485410889811203034305283391155706546136986218024764747979196341003838164448515463212451013147700595812821996083408561885086478063237493153544151330875362213900782530974195890649837248416548502829243885404292552812771701765640243320061444574639112984596151707225187793522056384211169247254265478533283735428485196538935223186759895828786313981847015934640458900478284294651530358969837011612866107470263646870214751902921119015450756948000138881757630618937873220937427889798447274418874672775405087357207710416781642397862161078765468074253145502880551276566895771917352895678780654358351428530126428735840140337926365329900670088597745938867016435532519363368954030321920990852927798752280376137241109456350243066761540762060613711461731197447710623848839038640848815354437145657829675271027431519695722386603448849808198300193809282258108640186474921223344815578700005728688089934688835235275289946880690316947018347323250860036057930410075785636427135232562058590908526552791730099104)
+
+noncomputable def m2_r131 : Nat := (nat_lit 928871665830513969757253358011069381881359816873073911810795625025935509429451376216380468069295540362351545294672447146513824301645060356167251953488845783097482222556329222127949057598204565672980306777625967421405590131523625243057235449257834667229412500604183628037484221769298238116698067643427952000543780466271615207139168695034286464931001269257084201632139286817286947496879458964076072328045202469826103169647384981895158834270386346540475838319464930862611684652052585162936736201174589957545603497139739938523327922773705851504386217153415064063949713790083269618757253466275673568267927216891547079051580980436093196460328529128095380963156657402206347244011008288864647568033955111422289983381353580911564389890600209641812193158894568197791944163098874955368486920249947428428059288701028198361709198926081036510103131102198446500358940532774813401528508601736965436467833805539046954022218784516103921484062832632971383716726951644188639418796738759203094524230891566658394084690178715443456792321752245558650764342860818447790729111008112138609498239227995890013624833222303968057633823709521847591145655962222393829919245644711256033301938384656362725130517083377167024133370176884453618835389813018161703513672472283080167183612123196363914058494408465676299251375097753165840468523751949072893643811135414106623619451502078531221078948253357094004435250141493126036137798255041449258207756884531968835936369262535742165042421886173317199020957701131924841269048027897384700024768106563541404746070180203629594660342556083452085378946377120609195703921451269546307955137681440553025559370724076466079962877993581178898414830912137857150895591111127146556328750149944179526947564006419540071779886377430515507182316139435339182392670845625818731748561593406696154097495942478530383284814810153128187273509725027257607063936303834148683967595601609588277771696294748906264929450525946740378010389717925414425556996319653817105440596989142865702048067296627693361102406961041010361391302879955621487296429257130154556494878989150165289616571703362926793015636743622444988809127180783167923852859742270350085197566556791700206292599448779785599561023005554039909810724542603756417643762489999807312322952560119756657623374233983624504725966523611323249203660549519006120989476812659463281679112465601322745917395779409868422135730476846937848)
+
+noncomputable def m2_r132 : Nat := (nat_lit 928871591001112151988069612333585648158662186371663330268114115497776926470526030866713604998753760969601229246382673037570289363706499621345926268584998877880607144001401366718332125063934049033192467768621233266025004688086512501004923988617000963884046097837275883572287163753302181388381634039651204175543484830490570669030611972559800467075959279279424529430189899053822675030403292539184219087446866993712039839408113215636760169619555868710765327695784226572941807261330205372699739311013459916172416223062288251593664310192037443648015777173155859955825645945699068631720148744205629750750955486464889655834618824747988410402125555848826591556488194667686899909564127598017166724080406966234031022471615250122799142848676734970506170734933404641016702360907099298118041128070283332586946313021537657779920308218835790494750589301006388947116573850132525351284513151214618065047719587775412463448096885165399238042187226435953160510701332446612510641053397498294451488396019481608929378783572608726449646812993940523345424880927864324199450728070059175101190180044839953121765619428736172331144202070907329766761055105825039141489460750607677493822119817445586582166335777915009580357375562677482428171668921386959251796482185577010378300223290608320623930472151966262868487455275418341794205409425385753726655279599015235870939150871335670949236229336325402175134483773605542033318068536558771245975833404687755891607321621485664864877257970454468121560195142506088357411973488518084872234255946836371895245358799224625802569989152934933991826550523869307687707044788373945782843663227182561448481182818562618155136387212965479857277134439512465199200475135503549066052702109137218278130219423396246525551034239511233819731255676763518404911956148343456061475067618431281729059073704116898648157584339739192564694001181095126593173752573313418220240582811905271005056907116084289820876591548865234638624314738047728970626540238236277604168383848122883313644759610253425207248278536853398554373372204781295808353180530162791873362115841520214291910421376091756225971451314147573649484895169975709949226007348687934335428724695783271280793215490895015987902230639307329156443841227462180022372415638561860901503914537666170244645350450848628772473210251599528360184840046571164839604150572404148258642595047467214421998817277576974702382698303949105848)
+
+noncomputable def m2_r133 : Nat := (nat_lit 928870839679314709993432813197746347872941475027026780213533917313395289203251767272069244941223593759191320682290268376851436885596727714694151660964163552397044260575238131224490973802959792294447210117644309960358785091100817209025866643802227517688936876525347335273352702952981513051606096710259071080797544340511439249573166400532433644175260236725511990944404733755847143721355150667235409967445974441420819155185176810980857066175628809620947862357238372766780703007266887121686135601328145214179060489278980536648686454766136629343773608608550860119826190435828781677666864261940879482477209450893854874454310278259275068166740010225598800806321174233929108047146163084656501643896597348805631338214536163934902771272560803438823091513795723696640075284265340179971852559872774824177784410295486421190750214190500287687921369860766944914964565462652534023151295073559969051793736702596005412559142120759004452655072008746984627515076894032461064992578141663156135120186940182056664944571254712575761661549271991524534797153044722498277349635313230021057069791909888646729131158712025842991203450602099473789845786158729485033847299907425181769691848897136046261187331146589114184753296823908799861676021336537886173424113099775065443298526354026759235866820427741423686869871588365345126982282322227385246274060771089904483119721073160970513855480164356647227245852967222881322646655505568675359590521244030936807609770872301282851370430556007868999870041448047553133006575312501958377401742887072176720682807231842401989521381588194740653547300766979339474313044911238137931181459452165572876039249220982821573107913906511371422967155557971324513657677755778712625428565678568587877183649858327051000571717903034992818111199399973001657463137733859870755658090093103472276538070310973307408914177633028206292562794400879417128382626812772429324453399644914881264794979713038887170773716509876293714363852465443389327806136350029555133419425350526081193241756927357376241467849682273263501489901001702600389717327524610259512869233848488651416603791466311877366456481651374758998067320157877027088449731529621054249240533530499422353742425132120686159427832207808716431237221365894419546411365573066647685829309879777920277225782677075159437726116412949067978435200563220452751259856681843023275429672711955031785561153854866673179118937140069668440)
+
+noncomputable def m2_r134 : Nat := (nat_lit 928871100717141282384776110999793225441528188214853563929154920570338462213766043776287306521654246741238572328049900689684155098402364399719196647831840090648659060074378300469084189016102161859907631823316630978726544954644866124856787939585587630903976916049583573927836898129034443910651426318354753279283083271380366518747509201370410914713217544781954480322649110974168051019348176833180808927217140452922296302900496843134477943894166304232495040311876367427839259449293314645811778796269875888498361638945312413613154298930012067851173379967129330129301826458674299106602089351412076401895495342292630868397920972997160437429336697251222501430972019141384387773156541848318307036176525658051710860808775326458000929081169080049889297756193160690563632272977663569887049789426625485789728093069909576036060245582201568834173532574872295474219798726353988450836232888306520820154564274712126781315173573761215019065760661474012338415516792193425001025722136799343533891023015614229461004108510113824601581914047327579283306682987758830709296404185585708842356531655572019146793411110454477060458318876076642097714655230044173168424795971531449919390074096306918400209271190574375659642731945292572908160189333246888103414172436939613977161719245391288448130722184239820542812042414199235141819632642175993887256720333875812869335545081698808637936572189073624342354435577206959222059010874381592252827076583464038766843504562298416309696372902142217354871716405648769050459965971330462539195596867632971455183834032589279984021145432452204036957033773666465908026998302486602459087492456800048759631189581902766424240486980308629341726790478135090569604371899460708234318291504455125789638997648184293912531119108518031657390596446495587658050594662748464732123075944483252442650060408007070682635501431000635416828151891971256343559477868041379119035744494457010009783347250266216892811398407169296218253279042551531569695545287694640617841777633699184176667640395899826445797538526892655593455997986187957015958290065993328483647229763784907471913303118273137501491028344629102464454923152293571176703466053103433424238390915739179501617340467093489748151985888182758879158434655261829711669406671700674108837323615620617062260234747476497283408914598342774626637939138923417160258389256900804694481608053563430026235178640672569317543529308657564728)
+
+noncomputable def m2_r135 : Nat := (nat_lit 928867282903758944005005410029589709602481675545539202451936224227403549680597381799589843076710316864242972017538520221170578570222707939189948027861490861806789852833248448737498170949491313818773477297668135378221981784570632911312235300533566020420516456548059690587404501678121872287421049048371897120609274149008440821807397004766782749397406285890549246775418281995160623367448808159081509662801828048411705320411820702263446420313827409845469090376855241555981352581889527518673961493241254167758149081283278969523692434050907278539471414462847869722277737261433586164723370623688123391144605873547510675293282022960964478595008743239896246877553092479312882329281208552783503470624664467019687230225411661712824934815441604313072516997140833410895145116557272102573208590312597578064162835365406734973467507393651858804931885996680005343885823548247593093835267172932828891694602715195040908572258994126422768964875851619518786498141999373861506436057057160451592265991823625863218602053534493966865919827588467676884273852645445632068941530386482200736823926550083665152098280219975757769660500405950474372879242849641075854110612001202225144764866826716059614904487639466454557560155429198333768061023572217237267725639522212051496150331448622367319112746402033913589512634859011620924103143060875540093146570772649261376736737410780065592605214801218237958740277090916202116502599314259296070276018611501535365641038800559209229234055044505667881816550709100904656734523303834842211687971606979387633173643218909506668293486915574640874729334001466675478115498462908287706642011111234457975063434584620620283678933461731290383972322903894718067618600624820025221854877850388468275550048360317781260158082460297588282664970108667601848659110983929265422354763523603773460002126239656693726496584666912186982846988902637027685883747382230685571433511031035635739167126654258591777745648449404241743300009252008906390288320659223872031792442106912870946844411925433097689465264150787554099182174089177014738947195004797091095419747380967479464071179351054750136606759293476072616292983271907615777824588070705319834992956898062971172706570878754952241446301225055273317953318415829470655007714884584658211500005637315327387303200291255288776832746074892521981376508752005794922817312736970073778358202109696288174818329388258951524111047982419921200)
+
+noncomputable def m2_r136 : Nat := (nat_lit 928872012511239732427778052611839099138907458996174980092411770661032526940617823493695912652335325994548810573695398857930971446789536208374940409840930721152564309179959208042496206345215695918468071940564585509032042768215106027739979265148475143832233220268530683985281404564633635761773379947877558918265814427294726702081334860580457336376390939290349877572897468479717995921105609214144229304000819506729625338708822653938604083721726712607060097602236015444898750261766188746135780777189214690387442789632123398947293448151734934582807764410190046058793361301739394368737049008497910194668892517882655580013245626823606341477777216055557461918520190597949982573532223184806037075377980570578304293159830143569012236557421739851292981677776338289185086862118093904686790148218034996952299544408247210206090583608930840217350679384853547156805004745703535200085178392975171514907360588957188654309549143955419320831443871105161696779093167943817901089056458708657024200994676763684438394943256039822798939007795682891968265908467175316297789458152306277127148979221462418917632086304322261429376931376655932761197872385124108841616366384279465924527045074627779996091116186858235452032781218806367111050528727293547717656407313539209660870390836853706880397715846705980968846697659435704547322890407060001558251765224869086156766983464457228270530937184714897995953357545779845837589428162690103709774288721633573668584147918386914431091490746145619865636042649561230205691982611721185315281539921219628536046188157012375596078098095850755840158114791828423662703961132969869307650081805127658750544466072556224997537929169121321131796982572804779457281905093600389417597040374467394828551144422177227974380375397089278309983711447026074295864791917030411339834353250535760324843781009890778227378379083192832787459580587708930871750538526275523740229228063131868784473532394225328148407595127941462514267106303712681847780978733480897026051722316226594610615166111951272885833530395599068598721326813442050044375386226653572117895254424662270498462569169184237372666442132525849031501770767593641230467455983142154224854128715115614106095325918851767222563976297297889270420135478747862987299159369641688952517370490369692261507114931002241447884387358477126882274467284162704517515969273295306870738791731509525111332392543618554687747033210619419586)
+
+noncomputable def m2_r137 : Nat := (nat_lit 928871903727456164977201682440803154000359322849009309657331339152890225806295674770655479674147914586234329087055424111007349503564886213061146458376620115623021577875652313534415755521435471014566079549805656551905421418790183009626438872519275218943952029566778663087913164833554366819800429064510501734092356196810531558644603961343376772447069500937298249874174334557539501316301427575113273103023106188133517891722155333385565969100826062547165613733795497418961877104850825357060869014800266387175856298985154785135513774552213685775716600419380880025245591184649250041177581781626753970136986966444464000877565782180548290430447404697810014428897986655141611125971912643516976188891313513619009797973799569328951351706833343032461680755137526081038773789942102879367224117094415659971158796715447847699401362825987276905112804631937860569124369107114145257546390181105596286142394619516073287606918356287207855060537010510953805858915259301746675289095331791472961342990018651691888881326814722542617112393405147626722406565462102742426642593623248725132329626609996138970991272857221684458621422252728009476793056853523690765523545423539029008983911444242780950816864654097298484297660943156448734025909551064334187696045734216025245130706613214676127712102041551861319922100039119553967776300524356086003432692044326993369345129875614099725646932049745771486882425228650864452479987484153403136104737666610598036139412370119735776525981119056811555572713048600826263175350869126754474244390105474569044152378039048593224921080598550905201738940389826916454830805324161067563605230088870107445062914989797486512273093841582397853086197694746723761638945582519957106820939608679174354103760548639720935197272773485159984150714196023980769448904456740888024139923822653712462838184838983886126354577207226115029588887677182359797603465066966929536099352181468535400309915710803477023681574711609956263947313779044198941230231694484205154653873628132593273106284301247317238736908117467959570805003305500771878504922603583563349636676154135712000753577712322287163116994273134686827080191001862486712482114022246557430746138414348569343419283108903271797282032572177834541214161364981205342933041703828111657324586534729267682239480603755058649518753032274622130854470787018181763302690244646882302283308562703476302150730328679152847016291572071256376)
+
+noncomputable def m2_r138 : Nat := (nat_lit 928871132941363452464569111309160225838971580216229648030727552122948463001901156041387327497597501026001556303780036228992364737212338243586418294593878387716431354238613967976831555614973716706196499621899365517658483082930947601949162689758009718730218040745550865779826277274408572154590088174606372993470966072869892991722846256171018254494022223226060540232319046676269943563258197903689380382408350653922245877191980614838701940390867919435983244523731724353164061579754512116955190018171605599111311296846980589955013848226735216811865552561361947484456413659119667465516797227943648042566870231888048335849109074096749779079745543232422529845632826990500387901446231995463263743163194645340871888525824290898841732923793073299208113978632458854144400959861992877484230793152394587872305639713953519758968517592878011912104586563856930269068172752470232988798500669626882611712449362424187544081080375263534848198338995601977886319108962223623440978565388331543423189746803081123396173555171783390967379439404031041564491845320314473481012168539505980269194113464694664931266407931151935908910976363705985940614969127356115966904384507547711237182882289935589260867074423469319999049874861243506778080664543298172480823267277483607577773261249197978254718104019804132440248249201300245896791787172407087081479214086199879240991369905585696495698950977713957134247753390745061292457712265304774068882013620107224095564785128473684153036540473440856858177149892353002697219513414110739731456147476138032618288434247062752440744352000123204652289114809713286515167473700010280190335400000081803930022590689168480351364104979931852625345180682056486506908073193341131912618881915381699702327405345951715781714130500076777161013119805531909294852056560426707144904635671635043794966010581661316205420447774715364834906754806597793421780425991359940783590260709050050604327302830319937261647384737845842171255198274561470010731336315971096847135992783625066173955727665610754360727848606948107614192862815593655514769380992277660232854711772161521339161200799075619759883695510674021380561143023260834032937803668984340772939957675796598477872300113757879535868516361324683372600809969672475233149072113388886290540788418630716142013397529548678192650847622697529396567035324250828548041763769091983414193718431818183471958995915902822133212491110198335100)
+
+noncomputable def m2_r139 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250343972146635059894518988558920940127346501501211496501682536974696773793375650090613287076707909557832828455164437105883660075584778908868958150563513946038801006298738231441436115206924077690231314537766191412807430217885980576014272123482013448303019234336571453080481700791956205677527640393975074470943560657734906305606873836829797937190427436679147749439728283667672644935438441603106458847711687888300235090229554712230979251252506590052074351911162275063252689552332532347227108500682762580151917535864418784481990424652247868716167625405168751676288790319506452830388000208999075255254485112659798381437141533234545568968231813949877019286771037889884255430634779010538052219100105418388940452499500464376545312346051151267925170756821779358499841832694011426033155192212812632383489090591484441134868345381393907544693622448777705349889575835191344644469814292691016127717948229845489134057753803427797015000978020203535605679323229032238321018350031036872138005831065438359183661064868829461543551599280253358360420893267792223076143608407534398672862231713085320724622923138207503190627289329437405077344718712378384591057078210570520077366578767204650159186353012036552852606110023984751974245600201382436507852312596)
+
+noncomputable def m2_r140 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466249753613788492396993933534131071592381147994093224633359721187876821992767934323940509854696015711496487091645734884884175588360557620479688310652779545762610726803351942945767122756304827936189243235549862598100769767004290391665376729595293288949775530514824370912421627517020131130454154261860610749734888260964794850142779636066562461351256857195194823616136878929345173062753171828961624182188946829806606099124504610895710496235773080812186379974614790770342459438303241134458999123768178820257813434717376175656078416079747521620334766490454678733778425702199614284876911485612828254549774821198465642187292029704592593192618319092457397195594082806302623525828205237746931990805866675344895644107514694375774733139803595339360423944183400756809631183183201616613165297232579815505797058059781650274261690837724679089153837552347282232114582872174216449944678068707358567119593987923263440283806261543551995817776914837340513818622122100823554553465209847052229992602652616013953321685690091333346901164523072032005990270855095112703560486571828044800029537829943993158511018056628146599318869173433699596223907345964977268913267994843979716887532799012646394448052382344645049874161975561795636203919831322305464455090733942362492782008938409911312958167184770093364461781735319368442673959331036991419841914554218759894012032333502602696337399851704875746140514329627550976463703314532643772412309373199465468002002740082941533325301603247859624193060234150937387737175040128732855051543816642872153038688461141170767284959128791141886982529516969339807851503949023636725050401575269962504540971239684637433097512975773150898137250465631170766290698788292256388634957042075593572674331528961966835390692210250477085685150318414374472806669928843655582383981330492982363111756349935573406443828254876024106715070057540226311185718036454291729797872149651972686605555170778646894954342499511064634511496223530192718287155140097521055948568479006767008700338838831800268787445388137376845352495316259884518844861889341729134537594489000121895701964403132761752262641002316081863360410704795529713586163351340588396138543833032662623821202)
+
+noncomputable def m2_r141 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841634857776972195958569757365770783049785832745517352670442613537409230535206829160915968041831522560736850471043258241475617143617903793468365391025185049932975620950890650194683820930996782982888520245873929703571834298608816800124006410845435358924016282121948276397593292098835553635243642071506532459161617262850983935856768493052283778353651914956205208902345743360163836766643252906560327553346455896472153520482570575750436627929573423422556154878547402336280402425398810210148486428175528059889527126451371114476166822344032009483171723077693430020499722890259285496061372931553432129290137607886022241021234709245461063598924186682983160584984461595133508168304850028344554258839387819672332601325165699357934259162454766176458269470819541600140801819021648396915408424430854423648908907739638324315607092552915018954035283807695994370269960222504287809980607640380522126485917662616681221385648467139323658474589332487060407187811344231613013434813885132889680514872682415055899778753499354661457395970506571782983661500691593329049798575461660253382160009556948350076448936776629912785413776149596621061479278575552839150962083214874013141553672610222395434261100933156554386194111663512267236262172620855371881329155448613987471646029714887366652657143468083406374479623254581490897290912371125670713549929106560420330314129754002194736901117713481237616995822443426965328156588394681329910522541881334184756169957977317852336720225877127990148658397856677937495801833708758074154848724960908098864990858803871426924074526515848078867689294230369229367975801184734917963061018406464287685749887243581021601111122144067374184972905962998549700690918711281838905984407449244499729344723580376925157881016121383277910620679326240140078308883318278207237895500604677382831208221655171231244028804334985171306746984730527285069622849594104205447584259909354135836765579220204483011510881093547904489290059187934355623166747782180559500096090346644814811821823198816958202068986364959541754993765461343039087786873238223449368050949316635052976896252208278778771687420805187105174267301914842290151824476219471541951781889639663756692326027487952395803246116334602602342140349228950745175534273583475230585841266251356559899627703535271801401875977353422420239507727564486030486220710250023189356001218)
+
+noncomputable def m2_r142 : Nat := (nat_lit 928875218496940734191881653798788578923759512887324887945312037616306316802390715056162113066581086306868490964816330027932155644308362132042072697338257991606696961779269117931622387284030719548947895157540007018062521290487569980919002540113409054842379062681337249540294019737896339075043429180487320421337789076810917401980439519203041803819294669703916825271145380155503143914127385627457445016965999114657577485176046128105816910664061820151516176240877941735415644830490335339678142103876731607830413570784907569609134377088024872132566590631208654952492741639862564994296562554083364640480606298146504592367479601291907393827126274332503306385522206612115445677637356650204313424929897221733515742008249166465079671770469966816905395968803774127785051599071537351394701062906455249889553559765209323355141721921934466912618184441505344278128508728166549437000282950563809271228949948374634110379260886690670890891543383968514783040822352726794197650251825463098012936504889945245530607406878879424984780822887858443987268450788246383267210684332649087245949994299893045202667995056532754835653208705265118145649272185150857376806113236105968372238591871604235136751379491855195687926446669113293567535052263254339840314647751858726220731390018064019440644425907939190798446917170542765499667102936649815045903001371588605435218309908235264399748638991550850354450844887299074072772538101083411398256716249886477045456613680786971609926260371046382154156383703397040962716319156864819361471203184579726873033554022173374370929498409491514118688575830716379549660715452536822017693406049099058013025746322932471527926695585006706142047595288154582450820307935833722581516783420659637640120506133802589994253424778736188256305488560913791588324757948934534908484172622603343145284556647935047203668080799022604941540201447698116098499722316099877565237457577438119463297905787006837514785657208801666703739714405672050517388871352062741568138409555511900412325638474927615959386369059452654229195204852213755711593760039316881225910684498216679183869676042615316066782282659572513011698560646925183913612751766401373853335836392167536047190744436340921125567601655326839668542171001757928195129304803589424346059017481376224180067759586003007531404053241497348609480660806836411512884737105088488009694757803504940813665976618126596334999397898642366896)
+
+noncomputable def m2_r143 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455831475984390787290973440492334375113787704577512155918790217274891160579021569519380744597626236092635525067376330039779071864294117473838827189383925605351006479563862526812486233024914360687858303950059843524974860503305069793878207353825440157795681009484961816772027130370998372881059792175872271725860413887437114213745783797223133264842428405312951691253906720743642309889040542643802965812557171446887653010805876942429030827442102867906674386720554741616123888958042020748260712078226090931669978510763071424490146889363462461024011142467873310750792805558077311455413735692203151521504865954873052499793814767191241962681278861713938921626397797362028470387115641794562952429001210515577807450737667767540316560684198861371284072234355924638656175609277721767397358656450529417009306349997243130328559372956885009006707654475027134668356493744239109732303289703165182824657344751058721421999944775112241775902467309631716537378944622158639723181255508299861482336355329719341108576746174384825832364746941751052872367959681042979811080541064129240122672931000614595936936191834472624476975591532142608847356535804452542149573264857652017822896902210134446942311004054816792221972490960009920344726591402362018922482550104165226136027163970015209461868732809918500906812988141788974286920411113387027940327054092821160717491046428729514417895292983303323313754480726200640754778928202523536919228612599666244953544212404576976095132649090172470368307295719501113163656440996576966131620111429796162685311126130331710006631655708526477752821044255956728571183608452277294388364621867549720157833337473529580696068940200237007531825582915016397911675387294094847409177844717153975004167099217005187148699449081063965818243275375038747142120)
+
+noncomputable def m2_r144 : Nat := (nat_lit 928871420147853666330106724792136194030228584753013531383785709749991551459081728381975135815870425193562927185795341014716527879086099623371858093814559395493118914352906150980227640760296792829930513544884529516519893697267061415184575580399167929560742524973077707307048244233196672286824307600207936829411295758058556253497879366787349021699690180240973597548480228842468892544984699582077640490974727614441898838090459525530499344008268441601517557981767693666938502358585726742698621778136417653396628617442702794732107747463652648168032707260529726579548660738193041750386313399999072015317443002102309770566266190183359526483005307095503875639696960462299304476811441094947445853331119062670444016662190501046309861334503846382056235893420210039661996367104972177392877785120230339231146192493963043968469968119296609704933676254234892129110755424055854216912666252079538874529319219626001188412842937108263097594242506610325012724286802701398256999294903958316911660717334599605695275738546510734287206487711109393639665317338384297638237756834599268070491553606262528173921058967123763313427937027659573992614847334458987609032055624898416729462292016528679625218137319294929107526926203220135311592046979954271620063073149149475871573396029684454926918873140867680912136337079320835450591753512580063955085576855167040387785085661279860542143443426154537550884209707428274224199115432943780791825134619131394807796351180872344594866218718002258463915876585392449714739821941367755781240500204597443173517510646637129633175542376570997180871155508039558738196932746530125360355991103784447042504750041118630591726695968102601113770578108886326972214878397506664594128243438988238508321714591115194493734400287476162319446390470064333817989388372712783831866328674937186800409333506713835171310760940835784583697333482719792347658994012824049019578570957815912373082230712360098659573476647464577695060584846105769402391229624916116264824974068324629479024033483138069584473496571343665638326180941238645870597145610691384435162530728301970085297941850401543938958023714097583865755456043261759818545303976882657001888828177849245755890527735227999540288340095617808301475713013416478720308845487529427179384435087888510798627472191062558556921555585314650715446246206100553611614527684666523248358055040803858243348775351481985408714456523779229038)
+
+noncomputable def m2_r145 : Nat := (nat_lit 928872289120502521233517968013122417122015215203779653723521217526658668026944132467024543742969885323903925360401611645069116664000429743122819746053110187403533076470618285155855161988061608023264000745004087733880620245423578625046934594029534610849454809245484659476603384925328938538574326684928813811104090775451791388862061193080814570725293171710026726861292804644949770133044220380480672807262017255617100419562130098605243641312271654072179350021886855264266410436414542293506725368946426808124572288444052353299725445455292544585883448924500089782440172698426675679236575435840071068256905749140514135254513242961159925950484106891412017396281288535506392770308325469684783565046533474546346396518829209633685051785612144856094368806684835837190731181666461054304907170107774674684236825417593819367945667968491098887899482462792743885645037632791405852385899991737385346025676313190379844743513270651384222605846150593105187867980204680866540236846048004543515708511122569996542320185650831527977076795173364601646323541882741172119619129386664730979535691112253635506797132633334462839870316476297770762197548454588593011737071994605485825645775809090551559981015868743844179950272211821292354390610650474590378287101959209664927464189526958808077700587417324562820428672370927386632300652418971520133450017720809904774251130221218112666054793599106888664973849392918581047699162412080170313084604568864888860325859737085697059216528676849394061450960124617164976543511442596562940173847770568298172724256184614451512635945534866664513449872268244913640567486831868962296055487336663720786300558244752520284858891853344209804753733816046958668732455520539661454836726338572205622807632485343521070565248217882885387218675790037601564418865001558888526634088596202437107428957466612598640720255616785434521633261273251982511034088853398245548203151692569089240531294092710544620356596695873369041540730417606847794861170225084264517352721917915052686178811299949864900876636946642098267445005885384643043113067491212118073419892418967299582233426086012379938828047812371655169145537991891693251501376458276290888637718337708536332014974127576612299344331960045353025171635430750241762988615480495096649829426892026290685104966958570989181249538651039936931179130330675079531079952172939454226826379128596037113530000513634073276074583255639118792)
+
+noncomputable def m2_r146 : Nat := (nat_lit 928872613092883801633047595274051368306154564412621258864563750221769516746209459227290561772374951288187722683430751757553921992226781400120195532931313840770592760109130517494954352582857777525302364510907108991289887779514911120879311113750567677278912929568514911627008822320761848640687504911062912343355250287526907628697954651255508429380758033998894494392505282698503557505299027943437667858908557923335815815137766138188568415072960238921007076578648736145700269563536963875164604154252331788659464016043402644336115175234160973995627108033774781112856630722516339488464864001554693548746379426688621474484564195630072436683277362957926724800974774799462211250290550691150884365925013663371487491333366263064035798613328951203347522252499311682201368862624301570521932444483516675247226527705968803966742957829562497454697155210408943621307923213562062491036724072708858927397325866914003141184326155629263611158267028831662778636696229161656560585057186190002125457872294516897881995217739122535040453612987471370304804830322634900014530578679484428526283636543244205771179246604600568411064107515064912289204073973817125406252677981462713773585599029339052246084963848152152826622059173579387921973422641138668415947368780670399850689888454231875614429350649700619538882524295316278468398741478417624239074844173971552226570042623863769514019088509399223616362180803137298806713140418840784467732713232312517100144277678393073786085726176215283120002952660495153965167874786595874706018411798257120168411146481024549154133291333135243479403377297387339057146486881797318075203912585129154943152635129989271181586480865321840829482176109979944533709175273008355336689990238356610890052734805026089812376270532200388361088423938483935188244407734309637841197419220604465526372922053904791262536202396431138492299116908078531102821506854446749894634037567706811303754414552483361067928897486297162226540261106768110393850586780715614175845330385810819732616257049454413837032144427066581037128974801520574336502257967402538596909548377020224653762618717442857758482725870203947946850678796693936329732248105779422846214799323056374086756682642031667603957535660549469909450451068342983780868995784634602649268847039560922348848410393927384519331665771090288537342404997674874708343072271571150359973296719266049186615186603421409927268736848657112478)
+
+noncomputable def m2_r147 : Nat := (nat_lit 928870040345588934054406443114177910428637864523245979561350556857245055344004373067784793691594673577829898741153153542616774847239604768847260771017258333239206883835806434991795086690619391846559965899231149947972047454965128273200969310357311835218810159565076661579184160282461424824939275067466346220418299561092759240524484565403870850955757290924914236858483974501803940860443209897105059758467348300219532988716741695631683871939545473224015481421928532501223172904760797047182125024016905239127530443358912535123935461848114228382409385680542161779101376849832753122826894697360316623052481124312594101470518478824155761733864106406173352042413850847983053497502649795793337935995477641951970917681339988390201292189702542018195230148607592886894761393862219131503068548208768947430756827814046705249106109061659928990019170087022461840980763668220291165510333426010779264588643967928103341547001464804221187616581179100120831323147291116642244095758341949793322676811403450756825030832685454391700944505452265120562074415554126234897012321181704264230729734766936118356307935471332032961522588304915281626290372247727522648939853474883258221025092778038176455767513462818265947882767320103513270244589666687930237808457280264049718292502203264182444791409334483202155051181863248307817733165218750974596948889258133100244189727901304846364896028028361963914412109829181326454421096327770189904521014802370046950002260786819742559105453308898982627016997577512706408967284851405515538542992758151235891168238276122532137378790717789195253898169786553970204758290130187458157253422253308893234006598174893459876232420625755471201015765066101988623309777121904123530684331766914232621976059043474264585766262292796023850260687709455041692338207135609689102993125885299759399771345580016944257127286200803055544952964673630385152368177192540314337956751918204298891232825109172435306442344598557371456867251700418342121281649945412415910449118554779442480021381082483580310001978760939142139366749057148642265083495312487308886396868890516991457164630547878803655408553022786929168532580227580547116684401201102945620111275394751619834125981148323758159693473654731530917360697800749100484705467993758060214203540654437756528354967601616481683152529146954485196774769992868922598712756553185517041473500613407200229971917383209791190580769549849974900)
+
+noncomputable def m2_r148 : Nat := (nat_lit 928872361354664969600302277428756875802971644013180942294856762714138923652380552219085501278540538212851038813569685363703256821258684523494968354702356217901183934989822439975452392788347503939065713463216867793780438563459170709252259198211092299101418173107589601097485668602037123466725509338245372267976440894547072509400659505290850825322186520328282082650052666158464012021683564871947249904195876516193710283184365173912307875896407008222997746110711335462239926934942676083773257654157893474591578744041492531477492422164588462856516017372192042767260374222757796745768149388477193147777054567516582588391510626737935522067535856682701124725787000546020740393347200580598127366691532599043699395077890549123720199720189369971251402575142792907419607488104669303811734641582187922845402326957777299837476075396567329518294862011721948288554031745467641113956730389655915520553282704715840827503465390026742884228892612766468196397378970972381110622511221765740105917648551143819270328260000153889930904644637809714258326482215770342378732141185689420153274073441106352949566638039244444072504064858873592771862763005639368281886565912844847079032176643769528976347367624490220158769122599121511732886345103312101597835759278726669031522978828188524148318028683795561421586732083476654054715202754909985507896929790145303317723346399984135837460876979853249721383429204754463272914295847587500727179268017320404861638433669837136997155630746401579183506309967045226332243570647079952614457692870323831771609614589653415479399236134012796495177163396588849755536367517047916237955533087587713751407331032821968041588252650820054526492912683306566614086490941371570301712111235853992308479957089824589985982942657682743177804011125323705905787460167581100792940406530634211966667060095707043319356319337418193008734497277250318057715687125491884044929658920873565380219659220825563228314477461418933030152660974951206327164718413832215506991413767409735672003934028878185392581876167098584711369643856989519855385222161886560156334903018405219409727868324546605576658231013855226286447772749828462163115354807840443885171652873647840165120513795495473513648121731973521571765120430742078012121298925046100919366537417026043450323877262623813289587899776551492401325197360549808919819562652571198888142853482771249681930111287176978810291699375440649978)
+
+noncomputable def m2_r149 : Nat := (nat_lit 928872361570934917050502230451299785411497065307337628149178556617712713130426197904176114227052527518128318212197367983093687326660924293520990587229583810861928137192668323706193358972380854223154065835897480798747945821402519536888525462768124863400160120047262834715892483123756163040834108713131005459659880686326393239477776286822032740283614132106355490114111588745427369560405012314476559416765985306019373187259359186159445157216936693922129659881855855396964372711440511850569102080974988210100789230812766497263661045000742834244923133585136644911053157184104557627271569123263919818636425852255813565286042859672380755122203483556620253659083727538805376339984398677057263638120382620762551024780078339362595426176546627647182320403059736574261875442062287246330177617810875272924682012691913023148909512905329484843612405608082591717914232807461538136246499252403219592428069995943764206782841304429267664096707780514921380291402751136000374245898066407021464793002293825173697648978605893674723907234346443263043399333471893150928007253202324131129351302394233748031087125794753990081135629896271921132149237736194794550573209087862932910503115866516546745265644222242548685591272841483390019061231527962397117702428997544716379786061956564101695381673860463948155225778675035115552429225304671667974008423898152868853129715644762062300152167892707431648065726612575192849621888678037313118795986767738449522063808033887661249484892156281518327579394831045288503603703297886642970575505145806762684097918308000997087219224932999624495188248177190671590385535323195694550944799010184906130638629358300607388851372915919018441138818285038803063466319660953891823645218051411974933145321326532235578110261078769486626221266101544158728905167375138001146523057048138414457039661498319168722278774766441729129541064691969288697040504862906948227293541191714847560467976657018590833434922210524574815922469846710545638939077584345171856164067747771129739687884941487068208101688233134823936113958798279868156206264330931296786051183613009558242654757343065301496812753064390433672137071840303701171535424001025651582651618400906437072081603552050860749330764618705960632500153638076082244488245267147028055872804304414705143824462030947330576658412579886936981299692574502402806390014380443130157776894814213726617521550466531914079926656484541198392)
+
+noncomputable def m2_r150 : Nat := (nat_lit 928871975096538823543186179767788007016348609595999494689115554567566815275324280448862774174749936312130915910767601028813952596523173276610439240859200639795024884398864362689384151359985160008767287498098079282651600439097717265375923790537834369672120448587021163421652923680184141127135327939168523600437994538337288406455684716162102966087110401180671806795336810330621977648990593224582271544521747823868199399918664651553851484359352361989586153172916764628639689502642091500725567697070871264857405597535488356596143680291237410470991084775638275444306401744936958567803102848311296244039438190911473745934583335405079441144757356954431365813802221642660615881561166503199583764956211473614831468837234155753617757286615504239310774203618000743016290329873615624592823831794228742174742382945184194763005903676240202099771085204761498130283606820853141279562255462136072123155117534519530403849483238934158138511289232292537535169951683329147121403470303815030472978645423648846775602971759607216476486415874582845604512851754650002060179800681948670788936193925868465938607288150763116222209033228445796015691236464936625179906584741229816284681992231957087031222197049067755487894014995991458371508681820742914599009902430056487673583381644599014886192122201010171398687044675953757338783337891781915312674296441201892245550153987379002428913092793330527137189189745169398124970310806543603418730705493014626408857212979329755400757389307260172154810937420080864972209637545836723021856318062412507071664050785099771911939706791225314177506307893486362608809782771590218640335421898112747987919915853807202763678908054949613914615382664369089482680703564254885463015013603153413415371185345428030245927922968963861779888416662095708306457968544238746232500184733450621143611363908865761830967318267565969580574484134683523543192987478321681037986546419877018190497058672296447777068455467877272031326043138648880184589875449559521895240707357184915222323482941470380299031383080509020076310703202065291443554351742866756038079179124469141063920669986144211444211842940857057980680053933199329078284844186492198005541372801934328013544717972865599806884254445490551311185325879461194037058043781173990860091838970819660505089003873232774754228528178122190967311722899112694024349935661465927090412525054486457315826084501154063065327091776382558814)
+
+noncomputable def m2_r151 : Nat := (nat_lit 928866362891402490854405253573344994005477917694053213972295311387839476430215946767004997289844042245070108306525626745912698656976987250933043598100851319521219967092461142446723949235309654728132606977230690302279582403443288905509343975615815942928091172625837379663312662077580530076031639492400699364707713315694291856898036556885455249443486595100106450625001997781861246321729788480187506296716497991333542545715268411799788879790046086536912326092156592160466500478384698401340082412920251272950938243081755880195872904036600453750173235131902104569446282109209412458785004916686366538265902635745332015001222857749178095576867249514479487924279634337909645821984714038399811855431579259544823559754766068386056166321983454667856439204354395388113294944738344638711126078902738678759409921625927573746717130122961101632532746864453791392941140329591915911773747184520338997641128816063384768441907969783603866061713333556404639416550481981370567317873357824182800860123703620119673274702176206624669871818527277789927441727538389873860118403930747551603458960988516381538765206888175530701659755666213824154088304578816021325306175951687144901629202622475224521821734295089031675558981903982268310619633246073689013844717570107005718823293990725607628327547311361385067925371036636702475128408357889806221739843005123684369816903691535125486673646399314452973651077727351708132307046030648124075943973446796692866544872880831215981428079384013262612057018350435059867797048512546582889635155755676126196518342084235251213698699320941738908309459508272648092363122582755707495889177160083010725362675389812095070925697185831239527324830105486768199341779670439544108697331073815364949007840679984962230677201568249683406016356056042249602278257688676016510840180778961006276451726572195140899078051729107083899518853470157433703926090313677000000406878986469773377477724522724026863537421846630347497572954561290093394684632965654493902182459845735201771992512217732269712801877218923842146633493033151174984624653041339930226244621113404920850184768686376080510249177165177644494082513109626222061504320348368234740969917211063308310499033859798904583426925195023394797066095268033833700153336270333285242877748152987372504315404923150228630158122401796208522192884819157051873447149118078877325984173141816421558136866339295971064012730130585270936)
+
+noncomputable def m2_r152 : Nat := (nat_lit 928872173199810687926343148108335945037683098531176898730211060155918702218073897985666405302866062653403240071246831381186036236905327914197933481376996683979735895257100121697448561344719416689134440309586898013244444660600210936877279854365372859599583569468441595850395534054854244809094481768227205874122827921613554875117970989287079207842854657759929802519484346163818372470516463733381503163427143055013394846496193614826157414433814979419218252145698583289854093932792647023895983039212688145306857856021900476117220419909414079896329691249331858878848397893721763043979077881895332171539141677738473315065984590611016836849181311106502322183648911030142480776804990760283277648662440714317829873702254478542019817852717787947311977531168749939834940006699381117821003286962351347447677573072656922528015972114873062455229500314214402310401485894952505234599441970599229215547887802401212268203905336159384500096444972267843289897186363602009133244671974627093527714108317999809236854840902798852633510569043887112867719684396965840962201126750708515278473611144192463201048546852976286848479621767767484633567366378646919359200518764555466442214455800262480482234729765504530206870008106486745844296853076069385475497346252246754224036604836614574714740155182494661376187689840979699712523966305638031567404236746983038331061341850482856905028380441953832530860288771984241715099484063548032076096057347274565485657768935862142816006106090463544806276278790996467901680585606667880584234553230258501482572932594298383288238007627854826847565223606202768054430025947123753543875685119591928718759414023942734047419880100124942804256305872543158096189773355033327010453812489097653913846316844188731789122481941056500808117475050053990309276273170232865727809932403334523562070865633058965926069874243413909482933869832813988206999935080219600990607493363904918961802917125466871690753412269727286165591199732685355323061406626596121236197105443886025171257353782287281440598299920663894372472886441667117160521154413954886672186093796620202056653133298614245968847604552395417668456348839681477900518642778656420875343636865329571350777775014987160941639948688844285739380242653787038026276157771917971146734491239098892745223214252017182889617147950667322894558479598240924515304075688626988469776363063784598886885866826603674079065837656422214376)
+
+noncomputable def m2_r153 : Nat := (nat_lit 928872010997350100276378381452566789516225393723659412423391887260976777806667815980816791307728513501371420689839956237866105316060170406002805403189894461619855102808301202114697074217441678023035213207578033539157726270375975633222887527386268475724609649800272632469217631538711472759981367701297939466485509278376613648390175664763275213105766505509056793518142757388027288421097820129645471893296283911605754624535844922644799626036878745717613418968874403826567770906324823740929110803577473247037258595540426228920413606786141457167912222328179009008796238305768534999641972801009957843757892805607939394628653966468169897717746026539830819529774217403789413281806479209042693142828344724649564585546007601199138770741013310714773652245414033990544375720339401256271522091090476443995111989088399110958637158499711401928653425379630797994184970497770102079675312881643624260457781954846654973265263784662587801558952874850187571932814729795403508636882937594997031849825956319354711590555804662509672223386217722087113008568686518297420848371928870840907593665801474504834215630929180503434282075770342454193749396010771642718535022416057842352556058467665326897824662371979165932554431358708166356866253560311919497807873098494342814089743154781022834217485410881193375172146245094126965467096070216101538243450073560770048192147303749164385139996023994860449860842508780346196715915686832834117148995648787660827226273323025224690844412943187425873031968591175348590072175197328747557348497671083883281681184027390916655971261919548184824324968102109908632881321924768478166678614179069650181180423370593765445900109139512162711555493048160670699508566502220263996615422589233402499561723885828368923812805193916450321508237235531646456825504859402081822487871688774049220599089629446194293524000911126145374904458382837890304395690342168131762667666660128832720439356856718774776951084407854026924520172451742381469382862288291425357302672348081301646537860381963141413128773285759741923561132901153042727502489664599752623344397696471324704960107104868048436713792830505719642932022354059489405624873086114092038794308797392000135359675192261929508344642960708974939652282252152135277076481494408946384910694671030077028642021932035655940823175562453637088292045344961833751138569581860324388779958263228293470321409682464389852537363001402973352)
+
+noncomputable def m2_r154 : Nat := (nat_lit 928872442239625315975084707726232561249621965022634553616687970657876345884923123034612853935122088538633038493559626823146493769965365356269506495779025273774079559882591956097617098664264016515725963951622381226668625240141971084832304382827900993548555831975144586838737352368833141423465005572965233220387951171123222606757686018974816100255716803271190958680337695178086968565341470565853282650022042268157171924235586888385957241251277681520815232024206316999293769190129541153591499762563861915672718454568449785928160555103343323738116892169171399443496822858519441372180352105863880758986751804154020977753777067262114810192783823954134864609141269371387855165607060206275213464478091116276337511662527604494955379205294363518690949942049771947313084481556641448225465121192700016699700776371532239000490609009714010320807012817629547974613822415149201712573554807250718928593006043869500931902265146579357331239842754287732376773022301591530345036771317072921871607316417036980692210740375953007924071468870733515156046179259898117175033889111714258352072778091254688688186643643040736196050529767524072276502947770661968104722034709525932304696029726361756894052286956134524322314857027215493250867882022750717440463776654506344168844159140196616929350029900795996984371679017216298667283865377296647923642345668760552700599371146328454319901546952700508235557544941959845878690571850009605842452690647930670193687516252850817692319218989647582719373316755466812093272424276464860073751608401046183875157407784204562096825821341555936076157131144193444986030965124832301879258696314834423190571318220217874579844612396731395892540093473596094709504178303434635098051701931246227345906168901353017260005566096053021606057839766116172593100830862861734664367411931868193099993773443241559446600341742044105709206375896759724571954220569887493651180418784199024342557942375757767727579558837923360664827414348083171174225638951200725243733579397064336408027987436093025589314370887593348329774734433947134582701592557248287933629177098975776051975641818067347576411843491747672056646903343528178472950199737545955629889314525168576032749131470873768896294799027023915120007357646024244267251388874192964619147536794923804820188693806223770454308544524376934729498058876277667897637288433051323517914472021256752114203926396254684139118494819821777400)
+
+noncomputable def m2_r155 : Nat := (nat_lit 928872546481739986971462064431382396683161158452073815265472826752748547873081451504170561371227980697718172122863364347364414035253144326440021945724566362828305851233416839145748426806849845821532034542311216895300612517327403731167525227788742332822132952349421625651814198793895745542859077193462544225897302840035453066776146137342917916697209629787047597595815261512823544379285262481287496732009031252264491142735450433543696977124390041182679076311768534808835033018140808622948790451119009168162899191930081388328339652669818795758507741284277954855690608562335940066435580508553911541778807806386799921675263391419941049968191158989163207692080148451404343615371363057859236410905006706960655408799337080542327522739590606015200478582947892225956977262320347283029038706491820384836051842535037089839542526421566364598076738948340440065316578582456890783012623926987459569734898155951220935646740798680661469691990341994969265306718262032544219566485000123779588452265152015980195287289126831171680445203826332814473703916996210591164489082179844056957888749468458173415245379248268119513738501175404141563228524480612204483775281894870516172763747606318121847566561934056904394027764988648243194202990807581069912968761119572319272461343416935840490367941938277769440784960975805276521491090681986068416984560466515768535136596753903247225394667072596714870830831458429311775702271686924497729957483376502032166086785114962453238507985393764156733185819054903695639075946241224043295721428895027657750802254789453956824382595969176230392081411652067193950243505297879683866603103824343613082194935260826742725685104280930745479488155938690609195511144429167294474499970170275304586781249943900921748897126877391878203680854175589550763708084890968935618673003178564316449534649091834695055945564753814216696632696864743742598719731162348603649095121495127221525240706768792331120837207696140217254413927150704594467372099569480622864090586102955730670285693019196228519147202367459272273862809191045177622643857022500757170687251584242868081555492377569011912576671030041148586386816978136269539017875973764584978145269034047294513038862053008001489366294923372366837476799470270834850056343474641271851146375290932191982038006482262209452595661264516113795120320421263671214229159287682025464003408452583101660721507265615526160056626400483845534)
+
+noncomputable def m2_r156 : Nat := (nat_lit 928866625443118695397148222514089904667289063987056975437427276728387782576048204473396815074680694517468186244854896885852465944176169196253554779454377783605437082051722920001464449985994075599410665796695392655318549885872572819238928013123445162679799554865877620824456279728222355767836172671982511409907709419166079775544201351239149317763323292175004594087944887060916847021168016378602132648178296486588237890365618514634341212542188299146106145895432975415924552616390526207523644781348063984655579455027858950086207163020778379408187826663377725985289071011644574929341545607911248563001975998437348988305922878022509153275996899281298826756791606622296690451464678892716863610151223289648972834515249894210969232730519918085260151507905767961341743347012292487152068654461156672325431036376786086452632733790771246434069836500277341975738365306193706030472898355221237383431298390500836676557606892012693491606182919795254964554707714051201535552313339657956920808630408899855365436275558806666903005915388558800580377199501845440664159189856980131070778668389386875899685189978860379330651515675726235291582596874078750259650269053909689630696347436184432948395368374784107834433228511494049857056324693324781181437639595221289568027728626691171317966605464015818993960840856843190174535825398426715198288163844116275336680666924538083622551278567558793525335904838184620863483539482386309693165567087705626764378051079621095964297364082747470124376997103060545729537257976532151946429900703982517680761295180655368733759062284750045805024926079721386003907862883468315394576480933479232753473494871931324864187810979479550302302829413374831197412276548621537143757143791602587352157462305448063740917103270213565416886197967792808826497030238056197498803495261030112899705448310203632762030243801619045286897355370357560330839706837537783066974504058131192863125393250745369169729331324598042804966021799584109961111129392838445841858600654089955741860059416431785511898002055971840628620738891910720582909826224302391859703530471829883419533652203666746004712246409275606491204190366292781129035316558091749431391360911092903274799341976919038631620690189879660275772171065460662880228723108411301887211676472213939043607314747733735692649915129755636402448378551201735554673904326227063842671203975297943151554380991402663987990740997544340728)
+
+noncomputable def m2_r157 : Nat := (nat_lit 928872639910357285457841770025584557878548477551386859046347118941869660260746632641544622508360262851178722377246146467783635014317835469899592694665663463593179740823613977134829320645751626627680955754962310802457007569182901573701941946095783493731753860559635262989970211381669112520984408857337329755683276192311878543292561771883125575799524737844595855492692885252208866800401725512355209440408307443106341884500759701030993962986220713683809359498683206622094300543877482176129318036729749650305787212197848073468166105688235233355048035296529260905783271707441957933938282378540385957439707667488838324250953221680257009133078825390108093297893305012497788810197335435104124220976056927526801500987760230974107905429121222289017002762534087399808188237176533834464948301764702841320159735991110383544835133106088391742455776667358670482596380094028479772051678641172880091825182340232242278607101003945965739533301154631802565886740615048026162895869295880636472934737897747940499274761352279740475078883131442082978429621760547620159460539414957597137023474320976754765430299178875883564723473195429870661806762040397788804543039220157129114350074824946295388469063074147623658044490757772643630319922873239893985343307477631644682202567715930356301762554579734695501676906929711325988812955411156235732842405187194309905510523728963076008066493785323407257800383230645984687386469357722107965830331995783516162206651045533407762222736043327783615226526607769484945847145929715224778226098473550542275519660398645872278621754849178039194807655063291274956215526016797135368853863335012640872503314155572331242776181683948710454971629775399482586944113603037900179558384986430963825140434673339501496894650957860271594075190108929293222763435819738040857768038132896155137029805460322957161880122397717922437293743333549753832584760017951939085497626227480374259569837121080984689790059080742078229405949735379118862225580615819667703715750745537967937199785721093062123585209587988569290305085860808418674158124779062058926153641202226799543745486483305887174557568359691178223246995547018766121655615182583880397060422208900267104274309088094929733484022678518374283760533134161188597185172925620139017289914511694041529116215222344958738878714321907768101769948580326692587213162592924264369310905334540585124632866776625549767682278057331146074)
+
+noncomputable def m2_r158 : Nat := (nat_lit 928872625204000858844244964515369107711590170329928822357931651500126954522959758120096907904048930537592123153849879985472645032323829753465966001645801151244417606355131527288923654298384430631044787967992915571337178913136764072272888276063723399642652406463424472535857365349999181676217024798122499803513235990754343094250578710602305913981108134341590539769848905319534472285593393563573800606333226723353552107971787963324869223619789151512297668444925809172289617201176641390994619049315249918633996600764418027948811325131614276203237332133103168751023165405974266807485981887640155930612348582404444242501276291956323972190591453501872313080569563536699358339009309503892753877491021716768053186465443859772924615097568440383235564386262555731199857448964958960394601185164425116415675973835244105397236285579543453643214043600764299188139638049783684147677003116196071949034986839656421470412933106594438542584296421829955200575484865551428959926928928606689219895569960009183444880719432060338400667172239438759478115953959121880717524057269613966011811119992393074789878797161886000264299047427803980273556475148033888026430330580609320255947791193220266612596950004555304937322263969501238436149994742173623893397513140701915665741933365529478269918488637297084544951786386456125693507696777555182314754008912237801351885957182789621941207709753649180044441707356048242205152788388489515048513734262127738407786374031149170682731993627757574426335136034881107821675383388641839202636946150121363418694812272166020696684855168740234094087762559434447985455854559783627983031971607298072148688586543093559684573432322352504976189920400879593080986852200981328497363749099639338101680682725717714933806181521886389069009507268392733386553361245702893513886392306496495336575004109135672721483704566551886109274609849280448146676753743064904688233485733785890569842059628851325025122717994040762694097675392725009034322185624519073727267870119378659671024858532497737772252974927708019243922081915532149329004744546384042266243923506193753782147419520371859294400944944403490916846391299231074067940399713873358835611830587933003257472947979535224579810038182628913086772367025370749756066651638253483617061371271147929593028017952073541436762582731549685155562461014826160649432724004490373569626441318743618563801014020130132201936717066000131940)
+
+noncomputable def m2_r159 : Nat := (nat_lit 928872241541114082189528303126241834412498069643735275533594107885666133214524826661252820392851741408136481863322066936065626817908551993171882465981074347023437327351309781944271635412596869302814509128040081140296796980117576642055566072858307606268621286463509184414907887458191513553123250590914568255441426040899658725499155088808219946920796619074883842554874091852149540510320655548448609851898646355894137251141488663037080035476619211578589029938320899506588355740156544184674433023819525169296917445167711624605401840270556138213734772076519122391242570475456569555951741382699358788838134282322278457385404934416671366292501267284841205949431351730916780639828348169710093126221841105899631781419639938980543501902286089631839583113525756275710853441837171374624765390551307781236190452200293198236135769804978523628820598952600151423169022957563346078478941205369704223115956302933503096702139718057584191831110633645933989370335659775281902101644220037842871683965481020392856218919554366922551094561353983204558714678460179732590381645987794243636646835145136590992858710066326918204681617897758012163344115430402956236597949490670552126084601545498159197955233659521945842783662004449078297017738655375783202909677051241241422523123320912342855709878634613776540075194040851886504894660399511005645634924570491463851883265172596395426302911565482554089602270733151952376183343201581682458579278795882481203554343290897659506324181298769825146081049321021905312615001422263279185746966818693370510108361853860730316890582724001023752559932584384211878133732281543270903167002715599670434325176307159572328125544444359848192595561459383282545642460364100235501623248634894828210931567075274447477624521680882024899873079571326378685480220151124159991985761449766500534831920653913910311857772706810273355635955314506917990706488241407673077322978343699472370407794333210497239899916506024829966525239139529396504265503476191755525927890057302285631914387543224463938730100828672966090984762608020565156487541183236617530739460162117413219835268997713357058188534349875354451281127335423305801812492454177138628380892692814725273350928105914075170509097922841640020232637071626599818459617431096453272824703047239696458928407330394049361299736276985692103954341554355373957066159705377905608717441003872579464237145928767334575064061008953729760)
+
+noncomputable def m2_r160 : Nat := (nat_lit 928874834617784010086965039385633573262990050633350902446495424352314477563585660383866372934622842146506657642670534487498363652922199324420707038991165517827812237137614880231658906164770122686497347498069554543993045336971480252717115801227347440792195190421805852733721656097029756169908755611360833972590331759933820467668638575545626167519715489171267228031068936021386907905285215792754711228100836037576009485895034027518054879434843109757165405646349623012054324377385659270937122135512606176314977513539929916261946363434984944521412488739726295462852507347147790943208977927723847230083454197035258786196003101902920689417804583456351707842178554520165585181286942610708686069964700161830109864164182049729124382925146138929873283218985706464552554696500340714294453586365462767881825391050830035117566816893022423305610456094452579606581196512026802234627212365028057432918348452374007704535659461896488836643731386072519347631676390334748215396187894789883633135771506022799288140209758625814923186723327210781897763543748411580278109847478067172029775699870664363953379099949770790081427584552486138471468100520279518791523675635002796428454248468320313984347610173542190131057775922544786948239585270963207183777750250471840939710973891780850374749259781407066395753499128378139601827563519144376650161240698599806963026679711736767767575994784722210580796542577054364398539599705832306649815684779435734733583788595886142555998097499044733457112829825173649552980659478862604869191088180133427599461286522832661097367088346158632162871704270702797053313650514715885231919676031603576187733669233021936887493987022153507022189650562430234784915778586454952662646028506611377662106348814599950881495646842542596398911451582856920967486209983693986826695280604158768080622489038394610618302747510772309309167838091622616516485515271864141870113203886316474102971991556571661220680221843556469713753017542965364755784770145825182533677043521321640058885553882257247795997084909216035943539301894785657504729906382461255243200987333236278048581287617249274776371195859886240788105013104549631633711495215507596467003290482655492794759756015367818962058145798677226648536754537940172473952585520937556240530367470547757853070628454657695243680590975789735627400349122561313964577494383432581185202010734596865025622334760947830661242378285310079672)
+
+noncomputable def m2_r161 : Nat := (nat_lit 928872106588666873264757617262774610249272756384611715872037078406154569821641933824742164852587486840444650253668680575320904628707140226917806778302359859612873987682644595968201734510396163231302038276046388539548875290203803669957068225485109387394177737730305983628599965099253833456567136218757408214118050312236382379039585735078622257822518904920350747183795690214324531663511025941351539679044243947179857334546294122775568129616510620386278625560375771313983393129135700242149925813586740680104478190934891295429037383408744147315227146917709900003898708464591306016139840437464686843051573249463438557163823992681375073959784648833727264889491616591512158100287426405666071424043962488317260626506543254036212876583366654201588286039938650637218700953162533514637829251421650060399424027559326685646463345330402134509073919282412305179957202844211463139950781521376471795349849895993286395619530946622630829380567092126631966268002875646425773640898808442023687329492045765063749342137908406753512031569232486780465073740054751957982158943522887346920279849485928731727402869206358013535596576527542993575187915943709147297253467580101428025114257661529941708366495875871028126488620412559477178691360056338194337341145516105597959047371256835744700699343936439561140854077611201358153444603311817308568814712233409869580701977698317913932527468079675417747720237519659296955160124897002804655833246605174553895429910861412960775581391087310320135437969054414262611741783352166570399681255960097973046302916163627357261560204888366185886052318191462112305845069987241615259103449617944646884612025479293208883377415960783537993511823804860775571291047282379749974623870688507570247544239172450648951956232289421121408346989041507628313926200955551087088717119098633081711014112024878594345673012889365586590175191833471700059823792621206273628461731591475720167340623295662381325223445565078555056882517028182448191101590445042298887612168390796274038038333213228540731310252166401400358659845707864986671523898985377349750282710354647839692101962370808315432434221007083632429477855906551496588392565008273029298985008983563107477307848826948335458709127919604847300761423198378352292183650257796497768495389657538537104654676688759642500275677156960080357416239114937754189283997938796748429189080897241313251832501281698146462154867372686579600)
+
+noncomputable def m2_r162 : Nat := (nat_lit 928872203910143225854736477256522906916105595009685272192152422671502774112422510684348169931247440770852651181686476444440479812274033319594451555462508794300342515592149847113835221939192439201039701200937714863838352591731883242497938381988381456290529157627337054718537115347230176900721616994016970948845431269261063012709966777614736636610407352390163453269985768370026131681118862086925460555978100468161672920959629011435842019766169533821873323390770528034174968094165501639795839401070666162500011799227512291445673532684074787087653200961782816360961925302966807190337416858324402975079012040102995181824604729161413590275309926043372286113067467463573892281190303263847713289610832258708516706806037010760795459780601498875048777584972937541325454746476228141140112436851031060543217827802029015167818949683494374564562749144763039697033485282525910491936548843373860553874948891956526035031740157981702357252987395042611269676560717567084952404583631847342327070357983362242962052043268039284258326006464106277468320280227288336171348048826044975520023994358531790483268255217268620739820174609943759009728786293668355178008314320937695057173501974302609916794287860950241649740979485051175727552309140370375546734635902204902323329063709887939302474797615258845644282841815520782803962986991357872951119728827101009420384954895065569444006967330092834148454981090529179212821658707678567004710422004541191514451741675844650971018853417315481218365841415007567913324227086711556166255200776661401550557765820966142548051383865592900390441656320318440851439710763366471767032981761167532638078049118904825088854210116022384746736616077830046626137048009230993121578672695202068771529223093924615960036533502781600494157997108959729213502551879648808877711291396561337292693314064661099119098803369754036978199883131003280071668536614041202459696453535484178218533206827224653830454736364662121431087919470418651137494442712001257728383461315231842715572015326220000292965145956078816672220859945145969291665322770317428283982200363859799353052932530270154582638867979407979257088984817883709420408591825404441058717876381621678996899514875584189700484387799821997971245699166327440804947519544874600671401527889795894672220560505255025206131900549708929870936075288432788089524277052979461634759528626517752407558057190566148220490942108183567220)
+
+noncomputable def m2_r163 : Nat := (nat_lit 928870560258542604335093508515222247362401382563395213656898041161219420831399517082878967252452853249164913463711656340518488834027198725394978608131023036059770783034321340006180584897531632168247117502406274644993313274605320988689631494625926376834655038068252808114364484575733127806098450925642902040909367649939208756560888355741950840145594423799785285331182716396375042175796657866483366575525459648054534954896081465661598909975634121788118877505793089082405524105542487027539020258159989549239951884314051102316296434087726171465195603391811284551682393728104087636747124789059783205897249776655225686887904826013998024432856971352184038141777283044620466946869137240797954771309873522589712836387460330808578539929566827501703325638957118968377976530372331640130371937053768174768438374492989298644538729526056018017114118982476731879724773539535297589764501122755615703501710286673948147293008530911700921765320288081976498034762714265510429586141263389719359833699982727295051673759237996057290048685828964686712478045905686419283554027739559429770166753590190385537742743471461124091355475599778759209187438505457438817314780831025428290138410805483321252798711879111573660651676977347192827156911792294854740764404031697781992772496033397916597937406108275979091796431801144969508098311251334662731368623771491337414746262913696123559739050029915416748280644165359683906522866895889818943248901649874224221593108642755163141185997316010904230383332218931722092384814283341836655283389226239046523219786089311226316247954557548376281595696814931822992703553058540925328776411116644331562188367703360674072888158265545030317775438907586525526562071341831862826954941994926489629590205320839194313754100233521484416820864039827719170888136989931202907778469029095082477391180118478961890139006052712706380083686856770543236517139862793912764089334874094982956359164574898333314861638862546685980018763121627767219808343265106349994214930919065001556102275953369892221967960741278313991195542268423695819942905465818080429045997644532640957759303945091864803616775069173363489383948208486080897978566822040787988965733316610552073216555009396347706394507410463566218573483459285999731691871532488941153301547276703325189507312565540630626557954921764449120500060779299456182606576679433707954556597136524722152960524892420771929784226198451239940)
+
+noncomputable def m2_r164 : Nat := (nat_lit 928878587982722008307149739686961160616131582262150916674560821450267590567874048393048495272976908720360342916963929152900813260256573291780093756226700529119249318579442757624944691712229300683909913144226836072282703361910720886664747172067083306376655264251115016518409932445564686181634515956123618240404123921334538400600607698718619301910908211813579050578883192260270090663877753034459416759637448796376121679299945336107860924706184433970914686999477800092370565184824944938100112799772526742911740580120101550997326187490274695073753291811524676275693841863829211251385434003971070151363724296758738149654462745843838006370242015700623523123210665996449525090651626584543820408677753054405326596053429846902633618802754550605055503282301971331973978022880677827372521795012629271249948751136509209156035342977386871197748224644756075718868986748606152229275844014070195229014225256338749392769862814387455153885380960345152720760416911299720552456943096408874757372805327779459826820479513521764703941100025831995234577797693942469589288350796165620140730265322701278474465453243430323736434129999857202667738547796240168354277788564102222434475706007789261363708352072906641786727621646090014419599069748222481664727035373174313301327623802703502381000868997623890233955368963716274547810257525473133782078069668651328113577293014978760144659919207725068589036818347107237427842532006447687402182203625078898870845897222471016154804953697556893350452880825646197422709119672587504681767490356658661604478359234716660434735028749644302380604039736511892658752109333521084654609632610477260356905317190663510043375148605538146189516969726211193567917254159516956653009508178611581346073224296846506573033885292674777538848785498900629100303135391290507526522767610682574289142646177664029037530772755700325577814480306067483253585964427351874962136755018459471283391413818228146778893660218150534703744706335226889399179533550204129801950516936453538094126777744766892617777869231901467755055360325204647107028922895659149272121161381083283781838297594923563206074111898312346571726918337234303010854308881710091024111026329543272169988013949855381075989038271756410627557929389789393536632814057199498601096467568541448207940494600879981479576022668730732396367284714773480820075456026749693888192956540370821811341978958874174707542759342429717982)
+
+noncomputable def m2_r165 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768550719158274331902159021760783027034149693146523928707947668161131021642395006585662141370066088992580248372859235517363452959351857620794510758161508849586497551795642884026630513642809504233956636753589465194859545062364948570421408982175668877064025995241586873735812597133302411189231857345060789197695940799006363132845729080121228788611851331239584616895341998902659999741998655288750467775028555456086914296972611246699791609921598442828065655715653047284309473142423108177046059542742820294504977273177470916729053578253997186361050992873244101248995547968857044606961745515780834387252403652381190898436540527835664533427372550931653096630312095923189691291619967949236724674925896942238872983317392598543683237886421774769854333270060294154346980945478517231688929315625587836939586838929203167331825158982993662354445104813928277503837100710375620828277869078450396100658804258297037556972409553974836857077302048725000364094622529280677172980352989484832842895266930601778998097786629955784966765316930771471582626497745227794666210218007360611674608452195218947450319781325994684172755979851774360652415579234346435200086849930504278445286209114372063197375361929483809984768417312797594173326706499900412598936047163840362944665905065082540)
+
+noncomputable def m2_r166 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809097317080415261115280552586297856817929771064946953510375026328053232979737793526632916045706827123996590352454354133161406472341650079784036368201074444867482375920143070972589003581706356097525641392706603612366782296194976299842253626228427868356612598886488623303436603791532378784578052217949902868356394347197563821689667289947861400652378688044574301757532100062874149601182097050278296944003040712950198286010796346405298335779142160555196590783140410675155261171770234714912404193842248872584145201209184115625953740247526131759434774300339854341642259271437198092391998156226705946101027779707741259604853411891253819157719658722928824887163384152247504366942344918632790052187259662836324188538647075498032724314586768519888122935444982364107892138855863972968316073511889719085420693437608572387334183149415573400804729337016576448275614554937781567446958291447919952649633309671600677518760325472978595002699144110286332523428605063188367482992230020982780644685236650387969181400484489701232423787981471107109349539293958018397909550524562943318190647532367935077740620725160657891440647039095713743961480801639660031168178130476321324648417879443973940256493720381823390135917554143898666131304717544444958874139628223525746049567207521979762829067617049684943915387520788745197790495369911263244836587536331596489324507096152304113724610771894744259711631835921876548002393829853854248783593536161462584082554035281208301525660662312814757698312206810207695907160740584229035087896571061984848408395399735375329596706137437254441410243672380217198416598187929576772377941398085522758296398482220931778078987077633844997849983536971439513069871338707753000049052252786122810233740005897626545721082663556495380403218504683971253950930538830041281456140654022719774992899416094197523150023207457229731419098527479931764478861156266043521159796664227205001031705156764082182457096037013393887480139315036906380116116536257771425028265835056974953660971677820775857645784030243533377679959934619637765227636885715104567239154745576279726552482778789848688106655667217226991843705796648823548651093607172519135645180174419524917446866004830154008300540199244)
+
+noncomputable def m2_r167 : Nat := (nat_lit 928872351406247386891104438401914176239296322503160251454159673176874150924979794136175113141161762550814168241713460745284112562194915264328532809411169540440009567747962234379106688574624961594967781565872639186179302279196046335774196995731669815452507744293169590812346374256801653355240834574252253234169349700550049346009579265326012411772781807889942775054774460620976569457083847238295918137775672115438218958450677373593282816163948553526500363028044351567272350700167822294941574711855658385401358380513063103951407359188069788029962467509837591415377264714141214380395602966673800498458286668221441393238456514824345148722146072277540151827204886613694882254373562696403334202447055949227655097456399547627426805535442220360288033719166679666782085188697217107228526055466402036428757663509853804856103073722767816208891786470879328913138802993029337043390768796543318920602599259341627486495392790994300440767201884310120924878127591807337523764879455235493461824135759339228846733380542031075483323671865307548416606042596700151923222352264850655116755687405333755868940117546906334169245854280750176050517245908702329661623410190735270467116803035292612743468325073767527761010151471601267456576848429040023140795883422884580675496196197277218735646066164311419374308084740828961868907188367405286723504650747185320992781629795465836997208414958880160681680213770749337881042656270595551687404723099476254739980061170967452182024821135602907190059808445732065314149534844911722632181778869310797621744885878194264008399493989280940444291151329628716230124864069761468403072119526815530162346305323690233397309307374795375710768728939491737804293391732721235652520807154202061753699699319522935696111151616142843261474514881777308494619556589169137607585212332208405757432854050173981283778636294010504634664217260415606481543729057128729199588085711699562849417961676456523437748762198908504324332587098540328836346037981234323287567909443377288838269623773656036258750245760166039241666378158598586752870645150496099519199963564019076971853054840051061447999922240648036740169728622040118530151723375392422943238736096262073099020636797498924329885727768374978763603672158236071224899869773272604448716362638278004743856106538325333458045422371332171381925611603535457036892791804275836137202747202995483895488197588760318055002706449617279720)
+
+noncomputable def m2_r168 : Nat := (nat_lit 928870020448753768636010765072182180937667990809188433355737704346356628524208121666977037000898360351392586549169033523617763431804338099627279947875253072280236030566920687366058551921656049424125168591862882242178756398020766742710540089564547445283704167931743897907148288179488177360062878895592833251758803186010186848437540102835517767087257694835633089172574867251263714232176324694160522466758419125413340600373065974523082438007536188508554927818832286155381346533629311758679936411872456565540878940231211072604740689388507073293234993675859167415410817323857552851318508579960045378724883634799483070033203613102045651259841230525555245374774396274154341462500541496593619903602579030377656419559755678984152763479440005316274420333873126732717567632032708458265663268037961396349743763386712330606448844090393215284451861060853931229042388804952419595913516924597251116050019490029239720328028455203262746349003088314611273663751966599146943923464646875694320639991780625901286167415408432580131113256134598608757223679595291239153483788111721186879626133168670760571127635868905445937559474515475769168415651943500647153183900992047002376391539155747334575619962321528321203008400239560007605314654822672023145158974662851505713322558926359519109277861342846521021247673838104075256435072392557807273366380210887490717565528697822312706514667561282328268640514188272548388213528382445052238369879269749133674181043400096928647055394408073780259479142001474731017613264695371620359370167889885857797069548660231200976936228758980063782736603587476203068667448823458476251168962153389386531689786788024257043662097338881942165210013671549311219813948336640810158264872405543655151687320021841521316230317660454962854392677061374523302499088654151316952766542059104378982945424664665258427457137890372550680449458741206801285244733065532477498057396264163694395297500419116813726962961196802245937890549328475976360944874139919123408383035360730869372334301959229185846832990687643677001256821392731464201262324993048971610677573798618223698006580227933427283501239380178285087101873162128914111440091282405207303577138622084653195341477618942774159280277928252355781665274115202677320653666456884340994646522208737337641788910858289381073542738411689895792160602236504104056971436505925036745895758778232829556161620834262623060932209811384540050)
+
+noncomputable def m2_r169 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328748795721167981908775382102944112339235201001490383112431488936444963949849515810710742974645400692286234770275454576716232780188712837428563403936489004826631769119944314999875907465462761905240007137193448035941819208374063917098719583399659632632644604013688640945127865891939215403257271304563938376008616155942100593413546350645222483937563717685002448318262308432184374941042897215254775797409363981579441905365549906921794468218707139266359202322491779641838958347687284754957240242321969803200765876941007350948809174833642019423503222755016565856572796455182593839979852471973450823517179707818897680122928749048589344771691937928589787753976691659819356891193466087865494800789006510375442194476216554519145161425949053423723933622957030126267616056149555926133697710342345989894958408812334307502114618375710124988593150481409187570582706669187707046068111732215667045980225294328355882921568767678541702007823266210295790286431907778175074242803610896317448846352878993772395849096253432307057804267047778854388867690121415763415173742306711197420206761026603234170388110983948472934694143678290990386085842806691225477116496012385476435060007029578783840012816194480016455703953817995563573972863399058930236763747137955678136258977253168035140191548593631741331554780438517065424847662104679887423307829767897478605704273703545829351286980315652565447712358015367602951518963304273191456226436084301207429895594826300299134671497730664467560606185194378012588294583508551317448536318686176680502608543346616823856385116263117898873646877025155510369226337276277862966938431461364906825668892788884410267529735666872109478381364179282161781888403518727839226268618536761870644737596081747788578169097854412247679114748179708077564661343143258746409786060032)
+
+noncomputable def m2_r170 : Nat := (nat_lit 928878420589782681852386100471692410595314498731017223447243916406250573219265096059562147033991421032545040267283068770896096477589499787907203988643240374521741078932595851485579889404392986256729452924100624078103503859142489975148583953846864134485261626817774262085296175723656212660072223773352916069606811237946940165299311622974245789284570530028051352131251047857669061907294870519715490363402928952084571003635970769910110591990696269646934616980173883223371279220583859659043927222005479566321890589424604794396436350295503398692062092476576121141684544117024098916965912769836021379973697448107388617371488535348491413891178658515130334687418032571640279278044696782578430752309406119476733018356302469694220400765555199829185640706554684665944562980805926899097974060330311907792769440374463132787851868260524358906061889137041892156790032921710365552444527205000026313604940829764133522548577591806291894117815237394303756689945362085714733295779995391787333425931286703836146233074054974112025243286251540794847595203066478065003338907371341563684927875722571883105624430927842534961990708454203841654169627935573562831655824083291569130546619878888136088404820189390075944100178061450839820929891140321518266576234336283733972146959378207515067392259185433437311554640745942973437695188141723657975215748542317948151807432427315678517257945902456986945634310734127720047813383645509023699381645524826363125254940594180760314838536642672454271306666704964672081418533434381933338015942023327200617087738134706888755766733582267810824714951427953904777535687824380005121313946775020525210945686255312509277738001249447668072745242137539099908238559586752601942706608723178415565983918711863209547979689753736799475267217891048834497046618356642073232609218355833915734733759299761296680565397642039552488421150957350673705832356536108402378655238219315676101727923495210223986189002996641364034419921643653290176791652754490644710629136113351358615212008154895293604122219327411206557694532669443392504006182502869599447423420998725213594654882315519415896731096243757388652547227465806698982995663476852378497399595423370396273368992863532016846404994168569274505300884884118385250340017847510503410474822628622324488586399002352443130220390418707073519223686517433341835811812371989056982975138597090447172931766242906221566561938282994246484)
+
+noncomputable def m2_r171 : Nat := (nat_lit 928875155994925921084095230349849611161380640525499890172042478386671783144641340164122491070300650556615910544212827674563863420011891860950023132824777205391213132937027885694468126858116941451308292231382753491306567400813313899095017937863485861010783282823186781923682931984198460250423686540249319420088471519191168836740835301894189214517990910075413617402937545598564344615208333740081521525713536561869423808925877154242714316559492659224195529277426384098849845357982335231444753244106430854363213124427424801528787185652004668472564570308140171476900368510001794817706885314898433293976951273304772953261075589849512927051727781663867760653288567706385470933588059863397279990470946384950785006009563751892055810662701922556236218966015527536198824492385787384128352485413992106251347815327446928681464675811467764232799448896362077105289278709847051859486802847483971476176097474724842931027365277831801293638980021291483268634160163306358286425344959793963850235328371127589988368572589359832901476833900626399547202297879692481411350440087849434695039661361672613356603766414830117815594320833226053567894065533078478903782094501204650585145851903689833084453515043785098968487214030293631261094000088259511198081755953492864376845703232328459865096697358012736323015383714701608529502449623703910064667562915287337407497835455038366386050309005517529941932153781795288088255278928545558363644375822628581006455142079634466842478063352741785547519055987127811279642863322692796645949750464496517374514303731139818942627559786035630982026707665473107980469724645302189437096778920973352279314610081415822408537892971732730054237028156804198407330566030558299786791169400275960024501266139661079090584824120138003216951189238698203537009777584783862749699489384931542137493554182788865416120855934682122827471299139818480976287119352772888906490148526445689262094346634770457001634649262243123054084092654746471442016373622989555478828788640415260616039455300768438419088679689562227510235423705703681239481964269061166393650404062413535937873002455769317971865415834545600171786329058249041276871933526183103828282548162215013287474951843370411912638351351896369037185225028964068848376364355731650972955636862569940358408313011676135046820652558751345972074516555795601753142035007199019614599478323943335311377486990800465105195400160569821592)
+
+noncomputable def m2_r172 : Nat := (nat_lit 928871396358159446808111892346347378205183424995626176263652030695201291367441291431281858813340689921266075933970424667190486867045581833704963140863870025198874410181081714255740274774697915624822231744718998352462316366594122604719786456466684817546525056899031800507123974529194218877712813498850642838911527275222114445646895854183599961142216384496665057549799086785306922201466191230984156008828690097969215463616529663209248455770551468211871429256842067620583962213956406916020768410722263115957701889308621237962741515579670395753737099749573110332167070751452285554928434414796805199739230966290908428117013012029312836342727849274089771908712085609237433215944429757281070338774755659774404280928982404696147718084494372296635706404397311600280128149841895855875901776083808347423440876036249003269827715790071839817347188423149662016856802738873656356689547335335190461067194477115504281758607389909297442147997889955642248464118360953179944832755247143143594771982548696280000286873715981372281177709363180251152174849242787287647966092483981539979080239885023545526774296366303939397217296226731274464922801680109352393475210087323144445681963714699631245226111044881051806192085917419834168966213806028844616487744255301831081843227179817097777455557811567931023441249829440120889086250411384358094459369179291978358257531102187734847249660304835518939752380890770568385878040542781538490084099150478771314818659915367359055171281742251338311085510548499926219135922664839711915149087672372459154940628723621103225012620805570545580834777701079448836882871199512264616123132249719459240315229785391771154071535974384266092841331428359727301874681091007871191482161002485803606942438614015239055885944162221219443716312820493776869725541389098102368846797976355546020085492023033436097344330601480321184012914070117455126136862118825831428670605063720323638727336142695891692856944695475847331697967216390875423154926678660852618185467854057575780415439027805138630397564090333313126154012370910098275807275179643075456384075704993688554018740970968717064212770663104151061816617759164209910459769766813175634335527016102953585342423274090477933343340144369156356144490027235539926011529559379381799024796675522437171824129768417873893247811005750748754116592293524961978357034323520185027380021251351515691961451811077072382667623402248850184)
+
+noncomputable def m2_r173 : Nat := (nat_lit 928872158925994156213146248629804268138964699254804571252003582051335721693354533676057344604376802626154759758101887476599940122606991728231252821433742611952760505271134945693234304783040718387475436618658350785107131072592736419963841614538737329004775746526852129110102887050571508172093375348934543685976507846387798539438552705050978195433932086674208696510607420159152888604310811093993373908471876034053784993373754630832257140148294886182256062330851281144337090649894932178926489948132977046567184670267782315736218649588115792622917650476615794056522975506765501975671464054115642462785242239179558542022418323092762338989065942179680900600549254971313263759044013868807223259231943734151052817186093201776552077141117028432689406840027759045287935133904792560700913881981205479587420967879051242471275968894547245002535997936479072436805637160464259744242417064351558579371805398508466994087391796717013226174742901730786635575898244143359706958039378268476874830638872064777704238547457583933680893005966687330880206729671454967842594748092506098536332386010995253401950932485791968251891098198372454670025162683263174486757816616880436329284952890684883903493256460770979178714027518142153173745863074849485470354183650949868432767440475485892539351463642209376972535076605310715126649807019033782777614168131305851617227588586156731123524112800818197208674351423402663911774648190484033658969195650274433509167173818833209807242332786480864592127254904644112254563473242481376398076991027619500564449871677004114004797730824835132538524079733538051094218671555035985490798670540429142206510420173270444785570196604777738041397651294206389031329580454598921313210745018865721819764481459025014812671184493651314355133639765384658744085551057517414726740993451537184875640056926330197061472944601862528709318455636456445210637369210099519335493401826245501789675900044187594427979050179728327156993809314650524782177543665611641271403541265784956098732682868443550550049555898362391459664656124107715903991142254540833928505291690620388215311355597336795715350829725453863318552142478224827524478123902203102118936326861702145885363294287107849810455348057257973602903881213239149568352597188980199861234842669964909244433947296582870975687964900867324803200939506019144825868068148690864845953146657701080368632851960796694286894369395900454542)
+
+noncomputable def m2_r174 : Nat := (nat_lit 928872183580768165535940893172088993960693157749438459042667674454921355407039921630868307055701383004627557102058004016529933588059487577043496526539091427623002882844752585439733246881567948560363788066101331681225329948032401413053394292978013109040797896072816804432632122770039719373099361478429829130293540593072944674627912142440762630934454758460685808831329155092534599559239594940192991784816181129459824171765599328297731373881251923749041245198688658309337367994194361177175486348807105343190622158078522980426790943773697705991480367090108588809368282328199000041081556976028920495058027108768241699438464955198324871954037693160211282703658775202282996864310182344576433808343836872436768181967874702628006058128733129111820527608757439132736142350878141831595744252986092448679630769009424803520253908454352631389904254310519804444893658238390080617984614162260419639799879449461929685414912367679216408248901635484806764361909587987240963975248166088807540627040893200438420459830266850123498122199668997466748233000400957244983793328552078016764751241034711007618602124024269824151122491343801588378645023671876714858457855510549894568866856661780716395209882358717532455588833396640755506910449159122166354974444701110688225241291071882461835433028956517905742821513734610206185366810208432093354748164305022490180418449429890354717663740510450645775625650283813111823100146240829728344455269584087830567350553561323059078953525709366127188572913075297632872597099150028681922761266457486883396289211556843313851524776411897895750199174958615370190047766612068942528135742422250912566758146412079584561782291754069917154188604547203905404155370875635697847404774400816942480176657592831318909123940678178105408638994522204283443896304799228560636775785548823261294137108153210925872511762987566809594265522369784513433705492772274947321226342180092018662256003667991979016879464183714996114581633796279502906183969796081907396846639595933420995609072157866998900752021447587445682457029340105056981943394240560450556397152330013104247963116022586433966258976721183818925413537850066732986470139537148280053080366778881853236436730690934300317860439981109971309148383389091799143148408876563020176228645162858779952854991990538500114209552330714215631662377855067741147856709002200820542350694492649919881647619463063548033292539808471559336)
+
+noncomputable def m2_r175 : Nat := (nat_lit 928876616682150999734577942385467203175329603072247486732467623062962888837569822189120408414978763336160550856429807591750485726940140160142647072001611305409835403008892616036294984482103291653440938717117057230780083426441972142565068592433118936371525600188424163544534144493244613802839740473973834425849249104938429372189572855811712848711713567451428568973024598188972297734813031862049013756602233646538427153014293392061300105142019008087754832399491176012714593359413905146039706932461183641021565468084074415361818475246083196371245263946848149980337292262928786177249145627335691099460612919236618215829319722978855323554585054984939198561521576453283559784923484835188335483292112071850582453859454714995279133122745161695617292871536085478589641249920847666887447727833038955602760725124830073633811411852093849207600022382316824881931682696392586782755759022624898326266967010065739126685673969055595872394769298678588644601211523577996395037358821577300999243640815401700239141148786140831499731236076092240307397149857192486298544849651731200550276262792777054055062456756770138323281912008412399629515331244707255441005395490321978030635898844334421767103433478397900112474941050947329649761872242454183299907507497010109076192889590852391489478125569941982589942077285992708372253159487537376364057783388095980027410665463982873609809131267573117649460432865891370608578144329947666812734196550363161853688347630310269033523716810087169530348521121566680362126392174427465007534333539566422159527951844855045184339242125621668186910029251867442736456696148653147773708651201478587306539110628465795564605443736714455506072668947673572489951481586388441026470909349637624880303635520805585325694572954730022301161294034626612784790929579636479207028179061769966790491251797528829035956790167546879346525218352120135162360804323968540329324134277653466437324649310389048936154094535147192010332154637635607500064548227981503798338131878270885484385036483738494956681380430318385979219306976199132137400796759969064138494349522836834242417857565215276600831229954668540099493557343419667369941255881602976393291488147936354894366287821364797606988368889153559459174317684939193627936382984985551392024734431782844484246459143689301057698683323178496514439354784149175337282482436680519435967419415529211853477497495944090816392539453612236992)
+
+noncomputable def m2_r176 : Nat := (nat_lit 928876274759364080968452214205588895068431299946500361136552667873085063432773536537097375274158022913297541300169094546608800599019959720676301830595898082429951047104500528060685501559276195491707737956379016571531764690945325634938501379675878581618011913693903769523250623793559857548395581611425013815165598261348081458680919126046197106919774283194409326672805566786042148784379280490168799727392378352294810540008225908599016945129261896411273483629378219888242660302400311230242167317492370224062262365987807817161255664487427725582418187845586554542120573460846305897568076130517319456866470226155825778322996338759770566808354813150152246563252799047331184178326252307042918892880901062359289755133144346725605555414260803620689854202694427814179335737500549644240434931155235380738263378404660209487751037545469713634972039898285880610074270022902568214315649328840154142804090893902518944943512219286702642447855724492238660505857557723383516142758322853805386501999546545655352638437446296244231852501599944321216312234731111487385294972475062753509577407274050870020408972608976793862022606294358329234842577233256102632528690587021655541213645841978468338562392722853947963641132274757118258203361415764215780595767619093269710148045580551659899508510496409854685166017122916551597175032348562274315653985868499528684291291698071028766597326101134883516056369788436072721994434837387117092510122696239850584670468153243398991787081658932026072661918012748729834227567946092050473041443540534892804377129376257952132696871914265652356460914187708439464633956942281510216244480747901410024029011302913595519750077078221051294081677259133651370569847097388875070900417357614966644901104598639543237841531227315964968890149002876914682544336958952694335082124300538370491237246555305327306673022391900708175026177822726649786036087712434116967102227688724250392961502878307173178382207524488813944304183311538972106150618818723386312779765634394119928523152137263972726352775879600695669817239897866214427196122186754563491296313065776631835984857727957247642619654382273620671167690506741554991052445567660576272297053128154332516446910466285779036773782632153931710084873757225698574860588025052053884083904558563982370338311015721251046828179162203047144606235861277185214173519350218002870342452509418166303575563136309208027329209772081002864)
+
+noncomputable def m2_r177 : Nat := (nat_lit 928870518950982641346902481274468008104913957592691393875916941887548340470673634907680415111497977315112206853978227043426480864432130024528161680764889954566800202938879232718663666177574571057891942142917642371407028049292552535018379987557311204155639679682409260567332211897472886071073552105527552631296614088243297151909998839817231308317686891896398979716709185733906761613715079722483184198066121006343802354239434424847783471270469216756328571395430179910104446231994233751976039031046713762111776098870267394491303307357386369246810403655503297336713423101783898648664888718223462980347037696004501786481923102464151187552653550133320814531379477234890436875940321392520216746627966304891067497469190371230175996398069068301669099370115735392113879909386554375502756844783332137482759245876611117517366685305405874364768397124155571627582733999156388190389697749680460071227220343196049574451632938822456035100665093679222256832329068808563415540074869761346485435463370493345148872370018068918266688675925316976874801889814575226081895274721271183921676948787143447689803429043752901994586215887942905874608787080461192229305886907485188005009982186916874501543407029656389970898718136111299198765483359812662857486835241334470171734435433912258946281598075156006774926474593451091858168228669607205432102646213642459609638623213923278480720530066341760801346695350389891230638546952076122643311465963697495117667355175094426658776686664107549300689783406125651388013024426244765919574246663350288586346936502221771287800432933935877308965042169074981067044668214884830447027577826129243380242235782490770568113108414382553153407494288458565775817952678248317754382660951453404415768021804770137534027264595867583037542730785128604491731112934128405698884468058897139855646383363203474577108354630807296793399780834416643181788374828781192630061958896639403029507857365607079820421709448385508965238119540667858034289487811376505576866037573839999390407213828682400077051277295295527470128818004325502431966056243750871867205042965050765889969251724479692086998284324541747200206886797152237920236129909407006616432523022796544658272689015278446539522665231805217193625091374606433087192315602377200183403988059442280031050454224744218052936262844246739772402014380155011932132965606878197462387569820818111443381760985077578056830081400037324632)
+
+noncomputable def m2_r178 : Nat := (nat_lit 928877470732173480574192426952319572242534212346304838253252218076526056233093071164363251191602955850422103573578551345697285922403171556850482236313632569022507279683587760760088206640495672803623247098124332295971283061340572258751254562222530017469530546225171560960428253916205489923447901928977839560777654410266312663704659491393473744292182097009568486289508116993573539150256788294118991104293393748458607212192981499794519173262884878808428199555883263422501727233457743065854670942168156329862773212977875641283589936734787022176044300465762216013532883138098249064618640103265642442646528586561519567116341742970207256552321393276483996998013976514285304289754850248651763245155846266235450820107635192787552880273502258890759219961237232681253335554288886044793699645087388423345846519014037376029970797116047008642930341098176748182678700082717081866534913428290274859947671405700830118549067381296630376087517182277716918408606028322956813640232288831170604032082606218442051630165728868772104778562175229107821599964589783973751417669119130998810482031049997533396934878605303316346472329711758386959400205246625341804170230457056961081411492306583668066246918404917082030766113734725455200926080023833702681402358460899137505129904136727320695198099388230180619741238713766909850863823801422751410761903224890980332681528394083103805788759667390973842715185053845244831082465360154262757083280006870607684996362603847422833490679680352281584165559785790013140143202338782331463295135165841116896734339360209171616799060307672264364162277243403979380310819591036293302638929727610488587070797521487057568787536514240067286106343524459449063334104796316870854354688088751472935473242304034105672988577733538410244367359123917785587572030222988422684298505735110862905534170826131529273377967353688065136346589476679117497969998315615989106221155878031200386691491066581923651305635203240378567000842886593798237610829959316141924233522051674053405654336683022946200544089671645815985946156201417718744962927356389708656153991663472593619755283438493988415667229678414080042382986602946082170067750336420601864684203448892610045479722168621137868548234259639828440489282165796442389321302264193685470186308992065939461334115216213181512566308409820035508242486696749581065650068332919650982450208027791606051420770522291570747080715953028000398)
+
+noncomputable def m2_r179 : Nat := (nat_lit 928865861145124406390514242078050556520017442466302052318841649457805223885525291720704697573592318184847754377257673011787970311003015064586420985156994999496862866211371184078561356509050492737137664212803278568122588524519548668818137321725568152025751674127928806036513272529792453691154578645038856240094315567937216438651681593377798405755013032790283297605198298972334326288375740682735409739526377520332505575880160868553012471249570973992638572975700776715808381164989069811787761506054694526889588657763553750106744969598193096946906117338093753899736779634400929447780506644484572554808271630149557857756924701736929969153791451937173778923945840381321328797123805045367719922221837372670109393447911136947648437077257876000983899952569903350371421969034533244433412909356572754522509859337313097986570301019553083450230772361661853513997724040982986418182740510461597395354078040085432791204555353912712495120062621611025106557828550498465253658659882114504270121505672954296786950161247296494968812427961116639859705457924479830837532728993793201761687776096133626421630839493744748323988281933306450598572073451965349729202789453586838692512193062112814449278505289841746560478573168923523773771055913097041670051219618423513087817649035820620752826026071112843788363927410018172590454987374286157950472161245683632285491480294211386530667294662300078770047095182345305573598391803173423275725741177047536351239550820527374415363756696724116943329250716780042329795109585782017044266708867805867499653945141711051346365611248874889945516510981989748683129374621322766811697175406403228711824858689976972306569348499524760529772763899410663775902415819328481401484914591430412824302596866691942799317216889752622403929624466764579527937960943815092561331817313224714535296439803552897871166298698366032680124061038484645027321654370012743467684340189050055331931446780464357999931834696686210093259495944776166888003602503450291371379050739012841191537942246497497724516756693072157645212207284401390404233944084594358606283088870189081191563814762311188974666798142889648109973339687954616897079180940097866155992930003016887994973742708703241665641205548110809963693996576601160386138404730173334458582172278114693523895814577215357069914001541008464259919591064104209330943496042813342723292416656013792580445015151526456061124545208953192520)
+
+noncomputable def m2_r180 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894182406896460958741924243937445270606364009039122594783643059013094473916283277934736929073926970501534171692941557080575603384487827941991196645700485054950033272989148478710107873549445868270684189045265395885958303747119558332688984476461575024560408055829816345320118741868130135591030154370714689238360999966745357267774578179734735728397186890598415836193428981834296352733458818631466742518488203610384299394420610149305067636291275967628837646780047054288105929003735600521491865810283184184580246152883551300238868844244080404313230701397501204231154667656122359727417134156971546064338464081991289288280868254251043635640174641935908631318409876927548607547471947984938168905686149109756334620421814897941733367560996777577216778272210759542090744721869775531346556543713404786940447815496917842142765502129236730181082424835177150598535084212022360702155136405005506389846183180590899208924062225631087975379372211879299233636597341352034951238219165724598599441892334322980330480687850291411483803385507093980985943874691331783334836343847188899968111517952088092978172020270174011409399943806318106182598453517970965933342121187798054037154323320596888182200245349138399338772345257924580122357588885778791228882272833315313636399522056959232246668531725842170388)
+
+noncomputable def m2_r181 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472394136403794186737417508142697780964534421762795084668613760960062096701445635856770753652117763007802577209660818004110262918774348536938383424394952965291896183579597126350196927522356918350568409708319991926177931006387166259488128519780047306097977809562279696459698645043609221863636604352833242452978040656557829209767147557989402527963906270337873218648702997042271136939759133778214830388631850928529354551466388398929279282713397737905561592417664842292928247305331198758256575130328237205275428616615080964211606046904444676373671060106854815620672436006680517907960877198113626354746464360884070546969569621512344017523568609365969010564537249623174152636479163043113637914755787225582016836767445957976948056368224576165328756389532748608280005434733790935990899426187756277818272707817231641368356351789337241633159357574885978313276901781620895370865284131783935164512728811795349821508910106489745335819406940581818587225924466546483071399084998150254186298487061033782357205930807907293300427448836771240067461414922330787841500575029344826245343234507661073024810974321752714679201690444281750364240142985170479050343411902314390441881347295050157105059926233111927793970658799473880650011326950479400628005088936392592732900945241191278252096967720685609769090493429641680749328598508354851553753307975846949255243576135639223470516046047985561144130733496495860896169027532794601530542293099140666489047158763796340503731740083612351030251854066493173355441977496221857967884349041398045701981663551252638668569298432762403829195768575595021536015628708581702515815831411378365886447516366219373537467224797030012441008768323327150829856355890755013310376503781545996247045757906958080841580287313952037858583831457537917792927550595072465065899147978088457567205219292138251368617594482964448023684935431087212461120519380428665903853610698653655808860536625888374152786669455403169224962605924230259897709075737200156125886666996736435107299300995737891469190406893603164590324123727135447959621604399866438956438342223327227319512761888296388173172095245128391382109266086157730419594960105197497542103672099454446399850880658249359342205665250843236260007735700655196)
+
+noncomputable def m2_r182 : Nat := (nat_lit 928871549477282241549678632124557160871584279100221849247113000478727742226910119854888972395755559665682653391866701200300698608909339213169550753658001809866859439010915225928722344349421169942290090196944308208393524428042375254905290148268709446016392739273655715840263474655114917764919223945732354483749240537850742187356627766435790133014808851062183307841333964267563615088811642072681662345433460429467227288777527162073663719445761096270072889966089636592669578063969350807758586630667776723934686427193322487268227247699450557240132621013392066148930382490296231496091438289742868822111842264820826885103257432497941681079946084866508493807092355273471854941122808904177175635582270836033681833376200469240480093646075142368753981876700687657709197082039867523878447519466754913213435766402433278211247053586588866897236516711414585518879677129173263589070039157164238071783454634958258292469763469218849138705647233348195772282755980689570683181737064266294337987500564943187133104095645596128792432257570452839373938570120886595612660875006115101859266450767815297662043936315480775404024895086537113737312243882554692661959712536153288280124699900361227826204073648863640549658006719445339846828371258634305097473692057202217427887995102298640048091261983347814898251057083353966998780272040047983984475735566784956515521279728821666001684571511587078044992752509931514968740523783817819354687904219385580086275943494846262742545051498696836659885587431942378864821890241837417267668126236453229164866748194810309173458422336309090389386454383017494854421752912242585046796695979475954736681535628526588966309224095385183264806905138367169200061656888153034741929392280408824201065718799487409660867242888288821347193746533161642879675996172375265741036048401466658672214632019152520351368999201539762949715509900050923369553085122385747779658271561523675618917430541083278100376949218375942238217270102190145108963457385612963428361430675379231768650414268974259923405946438633668233346244632392993992292129620066006431689395519823263351130634281779533183129157148509486183231815871983101324597696105889823385384519136689152875963041888981855285736794416764512404534789068751036848115443098356751727184627534153521331927573057575136769814812929283329895032082197062393256521309753469901484781794626154308831967504214545892458115146849696255688)
+
+noncomputable def m2_r183 : Nat := (nat_lit 928868509586900881539138951995456831052604616052663841191890689060140496154295693011106692533019958776236938461156771967467040600260742440645396844239954075696855818946794428302802430080569480540159572940267012737261157328812708623408441974503318658518337232260405171922274678724757837715331199226512183906878158982042215617449991191745990899143003666648998673688693476114760426843964698366494214917169941783729416332537535120480032645531906246821161814935081534744955538270688216938055266914681289585844579562107005725447542129336679981679518626610665714842291454872532770694484563028874692142553602601061709141097030711730033108549215043820823437809429802604143673425345158510009135362325397012724352832805489521148955148461774481002295187058898695769047654629109296278700646721123584746369798196045991802535981317449645485278563390555863888057142836526900076720772258325055101368667939066315401994365464419636914933849618646546522407273194969226002953352153064962054342669143735353939883587493814284007107523722669195986052756308497299583253626278673176547495917156233327618619515842786952340832465273456660077788951464317447963717654687304956253028362432694766365062061724397875469356453069905853513966334272010421706617449321232091736144785440150975131532714442887521545255104504389774495751791999156327595373756880668293821193221287323568866200048666665537758898149129669818296991396099691153707319001417884419877166086551088267668049691557950949450971252782549062905198153925228317271495096101701866105071464407950392057923497598408126927561608255167940576121033388021109613765553992439610287142251860907264826371475866874431701539380997134281230579940031643245565811001178093407296988982223409005048335514774621246017915536133719269668327082500175264326410780556105785065639396259213756794109529086592761532113697781222926240758116319252661453744058376166710595388091265579049044589094664035718449411753261292779539621669831145469859892718089876199185777720978518400094746283687853110422652473360109711590453307033607952252332601610206787257873993182601010910885559978839958655696440129775174263799489713932185981830669984713742299471048745063754799962054809140005036704701390287248803939716417547105762836336794976653712466278418450182242388474175446688737183389801914119794882559240014037384427886759910950706475531490608322577920637448521930378016)
+
+noncomputable def m2_r184 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887797693414937294088697456912226148429334252668096072212298089376349365354423715478051557413538722841903750136729167305525372262253500602691078057422639323943860138642813744777904579009788973148157942229024000878750042732078654144285665111948486465033322740611562021975521169032002974829609709949931508517735014488076666409111262649773397682681498805273144776784086899529730816272229262684626253872779545773748767676340471996356250870644101530935109460069827519467060721580232029809020855624060956487516795641381701127633616130685218743506234107891489448612655847319818055433614099975957093622958775284057991928551008625747139471445604561769533225155259901245932832578498248667316996208191655754662710230931640783647039331425342664524559554419026228942352505805237610451631547798288713795969318264861221905444522367094678118132990976115641448277603989318355439340807706589285405949934681347428749525737162521634374117930277530041240725029577562083167208838716898319376410170537445382338208394586897029911063393251877335852927156151017894148476299109189070501575166872928887401486151340016779175906336987419483898484526628884553052488304654370862842866279338447469460088958191472974563353623217018766442661518002563167799513946670847971721840616786539356466372962002549399876747884001170223421329667530164493967307246919037837353049067443803785403944982056588579028301766497688910560742280710174847565812838867755685621586056125782138366275467925960105965845501756597052210776191407187035400109809434059318900711506371384635114180314908231243895365215398046344235641367407682766099986165589413293781492960761435629968824324780853643713459876692913367404655413595703126677873289123001442265801011452387023701086380995493929634444520516956664548682239608757713963340152443361877253242236767111609684)
+
+noncomputable def m2_r185 : Nat := (nat_lit 928867687112290728428717608566837349483813856430733564203608684748098645596437704991175079166211629230675706389593511021487877527667828483235363041509111164589676661943935922992451482652972782321349123257602872531215835277672432995308714354232724430983791405239705914185853944605207101785045691822745541693488542560838950083161935597483206608848388041534027109824824056198032446316934836781156463686678925038957682348138222002659872333373199920981629369291960566025070906684803963067410691745039781032002015941062527895794662578185196429150024817820684810699911876961301622408831449849811785662168198932787740851186699111790596484751701375462488844269975267278072558071134651632462875843846233359534360782874772032378529223988022036058345895702607870647599490105481745803689215700627689867745364371893837404719873878068807485330147035838741576780322639503280238066712566589988827804217062395726754546137270941165577958993239978737493000696695186034904884753139122931757789617559801419760583540406386183886163212411770428574392794952519152536893931148057410424390640873427956810459139665476753417211518222938792375263512058114421822298732093975094102415174089378135262898274609377498626312102734773363020056028794685263436122184396835465912763622955812660988301188850613529153681034758197435287033134893006331492286167985411872579082695429322603037960298731731937901356115439346139268351294295270766629808507404437649123644270456545069705444869481493667532459098467368700322817654416809607511136933414803468718696821142851744365182302918796075056663371145714461008187474169702518813298397250355365020098437117736841743839347821970333121499388267783637047765259083394301002020050980846255651046005532460401445695949500274748768297708315101833933389720296427268404414245209921208853221870245264691795677459826226062015812564600509963926105110514971437299778469352888001393449784741930875240101346498225690046871532472183104383896365037759646948390542473280264015341187484553035687945813982505828107616505836708636269552711671829494482029928276984317331610946183863450202693451213736429283080299906171453498695314438390156559776400411746173686737738126733749816344856270110379818603776549038340963048557482518377455129164452952225825037518506111590571668155532725260451617463518023641338192072422575850202324128093865181334061678009361946482145049585958687794756)
+
+noncomputable def m2_r186 : Nat := (nat_lit 928869982385243017400819033165753981283692920740096619154198414692292618332757632964235174515984579610033116328907959629175581066823625474393647991433266210152649902402891631533318525316773797487455345260165772428923026126603333579653573734345507866788696950121001209481272065237545000031423556870505357949722810741895041284382373575139932813771596237591799295247638178768326618725330726971134055973448508934719198759986806069425840489787119873165494313685796808680472792874344285975260224536022168773909139240996958621822917465774067278225748338382037879028705904884346581185335719122634836528424100051684676858095877043778067265598106150302045709650257129125338896632013401212300497334179439793064248807430659882613832546454154664905129356508857103549676903571052514435533883736691010295073179431649533760293320999169825070770430019863606234757551172361274760004372257851326780548734333067618134372323220984399227432982080707263765375508763760937515665245945381324978120876543579788204274568178859224361574289490617910173867385856091193816962099513568832088455405822973805874717750864408685576457682287160027779641488643618798514713424434819037937290196202427444070842348611695307728602882742726715797976898773447666544660656419412237120780619675290950213656794476137382367916288036091681037149720034430764949622202202533545038549187876645798670736430439972447787678504825716371300132235846032095517754324072813256550246325628505372346282298739927035995437840011029218665280485587629183948226078061822599664500063837955972069996881540410278164124178876301026964776424138357363749327394322753255453794152921647174780375847415425797223928270319422676891904477500501287390201339125572301368765569899441814507363402429925547740579887703143191045763280545741924698205173023557816841142258973978410650340046133912258910091334311398887709087776904899784910620775317547331485321886502174687846779097005482587878746214936402844006050097422177191392656634942810947368456288406063821288061047554069789581723693954244018960645644870558389683873372527472233847009418434335093933164886627354458522044455425129052658941856617093805311578592148344022754285108792520450858884509305792762145946460947747321922506630252370609049088524369077048042257967106588159732320791929756096128580161628104836345883303614253765474519648433781192229327946165465705132415532127162791343516)
+
+noncomputable def m2_r187 : Nat := (nat_lit 928870574964899030948690314075226845645773594507002825860507427649425122942522937505605486448882983625577596438470523856407474787604365315812720794060753753895575828852979645888086240272503581662462415710743739605440789604459986990595520169228730745051983741801119810104703155652384364810349515695011471531986533656863341234393995432130696813744600321056167522451329731445464942016692336076678502947966150739551895066612370519295047435692392774511417570241407221755758084596134117089885392260059508892329782386987559621536983689574624624163365037684920045151326344232187831167750577872808695684304774744695841736530529216348847091771385016123706195370789440561746856388970380480562200821523818681063369349519483582844362599242062649000166392444264915984387311618971479786933548709834698331497645403508673486534631442304125598439103567287817684798530058670564920593080060160847051538858881880437923812527427155700583879519878881042076297050939395212648302663717820336549420038401377984548317583604341280756909069476199246749369802307101168693304608695815534586756721059480473937322512698569170171907457315927617070390490120797178392833144821540052657105134947779705708677668328841034363260003391565137676523747074488863466604209645283447955581903971086705420516395080331905630303796959492641273545781053387391688166782663466846509563312536715626696087506410683430004630464727673491383043099319480868365905731614385731893772550992626760612774104953799606065018151809330990606043087172430344114613690804168010773650738014788867875968682752202608989216148051085342745816413612679941435857231004935829280593851761075708432844875441893344731075914187887977632709971972928429093644895078781865162728570967666305960951192035983315977169417892681014959157943907087825355347824785583350374628041854940643390492677007962921126988775076063872323687841023765053963208839738348391007276874323459893233963102952854615464040106477465549808456091416165658800200761751392459940541132667280844078010357413694508158676216152511430039064019933316778311678221919659790729477101442253035982452169284898548389068260415181113210993467997151793449828429834433450461656893338335850810867809660186677289709614353414859878045618320348545865067027330772202618480489517803687746941388225197221722492380071046859939056389786943710762862630286576895135162985198543069514504161983916206532948)
+
+noncomputable def m2_r188 : Nat := (nat_lit 928869969409046170388821851842658324357154308879707049072267674609053484624436893603228339259867305582276340354017181324737394041039193480670645442591769082608145565134022890468119723908075622735548473257517793952834446926705897177339068818911854257721600816704796168444616166542415461422662628488017847412974603527218367867446996810059092530231734218335598085279411656526514179520523484480064728772960933516909880195160414898103325454133325475168117445749341001178206732654112410539256700893109016694063232442682617486295690698633854142795903395966584723698389035769906302725872137265768400288798830369275225868196999902928428493129334275059114870531418565429893535543856527868485508239526823903624604997599698323178807954777724474366095956813679564762132886307865744342991901707259784736451960128662547020573996605774119122956523669485151625052553244797156983254153833526883613695592857158778863907769001872342151414229033044910127622415345294030861333770899027733236457656462783257741667978800804321296267549830508202440138865488669274127969441135117906555128468297190202485432329626179008035400294288183698205516468461635807680406201987698386287750843299286973692159552142668135356673873646103568511474043360784099764528775644085650607776992212662370608470035230145165810920088181727290802720231097709198864912363246342229887227695356252379570140541297331346516187086917139778441626984723349321961715773070485888068680049075830755065584519704038702268951738387166937395463434678901881956122514301365468059041380369762510535914620252257901750707585929937876517585354812652050426921586109202284853176394834189142637497710880298516867292664071663230657311996397486843342227972603250921269169409356162967535198684353205881411160272746797568764681570364054955198359897337049981767391893751228614659162475633507489954612154224450983728647645867443238134629961072054724210287818766267459872781324980561151482926609404616524563461777520404834935765622681789851800528040799051868972317263779150395770352150087008900985306113443411517615371402846376049911196883578472762115016107142890934568519276624623434680600383599872498306025978874088632517717973651249101056401082436210724130995692249774619556253385087959955278489952871919982222249552919390190378131979389467343856362110507499027494924834793848281203284397257308051020841682295551330852093324876723466468218)
+
+noncomputable def m2_r189 : Nat := (nat_lit 928879754759088502135896294412914678194929511859027077101255543973078825494695112832398320072029368848191880129805132009725321202817305688532201666272795929387600820495070517771658219554359068262440517410706428112846057294970687820354917222676171637563164458012668999461813867998900489791813926543284423299246062908102623371092434592857265530349898287536212454694366792108397207156911778882184949036429606635313770145446082350768045644075464296643927862829188298902722479733508550945270636318635445219284056494264535673426378161690250086191182931579938631476302103786353655913001761568640995818594194879238003775783061964215073144454404818822527017656643652044975809765625423445835091261077414022614590718856768969177944329921515047185105681855387258255226894182833358788845032821234405296376947917172706639375835051184686390236691629225435575547911072248594394654821040941250420951791653080551206597324352769805422002253858236260332746546356261628803357867370148864756647523341457220212480196588840492036218168500957054151666589133267699626097719115979583593323346109863079410107636225443532503076764365871006773391597413561310086178217929019985179680711020812431900019591124296934740370738944454326427803999663794365306632856246739508141004786492613293416932693210115800520355599274776021147666053850132459105021308436694464116179953435615329447951881924114186938546003255710705072153324462854714543882426267157559169802643435119239394852794215055126971027699442947126935198200971435488204176167526685487409932362471829716783480228136008251405972075317202256465586700150008733725969949439547107124909370120337913793538035338344495525731532146622554391524862549803681710770124318032396643713409031094975855487074302308149920039428223527429536449168908090669065595687989647264007551062032318843422492618042348030146672192168109603646504444214675730647959047646193851613619987968726139108821624152844757424753341597820612552818244939717443616679198906514041101654908260789845074619529577827157454725541923445402089165930255627508282338881018497247823762516280061167131487707570609170732467135980535026321747443473900411473877464257884232956158026052073615403317673730100671308790313981800628584026682559135596228793979376550478820922072912961030668614592673604052784059072023788957211457011239753011326098140017445962768015261715008349247238736919992144733632)
+
+noncomputable def m2_r190 : Nat := (nat_lit 928869551791777644052712566010049925187416867254393624666291434620524325201180356722024956712764339901748795271268814785278510803520531561958126226655340834169774573171179721376601724405314298596429575384745563463597907771138531437265369750759862831586721976772338617060640061867505484135822865126182070270388730328948268488684570769885955707627851466853215492308185054295915691086571441990710051757290167823264293651224331558264616788213506398801324864556419292816247971327217580368889428585824576942549385665098554256439338195117104890370087462985601005096530664699949081943240340126517092257113017357147210114433700896379238378511419446919308845953668855185862702136326617177780519717429992016550245962642064382740313926059235262865402603593703038533777755364384323616733042561621189622266633172960893984615904702100790679842967986460711847998597243388056027786644072765240780121045648969954709190549439998945134914044801619108057654157222681840716869316937298613518199074909938631061651842258164101255787090735379640303216984787040689362520589063136402749958732188126219081988363143764694110862213154270495605877834996496161084634912851051270506549574329486906981973101572831418242756140949140331894290876605746674710351351141692986407054520345770548767378564360229464933962619914306143582541347153185686344793075104487488494192406991146993994833120407606150556224416523616850525881886887519082238024226971521326789349110590524138240708375649475715425612433098810770179287148754712859942299579941299255293751821095227989662410861966780982051407803402708360192691515557942173143474344353768691717089234901959328439742998009617969686435482112675699317006082489392326296416573219700533406199180605959250199125070304987351071869752891688399593065677432776521341260481124692431763472259069943596562813785745873763586017046106540800109169748721598805193853803258166243897810523382266043338757443115809171975866362445429305551994330137440757640459567244008572181340642043455459496016911356057971176761670660931429441165550271999715903572196588415803376565195104318920860721144966419288532428240130088718829915481893883721003172146301817399900581536148065985826265925975337406923307832900164049691578617756009676807986975826758272020182701335779573232940475888742661899952889611887182089155223757271947086997021456698847191384699424575155244868669747513600836838)
+
+noncomputable def m2_r191 : Nat := (nat_lit 928869670091438899312086869096124476438552154471773108885642253710333260601518890743898987886261139531572861162953993876988511455817107913063315634128818552478654205433946043039724561261207991255665195244521973484006441941853809500863766942248957172826447727475205011025260375077552401452060565877958507397843543096112725105576499041814188865203145952523204446149081462617882786165101084396212110405707417301302113306988114051085033722346887822840790685782721081450419379523418798317720618290425627057283015447490736893017597509434550065338856221418782856962312833776873392147072256858482336323266234245452900804121552747529799923023271283367603153452995905870935421465159769210903438165182907617680008141382693681476008531532327237651817634219671797638352523068845955253935114289870267880934345494398553987688614819180329431477800130818855512075378235210250443104268296931113665127851592756236024236489705916567436956370833182489018278638251591878995637561532267632454548547977426412256443476400373998221242416980519235794039564734576756336141191940627165623094071721857877735980042686489997042474919495747103184004000865646047869962601832080094259936439715884283666077974833059854762839002652336602866252024327205022026448056516025728732628697044997438624638505443844649832719391865880432385298568180259854885339113661136237984959400455758761384593502497475783610645803250727177250860428357550340334051049132158679932212813771174873159051407387503417905073455906581081421316530565353043215158860062647803628079320296633748392647506978611231964649584964763864815270654973537237475880144692160419457485765146423993759767173938089439325218138496135000414483311724738919754078598774280646683020600486829991101781608534396770346428014485413622043675393438551802041118591912178129572500181719396615821431506115857033388965637961742226685407729238384614032410739947846369354801945670893331984146872958742915377830180729790673184822771382770677847579866600855536479584650442902412718679931448749397742581855763549682923526703719015101664117502384281655300652490883353037005853269644410602948202844675354350132361623870314800911265507382800252073085017730123835118949804543707896881125228290288679952979409051087469137478354329151111024780842827107668208101479707371289303134522287839418302618264217245379400713486188249621287325465721737583641983730546853008262648)
+
+noncomputable def m2_r192 : Nat := (nat_lit 928866078063881698941067123330760206328775653292381308506633364636174913715158146345051297779272471004945144908599833994788514435590567415946748844589855188015054375516962647751356995756070344412937794064917002066805156965345283523845011554004393329183466317302773950121517691222271906625080161551085712582721994790267765036986877204109138204723361149022308572851907399914836566821964280287944616122792824912246058648398042506588840603002799676526219075505555944571922600276748586708729690967569550256485407430908019212684260311095736776613412050205825610409411689331021258593160446201865737328771330430419448470903578462231370130571060579993622905842933171473129375302186534761700116180470421664038683641925330015871482847422403346351500619600481856843408182954813142180325799170771902020186238933438099628850962629261808784745235630989964901927660310671952435663670029737289500188905183935514883030360338341618077294749042386351538601192532372171821968879628381964918147539981987058138455485829779490713970131540265094834906907928735957965675677362364202258327227179938465374376903604103176442543370711078299940053097674736901033025179584047224889938833676313589231042793583440516835228010177629000516779612946654072744982495628094406697113772855222857817579480701853007544380015452780900396447761361966605708838454894876935534973952354080189193682423322188841451352739777085082193759934086007653914912174750222557336506148538980891149472279827528214966010085900039678379957945500454224409452679002634696931800576836742840080691778838891178767918743217016526491857043429593389189439180961050710388367614365159908017389279053501708682499714267794632665783731494962698114519080518561172216827797597344813620986206389616944966381583074733161979793534430200201249758425090193923929147822230638889019510602637053023044475178157847252536262242662844197535253291414733357744955113635889262741194927261834501181431955802411455608416205228060972592247398204294782196862043387908662447391167376232098610505501323546837050904117564315582108641107098408582351630361413976111626170829843960346900761629993828997493972801502353352790610552146538605822843797803037705223523496474293676303096161691812254983563173975168106250671328905122511102293034756262577641736016372596464319729629217495594470199545882168814114715183257475016267636647759950198586819585568525378449668)
+
+noncomputable def m2_r193 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892398416895241645016031442900481404650081416813440450282855715482171680857559961881309099098420482423497441084427613482020339288900351854306258028502299337079137440866215371790920628517697944927215955121693386070622347979931274383561089359235149248974664655936319765564383335968152661946867664290743938968470808332633873526141886751523588441731605155762037280543683231701152185037794858735656528452313337262852272329875794981610587287715861550612456139658420513779168539113029988753979450801978789425039573015435247489723980790793201144212914634392187085396071941410225362995610240083570651043631816425638096962724711357478519703911697550587419125636216141481902684571187677748149937457200636156522140370703431739174711521732595423197632779372472549059163729768683139664965303035731637763033506042796932750180700533979009157658888233030136212973060800304273070569538778297133983247768059537997894521093412405830756064286514410538062354257378048279651477874903142226639659033199177545741669377219134342246098963598693793475469700048401262705320590478493603867052505568194175192077022702250405917509735541204348499119334923984642677570079398524954360407765543035541487906844468158967058247575949263316189268351313663432897274931496851306336847481039453402814384988972302694118879757827931482013167065536)
+
+noncomputable def m2_r194 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212148394568781536313642501261045612366817882271659403888188794202245573389126942148135897642934489119798163332521058082828316017813090181960503606551415278254813752573238593491218891088251779767174018040328495602009159470632230957216197497454086549180108956246805107595326162839198695803606022547747831976263623731756089828286973322846720209610442235731961585109920521456282449729452177671005528514272317830401812355740721363021862020176543205608991460070852194242951042417779459075351395037525912402416734728817993051743354363301471672531545286251850741576933710110933954388584143234074689363726308856979912652748947654514143968016162883455338647033452294047761086379919510355377500682464290475662254895592168114242325503407627171283236554282285834715062731824059521282953546162453525036462484057876987878872218161140799103852870807731684972575989329097523402607300369140892701373475229571826735126929426749285008283266937898309899020474898942249096678393217380672988454357776411980786485697729197809739645607720668436838305812085283469002974601917912845689889970778657960753905492428162587729539428250009550653351309368651743246019028593602511209303718400810750853162542019852627573694503936116861155593780483193604272227979588381074153413441315064735341550002425870847824852915579384042398622851276114042397281466821962824449281280977361125212870509285704483129977516658831292806480463641600370552625042362994759161126949561810027079850373373437797532339197720849217973008230303408198734239908793075441325247147763261380321055702830524340661019243298098571983036958698680424057072348224448109347842651598354660611633110333276186953534292349495716775158905487378497720701108538524519461797919306856504256915897161799672238450111727432593340097033792177562057600591086158323640905455285327099228364528538009127943644)
+
+noncomputable def m2_r195 : Nat := (nat_lit 928873562085413213110441456700926942225920488083706254018304058647706578774758289636336144046064072813477861944021549580836599717259387536673627619889560605707349041854131079397386794262714071640250762119321475572841977976410898839148046012924224802131342843049195817802770202447359165241024967973754788518773509085133262974002920827381741255535394836098003233939261918797493978999623108315925786729420854718333753137575540670673454554289084832825915793513384191738253836574288818918655225761712554628058945101981293533292823937545629603852609298059587748150329513270457157027504719907625446538375593878982409020901507269200639850250868436898575921039196981548999409713115179100907962429372386474915762676277275745547654321596655385842575624190118599273262672337721952659021015013972991682804424540212333889463636794789374381380495831248625554594985588883872829845670324715468429443716832797011061399065049519282774479673680820967177409296395553593850936554816347647638018368796174777520795339764937912895411260502730543858338141907472704245351521513571414049069777480491805940369575843919880343835000703309916396795300643048823396563849832527614651413134720731848470894467840715846743939383974329687841797254759491848945110293472173745451635518807017188529315834536837127384436016661141044252324534055673879300141620650818370292777115468499760414905039053689582271305880031293753679265131441757642325392046070190598736764425351988026524984949102578911361861000609120314793154421069204732015672814015677733660583180529645973027583500155970840921219510455080667057843060526026864349187413500604819079032532311390975845839499012378407107636669296070395169509467683043402670144583888067368649002532984337526017870212512478430232055939393081683284844683901461015434030562968061715630385538504716597397609014875665832513996505209296475606088247779380412642124147120781257078094617791910889009239178524236445375534096456066742347837018835333476521754936324173963517099415667282457908488059775526971823037692105413055948133168787478809783118663309546362670543314620139764050193852273083213809430127219827545347449263189975655620564224418160419752098986403416989602124233732072771297954013644276007791775174175810981209065848261910631803822587529067329684409156964267502279445607023571801026264729359663757362237514619588525614298797722841112397855206393367519549436)
+
+noncomputable def m2_r196 : Nat := (nat_lit 928872770753675492828813348449782443236296857687253346198889597613970798092646185435325114602035270289955437289114319184558444311300394376580152622344971565210873457282078855218184954989366497048249184120529275871845035314273785274743061418267894397718560928699269100586682631062490386152116897740302569816211699971493809104951773444078574771297092864097464681486787115692478210486653260153360298165170449213739257602642253707300647579097868928402619365613680117492496278974985971537888926466986128674042316628784453674670410240122231727200029382787078029174949248789292630430293615801628951716151347169446555453022322399357035844511944034474164581416565220148712998912163821503720982852701120132543340036351519497382151840792008898912521456465780562824242935652708911171233373447413452297970962747895602741478715866634071879243065899371333107091032227197728689726140556196723253235684965383443157777805845318648896340882771414356799871370609471795561414542398675926408193985471540811008312920222828309722647000451381708485792214314453627278581520545463754229868558161272956246491368661992798824693109123633201494023221578842819614368653203909937267450217355657706477959581630682510440545271176821896981931925446560359085481107709489637689961214061513416364487198942594199932018389968718113371015504818771471263151866139666880179618314454610007895051575160234698976185280535731395254858713283958934820744869144397420680536888281746744112599202527045392284779714582107843734766954942403031994554292524675996272071911037553695171793558584314377297226441902622384638167030343719358912754506993671752805805804433486289543651783541748755109721481432714949792134373378423088910051052807932712526154349252482454954129559591956288686554585696265376584218593711058063390026195825892685785150636768995090185439327021293957354155058492141211341827484492853495655157782727097202354970787765054341209793090600344267372025744535695995619326611299828315468381394827341317384345135749294387197244924049869210434360933014717841575443156613789331729121653961666266950726097969984818257587901316723759094925565722663678268963907991003889461885628655869915434175243321309943363940890410573931892815980169164746328021265916140144224641201608119846066310158445589063775192182129712662566613380112520233864954649999936167564764495760197430539293590154684369096675692956297249946024)
+
+noncomputable def m2_r197 : Nat := (nat_lit 928870412546168495848525594321419951550471912864199458230289770419510443502949757098042878207873059950057446094417234403458851437044700358230805667638488291084273636559467733062906962058558081818001392783722937585767551957011149492080363806137878921873611696414428623046471477674968761099823827224119399579672869138133731409045623179290107775893126227126034095737224786512122325231374852584343900110314526171191183332445927913135804454878174459602820378809335961138879364615605103501240173947623343210322469912702670266595352078204483572610377689949215669618558045891982984354780076847020547039570543743159112001474376779851595457325349455890936427974946509540906375903250960566692161121584947422852642965235852019170315747373151558632697627060783584792470685011915906509118480398075742835950229814686613400091698709389963691985996534946744769244294435938844755538886584841453433308103834615580904295457700650772351034223175618494158659932239834281240222002484361375074273963177277571069930820705639307936893618062013870655361738380723139281598813574514867455005507604364810770635361692653802609856571907270914387378518466214705325503429674759853184045381540334495880508811964265186325633639212353981984039426599863752929734723074725428500095061268721911202465269340945509647912365059798228308665137806453370477000370954280860277661183555434696253794109390141302633138593447821395536439903550740093518879634317344326869625704698258947878596166114673687159444487007813253052330252621230940716383604808678191649589981458526085997075421118872881855638309885682675547002717587737034957757476774729889151996470731093681459656645591984408547416476683809634408618194892752854672099959149808275269007000910752513602475967606248245412830911752529225056899956950020020026452144288235213576798004453478983244832423876511764977960433091294170601260344059084129579160487331825883906632251579473665652584839779362982505621537331630285091755695682521061923705515015676388040080292437483602647263163039577118006112039259508160725694953610361087363538353898796827315506353630025097443699558288875329321609965354158767312700436241191092819768251119366474816826270306870566813415893876256174383491590082769564672180416384836776301106148418528281878501406126385738094199397659691820251294310668531046243929663828839699502812409572084570452958113122761129042905296800761938238720)
+
+noncomputable def m2_r198 : Nat := (nat_lit 928877842500213147467911672168313678233530685745509921045148306241406667313693119300077233269693654632765375921007697160961294394335802806577155779634939950594805644848167427709977755742221184763950478493453652055141539984823879244424484185089512158519667614630693627997717505265099378778177365516937780883020830465056118288733411582906797132296366805497821977781286216067321259774076270919611636401949945288215644537133522837154324025233383633252284806761205153774387200366383238327400705149965231219679737099806670810607660733124418217971687537265100357911877089711282492511545148924150217909190922230763599819312905639718763626364628014767774502391435362374141432498598552562036198020456595198924657377066880799907573452972954298932887975202616217927769884321668501481676877324765198366624867520159155001079917675350224307386934556864314301139297791017672509140200355602148219321423686786870724673656465223313372619620257955560403055661395688043011728277095664168789123502894661088542932144799476262883224519692098111544612227731463396913583776033560152948807855022298004513861529714676120523830362381946286460771321196614521547573317031327620247873215351463083074596225931877450056474104531850732288710908736260641324203303012267676704658666492581124877448816801148454130430668361204050558827893486334613573797092550508651577241728490518574332025450625091772808355505685329631631753254785196623437827224258678555867206208847050676357591923713470249582955394788676213988274541520090474397025854359193822651648702505122232300847305136667690180338172591860367654218151166122373427034560216490619610087100356712557867302399596644438188656970491583428933268619285914495898037092713442307311651884442325335084606479037020628433999147930938249821003472671734711243210291369414057713951402670956902268644954122860094913162691138298137171868912303472087074580819146571652746105185721480335963143920163784191666899380277989750034814326830322791390067841138652703113358206874947266037406657642461790966650480174411078286435014883579883216919004187403488632081221146848537718701650385889783680431672319160096622792035917643662486309257144996619940102962886594001335829915573287733191416565524934976674288321650074462095537503500747686986675762040457443705008604800684341867402453077866154109380583861997267979635053848053791003551435599278761307246679549329952034744)
+
+noncomputable def m2_r199 : Nat := (nat_lit 928873299966236903468098393807748041461846750638475821597520831193131082371885863372693584444270261003272026316465856666363019301295823384959338808178522563882706895080348202930909663652385592375067140800989236591070761050566535819729582213408322325858489908540783795333168174503608194622824290894835487720610208282133620950899482555985458966270777855117078801252177641940011520988457351518589347927931553753743099246156271230121636804101475916619734969686829607972573308087635829461626417567296298519172673434878998690218788480114972456248827108528539390321840160497676726197377421665914977931229802960229169670635257036894512092979650913943619534210563798408338749628628685757834866617671663360983559572863468789030274656202374045647747469168706967381333474942898668701023015418667708825315777662451437121186162292486688795076889173682215338364852006439728181425489736919691803869595956004221008650311917926686107263067884837250826650015274791788002554470949899993305276110145662627257371327559373593170202822033094273808187794153553042261694647771341957773033699064804494765229742939211432332724633388204996942271004651731751174396388952180414949563946426956735464690784716954323225403706124413900829258423594972737505550172441414012418293118914214494978529246147170369018299439063350370442317810870071870170068641988015070318658138912759145432018635154928270736384205035207882194409050447053896319907640616462151991042868289036805390190400245769565798011919846828584334693760995832913525672883738599097393062099993708320494110955242097244626845392812496379012339027570195647942018226898797863535832719454079873006557990949493771411640053837812397136851163109364267023879655786737131803922638437623571864516213751927703976738113802219462505501790158670033011475073670969551762885094404646515087238166843111917410946666706318102563023368031589333185874025226381648266420358134468352202164512426266520337416969737521280443094002234857788404285650578051054591320550281158432410072251654227533234084324327921795270997953955044492019218832375980418279607327813598622702004962126456620679760352155657450953032836504415294459306827649446913157129262440751319001145181239822202927112469660390182161618462824583410838857941973302705425189434857943523987779062024706164422950578064523196298860046615599434524294692206167927055322771646071133096536202122619320792814)
+
+noncomputable def m2_r200 : Nat := (nat_lit 928873731208512119166804720035529570025311411467428760719013806163249158515279220299268804253227578295847302776756967738222603502785227249655559735260011530042716140870639451323884455669167234089886270276413579995512994377580013730766392584367134832509419807571617051251801621180701908253344410006648432026530793430170208422885799175250949514707238520041294390563937540048528231051461176158819410468553713338519856771128477361279256915270805902366343477951907422872612161770390270570214524080308968953960546472366062904008990291914804365781619013532684627421441927991911480700426294098595661735163073176360001882794211541157980599633033301447562037614917986428106909060318381224213269118044196523989598947753773172987276401991421673861136475617689709951314245135535718971761635036618794662048549270790886797099696914670359503159970716472729730710526605797145887210652971531073759790766739822943362327849072321663176426628375660139775509448985045652584367955756721987029649200158115693300633490173542558037397969366898887271633073522345794648500589154527585498778275502202869247789465597224377978991407827031492444246501248041588205733492253788463237451449922635577302349331624184947315800138761901991121301420240779755732784995204911601279955305658047546881297934113913874899959700977462588277644592279878206616891544946715912911019599644228720015592422135642552965099014689876349791205185389633202928942112082269866245945891983658253511282218249913627563538214029275127935859101032929839888808452145056608936454373156648121227885880106093765337945813659269489430082037479764010120172988875215445748867512021368939604450461119340793687029509946034480325284930819106716578290522365981260437224901697338785979482283012684036875197823809333471400363445028935522291165433553309684004994910264124781083370719557777454856494974987715280246335672103679409340295974535425679715407796649544385634255585059149741592009786749564070246181763802926602792156119645650695875857715193593054062959782963364799342798271147170467534960964256331551597957621557883865705662990126429022583519288983799816147672254116553398218970119402244686315376011889602859692383524702986931870023719533989218192286682192178978045797413488733010391590766777625700604497076552244599411948731672578123835794547292395050181259177586894669113236240784623584663469163472527590420436432036915080577172)
+
+noncomputable def m2_r201 : Nat := (nat_lit 928867858614359056437280355153506515889531595855323910121728510969797148949414821828648980356083056771328988039665196851148473104119209016918870130189597891242565969649575199300511265691668085470692689442817270270909017911359146130648661188847160694264043575128638599043547677570806732654434925046861139410716296364826560987626671491604517932008174480779406758838076223207318322182447858916716630192552035061965102946774553760965872417263678646571213621374982021073543586763990734848423590700291224566529200443229308934988121438814376500466944719942631562614088338893073249869884892625617616946452023739958587762205177905548364400815682758879025538452085903999460851476174268494956492482354994644936691458870357316832907784585988396860572872361700760573921488765241412602433267014818446505158929081755158073824010233785245927257404708532267324301016533534087738919303383638994250894590050677092770138711582230031384666121477137514885406091376958272167269213140498031749694726241327742152826744047398751495847058624808697666143940438447008657053114650493468125059567453286239113186116309273155512976242048851733420312626195331006943372306905693654688911657821215792076301981929758665838084696059050146172416283569602394187459661665970846754268345013203344127828958727954834839494490244918145773502541355049937760048787503317416516749379504822814571452649449070452242461127250480652781619296619680521189982804526172730670540599353194779848082932393798555911575242012075543526957529806554382291527292894336271943770327933956321228717740017955764034298089511418188087294482117055310712552963224129768666869761614722970155081153518398121718908180674838163532275659222203295170066685415407485877799468570754940141672879344891204882789878685177855095288437268824173977457326762375234765749738817003956547220328492931611281522649410699453111309256635415423311169197753254775875226220380399361735621990126530841669832607509181296419239706911488452466635399899985210967673052255061584339331903967458210625053424718667537779424461993884001439629587532415996021209865399653947493645419658104992271047618680730688121369158057516947131738553246040905842648220558776624220009230550773338667136250238791561301148898507525124951840425745042155848216313968931372186948330518321652167432097368291519876064353883526687243889778899993995019873452321265949592802288976087863767238)
+
+noncomputable def m2_r202 : Nat := (nat_lit 928875579884022923476003153872485016870314807938617193448042204948510582991174019306437278877427334988676692835205186770466527168419854979222601432196638817830812200280842306108320385217085110785339640825659188169280170696774976921052637170396599122104864441335530711511911387387775710163139874083464534149004247008350327720479433834265719626037534755911305832920142309994990164575663339815017461802198786286109801913967456685405431597852765003508326841911027868052726419268998073294642196966226123902755544533192669914800595495665361773421168529224019303542160066484052832790130911569215228463970380757742570679886307282953075529989303265022478895136603389627384138457041262597263353557210986958815554671261844175940910320034031486602027867978546558943856879840375680223828668159173370522441321817554363979616548830276157840911154129018043885159859270441981096648877840491028058902351829731808980211954753360219987344415510708662861387342055677048532626630392955277654863475810398456277811861114613877735471095325718837987075806257382994902051854736233142147882403662991668113986591898911044732699496262640223005292228231745584303778507833149685244855295579769056657369972465087947480021129718450965707618907103679118981791557043582045253279552497618277978996122567346451825898407440975834981141235846492270082909803823606500563040201226702735983409271457495780073288520246953722958750934760708078813107822336198440136970164965191489055201364446528238354992235942877234168695004106008813898132982215189363754414256714408554359929576018387200097918987747340735898859697262345937412413115791602656431779432837516617135111760974723594331334684373560760980788121550318865644426184838739777233996088979571697970753203045904640105251814866491991579914576443353861698302776661441760196562001740563831933937642838879654744903008498492714734960601693348244374638338971855558874935884085011252716282551747894703229197683160644764822575664909126154522944018888106728443463185004966333334466307691206618479967716785728958353812093623728951759686413278171211554279583972964045806344450390701603124474308905786105329325321908927546307316609868461597525252977303034672671469800062046080595142826212062585716821742427249114945754990914371719212049240741796207180435847387735875159718391083573899844811152588333446494608790862845877508230295835212480012732635098902194378200)
+
+noncomputable def m2_r203 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717566525128153637780518370117304507610829663167745897519723603681750506469517189150665409974149992209857310043361738855466381723948785663179969341958062017083182083511352261382708801679821609135040461368293070102757728564151716213365208426844004376435060141861696608661917434439229421799771886063371928668343599714991089004667867864176371835336717550937546921863120742923936242906993854476892485484907228523461098083122673603769119347450746964593791594711333521742800165231682052691458925321485883079878030695299372460737017491272395169579237817126171835451827539156175787883654139588742485137321599301190446842694952007056692966786242875119080816928712330678891195145614506987923247379331731231903559544180227183626154740810208846584058418873452167240332207135355789033986691365218375016243735281871678967788242977395627681756107563386111192555507758935718698390256959992569955701060885571670867985561592824946127665096600963347111046153971478064467009166140691521726723233553561762022495173554308106100816149344543703177127193736039883711175182003553373775150897253350752056170333086310252963584759221204664638570985209704056178312535734229255966123541543230422528866263544383070252883869425975671963202871605371429418574721702102958224506051940343128393144380509068668780461106876388618752523510770344061734394236373146804)
+
+noncomputable def m2_r204 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639831606649506032313669759047383370623650002545825389047714003096469723784354579759657423690983997300018169856767309980783587005068428838909917806614496863038830704119956687812658946579044113127131591810430465936120485542267682637435591652419211332185504857802542140151164430771024401043868182503954224983866519031693719899672251335432384830940864513656254032637854975720129876793336925422982552060300160723418090856197678059877387559201881364764291954469513959016017401766262164814974005974963347055369418697655950525368374705322565255812899538029329492271569978353410917736045498840513531603572831831189690161503955341718205820525263769162711641928880231582061691353038220380048879533765526576863549479518900971330055323643169641587021596729950485303249740024771956012371735763458611685493753157537382418759251854200294346502741642995298096061291669844444591817345897509348100529319243207609222718833539554694040076606391571410837681737311440957335859892229665824108284568004670447157803755556074996539023323360436017569805804865748246909539652192409014557241500208599725794122324399282474928389263013409226962505966689165302337853856823175383096942618239771971399334818329556788061701784961184062851861299818400808858861708866554985705671630585977654374315803859932025770535146006705454041257292484341579350807057735172397354999482012084125767267329994777592879864819266137758724089123496219392016026886951009616921289427561500928386777826646412533777922613608670208050479684610659300518873430041653895263386246874000749855707876211658071822529141749906810313126677463287044755827405214016671365717397048100820238443879945618976798148862139709740777871920946021914514713647775418134876184470185516088495672491231233414357335639534385153142151624881156597625336596273667105008351815264421938681387716736820058023235794226768443168801993032)
+
+noncomputable def m2_r205 : Nat := (nat_lit 928872779188203443386611516301784019374722998487057182278569947659606611566497118697783578905576357523627404037174946423256610851987055988512832919736958883604448464636131444837245304059937637400247053952992551351718390215066184087682467879530448784490778433022800601729117197394195561941822330680113357028292153278447093299953362921035467326015891707906700024308193964574562474746378056956636017847999071967473785721388838503818619438600367079195214169307522370716164627351723726999023622851916978927378603218926333183276855951058808612708740206722681489323596883175138637220196410694249186010055022780698475683255387722458959561737210943047377892385517677325931829109123335388031930134440010318804722840313132549624809543944327812087651891440573902695677624671549320731066987920085582576541191268801244904443794353856082115756508148777933201913871072321994166511501953827194978835035097395232195640977891883298179773059068573272874557720192170998352073867633611333820076029153213909898392243040724781133591197488341317723364717720157629338976942741360183913901056014051336542560046411084266178599339736085893691178828607735734662482237825634744970688781145319250485012986978192404106859322126649379925432556458622366291562616317956045485677008845039637561379829201684355066893813329179005485081219975894688606683813085731175443899574595588240158791850159889355055938051793272820739151517089835293367552458939237668752730077985128376313312599925626723324360024675625722746112923831166078031809099316169610704672916550656513975136273713747893882245281538069205150773768152004853596789213396444639368399547032072386131270330431075731716358307076666062714485975253826627189562471965899676148353334758441719191217916077752412178227197327622499886209306491560059512347395034137213492585218392512004666320297655463015745831608369874430847382481095141685311855311178830615573513502631655026826008304959456390176664841863422285765843529956318341842265269905009334686915107418993164638779735193173401102859317968155234407451648512209382296944869528637804097831677758955401178894493331168425633974484961607955122992911704428966387361539866377599373158831669639921152696833293315349719971687253705663591392206685416490834319530571852872894400062642931378901925154194328939050915036261883005222930433820101686693771339201651709400201725715824649364444268263762437097318)
+
+noncomputable def m2_r206 : Nat := (nat_lit 928873445299641590002466824710870535735964175812463209733404753958732215034379212336378493740153054043466927667553553440162604474025195373125815138914177764703716399821507110722166056305409869365296740541664761964616070801656384539605579509069242157146453777813405586142965702725297427806768484282423691034563058276458002600207911649608471235060552095104923878287326798920689739510001522230536531464460837419825107392083678902331215046757763307591060263490889757065755945561711379062400544761160111727539039609669465161875747218544252888535462876494456016506280804922995245740451836741107141529902410889008522927152919395548272558612011991805938428118625140066192717370798409467674592727184105058835693646136546052800067806768693742344819297466433166918066297996241609188627754605627660331662002455342767023986594827219304642752590977375889491556589505867426649365449509963995499335466204921707688826086056987809548010225274606404896110145805766808287364860428795481222632214267955177185624968614217289302127940148504734960985563995608395564817574611067049533423940105407372546011723333116293315217131981224577814408510235082486503080240712789187387040956676227569702238306294258247297960009240257908768561221190720687703552376895021282632948837989215745289079091214337597530214396663036651514414723891002395808291091007311813809815007202511417605280756719314829621917341432104916455744798902165823640905317415863795204388394233733517235337313883659685525603108103748745708155287314108336486741620168021980496059589304178808377815757289708733111598203075218293155949831154830033305538652117133199438209154939989058042326571591654166474754435718014606511264671241565126299265989271773363323296117987255708074135632853838461890785164223922275045515004533122760525501224687862175820356769531551887537505117157847623358775468965163652789189368152528936225625038073231593987768727767862176615023628877614953370133229010101075690144076802992699006769285970264706432772703184256655901060638381619019415759267264220625072859608410529409869155410344083546472761555841354664170412406133025493402951815474193973879420903559463827077927646239602552080972584994650020846634960837090445458895738460370027937111231348674217748786081746294190364542498171012739550004807089627793570365511460552717442259090244231702243777896459574838577111419948749619832574524618860976013506)
+
+noncomputable def m2_r207 : Nat := (nat_lit 928878073909056919181861405905539457437274453078671770840500206279349930822841847710183783929189314623102439307184721543767478086327847398736945981721709259883493753076433644574545537119136173782005508382384310018362155402595498997672278415019216562106701215713970264306408122531102260664872033429512077208915001688483837835372430930686789086307229438922642126774147677124182931891304049676492974131480151296355462300420034421072634963413994413762200630269353773606589545865493040374181986687502420032581525481579300549779266324126110919909654888721451594888307868107788745304396347747174563764405267668536806281905399984052570887683223856692424284460825626025277398228976024317435994833183412680626390385763603217291703841984136103888480452507404889337307631650181868913255637393643659455711026586893799778010083580501000742974944571031898488409570593616582221128563598796601691897964703036148448273646753796886673700382191101641665695613703158879614581307159149098483999528554124186550348942369760797470337959616713336968308003849757547786113326399814175629084526736345010201742999839668091278639753557169290095960730403189016110862454662415502931600231968469045660787158178228864858019927734975312389067769158308406523422470438439593323326024772659519697690716586926842590401843068035137826058924217073321387037274995257901004508095159609541820898298890125429815805860737163209244949624524153596775130737490406002859460530021536993437612303431749587578860298694263851011775417475816950556063455054853988633662813135455315118840596659780522418366008847157119841647347574897679969918054512638089335915966185081552921988831786202636016219915001527864392669899157082847935272330898516468310013280394625784968146928136292138531298915886745184373966689854878666702438077593463015664942733929403585656239275362650879021699734803178753090929551376513470243649379603066483301891234555991856859189765859305846765446751675114709807901297325555291727816379949203229862152214692510137137272473144426098634807955334076074309465311311808872980199098643273010482435852225854472378261662846177411141806239803613349723327385234431818390780629838459267874549811935837324755826344492675500578021483111300374999823146355927880732217336034698195701361112382822576672107833439573572489096935010347767026090763873213170171185555252818489873377693003143365064096880173861404965040)
+
+noncomputable def m2_r208 : Nat := (nat_lit 928865275053566816348641551922096515317282907182856952117684408633496798624866442711133775833318954840173226054858009069742111349690286977764033632227167237311672054165748252138094735801826071630941941509402386218179229086088634560127671428785498348058941549699895512794928563721948861861633044741198294447018677516592185813279419396654233284618559106970973598834461281911166191742562082478614029754825078501036552742259112435055874389086541869070720345489338931837318407645913966139150098131966918510366647901607696235016823240102819605748165309934093844271940852490871865421394124526307405104682882289692383108176672062670998200792682931704382983294380409483067905304365299648298032233725618562675262487552069989315043890077747870591232753308012347080874253998378368068596035389604523700158702550522828853844493579530730078876176986898892039449423655225727164713201211137242002165300429508832390825536200510963072381396725413786707971978681435544876922366991025976508862473863390409015820612419007330485316028606406742517226404372983138387414900284888169518705702796657926903849029854317246252444524918661483057163444885723669805148480350609607020611962094291288748417149821195419174201672992632805553639463388402262396249921861772668598202531137996624118205176625312483288781576651296249162429058149324283854584115902865104358759638555529601879555228648285731680375003477735790526844033812001683672343245246963565326184090243201475492999615223551972844057050617990671219166305788317021350099945362112140261098040529558839298053517445511816602637812480427985848710352923397454349789759703169141147740174574669701482858628789250961556618458350303505956332070043699404366464819621734016190493381332882252149800457014079010768634249469347797700664702316693958403452977797759458603703539467038714352794610452585465811209498030587344691363105367498441109539358737787273649303746498807251799282975009538157567283360448832329267121942119938149952242035545941665133845818868728091495338851371424908618810570640532885459702155614386710037275264168928795871604764110774003082449022005747210503680014766776000143807486365422720984903106910670176002286804823098064417877065331163280033666951659072912673944711777708041324487828538718782366542759647310499644571492609959366852307594800427488212038854248405490762149567018632420032729419979776893205080620795396754315610)
+
+noncomputable def m2_r209 : Nat := (nat_lit 928877632718364120773957240615500596598692217206248379958824622259220403273991931014715032952004181923020230268080229960842974100143942339569752192878993998107848376756354227767980355413616364612784647994193226796722767795238591225190536621769734528458851062190827978330378173845005606772715656165595623327099484218277914887819996523917717059385893080996639406845492685698696654517086843054603005370126494284349084990834369561485247587622498468364239396461658774636860661362069101531036676846211914093377538730207220126099667883916020261479924557682216045884943038895276909442212861833420724908365998752112776223262982472182110171100880429291795792610292377422770305121197150202692280937248231704443086140043777873601869881737626023656303152149647064668836067218629819182359691704436679273094036859072271625858725998180471590295375350973109330015994537305186874366312097502504063484750624202466332293686925771267702749128354677826408560305976154098901472443523473300147403395150996911887458359366954392398451646847881075926364711155580047636774409503258955760864577330028424977329599021932078596842013110306700218695446341633343018126399735130600543674885835421150138051820990712729704688726102321161405954603991150056566181618784316306271375045803381559609756724646253906888952872830466716751012758438990883530708832598477816497374950470989085471768552250980471325614013022350055803045766155472953351995383990433272115763170652167471619807480547767645537927940982534474182406074284509273072899120876814417194345312356468771112437665563159186043413983709250885931004419424431697590980242514062539771720711381089913283144091740487647444196525406177889904179342435483912010173626091304715392676502895164344903433446122364484607070390471178497103745583134848292662180017603915814179057071094590349386947320312070947055038031077254510856235189427055539916965938175396080451751453922793146461993069096062097201702528607790922574594813584254019545493802331376580012317712137245060031903833367722406910897576754732075349092486524074443546451267689046134549907547574210194069673240094331498932859889959340853213879624864144149401532896332686137094046957234209785206425750597139151113472553551949403061417199434794318088573278828553465852336066565688068273726076337066950093707645445315510722496990311179374166362884242395392502323574683665090265852235231645562028312)
+
+noncomputable def m2_r210 : Nat := (nat_lit 928875676556689433715382154795374469093389282249829152048879008449049211163237885002367787692242700025246668512997044365050037044480234838831605335365191103859803930958291213228935155774226446013499561995958003055217795568752191994772064151563487449723609462126987755930724107017532464396015965073326168957239585557714356496667129254866842393100586830773454017694547040372584011114824242424273826515846513734490182872688126440915888528467935800989551880589594900773803289713389765032961173681413174704451458661068738077529581078879059534209330691210524998642834143196314006569900680159604410486570117407823396115646789174253876184524031894942484978085447888797686715446966204696329379201654767901423668529008630478035113715043245763203805717297582038660156996820417056664621595337777388043583869853810079136974297881214355927103679769650520755906642263154855747428428623759890026125777966790612488283817835356462133873547957229797398733698683643066378410319214541763299209924497584645374974365312054423012061834010697384870225842449180302871677051140199753678262475913779683300432144815091241687345702367167988768004285335163048268088150104456311743438063969173619503896336051682606693040789369820264157599285731282412851378913535851177059380086947121388292376361399348041847409223407974663182144476908096336255356952418593726993942312218546300392473559611206546979604906142907802703162067110059227878436869868124421654953227553462699402821384257806013285093055208054556515265506851126039856999746725866156268823689339475705657781965670780703717370988945101664305712558281740290876750067076118582289582822229073378810486293284053069649402826578584522978977511476041410336220574463001307845454003814519652977916154102461861157429249952199595020822533782980772683267113654486601916027060964856001418146967316401174025265777343122715044868446655977568135440588401359772380523362094959645881986955472893284485631096826907426747136326844498980925293834439565088776772055288732959619109571182488051037041697393134238506844180256914180586695230853539651834622795541354355508600515640446737424311703510255899561425789878896049494655210796991404348866612102383419045790108158722663981873323632919615147060602901256400559291859555927342753560074681741572109157436189121629897910813403531169130710653432009615616686576435134758357122064357608290503422926578175558766550)
+
+noncomputable def m2_r211 : Nat := (nat_lit 928872807519566559362805362235737726397130117096628271775900999222928846874901872954454009500570495959819013970819490675997032338380302995159301617814001895616296971075303944879265379677625042863011600458285475781786932460946629737604454839816896159163865323604863234126417585703234243910160719263059430906600463898645386760691061054529067744502111412112773327692950066041694957354070173314498279421789102018539953573771358695435003531299512956166203839415509579806882449025066274901628809169757844318670891275551291478501427651769447908802669679713794910124898791319074720743919017471238570938834718443976829528949881464364435762705265264883512049716616926052016860123645671614439440389674274587036592128779497111511277325728092669868039878642472145360710546677838335083651719526406734349913973147491128201938062514570805672994311309825950893319086619161926284920850655123972653376142504075230991124043730614699280260870823543281767784134747686429060996672167454851015743379577014964969880347706023611052582658582561443489755844438865031859316113544942358202711199613407050368076077967942617733255625046323508879033689731440016991672977468211311998397313881239382057885906219088710554129163644014897773072915804337497225650470380667307667437650807812514916802555758992844429247457906042438722411513785885108542977441718318295329552345754179713071231302648686032780066127445614642906122028077982422244274197330361227093948390285768475928408146890374507652416057303450371203523827206807224220979902401364829264277306566043502956723911713736262624448103037642375358495695077639196607520964151259025706746407921123234782817600791852053619767823747349074259136044726480405328820051840272293837206501240643245906486459734201363446767069198533014321723595026786150074445712663032808057856621405765285070431419765492214350419259615025445050592033928099373998912436957655900892782796527890829220525790015435133683547061560402119946960302365575316357964888589361651438505103487157357661376163378202239858044909457294231806800654224896123822228898031968423927930254150376387842183797860077384170208086323038029360776988825123341231160397674573115035679636194477739999550023822305445695338096606017026895734711777007309094607364302385474127919477013048530808779617743542053499225946957828697025075192681256540248110702772115492157832334593625387706682175700442252265740)
+
+noncomputable def m2_r212 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194015865214008882509241542687624239558982959564909053542941605051055095017805393258532540826831856583905683829631654213957660485391023060095031127345832196547024472213231388085036095178733803180038779742202578853399991408500714324980294455710595761734833044238690506953779250374356081297402973561299259939268298839104510299529644905033371988879501334742867333713668939502382174215595608035505709912589696390830748605635330135594344404801026553271902366737650029440455038031697007402448663324831162924113085912925596319409515117495073659623556377556699781900704004529405525628833929094453010654029082015322807911125170828495439023058046567313847705396631174681002760228158519424863002799206958123951710803445607771634976451650752988793641656240878607396595974830223357936460275806895427968284802111740708946760313198783764097702599352922568076101545005992456232832603208096529479308357712316712487893991544205133460314293708605437015625457366655314264071920580687308198526969842831965161276657135616221149077280170091234768623024107582969591084671440827007153467995371897760344070336200693874617285047433998244852583753250092977995730296313061071273735193460987080753717453650249795687756149657833896227340467661487334808250314062550250948006802060976645387792030556273276014834989938451874444748406148386571302178961176921720906376675874972075522306)
+
+noncomputable def m2_r213 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900734366567712956321538721717230958005776214338695463703921267542517991014037709196306927823614071716398308586514758958952283159075144257922017241543880311601499598758910936932775305510553041426397964820660854042254033897002493295324393582436503309856753091820008175032852564323595294685418737608224498828009704088092312849074952214350557342328630415157060278977944428187230385020857060747918557698399093028172681528117700341979695568552645261881451115916260195937272260280180476872523840365285461393915031978509960759741255462156760698359527210063297956738114820519349398591426896238820255810871713146011196030508334719403088612657911171237587929198528201628517352369966287858374742766253855832985183214395111747265306909405296136035216164006436545484993997242515454038615034399244489809984863354729271549841149207674418065679652273467312548243602906464832616027691960223222514182537610857047000093388483922102694033054399203586912797381235157106480028571065815538643286691902232150983965390191663232891426364943198212526058657716045572143913211420723452468906381174798415269896464508124584527109232177758293770045240217705735745214672874880686733394432483926892867994565561450566609849801318912605838983046020737177813642103855153009461989315880228612265285481817471790223535566642869357425111471319169955628286312951595087915332354208961301379303909191945252065049993809805102353035832209282923404067690869932131044327368351862907526943232459665243507849047170700896981004369630750500791295718870184319132482937490460094985617711685282730011934114605771269653616441275808408616035921012672797168623722422346763764322644994085015623921067574572907686855309352472649594141878805078266229282363742053001945730833235790471451395863285813085121971850019567522410016159556010680492058878434542443940502036570515544311141799183591162114338063956476626588541129105093200)
+
+noncomputable def m2_r214 : Nat := (nat_lit 928870315440962090708746687401352575687947753226892673418584190109942614395393138167379313933812106585117973233309769948574387885279922444963224997210388783518106324547477241874988975479722189538461370436305222682328898980163730813479068207121739601027030748414018604000868557436778386187867511220103407299064026115799842621854825811756845263183811105402640753863454712405786288127858884422565536361255191991554919503370393332034863244343399241466587849880568540679730424290339120912415015648777895315215830494895368215607744739428413217463771617662848303880373851706239873246681491557778518721523201122742345079201653393466465033328348729712838127574460160461108955867002062677629645650695991188389388991627451315923642066035338662294546988219593375716932206426431507333755780577648245379793238164575018228701619579738876260871373195712431486678826622670719565791758032802205806893211588017176961848474169198182170669720548615680341695925455561575666855199041406413950264411200041809913912855909310936628950018811328364149763275708648417901927155322711469554648756440418097137314745140636192450246469473998563069818684720704023987792382749126771651989684837445144678370002460505007963767978221131731192141206688006046483861711133718325348395244630257141889973217973799761014526240534855490203526932136516505567531711078855859974170012003436084168543626280584031375036203579337773636934467940041566110836809133068957969974549072214951399685072726882684233084391206650606763211176347115827229585242840329071789760386591325676405253186080644675494193046513852371937823426530244780128855310016973979695032377203291281915752482860729645198320176214947525925401343624899812212525262703016052431335186137839439590933206370374145350635242183992437825870433219280231482805438992773021756609589860033360948508704064153160304853170534806588345644995287785216780464550090639023981981753872724361659016108013350116742635342362472712938799758618715009417053880827162768602746483780435234098369774341324719116657227237584146638293365421454878559258202654422726462761956784304210727783615339147851936957328368196224735189444070754816471774817901113308238699477092278696680298757667139407390602809649685385462877776488564155808767452347590607583368430097453175518255226460614825819960405609796065616393477985369867167794285390160212204161284920277865724084620547472453007274)
+
+noncomputable def m2_r215 : Nat := (nat_lit 928871708651963564896844056403104364252034912429146859156143859539371902452994392034423759360801880287067909738478111350061976573768729746534046977474123665040364539608697020881677751494449455977320727923406892746403765176052687183768869458413877903321029894770943607360186699544463667500145577825382913809437903063791135384141022147840755773172353189201679257067823329272179639581849968951387352947224118553289595993402032087810509464722298947943823377469171381701333860338246674857002075773695707216434383049725573263287456917013498077663100865214190752786264491643382040867872441063631475268297304367461780053471948164365985421151836713275976171777731480543030240027325622298756675892430738192453056703531862813407117137174555970979718832550057167439750295246652735536213742726154388504246461657746019234235017209652333575230361831321894771518680004935745326564594291283095135940806561169589353557248813911032427356918767181571066320154644311002533486264088066490472479033625938344511057260274406054435287190077843878733754662557707538479671582064611307823793573566066696504191967983128803806249169275735731613556132214782879962396274793326748117412808110663722755047871249204932062256568353747864776313689057533848440023521305889609972797975276065272258612520235398799179708045209422880444206363480145755748903473257232920680996445660938566629964891852906197758504799239651873232221228365484889558856113309863503395404672936597553559574764242776980204172330705831937452005134971712456828302533401055243853626205072964188025708361296846169446682559191670593880309310747759945541786004721071290241454742219323806144581102537561793292861394585803139490317219390577324718719209557611784455547780140157624124443545619737910632200732045780768095750701093499504983153610208106216945718134052461793175809619067090461649328475339816168964050204002693487353561524819785897960565225097354723323295124579597818932433054503554722874221907559897897937395741478140207006868299882671181715413459193838142972349390132943363702229300307900375505774420858465803502050566564730401421564661107050150171795928054701384409755024099526759468909713406933580541219869470683379916417763119102138625620753392552405709368319562427157634971101509117573565024925787967615454630975226292175794849329936571079769405499187625235928216170259108416506059534111851697036785228105481547873622)
+
+noncomputable def m2_r216 : Nat := (nat_lit 928867797626233875480893602888278251323639638994831570108304770262974096900827424106187514938485082810503542769629442572763665206648512526318783612336595579444233653949339581562175904754270293787334270880301200675968609622691430731509622164615939860401246730801097493213882222613319654844817098005119083897750119035734521040858428407235506915324096263417727117481700932844686147108682805018555652059656742687642488825305441075982690483837300690111614012141063995471325182240045216021298445187021013936444183887448893648125125278981315348784918018226153080466964247067947046311532448468712842234563703164896369772587388596092075267457145232496464134857085531072521658015300278813218488481154008225580833981843529050680170987879587690037395441105770872383521573819097535582915195500772321663383503451252982627821657764114583064438440063748737172175064583219433005148386156193719710174198980787990245715670201920561087608351215347134199430700332593833691576637842182654219051911573287862658963885794829216164550437321984619339269816379849872251247599610194994433055480829650686369212807438176831232811481022507639970753739230380499513762478079168755711378282059333836844689589321109886388574856093777093560590300524508568276487132107080264784917899256842568557580220291571569702674940612297860066126674152081099242118731142852149559027515817204583350670037555297633130989396238358176099514696268584475659415158204938889732884313124770122963909267611058380172600789597747778780474293656949333569026227675100494889308192256286328891037882731333082878314316418661910366368254753114763918813598323627553154200300577407058704108792125730446363147199265666568449341949634674313782492507235842002245167631115018079983916995141189367038987765692112610612037750248618111030813180117896648603852556233678036385425997872192532228687998008637584563101199701541283354928447818603118294388664714606006320932812063270044400797268594831682350550951666229092819810873910660491786166304029583279674999383323146977654477008149926242259105059725692874013059202585963107575442021533809904998580703510926271201904822101366913732732005045838016868011582296394642678024311210533712964060969032928675959498433538324756714597305029710822339763005958147394583926849223228008171947762956677720714317892965141204913001659027050145087003523583710080385621504727515828977064459516258870270244)
+
+noncomputable def m2_r217 : Nat := (nat_lit 928872555348807832429660138333437329172315621059224975302357159348494988480684134681263368179940520322493108577033452170708480636661060062252987445101687710739707110852102343392140341228636617305696741257965784369973585927306105555097758595670390682128499658840207095285613682125083435056367375340493973550816104417269092409776584173045463582606418049291582488548383358707631593775827055322805157597007113495112839817652477726030141599757939728668876423130083922008480180231479636492966142914289686540477016231516899309727021244278239693978429893729066057713158703560481556290463006414899317340978382800093656929604280240276039045772251680820096825284801551132673498677738207777631675864963936153006138293363628470246118967843309315058579165985482662900856852400779482984538161067626377726811290886343695183663152117488023032786926054785968676453911272457504999768355406934793968111953918825893007863229682348143870616101356037779980235002717330351252384728367038138765133101524015552097182663225751138541383366082124578053552319838553587795076180547705747546152890937923132055060405209803214218924836152335839104153236587765810268688940082834688239175983267437235808751306876008484127539748603424644569844641694413612098778371603348258100922868919570125697846848186075943566056277405200041236896584870153361792362775205521572133138077055218424357150650881252494649018316126610769823514898544537910888733528598773624077541916194984857976076909163133912678561900785428071377123146915512176859934055726000537984881659825838921570506602245052283376637848981351670755768104817018762045847234948569518893895389372261869536594149293127752254988428462008393147656886635210911198067500690131817161308591453938527132083521234467294749094715815435216075590029399422180036468595163621700112625377514812864492502840568967397647878118361960796083875240421336038036246602454121583795345725111314210890597209368772627606775436883762313230398388101783498009857400210088300054820500376726691732518421366719295707611115576356489723749438502928106733029055168576630153480650116052757150906098335846887475453940598823347342337746212303840691775308323038264194845075674918123160582448132560787521113738544801728797141219152985619063384267459470869863149379134642678776459167292632346512717696581083653253464094824718773968952560809527244936036099941990920018999202488634486724836)
+
+noncomputable def m2_r218 : Nat := (nat_lit 928877965341543299181484988770429147270840936778582995439467910532179069418962510302286075671489615392159487211928627477051373362224902911274541295489839032656533059648348659934838110894490858992216236739371295803461338374855292298343021338178715571151127385858696405349971675935745647253867643837491740056655082798609662523441866013366496574120124047421502045004380039928323591556889937526419325663594203874635056671891205121983988413112448074734159223602804334435711487560104560549587426509998745572257259915355746688622493086826386255842940737595891698553382320435368576659876251212382562482332032343496271365271427747308160034374645757287217600430311622954257301522918353871314368689827861761778925085697824394260761485401020454353222446920985529082484672760002311076369898137270614186835919943002487871695950513871754429251558517284820808620686351627359698149997852856620818686709402281609572257793269347779010365234133691799675171099530051803709704021708549309986598994880385631102195151140990943035743865743877775247112606757397373993048040989816687401558622253318982819649630848571008681568712166311766111263102830282085568625994768705120840031100669688574027068546949988612507225752271165069622659049020490759818037641517331799301114186844044674575904239677420787359005987937672087529088491407078289495545023632632912450563840663742478272232217794667157850393616382295726221862560576873578474786112628842406341934453713703842556620061058507296135854646261649866836706776941911786133329950395486501329975060988455833603067594411512670580822795987417586579117195502148297848126308138085784763571898646146695609866462946046627791535863642355330988455109840156371864824078938802634020172821241860347653079978244799553413669201531037311806095824706355254579864019679532030207241743939554111425319676717405304099520913891808222459502386571386615871276959568123331279692537624937676998152289975825530127759180320637457253666015630607629870016166151411029379482207473691327394639405914203304596081108764133166377538971717786539896793372516199833160013881132300930696269306605724757711463057556508221652612525566174680304913618079475026884869806150288251289311177201113538235783587439827580915216719227319698539116483025397026602526489965350365653647966518808053523910064583566617994443265747027332407870977356494647603932429570671383693929469431195663973164)
+
+noncomputable def m2_r219 : Nat := (nat_lit 928870367778289373657135318728385759859724250480738371628440181974368130696766942766906799276824994077001087929061209663976922360698228578012415688408301497245133253783232587768769118289586085041541778793122876278516765248173484769419825237903131279393131252185059608324601966909577171309341768915052460202847617235124800859476911732599513805141468403573027915354585804443691196872256595459520731772221640537113705120689193757717328646489259662793240252169898841877547487423603179188269692865056410201959374686833434579849333832951841565719019378991022213377046462536040703063343733392827360898486591766543162910344240489405984838152815295969701624795327663467795722969165120838516117396036812374823602927673731634551929062660489215154629208721101323247490805351742065461639643814954331382621415063377859384971869414283298234007921028986149503761314876001660236013699153675059038591220264485414374573537957072011607368016660090403674843866818827858926723398220680696535925791163615334824410808131046836879986827070260548590897668472871732691339736053282946086882803046652503222366421811318312675197694626228991588728458923313059117887471957120051680742607774991079694128756182439270495036052866884500264537176257727409506599897510690812314923695823873097671326355580381555456708255290612639111230926566674952720282104004479330894445667078207854206344865126167315266620385193640266357191527638719722046654951975080615586747933427044386898474797135600618118498979933364392137404968147917228407719364764747653674127528709206642506683468153712572988636112764835651637498188856715576975531825230293753022890177908876955720818028395135062480712579995799384274840966570625348688398604982833118684616188186665544567564810406848044844982409942977654131690117575425488665627649881836841167024999193423136259867290312135491005594006846447936671017902504254313925616659385409905841432808734801386777559431973347304784079161768277911798544896272793381376267152297568479331223463623704984225280343687468084666311082365809415928790097207035147766536824640254081214358592235818337789651476750791748119787717380686645020029854035004366049473527938284415564780627093235931189095167795230345031000066017094672822112169613622224982628203498887017383094086674952553713198354222566700200946447412618541546935490558541004962555411884224690291391140319644075561110143833780399323248)
+
+noncomputable def m2_r220 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370644855730343576640355688179697486528238786934586076512887167904299443924091123913027578265415235280198994164315320151568738653807727423671263637775079742814299516365177123645939348148696764828215951301087378505117646916480018687884014924880062746384121734776310731595390064196075869759877017269045331533394932542423985904338733281399536249094524062000479840791716616898863367536864014184303347789373230246615571552311295226989830653384136482771747107224584712568155440136458042006006379041945622902055175080429577297992156740782648289829329336767649599154546762283873359072454477860327416928572079855557623167209326998671958665174308670742308769885276467566964587526535996351928817436543912776560309791886622558300764362978209841708635008153278573064410570927915285336444931009410678268001948030238661532848079663246243725778511347088257244662652379528823708334309165540180755261987879189439104662567524762592888733755394731997617355914275951573862519679148873915988159688435082057242660057896323940467916325247121319908972884663601453545698456806490923868731056556599354833821517901612356943336751736479315773904106529109310485527963467306359419559128361283123511320674569172723841551048769479149092367102267350141531620226912047149491213211633084795510641411222789938573435815870495776028485428547288909351279166129299027368902765409933943830393998859983756303427395252)
+
+noncomputable def m2_r221 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340094577598025976393915053563646557724095707336708432994681892492802108221063204156459904640136808675012187612009787067636536697867893946618101834928741762870487593658680857578754077061958211072635562252533663977001626246558703950589747133341486492423338235393963027646877103153698135328342870054299883341415897258355793237723772578566109222455663696063710040065464560855028587938139440209446711869663363292092892304579361501228859568044802832258678932119227823053041244474301656685917429261884715999634430345734087682343840525292910357669590815509879139976558035571501179702077247305204384800858820738525500269594727608690172365446536876136441965132337489247743139779473633857372795436498172052827860147946075099131610459746694732231788576895325818665925956310110368359845380036218228091086569858574711010773739546494166620066750456118506948565218471761471453087436405995336913683100871908721562228502010531451120000784536359839826063855552861214853928227701671660897666589391478598756973603489609944040277212712746383908321517838888445992577306485786178891079497549164506884089862114430285194286450964791152164720840753009340609979961885806470503875546117312072929704074381734158362522213150816742090446363525126950783265589434270076727348106562549048718791524760148389770516264254199050932563914525734001892121659947518085606829434577468876749831421637406687306053145077024082213704489232317621677884275064876259114982347166717467290217601064935433790865944740230520901926436124656758779547664178722735640729811497002696630394306956564929432203757480049706586264373114408699399176812011624198042774822480424612608569361375735938925297133287446929345868935892723092795415893743549523079243943038498464206594926627789104045103080040507195751769606814687744065689299048693471104813937919246493573306418511220352003440384070404032138944681061896673587984351735228565208776097804527145613192)
+
+noncomputable def m2_r222 : Nat := (nat_lit 928869595694576976443303029466681180317370119035684243532736307037545122444637457002038470079307378098416453550202838980309650370252517234509475434329772026173096871160253042722384277186256899871537751398612770019438061331105948135094855349990592799645000687251119437528247194457616799393975995391029733527731604789254731790434954181995165167363389153643235184847714045512658943667995211648942067911844835901347944096879176176030167495071982581791394030485695967912619026237447839259682539934597554843385565377876860269598778144947732241524167161450958599537770802837552822026315042051539315770010488304474287594919119593523179090572294931639218654316855742961259878746098837986257202725689948475000927842004366964828727759080367776628975998912176934744661787174748291913183284910591371716552113232142199057813596271092640406801561799854554375806625792028384199014791264101714588489844034899381764053016287368964928913966974607611151102783334643862646958993404123774954668763685684083603291117026312248260588627595070638047066973919851217709249329126556843206240900582286497393624879140446866219938372550793798627482038524787844701950152394864299780587209464786248545605571478459671885558968740673986910570480092505660475429022551644285480663870842249544592073679022844289249103370237381786157870557096439435997302760639018322299720914361043167841056944784919807331349972519761028436314946814352733646795158924968698435860678221343502211945858173716661160401887704128757619608646633584445204748254328634041865247510839173366293993970872227428711181042205379534694014412669502781863963251316289870126497610949173681478003880426199359476780254635677302486806782915595933569817922666373794706827821355384187796148666746370656218473916205333571466591198544976779859419030608033578627862135627490902267149532771695253563836463153731762063944949832010775331955360152616988937830682653832406847777863601599274870754818338293907310589282957909565413186344542857168496264566032217058075587131383005020707678360548796182146193242562344852914801299674252121643816634667244244148919991127936052454047052007083308861029630418655782073889562717615378390983435588085671841930873895245377088911312508545966821911868025183473009239262250232715203886058296102218278984745471302529453531172630011887655142849513253627604550744129295231159258876069183384266296075530644351519146)
+
+noncomputable def m2_r223 : Nat := (nat_lit 928867409205408254921777975004774796348870631832135012693278780582739418464948083272665119162594306242772562150345871887672852065951836628646772166007199189278764267401284761320067842595507447356974417471895495900177472101215000915631827518869312911591805417322694402195060282209369885740269471897585348768341836996415260897187439666351021087758626186330694199175460984244324515480877184724767102790406005596257491489812277113177555149228181997995659207750510273840102644426156693391119848654665956942818565313263047902348940367119644535829569717216496577804042425478284554267159312759245814780722210142113279587464056350290541695078043971501649655557158216484309499882966995039883839802887661177890757329154582142514599998514717898980279247396054287419517624899623719884870307337666024629894667607897142833031113293864468095074939177528002009610811536086011042219288741752923260219470925123486592856979537621883459948428722403924984653220047949783373184626566062964275503523783941320170140939306080812176870254722764426875019129223836917123656287913858093512149102388206599971975269358574544524936464542585861959070627524780114597217902263172244701728219949924324983318453038517288550200904699362845311976280007083252969534219408570428373599761766727882321822710762234116064261483456501143965117815990762744685343934707283772839621079079337374741203667697088036346084095105688424473460252983926500075224877510967855210784855490003957084293716178247724619002627450036609680390437866424174655415693446845917996435897562302165340164978272502594689796815069176637075350283943261933563593548289287145544401714862557468859577544033697023537002897538166618118348973706974654996186358938727983258273708407540745489318660284008339692265033075859465396902192716525828486417275641069571094569062776332192112626488705137025058732585467671690732065943835967196414305532606396919139113769725229335424953600421820392965933386505565911931782555087785065045432195632045425817443898525146980419311111977652504844579424911771333098522285332349506770787506891347370237343823778197920556562196536751331120496906737816820281332409965689780588275241081348611328538243156139213867697449207484436783210045143727213405680034387622777327336359660536307534701979470291780465560811522609184978973566933659484000119902631187569707930147085540036310075647513136594827369874234599341091558)
+
+noncomputable def m2_r224 : Nat := (nat_lit 928871786509144646968827144409932208781816713287409293152792846622967607856064894647906176216830767495002924878494043746240579369739234757689745412311162484252536348317167624426669852040804148995872011819958410726949102854628332394309582928524102077850331010153696909217455082716384228565575575712884799732727249004290279331956125459263681795201299753821456478694777274755113629353742111397328994009045421506868580412010090068771775481892516762796804907987451667256559447393742638258947718800927416102293988100472642706745335459956033873487969783738673509737030014652626149821307796103738537294395458793546203533482448127369290858463899202494168599806072188437429227848214757204700637112787481999916828075654215371062939708047275031779881388342764496120943047629636297376743862014905941706434015876485935307363759998306540347732518356760551288951149542952533037917028141756583011356219453438363555143562722212482487575533100313971119632271287010507785190105970539663675730696705909667111265905295915670599638569985447755994927821081308145002292205648756569641294525838391688687726440148692534641546653354376979391183380924191109998539907515166507183855232026543978754547651813304083152553203607904620564603983871276526861391796905612877670327526907954959405599668683880435151903264036682534507898872616831408063395036740743720212317764317177350635263725352799003379796208052780004674503201780646618243532852242387430858457064491939961176455840748437803269446882188454979460473725475914884454094252681743092294593612340945630336016299840069126683080796450838481503601664153445019752178280166207373994533151174232176637997314939999954679126166153773997083238636250182706900459449441772379184180394273841513700719816665031446867147505610952879676185443983173346188541228946392928185341955862201867231709944109493795479024757913691259119029760579368300119066319809619867948077465988743845754867807678679539141428517996052479752459277299989665071211050131023843535384738349027190194576018207996129399919564505743013406044605411266325563806203206315484753741949598582772135354907212204718658103397155533500817829650863670139456603906516452530061846571584262843692931631866009886709769775110441992516431292596945528780014270691317914872536310632883333077104048069665689310746042595232894539406131406512812794621958910367154232072711617421631672613053884514382462276)
+
+noncomputable def m2_r225 : Nat := (nat_lit 928870014176925292580212127447981839403386994038692455679695294177884966072281347898175989492598329755382985135296450331088123256914625868085187447961883498564848708041482506216700630792502984269300734210800870881514598348584085817505719095006547653694321288685199652252256338052120698556084181616588973317222904711273035605853535808783096573002290889164426572521238261122813657206073415480485268178298427585187456002843985061470917291470915599372376401360449524864863743214762565366222699085586903568240399167754517411266934332606334289571893352378371311133652218086996742992520352326195848813567692924752281500131243819571503746292217431727747620845869532903032858615865370981353193356613091272602609660164657999437172367871907211976805372242271252320107979667009686276454325711541887839527859884550657957348487310711079285654226511497605786931694589650295192488134015322476253804217214943459725487276868875953773636798644801682600039664745071053280873283043386997903400928636369959675971694433887910432482139620594836454011764228033938584123272754261357099283563908142629425551685934315952106074048937474135417804211628717623803106324411713651534043599690297681370804443505053511020194809442712515204361738957606309842763882359600205466386350468072669503141735965760860587321192072016334098520864264366180350656166470981917037690008186819510417306068846501104435837635182340395835506446277303904382953309805590834511433401700042434574731664890407313987789796462260090320226760285216883879382286029980624058158630357734650710921450860605645841961751545230027878999274833587616334599282424903938617261063708811165788594839477809815696847881909710845948377411900329529970286238446669809403075894661024302713484738915547105940273709665896034415464204528014186114793936246124896622771644138142939534650899243237847857064375359507421385280626427610737468553135456204724975309000150432143303814053310433555200230036674027451374665102874134109874871899879578110918710918720067932430337986640670706226320315293676939754726212313091909615208775949018569618529290256276566712075497916117512140594856737152233986082926345752434641889599616454880845546446876672951608956705070601678240630123102224132457419630439703088421631374058500288333875568768707590175447494751041764762321731990146006958345726212053137961676742238751642956215121964896417618813962909719276222264)
+
+noncomputable def m2_r226 : Nat := (nat_lit 928878965157510361455867810409014918078537855190235506244416451419231432588546168180318551671661207877146405386049212049197675154536490701665208973079342924568395827848031983632821278350738569809026088628227632123808738425547181582277073952173885966897314291765169647454128952705511982137476248084130236173199544749479569937843637479438213633673180754955519255403841273991822813186635605497500443732564959675982470143944754293814048364972330218821190611207396988063982439901185817654527320466995588099336879393161818176861199202572370456829343782476915325412012229299292116056101971023036951214310040821450269399292404046046158477545153868881778903823928468291428468654570148598623404786520993436341217466021450754232518387917390309676658020396793805659915421148232190501301909410593189010534833479991835949494071868068473205991484961920084508744476803578257885936418221948107093187341948509200555323489849072365606920070309483131250687952335313854110530939468347406781406029761667048425575488540213349065482228213034125996516115982707734715226336611113282198055238621783630776008596098468173816243425652571660366878414112093749104493806566050079874558473763944824205988349244567327283085526541041045454709860774795781106264673362222607446692795646680596704343874937323961320942350729193683567850617968282986015975830855191274212280983216661335592543539882824461060450742160916170862066532994025276260899979995771870827797988681767419360617825376298175975277911154168911206870266789353636654823876502068484283534590807594304568457879247113479523022673755831600018267583105050948898482485155494970764049247426873273581316156319200647597249827270799619647987404248531482712511446137982944665080988168487945929070481226738369739966810741391733566689628344680065601522148635415698704647805499781064346396826903283786238419773249809348121092677978620581931764863384975241037842115908458429040655575075301115556251507754344704192254732314917559938799978510954260239787110939834654843619479580883059126522307392861881616571336017719116543568957740402441102554778021927335849517847755722313912020190250905068563077619735844108805664026682245508204723367786067453247913855108935069285914343180395517382982387382411342835301222142897615705494586749566966893084674485970500571837574959758957384430967950553260361440391780489695313140058443086053295799642137596889449058)
+
+noncomputable def m2_r227 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883519862385020295744124794224796267209927741103735906001261468871765700816374102439520805624829580224692916992717181387944515638379644929406472147809472906081971255205304800961531466540590742581488826200472357695876911935900393735586649035605657645733805232064475043619195038509513554938058892775746325024277901959426598219805531340448986395261342466791716339670637967482942906816446403401955734419622107107260408458506768588486616937316480023337985694258397459971367492873419416600076373384186289472485429816095031992340913020952952794018113212296859093152089174501300846307236491394733303268925227575296008295610583430130932186069964350973656819243998478610950637133770326639251796723852332703619798017267795407993425115833653750916612539517273467669726063224284477844172340507711376168481196251630104443008310865072075096794206982207948094604602844102795697131850684631815813802052671510195335839106822579000715462591961894749549515743329318290659069494536750740665595244890241883982157542685352603540040907508555464862749291514216987109973477511547355596843541847302354691269316805455287282393892725907098371519967590616915899608551167682238268327413704737455012978055646622600011397794177453289716886326083960530202180127540154056974105294449320746648424833604433203602076747515625076888286718539760542246740695040870916637236751532331359982658510924747732468764842046398008500224050517532046)
+
+noncomputable def m2_r228 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736638469289112764497773893366912125426945053411230101922330876570366927242653809052504085936819495317715448179762511923563051302130113726395006366012702704351022575022232468493310004470865158521650096374526433933265015222778065565626968177099233485070197799007608717251570240669486907383611172198928603100510285722508850490142137829657486952488573361856820502199066224655358939345079107929131549860802091837270825139704101048145695393194769455148948421274968208212522625606389925110798548571719942382636527178623016076137474663362347453236040602264553290690645703720228727954711611294012691625539866215958381087224976790018338024805835153176408815635638398053247910685304711829162980521639189978282879099221370294822691209789847046026867816999552771381710767826249953134946149800545702058897957966712184978194104724408613751352221777136839890685665102248046844706827815902410561547490022369843000571171083770086133159692826478637214716518731383154941945082996120160258341736356048157837313652902649937699491853691052667276589538898041874807966520869291498899946543010434989304396137301342854983522196918315564146933406107663659641258205229875254838486788577539679928459174276596657090690942179617692829239076014696354523226281288596166625144119751003231473959891069742961013688963058341843730344242778523778136428364337379164915010245421231143475711909978669943271889986103281966022157239806086427601770842279119889431603579651235782901452705873971144636763496877201219365913396195806203642179426308684978089918552791339229670524256205417283622737293922261841725561352802081875542247736085288054216472520533983865652719116840076679332110997039148408247204731907995223863852268725458865706078297392794584001239081204763369064414794438928199316433925877041325626245499085595296818708392620074426644473286447199193198796887664922381655122172126554059020800277173378260220931138269820566900271350347562096008164868)
+
+noncomputable def m2_r229 : Nat := (nat_lit 928871633606291799677460357731044625817890068688535373128040369597381655736696193901623109569264056005900483491088252860996698173545748660751142366190100898603393340180436881761990682156953462768494531180152700906584447401637142629926805336372473871626935826065103080639084755825289243319794529833895837978261511889411627913223583793037958808709293039760439450870952742603769567164111558363469201023795513572623597962458509140759399349534305319323154040685588751369249829556896047448790880657727818104492685976163514086236170068167293856369091311880083936993445529327105927846067440703162491032568039133407046469922391346680385834367166036979743855815667073196250521094306870432912110138773495759772496629062464532402850822781416114670879138544312001555401558640126259596805058599233087627196290030900165709196097285014670034911514361261742102147395112164037868210805104930410121419534989517225823623575094203745903030262195499180481736362420080281836874871509657394697335552522355484953518793475225971070870736552035201144699601536820632735265957528593155934878282456607135459123132492559237610582637860079895251785073321473156172244022759332519688365540567209738364942325575019231450006922157756345280621474395506037907613257229648779733588982609585878514822951814425355153381216502741036538809886542607452162908584637126877401051828333178176138705772726035359458575130867224524084407962966053645240954499445882981707271751995567335099843442073139357578289298033398781273600213615838439565446037074400337218891365547120919604192275061959479219747910823508537674667690429219060286183242284418827197304571887080359025552181834415981208037296972006465342565667751497089267291293008490088689528245329664806772658445689457177148721929847760016091422616556346400397282530174505005882336096893605724057560606628599740963862630397940821481883049636436166503274371081844462977397096688437421173923900467392505336821899755008372378445804684654974780007075537039838556348332809297687821316244900970431595638426065249558634976468527650792517042502110666824382310614501418777497955870485907464578469921114552997914821982399429773414049291445345919731841390173476597208480049797159784732512730636549849781994043955538954364143518358487411427107692781119000731446924979265760329908462524943141953917287502909423628646906422404722619263750545268175382992191144001843522796)
+
+noncomputable def m2_r230 : Nat := (nat_lit 928871488056617165692891973762427414255636589457024353031875905012817501068391195298395758348759147365643390904709640100537219529618938213665464336347781312427040902206277829991048863226031019184211243779557018401059822131642021448143303683818168777643814488282701081155508863588028166228144129028580301876278945081097414197853806273274190568121421442973781371783905490769448123253161840530265177610225011575004778779198332293799351714759629604027433092120235361456312108593750315670555530164017227220991770205871535135654067580299939215814401686655474499400909871299757781103426743833889364051448951519916038445302358770459132422341562539971385584200333530047980467014483638919721183903588662071804207149327564228749824343758890918776061187299785218219839382806758150428805402530063433474379386995867892692434362058894053250824690233672668089070931460872748218318618297991773061866314118872311197824140179263742079195438449365324774734680740568416928511042498462707204431762592642642708524868078792154934242989574195693908638180418549782378646516781340511739590103824240635677871874523539354209322536293339782547438272132189581376242655932998058699225898712481939515006160939817353963222175498764252684545161934936452006405460274639431003992032132771090744215442346659235605128064687265507647241625758719912126501910717932322115473900033675070806660001833469133247925543084507036127910856731822216120632181287802439089447859379887817972217054949179310340057716526429039774572485438738557181736062557291442551892401893970810964422149850914401118420941819334878731141174542463982030721334384549969579842754175230599473285110141045586246581264166288020122374484852348362726227936038691509693046211296257321434577251533127614164117814161723732427386512267818539104444904997037864775541043710107428153469424788609247143459246554417999588628480357040663167808682743014125099379700348291568951002197875132026568597466985435618446961822103389343880908471543614792428399294311630153921436810215459057916005632479182796100592219562762326370393126069030563596471880524540478363942500946110849544120335082740608138628401890551982786474101587536538835626272380451044131641453290295232840047439819235161495901160460192103412886511455394756081690102217206247068822630131265706068959441810868624753805728742148968463742124917225636451137112776432366873372483278417004473920)
+
+noncomputable def m2_r231 : Nat := (nat_lit 928870162754379190867579853708799694472552227346099758755334053374818352925385843017450388963381555364916510988665738904201534874931804908671578563323575658270619899843593577747307056308394468625342637084853623104807833046308513889018349960956663249028262350326302775541275213969508957682546215081451237607337209467650433727421297233973614559901693017313379651488981685908430985630733141717894608553406052203956831676634322160399893868777278156587775852906173337117142562630639684359700912333452275785361791520648024667164296735002003348434102494519054150414357902815153375348660012726435017866396372101871802396039971285403586580385385283628797656203573513034271358810317036780596799555154895615057084873885544194669009784615729036732955664433067319978831089758332179205445586443653620832087947045406774219739806829291596320508412190090713003648071416762614872419815995480762282103075630707041816685400272768695527839143100994257337199443530410587866694762288037115469446994051996869445098298066165296091320085618687643522565428448883632620189931419751808002356190392714742459272480672195572217219280136105211336523907927148711722909574179832237840002675030151356077458408448825139673852423015080022041793023039253246250130814342460615355793657948127384771873523101021792323396809136352215513066825156579920991573954243739910360496259956436966007600929204361072772390437159249714791810137676040485996938665443677054489776890952740893727733749805888859325647357256838643542230201599495247899888375375183467879300079047087349229701311252362868866058767245833216809236749100217232090932706152384494895033472643300865037980617108725578131250815515212899461400069591807220834230203277488640264993008343829966796696694392316152802232318647368528444963602424138974087661031576229119342970996080999726711450782669299774032388029375073268448366896536363535071708217882752512367507690659749066712603357068193725810673664649287522872892874003087016064552348096688396044658096847626960916732702363925743440485263126430277576875686179369710409044419289725360797462596714843078464228547210118087411254210079263281517726310924971593874340520104343602755269517071441575010614881200689331322397368161586593972176131358985915528421230958131841661835289775504101332090984231175961787941016144009034857680926032829856584868830909196346699065936023039777989775993205365089871240)
+
+noncomputable def m2_r232 : Nat := (nat_lit 928872445483674527728084003053041462047418111454648297741957716672421717217243690295395389216172909791726705565277243516627310905861748234971293792340055621227684272026885509537604447889612500714832935368039289649202618813969490124488827179593863473183830113433588398482623855239158549722656349048808003743716627177599483915135938978402396495013894680744711851457973770941543350282964051581041405066900811147176698071775765257791475043212190812553027154998290013346685966896674070665789869617546172870201182875200051545058684587223575606209956148087208707556049663132478395322477089987970570423489253107833398942798809805754534758398038518171729976154750345800401169451175492224989913136593621224167679407732809867053463499327397874162375662049824010301367970609950202677978116064038794453232330616728563581518823945646443691500258997581035365055098404785951287441889874001819649325736379505204858959878410427828605221737626890199845137876788536652448131409238621174281965117199014286317078080904866459673169891019270980368977502041427499102600443000566807687730890718597952840643080321228809890460491547517403597680581892442478608921605348572318260835019142243176386140007504387663926618940166764877390734540267192437444218003289848887074339021465507135024845050709243737823429650832126467542696127660122505681582641755798014857365811594183930476325745077703393415528459973483284350306192471421072964751345764749784398133024080723616567708356429808933419180651776288483519218599405658289679468152948611741987881834622007086415522182665170225683066235155724870701096021656629960198518796789517963501654798620283098696445689157679505110916580865942721086963759559020172670766970534625237900679945275052563134668981323988678161551532354515998418276520847996694298859296009023307905264438851247645463223574713327570229666504138065694309237601545194945044405713108537162356142863273803752069014925565714404688593823888311223420365428923633026275659940136720858883115901399484268879382750079112999500340056148441320521844917674919794425007773777514018193800061551732583573430483055599399198033022263177573647961095861230308287586170576571935100407540055891602083963114064795957108198768803385136638356776418295285650727337584396323287226130260589933993029963037559468894181285729434453951517390300191272137580542318908570328762433499320555296521845690631786059360)
+
+noncomputable def m2_r233 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611242460795686768333865273874453423444734152947482751213096475038340077420755460352113837308526132260810284806447186262837653561626423364350919714125150333393339069798829757445640505763093317853494389250886420737225552197171075993870557756154093981649748026883814052901244166518615334744525996052877881675240008528618551232530130506839606453371508521476926368952556773587754376951934469605728490546897275914452960120315284464200762811999263997846056604333539664132668720944852629541519681298124179634266599562827506789268843710592677254491604080985309366477386275460443057788497871240187805670343216574748506506632653231221250666732498090408618076517923049420501824459099341088604392695553939075811409957711443190491181685003637210768109469145573971377008100278477550897638908284523208043146722600437713982486231067780956554838794257289126534112897086460319518051064438267218180724190336453217676896334569234569009684755499311298734565809303306334904234245747061859112823427995263585773941103288108117417546673106550904415376951835688075353748424100768697525839905865571211030998158204419915758928529817735198975448193299431491643590078862349833686866961278252493478829672792872069684964319577759989631470198941243305718033978340715661160686907841298627217658412088893398378351296376377741823875726967572024805144375390777312107495170755318657398630740795402873132404772573775063770991582054182696774236451297263746720)
+
+noncomputable def m2_r234 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297548787994839105772178924602390580160481289396821203863313588861566533896750981484230115695670396173245830849839100791173632176708699894191917828589627146636993675166007993885589585424501055784346634087045447789288915264676247510048837699439718268349510361432593817577257123082220069417212404681324127828836301085505772318001722071487425205913146161692737468359892426712595655596033600866091382261837400737531235001384753809816017616571742481793835621775308276748527158756534382057891695633427561557581138363246546952177730370054589858727233934478402462598639487869099313418156099878621834123193818092293010600456828131048654354657272675021563106308502571465743704038584334493910498367955443344682291939745075485428753445012741331539036292866654122742200970653875021993092646997899754930089403645479808711246727806294562503883256045794312703948354591486102370851442815974165176821108616019609416280056655343480223796239821130308033425796934163522751663377816338090289609218433216223918373723649701282697077510256215923325553997561434152248781762188350129592789329803482958862923251975886382239929229743445364003542286287254525649802714601428886669600541580441847135038972780581845938086606968175854412416209850890690257344189713637436315288867930438883702806115431415407660792655233237979608843530950452752872647004972987949565573241843072159866035707616633348076764217073386300888520308213731196931042143116297393005059883653948373490121723598059227335591271156379082672087424191750690080559318094007920667810626331152479542986164075434303642277965836930826248465231327261950691345227689367236497948101428264246974253687817757766939316974366347802699439421574467221840454758362353003600328598178207645143286640110424953775366930123304331136873106718993122624987396293923965462156695905485941861178591615182598989771537566025550755447829277475595524446519209345753554186646777130489318077691586967612706697436929958003482988045078128)
+
+noncomputable def m2_r235 : Nat := (nat_lit 928866529419262027508369080670075193023302127457240054078434939641942121929961143006445875706278579505720324164204874954736274446078855370850966163063743984679384075732584800872704939909555998829635505962545645908565322985572307188729458146074906706522698157003231150059682496847327316225795931452272442800992218732895158494162045783073731078215886118656729041810937994653135671598068907944126420173652953017532244265117462181543684957305176598899689924189386766970012231099585598047742968730328626515327616416079938159449249124433032278745393067612701050076850932111434879194486247935412093289672527628270889770442518859419838905582330899208538848095418757920027281814067435300548942480270249841963022813474271392225813525006932016727746042898810852689110378095680452987204538974140341992582338198437480745639852299943051154791603079435582194272092945747628868527262132542054226846158016564363874594292218161692561784266802246987092628617319369302955443591622439380341518425382270407718371028827197866999850860022584751213257423820676551860473005796083081490570761198300460555916678143494050119718489918165567213505543923394395791596781224881196705337459987479968700958936693286763320026748767652898376738231185045141033893602192065227775676282113643133156714553366379771057748181337669915948657143453557368961324934322753228325120479944101919929814915522348512062191875399025413921583125735022657728682442706639792225443249609045921231657063106111876184781912458570845593924081700701326216364674443665540954624142553255702245646920315759184589629806490028365501298038554320768578499584119855947035124339506967485441554429126327314961488434345776894393197279269676307799540165314057097996625091132269944104497632823060031511745638673663174878763331460776654247929334467332391094670915029371817034686744031706026487360746315068888889340178360232705887832593015908960123301460284520554081619873643055901548924184017164665731751660481591893757976872019821254120668404001563401545024404219166449661467640621229930009915774118833365030696774976583532048299415820118126041907221161833418257851530850215485093499318730443629995748608578208458646023429907293116937586475644699680309163927333392518553208440138831390498822490193978708532235466881080473918985015673604318508134588840601391022952254908845129081785202810558385217101720696512675651413918717635080808856)
+
+noncomputable def m2_r236 : Nat := (nat_lit 928871227667600435652148535049433647791840160292531305858733346051751183430143926944426820574456675704656632801311474462966671394888752697280549408100210501979296204259732786980056180264137584451150920417865474843449355178269806904473537122257903474031951838785980766524767201996856895295628907970048107161584967920831485220924983523389132405157404038055579794268966690169498216168280691994933928632849030105594492907086018551470437078107309225247112400425125968716265967384076782623417735681114787930677103056663370121573850389857185406266018874580373272383328336621055339468938387387211176779456097400268430116312389599236280460309497660876330075783871253550517891449503000251225301627984524191094038196587831630918788052874813426288872972427281640314296355289450878367114046628140622817720482227752896650968389448742882464470126602514468151024667504384808949956527073994945353675777593941363024534096590949050811170349508233867465977630531835917554328095058844338298096108292490918005502566885815365090651368320262903508886876127714506912746436371402564947563419355952620779505080198502533361258800391055841482134736717491857977352655928689953354548877082230690751398958225744690879378606230037329089282849974150224042152235483954934786638723524564738638601422650203238141280055548604944603067539678358795897198129230985002905989099440148575319510113148708437459558147257724236398561828824965446840474928141119036794870997758545225820387815091683161305370154557375576158250815324843103239762791235011754051216982149430777071238185626345228085508237309619718577840476573572771961910561151224470586702557959487372322040840547553254303198562533887924086236172634740083288769696200709843317832219864489470747009101730771076886990926312180512176250309196628043332973713112181713572492779135696226251043907221336149035968322186024847243799415270677971688643534818737602050131900029701265479436539331189185922448294360126577000109908660586595889093432019540612721996362909522154703349366768708333851806292836356584930269344367400458214058064415188958280263394854755116176737880495584051910517745309245621417139170970880905440494834696269281477002466644652681601105682001579438529296077652192428770850842173974472509354309528743250085185127778529197063756463162164086183351492260994164743891286027813582118256731356959773880336241788494573890361555098216044480280)
+
+noncomputable def m2_r237 : Nat := (nat_lit 928874552169232640125826392356804750429603239203022663658025146153432250817255350936898878134132850218362135059494313134469576110983418384008466883205952605452152834520400466233780917756742215558960383886317853587470133444117476112469180964092495215556342556970283954116165086973983481959213555672713439340906743592333803748252732801804478423276250688472907457227018703780035939732159723325412328656447937618868247969422815106970648597588907994574352463738254333691916830455574049573433371653190554892795480997364242515065798287717087075235871975512169306862584617660419066759907885850422365668926813723161351790776728563769631505974958374912887346303918021606868153029258764179803294173753684395460994816580970258298675352723309536086650712236438307304370557569125150872237115371146858839751582202779307854416952779562523605842289573004984214844178999889039854886900681910809745506078656924686492936806585963192636361228387042689281142754911728011762632441932733242533445559886707138588250046041152382179168253866667314447185495209433851719683717444159295122784293601485226849234742122201579041129696742859409274794576973773110675460901368532325977904676998023480925534552155254776680471828422257982952122669604104455954242196183359012985942562241939939100450720242071090770536389601494027851690679048890421446248627061017309857655778415923702762210021713578768021567724803182805732301728733308395115885071835053754360682864680106612070323769706282152233707541585805204792735476428524093614821132196368753398124671378928235471014530564792936043897211933281786503270294696805134527029600370025318503439995903972537163769910178176595377270177295529479835455650424613752677642787952004880432334513257306684088029781112428865066078660287946747408780934765674331937538862237034963057453126643202452221220952646724057420936512574671789292032419623364862703166829399516032519696249186833394825489340181205902770165677840052171180919740997679983813803960819970635977945990520274304134061012977677380469404344978055747098750358593587145860371221599611411656976310144884160047331768066107208052228460421969413260576673778932774589988229848463448704093915912792316661390197643138164707180240547973248123388897261492119086609101363364563071348070470580067536661230551349680416256764053183643365122281135122517849134636223980709564741358935541017021132657450549902419734)
+
+noncomputable def m2_r238 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195718698770127782323743776777463278974713729519209358221562627327035495239791726577552023857197765045369826484920971308700734337393476824046250154460305011663338147161666808643693641459724856243932081549786865436627038352689294088860087649922548980788540722438991866710143960722401214130997450058227330868698415393743362702453889462137564082950860637692139178224611591808657339214532739116427064895971860364292358359082034645127790504982592239454323760511752852905753784755567219742558093771432253428594813243897635065566952788824362927470196901391064279328822902319630933310237811546889046054405091033358896460380094677106955507493412257083818603894314381310047928769803687354299148490102519963190484392494101302304733118708229782751789393058826132855992926166069448306458032875360636149022985137565441906165198133777028417399439910645187100267597202567483691013646524730775973521718350007126469911452482280944344972336233879905054615094903618427908901653078992161791783185958542633653202214657469102404734505681634301993047886907517994639917992393481286565364592900576144064006195068045468712173923766879782187630455632895445571831336261796702144632954694080851783019351181651665543087043836361058313802959556792341691275631006874383937186456539305293710177828307090629484339861843303520650089350161763250420718451239273837814386790006266417032506104926984748617764757052500397021439694392891541560582046931450320945994217644642683277182342)
+
+noncomputable def m2_r239 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938749574580231663265281140575397872432897838507457251929597071807781319500420587746564742695070731712189884908917362171655286693903314318004784239787144597851504522274797645710513007280215790763079275233144008113964189880516274001245165171150176239441454585360257066091478994310528703034026194301479063083775015282272948902246577653622045263702541571330238772296416307507535409969380850407539914612688642154619616192710978520651688773905132518579542763391970117435850718618047090844761438910417136281991820318835441155321405773226145491201674520622659056400858609079334138399252256659068181243114487308407038667250758259843287571207199716465862953052635069213419881449498946776564163284920671856858244487137575505306528917429486011366122695298772114738045775729465320968428804344553316458485477478467814979748729523722629132790229150596176991152050360451212174851663285060528774870602191442349654081292657399578953681330786058325976690377075547658485797401212010508218018823556956589295726411266372672291708295651404888884276959877129572275402428250018574099880612863658455081367891419604574057633760935302875611500456207803916698414327978430344181445947957934261026185616991097264995217568239135980918248144391341937298760057875754072064192287350824290327532139576656191525206109063343147734915662055758670503900135929495519829803837348291348097534384332226143194210163047298493186954138336509434217179762691693021817122380333559123193784011848326483218477486394109737581708611825822328425892410923524929301941197946051801450419230057194515164013073380251984232997593612470869183361092250182552181916354240873689898616822557200674488204662981266029127421067043910288859377812578034083434260702127308099464524950446384230441725118067826989041823890642999432367763799302906856377196495728810470496944536527888309686088359774010578475091761716293019340941584251052869880872656101488703742562498328206628728300700790553148390506095895133910678149685734141308052)
+
+noncomputable def m2_r240 : Nat := (nat_lit 928873719962474851756407162915876738542637752597808528400612724787928312303965669110655802572947066047490684109742282436324485616325504050006212508637135309331687449690527810379197562841235696782932808320010149965082044991715480368215207305633573825464477288041204390920364504100076559823553601007792164148838624096563969732899002830662030574917527439302611805488632613193211984105198671796208061692093691210824189664190738848021908862737671815903161643580304643731189449825885092387893970010876059729911483530804915852085043031981128872777387110145650020652341561967743773719468955970422681598365080384338269394409887132735846036327906064523884063785592029554018139068454011884101480260661538752631775086979435819388510637572498745113277640414705009391905692042701697326910343191083491042434821537841873676962633267569590148038915501393801928260585493881548829136544399499312073684409979440325116374546731359170166648914215067482328715408699582125925471454025416508943741617175829132384801281237918194994501558442772672948533492431525009986441101014154330432354818982917165710309087074499078875384294266031769792494826412961763900299264538963585279615174296095352887543867877897424988078587512259378140502669446837412224253119255096757525343494100149988854150883552588321820497034272040128729874901716120169463777012848330213166181251217184671455369576683728568981660970616601986428303414324514736544679353899750908466926986521475222012239863045817359129322576540569481510893304555319714778404655698776278269007621895642367976996519822889939223558843418752665306321280371758349186563886284201244075691727613847592378999657097923321470690490749464135801767648379102699184916081697234166731783474495290079355067313482167857971884895430803365425435908200079613169532230841792231272302245220775154303495888966300294269170374119511884480555704203470267352906249067979669283332859441898815133952970807095351889824358296322579738711036777984307636922616636162743265414659577520923459914192423526736201286582650949742382147782199304076444580728358887415393272762612133848020614253226801580950225409626729001841207798873187782287576836554501158421088668513251960097384234481068017586015784148130334953340503146208042305385368377005710818500600265460201089367145334186050357731558354436071680156328131893208114622960165948978765817496461076276158629083700789148025306)
+
+noncomputable def m2_r241 : Nat := (nat_lit 928875721324568555906772430389009745657702067442853657868401880235145928678473360143923597177027797875351339771625374639298085087853035670876569452668449482580573590899936381901470280749552001383540748147839175359762394814567827531746552834930898242644118757945062031255002283237032645367641129301762446611891452700542137090890446896276502385903181488106887130160751320890367081985262850426445823136863853904782738353125361129303655444170396211950772248915249387659351865053905779667494765229840348757211850510985718132153547880602963695124308272466119966745263787548106868695907624600630472156129847462010621732243410219456730601669368718783774096268390926638641139929959778975388813912205008072233545823020865170652690268856898712666691500922903367296201327009093887574466328287162257106375249214915734732867241642115539336578116466443708716795124647711274452568225337474934708794009658718647092582236733097031425613637134723000053709991870892830743948637198766788592465079897188861032772263997352800927091234528470924519885426177389927809748400176607358479439452835275937630292434298267939308724825690811952852904868127873149117162410277217925672231682063130289629533951777213216906951628504279614074512422148742859143962456391672495486216020129288820984727380620933815355057594043742209510876663183661929163964509318184213926176026788058336901635529102660635609399653582540303491984924591868380200729391566841677431161919055700602177286793962286796714199807929522634930455177495907668826415480341020411108685024606152250012769173834262715855199150590823152396772196712386589385449789827342869415159124880255133412087050481747743928062140727974233419177788619280619651849230648900143973852705604579006946510936458770191895151633114968238825325505165621948980305047320134871669070669139387074787432989444768160119927268468534095922052894620395066311238792571609888180235230469439437756399828467260503376697368839190685686950552482007397105179700279957698169853159844845724362665035881211731592821768872651850308434121412746624726510913852949410615838390730729898659989687301947476000474041395140639795267091296589348954901960661895499250210812042015422350328931605742551678319337374276919304586322878678950189169315093811117845630984063877185863770221019795153881438397468801115897432120391542192645687642813449350121573309135244599780168404284100118201072)
+
+noncomputable def m2_r242 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821657703401948932868659815614095956578444591369461796483705677141335915279769043577914149963680315714830916900416169928425913109094520997781252896255124375286318807079979930032868752657248964128575708646763874781233461088873914409322126131781961811161550603942203591336882538435800439701666479902195031685919139710800235810190249614942306027429579879933207925173830964620440390574557973127970133589501512588848078136973045651208135150223735078391709709757485244525245856011726990572648787549992831586248798203671401525393980507071503306654438649083925528670844559858340146334634192638209959872473744051498155783998993243287914018317647616668444040883478907782212596170622293019319251972766484179209236347441323768077673470570835047555240796659025417558858915671449799354229523203138039834280869800130261323184601288474606073991109079726584757388483426256455201345494698706129506765154665449882902464420680362115532304821353116729303914379475170040884274096216943882830295450633070260635289026677597102700951071484415001824045567802846089377907306746599645188550713140263997437270548527546234986783627907231251275227129453110162305515364731629264449248844937319057447938176620323161449781896541765821094214094191897844469713336842401150347840821395553347426804136978248945403789284465263748333822837968202519798325556656946399232867008557537638243525187631608261331122406128083111254546737312060984713827143903228557180150908049324364210961693045777104108265925197720)
+
+noncomputable def m2_r243 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310648790233956472050223676920995885709123468083660901115228109581381595339944899548119748880223348384374572739574329579455557496450896358659418533404788960122959827934525668052068569517035977475519128313116996460307560505355161589227841037938544676735834092845589742557613084421495450025443350287097527315214635507765450399055476033674255182508272371248085060858796433537006953320122092080655454953884229418191831045785753970847672642229984158765630392327348265144606406968518935491980963621010776207192040047548713343784347836260941919828003205564044299540657952899996980787549315304169956432741675889663269890751739801506611651352352019256971363721703678245518622063395330541763544451708252948690728774260324337632830189142782023366568099227104832895441732211609104154728604164232866337362475477770136014400136907827647777805060998551462792665012225708293095358319740804176544494679923125802701908837813664015901154949391586620119981396562240524598073007105171270133433631514898738774760823903790985388925658379484860130617496148355037465279392507549965491959622636253780582816172140454418725093497459450515128148752608857264203109754937897972632870271849556610413485206049854366105712002341452647592136612078171646070538637253098981016296751255096500161703466714204625160928384921367356461741080107245529646790928584052616433389648527525888677829526081011015715447859676582223778911627655471275069897564493169800305497002483844403439899637443231214290400069963835175369639395306652998679997518941104750630451368842516729483242296182823537496434531553475858138548264384348730004033576914904576913697667891060361025296484363094568866789502746682729451536774562041997241021972379163976779319874461489244724191323588682302433742373065276144981973869634140436736596624142365150811075456087034303134853845679313986784785349415164707987006371839536464540500650496019473731240930844012377426208006981765728925697673674819450766426413146699783851572103175541798206976714909078612099753864)
+
+noncomputable def m2_r244 : Nat := (nat_lit 928872844285457625896797376003362783223148869494367784891471975423253509263076610549787636092411425200309630465029528730242006527122702282092156914410225811355292903425922389859438491272937035067406254444351678839576942376827007135660382965820211731627334592166060470986009634647554259881425261284228703104471320029853480108860609022069405864219181647151586190629716259346236930792114316054477595863367744643509480097744101367227575482594398390770943288762958439277852450913417236789898324137313249853439903890692460770848676024125090780047758460392351572693350719865639468145969856449658045096077893139779042844515052904280363475461768054276419305666942077691071200899031426732933587803032315644502888966489396605855864957072314533543292372705053462228085126927975247071966704233520365077902788439847869361129341830969718166208707096354352531620323065349241747000786719194333684123986197666642574843572160594721466965976865272900105458660556945342826335580696301913650610360275631389566501635555654715678981175223323557515611596802824139679556465311470026542776649098847247650661698722672283646802565409342770125918682644578433088759780297779025527975869453506993191331417182255542382693629273053054320025887897727905244411159918965712396763041144927698457210518487440159545449373135043122891628789566028460441819787508287367849004211269953071540702962585636605494435909795043053158857181317237886478502529150739750811105704550112093183673315917707830479058798000752377518024275364264138647040732034556093895002305087385082808634699316943315383021604744519199190552520273914324549326162229786883415255691250959579962082441753556224735053619614486146591886203861312058371309058874216400352103134810240835105808431738208209931753867176408637310309117735341647580733898381698185330102209045330288072392683361549544527192895866518878732988356226715021359044909083346473871451447815867905714991330835573892002949496940468104571590202167612713618122554016869062911701054500757233052920924874936645392223999913823587577033033833042554075899252988738689032636352045015373631494993553419499737859925017835823946624866051232951491300311547267158846878461282840371198796911707387252801888731375360315623184948357028188504187195438253517881749872489642504289106490188384879401924788179188342933658864978930096939923508048511559059458420409210446804738257865082816055336)
+
+noncomputable def m2_r245 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812508439342589834817523116057058172636765604456962519002584572483012020815070042527647803325026942378976275471243688426367269140951247450747894611591929023148720379484169049950475385015936275158137843351587366604938439052746778754955442578266510172140768610703706818386356800187310134216967139266836720859533631279370242018367052383676203049935152965903160775205456248419343750471310997174338025624666205171632738418530699342311671928611634340315002961091541709537378958485675269320478626282217514695943688877090454609957202885066466198655396608919531777327798092694887852814002674084180800352313592242450172526906442777454908937208653975308708206070291103696612459900095400474331164592082704247204300952599787725438396957782992993442070687445980177679931737109174634584156395373367005283767413414752200105203646839389889207099574831691729245960827226202198842909514116805751111525422350672806986175381087511465970955052454160212748092446829298222629600103715611060793172270022078567925897929974351897652674359589542775891206834506208456789366475354663863667208018804439936315869624437481970762149154371634680408748552548533446573039172295662480398086033992356539229842408517865717212670081003882813473951727107147130175369002169636884972668363376625652213936379076023098574227607838614517033279147868796131522664317162331305030066492297600341387236898409510407793588340091163873014962831783062167879460623771372707777381737476177030220632056900821189323702207567390617531684466919222865522)
+
+noncomputable def m2_r246 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886317323345983910632889005501149880011383520757636842708797614643572994659317010188951416785582464743089602452975231678320734278853761698659136940219022043633197156456409407967980438695122376685869169826981015256510689993467000982686570371286028389840142018834878051896888975931444856639417866806174260785751703288486261998399151208431665230427411820143718222630088396243142490038323663824211136909317513713603424915386946159200078361491822638199066306349221618247626601723860083626943998124151516023730288084077701734249687181656897843599622715981569814946992718384779130397033444266255974565609111076968653820889868301177465809344419520574045830551570882889253690301360424152735086136315804421212671942402658104846380041024314363870726530278654176871840188863465224994664130835927215524695966304638867843396566384370969753181246665051599902641479249361110774433707846307197134419242623282358729207022571194483655444094521840180328225576620584497221810959177953129652940561071250224930508189201243976175843047127199669055798723647267546044405102877456223849779272974706873651427830118205479703498780459492166996905374216448452015172792986524274566776266313375105125452831991351140987494332056683947254005741676276414998344798393995349908098788058251693963434788630840278630136898540259406174851898607614513868316426428296869676580392708741728450425046672115611427359876918572714807345979086033473636075145838331615167530338926496352772027326165580107793158237790309501143314225739082129341993244917581132176754367233769175737639697033634547442323833049778229929110254241091214766125850395074224734671888805358418524632736511849050343190266422306765558343341480538266207055483590481079141284647858615023284747664394353472880578442206464034424383414238846995363740700621957851674222966654724772508538190926623098080490071373718271050972212253718074889617252436139161411161143686069495452470616781882184966439039407312407136179746315794525028871049706400082875952062139876465333592827835440476903506167494256)
+
+noncomputable def m2_r247 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201030234430271147964580737470046632343945952749899573202412379484159896842404673135283529899946045423027493106801383737610095583617749252329409286370051765522719141242450259825200021705751481979006449282944414345988161824304616704763147094031719103184221048345069097581698815635780694017261342476808697383184574247853578335810322308507639014020390445467717939855689934676401454907860347622439619799538375048047951264693905695081513637088788341767599505036284790751240752747246089269635697471010761875677175597668843718562499920800601117818535487829653510145927343943812194147487187650113655650762392430835201482308502948851867455240616754875249335091877274290784655419582706147156040064372445698933748134647532446792431740406404670461891866426855638564353554741928843110514103929498447172479074748903403092608174821616118623881458791843296793070649729968836542621416751868230637926430524536679263140309956285765617083656892927625736671871788102537677309496927265108108519272667026281307075463288194399512211844859223432052273003841479447636695536186463547436240920446687741938962453410362654990343848107607031807510948775370102421185216018856083724886188005632965927487869294337732832298195889659360906568691398974509943344465453736987118912341722660861847101160011605822639414438110216181045940698919701048722283962842045188980477330764468715625972257382858623193230768821810945071578751060169054089932466243967984037663636394416791005054390898151704832609633603429847778153253630883428823833833454032009704078)
+
+noncomputable def m2_r248 : Nat := (nat_lit 928872351406247386891104438405728202877513113663841848400545338040095762541111466203000494926047301703185755860816492327869391972698396466959055936789607150775909786472270508850935490861809096529854827791906530466245279932647921724688589095691717691298208172883895466988000078851226954086485687512567082275931029983660328491436093697981610829740595184886318312531348083075198310652443319585087850410938733706465307981427599297469291150970148992297736420589782195084397340093882211196012812139900731922515870930076997639817602649303003443191212188311447307461183887798966545530488159915328746513852394546813375455843095879868632499751339720442017122532615208953066957409936403904965420699613178522306092441274034043731869377846154307766087440430013766706380571729724399536975092419597645987341302116024384840681487551651841874580788662242454391137201407898320438771295812505803163513377820320821665957965044677383513195672463371539818244718611438641489816404294883520480151224857094495370642520405789902952571194010562795607418110319717537374390292370995072892226794249425870801387894798086450556210594768554436409141353266672250332822585421190627569644632614548941021688665722667777064482422090955345531905399602796727968380259858133906838901856929845488904822183089525006059730417451908855305266268843912730866028505655808494015735251457711130195646416940183556524771755177356230934605413950739738265929996496722036425117486119012481281286631948844725216541977459573603717116993583856965852698577242838131277075418825504511808866307349152692437188117535444630017069619907068866349894544980808585026367391520271436946618291185851984274956743401712054295983839855377847406168203297968707429954189098778967562524464194253355482243833922340246179550876840043416883777214399001643236748396616550664563915749142557796101238162839123516346413526299276366037872360705593789150205904657357166764883140847128636157259104929078437101127859152280047555954400003919559667340943099848652618655253632765308677002434333079437903756662023374280357527819967849528838004885375998870900633199025887972783575287214546643537627378295770832177872254732750146231578816791621509265765554802908718174845625049250667751636049389646571807687483885437869168295400517428810473956433088098613286083609646618096533546846230256706358143076401093516259837353387275748825014589974901308784640)
+
+noncomputable def m2_r249 : Nat := (nat_lit 928864778497767470689549415277345970428643050039424214479121306678721767544296308266164418043704470060569872522777965275823270405372867713123115778063205232680669301450465066994805065000212485037717203732439631172108869048929208060217555592349853210185812435052761639209136215553553279939836667032405756406791389547685857493642016379477851173325897879048837009928233778922743385510987598066713923834637595384911778475813112984393064511329117056993706201923008899134398532624792107883878325831442941555382186782483709212621553956217592964236767390942881692323566722372495334813761702192942202982786504052660400663273582550829445489167542371417723610210784539768068847612993637713866939911501152924091829005953401098355082311254069968155215801481089141973686291850208584513398814447447085681979962545460976983143562202023203141692802539999324502302778741374827524226022905033272686832572257554093041102512575160166075693574554477136907445569590299671261962895257847406022542524431158570847046843395683359585357521688507384410142851140908606355349025642534726493096879141560549328949329454356422937136406401084522705938278383388917994120688759733834273636666550105313446489679846257809839216922666885165921996001024754892581661352588103019283437596223701951073004262845847211504780609569336777819072777918217055593763560035183536260334537455829979267789788855931757867991869293454846910122481215151937781472219774773844222271700259577723655879250808833626063049375821705717054981443362379081169107333786298587821156870264273269531182407172097877043588602183319711288063189321148425450474542468029328579755915717259055689798665118416897373382483779240928457658164571776680764685710713200446796560263866066008169521174223237982535448933958719244030661991759839721853656848162918495994090361578786034843285360794169771172151965620743371666694050402330727609812237659608158106585719783497368635495919195583406756357429481415083802171117665641824355449454936736721064110224936206063230547363161340516758058905987276552631406491337070740130854379846434444347590130483902633092095234491000688985475690952700919378943511107416599312025598801326150127938775515598624007193629926308885671957705806192362890383773837038129937804384424631500173587734208463527524265861217056266070853529059023500148890618007712650121202631351949955564000271016523209124665928151451677613892)
+
+noncomputable def m2_r250 : Nat := (nat_lit 928869090487979732776212767149691271647968407966572190655328665003524412964165744520032374173743875636351412847818523475824727081336690587663422951476328861722380376517902641267524491866314521546412172843815950375637038944624411914460545253753019950681321389119549465558972643599125563345417003923136664701345924933204111536732151142184382544631603158727660623467253286964540364226186343211417094856398685179820197041010670302069103834657124336862649112821481586059954668772671582064410346279856916040348656729615980453772005482803063078618175695293663154273927265142735528253343306262934057224342087583758533584546980403166872458887828029603281084752718104478608314482960604696740743578975717123235487250977090263251711951999642764309642114664864612929945869401919042428062287705303045521953160906108855664436973992338737740025270492724543073074375311688837517364345072345770558273234457384521961844093865479536643847514760380667662086659757662342293091934514529973971515490840874078354951574507960720442784375751177059734869377835473989236677004867760523665363189121131509800857001430634398661949979110363650698215959799551642981127140037767101953739052321413630813981506586225707623401340735366005441516496099866944762004236887712313998726786835310991211046189826458780559015353502954156158981375645310351055991942885951440606962239290527481857114828111679840914176349065953520599463120637987879834077550260827189593253980294309258274018253468078188054452527489198449607770019863081716736472833660543089490158486638991093977145081511539804680386318288428598928031356148273214500095730668334254286319203951831911594093896443909369255108147001522967865645955624948869652195049469068486021959913907976356863089715978231264106741575987782568415020397845898409410923606518495378560579639779668718238361411913706474497064095005217411816008062308270687129086637691492250805926287935996014419834480733088010995251748729276233015357727617257231295956990743862065026553944216311300957878830451562636854834662809325478696218169234652383580465800042142269715915136211738068450594171415638681211265499030020520617856837858744697510242810622781374102891456027708768235477484123338113001680016392802410637708853511672172010646967774363622143241650135231801362880091295574754032216953451971063505709017100272095044744880280333801682349223588328922857827181022279601671216)
+
+noncomputable def m2_r251 : Nat := (nat_lit 928824845549590475969423580539637573344185340619814252184665397709517352043122871145804442053601042197503220806088668847194006496822200432990889803030045902364517342203442040776659051893982438099754501719663250565314158685546689676548689795743886056507748645213591703706998554972142332238918623927626520698549832352370403073339799443622817943366518074944996410734531474625418141137781378401496934983299180930343307144593599702950599528984607589665418027715302491655714379690585144063607043870354157090426142614714299823247591883038771380744168587848342622924702891954010933073838235808617828657380699164817152723814365143528837312852980871044200954485194730565546308908501141927132794962850095208837322448177942614926902103323788481005331280194640817726615873800435229144757884259592314563227875713055177657729249903885563615920312066733574089579401244679542189564917178302427529760517265769453377397482683318156081819654398514515593021660240091972230252026485251714894665939590294888788158955104525035551841167441682140693500494056128882284884794937703070577903948445075976731078685847509858605055914506740501901547667623091782096658528098618619133124128742732928895213143256640413538756585615542849120342168424681432351941495452064859783215980025897293280388963262939713138389882904987322335719775238804938651805237601144659590291070979302965013208940860230573897756334869019862654743659811980731924552113462784840233371649249120006546274274810170579339022409114102308199492088611236495523772926250266640080697755465724464583146794053982299861856395759118276679734833056218180086812906529834279174789948295422943934118522874421153558941019926373756469265750117234026156031894399934904573186301516600265206845345361049525138905912924997768803543120042023879953992976547895375246294390088259634812780987376061506439547868010679495160470035333762488120010111183733058592760778618220324923107036078597210496783542892816125443742991561004187643195853916749272365122961171721478656081921043527079231547551318814976009362412647088056471161966707299030071399409186036515041858611629637168760710356982339369551513327771726738483371292350920031562898382485647655144518837884155703819598482937835619583621161016286603523960418617724685205639672707990038977991484891769201533412853200147994775809150425509955426807447907871996437857733735942754074549527815368732912964)
+
+noncomputable def m2_r252 : Nat := (nat_lit 928842412724881960811207668705370216778251156527274267622388237763514884486842505332683475993791500567805764635497287558764560180849436717992054116169648682944531025484501385258236974792063211986101443122258057620565930001849057293801611399088792314986135290212203165379741406630360072783626412573289947236272028494743741800462158710556580545437337656555657098342656478114971871803819727037624347925718083559930365753379894388393818291763431518843179905995581713723840327827572795329840824021573223890224403860336258936365274190754776675052252204549497127774211088961870299884507877346177819333145222356693100256762318528148033988506607518529938096770868635697862747497880981452714012718423203045586520300574705806064902165921816568199157387526292808821197096020309879924553855130339142114954393760940021283827899506958036842252070275477081514490561837896328636499939469124012586688521032045698937682321399599639481550577933571772904807758520393366703347667454022601086649415922931667105810545502640607469881587923110365893000227802610165893639585661978284169621459276568839293990105385941142407526972165713784033623159526459120787940214454129217825485297771022276307994340713145573400274433538017591424042063003306310954039401451902605160165476075163442451733917590740245438938587061675934096733011230899242280619806649200538282095772364185476518977757731292061949496701404621069514243949457018068889006126831335829031874255331721249080697728362224927670340238849651734297047706529629276881799535577925210185769806979830206619317968492771803739438973148514910086640255298686922999573920227686050267456824548090687640925104160018091392292243696729078831703746152654056973165133931308629342674884951560545844603625198644590582425853241014727184573931510609752488923731824448970813269813642258448493734719790278390405968940395904671455506247662674594093288450330667372667601248476084317219882931026902017206948004263231854013192211285875671653253000976174125670814166009340602324409093070476769115429477135324943732370174554078512034720708445345407793200126567612777043507160774646488946549861386721120032803134254214805536774868782229601747378575350859819692854066198981141800806007219344542273895126739599538043631194796238961690639058311670964966643045832717520809168244827809251017984591751761951311223825506863727977492063150956884375355480499835340354246)
+
+noncomputable def m2_r253 : Nat := (nat_lit 928870407355689757043726721837109634539035485586850956976888638616574766288238899731786672881776823317826978305388167723283946526793384291754756454145743433188970079524284958774186621395786788662769323252442096845908797420880469248703657317580527925484240584582884548807124342784327746822187352068607192664495819084350539114165137230864396920083572598172328595444342901208622065825033458740836510922866603598220404002130215983359475302418889835011074846152232813793942587968282703580033118626315133266733747899470370024466535454845635004776720621002858543932919795938548708695179308199104390761232450517294612222846932755216848218676495714932120040777132429793435650280778143012693733015568532181779035456230456000969469077816530835929703609966778917827842274890370348460832783908355711911627308421066413277807184218869277095221011859370716328273609058293955108759591450112079360916875346120122188576400199249765989986816440680070718995900104611821521066784459864525311199726831982581603253128271450447234722148507999615944805000957147842436446219473576217040794903371067813808861488325876443372076387221794701744416636027426742799403302036937269436316448430167903249337208377058490256199439815738621281371787838403178852776012894745236098451753732029818774644476484758061887672511379670123854262702975844022768612777757850920725392321294839999406415738235805776791522380423949152374532432333693760379810562699595367782094151807342174514057572338804760660473772336111091965960540710090329311992887920489270926627173769462283478947404320539222541692268332043528326608222156933534551831130324930859978979209116531715102583638079346376330354129999857106433836654431083725416971182294092601915667411546416788663024314626768962813882719617961409535133590135421511918499990599902765688706605005384976903325607901060562672203356873599731429977964507352431679743871824536578838682034708762896108690841127630894921702468121300811559186215515978333927058426617022157304327260594930483641184336282058678981787494515350651204867776117242628381835092692596239259185412855871072804421051014148721886372902094050175620684395297186113754509198429815728951281433218526546948761144438797836430398876944778317453882682446613484952153381179255835601598107300783739514052557696952847004490408102894365876926253886348669763331431611182374103010324409416363612371610700273075123102)
+
+noncomputable def m2_r254 : Nat := (nat_lit 928868310618549227355182171545713633926062739688192373489837418978700266058773052025894852557876865962884177497007070993440391263230664007490314286749417967576054952766006290407216397969694846263574868416244437442064846832208515995420494425781743095276309842614985821579935002015433185889752704663520920426295444066851249986864646080156069412037373083059548102562862482038450845790267133961059019334060154163751413806866770556825525351531600897230664867919903234520647490651588576131459058174940841639837581482245113253339181583851835118828273626815695133737468335111611686748468749719784671908579550813258633141525937209304890183929735295315697921345355622602401323726060725292369990376866318271755274771533101064401938035227563900660063061997477665255852253979260598001683198092229798716003463614223358712616948640225593099602225430693993532426544105711256173279553155412134198984494750722066876999471250123858587526604580897635529378364408583144434452922192285048888781903109824862263207439616899718563106226872038072239751829452606434984328128820991443778543932697195196272864538290308674806900264276350776875909686241969202406192811235904361254289085507174357185857740011619749569390874815299455050794185976362764839700331286546768821448830402578639658809124515308809939817835785739419672286790190271897829781815665606215211433465853950274395223220239136001713948401485014542426755438797777245930416674268332561103194862038081129633024253514173101897273825388833163611153588723311619627232130067926714863514974472213206565983792450053906402813044832948560361733081012551112337513901659257853281941490051008148363085681905206732896175376505243537848219667528455222162867834265481707486574824469414582991902478329587466499160727001817494401969756584965757670709150006269607656984735239643079409761641068438755781603621873840305080856041106273782663848424726385090161121896248505776582980438745992088434168698505846251209232802187219504583622268049368045884755563971862539942809281034339903486482591781494726665703251397517907850453102490476209880744898006766211205926309194560868361385894574279598098445866619130271389179796248993690289161553343906382513105405864368988066661992241379254442739180814926209553036531168230997811183680087560554818184646420146827169413209860394190246505435971306845216351698082751254934595311837154458835887186912737709910292)
+
+noncomputable def m2_r255 : Nat := (nat_lit 928883844423794785417007944400516894915593836047373133077404625700318460038416596364146314133920745828634865471594836416505655889586498147422899697844403970515117676496998232539052196506424592306243925660269115057836583601188454467875579588648167250123491078498864238401396477341935202480262572231712442007652237827541380668899126814020931602928119678230415340730355238825787212502031388178527586805374279233584824544670080257285730035636025993700495638103840019276765311919399781264773152207680958748863837833040864247453261203023561988623806679548650754840835480376458161633717262583268204026901856552052885897034685395267010211697016725049390821039488304457937678125938748321090402225724343219518003702428269699899208563028121228093598619734528746777998601202630647056148347790979487544117558675703553064911262932899933746889695226685415615613798066509590441093549353358417564572857301332014821334685252098884407097537270048359866115347845463362918785346596982652264147234566774325309917892864780418846508170176073022199726363703027148836510404040107583703587419176773077173499878806250208482162528729248407380061222508249787857098868853603426986617506588479057041964526387792201049009900237123234618761690545608998699277608482621192915378906720066008458313760202209284350525984224290276465662363452578823407946457988922041127604307414535370894658642564223062466841065904668657890304679971345200197668416561616384232579150191955421154747745281730947080551643795279941826820305083009171642078872071078956565873024770326342394204694476756057133401030943369623967874029155454890185353920220363483933220661235379638919839003187599246466546908539821622858580702858080330991501595467495782878173161412924887523516403062970961593918679280308990283154106565177539437395064033349981060879146384776364212145609429890274239357013590372917390700870892090605849066714356433704409361610559589509886997013655712144210105001171162286577419246528346979648816607045564711909837243726873348156701406711825906228805672950812235030433273734954094155478786113550658838530022293776993917590241577994204798880941185605498019191391731612290556404793757647064318192195978734700949580156753726384685932254307287149573189956983863248892815132285755190039394905218628620705755169326377555898795326352902276110230308205369915953888903394276259774075672135628908608795452256004031361910)
+
+noncomputable def m2_r256 : Nat := (nat_lit 928870624274447049594279603084464619932451060717737183192833651937603189070054114453860658503423673228032717948430788015976245352640312275055899606016521754454630278205075233378298480630955323221994058460331639322367263543311097544994630768099607164865700358636104310873837776015445743499056897161309735759852758734293538495807651800539137740406285544997330507924322767628741502311411095077605674752709590681606987981363104956681509014972848165685937761439877185267699040732793001748119535752594769490793934005300057638527209455739903039150645428957324668962433112794903302345171673907358492323106146286472049766405339696866587721966588023695406474876306012387748839484417447985361007577335130669647556946716277558181080419512114674113746281799251237430656265475909928238725123916576592342215432672829601353795268609199121798997691646713803767742185789560635638528288615837749349962247485146447398290059691646906365260267229057527646376184141439833540519765848922911899052309171072631966299160221406015595450438135842173483869458043071511028688415311480638237910786651004199927622790343806504531743991623047321437382089114445072253965235419186718198250870435897088116929904695289794603879804475852793867111841800398548306331167194390182848667933958043713266758465492736401572083831685592432010785631883404916130799950715238631574627005492043844250059113326008781068042215816108253121325911005150491333856569105368197811468746345426013919135014829065199725225241553969376258779009554867418900926322492827536001969952675243505032785814769091654256415115753535064643945061761174311852687994198127918128689223613656790615151618688754339374348830474782107524013026099347168053996973963330419499045304423738653095134797004087264962567821440882920333179084487736024084430514813530667225049350919777648527947669330168865850092098737355738882720028552633533537269247374867748791554849401674248536946474780174450104363981417869292744178424568624100104867907385611318468025790489575019971996318155890906532458168844833031470288805763053668228843117208547566442040338797617140796032566696976979310088500466083349564168019179040042530656047797674823361267490076334095684848490582414966073795209743858247593691133682936747176498812149189096046028386784246129736859977644499893525570397421001845537951362334629285801199377400789962206948673616479317894766820053195036594576)
+
+noncomputable def m2_r257 : Nat := (nat_lit 928847763243381878758045437530052182442307125882522948010202892678371227743480772570027911919011676380605441780188593818365346631731870771323413467228961730839482818711788500997905818311673271100871868925544239102536936950778366628044900871486722251234837698218184519491666315223306424590619174258042644441501834372754986748113011161790973725194230241430136061427558429047748361318985198693710281886688026168842395738930058845138820510817889379871977061886711542112899631401885923637578360058597362178113278082820543830372774118537716189363295956677856576515033868805705698358582642954173914946301806268170563952102743676988767754718290306853855859384705715448495649484743442943312727472896394854444729021714969697279250490131863566545867476078172671121014726979892342320088987779068739066232671738740541160245772741356880674441789823418665146365843714245284255957778088969765922368267334228184937758438398168254522234615480596586957219102914924279603515093300253549791634992526563485935728331325772881792159047882981356931447876025638974088196113212999182522334675634077050867286429680585413943636483032223835788128573760712240205164109487119640197557815145915765963288561405078448138861202206996561248876247314897754118048303618297823419694964500405309468351358956656720185909054281533339984091722468607403992750873981540079472131427306264799681251567702221880931279575825829419341930093106650055709506199823943388220025818801023931328938557114716094296474593566885448521022738929899564243654830910696114031887396981823383360892911383102137119772634390455068160271952735639715592298573674160874278645273956265493290216987320135555307615540720057416955993269867634328391240235920085205862819421104159242133973337093227243613537640232493927260392871117651906113902830294457496406588560019048963124762545554443606195617790649731019621895242334397188408978138133417847519180464285229382300475958670994421706826803057715350568672864064442508038833146782004816976618963454445281440514623975815547989262124261781718564513911098062382943231962853158497197582400381239620909213757473606981734224440590423735222779920927089320785600343057475966415443048473040560986362169509780059128109415729138277660187845511925584071140999449364350481453757640558028794940107035535239091834205430855561744570404172266630178529808157538891120822553381039511684343936042178593170444)
+
+noncomputable def m2_r258 : Nat := (nat_lit 928842477173326300970793668135740817526898844603067022397928222904691082172951042332065603957628056817230853659284679638955388644608245951508860620334932721026491542541823550782193581741312941124476431985028712809199482434321031700169499277654266320105102312724579675783668818126485009052002415588385882358635324363395437047963996569310684452521642554044258217256670256290285838563412586744819887277468634272099871387043405415681168941445787583752413072193639338407497622913628974409924914948433476585193962772848208546621643901777079439933197741188026126812588813837091156878079937335644422623759832286140963727461034248336601768018442508706888214957736175951347126737817648336280708565157715174185154316800173183271507292386269603019453931572727789832677752255290952878933386188138092387760987133856518865297550939263042311882939425148895125478515815988404073408113339806279686581543310500407951328329562095796744716441466242255685591102436508138499806782353083231110446763702750706977159830400026644846500780120681082348666456876654633457846097995210694432022845325839389543867141045631056844260432908125224175916456321642972037109655612636680197934637544274258194927916380998158970505059790318242992696323481347714332331340308848734068577826184856882185543662579360326082297193511152325917009824579001206934573563634474213391802047767299873936841752276985749105071185909627995595490030554491221146933974210927339160766537433134977477490138662128913295661550906449731602206117927277609069204665467283971082886369261953466067008109310557250293233559267662139476858663189604331517423248279766209635075803744649324401702167465890663500117619158551085616655811732456409567513769748796863325136140723437738732037293527362516231117446553922556309460889058105135886219718994556394133065068452791837758190196277626476149836992769220490488369473868218339500711730368431558044201769619662569973279797886280654302825423207271689420079781981900704163361966019033528179920710117509826606668843685456973570633738948500675312536309863851175776575168218434863348660543290254550951597944133337749647016261965412046595428524144288457653161206401170798223510427380413662360437971924318315179497934969166314046995203175284473033198249612525816603871068618275801435795125682280980980548131568804358271376845965312174960942181141607818509231011935115436165348354019936951422364)
+
+noncomputable def m2_r259 : Nat := (nat_lit 928859829808829915214224357542502388846004763850255031998565406558669736789306418224207807234982704620175020007411246321081609881933796066055979486461416918430880402373275981081165649270563079769443517899992168436105311949838742355783089507805298880747259919481537114654826254059753813339903054864707912701268598357125579936619064757627403948249279930041460646326711702955816555374297159771343678240083122942978472271455002477710675185304959620915519510257564238237029860267091790466217261294978037810242383581836039892458264348001410899084035871847501323581659168721725956837323194783277184650083403194844208280877399285807806946738914695709128382620040717400344023505213078065746993139156504324004471385303258575975342916240201072722072830595981677294140929378800977348823810650274791595883682966705485634109715022094281505846830036881134785590656379370734990061602794914093592279648712210235857520783547153771830116562259566829644713724409145326749441469799427477300156994664236315898104735555309368400643657250448718722253600547037933675745392917997349853908462572883687011607696441550388952792478805195275169598117960017278189930563828835101786523829928041699148795070966844884634254448946388480695450357636638083148623594872948067990734626928900238933477643611774327946271328547563997855791857668645718648752686067227481548838448199448946189690097722357826048906156839805491653960433020821273852196452429940873441378236238243976611883987040967813894358043468497208581939551255508922962635932955357020537936867474121397749273512792254522421482551988063429122650229805830028366175080313174723708334933900198426990522344377381175951944718544358339868010553736105763737109291512842375213146548795887263637972811331954333807879569885637579423241752510158928367740685729158196324655718649741358295909044101339060371025528865377510495070477448555669150618228141654521687210805459914292592303800477487712047007108535439641731039694774072219598606938005256379001086760630646283772056828748338106473653587081794713183012410109826648636825234157112173078434465550764532494272802317527463713268755643626629219796674356148820221929777752305624980187547115674160095598354852913549239744515164389274757764299207953539861387245110228300638122174660659560607162591667626162344158007007586994617069032166493101159679356054318978790674137351673906506441658087031648788338)
+
+noncomputable def m2_r260 : Nat := (nat_lit 928881957035963387522017918315004226008457041747218490880393746567050443016389970098721600404003623053419647521687431116084375015293884458181623272003751514871228138303694101700453675939660297033002021541262446812125986152092944543417773211850459205899790186395216760077031275516578757262874068046011529444466712926674242488771483199301267607866601672418576967340119724157235169912347016943818115672250610197538717475916350833484460765453108655078923861741253279817995696007514829609180189693287049198097582849046404825097448063559303063607803031854166506749099471959816371540616425685488627950594852241863723342094113687837572954190428897465992132393211001355400657298114832516080218728472124277739392060819340127728350717185732783915589854759054977703962876853088045836576090184221515613268637291418586981800315718823483728787550511231868450521637549523959300240906833366100912598887160310750270828215613131970628455495640157373895666376947855558309988109110195381215667164877925975950384505450503496243544178251086331068990114937561181434691228435676521310649435675343016356819167763699716796348558756461210513817916011130313033165014163111511660725167598298589462305367068822302082800023904385739345474538787899676183466727128802432570142921649998099842042049277051212967256872143679153028389004211813261234554938264236432450925925030664698596146127790057230699507271991307849646813933990436024706002827027863162497960464287089011325509682112750790855636570252491172577607753389001620757554143633603425444905493979736616128221013783936055042149627727707834754709932820684922146072650160070722872714997599542816243954023265794490447022451710762776574577480076797161011542326776819567454680399396814871693070866164382028914812608881277521632303259254567083041645770399218705170970177483977552593528251509087755478997955700510065419018215935850901150605494750250134420014665069177069683752638313783180782558813479332571467574471573781557846674413423398553355612977213292838964262018070835148264674834905558046203612164804830172429091047622618732425765605812642373671974033886966053285945590827100295531436625127164660646991404117978185177851902033822542084504884237266606258596637614035915234023277495389715313835921164053585421880928630056001969065901406581451737863119728956241218751192567271008865645888750456961019939145028993396927802202838319523208350)
+
+noncomputable def m2_r261 : Nat := (nat_lit 928894089131205501388782605025237793813868689652952415118353071484024916643030492432769798465061623000359932685096576417845051335713710553948341798137102318889678365809808577957604458971101080801268291937938592856428334742380246090549844944041233091576216262734520798844815611901831783250144579806004408760405571711400785511978482418856131909504423169001378689426860368140780079462627934242049038993998694639980898371908821798538611530579972845746951971930692237027936887826539398657803580821526393626656602011775915602091170971466762708512127666093963493292442068794045464651780010920921491324298210709425598899845357631724638016073688274721106850579264118589121751631376564287418235314528977889834856345877441047099454735329030650934127061654240790893556612463292604957304332281369612353633179269325383772749981411864911367504405699015075153226763124306511428858527393262630805985138421269132328902246615043390017924763736970386478137082758543381050974723900511137276453303779439688028023753755415668172043119641140894342289759209362905568221098496644954433287614810918832774470871432064087093743632126867339322158346644328797621679498802444452980840666375645657233716284747019438523992633964066063496449520716643519216343193949096408096981492730433096501656990103491813186111997487091770843711646007530388925239414857342637204456338719260390218493524347058754681276096040612713651805238285754969891086155584847313083974074105732947148109646928023246358098731322987565592968368467493065583525729935175123963860209072964065063278018427877784940645743537660918290378286512005038890865519830826679996890914123759408389105993161961480646433181713178169694635213655270417626305277676270094385206295451841116731192756811741877490492924110640653655745400961218892390511052307977178045453096316692727296630622530784012964245228689159078633985499797912028981993602218180143157497499292646742051907422770786248763209984478425758207144342171970534505925233032003548097000460309074779622382236000736067638752000623814483224297720238724879399889268753015859963416143136826615419495921230828633162427321508237706765315108246307797826932996235795303971466988960369997097834738008618250834773109688740429013314919693917378945190563662742541779749543515703073883282824254893305529941413432169556938210410098414803239042375160125622827064781257072839998847004082628955307460)
+
+noncomputable def m2_r262 : Nat := (nat_lit 928889149525605738821855578173674060832530860188046232062814787521730600294854465597125253825736095069915178903681938667649405515182597144479761523868265312050320514705229062557866131767979904836600759247045662761711646481590360943943295108843191727494815562885059636324970276086181542459634473278379987091523166463389169063519642511557501815184397245753649262997494886252574923092869702662188753202356728005684427400176734291951166554611295062932437752950112707614190875082876978174744194481661987441398196591271813043075882879129714051662477588505232655318197511544702502477120684677479698576271666247450880829377288582080637169165275711175748604225444021803253000431002000739383699614607723714057693271583161164329677713727258983776453734131066285445751713101080140460063351183875221026388256068151212499940239904491738907447715465747775446961160846050380207497224684601234916342332104314769233371408435197033359167431819751652910684443564479886308388670688234304276011796682670528735303072723690333104610218442408838940974404379498586429111523563952605262934334930501058504922834107295081717053006253958967831129161319489291233397383463359832248766946023942028449265944332206038800893078562217531326211215343269313102644402852143129561647460305525984972758836163493726553842560366782929924193869374655799497438458688444579762220416141164788240311586629003839232488272997747941083343883551184760077591714783987467635716363115191859093525193118575644217352032841249592224080392100853968979610740370167002262042358078490079851929456063898852932397268079715158995849678091026703922941111735341388865681545099253592413704727966163504956986236977051719351687710513763826025567145283328235527420943134741334278693251296508265606983311390771161867961550588572972763833381597285854648062029475489825105115845009171968242595406260869390773124637422285208875800078335149598291173549846458512980289343850449901347724622855600950295970060662484031491272546065428747873103483113525525824623866553270932822724634886176959021528474299637880599508004602881715083205547455008085623526661699221614305812715565319694584233810002596490617404352646419174363278893524915690201967876414760128479110324347026872455367943194847685823860285463581480029285499863818266667129002183614025619357029099943896527997399310782579659241373308747401660925732303507368235076529459002259431154)
+
+noncomputable def m2_r263 : Nat := (nat_lit 928881699674725921784073822642281264365819873920479939182026648349022715517973668609479190428076538945763842746385149184649975309723209324868584437344979491481914877981616790360379512823743789710015166761983192226997336028953643848151279224171736847171643106500966953898217751300655413374306571055482999567233773029624588668913335100874482817355986122808909420563803697309329213647290551400448719852818400904377217089658159614215984642049851752304513924490232154902437204271831822928531571153486664447916969751416237375934065379524435154513690676694586535132231379218866455038926441581558085586419948663598149327977218245623607401455767488703518369062110068316994136187480319812057065519758199878702389917611148224716693591091128508367484329625156152421141192497647409761364925610449239651455037908661476779626504705258931668899131874703351080447778798936364064409883370847081735483789255220415218411419548519936176607230181393522794802714462794812818485640132392283460053198888638263089229974793227187921627689674841107560857522037016281625532925110515633377795016897794602509912702555009628341221468178714521443510251853183293831876325081294222748041149952325158030885935226878454167276171346342353085248883467895782093564279642078827663994881668242434243947822446700556793110622576600504786172570782281200017068366415962768228196136921913309983028352567484371583988200704624812426763398300650154107644612411731136759116344153706206582048165234659691423316015878794416533313690683204884338827358760133984723957229534071155895081840865739605918660867032687365838979443889398320157476912142499528702245876796908529408288192755675274438900674786713646922463122700280287652160347986095444268040924376612907789006694728169589282630542061919219848346051546263635099281423716738530871948822623500865453546079225916367739101928748921432589194396319049260749780095186956445415373753032559742166767475460956237449668355247940318776644892353564450038565407847491191904949419327363180060804693719997606312758787651119055894494667539389836450398503304031947950869805866946528395517451739608573539511375418335643343823902934889402602448154730480312396878359512530360595785077603804870128990345448202587928020332513039985414117117227290062622218542072308873855850999188059152023123241895240585427887628233189367892962395977574586082081462997982213535571129015626005463984)
+
+noncomputable def m2_r264 : Nat := (nat_lit 928873176259826961953725264621179539953838677414718291559487575870299561413776667101206901524326369615194458846371818094147575629269110694266968193695146105918341746048151241300957570390203232133469405186021803584093395509992828757930959232259737530924286630573137271540843204900574909121156864387179518399434667349442690714923504316661621751709850318886596120046535443892138256013514492233244982131664889107875498765132274095377630492592931660532362126277036708263994434084431220079373607406338511548554530917713313986231871144044056020925892070738683900699580072997193692578427596939205207821606940039815753679733542175719072783581230106718372477877468611042838420906732424100625135265459084885451911182872916158710932438398280859494178493015803329388687533785953626965527136593705729060498223053943743097479562894139615956140325948764727758208250449692971278245317879185089189862259139222942449586181771779085811749344614657028788417869070207215022730725170778645582010364564230807660274037900445097441208774709928448506216230869143678051960412242862650325873291431709324119645474425744123333567882907565692557736105544833960169164796261487197728866060726290751659569900503407915854629967297745241048314703661527663876306202746428304766196940077847308570714685855578773320799840060874555987049649983989405792111481186786468557944140451692383968992937115010881663817906777301479101529992648573050332890304776174180231729842838059103595599386566552606452701758119897970630519375129407058086962961207300008993395674692696877413113763569586662734052000014268720655502472913720125312048874881759595942571403544655187268501309663942930077700730274882649751122581354549008296807545850378845114655198415083531637785788391909559004851317304145612460585180351930705806112423372798238392178226726252749252392612652198289751970712812427273569488303388016591122502191438071772386040182156759873456981009886631509794076781614131575795270063164634420480544976221226947861612342989934888902565359527926447677272097296487677672168062488505646320934607159406707099386579347471183338353067819816626856867492902359792913808486472319800413019993360656016953402066827053235355682403463118574827947948668913430293307602017863973332480851015842173305005886235578131600526714007253126064269044070124944336817432590378009276304498397957030044570250061960540543301168874231937251842)
+
+noncomputable def m2_r265 : Nat := (nat_lit 928874850621760121401761562843555120138634744975791943580107272033610300177877131672103942056336331671707535690968024356565571927042419330078900759489297361904858103952447190712276240082811896443877653239786948858422335950090978262669216981416709739379744602697471296426569384180910876758617583859315978938758584421716684365708596007257345262647512889198151826385749819522580429790236901890144191976532865246346351958006838817590182157121840970019936126268136983201015252584078624708431838565062901658662753278930685165231183852684180311562046628023311733926776686205362107086485861334631182145517429670096505042585857930500186880708722662681545506392365274380021168136106071665564353396978869323125684632023148150586343885487598880242780974572920112938048327104550398843539598935316366147522483897587642156995962480993802133526594445122925848914885503931246404905072944522274738767432557766063401034312485647168052299688540940904689081633025421912473264408970992805499500336696236990528925637472019003508491977676188522555773728663576723867495450363398639681715637363680387271258515502104453162496377473713200205160612821806796975930941210941959997773226200422389680190242588041483562808371126275108909244587237321470132660041804427594077394865013427713434649837564185847723401417152739215240665739607881554746384553242088478147590304388615503080898088320081692413920434574025532370814438283603614377731009945565618977981981682719515476355165191044320462535725192778065819779227018968673069494295030676395449356497100658489920125569130853426826563184348942998349028881706535336429988516294572003507533053610742237759977682292483705709362812258562405399003515576909686631988214858530976302683800127495737621824668709455935459434142699880478299273288264727171461116186766791068812600080835674078151163573684248300484374459590883410949624399402234703560542279990587882609204062147317112102313033071196322917996029399029711684186693495571572807651321352262310014272360357400619320573553770050801682853915933805718205739681983254443487926086220743275678761359628136461171658507598386137684780269698947412020369742604785375425540329228923492469624440884826136701279894343317418167265064957082169930451208907236091887438643943028046068798610457446697695307451158336469638875809098774643725031470816272559852578459173066411655087447272170972193685147058730609318548)
+
+noncomputable def m2_r266 : Nat := (nat_lit 928869537085421217439115760565542354205122133828353281595808563897620534709324904238835359577253506801838858343519273437019923394774383082643408804333292743927050850939071971286826290808430722543856602044857661967808663569011560454055886970058659264684191523583981586088834070263358479118530896593692315135543608232211169805846393145924587324731588290715516528116511378236649346780003937523794433570682087061754539896379960113814929162450316030573318305209063867312855220611154921303955757643908250805326034131164100477229880745884712057620788951662399178969579279352958881675445346340146459164595802203729955656650085399451359691129495736491323647747941349981986453714360579809375862306120372549294875386246052950136213019922817869220748271201430799129555161270188299585395768974580730671792569787616226365749438977945363780175192717875131368562200604434968377370212111044502994127870776259724120134707671594921264346397127001351013351369323766321069504493728965842560126016115864499561696628811925679837972141660203454974817493062822424792462653811917435502238974517712441407599745869068538466047461875042088384162107221984253979586296455101459443442306389320045108057868985958454683704555479386796537575719291306871658807897358897214945521548797984591967262908534978527991334871782721240635418571771287709603619810007292038148065848440437160007004387121991709047719742171929644955705701371920538438227176571455784170594557769944152531369020049815581150681613772519003772033149359002516868326218973163400239293510784892955531371178163814628647493423535844447731316093185717595046070230861261091936122230045135615445809979131207165887574861562232580953040175528424746028931819416176633587159363756843092789288100406815712434518676564510707130788787952149058231339713665444797577117525891474230236155052548277355202714555031623505207050984107662836788598230144474232605788005337405075208152940473570312428710311597049733538399814565333479414901701815063304492560889439192561773944734433499698154783186676097900677859976019453553865711562817911547642968871410749082057781713289053975031252836466461954469551779009049492089905849120567878889739209375700255391563440516300474062545571910130252879992178518832644159087408084538130992075767242878448653888868652641424430282679112633732397284544371938396154013749208698035561519672793960978911670221874468678911600)
+
+noncomputable def m2_r267 : Nat := (nat_lit 928872839743788729442598362654834201618347547323809254296232936303351611349474492345330737517413368853104104203460114936417722309159606331994398466352018312778059719076269299106409466474910778862463221513480867199661364997138278838203236423729439149978609009193258131261944626892629243292596988391365538710105966166420944436866972233722667712680732523120762666267456773107923706133150609205593458385175204528826165919301363438179444876715058529228548938544534100567305655631289468757434982182376715934507815336412049093818021082332596612657656669362509769784688209730410445809781125278532117958511785099517204068910808166209381042617218200657994828237677211378358003400374455478241920314612209680952819897019001283099907629731660120237193066477960962628468932311928182182046523076154141258554666262636324185682531676102583132354920879272424873085079516088569621115493390010959568760530718143254219519135796181959712800908877266508404176945083317175429212144497342678579435433740067213191420709470175641495252636190764287834900671948050778260019136347461486667160168282493829417422174111377722081344938138082308475122638487876114818545038269419913321942693537963202604157493610668188336514455950932415815213476851631962207312946088285230386985464658460110273457807797774339322388231375589449787635394476287352495234131483652918592060454298961934936294169743818758029430520267695203402600024485756569365567100279976934922665263786445378725958282721422710702654754327233614468640472509690720424819737758034924721032320966076689454711490036352172702335605734833934672526396250646953196871681349428336831379143616998931596454751171599297308089967543953340984287114659895133558622587031137138692629322262469711694591384854787295884625895611318767158623584079031986811855026759433603077237412930268803794429188547150224203676814751097503692832711383875948479509099226717339428105877068919166108269694425575259267529033047960412574741245605771476378224133335676641406256349482425241248491360107959817252775781695135908387706793065533824401783219087538232645168006819235785157400224845650034020657399248181379766583777176460825418670076245478884077745315241121670121077873227477819309828877165670023006406978969978246092682198941365542786243985743820008145445654731706287288242931215148768862576187774299834284890185890405384790570969736378063173554270942922865614476)
+
+noncomputable def m2_r268 : Nat := (nat_lit 928864279346728755628057837779946117100027839763977788007363126444257069295669466258522537014671412745309997726007335592341663171164484682650935877420694470576034884142317600046377517016374805456318884124183412879834696528727293390885320603024330044761079407000918576820367796656316286681487674906825387183268253793557552738165455646956812994988888308135626110425210613758865485403156948631398561678740492484129791247228837435006773216323370608744779566225369555053641037908829680646953706236134573437749047955014281422529976806373773224814792061033631390671168310986901644334419029178273431171416372297900800522675071216793525722686251751815051245906810398164848731613302808290837904717210752410869732497926939624001659383217195990051180776126391080155680822057474145017937978968402009400606096790557348899768502486215379856140682966361681982245601752698879629161574795792161956556891628782585068749484457205196301299046870248062714021656829709617230006091757886096516440163981562505357994848420250657483001230495121478914638623380429119731701695223471288134363683331136494478176456338193888481539247449678155033753712280792298788972046658997506967090682859314509336803379000747409437077108163819020771581164451756806035084898894792882694880561225120551145370185706342829721291711733318899781867505051444962865750079647489972828302620968045787409837266593209467773115194443648116222663252043828664181358559056767735709425272256058765057861248547004046215578047136935857657935209585197777887585175239643873461120565147152590398398227408387449336469387882347038358061553200076153185840625412913932697982369285034954283325242874502899617023573254083252464134611347640203867874683377114634416497791615868530484331858336036974210358064059715502183527868549476195986676524816331782267620807985796890069836193841472302584916120011750683481521977419527569987574638283346706760256004534828481984646965555158395271911058099978943652955779812109880794718535724150668002279310279791014959563070094034433926301444380129611561723058649514540006065996561625375443472375031902598372522508173070346367383577783284154434300955461174393505826597521688808385472449596659702776759649614117740248639960265554725902374407645303993561271492986273852569379881144431100898374070631262286543545068824636324026401564458298626178755451195890333877587387371820955173164312432670780596676)
+
+noncomputable def m2_r269 : Nat := (nat_lit 928876734549272360093552339513347762723865592513769839480560997553271025804842264075816219426954481526014560875214436329297990184727523672808056899423001678924605270532436545749176295592466864969943122899238141025288001659678998027057099529951499871848615759961247014888343305486659604943159810430354996980250425684284021976565616971018141385217819680097925644834220526147482784950966851232478199617337679461346779859079220814617465513283639006594866751073952065084201649273930778773234386774451908907576030309561736340133631727270512867366630678150655741160087732261009643189963775284856388018859800868045272444412981807694402209617994651505131452227614481424320443200960091284301323402715131893730302783854388595518082371823159470933735423894052691531904472353498416650218356969999518189999120049678443470198812057655737727984279185235881914013463289488175779192041191253460992576469915123472494287770555218377191526584005836325014433443641629776761272697239285844985884147971147826165625517376900815738691896596495461648203592172512355222327128847905210446822366237550095151459979200040668143944094047771528496440243804347026207511261184170854428257736832163167139486428523498078441896847348810560716427706940185914651733232169345749306705875877541335776186860411879275175680483233259247802385546056622891622458969860341500720730105153224506990071039429578227617812291230236137675909456479296627561159074018493020862094882103703225635417577707508175393111465163056855059168893897661443093211321050971067520221739424231375178908623446808172703151926662986074042101136622441998964012549773342819725025717410428852498735398182271611162124422352741859998718150025696798513634681934681449688711706883466395742307807925485920887445627340398741921808910033067051719505089131159042460694222178911434847498820963674443478427989371670087078594159516457797322090765399195364532858743930148053302261465519791022647989747051758226505091591203533189268760747860973817079828729880921080736926297050114515737005676840253145852290901544847495965875716987836506988376036313589781888607970621065228528599977443009423043034943540944019968572428801772015199311190376651590452359419442436649207643743097672112233533046466769575613289911406212118898979336066455559174289739859727486808752913372210318262072199503561854755028504784264841775917953037847565593462169234167056021020)
+
+noncomputable def m2_r270 : Nat := (nat_lit 928878123651144832727850601096158330444663924276188779467521319899335221144881922481732133854315671999266157878046166313100364638599958896582277960252273568400832199936353859298467678352370824469684361603476576248267452768880217406663559027683721947927600261688964842984177973064347646038194067526394732863081824763838769838327300788911769005716783199550813293538601713666336146600582152781160948257256812707998494158029273404293819419556536125381394845391677273345869333367047016567988395014360665110120100655254959671009437946481003849861370995702627355918226301655909895921161183070267611208064705762921769269068844625914854826228416829413364984393761246696241562552973598430231650670809882572675269735223400435356252022870159697016059741992097889348892686904075411671412060662957850224126046166078130090210298155680062049758519853818951707378900580272118342136854262549024947532577782308805529047538501651716953936327119903448801528196236813469073868034116452912049033454152568278169003067905443272174517436841221723817315771944280393951882103793985357748671495308895195442506791024730225078496478213383127122364125205655906460871767833910066126637903397784532977683967765653457159259818336819924831826321318429706915135333867008124862751834892441151618023718566416504408870623662692866224051354738281338419052718716556924004456292915292637419038410408683911386674193423823631005755344197088756358556075732795306324087279494080035863162137286862462078220814336017216530439109233913756402484977024839665938005085118256459635413499373423928394847776876030268479061419397733088621766453684535599884459561122750067266305013549242577239159719900803514912982272808345131019527156537870585698526073455394148638463766669078046557902395165008339036756219249956403642281815719211547227032927775267425626371485404376240043677822556244737317553207403681768716121444838774266561051364773672143603306937247458402708411102394498898440810544467671609326219149468128749919443345185714468527542975089778967315549703046164733738168890314748090262488848713385222594983929971810698969138225569303180624616631930311889269125100234138589942174751152868208345599229196135309069123470616281561866875985068312264806620647440333564941238153823576806816677510390866425540621971388260170180973150305768569532087910454631145295067212074518268945814379866661337524902696529964888589398)
+
+noncomputable def m2_r271 : Nat := (nat_lit 928875324685484932240058587749903781260655501989567505314829342491590748688924854999108780580380042315669008250287570077063865486684632489829241522888161831367173608288408381448584330620342224701217896013778899217963301343492845025837666633827797084084153489748928288168220908909066007219052419134751492637517185176641502664812954353883063985538496072676398577390968419670133882044807333095277855665825154452020631634881798849889635008364996076032165391418906615420651441342442944909436503281415135695285018450859714685914502252961987567192708830796390487833907536121589119128239598892822311525216141970084901507478671934484426905600364522982532825357340202965080585656546097420794967994060938973271799362180983402046511372821803217152208283213946075473130739045671889027398447589595477919435573946970321230365829196528458768250213328979548607442676612728554408194765880198555664225239008939048481027717066054448166365596438315712233660960063849008748154351157101495291203357867093227705752574094397448541413553629951969820402512598307825278572936071825507661587973960254366493298328470869414858273858503018714608921369055093093814054087045459844301565197168821967697633648013825580554243531042567049210269844692034865539492623654358927073591741488834297949415208228071967255319372550029782862987649008739771542564219660746947607615009911098712353358952861488698273645660002241588844980385248656732155047279967545956293658900705489345580668162509291216675002995874781346337592923590567182190043597634126910020392830030722712727242151294221169187634116686941848180379152568679009998515105730362241040771452098907386886186871425848407581428782519318248704669949369677410097723884700237507744717201614260117707755465177668842895889422492179593433587830518327454188197319904202486576445513488804274157504633308156535040925368937166316843403273217471788822780795332509120462223927253309291171913773588109570712863680639594947327972412125641852983270107435311587376834962877365184293986783185607703568377173089996361161004288109647940433692667301094698367785333371698125521192268144991950112968233339097595235561709811502508999476725271853795941293514118401486061076199752819283403436227275976188609181624462816228396783948252659938476982542769626572754545851418722651658583215654119738926970507989505392298466518980021909808045704555887100551879106806836964498124)
+
+noncomputable def m2_r272 : Nat := (nat_lit 928859717348457241110248787399011801709085086547968638544533385971596589651766491212563075981068491168122947050459900416602322350465179456583917468687913882861652849969049866583801737618785375410071908156713395796109016752523096646617341830341973805165724962696305754080675698042964114328157358445983965271149885845592207139970752241622823566584503486376342226085933353612858075980058027392834716677421749034056771688696502504252339679162121331493124437828768895364286420165413339275853853787134689135272672714488703576892767402845773071970150136894650794207367712307367143058970093374444313605490868229276774221103727901082301402214258017981956487489750133359876604402583993080035064555435217362236194070125310602508210132658737890840598222723538502814111899276382880893577727358195982289631941837563835765419305471557452037390488833335580109927187557597844951688559308866329645513703986235247248144082598417218794162554122317591620321059487739326352662399572639292107354546079412689482802564420655026852137131683499356469037219685423945318158089114686820200985730012516246676657373505195204117332991912994871308413825934232971972694668190290607153707838550322046013391948243489712697310362357008133441613182799011371801882663370678599136727850607652132227560312232784824556326065347501143544395991183762255358593088178809182774910073146589986547889306529888937594900064002576867035979746923134779522645539806159856909008888538514108127555382930790041921692829150510043577477324250597855798203990431385697702549252864001122665994205407737794754969871883290161000222239806172513275802832788736324262851564390264440880674914079129266143571081972380362853320819690628943609378893654868188479657935130622026564894623970578765151572704762522299012941505403903149014158148628983965152496474967502174015679748871900729472590831158051986103877412648050128579552821849756039815263547400145857977681675226916559996215871781061428997859170728914777216935329065213000002294396689545601015403647689298451342921181806102997140000996336705421589852333552387387933330725291838111749685324919354435341284092107513227655259200716867627726228517877480603276421597187349752542838943986398807384276968851254393093568886734917200572358069092217078696113835840368267597732533565209561953521719856580363630380525649413967845235375990401336013732152205425773503133677876930559659656)
+
+noncomputable def m2_r273 : Nat := (nat_lit 928863271096233742795876848178928029644304765715559276014596604572943023451084004279945032603505430023083459693769710578901058953708069950619074205225170352919236382459506746129379566189187148043376701680383913053518685098304764399581144549447328893708062707093809041970996129005660981932982977027286324221052940996120536716272125452801417107923649343229596013553272618472197267809846972936856552733437334449109375550049542947063334887296459132537037296731251349181676056876273881334287977234925218318176713545769301575747071737227402083412788534661073654473177989809039413443113290315196586932464747523857985430465522432561253535928956493399879153514458388433848717377331605278656592817062875929777108097806710901178804413015888148066908109354103081624270016077774238495793122196245098778364940750914385268045282092010132123408536447036292477365062639531526191888064009356781471173625822817506702032378434565620051477366331878806088928793408057532420078133315565700520735443584403534791343379604715384029738104236601626679768864485093829849143512258760957907013108046694637192352320367826535405448340890848205659883522651307393297466127205400913581293568063832109616874011206169245650545977341200110316201770823384829987450080050602745024089805469393365062509747850100344223950770761886713864140825791152256585435767920815270263419741091501769747967392170131633086724782217688010019628112811195621551856001883661382634302022048067712564432251246773689794541300776861223375478307410130760732287552438690472231364467984574507088221613258710967529492088867000938297978121196056894458276482986409588038071954597691455120447408911791012903654913606141732729359240632454342135951903489794449146821626043780024668468705618067514734609658783041950987190744468307687904454556342927256022565153004815986296259726414266875059165944841821001084550401914264854792674207203323714381750099009438792970932494174519228874903151474199402851780000675157504494071794622515031172322807358118781356686710145077755376743102641148126913382011718063843904157128206618157284897431221219045247289119566503705248975970896401223222414587602014350052975101030882445595310658512083779123150069483648243686958450395876760160828143805799174315031106915653364867507253013181134254435082583937308668616378129993134865973536739468247433238729077591314767495224092769038218103568287671205116100)
+
+noncomputable def m2_r274 : Nat := (nat_lit 928862138706788893548922823895645764747584154455912241966981007349784913819127829964891007316240639527456017137705870968878094157868567143462159499608783482052636297192077895801143842654496127344761981913507511255766374775414537073086520573356943464546691484578126813593647259275055093341935158344973056531906195053360452984053146611726021171161125902576915602960111994154921406669454720435066708324555591636651738727578704891144073800546576628171876707151177062475539480029315546103007186719655387015114596184616467020008183734039553380966567294704977702628316288989445858461341735012996508701124186591221482782740869566111795608576069192872849335783180888991379923943351278361532431333587594885305955345758916362517475444242571276836133649879305198355409102796980756164104079225298752946052960014162146416672814824246016460068931166811461947786907641686340101464092221476250765292772652254983427489901818240847931580794920814384789284994805623811540326385888461781195667797421199170460104384688092452656127070756087781830981517949141467380297957655753797169989938569173536685150376307443840265000721006761943145769239742070722226189467851517261832827440188657323954396464488317160335372564180655763937763696221870280283002399194529881499013736153921009823850113855757466021466421503577021227009851701775036422526917647482578445207845999051173678816196403141299922705921137936801108681263686625282059023816228232789524383549347898060859978437973032236337237282744733823043483567044633093219335340175488776824849852731614762500569660375063885657400256139495829127151384600755346854963737362693239836314314670267389351309303038353567096498658901752050685786306815343438659988158879636699004793016665807530058107184412261493329793578256425547696246228606647615001970998754376966693844091302991967144262909802285610767335261147859327395394035139157349723006562377397079711530740149991167522159791369303730841913997960841271457414496836296051212849853800227273387253986666746613922035231832906032923076159193387856027221318252136142703760868481188111785993913379000177881897491096490798407725290584607564428435596986113994114394654874381967926720123347405157422215874545184531800574733751410122684895369338565605038099724632879532516334996302586542969106854223807873287808475859042609629388902599270119469400718451586340065564987809297555471246908420815165731164)
+
+noncomputable def m2_groups : List Group := [⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 0)⟩], [m2_r0]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1), (nat_lit 0)⟩], [m2_r1]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 2), (nat_lit 0)⟩], [m2_r2]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 257), (nat_lit 0)⟩], [m2_r3]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 258), (nat_lit 0)⟩], [m2_r4]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 514), (nat_lit 0)⟩], [m2_r5]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 66049), (nat_lit 0)⟩], [m2_r6]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 66050), (nat_lit 0)⟩], [m2_r7]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 66306), (nat_lit 0)⟩], [m2_r8]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 132098), (nat_lit 0)⟩], [m2_r9]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 16974593), (nat_lit 0)⟩], [m2_r10]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 16974594), (nat_lit 0)⟩], [m2_r11]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 16974850), (nat_lit 0)⟩], [m2_r12]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 17040642), (nat_lit 0)⟩], [m2_r13]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 33949186), (nat_lit 0)⟩], [m2_r14]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4362470401), (nat_lit 0)⟩], [m2_r15]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4362470402), (nat_lit 0)⟩], [m2_r16]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4362470658), (nat_lit 0)⟩], [m2_r17]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4362536450), (nat_lit 0)⟩], [m2_r18]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4379444994), (nat_lit 0)⟩], [m2_r19]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 8724940802), (nat_lit 0)⟩], [m2_r20]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1121154893057), (nat_lit 0)⟩], [m2_r21]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1121154893058), (nat_lit 0)⟩], [m2_r22]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1121154893314), (nat_lit 0)⟩], [m2_r23]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1121154959106), (nat_lit 0)⟩], [m2_r24]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1121171867650), (nat_lit 0)⟩], [m2_r25]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1125517363458), (nat_lit 0)⟩], [m2_r26]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 2242309786114), (nat_lit 0)⟩], [m2_r27]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 288136807515649), (nat_lit 0)⟩], [m2_r28]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 288136807515650), (nat_lit 0)⟩], [m2_r29]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 288136807515906), (nat_lit 0)⟩], [m2_r30]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 288136807581698), (nat_lit 0)⟩], [m2_r31]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 288136824490242), (nat_lit 0)⟩], [m2_r32]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 288141169986050), (nat_lit 0)⟩], [m2_r33]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 289257962408706), (nat_lit 0)⟩], [m2_r34]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 576273615031298), (nat_lit 0)⟩], [m2_r35]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74051159531521793), (nat_lit 0)⟩], [m2_r36]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74051159531521794), (nat_lit 0)⟩], [m2_r37]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74051159531522050), (nat_lit 0)⟩], [m2_r38]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74051159531587842), (nat_lit 0)⟩], [m2_r39]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74051159548496386), (nat_lit 0)⟩], [m2_r40]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74051163893992194), (nat_lit 0)⟩], [m2_r41]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74052280686414850), (nat_lit 0)⟩], [m2_r42]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 74339296339037442), (nat_lit 0)⟩], [m2_r43]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 148102319063043586), (nat_lit 0)⟩], [m2_r44]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 19031147999601100801), (nat_lit 0)⟩], [m2_r45]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 19031147999601101058), (nat_lit 0)⟩], [m2_r46]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 19031147999601166850), (nat_lit 0)⟩], [m2_r47]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 19031147999618075394), (nat_lit 0)⟩], [m2_r48]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 38062295999202201602), (nat_lit 0)⟩], [m2_r49]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4891005035897482905857), (nat_lit 0)⟩], [m2_r50]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4891005035897482906114), (nat_lit 0)⟩], [m2_r51]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4891005035897499880450), (nat_lit 0)⟩], [m2_r52]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4910036183897084006658), (nat_lit 0)⟩], [m2_r53]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 4929067331896685107459), (nat_lit 0)⟩], [m2_r54]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 9782010071794965811714), (nat_lit 0)⟩], [m2_r55]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 9801041219794566912515), (nat_lit 0)⟩], [m2_r56]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 14673015107692448717571), (nat_lit 0)⟩], [m2_r57]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1256988294225653106805249), (nat_lit 0)⟩], [m2_r58]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1256988294225653106805250), (nat_lit 0)⟩], [m2_r59]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1256988294225653106871298), (nat_lit 0)⟩], [m2_r60]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1256988294225653123779842), (nat_lit 0)⟩], [m2_r61]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1257007325373652707906050), (nat_lit 0)⟩], [m2_r62]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1257026356521652309006851), (nat_lit 0)⟩], [m2_r63]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1261879299261550589711106), (nat_lit 0)⟩], [m2_r64]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1261898330409550190811907), (nat_lit 0)⟩], [m2_r65]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1266770304297448072616963), (nat_lit 0)⟩], [m2_r66]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 2513976588451306213610498), (nat_lit 0)⟩], [m2_r67]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 2513995619599305814711299), (nat_lit 0)⟩], [m2_r68]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 2518867593487203696516355), (nat_lit 0)⟩], [m2_r69]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 3770964882676959320415747), (nat_lit 0)⟩], [m2_r70]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323045991615992848448948993), (nat_lit 0)⟩], [m2_r71]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323045991615992848448948994), (nat_lit 0)⟩], [m2_r72]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323045991615992848449015042), (nat_lit 0)⟩], [m2_r73]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323045991615992848465923586), (nat_lit 0)⟩], [m2_r74]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323046010647140848050049794), (nat_lit 0)⟩], [m2_r75]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323046029678288847651150595), (nat_lit 0)⟩], [m2_r76]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323050882621028745931854850), (nat_lit 0)⟩], [m2_r77]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323050901652176745532955651), (nat_lit 0)⟩], [m2_r78]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 323055773626064643414760707), (nat_lit 0)⟩], [m2_r79]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 324302979910218501555754242), (nat_lit 0)⟩], [m2_r80]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 324302998941366501156855043), (nat_lit 0)⟩], [m2_r81]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 324307870915254399038660099), (nat_lit 0)⟩], [m2_r82]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 325559968204444154662559491), (nat_lit 0)⟩], [m2_r83]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 646091983231985696897897986), (nat_lit 0)⟩], [m2_r84]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 646092002263133696498998787), (nat_lit 0)⟩], [m2_r85]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 646096874237021594380803843), (nat_lit 0)⟩], [m2_r86]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 647348971526211350004703235), (nat_lit 0)⟩], [m2_r87]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 969137974847978545346846979), (nat_lit 0)⟩], [m2_r88]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022819845310162051379891201), (nat_lit 0)⟩], [m2_r89]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022819845310162051379891202), (nat_lit 0)⟩], [m2_r90]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022819845310162051379957250), (nat_lit 0)⟩], [m2_r91]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022819845310162051396865794), (nat_lit 0)⟩], [m2_r92]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022819864341310050980992002), (nat_lit 0)⟩], [m2_r93]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022819883372458050582092803), (nat_lit 0)⟩], [m2_r94]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022824736315197948862797058), (nat_lit 0)⟩], [m2_r95]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022824755346345948463897859), (nat_lit 0)⟩], [m2_r96]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83022829627320233846345702915), (nat_lit 0)⟩], [m2_r97]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83024076833604387704486696450), (nat_lit 0)⟩], [m2_r98]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83024076852635535704087797251), (nat_lit 0)⟩], [m2_r99]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83024081724609423601969602307), (nat_lit 0)⟩], [m2_r100]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83025333821898613357593501699), (nat_lit 0)⟩], [m2_r101]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83345865836926154899828840194), (nat_lit 0)⟩], [m2_r102]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83345865855957302899429940995), (nat_lit 0)⟩], [m2_r103]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83345870727931190797311746051), (nat_lit 0)⟩], [m2_r104]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83347122825220380552935645443), (nat_lit 0)⟩], [m2_r105]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 83668911828542147748277789187), (nat_lit 0)⟩], [m2_r106]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 166045639690620324102759782402), (nat_lit 0)⟩], [m2_r107]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 166045639709651472102360883203), (nat_lit 0)⟩], [m2_r108]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 166045644581625360000242688259), (nat_lit 0)⟩], [m2_r109]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 166046896678914549755866587651), (nat_lit 0)⟩], [m2_r110]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 166368685682236316951208731395), (nat_lit 0)⟩], [m2_r111]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864700244711647204632038657), (nat_lit 0)⟩], [m2_r112]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864700244711647204632038914), (nat_lit 0)⟩], [m2_r113]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864700244711647204632104706), (nat_lit 0)⟩], [m2_r114]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864700244711647204649013250), (nat_lit 0)⟩], [m2_r115]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864700263742795204233139458), (nat_lit 0)⟩], [m2_r116]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864705135716683102114944514), (nat_lit 0)⟩], [m2_r117]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864705154747831101716045315), (nat_lit 0)⟩], [m2_r118]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336864710026721718999597850371), (nat_lit 0)⟩], [m2_r119]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336865957233005872857738843906), (nat_lit 0)⟩], [m2_r120]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336865957252037020857339944707), (nat_lit 0)⟩], [m2_r121]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336865962124010908755221749763), (nat_lit 0)⟩], [m2_r122]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21336867214221300098510845649155), (nat_lit 0)⟩], [m2_r123]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21337187746236327640053080987650), (nat_lit 0)⟩], [m2_r124]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21337187746255358788052682088451), (nat_lit 0)⟩], [m2_r125]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21337187751127332675950563893507), (nat_lit 0)⟩], [m2_r126]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21337189003224621865706187792899), (nat_lit 0)⟩], [m2_r127]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21337510792227943632901529936643), (nat_lit 0)⟩], [m2_r128]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21419887520090021809256011929858), (nat_lit 0)⟩], [m2_r129]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21419887520109052957255613030659), (nat_lit 0)⟩], [m2_r130]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21419887524981026845153494835715), (nat_lit 0)⟩], [m2_r131]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21419888777078316034909118735107), (nat_lit 0)⟩], [m2_r132]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21420210566081637802104460878851), (nat_lit 0)⟩], [m2_r133]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 21502910339935331971307391821059), (nat_lit 0)⟩], [m2_r134]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 42673729400489423294409264077314), (nat_lit 0)⟩], [m2_r135]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 42673730657477717520062370882563), (nat_lit 0)⟩], [m2_r136]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 42674052446481039287257713026307), (nat_lit 0)⟩], [m2_r137]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 42756752220334733456460643968515), (nat_lit 0)⟩], [m2_r138]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227962890893331590433934849), (nat_lit 0)⟩], [m2_r139]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227962890893331590433935106), (nat_lit 0)⟩], [m2_r140]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227962890893331590434000898), (nat_lit 0)⟩], [m2_r141]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227962890893331590450909442), (nat_lit 0)⟩], [m2_r142]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227962909924479590035035650), (nat_lit 0)⟩], [m2_r143]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227967781898367487916840706), (nat_lit 0)⟩], [m2_r144]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227967800929515487517941507), (nat_lit 0)⟩], [m2_r145]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574227972672903403385399746563), (nat_lit 0)⟩], [m2_r146]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574229219879187557243540740098), (nat_lit 0)⟩], [m2_r147]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574229219898218705243141840899), (nat_lit 0)⟩], [m2_r148]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574229224770192593141023645955), (nat_lit 0)⟩], [m2_r149]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574230476867481782896647545347), (nat_lit 0)⟩], [m2_r150]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574551008882509324438882883842), (nat_lit 0)⟩], [m2_r151]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574551008901540472438483984643), (nat_lit 0)⟩], [m2_r152]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574551013773514360336365789699), (nat_lit 0)⟩], [m2_r153]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574552265870803550091989689091), (nat_lit 0)⟩], [m2_r154]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483574874054874125317287331832835), (nat_lit 0)⟩], [m2_r155]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483657250782736203493641813826050), (nat_lit 0)⟩], [m2_r156]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483657250787627208529539296731907), (nat_lit 0)⟩], [m2_r157]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483657252039724497719294920631299), (nat_lit 0)⟩], [m2_r158]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5483657573828727819486490262775043), (nat_lit 0)⟩], [m2_r159]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5504911092663135604978795065973506), (nat_lit 0)⟩], [m2_r160]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5504911093920123899204448172778755), (nat_lit 0)⟩], [m2_r161]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5504911415709127220971643514922499), (nat_lit 0)⟩], [m2_r162]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 5504994115482980915140846445864707), (nat_lit 0)⟩], [m2_r163]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 10967148455925781786663180867869698), (nat_lit 0)⟩], [m2_r164]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576586462959586218741521256193), (nat_lit 0)⟩], [m2_r165]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576586462959586218741521256450), (nat_lit 0)⟩], [m2_r166]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576586462959586218741521322242), (nat_lit 0)⟩], [m2_r167]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576586462959586218741538230786), (nat_lit 0)⟩], [m2_r168]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576586462978617366741122356994), (nat_lit 0)⟩], [m2_r169]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576586467850591254639004162050), (nat_lit 0)⟩], [m2_r170]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576587719947880444394628061442), (nat_lit 0)⟩], [m2_r171]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576587724838885480292110967299), (nat_lit 0)⟩], [m2_r172]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576909508951202211589970205186), (nat_lit 0)⟩], [m2_r173]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278576910765939496437243077010435), (nat_lit 0)⟩], [m2_r174]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409278659609282804896380792901147394), (nat_lit 0)⟩], [m2_r175]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409299913451163204297865946153294850), (nat_lit 0)⟩], [m2_r176]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1409299996473983049608027997533186051), (nat_lit 0)⟩], [m2_r177]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1414762150814425850479550331955191042), (nat_lit 0)⟩], [m2_r178]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 2818557153172925919172437483042512386), (nat_lit 0)⟩], [m2_r179]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594182720980613658216570962841601), (nat_lit 0)⟩], [m2_r180]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594182720980613658216570962841858), (nat_lit 0)⟩], [m2_r181]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594182720980613658216570962907650), (nat_lit 0)⟩], [m2_r182]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594182720980613658216570979816194), (nat_lit 0)⟩], [m2_r183]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594182720980632689364570563942402), (nat_lit 0)⟩], [m2_r184]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594182720985504663252468445747458), (nat_lit 0)⟩], [m2_r185]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594182722237601952442224069646850), (nat_lit 0)⟩], [m2_r186]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594183044026605274209419411790594), (nat_lit 0)⟩], [m2_r187]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184594265743800458968378622342732802), (nat_lit 0)⟩], [m2_r188]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362184615519585680858369863775594880258), (nat_lit 0)⟩], [m2_r189]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 362190077756948943504551548161396776450), (nat_lit 0)⟩], [m2_r190]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 363593872759307443573244435312484097794), (nat_lit 0)⟩], [m2_r191]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 724369188365441961227316433141925683202), (nat_lit 0)⟩], [m2_r192]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081440704959292017710161658737450291457), (nat_lit 0)⟩], [m2_r193]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081440704959292017729192806737051392258), (nat_lit 0)⟩], [m2_r194]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081440704959292022601166694634933197314), (nat_lit 0)⟩], [m2_r195]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081440704959293274698455884390557096706), (nat_lit 0)⟩], [m2_r196]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081440704959615063701777651585899240450), (nat_lit 0)⟩], [m2_r197]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081440705042314837555471820788830182658), (nat_lit 0)⟩], [m2_r198]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081440726296156717954873305942082330114), (nat_lit 0)⟩], [m2_r199]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93081446188533519980601054990327884226306), (nat_lit 0)⟩], [m2_r200]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93082849983535878480669747877478971547650), (nat_lit 0)⟩], [m2_r201]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 93443625299142012998323819875308413133058), (nat_lit 0)⟩], [m2_r202]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930261174538048551511546295524724904449), (nat_lit 0)⟩], [m2_r203]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930261174538048551530577443524326005250), (nat_lit 0)⟩], [m2_r204]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930261174538048556402551331422207810306), (nat_lit 0)⟩], [m2_r205]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930261174538049808499840521177831709698), (nat_lit 0)⟩], [m2_r206]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930261174538371597503162288373173853442), (nat_lit 0)⟩], [m2_r207]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930261174621071371356856457576104795650), (nat_lit 0)⟩], [m2_r208]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930261195874913251756257942729356943106), (nat_lit 0)⟩], [m2_r209]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921930266658112276514402439627115158839298), (nat_lit 0)⟩], [m2_r210]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 23921931670453114635014471132514266246160642), (nat_lit 0)⟩], [m2_r211]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077121856278477738467397949854300443393), (nat_lit 0)⟩], [m2_r212]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077121856278477738486429097853901544194), (nat_lit 0)⟩], [m2_r213]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077121856278477743358402985751783349250), (nat_lit 0)⟩], [m2_r214]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077121856278478995455692175507407248642), (nat_lit 0)⟩], [m2_r215]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077121856278800784459013942702749392386), (nat_lit 0)⟩], [m2_r216]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077121856361500558312708111905680334594), (nat_lit 0)⟩], [m2_r217]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077121877615342438712109597058932482050), (nat_lit 0)⟩], [m2_r218]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6147936077127339852705701358291281444734378242), (nat_lit 0)⟩], [m2_r219]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1580019571820317063568778786121273112555213952001), (nat_lit 0)⟩], [m2_r220]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1580019571820317063568778786140304260554815052802), (nat_lit 0)⟩], [m2_r221]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1580019571820317063568778791012278148452696857858), (nat_lit 0)⟩], [m2_r222]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1580019571820317063568780043109567338208320757250), (nat_lit 0)⟩], [m2_r223]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1580019571820317063569101832112889105403662900994), (nat_lit 0)⟩], [m2_r224]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1580019571820317063651801605966583274606593843202), (nat_lit 0)⟩], [m2_r225]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1580019571820317084905643486365984759759845990658), (nat_lit 0)⟩], [m2_r226]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 406065029957821485337176148033167189926689985664257), (nat_lit 0)⟩], [m2_r227]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 406065029957821485337176148033186221074689586765058), (nat_lit 0)⟩], [m2_r228]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 406065029957821485337176148038058194962587468570114), (nat_lit 0)⟩], [m2_r229]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 406065029957821485337176149290155484152343092469506), (nat_lit 0)⟩], [m2_r230]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 406065029957821485337176471079158805919538434613250), (nat_lit 0)⟩], [m2_r231]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 406065029957821485337259170853012500088741365555458), (nat_lit 0)⟩], [m2_r232]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 104358712699160121731654270044523967811159326315714049), (nat_lit 0)⟩], [m2_r233]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 104358712699160121731654270044523986842307325916814850), (nat_lit 0)⟩], [m2_r234]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 104358712699160121731654270044528858816195223798619906), (nat_lit 0)⟩], [m2_r235]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 104358712699160121731654270045780956105384979422519298), (nat_lit 0)⟩], [m2_r236]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 104358712699160121731654270367569959427152174764663042), (nat_lit 0)⟩], [m2_r237]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 26820189163684151285035147401442659727467946863138510593), (nat_lit 0)⟩], [m2_r238]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 26820189163684151285035147401442659746499094862739611394), (nat_lit 0)⟩], [m2_r239]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 26820189163684151285035147401442664618472982760621416450), (nat_lit 0)⟩], [m2_r240]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 26820189163684151285035147401443916715762172516245315842), (nat_lit 0)⟩], [m2_r241]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6892788615066826880254032882170763549959262343826597222401), (nat_lit 0)⟩], [m2_r242]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6892788615066826880254032882170763549978293491826198323202), (nat_lit 0)⟩], [m2_r243]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 6892788615066826880254032882170763554850267379724080128258), (nat_lit 0)⟩], [m2_r244]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1771446674072174508225286450717886232339530422363435486157057), (nat_lit 0)⟩], [m2_r245]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 1771446674072174508225286450717886232339549453511435087257858), (nat_lit 0)⟩], [m2_r246]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 455261795236548848613898617834496761711259318547402919942363649), (nat_lit 0)⟩], [m2_r247]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 117002281375793054093771944783465667759793644866682550425187457793), (nat_lit 0)⟩], [m2_r248]⟩]
+
+noncomputable def m2_rest : List Group := [⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 1)⟩], [m2_r249]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 257)⟩], [m2_r250]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 66049)⟩], [m2_r251]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 16974593)⟩], [m2_r252]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 4362470401)⟩], [m2_r253]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 1121154893057)⟩], [m2_r254]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 288136807515649)⟩], [m2_r255]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 74051159531521793)⟩], [m2_r256]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 19031147999601100801)⟩], [m2_r257]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 4891005035897482905857)⟩], [m2_r258]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 1256988294225653106805249)⟩], [m2_r259]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 323045991615992848448948993)⟩], [m2_r260]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 83022819845310162051379891201)⟩], [m2_r261]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 21336864700244711647204632038657)⟩], [m2_r262]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 5483574227962890893331590433934849)⟩], [m2_r263]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 1409278576586462959586218741521256193)⟩], [m2_r264]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 362184594182720980613658216570962841601)⟩], [m2_r265]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 93081440704959292017710161658737450291457)⟩], [m2_r266]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 23921930261174538048551511546295524724904449)⟩], [m2_r267]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 6147936077121856278477738467397949854300443393)⟩], [m2_r268]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 1580019571820317063568778786121273112555213952001)⟩], [m2_r269]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 406065029957821485337176148033167189926689985664257)⟩], [m2_r270]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 104358712699160121731654270044523967811159326315714049)⟩], [m2_r271]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 26820189163684151285035147401442659727467946863138510593)⟩], [m2_r272]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 6892788615066826880254032882170763549959262343826597222401)⟩], [m2_r273]⟩,
+  ⟨(nat_lit 0), [⟨false, (nat_lit 0), (nat_lit 1771446674072174508225286450717886232339530422363435486157057)⟩], [m2_r274]⟩]
+
+end Distinct67.WPF.D
+end Src_Distinct67_WPF_Data_Rowsm2
+section Src_Distinct67_WPF_Data_Blocks
+namespace Distinct67.WPF.D
+noncomputable def blocks : List Block := [⟨(nat_lit 0), Kind.mom, (nat_lit 0), (nat_lit 249), (nat_lit 32), (nat_lit 1), (nat_lit 4), Y1M_groups, Y1M_rest⟩,
+  ⟨(nat_lit 1), Kind.mom, (nat_lit 0), (nat_lit 101), (nat_lit 32), (nat_lit 1), (nat_lit 4), m2_groups, m2_rest⟩,
+  ⟨(nat_lit 2), Kind.mom, (nat_lit 0), (nat_lit 101), (nat_lit 32), (nat_lit 1), (nat_lit 4), m2_groups, m2_rest⟩,
+  ⟨(nat_lit 0), Kind.mom, (nat_lit 0), (nat_lit 11), (nat_lit 32), (nat_lit 2), (nat_lit 1), GReY1_groups, GReY1_rest⟩,
+  ⟨(nat_lit 0), Kind.mom, (nat_lit 0), (nat_lit 7), (nat_lit 32), (nat_lit 2), (nat_lit 1), GImY1_groups, GImY1_rest⟩,
+  ⟨(nat_lit 1), Kind.loc, (nat_lit 2), (nat_lit 111), (nat_lit 32), (nat_lit 1), (nat_lit 1), loc2_groups, loc2_rest⟩,
+  ⟨(nat_lit 2), Kind.loc, (nat_lit 3), (nat_lit 111), (nat_lit 32), (nat_lit 1), (nat_lit 1), loc2_groups, loc2_rest⟩,
+  ⟨(nat_lit 2), Kind.loc, (nat_lit 3), (nat_lit 20), (nat_lit 32), (nat_lit 1), (nat_lit 1), W3_groups, W3_rest⟩,
+  ⟨(nat_lit 0), Kind.mom, (nat_lit 0), (nat_lit 33), (nat_lit 32), (nat_lit 2), (nat_lit 1), Ue1_groups, Ue1_rest⟩,
+  ⟨(nat_lit 1), Kind.mom, (nat_lit 0), (nat_lit 64), (nat_lit 32), (nat_lit 2), (nat_lit 1), Ue2_groups, Ue2_rest⟩,
+  ⟨(nat_lit 2), Kind.mom, (nat_lit 0), (nat_lit 64), (nat_lit 32), (nat_lit 2), (nat_lit 1), Ue2_groups, Ue2_rest⟩,
+  ⟨(nat_lit 0), Kind.mom, (nat_lit 0), (nat_lit 29), (nat_lit 32), (nat_lit 2), (nat_lit 1), Uo1_groups, Uo1_rest⟩,
+  ⟨(nat_lit 1), Kind.mom, (nat_lit 0), (nat_lit 55), (nat_lit 32), (nat_lit 2), (nat_lit 1), Uo2_groups, Uo2_rest⟩,
+  ⟨(nat_lit 2), Kind.mom, (nat_lit 0), (nat_lit 55), (nat_lit 32), (nat_lit 2), (nat_lit 1), Uo2_groups, Uo2_rest⟩,
+  ⟨(nat_lit 1), Kind.mom, (nat_lit 0), (nat_lit 6), (nat_lit 32), (nat_lit 1), (nat_lit 4), Z2_groups, Z2_rest⟩,
+  ⟨(nat_lit 2), Kind.mom, (nat_lit 0), (nat_lit 52), (nat_lit 32), (nat_lit 1), (nat_lit 4), Z3_groups, Z3_rest⟩]
+end Distinct67.WPF.D
+end Src_Distinct67_WPF_Data_Blocks
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

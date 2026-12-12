@@ -105,15 +105,14 @@ Those port edits are licensed under the Apache License, Version 2.0 (see
 
 ## 5. Kristian Muri Knausgård (@kristianmk) — `Submission/PublicKnausgard.lean`
 
-Adapted from the Apache-2.0 submission
-[`knausgard-rh-localised-simple-71338`](https://github.com/josusanmartin/riemann/tree/9761d1217224bb97841ad74b9dc44481e448d98b/submissions/knausgard-rh-localised-simple-71338)
-by Kristian Muri Knausgård. The port unpacks the original proof source and
-adapts imports and proof scripts to this package's Lean and Mathlib versions.
-This certificate proves that eventually at least `71338/100000` of the
-nontrivial zeros of `ζ` are simple and on the critical line (under RH,
-discharged by `Submission/GRH/Main.riemannHypothesis`); it is the source of
-the improved `Race.bound` constant `35669/50000` (= `71338/100000`, reduced) in `Submission.lean`
-(via `Submission/Improved/PublicWire.lean`).
+The localized method and Titan20 certificate data are by Kristian Muri
+Knausgård (`knausgard-rh-titan20-simple`, https://github.com/josusanmartin/riemann).
+The distinct-to-simple transfer follows his earlier Apache-2.0 submission
+[`knausgard-rh-localised-simple-71338`](https://github.com/josusanmartin/riemann/tree/9761d1217224bb97841ad74b9dc44481e448d98b/submissions/knausgard-rh-localised-simple-71338).
+The port unpacks the original proof and adapts imports and proof scripts.
+The degree 7–16 detector extension in Part69 improves the Titan20 distinct
+proportion from `0.857506646` to `343002679/400000000`. The resulting
+simple-zero target is `143002679/200000000` after the GRH discharge.
 
 ## 6. Lean 4 and Mathlib
 

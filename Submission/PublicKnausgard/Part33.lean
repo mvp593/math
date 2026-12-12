@@ -1,3137 +1,2710 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
--- Public proof by Kristian Muri Knausgård, adapted to this package. See NOTICE.
 import Submission.PublicKnausgard.Part32
-import Lean
-section Src_Distinct67_WPF_MomDSBlockA
-
-open MeasureTheory Set
-
+section Src_BHB_MainT2_DiagLead
+open MeasureTheory
+open scoped BigOperators ArithmeticFunction ArithmeticFunction.Moebius Nat Real
 noncomputable section
-
-namespace Distinct67.WPF.MD
-
-def kfun (κ : List ℚ) (s r : ℝ) : ℝ := if s + r ≤ 1 / 2 then pe κ (s + r) else 0
-
-theorem pe_affine (κ : List ℚ) (hκ : κ.length ≤ 2) (y : ℝ) :
-    pe κ y = ((peval κ 0 : ℚ) : ℝ) + ((peval κ 1 - peval κ 0 : ℚ) : ℝ) * y := by
-  match κ, hκ with
-  | [], _ => simp [peval]
-  | [a], _ => simp [peval, pe_cons]
-  | [a, b], _ => simp [peval, pe_cons]; ring
-
-theorem pe_simpI (κ : List ℚ) (E : ℕ) (s : ℝ) :
-    pe (simpI κ E) s = 1 / ((E : ℝ) + 1) * ((peval κ 0 : ℝ) + ((peval κ 1 - peval κ 0 : ℚ) : ℝ) * s) *
-      (1 / 2 - s) ^ (E + 1) + ((peval κ 1 - peval κ 0 : ℚ) : ℝ) / ((E : ℝ) + 2) * (1 / 2 - s) ^ (E + 2) := by
-  simp only [simpI, pe_padd, pe_pscale, pe_pmul, pe_ppow, pe_cons, pe_nil]
-  push_cast; ring
-
-theorem kfun_bdd (κ : List ℚ) : ∃ M, 0 ≤ M ∧ ∀ s r, 0 ≤ s → 0 ≤ r → |kfun κ s r| ≤ M := by
-  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1 / 2)).exists_bound_of_continuousOn
-    (pe_continuous κ).continuousOn
-  refine ⟨max M 0, le_max_right _ _, fun s r hs hr => ?_⟩
-  unfold kfun; split_ifs with h
-  · have := hM (s + r) ⟨by linarith, h⟩; rw [Real.norm_eq_abs] at this; exact this.trans (le_max_left _ _)
-  · simp
-
-theorem kfun_measurable (κ : List ℚ) (s : ℝ) : Measurable (kfun κ s) :=
-  Measurable.ite (measurableSet_le (by fun_prop) measurable_const) ((pe_continuous κ).measurable.comp (by fun_prop))
-    measurable_const
-
-theorem kfun_zero_of_gt (κ : List ℚ) {s r : ℝ} (h : 1 / 2 < s + r) : kfun κ s r = 0 := by
-  unfold kfun; rw [if_neg (not_le.mpr h)]
-
-theorem simpI_eq (κ : List ℚ) (hκ : κ.length ≤ 2) (E : ℕ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1 / 2) :
-    ∫ r in Ici 0, r ^ E * kfun κ s r = pe (simpI κ E) s := by
-  rw [setIntegral_Ici_eq_interval (R := 1 / 2 - s) (by linarith)
-    (fun t ht => by rw [kfun_zero_of_gt κ (by linarith), mul_zero])]
-  have e : ∫ r in (0:ℝ)..(1 / 2 - s), r ^ E * kfun κ s r =
-      ∫ r in (0:ℝ)..(1 / 2 - s), ((((peval κ 0 : ℚ) : ℝ) + ((peval κ 1 - peval κ 0 : ℚ) : ℝ) * s) * r ^ E +
-        ((peval κ 1 - peval κ 0 : ℚ) : ℝ) * r ^ (E + 1)) := by
-    refine intervalIntegral.integral_congr fun r hr => ?_
-    rw [uIcc_of_le (by linarith)] at hr
-    simp only [kfun, if_pos (show s + r ≤ 1 / 2 by linarith [hr.2]), pe_affine κ hκ]
-    ring
-  rw [e, intervalIntegral.integral_add, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    integral_pow, integral_pow, pe_simpI]
-  · generalize ((peval κ 0 : ℚ) : ℝ) = A
-    generalize ((peval κ 1 - peval κ 0 : ℚ) : ℝ) = B
-    push_cast
-    have h1 : ((E : ℝ) + 1) ≠ 0 := by positivity
-    have h2 : ((E : ℝ) + 1 + 1) ≠ 0 := by positivity
-    simp only [zero_pow (Nat.succ_ne_zero _), sub_zero]
-    field_simp
-    ring
-  · exact ((continuous_pow E).const_mul _).intervalIntegrable _ _
-  · exact ((continuous_pow (E + 1)).const_mul _).intervalIntegrable _ _
-
-def kphi (κ : List ℚ) (s : ℝ) (e : ℕ) (r : ℝ) : ℝ := if 0 ≤ r then r ^ e * kfun κ s r else 0
-
-theorem kphi_meas (κ : List ℚ) (s : ℝ) (e : ℕ) : Measurable (kphi κ s e) :=
-  Measurable.ite measurableSet_Ici ((measurable_id.pow_const e).mul (kfun_measurable κ s)) measurable_const
-
-theorem kphi_bdd (κ : List ℚ) {s : ℝ} (hs : 0 ≤ s) (e : ℕ) : ∃ C, ∀ y, |kphi κ s e y| ≤ C := by
-  obtain ⟨M, hM0, hM⟩ := kfun_bdd κ
-  refine ⟨M, fun y => ?_⟩
-  unfold kphi; split_ifs with hy
-  · by_cases h : s + y ≤ 1 / 2
-    · rw [abs_mul, abs_of_nonneg (pow_nonneg hy _)]
-      have : y ^ e ≤ 1 := pow_le_one₀ hy (by linarith)
-      calc y ^ e * |kfun κ s y| ≤ 1 * M := mul_le_mul this (hM s y hs hy) (abs_nonneg _) zero_le_one
-        _ = M := one_mul M
-    · rw [kfun_zero_of_gt κ (not_le.mp h)]; simp [hM0]
-  · simp [hM0]
-
-theorem kphi_supp (κ : List ℚ) {s : ℝ} (hs : 0 ≤ s) (e : ℕ) : ∀ y, 1 / 2 < y → kphi κ s e y = 0 := by
-  intro y hy
-  unfold kphi
-  rw [if_pos (by linarith), kfun_zero_of_gt κ (by linarith), mul_zero]
-
-theorem sum_Ici_nonneg {m : ℕ} {z : Fin m → ℝ} (hz : z ∈ Ici (0 : Fin m → ℝ)) : 0 ≤ ∑ i, z i :=
-  Finset.sum_nonneg fun i _ => (mem_Ici_iff z).mp hz i
-
-theorem dir_pow (κ : List ℚ) (d e : ℕ) {s : ℝ} (hs : 0 ≤ s) :
-    ∫ z in Ici (0 : Fin (d + 1) → ℝ), kfun κ s (∑ i, z i) * (∑ i, z i) ^ e =
-      1 / (d.factorial : ℝ) * ∫ r in Ici 0, r ^ (d + e) * kfun κ s r := by
-  have h := Raw.dirichlet_sum d (fun _ => 0) (kphi κ s e) (kphi_meas κ s e) (kphi_bdd κ hs e)
-    ⟨1 / 2, kphi_supp κ hs e⟩
-  simp only [pow_zero, Finset.prod_const_one, one_mul, Nat.factorial_zero, Nat.cast_one,
-    Finset.sum_const_zero, zero_add] at h
-  rw [setIntegral_congr_fun measurableSet_Ici (g := fun z => kphi κ s e (∑ i, z i)) (fun z hz => by
-    simp only [kphi, if_pos (sum_Ici_nonneg hz)]; ring), h,
-    setIntegral_congr_fun measurableSet_Ici (f := fun y => y ^ d * kphi κ s e y)
-      (g := fun r => r ^ (d + e) * kfun κ s r) (fun y hy => by
-        simp only [kphi, if_pos (show (0:ℝ) ≤ y from hy), pow_add]; ring)]
-  try ring
-
-theorem dir_sq (κ : List ℚ) (d : ℕ) (i : Fin (d + 1)) {s : ℝ} (hs : 0 ≤ s) :
-    ∫ z in Ici (0 : Fin (d + 1) → ℝ), kfun κ s (∑ j, z j) * z i ^ 2 =
-      2 / ((d + 2).factorial : ℝ) * ∫ r in Ici 0, r ^ (d + 2) * kfun κ s r := by
-  have h := Raw.dirichlet_sum d (Pi.single i 2) (kphi κ s 0) (kphi_meas κ s 0) (kphi_bdd κ hs 0)
-    ⟨1 / 2, kphi_supp κ hs 0⟩
-  have hp : ∀ z : Fin (d + 1) → ℝ, ∏ j, z j ^ (Pi.single i 2 : Fin (d + 1) → ℕ) j = z i ^ 2 := by
-    intro z
-    rw [Finset.prod_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, pow_zero]) (by simp)]
-    simp
-  have hf : ∏ j, (((Pi.single i 2 : Fin (d + 1) → ℕ) j).factorial : ℝ) = 2 := by
-    rw [Finset.prod_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj]; simp) (by simp)]
-    simp
-  have hs2 : ∑ j, (Pi.single i 2 : Fin (d + 1) → ℕ) j = 2 := by
-    rw [Finset.sum_eq_single i (fun j _ hj => Pi.single_eq_of_ne hj _) (by simp)]; simp
-  simp only [hp, hf, hs2] at h
-  rw [setIntegral_congr_fun measurableSet_Ici (g := fun z => z i ^ 2 * kphi κ s 0 (∑ j, z j)) (fun z hz => by
-    simp only [kphi, if_pos (sum_Ici_nonneg hz), pow_zero, one_mul]; ring), h,
-    setIntegral_congr_fun measurableSet_Ici (f := fun y => y ^ (2 + d) * kphi κ s 0 y)
-      (g := fun r => r ^ (d + 2) * kfun κ s r) (fun y hy => by
-        simp only [kphi, if_pos (show (0:ℝ) ≤ y from hy), pow_zero, one_mul]; rw [add_comm 2 d])]
-  rw [add_comm 2 d]
-
-theorem wS_zero {n : ℕ} (S : Finset (Fin n)) (x : Fin n → ℝ) : wS S 0 x = 1 := by simp [wS]
-
-theorem wS_one {n : ℕ} (S : Finset (Fin n)) (x : Fin n → ℝ) :
-    wS S 1 x = 1 / 2 - ∑ i ∈ Sᶜ, x i + (∑ i ∈ Sᶜ, x i) ^ 2 / 2 - ∑ i ∈ Sᶜ, x i ^ 2 := by simp [wS]
-
-theorem wS_two {n : ℕ} (S : Finset (Fin n)) (x : Fin n → ℝ) : wS S 2 x = ∑ i ∈ Sᶜ, x i := by simp [wS]
-
-def Psi (κ : List ℚ) (m w : ℕ) (s : ℝ) : ℝ :=
-  ∫ z in Ici (0 : Fin m → ℝ), kfun κ s (∑ i, z i) * wS (∅ : Finset (Fin m)) w z
-
-theorem intOn_kfun_mul {m : ℕ} (κ : List ℚ) {s : ℝ} (hs : 0 ≤ s) {g : (Fin m → ℝ) → ℝ} (hg : Measurable g)
-    {B : ℝ} (hB : ∀ z ∈ Ici (0 : Fin m → ℝ), ∑ i, z i ≤ 1 / 2 → |g z| ≤ B) :
-    IntegrableOn (fun z => kfun κ s (∑ i, z i) * g z) (Ici 0) := by
-  obtain ⟨M, hM0, hM⟩ := kfun_bdd κ
-  refine intOn_Ici_box (C := M * |B|) (R := 1 / 2) (((kfun_measurable κ s).comp (by fun_prop)).mul hg)
-    (fun z hz => ?_) (fun z hz hne i => ?_)
-  · by_cases h : s + ∑ i, z i ≤ 1 / 2
-    · rw [abs_mul]
-      exact mul_le_mul (hM s _ hs (sum_Ici_nonneg hz)) ((hB z hz (by linarith)).trans (le_abs_self B))
-        (abs_nonneg _) hM0
-    · rw [kfun_zero_of_gt κ (not_le.mp h)]; simp; positivity
-  · have h : s + ∑ i, z i ≤ 1 / 2 := by
-      by_contra h; exact hne (by rw [kfun_zero_of_gt κ (not_le.mp h), zero_mul])
-    have h0 := (mem_Ici_iff z).mp hz
-    have : z i ≤ ∑ j, z j := Finset.single_le_sum (fun j _ => h0 j) (Finset.mem_univ i)
-    linarith
-
-theorem Psi_eq (κ : List ℚ) (hκ : κ.length ≤ 2) (m w : ℕ) (hw : w < 3) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1 / 2) :
-    Psi κ m w s = pe (simpPsi κ m w) s := by
-  cases m with
-  | zero =>
-    rw [Psi, setIntegral_Ici_fin0]
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero, kfun, if_pos hs1]
-    rw [show (∅ : Finset (Fin 0)) = Finset.univ from Subsingleton.elim _ _, wS_univ w hw]
-    show _ = pe (pscale (w0 w) κ) s
-    rw [pe_pscale]; ring
-  | succ d =>
-    have hZ : ∀ z : Fin (d + 1) → ℝ, ∑ i ∈ (∅ : Finset (Fin (d + 1)))ᶜ, z i = ∑ i, z i := by
-      intro z; rw [Finset.compl_empty]
-    have hQ : ∀ z : Fin (d + 1) → ℝ, ∑ i ∈ (∅ : Finset (Fin (d + 1)))ᶜ, z i ^ 2 = ∑ i, z i ^ 2 := by
-      intro z; rw [Finset.compl_empty]
-    have hI : ∀ e, ∫ z in Ici (0 : Fin (d + 1) → ℝ), kfun κ s (∑ i, z i) * (∑ i, z i) ^ e =
-        1 / (d.factorial : ℝ) * pe (simpI κ (d + e)) s := fun e => by rw [dir_pow κ d e hs0, simpI_eq κ hκ _ hs0 hs1]
-    have hInt : ∀ e, IntegrableOn (fun z : Fin (d + 1) → ℝ => kfun κ s (∑ i, z i) * (∑ i, z i) ^ e) (Ici 0) :=
-      fun e => intOn_kfun_mul κ hs0 (by fun_prop) (B := 1) fun z hz h => by
-        rw [abs_of_nonneg (pow_nonneg (sum_Ici_nonneg hz) _)]
-        exact pow_le_one₀ (sum_Ici_nonneg hz) (by linarith)
-    have hIntQ : ∀ i : Fin (d + 1), IntegrableOn (fun z : Fin (d + 1) → ℝ => kfun κ s (∑ j, z j) * z i ^ 2) (Ici 0) :=
-      fun i => intOn_kfun_mul κ hs0 (by fun_prop) (B := 1) fun z hz h => by
-        have h0 := (mem_Ici_iff z).mp hz
-        have : z i ≤ ∑ j, z j := Finset.single_le_sum (fun j _ => h0 j) (Finset.mem_univ i)
-        rw [abs_of_nonneg (sq_nonneg _)]; nlinarith [h0 i]
-    have hc : ((((Nat.factorial d : ℕ) : ℚ))⁻¹ : ℚ) = 1 / (d.factorial : ℚ) := by ring
-    interval_cases w
-    ·
-      rw [Psi]
-      simp only [wS_zero, mul_one]
-      have := hI 0; simp only [pow_zero, mul_one, add_zero] at this
-      rw [this]
-      show _ = pe (pscale (1 / ((Nat.factorial d : ℕ) : ℚ)) (simpI κ d)) s
-      rw [pe_pscale]; push_cast; ring
-    ·
-      rw [Psi]
-      have e : (fun z : Fin (d + 1) → ℝ => kfun κ s (∑ i, z i) * wS (∅ : Finset (Fin (d + 1))) 1 z) =
-          fun z => (1 / 2 * (kfun κ s (∑ i, z i) * (∑ i, z i) ^ 0) - kfun κ s (∑ i, z i) * (∑ i, z i) ^ 1 +
-            1 / 2 * (kfun κ s (∑ i, z i) * (∑ i, z i) ^ 2)) - ∑ i, kfun κ s (∑ j, z j) * z i ^ 2 := by
-        funext z
-        rw [wS_one, hZ, hQ, ← Finset.mul_sum]
-        ring
-      rw [e, integral_sub, integral_add, integral_sub, integral_const_mul, integral_const_mul,
-        integral_finsetSum _ (fun i _ => hIntQ i), hI 0, hI 1, hI 2]
-      · simp only [dir_sq κ d _ hs0, simpI_eq κ hκ _ hs0 hs1, Finset.sum_const, Finset.card_univ,
-          Fintype.card_fin, nsmul_eq_mul]
-        show _ = pe (padd (pscale (1 / ((Nat.factorial d : ℕ) : ℚ)) (padd (padd (pscale (1 / 2) (simpI κ d))
-          (pscale (-1) (simpI κ (d + 1)))) (pscale (1 / 2) (simpI κ (d + 2)))))
-          (pscale (-(2 * ((d : ℚ) + 1)) / ((Nat.factorial (d + 2) : ℕ) : ℚ)) (simpI κ (d + 2)))) s
-        simp only [pe_padd, pe_pscale, add_zero]
-        push_cast; ring
-      · exact (hInt 0).const_mul _
-      · exact hInt 1
-      · exact ((hInt 0).const_mul _).sub (hInt 1)
-      · exact (hInt 2).const_mul _
-      · exact (((hInt 0).const_mul _).sub (hInt 1)).add ((hInt 2).const_mul _)
-      · exact integrable_finsetSum _ fun i _ => hIntQ i
-    ·
-      rw [Psi]
-      simp only [wS_two, hZ]
-      have := hI 1; simp only [pow_one] at this
-      rw [this]
-      show _ = pe (pscale (1 / ((Nat.factorial d : ℕ) : ℚ)) (simpI κ (d + 1))) s
-      rw [pe_pscale]; push_cast; ring
-
-theorem Psi_zero_of_gt (κ : List ℚ) (m w : ℕ) {s : ℝ} (hs : 1 / 2 < s) : Psi κ m w s = 0 := by
-  rw [Psi]
-  refine integral_eq_zero_of_ae ((ae_restrict_iff' measurableSet_Ici).mpr (Filter.Eventually.of_forall fun z hz => ?_))
-  show kfun κ s (∑ i, z i) * wS ∅ w z = 0
-  rw [kfun_zero_of_gt κ (by linarith [sum_Ici_nonneg hz]), zero_mul]
-
-end Distinct67.WPF.MD
-end
-end Src_Distinct67_WPF_MomDSBlockA
-
-section Src_Distinct67_WPF_MomDSBlockA2
-
-open MeasureTheory Set
-
-noncomputable section
-
-namespace Distinct67.WPF.MD
-
-def simF (κ : List ℚ) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  if (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1 / 2 then pe κ (∑ i, x i) else 0
-
-theorem simF_perm (κ : List ℚ) {n : ℕ} (π : Equiv.Perm (Fin n)) (u : Fin n → ℝ) :
-    simF κ (fun i => u (π i)) = simF κ u := by
-  have h1 : ∑ i, u (π i) = ∑ i, u i := Equiv.sum_comp π u
-  have h2 : (∀ i, 0 ≤ u (π i)) ↔ ∀ i, 0 ≤ u i :=
-    ⟨fun h i => by simpa using h (π.symm i), fun h i => h (π i)⟩
-  simp only [simF, h1, h2]
-
-theorem simF_measurable (κ : List ℚ) (n : ℕ) : Measurable (simF κ (n := n)) := by
-  have hs : MeasurableSet {x : Fin n → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1 / 2} := by
-    have : {x : Fin n → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1 / 2} =
-        (⋂ i, {x : Fin n → ℝ | 0 ≤ x i}) ∩ {x | ∑ i, x i ≤ 1 / 2} := by
-      ext x; simp
-    rw [this]
-    exact (MeasurableSet.iInter fun i => measurableSet_le measurable_const (measurable_pi_apply i)).inter
-      (measurableSet_le (by fun_prop) measurable_const)
-  exact Measurable.ite hs ((pe_continuous κ).measurable.comp (by fun_prop)) measurable_const
-
-theorem sum_perm_set {n : ℕ} {S T : Finset (Fin n)} {π : Equiv.Perm (Fin n)} (hπ : ∀ i, π i ∈ T ↔ i ∈ S)
-    (g : Fin n → ℝ) : ∑ i ∈ T, g (π.symm i) = ∑ j ∈ S, g j :=
-  Finset.sum_equiv π.symm (fun i => by rw [← hπ (π.symm i)]; simp) (fun _ _ => rfl)
-
-theorem sum_perm_compl {n : ℕ} {S T : Finset (Fin n)} {π : Equiv.Perm (Fin n)} (hπ : ∀ i, π i ∈ T ↔ i ∈ S)
-    (g : Fin n → ℝ) : ∑ i ∈ Tᶜ, g (π.symm i) = ∑ j ∈ Sᶜ, g j :=
-  Finset.sum_equiv π.symm (fun i => by simp only [Finset.mem_compl]; rw [← hπ (π.symm i)]; simp)
-    (fun _ _ => rfl)
-
-theorem lam_congr_card {n : ℕ} (F : (Fin n → ℝ) → ℝ)
-    (hF : ∀ (π : Equiv.Perm (Fin n)) (u : Fin n → ℝ), F (fun i => u (π i)) = F u) (S T : Finset (Fin n))
-    (h : S.card = T.card) (w : ℕ) (φ : ℝ → ℝ) : Lam F S w φ = Lam F T w φ := by
-  obtain ⟨π, hπ⟩ := exists_perm_of_card_eq S T h
-  unfold Lam
-  rw [← setIntegral_Ici_perm (fun x => F x * wS T w x * φ (∑ i ∈ T, x i)) π.symm]
-  congr 1; funext u
-  simp only
-  rw [hF, sum_perm_set hπ u]
-  congr 2
-  unfold wS
-  rw [sum_perm_compl hπ u, sum_perm_compl hπ (fun i => u i ^ 2)]
-
-def Tk (k m : ℕ) : Finset (Fin (k + m)) := Finset.univ.filter fun i => (i : ℕ) < k
-
-theorem sum_Tk (k m : ℕ) (g : Fin (k + m) → ℝ) : ∑ i ∈ Tk k m, g i = ∑ j : Fin k, g (Fin.castAdd m j) := by
-  rw [Tk, Finset.sum_filter, Fin.sum_univ_add]
-  simp
-
-theorem sum_Tk_compl (k m : ℕ) (g : Fin (k + m) → ℝ) :
-    ∑ i ∈ (Tk k m)ᶜ, g i = ∑ j : Fin m, g (Fin.natAdd k j) := by
-  rw [Tk, Finset.compl_filter, Finset.sum_filter, Fin.sum_univ_add]
-  simp
-
-theorem card_Tk (k m : ℕ) : (Tk k m).card = k := by
-  have := sum_Tk k m (fun _ => 1)
-  simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Fintype.card_fin] at this
-  exact_mod_cast this
-
-theorem sum_append {k m : ℕ} (y : Fin k → ℝ) (z : Fin m → ℝ) : ∑ i, Fin.append y z i = ∑ i, y i + ∑ j, z j := by
-  rw [Fin.sum_univ_add]; simp
-
-theorem lam_Tk (κ : List ℚ) (hκ : κ.length ≤ 2) (k m w : ℕ) (hw : w < 3) (φ : ℝ → ℝ) (hφ : Adm φ) :
-    Lam (simF κ) (Tk k m) w φ = bval (bdata (LD.A (k + m) κ) k w) φ := by
-  obtain ⟨Cφ, hCφ⟩ := hφ.bdd
-  obtain ⟨Mκ, hMκ⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1 / 2)).exists_bound_of_continuousOn
-    (pe_continuous κ).continuousOn
-
-  have hInt : IntegrableOn (fun x => simF κ x * wS (Tk k m) w x * φ (∑ i ∈ Tk k m, x i)) (Ici 0) := by
-    refine intOn_Ici_box (C := |Mκ| * 4 * |Cφ|) (R := 1 / 2)
-      (((simF_measurable κ _).mul (wS_measurable _ w)).mul (hφ.meas.comp (by fun_prop))) (fun x hx => ?_)
-      (fun x hx hne i => ?_)
-    · by_cases h : (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1 / 2
-      · rw [simF, if_pos h, abs_mul, abs_mul]
-        have h1 := hMκ (∑ i, x i) ⟨sum_Ici_nonneg hx, h.2⟩; rw [Real.norm_eq_abs] at h1
-        have h2 := wS_abs_le (Tk k m) w hx (by linarith [h.2])
-        have h3 := hCφ _ (sum_nonneg_of_Ici hx (Tk k m))
-        have := mul_le_mul (mul_le_mul (h1.trans (le_abs_self _)) h2 (abs_nonneg _) (abs_nonneg _))
-          (h3.trans (le_abs_self _)) (abs_nonneg _) (by positivity)
-        exact this
-      · rw [simF, if_neg h]; simp; positivity
-    · have h : (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1 / 2 := by
-        by_contra h; exact hne (by rw [simF, if_neg h]; ring)
-      have : x i ≤ ∑ j, x j := Finset.single_le_sum (fun j _ => h.1 j) (Finset.mem_univ i)
-      linarith [h.2]
-  rw [Lam, setIntegral_Ici_append _ hInt]
-
-  have hin : ∀ y ∈ Ici (0 : Fin k → ℝ), ∫ z in Ici (0 : Fin m → ℝ),
-      simF κ (Fin.append y z) * wS (Tk k m) w (Fin.append y z) * φ (∑ i ∈ Tk k m, Fin.append y z i) =
-      φ (∑ i, y i) * Psi κ m w (∑ i, y i) := by
-    intro y hy
-    rw [Psi, ← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ici fun z hz => ?_
-    have hyz := (append_mem_Ici y z).mpr ⟨hy, hz⟩
-    have hpos : ∀ i, 0 ≤ Fin.append y z i := (mem_Ici_iff _).mp hyz
-    show simF κ (Fin.append y z) * wS (Tk k m) w (Fin.append y z) * φ (∑ i ∈ Tk k m, Fin.append y z i) = φ (∑ i, y i) * (kfun κ (∑ i, y i) (∑ i, z i) * wS ∅ w z)
-    rw [sum_Tk, show (fun j => Fin.append y z (Fin.castAdd m j)) = y from funext fun j => Fin.append_left y z j]
-    have hw' : wS (Tk k m) w (Fin.append y z) = wS (∅ : Finset (Fin m)) w z := by
-      unfold wS
-      rw [sum_Tk_compl, sum_Tk_compl k m (fun i => Fin.append y z i ^ 2), Finset.compl_empty]
-      simp [Fin.append_right]
-    have hF : simF κ (Fin.append y z) = kfun κ (∑ i, y i) (∑ i, z i) := by
-      unfold simF kfun
-      rw [sum_append]
-      by_cases h : ∑ i, y i + ∑ i, z i ≤ 1 / 2
-      · rw [if_pos ⟨hpos, h⟩, if_pos h]
-      · rw [if_neg (fun h' => h h'.2), if_neg h]
-    rw [hw', hF]; ring
-  rw [setIntegral_congr_fun measurableSet_Ici hin]
-
-  have hPsi : ∀ s, 0 ≤ s → Psi κ m w s = if s ≤ 1 / 2 then pe (simpPsi κ m w) s else 0 := by
-    intro s hs
-    split_ifs with h
-    · exact Psi_eq κ hκ m w hw hs h
-    · exact Psi_zero_of_gt κ m w (not_le.mp h)
-  cases k with
-  | zero =>
-    rw [setIntegral_Ici_fin0]
-    simp only [Finset.univ_eq_empty, Finset.sum_empty]
-    rw [hPsi 0 le_rfl, if_pos (by norm_num)]
-    show _ = ((peval (simpPsi κ (0 + m) w) 0 : ℚ) : ℝ) * φ 0
-    rw [Nat.zero_add, peval_cast]; push_cast; ring
-  | succ k' =>
-    obtain ⟨Mp, hMp⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1 / 2)).exists_bound_of_continuousOn
-      (pe_continuous (simpPsi κ m w)).continuousOn
-    set G : ℝ → ℝ := fun s => if 0 ≤ s then φ s * (if s ≤ 1 / 2 then pe (simpPsi κ m w) s else 0) else 0 with hG
-    have hGm : Measurable G :=
-      Measurable.ite measurableSet_Ici (hφ.meas.mul (Measurable.ite measurableSet_Iic
-        (pe_continuous _).measurable measurable_const)) measurable_const
-    have hGb : ∃ C, ∀ y, |G y| ≤ C := by
-      refine ⟨|Cφ| * |Mp|, fun y => ?_⟩
-      simp only [hG]
-      split_ifs with h1 h2
-      · rw [abs_mul]
-        have := hMp y ⟨h1, h2⟩; rw [Real.norm_eq_abs] at this
-        exact mul_le_mul ((hCφ y h1).trans (le_abs_self _)) (this.trans (le_abs_self _)) (abs_nonneg _)
-          (abs_nonneg _)
-      · simp; positivity
-      · simp; positivity
-    have hGs : ∃ R, ∀ y, R < y → G y = 0 := ⟨1 / 2, fun y hy => by
-      simp only [hG]; rw [if_pos (by linarith), if_neg (not_le.mpr hy), mul_zero]⟩
-    have hD := Raw.dirichlet_sum k' (fun _ => 0) G hGm hGb hGs
-    simp only [pow_zero, Finset.prod_const_one, one_mul, Nat.factorial_zero, Nat.cast_one,
-      Finset.sum_const_zero, zero_add] at hD
-    rw [setIntegral_congr_fun measurableSet_Ici (g := fun y => G (∑ i, y i)) (fun y hy => by
-      simp only [hG, if_pos (sum_Ici_nonneg hy)]; rw [hPsi _ (sum_Ici_nonneg hy)]), hD]
-    show _ = ((1 : ℚ) : ℝ) * ∫ t in Ici 0, pf [(1 / 2, pmul (pmono k' (1 / ((Nat.factorial k' : ℕ) : ℚ)))
-      (simpPsi κ (k' + 1 + m - (k' + 1)) w))] t * φ t
-    rw [show k' + 1 + m - (k' + 1) = m by omega, Rat.cast_one, one_mul, ← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ici fun s hs => ?_
-    have hs0 : (0:ℝ) ≤ s := hs
-    simp only [hG, if_pos hs0, pf_cons, pf_nil, add_zero, pc]
-    by_cases h : s ≤ 1 / 2
-    · rw [if_pos h, if_pos ⟨hs0, by push_cast; linarith⟩, pe_pmul, pe_pmono]
-      push_cast; ring
-    · rw [if_neg h, if_neg (fun h' => h (by push_cast at h'; linarith [h'.2])), hφ.supp s (not_le.mp h)]
-      ring
-
-theorem blockOK_A (κ : List ℚ) (hκ : κ.length ≤ 2) (n : ℕ) : BlockOK (LD.A n κ) (simF κ (n := n)) := by
-  refine ⟨fun S w hw φ hφ => ?_, fun k w s ρ h => ?_⟩
-  · have hk : S.card ≤ n := by simpa using Finset.card_le_univ S
-    obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hk
-
-    set k := S.card with hkdef
-    have key : ∀ (n' : ℕ) (hn : n' = k + m) (S' : Finset (Fin n')), S'.card = k →
-        Lam (simF κ) S' w φ = bval (bdata (LD.A n' κ) k w) φ := by
-      intro n' hn S' hS'
-      subst hn
-      rw [lam_congr_card (simF κ) (simF_perm κ) S' (Tk k m) (by rw [hS', card_Tk]), lam_Tk κ hκ k m w hw φ hφ]
-    exact key n hm S rfl
-  · cases k with
-    | zero => simp [bdata] at h
-    | succ k =>
-      simp only [bdata, BD.r.injEq] at h
-      rw [← h.2]
-      intro x hx
-      rw [List.mem_singleton] at hx
-      rw [hx]; norm_num
-
-end Distinct67.WPF.MD
-end
-end Src_Distinct67_WPF_MomDSBlockA2
-
-section Src_Distinct67_WPF_MomDSSym
-
-open MeasureTheory Set
-
-noncomputable section
-
-namespace Distinct67.WPF.MD
-
-open Raw
-
-theorem single_mul_f (n1 n2 : ℕ) (F1 : (Fin n1 → ℝ) → ℝ) (F2 : (Fin n2 → ℝ) → ℝ) (r : ℕ) (u : Fin r → ℝ) :
-    (Kern.single n1 F1 * Kern.single n2 F2).f r u =
-      ∑ S : Finset (Fin r), (if h : S.card = n1 then F1 (fun i => u (S.orderEmbOfFin rfl (Fin.cast h.symm i)))
-        else 0) * (if h : Sᶜ.card = n2 then F2 (fun i => u (Sᶜ.orderEmbOfFin rfl (Fin.cast h.symm i))) else 0) := by
-  rw [Kern.mul_f]; rfl
-
-theorem conc_single_mul (n1 n2 : ℕ) (F1 : (Fin n1 → ℝ) → ℝ) (F2 : (Fin n2 → ℝ) → ℝ) :
-    Conc (Kern.single n1 F1 * Kern.single n2 F2) (n1 + n2) := by
-  intro r hr u
-  rw [single_mul_f]
-  refine Finset.sum_eq_zero fun S _ => ?_
-  by_cases h1 : S.card = n1
-  · by_cases h2 : Sᶜ.card = n2
-    · exfalso
-      have := Finset.card_add_card_compl S
-      rw [Fintype.card_fin] at this
-      omega
-    · rw [dif_neg h2, mul_zero]
-  · rw [dif_neg h1, zero_mul]
-
-theorem Dd_perm (P : Polynomial ℝ) (θ : ℝ) {r : ℕ} (π : Equiv.Perm (Fin r)) (u : Fin r → ℝ) :
-    Dd P θ r (fun i => u (π i)) = Dd P θ r u := by
-  unfold Dd
-  refine Fintype.sum_equiv (Equiv.finsetCongr π) _ _ fun S => ?_
-  rw [Equiv.finsetCongr_apply]
-  have hc : (S.map π.toEmbedding)ᶜ = Sᶜ.map π.toEmbedding := by
-    ext j
-    simp only [Finset.mem_compl, Finset.mem_map_equiv]
-  rw [hc, Finset.card_map, Finset.sum_map, Finset.sum_map, Finset.sum_map]
-  rfl
-
-def permS {n1 n2 : ℕ} (S : Finset (Fin (n1 + n2))) (h1 : S.card = n1) (h2 : Sᶜ.card = n2) :
-    Equiv.Perm (Fin (n1 + n2)) :=
-  Equiv.ofBijective (fun i => Fin.addCases (fun a => S.orderEmbOfFin rfl (Fin.cast h1.symm a))
-      (fun b => Sᶜ.orderEmbOfFin rfl (Fin.cast h2.symm b)) i)
-    (Finite.injective_iff_bijective.mp (by
-      intro i j hij
-      induction i using Fin.addCases with
-      | left a =>
-        induction j using Fin.addCases with
-        | left b =>
-          simp only [Fin.addCases_left] at hij
-          have := (S.orderEmbOfFin rfl).injective hij
-          simp only [Fin.cast_inj] at this; rw [this]
-        | right b =>
-          simp only [Fin.addCases_left, Fin.addCases_right] at hij
-          have h1' := Finset.orderEmbOfFin_mem S rfl (Fin.cast h1.symm a)
-          have h2' := Finset.orderEmbOfFin_mem Sᶜ rfl (Fin.cast h2.symm b)
-          rw [hij] at h1'
-          exact absurd h1' (Finset.mem_compl.mp h2')
-      | right a =>
-        induction j using Fin.addCases with
-        | left b =>
-          simp only [Fin.addCases_left, Fin.addCases_right] at hij
-          have h1' := Finset.orderEmbOfFin_mem S rfl (Fin.cast h1.symm b)
-          have h2' := Finset.orderEmbOfFin_mem Sᶜ rfl (Fin.cast h2.symm a)
-          rw [← hij] at h1'
-          exact absurd h1' (Finset.mem_compl.mp h2')
-        | right b =>
-          simp only [Fin.addCases_right] at hij
-          have := (Sᶜ.orderEmbOfFin rfl).injective hij
-          simp only [Fin.cast_inj] at this; rw [this]))
-
-theorem permS_left {n1 n2 : ℕ} (S : Finset (Fin (n1 + n2))) (h1 : S.card = n1) (h2 : Sᶜ.card = n2) (a : Fin n1) :
-    permS S h1 h2 (Fin.castAdd n2 a) = S.orderEmbOfFin rfl (Fin.cast h1.symm a) := by
-  simp [permS]
-
-theorem permS_right {n1 n2 : ℕ} (S : Finset (Fin (n1 + n2))) (h1 : S.card = n1) (h2 : Sᶜ.card = n2) (b : Fin n2) :
-    permS S h1 h2 (Fin.natAdd n1 b) = Sᶜ.orderEmbOfFin rfl (Fin.cast h2.symm b) := by
-  simp [permS]
-
-def gF {n1 n2 : ℕ} (F1 : (Fin n1 → ℝ) → ℝ) (F2 : (Fin n2 → ℝ) → ℝ) (u : Fin (n1 + n2) → ℝ) : ℝ :=
-  F1 (fun i => u (Fin.castAdd n2 i)) * F2 (fun j => u (Fin.natAdd n1 j))
-
-theorem intOn_mul_Dd {P : Polynomial ℝ} (hP0 : P.eval 0 = 0) {θ : ℝ} (hθ : 0 < θ) {r : ℕ}
-    {H : (Fin r → ℝ) → ℝ} (hH : Measurable H) {C R : ℝ} (hC : ∀ u, |H u| ≤ C)
-    (hR : ∀ u, H u ≠ 0 → ∀ i, 0 ≤ u i ∧ u i ≤ R) :
-    IntegrableOn (fun u => H u * Dd P θ r u) (Ici 0) := by
-  have hD := Dd_continuousOn hP0 hθ r
-  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : Fin r → ℝ)) (b := fun _ => R)).exists_bound_of_continuousOn
-    (hD.mono Icc_subset_Ici_self)
-  refine integrableOn_Ici_of_bdd (C := C * M) (R := R)
-    (hH.aestronglyMeasurable.mul (hD.aestronglyMeasurable measurableSet_Ici)) (fun x hx => ?_)
-    (fun x hx => hR x (left_ne_zero_of_mul hx))
-  have hxB : x ∈ Icc (0 : Fin r → ℝ) (fun _ => R) := ⟨fun i => (hx i).1, fun i => (hx i).2⟩
-  have h1 := hM x hxB
-  rw [Real.norm_eq_abs] at h1
-  rw [abs_mul]
-  exact mul_le_mul (hC x) h1 (abs_nonneg _) ((abs_nonneg _).trans (hC x))
-
-theorem delta_single_mul {P : Polynomial ℝ} (hP0 : P.eval 0 = 0) {θ : ℝ} (hθ : 0 < θ) (n1 n2 : ℕ)
-    (F1 : (Fin n1 → ℝ) → ℝ) (F2 : (Fin n2 → ℝ) → ℝ) (hm1 : Measurable F1) (hm2 : Measurable F2)
-    {C1 C2 R : ℝ} (hC1 : ∀ x, |F1 x| ≤ C1) (hC2 : ∀ x, |F2 x| ≤ C2)
-    (hR1 : ∀ x, F1 x ≠ 0 → ∀ i, 0 ≤ x i ∧ x i ≤ R) (hR2 : ∀ x, F2 x ≠ 0 → ∀ i, 0 ≤ x i ∧ x i ≤ R) :
-    Delta P θ 1 (Kern.single n1 F1 * Kern.single n2 F2) =
-      ((n1.factorial : ℝ) * n2.factorial)⁻¹ * ∫ u in Ici (0 : Fin (n1 + n2) → ℝ), gF F1 F2 u * Dd P θ (n1 + n2) u := by
-  rw [Delta_conc (conc_single_mul n1 n2 F1 F2)]
-  simp_rw [single_mul_f, Finset.sum_mul]
-
-  have hterm : ∀ S : Finset (Fin (n1 + n2)), ∫ u in Ici (0 : Fin (n1 + n2) → ℝ),
-      (if h : S.card = n1 then F1 (fun i => u (S.orderEmbOfFin rfl (Fin.cast h.symm i))) else 0) *
-        (if h : Sᶜ.card = n2 then F2 (fun i => u (Sᶜ.orderEmbOfFin rfl (Fin.cast h.symm i))) else 0) *
-          Dd P θ (n1 + n2) u =
-      if S.card = n1 then ∫ u in Ici (0 : Fin (n1 + n2) → ℝ), gF F1 F2 u * Dd P θ (n1 + n2) u else 0 := by
-    intro S
-    by_cases h1 : S.card = n1
-    · have h2 : Sᶜ.card = n2 := by
-        have := Finset.card_add_card_compl S; rw [Fintype.card_fin] at this; omega
-      rw [if_pos h1, ← setIntegral_Ici_perm (fun u => gF F1 F2 u * Dd P θ (n1 + n2) u) (permS S h1 h2)]
-      refine setIntegral_congr_fun measurableSet_Ici fun u _ => ?_
-      simp only [gF, dif_pos h1, dif_pos h2, permS_left, permS_right, Dd_perm]
-    · rw [if_neg h1]
-      simp [dif_neg h1]
-  have hint : ∀ S : Finset (Fin (n1 + n2)), IntegrableOn (fun u : Fin (n1 + n2) → ℝ =>
-      (if h : S.card = n1 then F1 (fun i => u (S.orderEmbOfFin rfl (Fin.cast h.symm i))) else 0) *
-        (if h : Sᶜ.card = n2 then F2 (fun i => u (Sᶜ.orderEmbOfFin rfl (Fin.cast h.symm i))) else 0) *
-          Dd P θ (n1 + n2) u) (Ici 0) := by
-    intro S
-    by_cases h1 : S.card = n1
-    · by_cases h2 : Sᶜ.card = n2
-      · simp only [dif_pos h1, dif_pos h2]
-        refine intOn_mul_Dd hP0 hθ ((hm1.comp (Measurable.of_eval fun i => measurable_pi_apply _)).mul
-          (hm2.comp (Measurable.of_eval fun i => measurable_pi_apply _))) (C := C1 * C2) (R := R)
-          (fun u => by rw [abs_mul]; exact mul_le_mul (hC1 _) (hC2 _) (abs_nonneg _) (le_trans (abs_nonneg _) (hC1 0)))
-          (fun u hu i => ?_)
-        have hA := hR1 _ (left_ne_zero_of_mul hu)
-        have hB := hR2 _ (right_ne_zero_of_mul hu)
-        by_cases hi : i ∈ S
-        · obtain ⟨a, ha⟩ : ∃ a, S.orderEmbOfFin rfl a = i := by
-            have : i ∈ Set.range (S.orderEmbOfFin rfl) := by rw [Finset.range_orderEmbOfFin]; exact hi
-            exact this
-          have := hA (Fin.cast h1 a); simp only [Fin.cast_cast, Fin.cast_eq_self] at this; rwa [ha] at this
-        · obtain ⟨b, hb⟩ : ∃ b, Sᶜ.orderEmbOfFin rfl b = i := by
-            have : i ∈ Set.range (Sᶜ.orderEmbOfFin rfl) := by
-              rw [Finset.range_orderEmbOfFin]; exact Finset.mem_compl.mpr hi
-            exact this
-          have := hB (Fin.cast h2 b); simp only [Fin.cast_cast, Fin.cast_eq_self] at this; rwa [hb] at this
-      · simp only [dif_neg h2, mul_zero, zero_mul]; exact integrableOn_zero
-    · simp only [dif_neg h1, zero_mul]; exact integrableOn_zero
-  rw [integral_finsetSum _ fun S _ => hint S, Finset.sum_congr rfl fun S _ => hterm S, Finset.sum_ite,
-    Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
-  have hcount : ((Finset.univ : Finset (Finset (Fin (n1 + n2)))).filter fun S => S.card = n1).card =
-      (n1 + n2).choose n1 := by
-    rw [← Finset.powerset_univ, ← Finset.powersetCard_eq_filter, Finset.card_powersetCard, Finset.card_univ,
-      Fintype.card_fin]
-  rw [hcount, ← mul_assoc, Nat.choose_symm_add]
-  congr 1
-  have h := Nat.add_choose_mul_factorial_mul_factorial n1 n2
-  have hf1 : (n1.factorial : ℝ) ≠ 0 := by positivity
-  have hf2 : (n2.factorial : ℝ) ≠ 0 := by positivity
-  have hf : ((n1 + n2).factorial : ℝ) ≠ 0 := by positivity
-  have hc : (((n1 + n2).choose n2 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos (Nat.le_add_left _ _)).ne'
-  rw [← h]; push_cast
+namespace BHB.M2
+open BHB.MT
+def Dsum (θ T : ℝ) (i j : ℕ) : ℝ :=
+  ∑ k₁ ∈ Krange θ T, ∑ k₂ ∈ Krange θ T,
+    bcoef θ T k₁ * bcoef θ T k₂ * ((Nat.gcd k₁ k₂ : ℝ) / ((k₁ : ℝ) * k₂))
+      * Real.log (qOf k₁ k₂) ^ i * Real.log (aOf k₁ k₂) ^ j
+def kap (i j : ℕ) : ℝ :=
+  if i = 0 ∧ j = 0 then 13 / 12
+  else if (i = 1 ∧ j = 0) ∨ (i = 0 ∧ j = 1) then -1 / 2
+  else if i = 1 ∧ j = 1 then 17 / 40
+  else 0
+namespace DL
+theorem ly_pos {θ T : ℝ} (hθ : 0 < θ) (hT : 1 < T) : 0 < Real.log (ymol θ T) := by
+  rw [BHB.MT.log_ymol (by linarith) θ]
+  exact mul_pos hθ (Real.log_pos hT)
+theorem mono_id (ly A B G c : ℝ) (hly : ly ≠ 0) {i j r₁ r₂ : ℕ} (h₂ : r₂ ≤ i) (h₁ : r₁ ≤ j) :
+    c * ((A ^ r₂ * (-G) ^ (i - r₂) * (i.choose r₂ : ℝ)) * (B ^ r₁ * (-G) ^ (j - r₁) * (j.choose r₁ : ℝ)))
+      = ly ^ (i + j) * (((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * (c * (B / ly) ^ r₁ * (A / ly) ^ r₂ * (G / ly) ^ (i - r₂ + (j - r₁)))) := by
+  obtain ⟨s₂, rfl⟩ := Nat.exists_eq_add_of_le h₂
+  obtain ⟨s₁, rfl⟩ := Nat.exists_eq_add_of_le h₁
+  simp only [Nat.add_sub_cancel_left]
+  generalize ((r₂ + s₂).choose r₂ : ℝ) = ci
+  generalize ((r₁ + s₁).choose r₁ : ℝ) = cj
+  have e : ∀ (x : ℝ) (n : ℕ), (x / ly) ^ n = x ^ n / ly ^ n := fun x n => div_pow x ly n
+  rw [e, e, e, neg_pow G s₂, neg_pow G s₁]
+  have h := pow_ne_zero r₁ hly
+  have h' := pow_ne_zero r₂ hly
+  have h'' := pow_ne_zero (s₂ + s₁) hly
   field_simp
-
-end Distinct67.WPF.MD
-end
-end Src_Distinct67_WPF_MomDSSym
-
-section Src_Distinct67_WPF_MomDSMain
-
-open MeasureTheory Set
-
-noncomputable section
-
-namespace Distinct67.WPF.MD
-
-open Raw
-
-theorem gN_false (j : ℕ) : gN false j = j := rfl
-theorem gN_true (j : ℕ) : gN true j = j + 1 := rfl
-
-theorem Ptilde_eq (j : ℕ) {a : ℝ} (ha : 0 ≤ a) : Ptilde (Polynomial.X ^ j) (1 / 2) a = gfun false j a := by
-  simp only [Ptilde, gfun, gK, gN_false, hp, cond]
-  by_cases h : a ≤ 1 / 2
-  · rw [if_pos ⟨ha, h⟩, if_pos h]
-    simp only [Polynomial.eval_pow, Polynomial.eval_X]
-    rw [← mul_pow]; congr 1; ring
-  · rw [if_neg (fun h' => h h'.2), if_neg h, mul_zero]
-
-theorem Iprim_eq (j : ℕ) {a : ℝ} (ha : 0 ≤ a) :
-    ∫ t in Ioi a, Ptilde (Polynomial.X ^ j) (1 / 2) t = gfun true j a := by
-  simp only [gfun, gK, gN_true, cond]
-  by_cases h : a ≤ 1 / 2
-  · rw [hp, if_pos h]
-    rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (s := Ioc a (1 / 2)) measurableSet_Ioi Ioc_subset_Ioi_self
-      (fun t ⟨ht1, ht2⟩ => by
-        simp only [mem_Ioi, mem_Ioc, not_and, not_le] at ht1 ht2
-        simp only [Ptilde]; rw [if_neg (fun h' => by linarith [h'.2, ht2 ht1])])]
-    rw [← intervalIntegral.integral_of_le h]
-    have hd : ∀ t ∈ uIcc a (1 / 2), HasDerivAt (fun t : ℝ => -((2:ℝ) ^ j / ((j:ℝ) + 1)) * (1 / 2 - t) ^ (j + 1))
-        ((1 - t / (1 / 2)) ^ j) t := by
-      intro t _
-      have h0 : HasDerivAt (fun t : ℝ => 1 / 2 - t) (-1) t := by
-        simpa using (hasDerivAt_id t).const_sub (1 / 2 : ℝ)
-      have h2 := (h0.pow (j + 1)).const_mul (-((2:ℝ) ^ j / ((j:ℝ) + 1)))
-      refine h2.congr_deriv ?_
-      have : ((j:ℝ) + 1) ≠ 0 := by positivity
-      simp only [Nat.add_sub_cancel]
-      push_cast
-      rw [show (1 - t / (1 / 2)) = 2 * (1 / 2 - t) by ring, mul_pow]
-      field_simp
-      try ring
-    rw [intervalIntegral.integral_congr (g := fun t => (1 - t / (1 / 2)) ^ j) (fun t ht => by
-      rw [uIcc_of_le h] at ht
-      simp only [Ptilde, Polynomial.eval_pow, Polynomial.eval_X]
-      rw [if_pos (show 0 ≤ t ∧ t ≤ (1:ℝ) / 2 from ⟨ha.trans ht.1, ht.2⟩)]),
-      intervalIntegral.integral_eq_sub_of_hasDerivAt hd
-        ((by fun_prop : Continuous fun x : ℝ => (1 - x / (1 / 2)) ^ j).intervalIntegrable _ _)]
-    simp only [sub_self, ne_eq, Nat.succ_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_sub, neg_mul,
-      neg_neg]
-  · rw [hp, if_neg h, mul_zero]
-    refine setIntegral_eq_zero_of_forall_eq_zero fun t ht => ?_
-    simp only [Ptilde]; rw [if_neg (fun h' => by linarith [h'.2, (show a < t from ht)])]
-
-theorem natAdd_ne_castAdd {n1 n2 : ℕ} (x : Fin n2) (i : Fin n1) : Fin.natAdd n1 x ≠ Fin.castAdd n2 i := by
-  intro h; have := congrArg Fin.val h; simp at this; omega
-
-theorem castAdd_ne_natAdd {n1 n2 : ℕ} (x : Fin n2) (i : Fin n1) : Fin.castAdd n2 i ≠ Fin.natAdd n1 x :=
-  fun h => natAdd_ne_castAdd x i h.symm
-
-def splitE (n1 n2 : ℕ) : Finset (Fin (n1 + n2)) ≃ Finset (Fin n1) × Finset (Fin n2) where
-  toFun S := (Finset.univ.filter fun i => Fin.castAdd n2 i ∈ S, Finset.univ.filter fun j => Fin.natAdd n1 j ∈ S)
-  invFun p := p.1.map (Fin.castAddEmb n2) ∪ p.2.map (Fin.natAddEmb n1)
-  left_inv S := by
-    ext i
-    induction i using Fin.addCases with
-    | left i => simp [natAdd_ne_castAdd]
-    | right j => simp [castAdd_ne_natAdd]
-  right_inv p := by
-    ext i <;> simp [natAdd_ne_castAdd, castAdd_ne_natAdd]
-
-theorem sum_split {n1 n2 : ℕ} (S : Finset (Fin (n1 + n2))) (g : Fin (n1 + n2) → ℝ) :
-    ∑ i ∈ S, g i = ∑ i ∈ (splitE n1 n2 S).1, g (Fin.castAdd n2 i) + ∑ j ∈ (splitE n1 n2 S).2, g (Fin.natAdd n1 j) := by
-  simp only [splitE, Equiv.coe_fn_mk]
-  rw [Finset.sum_filter, Finset.sum_filter, ← Fin.sum_univ_add (f := fun i => if i ∈ S then g i else 0),
-    ← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
-
-theorem split_compl {n1 n2 : ℕ} (S : Finset (Fin (n1 + n2))) :
-    splitE n1 n2 Sᶜ = ((splitE n1 n2 S).1ᶜ, (splitE n1 n2 S).2ᶜ) := by
-  simp only [splitE, Equiv.coe_fn_mk, Prod.mk.injEq]
-  constructor <;> ext i <;> simp
-
-theorem card_split {n1 n2 : ℕ} (S : Finset (Fin (n1 + n2))) :
-    S.card = (splitE n1 n2 S).1.card + (splitE n1 n2 S).2.card := by
-  have := sum_split S (fun _ => (1:ℝ))
-  simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at this
-  exact_mod_cast this
-
-def xu {n1 n2 : ℕ} (u : Fin (n1 + n2) → ℝ) : Fin n1 → ℝ := fun i => u (Fin.castAdd n2 i)
-def yu {n1 n2 : ℕ} (u : Fin (n1 + n2) → ℝ) : Fin n2 → ℝ := fun j => u (Fin.natAdd n1 j)
-
-def tm (j : ℕ) {n1 n2 : ℕ} (S1 : Finset (Fin n1)) (S2 : Finset (Fin n2)) (x : Fin n1 → ℝ) (y : Fin n2 → ℝ)
-    (w1 w2 : ℕ) (gI : Bool) : ℝ :=
-  wS S1 w1 x * (wS S2 w2 y * gfun gI j (∑ i ∈ S1, x i + ∑ i ∈ S2, y i))
-
-def T7 (j : ℕ) {n1 n2 : ℕ} (S1 : Finset (Fin n1)) (S2 : Finset (Fin n2)) (x : Fin n1 → ℝ) (y : Fin n2 → ℝ) : ℝ :=
-  tm j S1 S2 x y 1 0 false + tm j S1 S2 x y 0 1 false - 1 / 2 * tm j S1 S2 x y 0 0 false +
-    tm j S1 S2 x y 2 2 false + tm j S1 S2 x y 0 0 true - tm j S1 S2 x y 2 0 true - tm j S1 S2 x y 0 2 true
-
-theorem Dd_split (j : ℕ) {n1 n2 : ℕ} {u : Fin (n1 + n2) → ℝ} (hu : u ∈ Ici (0 : Fin (n1 + n2) → ℝ)) :
-    Dd (Polynomial.X ^ j) (1 / 2) (n1 + n2) u =
-      ∑ S1 : Finset (Fin n1), ∑ S2 : Finset (Fin n2), (-1 : ℝ) ^ (S1.card + S2.card) * T7 j S1 S2 (xu u) (yu u) := by
-  unfold Dd
-  rw [← Fintype.sum_prod_type']
-  refine Fintype.sum_equiv (splitE n1 n2) _ _ fun S => ?_
-  have hs0 : 0 ≤ ∑ i ∈ S, u i := sum_nonneg_of_Ici hu S
-  rw [Ptilde_eq j hs0, Iprim_eq j hs0, card_split S, sum_split S u, sum_split Sᶜ u,
-    sum_split Sᶜ (fun i => u i ^ 2), split_compl]
-  simp only [T7, tm, wS_zero, wS_one, wS_two, xu, yu]
   ring
-
-theorem gfun_abs_le (gI : Bool) (j : ℕ) {x : ℝ} (hx : 0 ≤ x) : |gfun gI j x| ≤ |gK gI j| := by
-  rw [gfun, abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (hp_abs_le hx)
-
-theorem gfun_measurable (gI : Bool) (j : ℕ) : Measurable (gfun gI j) :=
-  measurable_const.mul (hp_measurable _)
-
-theorem adm_gfun_shift (gI : Bool) (j : ℕ) {c : ℝ} (hc : 0 ≤ c) : Adm fun t => gfun gI j (c + t) := by
-  have := (adm_hp (gN gI j) hc).const_mul (gK gI j)
-  simpa only [gfun, add_comm c] using this
-
-def inner2 (d2 : BD) (gI : Bool) (j : ℕ) (s : ℝ) : ℝ :=
-  match d2 with
-  | BD.a α => (α : ℝ) * gfun gI j s
-  | BD.r s2 ρ => (s2 : ℝ) * (gK gI j * oneHv (gN gI j) s ρ)
-
-theorem bval_shift (d2 : BD) (hd : ∀ s ρ, d2 = BD.r s ρ → PcsOK ρ) (gI : Bool) (j : ℕ) {c : ℝ} (hc : 0 ≤ c) :
-    bval d2 (fun t => gfun gI j (c + t)) = inner2 d2 gI j c := by
-  cases d2 with
-  | a α => simp [bval, inner2]
-  | r s2 ρ => simp only [bval, inner2]; rw [inner_eq gI j ρ (hd s2 ρ rfl) hc]
-
-theorem adm_inner2 (d2 : BD) (hd : ∀ s ρ, d2 = BD.r s ρ → PcsOK ρ) (gI : Bool) (j : ℕ) : Adm (inner2 d2 gI j) := by
-  cases d2 with
-  | a α =>
-    have := ((adm_hp (gN gI j) (le_refl (0:ℝ))).const_mul (gK gI j)).const_mul (α : ℝ)
-    have e : inner2 (BD.a α) gI j = fun t => (α : ℝ) * (gK gI j * hp (gN gI j) (t + 0)) := by
-      funext t; simp only [inner2, gfun, add_zero]
-    rw [e]; exact this
-  | r s2 ρ =>
-    have := ((adm_oneHv (gN gI j) ρ (hd s2 ρ rfl)).const_mul (gK gI j)).const_mul (s2 : ℝ)
-    have e : inner2 (BD.r s2 ρ) gI j = fun t => (s2 : ℝ) * (gK gI j * oneHv (gN gI j) t ρ) := rfl
-    rw [e]; exact this
-
-theorem gfun_zero (gI : Bool) (j : ℕ) : gfun gI j 0 = ((g0q gI j : ℚ) : ℝ) := by
-  cases gI
-  · simp only [gfun, gK, gN_false, hp, cond, g0q]; rw [if_pos (by norm_num)]
-    rw [← mul_pow]; norm_num
-  · simp only [gfun, gK, gN_true, hp, cond, g0q]; rw [if_pos (by norm_num)]
-    have : ((j:ℝ) + 1) ≠ 0 := by positivity
-    push_cast
-    rw [pow_succ, sub_zero]
-    field_simp
-    rw [← mul_pow]; norm_num
-
-theorem bval_inner2 (d1 d2 : BD) (h1 : ∀ s ρ, d1 = BD.r s ρ → PcsOK ρ) (h2 : ∀ s ρ, d2 = BD.r s ρ → PcsOK ρ)
-    (gI : Bool) (j : ℕ) : bval d1 (inner2 d2 gI j) = ((tens gI j d1 d2 : ℚ) : ℝ) := by
-  cases d1 with
-  | a α1 =>
-    cases d2 with
-    | a α2 => simp only [bval, inner2, tens]; rw [gfun_zero]; push_cast; ring
-    | r s2 ρ2 =>
-      simp only [bval, inner2, tens]; push_cast
-      rw [oneG_eq gI j ρ2 (h2 s2 ρ2 rfl)]; ring
-  | r s1 ρ1 =>
-    cases d2 with
-    | a α2 =>
-      simp only [bval, inner2, tens]; push_cast
-      rw [oneG_int gI j ρ1 (h1 s1 ρ1 rfl)]
-      rw [show (fun t => pf ρ1 t * ((α2 : ℝ) * gfun gI j t)) = fun t => (α2 : ℝ) * (pf ρ1 t * gfun gI j t) from
-        funext fun t => by ring, integral_const_mul]
-      ring
-    | r s2 ρ2 =>
-      simp only [bval, inner2, tens]; push_cast
-      rw [twoG_int gI j ρ1 ρ2 (h1 s1 ρ1 rfl) (h2 s2 ρ2 rfl),
-        setIntegral_congr_fun measurableSet_Ici (g := fun s => (s2 : ℝ) * (pf ρ1 s * (gK gI j * oneHv (gN gI j) s ρ2)))
-          (fun s hs => by simp only; ring),
-        integral_const_mul,
-        setIntegral_congr_fun measurableSet_Ici (f := fun s => pf ρ1 s * ∫ t in Ici 0, pf ρ2 t * gfun gI j (s + t))
-          (g := fun s => pf ρ1 s * (gK gI j * oneHv (gN gI j) s ρ2))
-          (fun s hs => by simp only; rw [inner_eq gI j ρ2 (h2 s2 ρ2 rfl) hs])]
-      ring
-
-structure LetterOK (L : LD) {n : ℕ} (F : (Fin n → ℝ) → ℝ) : Prop where
-  deg : L.deg = n
-  block : BlockOK L F
-  meas : Measurable F
-  bdd : ∃ C, ∀ x, |F x| ≤ C
-  supp : ∀ x, F x ≠ 0 → (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1
-
-theorem LetterOK.bd {L : LD} {n : ℕ} {F : (Fin n → ℝ) → ℝ} (h : LetterOK L F) (k w : ℕ) :
-    ∀ s ρ, bdata L k w = BD.r s ρ → PcsOK ρ := fun s ρ hd => h.block.2 k w s ρ hd
-
-theorem LetterOK.coord {L : LD} {n : ℕ} {F : (Fin n → ℝ) → ℝ} (h : LetterOK L F) {x : Fin n → ℝ} (hx : F x ≠ 0)
-    (i : Fin n) : 0 ≤ x i ∧ x i ≤ 1 := by
-  obtain ⟨h0, hs⟩ := h.supp x hx
-  exact ⟨h0 i, (Finset.single_le_sum (fun j _ => h0 j) (Finset.mem_univ i)).trans hs⟩
-
-theorem gF_eq {n1 n2 : ℕ} (F1 : (Fin n1 → ℝ) → ℝ) (F2 : (Fin n2 → ℝ) → ℝ) (u : Fin (n1 + n2) → ℝ) :
-    gF F1 F2 u = F1 (xu u) * F2 (yu u) := rfl
-
-theorem intOn_term {L1 L2 : LD} {n1 n2 : ℕ} {F1 : (Fin n1 → ℝ) → ℝ} {F2 : (Fin n2 → ℝ) → ℝ}
-    (h1 : LetterOK L1 F1) (h2 : LetterOK L2 F2) (j : ℕ) (S1 : Finset (Fin n1)) (S2 : Finset (Fin n2))
-    (w1 w2 : ℕ) (gI : Bool) :
-    IntegrableOn (fun u : Fin (n1 + n2) → ℝ => gF F1 F2 u * tm j S1 S2 (xu u) (yu u) w1 w2 gI) (Ici 0) := by
-  obtain ⟨C1, hC1⟩ := h1.bdd
-  obtain ⟨C2, hC2⟩ := h2.bdd
-  have hmx : Measurable (xu (n1 := n1) (n2 := n2)) := Measurable.of_eval fun i => measurable_pi_apply _
-  have hmy : Measurable (yu (n1 := n1) (n2 := n2)) := Measurable.of_eval fun i => measurable_pi_apply _
-  refine intOn_Ici_box (C := |C1| * |C2| * (4 * (4 * |gK gI j|))) (R := 1)
-    (((h1.meas.comp hmx).mul (h2.meas.comp hmy)).mul (((wS_measurable S1 w1).comp hmx).mul
-      (((wS_measurable S2 w2).comp hmy).mul ((gfun_measurable gI j).comp (by fun_prop))))) (fun u hu => ?_)
-    (fun u hu hne i => ?_)
-  · by_cases hF : F1 (xu u) ≠ 0 ∧ F2 (yu u) ≠ 0
-    · have hx := h1.supp _ hF.1
-      have hy := h2.supp _ hF.2
-      have hxI : xu u ∈ Ici (0 : Fin n1 → ℝ) := (mem_Ici_iff _).mpr hx.1
-      have hyI : yu u ∈ Ici (0 : Fin n2 → ℝ) := (mem_Ici_iff _).mpr hy.1
-      have e1 := (hC1 (xu u)).trans (le_abs_self C1)
-      have e2 := (hC2 (yu u)).trans (le_abs_self C2)
-      have e3 := wS_abs_le S1 w1 hxI hx.2
-      have e4 := wS_abs_le S2 w2 hyI hy.2
-      have e5 := gfun_abs_le gI j (add_nonneg (sum_nonneg_of_Ici hxI S1) (sum_nonneg_of_Ici hyI S2))
-      rw [gF_eq, tm, abs_mul, abs_mul, abs_mul, abs_mul]
-      exact mul_le_mul (mul_le_mul e1 e2 (abs_nonneg _) (abs_nonneg _))
-        (mul_le_mul e3 (mul_le_mul e4 e5 (abs_nonneg _) (by norm_num)) (by positivity) (by norm_num))
-        (by positivity) (by positivity)
-    · have : gF F1 F2 u = 0 := by
-        rw [gF_eq]
-        by_cases h : F1 (xu u) = 0
-        · rw [h, zero_mul]
-        · have : F2 (yu u) = 0 := by by_contra h'; exact hF ⟨h, h'⟩
-          rw [this, mul_zero]
-      rw [this, zero_mul, abs_zero]; positivity
-  · have hF1 : F1 (xu u) ≠ 0 := fun h => hne (by rw [gF_eq, h]; ring)
-    have hF2 : F2 (yu u) ≠ 0 := fun h => hne (by rw [gF_eq, h]; ring)
-    induction i using Fin.addCases with
-    | left i => exact (h1.coord hF1 i).2
-    | right i => exact (h2.coord hF2 i).2
-
-theorem pair_term {L1 L2 : LD} {n1 n2 : ℕ} {F1 : (Fin n1 → ℝ) → ℝ} {F2 : (Fin n2 → ℝ) → ℝ}
-    (h1 : LetterOK L1 F1) (h2 : LetterOK L2 F2) (j : ℕ) (S1 : Finset (Fin n1)) (S2 : Finset (Fin n2))
-    (w1 w2 : ℕ) (hw1 : w1 < 3) (hw2 : w2 < 3) (gI : Bool) :
-    ∫ u in Ici (0 : Fin (n1 + n2) → ℝ), gF F1 F2 u * tm j S1 S2 (xu u) (yu u) w1 w2 gI =
-      ((tens gI j (bdata L1 S1.card w1) (bdata L2 S2.card w2) : ℚ) : ℝ) := by
-  rw [setIntegral_Ici_append _ (intOn_term h1 h2 j S1 S2 w1 w2 gI)]
-  have hxy : ∀ (x : Fin n1 → ℝ) (y : Fin n2 → ℝ), xu (Fin.append x y) = x ∧ yu (Fin.append x y) = y :=
-    fun x y => ⟨funext fun i => Fin.append_left x y i, funext fun j => Fin.append_right x y j⟩
-  have hin : ∀ x ∈ Ici (0 : Fin n1 → ℝ), ∫ y in Ici (0 : Fin n2 → ℝ),
-      gF F1 F2 (Fin.append x y) * tm j S1 S2 (xu (Fin.append x y)) (yu (Fin.append x y)) w1 w2 gI =
-      F1 x * wS S1 w1 x * inner2 (bdata L2 S2.card w2) gI j (∑ i ∈ S1, x i) := by
-    intro x hx
-    simp only [gF_eq, (hxy x _).1, (hxy x _).2, tm]
-    rw [← bval_shift _ (h2.bd _ _) gI j (sum_nonneg_of_Ici hx S1), ← h2.block.1 S2 w2 hw2 _
-      (adm_gfun_shift gI j (sum_nonneg_of_Ici hx S1)), Lam, ← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ici fun y _ => ?_
-    ring
-  rw [setIntegral_congr_fun measurableSet_Ici hin, ← bval_inner2 _ _ (h1.bd _ _) (h2.bd _ _),
-    ← h1.block.1 S1 w1 hw1 _ (adm_inner2 _ (h2.bd _ _) gI j), Lam]
-
-theorem sumN_eq (N : ℕ) (F : ℕ → ℚ) : ((sumN N F : ℚ) : ℝ) = ∑ k ∈ Finset.range N, ((F k : ℚ) : ℝ) := by
-  induction N with
-  | zero => simp [sumN]
-  | succ N ih =>
-    show ((sumN N F + F N : ℚ) : ℝ) = _
-    rw [Rat.cast_add, ih, Finset.sum_range_succ]
-
-theorem sum_by_card {n : ℕ} (f : ℕ → ℝ) :
-    ∑ S : Finset (Fin n), f S.card = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * f k := by
-  rw [← Finset.powerset_univ, Finset.sum_powerset_apply_card, Finset.card_univ, Fintype.card_fin]
-  simp only [nsmul_eq_mul]
-
-theorem delta_eq_detQ {L1 L2 : LD} {n1 n2 : ℕ} {F1 : (Fin n1 → ℝ) → ℝ} {F2 : (Fin n2 → ℝ) → ℝ}
-    (h1 : LetterOK L1 F1) (h2 : LetterOK L2 F2) (t : ℕ) :
-    Delta (tap t) (1 / 2) 1 (Kern.single n1 F1 * Kern.single n2 F2) = ((detQ L1 L2 (t + 1) : ℚ) : ℝ) := by
-  obtain ⟨C1, hC1⟩ := h1.bdd
-  obtain ⟨C2, hC2⟩ := h2.bdd
-  have hP0 : (tap t).eval 0 = 0 := by simp [tap]
-  rw [delta_single_mul hP0 (by norm_num) n1 n2 F1 F2 h1.meas h2.meas hC1 hC2 (R := 1)
-    (fun x hx i => h1.coord hx i) (fun x hx i => h2.coord hx i)]
-  set j := t + 1 with hj
-  have htap : tap t = Polynomial.X ^ j := rfl
-  rw [htap, setIntegral_congr_fun measurableSet_Ici (g := fun u => ∑ S1 : Finset (Fin n1), ∑ S2 : Finset (Fin n2),
-      (-1 : ℝ) ^ (S1.card + S2.card) * (gF F1 F2 u * T7 j S1 S2 (xu u) (yu u))) (fun u hu => by
-        simp only; rw [Dd_split j hu, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun S1 _ => ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun S2 _ => ?_
-        ring)]
-  have hI := intOn_term h1 h2 j
-  have hT7 : ∀ S1 S2, IntegrableOn (fun u : Fin (n1 + n2) → ℝ => gF F1 F2 u * T7 j S1 S2 (xu u) (yu u)) (Ici 0) := by
-    intro S1 S2
-    have e : (fun u : Fin (n1 + n2) → ℝ => gF F1 F2 u * T7 j S1 S2 (xu u) (yu u)) = fun u =>
-        gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 1 0 false + gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 1 false -
-          1 / 2 * (gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 0 false) +
-          gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 2 2 false + gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 0 true -
-          gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 2 0 true - gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 2 true := by
-      funext u; simp only [T7]; ring
-    rw [e]
-    exact ((((((hI S1 S2 1 0 false).add (hI S1 S2 0 1 false)).sub ((hI S1 S2 0 0 false).const_mul _)).add
-      (hI S1 S2 2 2 false)).add (hI S1 S2 0 0 true)).sub (hI S1 S2 2 0 true)).sub (hI S1 S2 0 2 true)
-  have hT7v : ∀ S1 S2, ∫ u in Ici (0 : Fin (n1 + n2) → ℝ), gF F1 F2 u * T7 j S1 S2 (xu u) (yu u) =
-      ((term7 L1 L2 j S1.card S2.card : ℚ) : ℝ) := by
-    intro S1 S2
-    have e : (fun u : Fin (n1 + n2) → ℝ => gF F1 F2 u * T7 j S1 S2 (xu u) (yu u)) = fun u =>
-        gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 1 0 false + gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 1 false -
-          1 / 2 * (gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 0 false) +
-          gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 2 2 false + gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 0 true -
-          gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 2 0 true - gF F1 F2 u * tm j S1 S2 (xu u) (yu u) 0 2 true := by
-      funext u; simp only [T7]; ring
-    rw [e, integral_sub, integral_sub, integral_add, integral_add, integral_sub, integral_add, integral_const_mul]
-    · simp only [pair_term h1 h2 j S1 S2 _ _ (by norm_num : (0:ℕ) < 3) (by norm_num : (0:ℕ) < 3),
-        pair_term h1 h2 j S1 S2 _ _ (by norm_num : (1:ℕ) < 3) (by norm_num : (0:ℕ) < 3),
-        pair_term h1 h2 j S1 S2 _ _ (by norm_num : (0:ℕ) < 3) (by norm_num : (1:ℕ) < 3),
-        pair_term h1 h2 j S1 S2 _ _ (by norm_num : (2:ℕ) < 3) (by norm_num : (2:ℕ) < 3),
-        pair_term h1 h2 j S1 S2 _ _ (by norm_num : (2:ℕ) < 3) (by norm_num : (0:ℕ) < 3),
-        pair_term h1 h2 j S1 S2 _ _ (by norm_num : (0:ℕ) < 3) (by norm_num : (2:ℕ) < 3)]
-      simp only [term7]; push_cast; ring
-    all_goals first
-      | exact hI S1 S2 _ _ _
-      | exact (hI S1 S2 _ _ _).const_mul _
-      | exact (hI S1 S2 _ _ _).add (hI S1 S2 _ _ _)
-      | exact ((hI S1 S2 _ _ _).add (hI S1 S2 _ _ _)).sub ((hI S1 S2 _ _ _).const_mul _)
-      | exact (((hI S1 S2 _ _ _).add (hI S1 S2 _ _ _)).sub ((hI S1 S2 _ _ _).const_mul _)).add (hI S1 S2 _ _ _)
-      | exact ((((hI S1 S2 _ _ _).add (hI S1 S2 _ _ _)).sub ((hI S1 S2 _ _ _).const_mul _)).add
-          (hI S1 S2 _ _ _)).add (hI S1 S2 _ _ _)
-      | exact (((((hI S1 S2 _ _ _).add (hI S1 S2 _ _ _)).sub ((hI S1 S2 _ _ _).const_mul _)).add
-          (hI S1 S2 _ _ _)).add (hI S1 S2 _ _ _)).sub (hI S1 S2 _ _ _)
-  rw [integral_finsetSum _ fun S1 _ => integrable_finsetSum _ fun S2 _ => (hT7 S1 S2).const_mul _]
-  simp_rw [integral_finsetSum _ fun S2 _ => (hT7 _ S2).const_mul _, integral_const_mul, hT7v]
-
-  have hinner : ∀ k1, ∑ S2 : Finset (Fin n2), (-1 : ℝ) ^ (k1 + S2.card) * ((term7 L1 L2 j k1 S2.card : ℚ) : ℝ) =
-      ∑ k2 ∈ Finset.range (n2 + 1), (n2.choose k2 : ℝ) * ((-1 : ℝ) ^ (k1 + k2) * ((term7 L1 L2 j k1 k2 : ℚ) : ℝ)) :=
-    fun k1 => sum_by_card (fun k2 => (-1 : ℝ) ^ (k1 + k2) * ((term7 L1 L2 j k1 k2 : ℚ) : ℝ))
-  have houter := sum_by_card (n := n1)
-    (fun k1 => ∑ S2 : Finset (Fin n2), (-1 : ℝ) ^ (k1 + S2.card) * ((term7 L1 L2 j k1 S2.card : ℚ) : ℝ))
-  rw [houter]
-  simp_rw [hinner]
-  simp only [detQ, Rat.cast_mul, sumN_eq, h1.deg, h2.deg]
-  push_cast
-  rw [one_div]
-  congr 1
-  refine Finset.sum_congr rfl fun k1 _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k2 _ => ?_
-  ring
-
-end Distinct67.WPF.MD
-end
-end Src_Distinct67_WPF_MomDSMain
-
-section Src_Distinct67_WPF_MomDSLetters
-
-open MeasureTheory Set
-
-noncomputable section
-
-namespace Distinct67.WPF.MD
-
-open Raw
-
-theorem one_eq_single : (1 : Kern) = Kern.single 0 (fun _ => 1) := by
-  ext r u
-  rw [Kern.one_f]
-  simp only [Kern.single]
-  by_cases h : r = 0
-  · rw [if_pos h, dif_pos h]
-  · rw [if_neg h, dif_neg h]
-
-theorem letterOK_E : LetterOK LD.E (fun _ : Fin 0 → ℝ => (1 : ℝ)) where
-  deg := rfl
-  block := blockOK_E
-  meas := measurable_const
-  bdd := ⟨1, fun _ => by simp⟩
-  supp := fun x _ => ⟨fun i => Fin.elim0 i, by simp⟩
-
-theorem letterOK_half (p : List ℚ) (σ : ℝ → ℝ) (hσ : ∀ t, σ t = pe p t) :
-    LetterOK (LD.J [(1 / 2, p)]) (fun u : Fin 1 → ℝ => onHalf σ (u 0)) where
-  deg := rfl
-  block := by
-    refine blockOK_J [(1 / 2, p)] (fun x hx => ?_) (fun x hx => ?_) (onHalf σ) (fun t ht => ?_)
-    · rw [List.mem_singleton] at hx; rw [hx]; norm_num
-    · rw [List.mem_singleton] at hx; rw [hx]; norm_num
-    · simp only [pf_cons, pf_nil, add_zero, pc, onHalf, hσ]
-      by_cases h : t ≤ 1 / 2
-      · rw [if_pos ⟨ht, h⟩, if_pos ⟨ht.le, by norm_num; linarith⟩]
-      · rw [if_neg (fun h' => h h'.2), if_neg (fun h' => h (by norm_num at h'; linarith [h'.2]))]
-  meas := by
-    have : Measurable (onHalf σ) := by
-      unfold onHalf
-      refine Measurable.ite (measurableSet_Ioi.inter measurableSet_Iic) ?_ measurable_const
-      rw [show σ = pe p from funext hσ]; exact (pe_continuous p).measurable
-    exact this.comp (measurable_pi_apply 0)
-  bdd := by
-    obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1 / 2)).exists_bound_of_continuousOn
-      (pe_continuous p).continuousOn
-    refine ⟨max M 0, fun u => ?_⟩
-    simp only [onHalf]
-    split_ifs with h
-    · have := hM (u 0) ⟨h.1.le, h.2⟩; rw [Real.norm_eq_abs, ← hσ] at this; exact this.trans (le_max_left _ _)
-    · simp
-  supp := by
-    intro u hu
-    simp only [onHalf] at hu
-    split_ifs at hu with h
-    · refine ⟨fun i => ?_, ?_⟩
-      · rw [Subsingleton.elim i 0]; exact h.1.le
-      · simp only [Fin.sum_univ_one]; linarith [h.2]
-    · exact absurd rfl hu
-
-theorem letterOK_simplex (d : ℕ) (κ : List ℚ) (hκ : κ.length ≤ 2) (K : (Fin d → ℝ) → ℝ)
-    (hK : ∀ u, K u = pe κ (∑ i, u i)) : LetterOK (LD.A d κ) (onSimplex K) := by
-  have e : onSimplex K = simF κ := by
-    funext u; simp only [onSimplex, simF, hK]
-  rw [e]
-  refine ⟨rfl, blockOK_A κ hκ d, simF_measurable κ d, ?_, ?_⟩
-  · obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1 / 2)).exists_bound_of_continuousOn
-      (pe_continuous κ).continuousOn
-    refine ⟨max M 0, fun u => ?_⟩
-    simp only [simF]
-    split_ifs with h
-    · have := hM (∑ i, u i) ⟨Finset.sum_nonneg fun i _ => h.1 i, h.2⟩
-      rw [Real.norm_eq_abs] at this; exact this.trans (le_max_left _ _)
-    · simp
-  · intro u hu
-    simp only [simF] at hu
-    split_ifs at hu with h
-    · exact ⟨h.1, by linarith [h.2]⟩
-    · exact absurd rfl hu
-
-theorem letter_ok (i : ℕ) (hi : i < 8) :
-    ∃ n, ∃ F : (Fin n → ℝ) → ℝ, (letterOf i).kern = Kern.single n F ∧ LetterOK (ldOf kq i) F := by
-  interval_cases i
-  · exact ⟨1, _, rfl, letterOK_half [1] _ fun t => by simp [pe_cons]⟩
-  · exact ⟨1, _, rfl, letterOK_half [0, 1] _ fun t => by simp [pe_cons]⟩
-  · exact ⟨1, _, rfl, letterOK_half [1, 2 / 3, -4 / 3] _ fun t => by simp [pe_cons]; ring⟩
-  · exact ⟨1, _, rfl, letterOK_half [0, 0, 0, 1] _ fun t => by simp [pe_cons]; ring⟩
-  · exact ⟨2, _, rfl, letterOK_simplex 2 [1] (by norm_num) _ fun u => by simp [pe_cons]⟩
-  · exact ⟨3, _, rfl, letterOK_simplex 3 [1] (by norm_num) _ fun u => by simp [pe_cons]⟩
-  · exact ⟨2, _, rfl, letterOK_simplex 2 [0, 1 / 2] (by norm_num) _ fun u => by
-      simp [pe_cons, Fin.sum_univ_two]; ring⟩
-  · exact ⟨3, _, rfl, letterOK_simplex 3 [0, 1 / 3] (by norm_num) _ fun u => by
-      simp [pe_cons, Fin.sum_univ_three]; ring⟩
-
-end Distinct67.WPF.MD
-end
-end Src_Distinct67_WPF_MomDSLetters
-
-section Src_Distinct67_WPF_MomDSLettersJ
-
-open MeasureTheory Set
-
-noncomputable section
-
-namespace Distinct67.WPF.MD
-
-open Raw B16
-
-theorem letterOK_Jgen (σ : ℝ → ℝ) (h : ℝ) (hreg : (Letter.J σ h).Regular) (ps : List (ℚ × List ℚ))
-    (hps : PcsOK ps) (hps1 : ∀ x ∈ ps, (x.1 : ℝ) ≤ 1) (hσ : ∀ t, 0 < t → σ t = pf ps t) :
-    LetterOK (LD.J ps) (fun u : Fin 1 → ℝ => σ (u 0)) := by
-  obtain ⟨_, hh1, hfr, hsupp⟩ := hreg
-  refine ⟨rfl, blockOK_J ps hps hps1 σ hσ, hfr.meas, hfr.bdd, fun u hu => ?_⟩
-  obtain ⟨h0, h1⟩ := hsupp (u 0) hu
-  refine ⟨fun i => by rw [Subsingleton.elim i 0]; exact h0, ?_⟩
-  simp only [Fin.sum_univ_one]; linarith
-
-theorem pf3 (a b c : ℚ) (p q r : List ℚ) (t : ℝ) :
-    pf [(a, p), (b, q), (c, r)] t = pc a p t + pc b q t + pc c r t := by
-  simp only [pf_cons, pf_nil]; ring
-
-theorem hat_pf (m : ℕ) {t : ℝ} (ht : 0 < t) : hat 16 m t = pf (hatPcs m) t := by
-  match m with
-  | 0 =>
-    have e : hatPcs 0 = [(1 / 16, [1, -16])] := rfl
-    rw [e]
-    simp only [hat, if_pos rfl, pf_cons, pf_nil, add_zero, pc, pe_cons, pe_nil]
-    push_cast
-    by_cases h : t ≤ 1 / 16
-    · rw [if_pos ⟨ht, by norm_num; linarith⟩, if_pos ⟨ht.le, h⟩]; ring
-    · rw [if_neg (fun h' => h (by norm_num at h'; linarith [h'.2])), if_neg (fun h' => h h'.2)]
-  | 1 =>
-    have e : hatPcs 1 = [(1 / 16, [-2, 32]), (2 / 16, [2, -16])] := rfl
-    rw [e]
-    simp only [hat, one_ne_zero, if_false, pf_cons, pf_nil, add_zero, pc, pe_cons, pe_nil]
-    push_cast
-    rcases le_or_gt t (1 / 16) with h1 | h1
-    · rw [if_pos ⟨ht.le, h1⟩, if_pos ⟨ht.le, by linarith⟩, abs_of_nonpos (by linarith), max_eq_right (by linarith)]
-      ring
-    · rcases le_or_gt t (2 / 16) with h2 | h2
-      · rw [if_neg (fun h' => by linarith [h'.2]), if_pos ⟨ht.le, h2⟩, abs_of_pos (by linarith),
-          max_eq_right (by linarith)]
-        ring
-      · rw [if_neg (fun h' => by linarith [h'.2]), if_neg (fun h' => by linarith [h'.2]), abs_of_pos (by linarith),
-          max_eq_left (by linarith)]
-        ring
-  | m' + 2 =>
-    have e : hatPcs (m' + 2) = [((((m' + 2 : ℕ) : ℚ) - 1) / 16, [((m' + 2 : ℕ) : ℚ) - 1, -16]),
-        (((m' + 2 : ℕ) : ℚ) / 16, [-2 * ((m' + 2 : ℕ) : ℚ), 32]),
-        ((((m' + 2 : ℕ) : ℚ) + 1) / 16, [((m' + 2 : ℕ) : ℚ) + 1, -16])] := rfl
-    rw [e, pf3]
-    simp only [hat, show m' + 2 ≠ 0 by omega, if_false, pc, pe_cons, pe_nil]
-    push_cast
-    set M : ℝ := (m' : ℝ) + 2 with hM
-    have hM2 : 2 ≤ M := by rw [hM]; linarith [(Nat.cast_nonneg m' : (0:ℝ) ≤ m')]
-    rcases le_or_gt t ((M - 1) / 16) with h1 | h1
-    · rw [if_pos ⟨ht.le, h1⟩, if_pos ⟨ht.le, by linarith⟩, if_pos ⟨ht.le, by linarith⟩,
-        abs_of_nonpos (by linarith), max_eq_left (by linarith)]
-      ring
-    · rcases le_or_gt t (M / 16) with h2 | h2
-      · rw [if_neg (fun h' => by linarith [h'.2]), if_pos ⟨ht.le, h2⟩, if_pos ⟨ht.le, by linarith⟩,
-          abs_of_nonpos (by linarith), max_eq_right (by linarith)]
-        ring
-      · rcases le_or_gt t ((M + 1) / 16) with h3 | h3
-        · rw [if_neg (fun h' => by linarith [h'.2]), if_neg (fun h' => by linarith [h'.2]),
-            if_pos ⟨ht.le, h3⟩, abs_of_pos (by linarith), max_eq_right (by linarith)]
-          ring
-        · rw [if_neg (fun h' => by linarith [h'.2]), if_neg (fun h' => by linarith [h'.2]),
-            if_neg (fun h' => by linarith [h'.2]), abs_of_pos (by linarith), max_eq_left (by linarith)]
-          ring
-
-theorem hatPcs_ok (m : ℕ) (hm : m ≤ 15) : PcsOK (hatPcs m) ∧ ∀ x ∈ hatPcs m, (x.1 : ℝ) ≤ 1 := by
-  match m with
-  | 0 => refine ⟨fun x hx => ?_, fun x hx => ?_⟩ <;> simp [hatPcs] at hx <;> rw [hx] <;> norm_num
-  | 1 =>
-    refine ⟨fun x hx => ?_, fun x hx => ?_⟩ <;> simp [hatPcs] at hx <;> rcases hx with hx | hx <;> rw [hx] <;>
-      norm_num
-  | m' + 2 =>
-    have hm' : (m' : ℝ) ≤ 13 := by exact_mod_cast (show m' ≤ 13 by omega)
-    have h0 : (0 : ℝ) ≤ m' := Nat.cast_nonneg m'
-    refine ⟨fun x hx => ?_, fun x hx => ?_⟩ <;> simp only [hatPcs, List.mem_cons, List.mem_singleton,
-      List.not_mem_nil, or_false] at hx <;> rcases hx with hx | hx | hx <;> rw [hx] <;> push_cast <;> linarith
-
-theorem letterOf_hat {i : ℕ} (h1 : 8 ≤ i) (h2 : i < 23) : letterOf i = hatLetter 16 (hm (i - 8)) := by
-  unfold letterOf L16
-  simp only [Nat.mod_eq_of_lt (show i < 24 by omega)]
-  rw [if_neg (by omega), if_pos h2]
-
-theorem ldOf_hat {i : ℕ} (h1 : 8 ≤ i) (h2 : i < 23) : ldOf kq i = LD.J (hatPcs (hm (i - 8))) := by
-  unfold ldOf
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-    if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos h2]
-  rfl
-
-theorem pe_kq (t : ℝ) : pe kq t = ∑ n ∈ Finset.range 26, MJ.kcoef n * t ^ n := by
-  simp only [kq, pe_cons, pe_nil, Finset.sum_range_succ, Finset.sum_range_zero, MJ.kcoef]
-  push_cast
-  ring
-
-theorem q_pf {t : ℝ} (ht : 0 < t) :
-    (fun u => if 0 < u then (phiW W16 1 0 0 u).re else 0) t = pf [(1, kq)] t := by
-  simp only [if_pos ht, pf_cons, pf_nil, add_zero, pc]
-  by_cases h1 : t ≤ 1
-  · rw [MJ.phi00_eq ht.le h1, if_pos ⟨ht.le, by exact_mod_cast h1⟩, pe_kq]
-  · rw [phiW_eq_zero W16 one_pos 0 0 (by rw [abs_of_pos ht]; exact not_le.mp h1),
-      if_neg (fun h => h1 (by exact_mod_cast h.2))]
-    simp
-
-theorem letter_okJ (i : ℕ) (hi : i < 24) (hJ : i < 4 ∨ 8 ≤ i) :
-    ∃ n, ∃ F : (Fin n → ℝ) → ℝ, (letterOf i).kern = Kern.single n F ∧ LetterOK (ldOf kq i) F := by
-  rcases hJ with h | h
-  · exact letter_ok i (by omega)
-  · by_cases h23 : i < 23
-    · have hm15 : hm (i - 8) ≤ 15 := by unfold hm; split_ifs <;> omega
-      obtain ⟨hp1, hp2⟩ := hatPcs_ok _ hm15
-      have hreg : (hatLetter 16 (hm (i - 8))).Regular := by rw [← letterOf_hat h h23]; exact letterOf_regular i
-      refine ⟨1, fun u => hat 16 (hm (i - 8)) (u 0), by rw [letterOf_hat h h23]; rfl, ?_⟩
-      rw [ldOf_hat h h23]
-      exact letterOK_Jgen _ _ hreg _ hp1 hp2 fun t ht => hat_pf _ ht
-    · have hi23 : i = 23 := by omega
-      subst hi23
-      refine ⟨1, fun u => (fun u => if 0 < u then (phiW W16 1 0 0 u).re else 0) (u 0), rfl, ?_⟩
-      exact letterOK_Jgen _ _ (letterOf_regular 23) [(1, kq)]
-        (fun x hx => by rw [List.mem_singleton] at hx; rw [hx]; norm_num)
-        (fun x hx => by rw [List.mem_singleton] at hx; rw [hx]; norm_num) fun t ht => q_pf ht
-
-end Distinct67.WPF.MD
-end
-end Src_Distinct67_WPF_MomDSLettersJ
-
-section Src_Distinct67_WPF_MomDetACheck
-
-namespace Distinct67.WPF.MD
-
-open Raw
-
-noncomputable def lQ (t i : ℕ) : ℚ :=
-  ((lTab.getD t []).getD i (0, 0)).1 * 2 ^ ((lTab.getD t []).getD i (0, 0)).2 / (lDen : ℚ)
-
-def ratEqB (a b : ℚ) : Bool := a.num == b.num && a.den == b.den
-
-theorem ratEqB_eq {a b : ℚ} (h : ratEqB a b = true) : a = b := by
-  simp only [ratEqB, Bool.and_eq_true, beq_iff_eq] at h
-  exact Rat.ext h.1 h.2
-
-theorem checkB0 : (List.range' 0 10).all (fun i => ratEqB (detW kq (rawW.getD i []) 1) (lQ 0 i)) = true := by
-  decide +kernel
-theorem check0 : ∀ i < 10, detW kq (rawW.getD i []) 1 = lQ 0 i := fun i hi =>
-  ratEqB_eq (List.all_eq_true.mp checkB0 i (List.mem_range'_1.mpr ⟨Nat.zero_le i, hi⟩))
-theorem checkB1 : (List.range' 0 10).all (fun i => ratEqB (detW kq (rawW.getD i []) 2) (lQ 1 i)) = true := by
-  decide +kernel
-theorem check1 : ∀ i < 10, detW kq (rawW.getD i []) 2 = lQ 1 i := fun i hi =>
-  ratEqB_eq (List.all_eq_true.mp checkB1 i (List.mem_range'_1.mpr ⟨Nat.zero_le i, hi⟩))
-theorem checkB2 : (List.range' 0 10).all (fun i => ratEqB (detW kq (rawW.getD i []) 3) (lQ 2 i)) = true := by
-  decide +kernel
-theorem check2 : ∀ i < 10, detW kq (rawW.getD i []) 3 = lQ 2 i := fun i hi =>
-  ratEqB_eq (List.all_eq_true.mp checkB2 i (List.mem_range'_1.mpr ⟨Nat.zero_le i, hi⟩))
-theorem checkB3 : (List.range' 0 10).all (fun i => ratEqB (detW kq (rawW.getD i []) 4) (lQ 3 i)) = true := by
-  decide +kernel
-theorem check3 : ∀ i < 10, detW kq (rawW.getD i []) 4 = lQ 3 i := fun i hi =>
-  ratEqB_eq (List.all_eq_true.mp checkB3 i (List.mem_range'_1.mpr ⟨Nat.zero_le i, hi⟩))
-
-theorem detA_check {t : ℕ} (ht : t < 4) {i : ℕ} (hi : i < 10) : detW kq (rawW.getD i []) (t + 1) = lQ t i := by
-  match t, ht with
-  | 0, _ => exact check0 i hi
-  | 1, _ => exact check1 i hi
-  | 2, _ => exact check2 i hi
-  | 3, _ => exact check3 i hi
-  | n + 4, h => exact absurd h (by omega)
-
-end Distinct67.WPF.MD
-end Src_Distinct67_WPF_MomDetACheck
-
-section Src_Distinct67_WPF_MomDSCheckJ
-
-namespace Distinct67.WPF.MD
-
-open Raw
-
-theorem checkJB0 : (List.range' 10 79).all (fun i => ratEqB (detW kq (rawW.getD i []) 1) (lQ 0 i)) = true := by
-  decide +kernel
-theorem checkJ0 : ∀ i < 89, 10 ≤ i → detW kq (rawW.getD i []) 1 = lQ 0 i := fun i hi h10 =>
-  ratEqB_eq (List.all_eq_true.mp checkJB0 i (List.mem_range'_1.mpr ⟨h10, by omega⟩))
-theorem checkJB1 : (List.range' 10 79).all (fun i => ratEqB (detW kq (rawW.getD i []) 2) (lQ 1 i)) = true := by
-  decide +kernel
-theorem checkJ1 : ∀ i < 89, 10 ≤ i → detW kq (rawW.getD i []) 2 = lQ 1 i := fun i hi h10 =>
-  ratEqB_eq (List.all_eq_true.mp checkJB1 i (List.mem_range'_1.mpr ⟨h10, by omega⟩))
-theorem checkJB2 : (List.range' 10 79).all (fun i => ratEqB (detW kq (rawW.getD i []) 3) (lQ 2 i)) = true := by
-  decide +kernel
-theorem checkJ2 : ∀ i < 89, 10 ≤ i → detW kq (rawW.getD i []) 3 = lQ 2 i := fun i hi h10 =>
-  ratEqB_eq (List.all_eq_true.mp checkJB2 i (List.mem_range'_1.mpr ⟨h10, by omega⟩))
-theorem checkJB3 : (List.range' 10 79).all (fun i => ratEqB (detW kq (rawW.getD i []) 4) (lQ 3 i)) = true := by
-  decide +kernel
-theorem checkJ3 : ∀ i < 89, 10 ≤ i → detW kq (rawW.getD i []) 4 = lQ 3 i := fun i hi h10 =>
-  ratEqB_eq (List.all_eq_true.mp checkJB3 i (List.mem_range'_1.mpr ⟨h10, by omega⟩))
-
-theorem det_check {t : ℕ} (ht : t < 4) {i : ℕ} (hi : i < 89) : detW kq (rawW.getD i []) (t + 1) = lQ t i := by
-  by_cases h45 : i < 10
-  · exact detA_check ht h45
-  · have h45' : 10 ≤ i := by omega
-    match t, ht with
-    | 0, _ => exact checkJ0 i hi h45'
-    | 1, _ => exact checkJ1 i hi h45'
-    | 2, _ => exact checkJ2 i hi h45'
-    | 3, _ => exact checkJ3 i hi h45'
-    | n + 4, h => exact absurd h (by omega)
-
-end Distinct67.WPF.MD
-end Src_Distinct67_WPF_MomDSCheckJ
-
-section Src_Distinct67_WPF_MomDetSound
-
-namespace Distinct67.WPF.Raw
-
-theorem wordsA : ∀ i < 89, isJ (word i) = false →
-    i < 10 ∧ ((word i).length = 1 ∨ (word i).length = 2) ∧ ∀ l ∈ word i, l < 8 := by
-  decide +kernel
-
-theorem lVal_eq (t i : ℕ) : lVal t i = ((MD.lQ t i : ℚ) : ℝ) := by
-  unfold lVal ev MD.lQ
-  push_cast
-  ring
-
-theorem detA_slice : DetSlice fun a => isJ a = false := by
-  intro t ht i hi hA
-  obtain ⟨hi45, hlen, hlt⟩ := wordsA i hi hA
-  rw [lVal_eq, ← MD.detA_check ht hi45]
-  show _ = Delta (tap t) (1 / 2) 1 (wkern (rawW.getD i []))
-  have hlt' : ∀ l ∈ rawW.getD i [], l < 8 := hlt
-  have hlen' : (rawW.getD i []).length = 1 ∨ (rawW.getD i []).length = 2 := hlen
-  generalize rawW.getD i [] = w at hlt' hlen' ⊢
-  match w, hlen', hlt' with
-  | [a], _, hl =>
-    obtain ⟨n, F, hk, hok⟩ := MD.letter_ok a (hl a (List.mem_singleton_self a))
-    rw [wkern_cons, wkern_nil, hk, MD.one_eq_single, MD.delta_eq_detQ hok MD.letterOK_E]
-    rfl
-  | [a, b], _, hl =>
-    obtain ⟨n1, F1, hk1, hok1⟩ := MD.letter_ok a (hl a (by simp))
-    obtain ⟨n2, F2, hk2, hok2⟩ := MD.letter_ok b (hl b (by simp))
-    rw [wkern_cons, wkern_cons, wkern_nil, Kern.mul_one', hk1, hk2, MD.delta_eq_detQ hok1 hok2]
-    rfl
-
-theorem wordsJ : ∀ i < 89, isJ (word i) = true →
-    (word i).length ≤ 2 ∧ ∀ l ∈ word i, l < 24 ∧ (l < 4 ∨ 8 ≤ l) := by
-  decide +kernel
-
-theorem detJ_slice : DetSlice fun a => isJ a = true := by
-  intro t ht i hi hJ
-  obtain ⟨hlen, hlt⟩ := wordsJ i hi hJ
-  rw [lVal_eq, ← MD.det_check ht hi]
-  show _ = Delta (tap t) (1 / 2) 1 (wkern (rawW.getD i []))
-  have hlt' : ∀ l ∈ rawW.getD i [], l < 24 ∧ (l < 4 ∨ 8 ≤ l) := hlt
-  have hlen' : (rawW.getD i []).length ≤ 2 := hlen
-  generalize rawW.getD i [] = w at hlt' hlen' ⊢
-  match w, hlen', hlt' with
-  | [], _, _ =>
-    rw [wkern_nil, ← Kern.mul_one' 1, MD.one_eq_single, MD.delta_eq_detQ MD.letterOK_E MD.letterOK_E]
-    rfl
-  | [a], _, hl =>
-    obtain ⟨ha1, ha2⟩ := hl a (List.mem_singleton_self a)
-    obtain ⟨n, F, hk, hok⟩ := MD.letter_okJ a ha1 ha2
-    rw [wkern_cons, wkern_nil, hk, MD.one_eq_single, MD.delta_eq_detQ hok MD.letterOK_E]
-    rfl
-  | [a, b], _, hl =>
-    obtain ⟨ha1, ha2⟩ := hl a (by simp)
-    obtain ⟨hb1, hb2⟩ := hl b (by simp)
-    obtain ⟨n1, F1, hk1, hok1⟩ := MD.letter_okJ a ha1 ha2
-    obtain ⟨n2, F2, hk2, hok2⟩ := MD.letter_okJ b hb1 hb2
-    rw [wkern_cons, wkern_cons, wkern_nil, Kern.mul_one', hk1, hk2, MD.delta_eq_detQ hok1 hok2]
-    rfl
-  | _ :: _ :: _ :: _, h, _ => simp at h
-
-end Distinct67.WPF.Raw
-end Src_Distinct67_WPF_MomDetSound
-
-section Src_Distinct67_WPF_MomTDefs
-
-noncomputable section
-
-namespace Distinct67.WPF.MT
-
-def dgT (B x k : ℕ) : ℕ := x / B ^ k % B
-
-def eI (x : ℤ × ℕ) : ℤ := Int.mul x.1 (Int.ofNat (Nat.pow 2 x.2))
-
-theorem eI_eq (x : ℤ × ℕ) : eI x = x.1 * 2 ^ x.2 := by
-  show x.1 * ((2 ^ x.2 : ℕ) : ℤ) = _
-  push_cast; rfl
-
-theorem eI_zero : eI (0, 0) = 0 := by rw [eI_eq]; simp
-
-def isZ (c : ℤ) : Bool := Int.casesOn (motive := fun _ => Bool) c (fun n => Nat.beq n 0) (fun _ => false)
-
-theorem isZ_iff (c : ℤ) : isZ c = true ↔ c = 0 := by
-  cases c with
-  | ofNat n => simp [isZ]
-  | negSucc n => simp [isZ]
-
-def ieq (a b : ℤ) : Bool :=
-  Int.casesOn (motive := fun _ => Bool) a
-    (fun m => Int.casesOn (motive := fun _ => Bool) b (fun n => Nat.beq m n) (fun _ => false))
-    (fun m => Int.casesOn (motive := fun _ => Bool) b (fun _ => false) (fun n => Nat.beq m n))
-
-theorem ieq_iff (a b : ℤ) : ieq a b = true ↔ a = b := by
-  cases a <;> cases b <;> simp [ieq]
-
-def leq (l : List ℕ) : List ℕ → Bool :=
-  List.rec (motive := fun _ => List ℕ → Bool)
-    (fun m => List.casesOn (motive := fun _ => Bool) m true (fun _ _ => false))
-    (fun a _ ih m => List.casesOn (motive := fun _ => Bool) m false (fun b m' => and (Nat.beq a b) (ih m'))) l
-
-theorem leq_iff : ∀ l m : List ℕ, leq l m = true ↔ l = m
-  | [], [] => by simp [leq]
-  | [], _ :: _ => by simp [leq]
-  | _ :: _, [] => by simp [leq]
-  | a :: l, b :: m => by
-    have := leq_iff l m
-    show (and (Nat.beq a b) (leq l m)) = true ↔ _
-    simp [Bool.and_eq_true, this]
-
-def memW (w : List ℕ) (rw : List (List ℕ)) : Bool :=
-  List.rec (motive := fun _ => Bool) false (fun x _ ih => or (leq x w) ih) rw
-
-theorem memW_iff (w : List ℕ) : ∀ rw : List (List ℕ), memW w rw = true ↔ w ∈ rw
-  | [] => by simp [memW]
-  | x :: rw => by
-    have := memW_iff w rw
-    show (or (leq x w) (memW w rw)) = true ↔ _
-    rw [Bool.or_eq_true, leq_iff, this, List.mem_cons]
-    constructor <;> rintro (h | h) <;> first | exact Or.inl h.symm | exact Or.inr h
-
-def nodupW (rw : List (List ℕ)) : Bool :=
-  List.rec (motive := fun _ => Bool) true (fun x xs ih => and (not (memW x xs)) ih) rw
-
-theorem nodupW_sound : ∀ rw : List (List ℕ), nodupW rw = true → rw.Nodup
-  | [] => fun _ => List.nodup_nil
-  | x :: xs => by
-    intro h
-    change (and (not (memW x xs)) (nodupW xs)) = true at h
-    rw [Bool.and_eq_true, Bool.not_eq_true'] at h
-    refine List.nodup_cons.mpr ⟨fun hx => ?_, nodupW_sound xs h.2⟩
-    have := (memW_iff x xs).mpr hx
-    rw [h.1] at this
-    exact Bool.false_ne_true this
-
-def allMem (rw : List (List ℕ)) (l : List (ℤ × List ℕ)) : Bool :=
-  List.rec (motive := fun _ => Bool) true (fun t _ ih => and (memW t.2 rw) ih) l
-
-theorem allMem_sound (rw : List (List ℕ)) : ∀ l : List (ℤ × List ℕ), allMem rw l = true → ∀ t ∈ l, t.2 ∈ rw
-  | [] => by simp
-  | t :: l => by
-    intro h
-    change (and (memW t.2 rw) (allMem rw l)) = true at h
-    rw [Bool.and_eq_true] at h
-    intro s hs
-    rcases List.mem_cons.mp hs with rfl | hs
-    · exact (memW_iff _ _).mp h.1
-    · exact allMem_sound rw l h.2 s hs
-
-def wsum (w : List ℕ) (l : List (ℤ × List ℕ)) : ℤ :=
-  List.rec (motive := fun _ => ℤ) 0 (fun t _ ih => cond (leq t.2 w) (Int.add t.1 ih) ih) l
-
-theorem wsum_eq (w : List ℕ) : ∀ l : List (ℤ × List ℕ), wsum w l = (l.map fun t => if t.2 = w then t.1 else 0).sum
-  | [] => rfl
-  | t :: l => by
-    have := wsum_eq w l
-    show cond (leq t.2 w) (t.1 + wsum w l) (wsum w l) = _
-    rw [List.map_cons, List.sum_cons, this]
-    by_cases h : t.2 = w
-    · rw [(leq_iff _ _).mpr h, if_pos h]; rfl
-    · have h' : leq t.2 w = false := by
-        cases hb : leq t.2 w
-        · rfl
-        · exact absurd ((leq_iff _ _).mp hb) h
-      rw [h', if_neg h]; simp
-
-def denseOK (l : List (ℤ × List ℕ)) (rw : List (List ℕ)) : List (ℤ × ℕ) → Bool :=
-  List.rec (motive := fun _ => List (ℤ × ℕ) → Bool)
-    (fun d => List.casesOn (motive := fun _ => Bool) d true (fun _ _ => false))
-    (fun w _ ih d => List.casesOn (motive := fun _ => Bool) d false
-      (fun v d' => and (ieq (wsum w l) (eI v)) (ih d'))) rw
-
-theorem denseOK_sound (l : List (ℤ × List ℕ)) : ∀ (rw : List (List ℕ)) (d : List (ℤ × ℕ)), denseOK l rw d = true →
-    d.length = rw.length ∧ ∀ y < rw.length, eI (d.getD y (0, 0)) = wsum (rw.getD y []) l
-  | [], [] => fun _ => ⟨rfl, fun y hy => absurd hy (Nat.not_lt_zero _)⟩
-  | [], _ :: _ => fun h => by simp [denseOK] at h
-  | _ :: _, [] => fun h => by simp [denseOK] at h
-  | w :: rw, v :: d => by
-    intro h
-    change (and (ieq (wsum w l) (eI v)) (denseOK l rw d)) = true at h
-    rw [Bool.and_eq_true, ieq_iff] at h
-    obtain ⟨h1, h2⟩ := denseOK_sound l rw d h.2
-    refine ⟨by simp [h1], fun y hy => ?_⟩
-    cases y with
-    | zero => simp [h.1]
-    | succ y => simpa using h2 y (by simpa using hy)
-
-def mg (x : ℤ × ℕ) : ℕ :=
-  Int.casesOn (motive := fun _ => ℕ) x.1 (fun n => Nat.shiftLeft n x.2) (fun n => Nat.shiftLeft (Nat.succ n) x.2)
-
-def ng (x : ℤ × ℕ) : Bool := Int.casesOn (motive := fun _ => Bool) x.1 (fun _ => false) (fun _ => true)
-
-theorem eI_mg (x : ℤ × ℕ) : eI x = cond (ng x) (-(mg x : ℤ)) (mg x) := by
-  obtain ⟨m, e⟩ := x
-  rw [eI_eq]
-  cases m with
-  | ofNat n =>
-    show ((n : ℤ)) * 2 ^ e = ((Nat.shiftLeft n e : ℕ) : ℤ)
-    have h : Nat.shiftLeft n e = n * 2 ^ e := Nat.shiftLeft_eq n e
-    rw [h]; push_cast; ring
-  | negSucc n =>
-    show (Int.negSucc n) * 2 ^ e = -((Nat.shiftLeft (n + 1) e : ℕ) : ℤ)
-    have h : Nat.shiftLeft (n + 1) e = (n + 1) * 2 ^ e := Nat.shiftLeft_eq (n + 1) e
-    rw [h, Int.negSucc_eq]; push_cast; ring
-
-def pnv (p : ℕ × ℕ) : ℤ := (p.1 : ℤ) - p.2
-
-def sx (a b : Bool) : Bool := cond a (not b) b
-
-def sgn (neg : Bool) (p : ℕ) : ℕ × ℕ := cond neg (0, p) (p, 0)
-
-def padd (p q : ℕ × ℕ) : ℕ × ℕ := (Nat.add p.1 q.1, Nat.add p.2 q.2)
-
-theorem pnv_padd (p q : ℕ × ℕ) : pnv (padd p q) = pnv p + pnv q := by
-  show ((p.1 + q.1 : ℕ) : ℤ) - ((p.2 + q.2 : ℕ) : ℤ) = ((p.1 : ℤ) - p.2) + ((q.1 : ℤ) - q.2)
-  push_cast; ring
-
-def mulE (a b : ℤ × ℕ) : ℕ × ℕ := sgn (sx (ng a) (ng b)) (Nat.mul (mg a) (mg b))
-
-theorem pnv_mulE (a b : ℤ × ℕ) : pnv (mulE a b) = eI a * eI b := by
-  rw [eI_mg, eI_mg]
-  unfold mulE sgn sx pnv
-  cases ng a <;> cases ng b <;> simp [Nat.mul_eq]
-
-theorem pnv_zero : pnv (0, 0) = 0 := by simp [pnv]
-
-theorem beq_iff (a b : ℕ) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => by subst h; exact Nat.beq_refl a⟩
-
-def chkE (p : ℕ × ℕ) (Q : ℕ) (o : ℤ × ℕ) (D : ℕ) : Bool :=
-  cond (ng o) (Nat.beq (Nat.mul p.2 Q) (Nat.add (Nat.mul p.1 Q) (Nat.mul (mg o) D)))
-    (Nat.beq (Nat.mul p.1 Q) (Nat.add (Nat.mul p.2 Q) (Nat.mul (mg o) D)))
-
-theorem chkE_iff (p : ℕ × ℕ) (Q : ℕ) (o : ℤ × ℕ) (D : ℕ) :
-    chkE p Q o D = true ↔ pnv p * Q = eI o * D := by
-  rw [eI_mg]
-  unfold chkE pnv
-  cases ng o
-  · simp only [cond_false]
-    show Nat.beq (p.1 * Q) (p.2 * Q + mg o * D) = true ↔ _
-    rw [beq_iff]
-    constructor <;> intro h
-    · have : ((p.1 * Q : ℕ) : ℤ) = ((p.2 * Q + mg o * D : ℕ) : ℤ) := by rw [h]
-      push_cast at this; linarith
-    · have : ((p.1 * Q : ℕ) : ℤ) = ((p.2 * Q + mg o * D : ℕ) : ℤ) := by push_cast; linarith
-      exact_mod_cast this
-  · simp only [cond_true]
-    show Nat.beq (p.2 * Q) (p.1 * Q + mg o * D) = true ↔ _
-    rw [beq_iff]
-    constructor <;> intro h
-    · have : ((p.2 * Q : ℕ) : ℤ) = ((p.1 * Q + mg o * D : ℕ) : ℤ) := by rw [h]
-      push_cast at this; linarith
-    · have : ((p.2 * Q : ℕ) : ℤ) = ((p.1 * Q + mg o * D : ℕ) : ℤ) := by push_cast; linarith
-      exact_mod_cast this
-
-def ddN (x : ℕ × ℕ) : ℕ := Nat.mul x.1 (Nat.pow 2 x.2)
-
-theorem ddN_eq (x : ℕ × ℕ) : ddN x = x.1 * 2 ^ x.2 := rfl
-
-def dotPN (v : List (ℤ × ℕ)) : List (ℤ × ℕ) → ℕ × ℕ :=
-  List.rec (motive := fun _ => List (ℤ × ℕ) → ℕ × ℕ) (fun _ => (0, 0))
-    (fun b _ ih r => List.casesOn (motive := fun _ => ℕ × ℕ) r (0, 0)
-      (fun a r' => cond (isZ b.1) (ih r') (padd (mulE b a) (ih r')))) v
-
-theorem dotPN_eq : ∀ (v r : List (ℤ × ℕ)),
-    pnv (dotPN v r) = ∑ z ∈ Finset.range v.length, eI (v.getD z (0, 0)) * eI (r.getD z (0, 0))
-  | [], r => by simp [dotPN, pnv_zero]
-  | b :: v, [] => by
-    show pnv (0, 0) = _
-    rw [pnv_zero]
-    refine (Finset.sum_eq_zero fun y _ => ?_).symm
-    simp [eI_zero]
-  | b :: v, a :: r => by
-    have ih := dotPN_eq v r
-    show pnv (cond (isZ b.1) (dotPN v r) (padd (mulE b a) (dotPN v r))) = _
-    rw [List.length_cons, Finset.sum_range_succ']
-    simp only [List.getD_cons_succ, List.getD_cons_zero]
-    rw [← ih]
-    cases hb : isZ b.1
-    · simp only [cond_false]; rw [pnv_padd, pnv_mulE]; ring
-    · simp only [cond_true]; rw [eI_eq b, (isZ_iff _).mp hb]; ring
-
-def vscPN (c : ℤ × ℕ) (lr ur : List (ℤ × ℕ)) : List (ℕ × ℕ) :=
-  List.rec (motive := fun _ => List (ℕ × ℕ))
-    (List.rec (motive := fun _ => List (ℕ × ℕ)) [] (fun x _ ih => mulE c x :: ih) ur)
-    (fun x _ ih => mulE c x :: ih) lr
-
-theorem vscPN_getD (c : ℤ × ℕ) (ur : List (ℤ × ℕ)) : ∀ (lr : List (ℤ × ℕ)) (z : ℕ),
-    pnv ((vscPN c lr ur).getD z (0, 0)) = eI c * eI ((lr ++ ur).getD z (0, 0))
-  | [], z => by
-    induction ur generalizing z with
-    | nil => simp [vscPN, eI_zero, pnv_zero]
-    | cons x ur ih =>
-      cases z with
-      | zero => exact pnv_mulE c x
-      | succ z =>
-        have := ih z
-        simp only [vscPN, List.nil_append] at this ⊢
-        simpa using this
-  | x :: lr, z => by
-    cases z with
-    | zero => exact pnv_mulE c x
-    | succ z =>
-      have := vscPN_getD c ur lr z
-      simp only [vscPN] at this ⊢
-      simpa using this
-
-def vaddPN (u : List (ℕ × ℕ)) : List (ℕ × ℕ) → List (ℕ × ℕ) :=
-  List.rec (motive := fun _ => List (ℕ × ℕ) → List (ℕ × ℕ)) (fun v => v)
-    (fun a u' ih v => List.casesOn (motive := fun _ => List (ℕ × ℕ)) v (a :: u') (fun b v' => padd a b :: ih v')) u
-
-theorem vaddPN_getD : ∀ (u v : List (ℕ × ℕ)) (z : ℕ),
-    pnv ((vaddPN u v).getD z (0, 0)) = pnv (u.getD z (0, 0)) + pnv (v.getD z (0, 0))
-  | [], v, z => by simp [vaddPN, pnv_zero]
-  | a :: u, [], z => by simp [vaddPN, pnv_zero]
-  | a :: u, b :: v, 0 => pnv_padd a b
-  | a :: u, b :: v, z + 1 => by
-    have := vaddPN_getD u v z
-    show pnv ((padd a b :: vaddPN u v).getD (z + 1) (0, 0)) = _
-    simpa using this
-
-def rvecPN (d : List (ℤ × ℕ)) : List (List (ℤ × ℕ)) → List (List (ℤ × ℕ)) → List (ℕ × ℕ) :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ)) → List (List (ℤ × ℕ)) → List (ℕ × ℕ)) (fun _ _ => [])
-    (fun c _ ih low up => List.casesOn (motive := fun _ => List (ℕ × ℕ)) low []
-      (fun lr low' => List.casesOn (motive := fun _ => List (ℕ × ℕ)) up []
-        (fun ur up' => cond (isZ c.1) (ih low' up') (vaddPN (vscPN c lr ur) (ih low' up'))))) d
-
-theorem rvecPN_getD : ∀ (d : List (ℤ × ℕ)) (low up : List (List (ℤ × ℕ))), d.length ≤ low.length →
-    d.length ≤ up.length → ∀ z, pnv ((rvecPN d low up).getD z (0, 0)) =
-      ∑ y ∈ Finset.range d.length, eI (d.getD y (0, 0)) * eI ((low.getD y [] ++ up.getD y []).getD z (0, 0))
-  | [], _, _, _, _, z => by simp [rvecPN, pnv_zero]
-  | _ :: _, [], _, h, _, _ => absurd h (by simp)
-  | _ :: _, _ :: _, [], _, h, _ => absurd h (by simp)
-  | c :: d, lr :: low, ur :: up, h1, h2, z => by
-    have ih := rvecPN_getD d low up (by simpa using h1) (by simpa using h2) z
-    rw [List.length_cons, Finset.sum_range_succ']
-    simp only [List.getD_cons_succ, List.getD_cons_zero]
-    rw [← ih]
-    show pnv ((cond (isZ c.1) (rvecPN d low up) (vaddPN (vscPN c lr ur) (rvecPN d low up))).getD z (0, 0)) = _
-    cases hc : isZ c.1
-    · simp only [cond_false]
-      rw [vaddPN_getD, vscPN_getD]; ring
-    · simp only [cond_true]
-      rw [eI_eq c, (isZ_iff _).mp hc]; ring
-
-def vecOK (r : List (ℤ × ℕ)) : List (ℕ × ℕ) → Bool :=
-  List.rec (motive := fun _ => List (ℕ × ℕ) → Bool)
-    (fun u => List.casesOn (motive := fun _ => Bool) u true (fun _ _ => false))
-    (fun x _ ih u => List.casesOn (motive := fun _ => Bool) u false (fun p u' => and (chkE p 1 x 1) (ih u'))) r
-
-theorem vecOK_sound : ∀ (r : List (ℤ × ℕ)) (u : List (ℕ × ℕ)), vecOK r u = true →
-    ∀ z, eI (r.getD z (0, 0)) = pnv (u.getD z (0, 0))
-  | [], [] => fun _ z => by simp [eI_zero, pnv_zero]
-  | [], _ :: _ => fun h => by simp [vecOK] at h
-  | _ :: _, [] => fun h => by simp [vecOK] at h
-  | x :: r, p :: u => by
-    intro h z
-    change (and (chkE p 1 x 1) (vecOK r u)) = true at h
-    rw [Bool.and_eq_true, chkE_iff] at h
-    cases z with
-    | zero => simpa using h.1.symm
-    | succ z => simpa using vecOK_sound r u h.2 z
-
-def allR (low up : List (List (ℤ × ℕ))) : List (List (ℤ × ℕ) × ℕ × ℕ) → List (List (ℤ × ℕ)) → Bool :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ)) → Bool) (fun _ => true)
-    (fun v _ ih rs => List.casesOn (motive := fun _ => Bool) rs false
-      (fun r rs' => and (vecOK r (rvecPN v.1 low up)) (ih rs')))
-
-abbrev cv0 : List (ℤ × ℕ) × ℕ × ℕ := ([], 0, 0)
-
-theorem allR_sound (low up : List (List (ℤ × ℕ))) : ∀ (cv : List (List (ℤ × ℕ) × ℕ × ℕ))
-    (rs : List (List (ℤ × ℕ))), allR low up cv rs = true → ∀ a < cv.length,
-      vecOK (rs.getD a []) (rvecPN (cv.getD a cv0).1 low up) = true
-  | [], _ => fun _ a ha => absurd ha (Nat.not_lt_zero _)
-  | _ :: _, [] => fun h => by simp [allR] at h
-  | v :: cv, r :: rs => by
-    intro h a ha
-    change (and (vecOK r (rvecPN v.1 low up)) (allR low up cv rs)) = true at h
-    rw [Bool.and_eq_true] at h
-    cases a with
-    | zero => exact h.1
-    | succ a => simpa using allR_sound low up cv rs h.2 a (by simpa using ha)
-
-def rowOK (QO oD dda : ℕ) (r : List (ℤ × ℕ)) : List (ℤ × ℕ) → List (List (ℤ × ℕ) × ℕ × ℕ) → Bool :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ) × ℕ × ℕ) → Bool)
-    (fun cv => List.casesOn (motive := fun _ => Bool) cv true (fun _ _ => false))
-    (fun o _ ih cv => List.casesOn (motive := fun _ => Bool) cv true
-      (fun v cv' => and (chkE (dotPN v.1 r) QO o (Nat.mul (Nat.mul dda (ddN v.2)) oD)) (ih cv')))
-
-theorem rowOK_sound (QO oD dda : ℕ) (r : List (ℤ × ℕ)) : ∀ (orow : List (ℤ × ℕ))
-    (cv : List (List (ℤ × ℕ) × ℕ × ℕ)), rowOK QO oD dda r orow cv = true → ∀ k < cv.length,
-      pnv (dotPN (cv.getD k cv0).1 r) * QO = eI (orow.getD k (0, 0)) * (dda * ddN (cv.getD k cv0).2 * oD : ℕ)
-  | [], [] => fun _ k hk => absurd hk (Nat.not_lt_zero _)
-  | [], _ :: _ => fun h => by simp [rowOK] at h
-  | _ :: _, [] => fun _ k hk => absurd hk (Nat.not_lt_zero _)
-  | o :: orow, v :: cv => by
-    intro h k hk
-    change (and (chkE (dotPN v.1 r) QO o (Nat.mul (Nat.mul dda (ddN v.2)) oD))
-      (rowOK QO oD dda r orow cv)) = true at h
-    rw [Bool.and_eq_true, chkE_iff] at h
-    cases k with
-    | zero => exact h.1
-    | succ k => simpa using rowOK_sound QO oD dda r orow cv h.2 k (by simpa using hk)
-
-def allO (QO oD : ℕ) : List (List (ℤ × ℕ)) → List (List (ℤ × ℕ)) → List (List (ℤ × ℕ) × ℕ × ℕ) → Bool :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ)) → List (List (ℤ × ℕ) × ℕ × ℕ) → Bool) (fun _ _ => true)
-    (fun orow _ ih rs cv => List.casesOn (motive := fun _ => Bool) rs false (fun r rs' =>
-      List.casesOn (motive := fun _ => Bool) cv false
-        (fun v cv' => and (rowOK QO oD (ddN v.2) r orow (v :: cv')) (ih rs' cv'))))
-
-theorem allO_sound (QO oD : ℕ) : ∀ (orows rs : List (List (ℤ × ℕ))) (cv : List (List (ℤ × ℕ) × ℕ × ℕ)),
-    allO QO oD orows rs cv = true → ∀ a < orows.length,
-      rowOK QO oD (ddN (cv.getD a cv0).2) (rs.getD a []) (orows.getD a []) (cv.drop a) = true
-  | [], _, _ => fun _ a ha => absurd ha (Nat.not_lt_zero _)
-  | _ :: _, [], _ => fun h => by simp [allO] at h
-  | _ :: _, _ :: _, [] => fun h => by simp [allO] at h
-  | orow :: orows, r :: rs, v :: cv => by
-    intro h a ha
-    change (and (rowOK QO oD (ddN v.2) r orow (v :: cv)) (allO QO oD orows rs cv)) = true at h
-    rw [Bool.and_eq_true] at h
-    cases a with
-    | zero => exact h.1
-    | succ a => simpa using allO_sound QO oD orows rs cv h.2 a (by simpa using ha)
-
-theorem getD_take {α : Type*} (d : α) : ∀ (l : List α) (m i : ℕ), i < m → (l.take m).getD i d = l.getD i d
-  | [], _, _, _ => by simp
-  | _ :: _, 0, _, h => absurd h (Nat.not_lt_zero _)
-  | _ :: _, _ + 1, 0, _ => rfl
-  | _ :: l, m + 1, i + 1, h => by
-    simp only [List.take_succ_cons, List.getD_cons_succ]
-    exact getD_take d l m i (by omega)
-
-theorem getD_drop {α : Type*} (d : α) : ∀ (l : List α) (a k : ℕ), (l.drop a).getD k d = l.getD (a + k) d
-  | [], a, k => by simp
-  | x :: l, 0, k => by simp
-  | x :: l, a + 1, k => by
-    rw [List.drop_succ_cons, getD_drop d l a k, show a + 1 + k = (a + k) + 1 by omega, List.getD_cons_succ]
-
-theorem allO_slice (QO oD k m : ℕ) (orows rs : List (List (ℤ × ℕ))) (cv : List (List (ℤ × ℕ) × ℕ × ℕ))
-    (h : allO QO oD ((orows.drop k).take m) (rs.drop k) (cv.drop k) = true) (a : ℕ) (hk : k ≤ a) (hm : a < k + m)
-    (ha : a < orows.length) :
-    rowOK QO oD (ddN (cv.getD a cv0).2) (rs.getD a []) (orows.getD a []) (cv.drop a) = true := by
-  have := allO_sound _ _ _ _ _ h (a - k) (by simp; omega)
-  rw [getD_take _ _ _ _ (by omega), getD_drop, getD_drop, getD_drop, List.drop_drop,
-    show k + (a - k) = a by omega] at this
-  exact this
-
-def lrowOK (QL lD : ℕ) (lrow : List (ℤ × ℕ)) : List ℤ → List (List (ℤ × ℕ) × ℕ × ℕ) → Bool :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ) × ℕ × ℕ) → Bool)
-    (fun cv => List.casesOn (motive := fun _ => Bool) cv true (fun _ _ => false))
-    (fun ln _ ih cv => List.casesOn (motive := fun _ => Bool) cv true
-      (fun v cv' => and (chkE (dotPN v.1 lrow) QL (ln, 0) (Nat.mul (ddN v.2) lD)) (ih cv')))
-
-theorem lrowOK_sound (QL lD : ℕ) (lrow : List (ℤ × ℕ)) : ∀ (lnr : List ℤ) (cv : List (List (ℤ × ℕ) × ℕ × ℕ)),
-    lrowOK QL lD lrow lnr cv = true → ∀ k < cv.length,
-      pnv (dotPN (cv.getD k cv0).1 lrow) * QL = lnr.getD k 0 * (ddN (cv.getD k cv0).2 * lD : ℕ)
-  | [], [] => fun _ k hk => absurd hk (Nat.not_lt_zero _)
-  | [], _ :: _ => fun h => by simp [lrowOK] at h
-  | _ :: _, [] => fun _ k hk => absurd hk (Nat.not_lt_zero _)
-  | ln :: lnr, v :: cv => by
-    intro h k hk
-    change (and (chkE (dotPN v.1 lrow) QL (ln, 0) (Nat.mul (ddN v.2) lD))
-      (lrowOK QL lD lrow lnr cv)) = true at h
-    rw [Bool.and_eq_true, chkE_iff] at h
-    cases k with
-    | zero =>
-      have h1 := h.1
-      rw [eI_eq] at h1
-      simpa using h1
-    | succ k => simpa using lrowOK_sound QL lD lrow lnr cv h.2 k (by simpa using hk)
-
-def allL (QL lD : ℕ) (cv : List (List (ℤ × ℕ) × ℕ × ℕ)) : List (List ℤ) → List (List (ℤ × ℕ)) → Bool :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ)) → Bool) (fun _ => true)
-    (fun lnr _ ih lt => List.casesOn (motive := fun _ => Bool) lt false
-      (fun lrow lt' => and (lrowOK QL lD lrow lnr cv) (ih lt')))
-
-theorem allL_sound (QL lD : ℕ) (cv : List (List (ℤ × ℕ) × ℕ × ℕ)) : ∀ (LN : List (List ℤ))
-    (lt : List (List (ℤ × ℕ))), allL QL lD cv LN lt = true → ∀ i < LN.length,
-      lrowOK QL lD (lt.getD i []) (LN.getD i []) cv = true
-  | [], _ => fun _ i hi => absurd hi (Nat.not_lt_zero _)
-  | _ :: _, [] => fun h => by simp [allL] at h
-  | lnr :: LN, lrow :: lt => by
-    intro h i hi
-    change (and (lrowOK QL lD lrow lnr cv) (allL QL lD cv LN lt)) = true at h
-    rw [Bool.and_eq_true] at h
-    cases i with
-    | zero => exact h.1
-    | succ i => simpa using allL_sound QL lD cv LN lt h.2 i (by simpa using hi)
-
-abbrev NE := List ℕ × List ℕ × (ℤ × ℕ)
-
-def lgetN (tab : List NE) : ℕ → NE :=
-  List.rec (motive := fun _ => ℕ → NE) (fun _ => ([], [], (0, 0)))
-    (fun a _ ih k => Nat.casesOn (motive := fun _ => NE) k a (fun k' => ih k')) tab
-
-theorem lgetN_eq : ∀ (tab : List NE) (k : ℕ), lgetN tab k = tab.getD k ([], [], (0, 0))
-  | [], k => by simp [lgetN]
-  | a :: tab, 0 => rfl
-  | a :: tab, k + 1 => by
-    have := lgetN_eq tab k
-    show lgetN tab k = _
-    simpa using this
-
-def nInB (tab : List NE) (nt : ℕ) (A : List ℕ) : List (ℤ × List ℕ) → List ℕ → Bool :=
-  List.rec (motive := fun _ => List ℕ → Bool) (fun _ => true)
-    (fun t _ ih hs => List.casesOn (motive := fun _ => Bool) hs false
-      (fun k hs' => and (and (Nat.blt k nt) (and (leq (lgetN tab k).1 A) (leq (lgetN tab k).2.1 t.2))) (ih hs')))
-
-def nInS (tab : List NE) (c : ℤ) : List (ℤ × List ℕ) → List ℕ → ℤ :=
-  List.rec (motive := fun _ => List ℕ → ℤ) (fun _ => 0)
-    (fun t _ ih hs => List.casesOn (motive := fun _ => ℤ) hs 0
-      (fun k hs' => Int.add (Int.mul (Int.mul c t.1) (eI (lgetN tab k).2.2)) (ih hs')))
-
-def nOutB (tab : List NE) (nt : ℕ) (l' : List (ℤ × List ℕ)) : List (ℤ × List ℕ) → List (List ℕ) → Bool :=
-  List.rec (motive := fun _ => List (List ℕ) → Bool) (fun _ => true)
-    (fun s _ ih hs => List.casesOn (motive := fun _ => Bool) hs false
-      (fun hrow hs' => and (nInB tab nt s.2 l' hrow) (ih hs')))
-
-def nOutS (tab : List NE) (l' : List (ℤ × List ℕ)) : List (ℤ × List ℕ) → List (List ℕ) → ℤ :=
-  List.rec (motive := fun _ => List (List ℕ) → ℤ) (fun _ => 0)
-    (fun s _ ih hs => List.casesOn (motive := fun _ => ℤ) hs 0
-      (fun hrow hs' => Int.add (nInS tab s.1 l' hrow) (ih hs')))
-
-theorem nInS_sound (tab : List NE) (nt : ℕ) (hnt : nt ≤ tab.length) (V : List ℕ → List ℕ → ℝ)
-    (hV : ∀ x ∈ tab, (eI x.2.2 : ℝ) = V x.1 x.2.1) (c : ℤ) (A : List ℕ) :
-    ∀ (l' : List (ℤ × List ℕ)) (hs : List ℕ), nInB tab nt A l' hs = true →
-      (nInS tab c l' hs : ℝ) = (l'.map fun t => (c : ℝ) * t.1 * V A t.2).sum
-  | [], _ => fun _ => by simp [nInS]
-  | _ :: _, [] => fun h => by simp [nInB] at h
-  | t :: l', k :: hs => by
-    intro h
-    change (and (and (Nat.blt k nt) (and (leq (lgetN tab k).1 A) (leq (lgetN tab k).2.1 t.2)))
-      (nInB tab nt A l' hs)) = true at h
-    simp only [Bool.and_eq_true, Nat.blt_eq, leq_iff] at h
-    obtain ⟨⟨hk, hA, hC⟩, hrest⟩ := h
-    have ih := nInS_sound tab nt hnt V hV c A l' hs hrest
-    show ((Int.add (Int.mul (Int.mul c t.1) (eI (lgetN tab k).2.2)) (nInS tab c l' hs) : ℤ) : ℝ) = _
-    have hmem : lgetN tab k ∈ tab := by
-      rw [lgetN_eq, List.getD_eq_getElem _ _ (by omega)]
-      exact List.getElem_mem _
-    have hv := hV _ hmem
-    rw [hA, hC] at hv
-    rw [List.map_cons, List.sum_cons, ← ih]
-    show (((c * t.1 * eI (lgetN tab k).2.2 + nInS tab c l' hs : ℤ)) : ℝ) = _
-    push_cast
-    rw [hv]
-
-theorem nOutS_sound (tab : List NE) (nt : ℕ) (hnt : nt ≤ tab.length) (V : List ℕ → List ℕ → ℝ)
-    (hV : ∀ x ∈ tab, (eI x.2.2 : ℝ) = V x.1 x.2.1) (l' : List (ℤ × List ℕ)) :
-    ∀ (l : List (ℤ × List ℕ)) (hs : List (List ℕ)), nOutB tab nt l' l hs = true →
-      (nOutS tab l' l hs : ℝ) = (l.map fun s => (l'.map fun t => (s.1 : ℝ) * t.1 * V s.2 t.2).sum).sum
-  | [], _ => fun _ => by simp [nOutS]
-  | _ :: _, [] => fun h => by simp [nOutB] at h
-  | s :: l, hrow :: hs => by
-    intro h
-    change (and (nInB tab nt s.2 l' hrow) (nOutB tab nt l' l hs)) = true at h
-    rw [Bool.and_eq_true] at h
-    have ih := nOutS_sound tab nt hnt V hV l' l hs h.2
-    have hin := nInS_sound tab nt hnt V hV s.1 s.2 l' hrow h.1
-    show (((nInS tab s.1 l' hrow + nOutS tab l' l hs : ℤ)) : ℝ) = _
-    push_cast
-    rw [hin, ih, List.map_cons, List.sum_cons]
-
-def lgetE (l : List (ℤ × ℕ)) : ℕ → ℤ × ℕ :=
-  List.rec (motive := fun _ => ℕ → ℤ × ℕ) (fun _ => (0, 0))
-    (fun a _ ih k => Nat.casesOn (motive := fun _ => ℤ × ℕ) k a (fun k' => ih k')) l
-
-theorem lgetE_eq : ∀ (l : List (ℤ × ℕ)) (k : ℕ), lgetE l k = l.getD k (0, 0)
-  | [], k => by simp [lgetE]
-  | a :: l, 0 => rfl
-  | a :: l, k + 1 => by
-    have := lgetE_eq l k
-    show lgetE l k = _
-    simpa using this
-
-def peq (a b : ℤ × ℕ) : Bool := and (ieq a.1 b.1) (Nat.beq a.2 b.2)
-
-theorem peq_iff (a b : ℤ × ℕ) : peq a b = true ↔ a = b := by
-  unfold peq
-  rw [Bool.and_eq_true, ieq_iff, beq_iff, Prod.ext_iff]
-
-def lowRowOK (y : ℕ) (low : List (ℤ × ℕ)) : List (List (ℤ × ℕ)) → ℕ → Bool :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ)) → ℕ → Bool) (fun _ i => Nat.beq i y)
-    (fun x _ ih tab i => List.casesOn (motive := fun _ => Bool) tab false
-      (fun row tab' => and (peq x (lgetE row (Nat.sub y i))) (ih tab' (Nat.succ i)))) low
-
-theorem lowRowOK_sound (y : ℕ) : ∀ (low : List (ℤ × ℕ)) (tab : List (List (ℤ × ℕ))) (i : ℕ),
-    lowRowOK y low tab i = true → low.length + i = y ∧
-      ∀ j < low.length, low.getD j (0, 0) = (tab.getD j []).getD (y - (i + j)) (0, 0)
-  | [], tab, i => by
-    intro h
-    change Nat.beq i y = true at h
-    rw [beq_iff] at h
-    exact ⟨by simp [h], fun j hj => absurd hj (Nat.not_lt_zero _)⟩
-  | _ :: _, [], _ => fun h => by simp [lowRowOK] at h
-  | x :: low, row :: tab, i => by
-    intro h
-    change (and (peq x (lgetE row (y - i))) (lowRowOK y low tab (i + 1))) = true at h
-    rw [Bool.and_eq_true, peq_iff, lgetE_eq] at h
-    obtain ⟨h1, h2⟩ := lowRowOK_sound y low tab (i + 1) h.2
-    refine ⟨by simp at h1 ⊢; omega, fun j hj => ?_⟩
-    cases j with
-    | zero => simpa using h.1
-    | succ j =>
-      have := h2 j (by simpa using hj)
-      simp only [List.getD_cons_succ]
-      rw [this]
-      congr 2
-      omega
-
-def lowOK (tab : List (List (ℤ × ℕ))) : List (List (ℤ × ℕ)) → ℕ → Bool :=
-  List.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
-    (fun low _ ih y => and (lowRowOK y low tab 0) (ih (Nat.succ y)))
-
-theorem lowOK_sound (tab : List (List (ℤ × ℕ))) : ∀ (lows : List (List (ℤ × ℕ))) (y : ℕ), lowOK tab lows y = true →
-    ∀ k < lows.length, (lows.getD k []).length = y + k ∧
-      ∀ j < y + k, (lows.getD k []).getD j (0, 0) = (tab.getD j []).getD (y + k - j) (0, 0)
-  | [], _ => fun _ k hk => absurd hk (Nat.not_lt_zero _)
-  | low :: lows, y => by
-    intro h k hk
-    change (and (lowRowOK y low tab 0) (lowOK tab lows (y + 1))) = true at h
-    rw [Bool.and_eq_true] at h
-    cases k with
-    | zero =>
-      obtain ⟨h1, h2⟩ := lowRowOK_sound y low tab 0 h.1
-      refine ⟨by simpa using h1, fun j hj => ?_⟩
-      have := h2 j (by simp at h1; omega)
-      simpa using this
-    | succ k =>
-      obtain ⟨h1, h2⟩ := lowOK_sound tab lows (y + 1) h.2 k (by simpa using hk)
-      refine ⟨by simp only [List.getD_cons_succ]; rw [h1]; ring, fun j hj => ?_⟩
-      simp only [List.getD_cons_succ]
-      rw [h2 j (by omega)]
-      congr 2
-      omega
-
-def EF : ℕ := 104
-
-def scE (x : ℤ × ℕ) : ℤ := Int.mul x.1 (Int.ofNat (Nat.pow 2 (Nat.sub EF x.2)))
-
-def numF (g k : ℕ) : ℤ := if g < 23 then scE (lget (0, 0) (lget [] B16.FCd g) k) else 0
-
-def slotW (k : ℕ) : List ℕ := if k = 0 then [] else [k - 1]
-
-def facT (g : ℕ) : List (ℤ × List ℕ) :=
-  if g = 23 then [(Int.ofNat (Nat.pow 2 EF), [23])]
-  else ((List.range 25).map fun k => (numF g k, slotW k)).filter fun t => !isZ t.1
-
-def fsOf (code : ℕ) : List ℕ := (List.range 24).flatMap fun i => List.replicate (dgT 257 code i) i
-
-def mulT (l1 l2 : List (ℤ × List ℕ)) : List (ℤ × List ℕ) :=
-  l1.flatMap fun a => l2.map fun b => (Int.mul a.1 b.1, a.2 ++ b.2)
-
-def expK : List ℕ → List (ℤ × List ℕ)
-  | [] => [(1, [])]
-  | g :: fs => mulT (facT g) (expK fs)
-
-def srtT (l : List (ℤ × List ℕ)) : List (ℤ × List ℕ) := l.map fun t => (t.1, t.2.insertionSort (· ≤ ·))
-
-def scT (k : ℤ) (l : List (ℤ × List ℕ)) : List (ℤ × List ℕ) := l.map fun t => (Int.mul k t.1, t.2)
-
-def QC : ℕ := 257 ^ 23
-
-def aNq : ℕ := 690927873180047
-def aDq : ℕ := 1392300000000000
-
-def qw (G code : ℕ) (c : ℤ × ℕ) : ℤ :=
-  Int.neg (Int.mul (Int.ofNat aDq) (Int.mul c.1 (Int.ofNat (Nat.pow 2 (G - c.2 - EF * (fsOf code).length)))))
-
-def lq (cs : List Coord) (qs : List (ℤ × ℕ)) (G : ℕ) : List (ℤ × List ℕ) :=
-  (Int.ofNat (Nat.mul aDq (Nat.pow 2 G)), [23]) :: (Int.ofNat (Nat.mul aNq (Nat.pow 2 G)), []) ::
-    (cs.zip qs).flatMap fun x => scT (qw G x.1.code x.2) (expK (fsOf x.1.code))
-
-def coordT (cs : List Coord) (qs : List (ℤ × ℕ)) (G code : ℕ) : List (ℤ × List ℕ) :=
-  srtT (cond (Nat.beq code QC) (lq cs qs G) (expK (fsOf code)))
-
-def coordD (G : ℕ) (sig : ℤ × ℕ) (code : ℕ) : ℕ × ℕ :=
-  cond (Nat.beq code QC) (Nat.mul (Int.toNat sig.1) aDq, Nat.sub G sig.2) (1, Nat.mul EF (fsOf code).length)
-
-def pairEq (a b : ℕ × ℕ) : Bool := and (Nat.beq a.1 b.1) (Nat.beq a.2 b.2)
-
-theorem pairEq_iff (a b : ℕ × ℕ) : pairEq a b = true ↔ a = b := by
-  unfold pairEq
-  rw [Bool.and_eq_true, beq_iff, beq_iff, Prod.ext_iff]
-
-def chkA (cs : List Coord) (qs : List (ℤ × ℕ)) (G : ℕ) (sig : ℤ × ℕ) (rw : List (List ℕ)) :
-    List Coord → List (List (ℤ × ℕ) × ℕ × ℕ) → Bool :=
-  List.rec (motive := fun _ => List (List (ℤ × ℕ) × ℕ × ℕ) → Bool)
-    (fun cv => List.casesOn (motive := fun _ => Bool) cv true (fun _ _ => false))
-    (fun x _ ih cv => List.casesOn (motive := fun _ => Bool) cv false (fun v cv' =>
-      and (and (or (Nat.beq x.code QC) (Nat.beq (dgT 257 x.code 23) 0))
-        (and (allMem rw (coordT cs qs G x.code))
-          (and (denseOK (coordT cs qs G x.code) rw v.1) (pairEq (coordD G sig x.code) v.2)))) (ih cv')))
-
-theorem chkA_sound (cs : List Coord) (qs : List (ℤ × ℕ)) (G : ℕ) (sig : ℤ × ℕ) (rw : List (List ℕ)) :
-    ∀ (xs : List Coord) (cv : List (List (ℤ × ℕ) × ℕ × ℕ)), chkA cs qs G sig rw xs cv = true →
-      cv.length = xs.length ∧ ∀ a < xs.length,
-        ((xs.getD a ⟨0, 1, 0, []⟩).code = QC ∨ dgT 257 (xs.getD a ⟨0, 1, 0, []⟩).code 23 = 0) ∧
-        (∀ t ∈ coordT cs qs G (xs.getD a ⟨0, 1, 0, []⟩).code, t.2 ∈ rw) ∧
-        denseOK (coordT cs qs G (xs.getD a ⟨0, 1, 0, []⟩).code) rw (cv.getD a cv0).1 = true ∧
-        coordD G sig (xs.getD a ⟨0, 1, 0, []⟩).code = (cv.getD a cv0).2
-  | [], [] => fun _ => ⟨rfl, fun a ha => absurd ha (Nat.not_lt_zero _)⟩
-  | [], _ :: _ => fun h => by simp [chkA] at h
-  | _ :: _, [] => fun h => by simp [chkA] at h
-  | x :: xs, v :: cv => by
-    intro h
-    change (and (and (or (Nat.beq x.code QC) (Nat.beq (dgT 257 x.code 23) 0))
-      (and (allMem rw (coordT cs qs G x.code))
-        (and (denseOK (coordT cs qs G x.code) rw v.1) (pairEq (coordD G sig x.code) v.2))))
-      (chkA cs qs G sig rw xs cv)) = true at h
-    simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff, pairEq_iff] at h
-    obtain ⟨⟨h1, h2, h3, h4⟩, h5⟩ := h
-    obtain ⟨hl, ih⟩ := chkA_sound cs qs G sig rw xs cv h5
-    refine ⟨by simp [hl], fun a ha => ?_⟩
-    cases a with
-    | zero => exact ⟨by simpa using h1, by simpa using allMem_sound rw _ h2, h3, h4⟩
-    | succ a => simpa using ih a (by simpa using ha)
-
-def chkN1 (tab : List NE) (nt nD : ℕ) (nm : NormE) (hs : List (List ℕ)) : Bool :=
-  cond (Nat.beq nm.kind 2)
-    (and (Nat.beq (dgT 257 nm.code 23) 0)
-      (and (nOutB tab nt (srtT (expK (fsOf nm.code))) (srtT (expK (fsOf nm.code))) hs)
-        (ieq (Int.mul (nOutS tab (srtT (expK (fsOf nm.code))) (srtT (expK (fsOf nm.code))) hs) (Int.ofNat nm.qn))
-          (Int.mul nm.pn (Int.ofNat (Nat.mul (Nat.pow 2 (Nat.mul 2 (Nat.mul EF (fsOf nm.code).length))) nD))))))
-    true
-
-def chkN (tab : List NE) (nt nD : ℕ) : List NormE → List (List (List ℕ)) → Bool :=
-  List.rec (motive := fun _ => List (List (List ℕ)) → Bool) (fun _ => true)
-    (fun nm _ ih hss => List.casesOn (motive := fun _ => Bool) hss false
-      (fun hs hss' => and (chkN1 tab nt nD nm hs) (ih hss')))
-
-theorem chkN_sound (tab : List NE) (nt nD : ℕ) : ∀ (nms : List NormE) (hss : List (List (List ℕ))),
-    chkN tab nt nD nms hss = true → ∀ nm ∈ nms, ∃ hs, chkN1 tab nt nD nm hs = true
-  | [], _ => fun _ nm h => absurd h (by simp)
-  | _ :: _, [] => fun h => by simp [chkN] at h
-  | nm :: nms, hs :: hss => by
-    intro h nm' hm
-    change (and (chkN1 tab nt nD nm hs) (chkN tab nt nD nms hss)) = true at h
-    rw [Bool.and_eq_true] at h
-    rcases List.mem_cons.mp hm with rfl | hm
-    · exact ⟨hs, h.1⟩
-    · exact chkN_sound tab nt nD nms hss h.2 nm' hm
-
-end Distinct67.WPF.MT
-end
-end Src_Distinct67_WPF_MomTDefs
-
-section Src_Distinct67_WPF_MomTData
-
-namespace Distinct67.WPF.MT
-
-noncomputable def GQ : Nat := (nat_lit 388)
-
-noncomputable def cvD : List (List (Int × Nat) × Nat × Nat) := [([((Int.ofNat (nat_lit 1)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 0)),
-  ([((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 51)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 54)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 11589948344943809853781346642089)), (nat_lit 102)), ((Int.ofNat (nat_lit 11589948344943809853781346642089)), (nat_lit 106)), ((Int.ofNat (nat_lit 11589948344943809853781346642089)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 2)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 54)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 58)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 5749522692901109003018289024039)), (nat_lit 53)), ((Int.negSucc (nat_lit 17262365504871751976627012600453446388598698968)), (nat_lit 56)), ((Int.negSucc (nat_lit 30664121028805904469560249306358)), (nat_lit 108)), ((Int.ofNat (nat_lit 5749522692901109003018289024039)), (nat_lit 109)), ((Int.ofNat (nat_lit 5749522692901109003018289024039)), (nat_lit 112)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 2852213850513506020268420628489)), (nat_lit 4)), ((Int.negSucc (nat_lit 15211807202738693708215329226808)), (nat_lit 57)), ((Int.ofNat (nat_lit 81129638414606339422217324986729)), (nat_lit 108)), ((Int.ofNat (nat_lit 2852213850513506020268420628489)), (nat_lit 61)), ((Int.negSucc (nat_lit 15211807202738693708215329226808)), (nat_lit 113)), ((Int.ofNat (nat_lit 2852213850513506020268420628489)), (nat_lit 116)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 6268010887940037)), (nat_lit 48)), ((Int.ofNat (nat_lit 1488652585885755)), (nat_lit 55)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 6581411432337016)), (nat_lit 54)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 2056691072605327)), (nat_lit 58)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 21338824538215879611769692489471)), (nat_lit 99)), ((Int.ofNat (nat_lit 102426357783436015829774555748111)), (nat_lit 102)), ((Int.ofNat (nat_lit 5067970827826258513625303953665)), (nat_lit 109)), ((Int.negSucc (nat_lit 22405765765126599206189343694810)), (nat_lit 105)), ((Int.negSucc (nat_lit 22405765765126599206189343694810)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 7001801801602093529871293796541)), (nat_lit 109)), ((Int.ofNat (nat_lit 7001801801602093529871293796541)), (nat_lit 112)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 10585729312230342093531497785521)), (nat_lit 50)), ((Int.negSucc (nat_lit 1986411941083559555855162387732124349197066416)), (nat_lit 57)), ((Int.negSucc (nat_lit 13408590462158394737748295539614)), (nat_lit 109)), ((Int.ofNat (nat_lit 11918471646501365274427958499154890012426939243)), (nat_lit 56)), ((Int.ofNat (nat_lit 139731626921440094394474693678821)), (nat_lit 108)), ((Int.negSucc (nat_lit 11115015777841822296838625907860)), (nat_lit 112)), ((Int.ofNat (nat_lit 3473442430575584984070161771091)), (nat_lit 60)), ((Int.negSucc (nat_lit 18525026296403113744967644963170)), (nat_lit 112)), ((Int.ofNat (nat_lit 3473442430575584984070161771091)), (nat_lit 116)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 39287960491334851070249307561369)), (nat_lit 96)), ((Int.ofNat (nat_lit 9330890616692003389092972472935)), (nat_lit 104)), ((Int.ofNat (nat_lit 2216086521464345166637911920025)), (nat_lit 110)), ((Int.negSucc (nat_lit 41252358515901456667723871449628)), (nat_lit 103)), ((Int.negSucc (nat_lit 9797435147526571031488619492834)), (nat_lit 110)), ((Int.ofNat (nat_lit 43314976441696385697270268458289)), (nat_lit 108)), ((Int.ofNat (nat_lit 12891362036219262796013742777099)), (nat_lit 107)), ((Int.ofNat (nat_lit 3061698483602067124335826416885)), (nat_lit 114)), ((Int.negSucc (nat_lit 13535930138030180997114493489558)), (nat_lit 113)), ((Int.ofNat (nat_lit 4229978168134450457447508776929)), (nat_lit 116)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 109)), ((Int.ofNat (nat_lit 1)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 160)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 159)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 163)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 162)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 111)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 110)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 163)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 162)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 167)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 166)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 218)), ((Int.ofNat (nat_lit 1)), (nat_lit 218)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 216)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 1)), (nat_lit 107)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 157)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 158)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 157)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 160)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 161)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 160)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 108)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 109)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 160)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 161)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 160)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 164)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 165)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 164)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 216)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 1)), (nat_lit 107)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 157)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 158)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 157)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 160)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 161)), ((Int.ofNat (nat_lit 3404401319607283)), (nat_lit 160)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 108)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 109)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 160)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 161)), ((Int.negSucc (nat_lit 9007199254740972)), (nat_lit 160)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 164)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 165)), ((Int.ofNat (nat_lit 1688849860263933)), (nat_lit 164)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 216)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 109)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 108)), ((Int.negSucc (nat_lit 6)), (nat_lit 105)), ((Int.negSucc (nat_lit 2)), (nat_lit 106)), ((Int.negSucc (nat_lit 4)), (nat_lit 105)), ((Int.negSucc (nat_lit 0)), (nat_lit 107)), ((Int.negSucc (nat_lit 2)), (nat_lit 105)), ((Int.negSucc (nat_lit 0)), (nat_lit 106)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 1)), (nat_lit 105)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 217)), ((Int.ofNat (nat_lit 1)), (nat_lit 216)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 218)), ((Int.negSucc (nat_lit 0)), (nat_lit 217)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 217)), ((Int.negSucc (nat_lit 10)), (nat_lit 214)), ((Int.negSucc (nat_lit 2)), (nat_lit 215)), ((Int.negSucc (nat_lit 4)), (nat_lit 214)), ((Int.negSucc (nat_lit 0)), (nat_lit 216)), ((Int.negSucc (nat_lit 2)), (nat_lit 214)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 6)), (nat_lit 213)), ((Int.negSucc (nat_lit 2)), (nat_lit 214)), ((Int.negSucc (nat_lit 4)), (nat_lit 213)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.negSucc (nat_lit 2)), (nat_lit 213)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.negSucc (nat_lit 0)), (nat_lit 216)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 6)), (nat_lit 211)), ((Int.negSucc (nat_lit 4)), (nat_lit 213)), ((Int.negSucc (nat_lit 2)), (nat_lit 213)), ((Int.negSucc (nat_lit 0)), (nat_lit 213)), ((Int.negSucc (nat_lit 2)), (nat_lit 211)), ((Int.negSucc (nat_lit 0)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 211)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2)), (nat_lit 213)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.negSucc (nat_lit 2)), (nat_lit 212)), ((Int.negSucc (nat_lit 0)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4)), (nat_lit 211)), ((Int.negSucc (nat_lit 0)), (nat_lit 213)), ((Int.negSucc (nat_lit 2)), (nat_lit 211)), ((Int.negSucc (nat_lit 0)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 211)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.negSucc (nat_lit 0)), (nat_lit 216)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.negSucc (nat_lit 0)), (nat_lit 215)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 6)), (nat_lit 211)), ((Int.negSucc (nat_lit 6)), (nat_lit 212)), ((Int.negSucc (nat_lit 6)), (nat_lit 211)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2)), (nat_lit 212)), ((Int.negSucc (nat_lit 2)), (nat_lit 213)), ((Int.negSucc (nat_lit 2)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4)), (nat_lit 211)), ((Int.negSucc (nat_lit 6)), (nat_lit 212)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.negSucc (nat_lit 0)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 211)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 0)), (nat_lit 214)), ((Int.negSucc (nat_lit 4)), (nat_lit 212)), ((Int.negSucc (nat_lit 0)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.negSucc (nat_lit 2)), (nat_lit 211)), ((Int.negSucc (nat_lit 0)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 211))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 105)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 1)), (nat_lit 105)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 211)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 211)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 211)), ((Int.ofNat (nat_lit 1)), (nat_lit 212)), ((Int.ofNat (nat_lit 1)), (nat_lit 211)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 105)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 1)), (nat_lit 105)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 215)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 1)), (nat_lit 214)), ((Int.ofNat (nat_lit 1)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 208)),
-  ([((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1)), (nat_lit 105)), ((Int.ofNat (nat_lit 1)), (nat_lit 106)), ((Int.ofNat (nat_lit 1)), (nat_lit 105)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))], (nat_lit 1), (nat_lit 104)),
-  ([((Int.negSucc (nat_lit 2761410943214577478188292986353306736061523667662959434477602664251043186006488635268644422)), (nat_lit 124)), ((Int.negSucc (nat_lit 5244869201272188639846860865067561339806450133007375612060202396323349462890624)), (nat_lit 179)), ((Int.ofNat (nat_lit 210879388632995061557356932771973470683633814797916943359375)), (nat_lit 228)), ((Int.ofNat (nat_lit 41941359552286179781508622162228774504980902525253149844863632395143434521484375)), (nat_lit 177)), ((Int.negSucc (nat_lit 953607412413914384321570015000109679985561903999719482421874)), (nat_lit 229)), ((Int.ofNat (nat_lit 556320907696508014381211279514704066749370611107078662109375)), (nat_lit 230)), ((Int.negSucc (nat_lit 102829977001011731084303659761942584930788305329427555021509510267431640624)), (nat_lit 181)), ((Int.negSucc (nat_lit 26530655532264090824991593139110564732920779909688623046874)), (nat_lit 233)), ((Int.negSucc (nat_lit 16388974000774520169081996031666177807329597581168408203124)), (nat_lit 235)), ((Int.negSucc (nat_lit 3132401184474371364859727623545970972061226393731103515624)), (nat_lit 238)), ((Int.ofNat (nat_lit 679833984375)), (nat_lit 399)), ((Int.ofNat (nat_lit 16354063172232925428894471637433186717329588176283473782721198010565309033203125)), (nat_lit 177)), ((Int.ofNat (nat_lit 1745703853669852917823965459694861072843410718292980300076681523858277001953125)), (nat_lit 180)), ((Int.ofNat (nat_lit 11577198486484721256288975717684590448164983316404211018505706371167122998046875)), (nat_lit 177)), ((Int.ofNat (nat_lit 18458734795130419149309730586868057485749265441331913887663064901892460107421875)), (nat_lit 176)), ((Int.ofNat (nat_lit 860192038580712236627594358647933379698035265615962858644669816340667138671875)), (nat_lit 180)), ((Int.ofNat (nat_lit 1143798965131942804065069531247580609873891892440496816355885224263867138671875)), (nat_lit 179)), ((Int.ofNat (nat_lit 13655176807016159250289865797468153271484375)), (nat_lit 294)), ((Int.negSucc (nat_lit 13655176807016159250289865797468153271484374)), (nat_lit 294)), ((Int.negSucc (nat_lit 5783691234182404927428873896163256494140624)), (nat_lit 295)), ((Int.negSucc (nat_lit 9479588129713460459425629787184872705078124)), (nat_lit 294)), ((Int.negSucc (nat_lit 15320321309844244530865327625264872705078124)), (nat_lit 293)), ((Int.negSucc (nat_lit 1296903291454661671142578124)), (nat_lit 346)), ((Int.negSucc (nat_lit 34136805831662390960209993880404823876953124)), (nat_lit 291)), ((Int.negSucc (nat_lit 10773873111139254674451202528084823876953124)), (nat_lit 292)), ((Int.negSucc (nat_lit 10773873111139254674451202528084823876953124)), (nat_lit 291)), ((Int.negSucc (nat_lit 1895519030421225986291544122313373935101688916285090869140624)), (nat_lit 229)), ((Int.negSucc (nat_lit 1248580527689901315913115770826769327820576319661758349609374)), (nat_lit 229)), ((Int.negSucc (nat_lit 601642024958576645534687419340164720539463723038425830078124)), (nat_lit 229)), ((Int.negSucc (nat_lit 3821135671545236284643476082285836634644785961894697021484374)), (nat_lit 228)), ((Int.negSucc (nat_lit 1609746823293329819554394331472835957052661119428135595703124)), (nat_lit 230)), ((Int.negSucc (nat_lit 1609746823293329819554394331472835957052661119428135595703124)), (nat_lit 229)), ((Int.ofNat (nat_lit 274923425487244242186020436351751971926645239878435791015625)), (nat_lit 233)), ((Int.ofNat (nat_lit 87018747252346822075983382856465862444676047403518896484375)), (nat_lit 234)), ((Int.ofNat (nat_lit 73151563522143046117913095074111477852058949735639794921875)), (nat_lit 233)), ((Int.ofNat (nat_lit 525763088904461091406792547077113450504108853203524267578125)), (nat_lit 232)), ((Int.ofNat (nat_lit 226305762691159022644439726001500986326024951733942236328125)), (nat_lit 234)), ((Int.ofNat (nat_lit 226305762691159022644439726001500986326024951733942236328125)), (nat_lit 233)), ((Int.ofNat (nat_lit 1617807848921615078128641591125928736361065282046369677734375)), (nat_lit 229)), ((Int.ofNat (nat_lit 4968828444948862533234424855199123320768406578285420458984375)), (nat_lit 228)), ((Int.ofNat (nat_lit 1733212747105632376977141672947265848046276014192681103515625)), (nat_lit 229)), ((Int.ofNat (nat_lit 5486784118376573143666926738821578977734143198690988525390625)), (nat_lit 228)), ((Int.ofNat (nat_lit 469196421408867595836223133234289141210983398062288427734375)), (nat_lit 232)), ((Int.ofNat (nat_lit 131551678620980571055804692927476907131348487638842529296875)), (nat_lit 233)), ((Int.ofNat (nat_lit 57010293075054688386995638475618487314410552493081689453125)), (nat_lit 232)), ((Int.negSucc (nat_lit 57010293075054688386995638475618487314410552493081689453124)), (nat_lit 232)), ((Int.negSucc (nat_lit 524543439874196768628960005684408111734082148102007763671874)), (nat_lit 228)), ((Int.negSucc (nat_lit 68461095273759261532994897879460213218797728157354248046874)), (nat_lit 229)), ((Int.negSucc (nat_lit 720716100934490985562551459624045655744605001731754248046874)), (nat_lit 228)), ((Int.negSucc (nat_lit 18103713130288904387942177147257800732421874)), (nat_lit 284)), ((Int.negSucc (nat_lit 18103713130288904387942177147257800732421874)), (nat_lit 283)), ((Int.ofNat (nat_lit 1856915000190182392553087314874461810604959369369052783203125)), (nat_lit 228)), ((Int.ofNat (nat_lit 2458831555811867036977924404298723921651430899190790673828125)), (nat_lit 228)), ((Int.ofNat (nat_lit 8967149068865114391296574652958579675695613687161482275390625)), (nat_lit 227)), ((Int.ofNat (nat_lit 1627079378263311838579662562164963938511045696992672900390625)), (nat_lit 230)), ((Int.ofNat (nat_lit 1766267117792334265713803394929227031506148747071094677734375)), (nat_lit 229)), ((Int.ofNat (nat_lit 69593869764511213567070416382131546497551525039210888671875)), (nat_lit 231)), ((Int.negSucc (nat_lit 69593869764511213567070416382131546497551525039210888671874)), (nat_lit 231)), ((Int.negSucc (nat_lit 1026221842241537464821495608648154097592886857450667919921874)), (nat_lit 227)), ((Int.negSucc (nat_lit 469470884125447756284932277591101725612474657136980810546874)), (nat_lit 228)), ((Int.negSucc (nat_lit 1121725889786179480314488839335687168138281930711380810546874)), (nat_lit 227)), ((Int.negSucc (nat_lit 18103713130288904387942177147257800732421874)), (nat_lit 283)), ((Int.negSucc (nat_lit 18103713130288904387942177147257800732421874)), (nat_lit 282)), ((Int.ofNat (nat_lit 181404702176558665000195682837864518401288721249527392578125)), (nat_lit 230)), ((Int.ofNat (nat_lit 27190351175691728497106624329195317952823988191175732421875)), (nat_lit 235)), ((Int.ofNat (nat_lit 688686535445576646907216295696385656089078900868096044921875)), (nat_lit 231)), ((Int.ofNat (nat_lit 713853688824489697267365851509411774455360845960354443359375)), (nat_lit 230)), ((Int.ofNat (nat_lit 6291788344728262590037388953256529591570486273064599609375)), (nat_lit 233)), ((Int.negSucc (nat_lit 6291788344728262590037388953256529591570486273064599609374)), (nat_lit 233)), ((Int.negSucc (nat_lit 31354900147958793512033475185234124116175294334291259765624)), (nat_lit 232)), ((Int.negSucc (nat_lit 12531555901615265460998043115988797262302404030613330078124)), (nat_lit 234)), ((Int.negSucc (nat_lit 12531555901615265460998043115988797262302404030613330078124)), (nat_lit 233)), ((Int.ofNat (nat_lit 562364760998315353389475984958031566563716622144852587890625)), (nat_lit 230)), ((Int.ofNat (nat_lit 344841951592781525412622990324469022941124716615446728515625)), (nat_lit 232)), ((Int.ofNat (nat_lit 1503271701309516958550030656788120168270844255570118994140625)), (nat_lit 229)), ((Int.ofNat (nat_lit 123903894938390856899538695490244076506345389108332080078125)), (nat_lit 230)), ((Int.negSucc (nat_lit 123903894938390856899538695490244076506345389108332080078124)), (nat_lit 230)), ((Int.negSucc (nat_lit 224156342151312980587523040418154454604764621353238720703124)), (nat_lit 229)), ((Int.negSucc (nat_lit 12531555901615265460998043115988797262302404030613330078124)), (nat_lit 233)), ((Int.negSucc (nat_lit 12531555901615265460998043115988797262302404030613330078124)), (nat_lit 232)), ((Int.ofNat (nat_lit 690681270925549454743275665601490435675419965593690869140625)), (nat_lit 230)), ((Int.ofNat (nat_lit 394709006242513630641332402639354196907741704804882275390625)), (nat_lit 231)), ((Int.ofNat (nat_lit 98736741559477806539389139677217958140063444016073681640625)), (nat_lit 231)), ((Int.negSucc (nat_lit 98736741559477806539389139677217958140063444016073681640624)), (nat_lit 231)), ((Int.negSucc (nat_lit 98736741559477806539389139677217958140063444016073681640624)), (nat_lit 230)), ((Int.ofNat (nat_lit 888154754044505067822053944955926351955546853625838232421875)), (nat_lit 228)), ((Int.ofNat (nat_lit 98736741559477806539389139677217958140063444016073681640625)), (nat_lit 230)), ((Int.negSucc (nat_lit 98736741559477806539389139677217958140063444016073681640624)), (nat_lit 230)), ((Int.negSucc (nat_lit 98736741559477806539389139677217958140063444016073681640624)), (nat_lit 229))], (nat_lit 1462778287920875916900000000000), (nat_lit 327))]
-
-noncomputable def nHint : List (List (List Nat)) := [[],
-  [],
-  []]
-
-noncomputable def oLow : List (List (Int × Nat)) := [[],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 115))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 113))],
-  [((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 115)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 115)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 113))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 113)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 113)), ((Int.negSucc (nat_lit 83752724164310155391693115234374)), (nat_lit 109))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 113)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 113)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 110)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 110))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 111)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 111)), ((Int.negSucc (nat_lit 2955978499916829013824462890624)), (nat_lit 111)), ((Int.ofNat (nat_lit 2955978499916829013824462890625)), (nat_lit 111)), ((Int.ofNat (nat_lit 985326166638943004608154296875)), (nat_lit 110))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 10838587833028373050689697265624)), (nat_lit 108)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 107)), ((Int.negSucc (nat_lit 26603806499251461124420166015624)), (nat_lit 107))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 108)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 30545111165807233142852783203124)), (nat_lit 105)), ((Int.negSucc (nat_lit 3612862611009457683563232421874)), (nat_lit 106)), ((Int.negSucc (nat_lit 7741848452163123607635498046874)), (nat_lit 107)), ((Int.ofNat (nat_lit 7741848452163123607635498046875)), (nat_lit 107))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1548369690432624721527099609374)), (nat_lit 107)), ((Int.negSucc (nat_lit 328442055546314334869384765624)), (nat_lit 107))],
-  [((Int.negSucc (nat_lit 14555808135446741809249745654296874)), (nat_lit 107)), ((Int.ofNat (nat_lit 1025854237678167642498872339068681640625)), (nat_lit 90)), ((Int.negSucc (nat_lit 1025854237678167642498872339068681640624)), (nat_lit 88)), ((Int.ofNat (nat_lit 1278410861283595579655756135661181640625)), (nat_lit 88)), ((Int.negSucc (nat_lit 2646216511521152436320919254419423828124)), (nat_lit 85)), ((Int.negSucc (nat_lit 426136953761198526551918711887060546874)), (nat_lit 86)), ((Int.negSucc (nat_lit 206042807361309606123485316110771484374)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 109)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 109)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 107)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 104)), ((Int.negSucc (nat_lit 172432079161815025806427001953124)), (nat_lit 101)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 102)), ((Int.negSucc (nat_lit 1664215895453174734783172607421874)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 36856169309241509954340319683126679810567708737937772607421875)), (nat_lit 8))],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 110)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 110)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 108)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 105)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 102)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 103)), ((Int.negSucc (nat_lit 4153149792383144764423370361328124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 106801972640861635061725247323813041600797870400069267392578125)), (nat_lit 9)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 111)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 111)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 109)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 105)), ((Int.negSucc (nat_lit 1315410432462988911151885986328124)), (nat_lit 102)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 103)), ((Int.negSucc (nat_lit 3118557317412254609584808349609374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 202609410063311100596219990771439912930444281181648361435546875)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 110)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 110)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 108)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 105)), ((Int.negSucc (nat_lit 2231763767437205905437469482421874)), (nat_lit 102)), ((Int.negSucc (nat_lit 270964695825709326267242431640624)), (nat_lit 103)), ((Int.negSucc (nat_lit 6547492377315776265621185302734374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 285026496929518885342004832664924770237434029758592409736328125)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 112)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 112)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 110)), ((Int.ofNat (nat_lit 1433649572459662071704864501953125)), (nat_lit 105)), ((Int.negSucc (nat_lit 3325475812406432640552520751953124)), (nat_lit 102)), ((Int.negSucc (nat_lit 477883190819887357234954833984374)), (nat_lit 103)), ((Int.negSucc (nat_lit 1404089787460493781566619873046874)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 352401003386690387461588863093564579641084112643762124794921875)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 110)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 110)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 108)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 105)), ((Int.negSucc (nat_lit 4596546567370669116497039794921874)), (nat_lit 102)), ((Int.negSucc (nat_lit 743921255812401968479156494140624)), (nat_lit 103)), ((Int.negSucc (nat_lit 3975791082388135023593902587890624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 403362207712302206977354072890215552282373926710934220673828125)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 111)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 111)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 109)), ((Int.ofNat (nat_lit 3207236672409759479999542236328125)), (nat_lit 105)), ((Int.negSucc (nat_lit 6044976032329915333271026611328124)), (nat_lit 102)), ((Int.negSucc (nat_lit 1069078890803253159999847412109374)), (nat_lit 103)), ((Int.negSucc (nat_lit 1078932152469642590045928955078124)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 436500714512527362361011123781043939911857728266088433310546875)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 113)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 109)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 107)), ((Int.ofNat (nat_lit 5217302052353203209400177001953125)), (nat_lit 104)), ((Int.negSucc (nat_lit 8843302345584513466358184814453124)), (nat_lit 101)), ((Int.negSucc (nat_lit 1739100684117734403133392333984374)), (nat_lit 102)), ((Int.negSucc (nat_lit 109371204496922673511505126953124)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 444873672899164249026502772596114658056590773448862971357421875)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 110)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 422553447886751244332517067756548468714249959752171704580078125)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 111)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 387236377543971106444838471407223850346620616344346717060546875)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 110)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 341670810888400074756266621536468432833492226800238221298828125)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 112)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 286986588708758155516792782859551512639258548773278242294921875)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 110)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 224394357485388536682175718635194243323894423824571694111328125)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 111)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 155467395671704409481824312533079030744231491684195812685546875)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 108))],
-  [((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 110)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 80491105928630445895840796094819678304186328007517960517578125)), (nat_lit 9)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 108))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 107)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 107)), ((Int.negSucc (nat_lit 172432079161815025806427001953124)), (nat_lit 101)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 101)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 102)), ((Int.ofNat (nat_lit 1664215895453174734783172607421875)), (nat_lit 99)), ((Int.negSucc (nat_lit 1821868082115405615520477294921874)), (nat_lit 97)), ((Int.negSucc (nat_lit 69958157831364953327178955078124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 62693287540287747852261443582590816569845983651176812607421874)), (nat_lit 5)), ((Int.negSucc (nat_lit 477883190819887357234954833984374)), (nat_lit 100)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 101)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 102)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 101)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 103)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 113312509163478445529937744140624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 108)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 108)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 102)), ((Int.ofNat (nat_lit 576415807483781657695770263671875)), (nat_lit 102)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 103)), ((Int.ofNat (nat_lit 4153149792383144764423370361328125)), (nat_lit 100)), ((Int.negSucc (nat_lit 4626106352369837406635284423828124)), (nat_lit 98)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 184313327334000348755488619022205451878632695139786387392578124)), (nat_lit 6)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 101)), ((Int.negSucc (nat_lit 990252797472137719631195068359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 102)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 104)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 102)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 103)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 109)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 109)), ((Int.negSucc (nat_lit 1315410432462988911151885986328124)), (nat_lit 102)), ((Int.ofNat (nat_lit 1315410432462988911151885986328125)), (nat_lit 102)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 103)), ((Int.ofNat (nat_lit 3118557317412254609584808349609375)), (nat_lit 101)), ((Int.negSucc (nat_lit 3591513877398947251796722412109374)), (nat_lit 99)), ((Int.negSucc (nat_lit 2202203982438037615299224853515624)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 357632119449588527983746734168224733486113930661082601435546874)), (nat_lit 6)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 102)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 104)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 103)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 103))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 108)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 108)), ((Int.negSucc (nat_lit 2231763767437205905437469482421874)), (nat_lit 102)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 102)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 103)), ((Int.ofNat (nat_lit 6547492377315776265621185302734375)), (nat_lit 100)), ((Int.negSucc (nat_lit 7966362057275854192256927490234374)), (nat_lit 98)), ((Int.negSucc (nat_lit 1226731077465484040737152099609374)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 517560561008935026423294947760102001070938503977743769736328124)), (nat_lit 6)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 101)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 102)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 103)), ((Int.negSucc (nat_lit 3236796457408927770137786865234374)), (nat_lit 102)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 104)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 102)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 103)), ((Int.negSucc (nat_lit 1019812582471306009769439697265624)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 102)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 103))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 110)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 110)), ((Int.negSucc (nat_lit 3325475812406432640552520751953124)), (nat_lit 102)), ((Int.ofNat (nat_lit 3325475812406432640552520751953125)), (nat_lit 102)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 103)), ((Int.ofNat (nat_lit 1404089787460493781566619873046875)), (nat_lit 102)), ((Int.negSucc (nat_lit 1877046347447186423778533935546874)), (nat_lit 100)), ((Int.negSucc (nat_lit 2350002907433879065990447998046874)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 662446422159245242236642349887134220752423411602630604794921874)), (nat_lit 6)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 103)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 104)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 104)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 106)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 104)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 105)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 103)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 104)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 105)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 104))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 108)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 108)), ((Int.negSucc (nat_lit 4596546567370669116497039794921874)), (nat_lit 102)), ((Int.ofNat (nat_lit 4596546567370669116497039794921875)), (nat_lit 102)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 103)), ((Int.ofNat (nat_lit 3975791082388135023593902587890625)), (nat_lit 100)), ((Int.negSucc (nat_lit 6340573882321598234653472900390624)), (nat_lit 98)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 790918981177995775446170931382177603671548050409519820673828124)), (nat_lit 6)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 101)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 102)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 102)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 104)), ((Int.negSucc (nat_lit 5838057537335737302303314208984374)), (nat_lit 102)), ((Int.negSucc (nat_lit 1315410432462988911151885986328124)), (nat_lit 103)), ((Int.negSucc (nat_lit 1699687637452176682949066162109374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 101)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 102)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 103)), ((Int.ofNat (nat_lit 665095162481286528110504150390625)), (nat_lit 102)), ((Int.ofNat (nat_lit 487736452486276787281036376953125)), (nat_lit 104))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 107)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 107)), ((Int.negSucc (nat_lit 64046200831531295299530029296874)), (nat_lit 101)), ((Int.ofNat (nat_lit 64046200831531295299530029296875)), (nat_lit 101)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 99)), ((Int.ofNat (nat_lit 2083964842441364454746246337890625)), (nat_lit 97)), ((Int.negSucc (nat_lit 4555162868371833510303497314453124)), (nat_lit 94)), ((Int.negSucc (nat_lit 3069291009080307459354400634765624)), (nat_lit 93)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 20334889239963392849396058246563800100742304253130190869140624)), (nat_lit 5)), ((Int.negSucc (nat_lit 5049796604024582898616790771484374)), (nat_lit 95)), ((Int.negSucc (nat_lit 2556921402428057096958160400390624)), (nat_lit 96)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 96)), ((Int.negSucc (nat_lit 270964695825709326267242431640624)), (nat_lit 96)), ((Int.negSucc (nat_lit 477883190819887357234954833984374)), (nat_lit 96)), ((Int.negSucc (nat_lit 743921255812401968479156494140624)), (nat_lit 96)), ((Int.negSucc (nat_lit 1069078890803253159999847412109374)), (nat_lit 96)), ((Int.negSucc (nat_lit 1739100684117734403133392333984374)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 5049796604024582898616790771484375)), (nat_lit 95)), ((Int.ofNat (nat_lit 2556921402428057096958160400390625)), (nat_lit 96)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 96)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 96)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 96)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 96))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 108)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 108)), ((Int.negSucc (nat_lit 211845125827372745990753173828124)), (nat_lit 102)), ((Int.ofNat (nat_lit 211845125827372745990753173828125)), (nat_lit 102)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 100)), ((Int.ofNat (nat_lit 4758140058699455769252777099609375)), (nat_lit 98)), ((Int.negSucc (nat_lit 11052403611189023682689666748046874)), (nat_lit 95)), ((Int.negSucc (nat_lit 7435599695513010227108001708984374)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 59749155957602546947756270831169067691925160821475889130859374)), (nat_lit 6)), ((Int.negSucc (nat_lit 2537214879095278236865997314453124)), (nat_lit 96)), ((Int.negSucc (nat_lit 10193199193879865382671356201171874)), (nat_lit 97)), ((Int.negSucc (nat_lit 4153149792383144764423370361328124)), (nat_lit 97)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 97)), ((Int.negSucc (nat_lit 1433649572459662071704864501953124)), (nat_lit 97)), ((Int.negSucc (nat_lit 2231763767437205905437469482421874)), (nat_lit 97)), ((Int.negSucc (nat_lit 3207236672409759479999542236328124)), (nat_lit 97)), ((Int.negSucc (nat_lit 5217302052353203209400177001953124)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 2537214879095278236865997314453125)), (nat_lit 96)), ((Int.ofNat (nat_lit 10193199193879865382671356201171875)), (nat_lit 97)), ((Int.ofNat (nat_lit 4153149792383144764423370361328125)), (nat_lit 97)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 97)), ((Int.ofNat (nat_lit 1433649572459662071704864501953125)), (nat_lit 97)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 97)), ((Int.ofNat (nat_lit 30303706254980692106723785400390625)), (nat_lit 91))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 109)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 109)), ((Int.negSucc (nat_lit 477883190819887357234954833984374)), (nat_lit 102)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 102)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 100)), ((Int.ofNat (nat_lit 6206569523658701986026763916015625)), (nat_lit 98)), ((Int.negSucc (nat_lit 16036183362048797399997711181640624)), (nat_lit 95)), ((Int.negSucc (nat_lit 2692239529313138602924346923828124)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 115833466842401037386435707036942745293466501770121720478515624)), (nat_lit 6)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 97)), ((Int.negSucc (nat_lit 1995285487443859584331512451171874)), (nat_lit 98)), ((Int.negSucc (nat_lit 10459237258872379993915557861328124)), (nat_lit 98)), ((Int.negSucc (nat_lit 3965937820721745593547821044921874)), (nat_lit 98)), ((Int.negSucc (nat_lit 1433649572459662071704864501953124)), (nat_lit 98)), ((Int.negSucc (nat_lit 2231763767437205905437469482421874)), (nat_lit 98)), ((Int.negSucc (nat_lit 3207236672409759479999542236328124)), (nat_lit 98)), ((Int.negSucc (nat_lit 5217302052353203209400177001953124)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 97)), ((Int.ofNat (nat_lit 1995285487443859584331512451171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 10459237258872379993915557861328125)), (nat_lit 98)), ((Int.ofNat (nat_lit 3965937820721745593547821044921875)), (nat_lit 98)), ((Int.ofNat (nat_lit 1433649572459662071704864501953125)), (nat_lit 98)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 98)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 91)), ((Int.ofNat (nat_lit 46265990154531568781375885009765625)), (nat_lit 92))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 108)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 108)), ((Int.negSucc (nat_lit 803040825810738548755645751953124)), (nat_lit 102)), ((Int.ofNat (nat_lit 803040825810738548755645751953125)), (nat_lit 102)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 100)), ((Int.ofNat (nat_lit 5467574898679494732570648193359375)), (nat_lit 98)), ((Int.negSucc (nat_lit 16467756223036654436016082763671874)), (nat_lit 95)), ((Int.negSucc (nat_lit 11059629336411042598056793212890624)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 167454327541785634228878509391335751554122288650555869912109374)), (nat_lit 6)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 96)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 97)), ((Int.negSucc (nat_lit 7414579403958046109676361083984374)), (nat_lit 97)), ((Int.negSucc (nat_lit 32707902101579713037967681884765624)), (nat_lit 97)), ((Int.negSucc (nat_lit 13129471170463915536403656005859374)), (nat_lit 97)), ((Int.negSucc (nat_lit 6695291302311617716312408447265624)), (nat_lit 97)), ((Int.negSucc (nat_lit 9621710017229278439998626708984374)), (nat_lit 97)), ((Int.negSucc (nat_lit 15651906157059609628200531005859374)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 96)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 97)), ((Int.ofNat (nat_lit 7414579403958046109676361083984375)), (nat_lit 97)), ((Int.ofNat (nat_lit 32707902101579713037967681884765625)), (nat_lit 97)), ((Int.ofNat (nat_lit 13129471170463915536403656005859375)), (nat_lit 97)), ((Int.ofNat (nat_lit 6695291302311617716312408447265625)), (nat_lit 97)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 91)), ((Int.ofNat (nat_lit 1896752870779965283870697021484375)), (nat_lit 92)), ((Int.ofNat (nat_lit 82447166993513555910587310791015625)), (nat_lit 92))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 110)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 110)), ((Int.negSucc (nat_lit 1187318030799926320552825927734374)), (nat_lit 102)), ((Int.ofNat (nat_lit 1187318030799926320552825927734375)), (nat_lit 102)), ((Int.ofNat (nat_lit 1433649572459662071704864501953125)), (nat_lit 100)), ((Int.ofNat (nat_lit 3782667153726902194690704345703125)), (nat_lit 98)), ((Int.negSucc (nat_lit 14298068004097701939868927001953124)), (nat_lit 95)), ((Int.negSucc (nat_lit 4833681731475108066272735595703124)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 214060994771491470195921041257447075180331520300398574931640624)), (nat_lit 6)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 98)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 99)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 99)), ((Int.negSucc (nat_lit 3020024700748360309123992919921874)), (nat_lit 99)), ((Int.negSucc (nat_lit 11523389518842438438892364501953124)), (nat_lit 99)), ((Int.negSucc (nat_lit 5069503127357361758708953857421874)), (nat_lit 99)), ((Int.negSucc (nat_lit 3207236672409759479999542236328124)), (nat_lit 99)), ((Int.negSucc (nat_lit 5217302052353203209400177001953124)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 98)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 99)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 99)), ((Int.ofNat (nat_lit 3020024700748360309123992919921875)), (nat_lit 99)), ((Int.ofNat (nat_lit 11523389518842438438892364501953125)), (nat_lit 99)), ((Int.ofNat (nat_lit 5069503127357361758708953857421875)), (nat_lit 99)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 91)), ((Int.ofNat (nat_lit 3345182335739211500644683837890625)), (nat_lit 92)), ((Int.ofNat (nat_lit 11947079770497183930873870849609375)), (nat_lit 92)), ((Int.ofNat (nat_lit 132225844932112956503391265869140625)), (nat_lit 92))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 108)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 108)), ((Int.negSucc (nat_lit 1630714805787450672626495361328124)), (nat_lit 102)), ((Int.ofNat (nat_lit 1630714805787450672626495361328125)), (nat_lit 102)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 100)), ((Int.ofNat (nat_lit 2038639838775973076534271240234375)), (nat_lit 98)), ((Int.negSucc (nat_lit 11123347095187027579021453857421874)), (nat_lit 95)), ((Int.negSucc (nat_lit 7715432326838470040416717529296874)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 255196561290677411961690632912895453219087329010908740224609374)), (nat_lit 6)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 96)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 97)), ((Int.negSucc (nat_lit 1847486562448018133640289306640624)), (nat_lit 97)), ((Int.negSucc (nat_lit 4064470437385639894008636474609374)), (nat_lit 97)), ((Int.negSucc (nat_lit 18519205301978933771610260009765624)), (nat_lit 97)), ((Int.negSucc (nat_lit 61607518569099911363124847412109374)), (nat_lit 97)), ((Int.negSucc (nat_lit 29909575788325114904880523681640624)), (nat_lit 97)), ((Int.negSucc (nat_lit 26086510261766016047000885009765624)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 96)), ((Int.ofNat (nat_lit 517296237485445077419281005859375)), (nat_lit 97)), ((Int.ofNat (nat_lit 1847486562448018133640289306640625)), (nat_lit 97)), ((Int.ofNat (nat_lit 4064470437385639894008636474609375)), (nat_lit 97)), ((Int.ofNat (nat_lit 18519205301978933771610260009765625)), (nat_lit 97)), ((Int.ofNat (nat_lit 61607518569099911363124847412109375)), (nat_lit 97)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 91)), ((Int.ofNat (nat_lit 5207448790686813779354095458984375)), (nat_lit 92)), ((Int.ofNat (nat_lit 18598031395310049211978912353515625)), (nat_lit 92)), ((Int.ofNat (nat_lit 40915669069682108266353607177734375)), (nat_lit 92)), ((Int.ofNat (nat_lit 208371851089970471899509429931640625)), (nat_lit 92))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 101)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 101)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 96)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 96)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 91)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 100)), ((Int.negSucc (nat_lit 870043005142186673069000244140624)), (nat_lit 91)), ((Int.negSucc (nat_lit 3917985280611983700656890869140624)), (nat_lit 86)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 12285389769747169984780106561042226603522569579312590869140624)), (nat_lit 0)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 100)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 100)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 95)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 102)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 97)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 97)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 92)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 101)), ((Int.negSucc (nat_lit 2470212699763830112552642822265624)), (nat_lit 92)), ((Int.negSucc (nat_lit 12723516789808671018505096435546874)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 36228413428097694154124367728865513505416832768980430869140624)), (nat_lit 1)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 99)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 100)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 99)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 100)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 94)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 95)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 99))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 103)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 103)), ((Int.negSucc (nat_lit 152725555829036165714263916015624)), (nat_lit 96)), ((Int.ofNat (nat_lit 152725555829036165714263916015625)), (nat_lit 96)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 92)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.negSucc (nat_lit 574445155150503771686553955078124)), (nat_lit 95)), ((Int.negSucc (nat_lit 56306463792582397998332977294921874)), (nat_lit 86)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 141248808639586720107420636290066663931283511203091665693359374)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 101)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 99)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 103)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 101)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 99)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 103)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 95)), ((Int.ofNat (nat_lit 261111434159319896221160888671875)), (nat_lit 94)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 98)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 102)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 102)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 92)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.negSucc (nat_lit 6425311932652547333049774169921874)), (nat_lit 92)), ((Int.negSucc (nat_lit 23307890471844196774005889892578124)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 25697167529695519788794487908877703688855975350001348466796874)), (nat_lit 3)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 100)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 100)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 99)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 102)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 100)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 100)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 99)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 95)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 95)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 94)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 97)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 104)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 104)), ((Int.negSucc (nat_lit 537002760818223937511444091796874)), (nat_lit 96)), ((Int.ofNat (nat_lit 537002760818223937511444091796875)), (nat_lit 96)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 92)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 103)), ((Int.negSucc (nat_lit 1006018016138360807704925537109374)), (nat_lit 95)), ((Int.negSucc (nat_lit 136399686573995519070911407470703124)), (nat_lit 86)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 264891678365862835637890899763694912455965539166338465361328124)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 102)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 99)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 104)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 99)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 104)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 99)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 95)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 94)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 99)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 102)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 102)), ((Int.negSucc (nat_lit 408910359155161346912384033203124)), (nat_lit 97)), ((Int.ofNat (nat_lit 408910359155161346912384033203125)), (nat_lit 97)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 92)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 101)), ((Int.negSucc (nat_lit 9552737185564552429676055908203124)), (nat_lit 92)), ((Int.negSucc (nat_lit 92994098281216801831912994384765624)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 159367457891820809382076478022852624906814926296666801630859374)), (nat_lit 1)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 100)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 99)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 102)), ((Int.negSucc (nat_lit 54192939165141865253448486328124)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 100)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 99)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 102)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 95)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 94)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 103)), ((Int.negSucc (nat_lit 1157758245800758030414581298828124)), (nat_lit 96)), ((Int.ofNat (nat_lit 1157758245800758030414581298828125)), (nat_lit 96)), ((Int.ofNat (nat_lit 1069078890803253159999847412109375)), (nat_lit 92)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102)), ((Int.negSucc (nat_lit 1378471307127881263446807861328124)), (nat_lit 95)), ((Int.negSucc (nat_lit 242174450562686050615596771240234374)), (nat_lit 86)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 366637254026291513846378959359108058834025495182989446748046874)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 54192939165141865253448486328124)), (nat_lit 99)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 99)), ((Int.ofNat (nat_lit 1069078890803253159999847412109375)), (nat_lit 95)), ((Int.ofNat (nat_lit 1069078890803253159999847412109375)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 349790789156824766635894775390624)), (nat_lit 100)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 101)), ((Int.negSucc (nat_lit 1975578964111080724239349365234374)), (nat_lit 95)), ((Int.ofNat (nat_lit 231551649160151606082916259765625)), (nat_lit 98)), ((Int.ofNat (nat_lit 1739100684117734403133392333984375)), (nat_lit 91)), ((Int.ofNat (nat_lit 66016853164809181308746337890625)), (nat_lit 99)), ((Int.negSucc (nat_lit 8510262101260550730800628662109374)), (nat_lit 91)), ((Int.negSucc (nat_lit 30115837399208200307178497314453124)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 443140578773653495976890148330384991170071927719789837978515624)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 103)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 105)), ((Int.negSucc (nat_lit 83752724164310155391693115234374)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 99)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1739100684117734403133392333984375)), (nat_lit 94)), ((Int.ofNat (nat_lit 1739100684117734403133392333984375)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 236278336539378668849950949866828137266596349279415260830078124)), (nat_lit 1)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 100)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 83752724164310155391693115234374)), (nat_lit 99)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 497640485607072135025016020633674748221217292827493298427734374)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 101)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 99)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 103)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 32456758293611872984364524397492684720463054482337181611328124)), (nat_lit 4)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 100)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 99)), ((Int.negSucc (nat_lit 54192939165141865253448486328124)), (nat_lit 102)), ((Int.negSucc (nat_lit 113312509163478445529937744140624)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 537936227947150837957681430484037328606565354446346018720703124)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 113312509163478445529937744140624)), (nat_lit 99)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 104)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 276964160090967904150241364379522459322672510767357470966796874)), (nat_lit 1)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 100)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 99)), ((Int.negSucc (nat_lit 64046200831531295299530029296874)), (nat_lit 102)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 98))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 103)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 98)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 93)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102)), ((Int.negSucc (nat_lit 6990889152303300617694854736328124)), (nat_lit 93)), ((Int.negSucc (nat_lit 39959902688042333551883697509765624)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 106801972640861635061725247323813041600797870400069267392578124)), (nat_lit 2)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 101)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 104)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 101)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 104)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 96)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 99)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 99)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 102)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 104)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 104)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 97)), ((Int.ofNat (nat_lit 576415807483781657695770263671875)), (nat_lit 97)), ((Int.ofNat (nat_lit 862160395809075129032135009765625)), (nat_lit 93)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 103)), ((Int.negSucc (nat_lit 3236796457408927770137786865234374)), (nat_lit 95)), ((Int.negSucc (nat_lit 170239728441043377621173858642578124)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 416213355345034370719670485419065996132040021981786896220703124)), (nat_lit 1)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 101)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 100)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 101)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 101)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 100)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 101)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 95)), ((Int.ofNat (nat_lit 1088785414136032020092010498046875)), (nat_lit 95)), ((Int.ofNat (nat_lit 921279965807411709308624267578125)), (nat_lit 95)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 98)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 102)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 103)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 103)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 99)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 99)), ((Int.ofNat (nat_lit 1896752870779965283870697021484375)), (nat_lit 93)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 102)), ((Int.negSucc (nat_lit 18016688956993072839260101318359374)), (nat_lit 93)), ((Int.negSucc (nat_lit 68258470193912776644229888916015624)), (nat_lit 89)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 151358103713025947631795143659090973759956910239700052978515624)), (nat_lit 3)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 100)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 100)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 103)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 101)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 103)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 95)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 98)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 98)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 98)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 101)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 105)), ((Int.negSucc (nat_lit 1847486562448018133640289306640624)), (nat_lit 97)), ((Int.ofNat (nat_lit 1847486562448018133640289306640625)), (nat_lit 97)), ((Int.ofNat (nat_lit 3345182335739211500644683837890625)), (nat_lit 93)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 104)), ((Int.negSucc (nat_lit 1404089787460493781566619873046874)), (nat_lit 97)), ((Int.negSucc (nat_lit 389543773349872922156810760498046874)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 779608893950136927708489852388816746044275594244039194365234374)), (nat_lit 1)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 102)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 105)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 100)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 105)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 105)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 100)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 105)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 100)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 95)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 98)), ((Int.ofNat (nat_lit 1433649572459662071704864501953125)), (nat_lit 95)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 95)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 100)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 98)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 103)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 103)), ((Int.negSucc (nat_lit 1374530002461325491428375244140624)), (nat_lit 98)), ((Int.ofNat (nat_lit 1374530002461325491428375244140625)), (nat_lit 98)), ((Int.ofNat (nat_lit 5207448790686813779354095458984375)), (nat_lit 93)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 102)), ((Int.negSucc (nat_lit 26559466821752708689212799072265624)), (nat_lit 93)), ((Int.negSucc (nat_lit 260505458566836946273326873779296874)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 468686035458305191142990154754640380143181639355640278818359374)), (nat_lit 2)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 100)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 103)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 100)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 103)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 100)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 103)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 100)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 103)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 95)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 98)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 95)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 98)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 101)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 104)), ((Int.negSucc (nat_lit 3827992157392293572902679443359374)), (nat_lit 97)), ((Int.ofNat (nat_lit 3827992157392293572902679443359375)), (nat_lit 97)), ((Int.ofNat (nat_lit 7483552235622772119998931884765625)), (nat_lit 93)), ((Int.ofNat (nat_lit 986311492805581947612762451171875)), (nat_lit 100)), ((Int.negSucc (nat_lit 7329841353627097011280059814453124)), (nat_lit 95)), ((Int.negSucc (nat_lit 642107174571544441498661041259765624)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1077312550357697172731362607723922189516644950666504037666015624)), (nat_lit 1)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 104)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 100)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 104)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 104)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 100)), ((Int.ofNat (nat_lit 1069078890803253159999847412109375)), (nat_lit 95)), ((Int.ofNat (nat_lit 1069078890803253159999847412109375)), (nat_lit 98)), ((Int.ofNat (nat_lit 3207236672409759479999542236328125)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 98)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1049372367470474299907684326171874)), (nat_lit 101)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 102)), ((Int.negSucc (nat_lit 6872650012306627457141876220703124)), (nat_lit 96)), ((Int.ofNat (nat_lit 1502622404124388082027435302734375)), (nat_lit 98)), ((Int.ofNat (nat_lit 12173704788824140821933746337890625)), (nat_lit 92)), ((Int.ofNat (nat_lit 10838587833028373050689697265625)), (nat_lit 101)), ((Int.negSucc (nat_lit 16668762761030998808956146240234374)), (nat_lit 92)), ((Int.negSucc (nat_lit 15741899280279299755954742431640624)), (nat_lit 91)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1299289454026057329520304751186618990862973736649417110498046874)), (nat_lit 1)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 103)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 106)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 106)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 99)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 102)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1739100684117734403133392333984375)), (nat_lit 94)), ((Int.ofNat (nat_lit 1739100684117734403133392333984375)), (nat_lit 97)), ((Int.ofNat (nat_lit 5217302052353203209400177001953125)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 104)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 691885600827252979944022146835432921560715396676397555556640624)), (nat_lit 2)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 100)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 103)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 100)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 103)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 98)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1455256103952587457062090944645354266354599320345039390986328124)), (nat_lit 1)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 101)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 104)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 100)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 104)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 98)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 102)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1138051722467979170322418212890624)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 379123127484469515108811085524602972610567200300250040654296874)), (nat_lit 3)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 100)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 103)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 100)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 103)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 101)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1568610260399097776257495750745308011848832993574109451005859374)), (nat_lit 1)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 100)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 98)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 103)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1344970217462157201290130615234374)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 806410000908294896242301966922381892067133369512736085107421874)), (nat_lit 2)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 100)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 103)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 100)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 103)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 98)), ((Int.ofNat (nat_lit 64046200831531295299530029296875)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 105)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 99)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 99)), ((Int.ofNat (nat_lit 3079144270746696889400482177734375)), (nat_lit 93)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 104)), ((Int.negSucc (nat_lit 5956296677332410462856292724609374)), (nat_lit 95)), ((Int.negSucc (nat_lit 86526417323398779949665069580078124)), (nat_lit 89)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 202609410063311100596219990771439912930444281181648361435546874)), (nat_lit 3)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 106)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 106)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 96)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 100)), ((Int.ofNat (nat_lit 615828854149339377880096435546875)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 99)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 103)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 104)), ((Int.negSucc (nat_lit 2734280112423066837787628173828124)), (nat_lit 97)), ((Int.ofNat (nat_lit 2734280112423066837787628173828125)), (nat_lit 97)), ((Int.ofNat (nat_lit 6774117395642733156681060791015625)), (nat_lit 93)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 103)), ((Int.negSucc (nat_lit 8232400122268368803501129150390624)), (nat_lit 95)), ((Int.negSucc (nat_lit 532140176185860753783702850341796874)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1177881224048971072472669637644169279266200903062129903779296874)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 100)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 101)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 100)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 100)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 101)), ((Int.ofNat (nat_lit 931133227473801139354705810546875)), (nat_lit 100)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 95)), ((Int.ofNat (nat_lit 4951263987360688598155975341796875)), (nat_lit 95)), ((Int.ofNat (nat_lit 4310801979045375645160675048828125)), (nat_lit 95)), ((Int.ofNat (nat_lit 862160395809075129032135009765625)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 98)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 101)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 103))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 106)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 106)), ((Int.negSucc (nat_lit 2172644197438869325160980224609374)), (nat_lit 98)), ((Int.ofNat (nat_lit 2172644197438869325160980224609375)), (nat_lit 98)), ((Int.ofNat (nat_lit 11947079770497183930873870849609375)), (nat_lit 93)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 105)), ((Int.negSucc (nat_lit 5099062912356530048847198486328124)), (nat_lit 96)), ((Int.negSucc (nat_lit 366388608433857761548519134521484374)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 757619823513312588654028844636444405501972675007058847666015624)), (nat_lit 2)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 102)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 106)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 101)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 106)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 106)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 101)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 106)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1433649572459662071704864501953125)), (nat_lit 95)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 99)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 97)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 100)), ((Int.ofNat (nat_lit 1108491937468810880184173583984375)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 103)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 104)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 104)), ((Int.negSucc (nat_lit 6311014097322429944515228271484374)), (nat_lit 97)), ((Int.ofNat (nat_lit 6311014097322429944515228271484375)), (nat_lit 97)), ((Int.ofNat (nat_lit 18598031395310049211978912353515625)), (nat_lit 93)), ((Int.ofNat (nat_lit 1666186547786452620792388916015625)), (nat_lit 100)), ((Int.negSucc (nat_lit 11556890608508162501049041748046874)), (nat_lit 95)), ((Int.negSucc (nat_lit 915791370617177250458621978759765624)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1819771465741159916935808099637630669216969259330110248525390624)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 100)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 104)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 100)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 101)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 104)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 100)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 104)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 100)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 101)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 104)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 95)), ((Int.ofNat (nat_lit 743921255812401968479156494140625)), (nat_lit 99)), ((Int.ofNat (nat_lit 3719606279062009842395782470703125)), (nat_lit 95)), ((Int.ofNat (nat_lit 1108491937468810880184173583984375)), (nat_lit 95)), ((Int.ofNat (nat_lit 615828854149339377880096435546875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 98)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 101)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 105)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 105)), ((Int.negSucc (nat_lit 1078932152469642590045928955078124)), (nat_lit 100)), ((Int.ofNat (nat_lit 1078932152469642590045928955078125)), (nat_lit 100)), ((Int.ofNat (nat_lit 26726972270081328999996185302734375)), (nat_lit 93)), ((Int.ofNat (nat_lit 56163591498419751262664794921875)), (nat_lit 104)), ((Int.negSucc (nat_lit 8811771908252067290210723876953124)), (nat_lit 95)), ((Int.negSucc (nat_lit 96982698603771243114566802978515624)), (nat_lit 90)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 261082236175615166037417774023840919675797642952758379404296874)), (nat_lit 4)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 105)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 101)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 105)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3207236672409759479999542236328125)), (nat_lit 95)), ((Int.ofNat (nat_lit 1069078890803253159999847412109375)), (nat_lit 99)), ((Int.ofNat (nat_lit 5345394454016265799999237060546875)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1354823479128546631336212158203125)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 98)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1049372367470474299907684326171874)), (nat_lit 102)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 103)), ((Int.negSucc (nat_lit 8173280552270032223224639892578124)), (nat_lit 97)), ((Int.ofNat (nat_lit 13267416833793367557048797607421875)), (nat_lit 96)), ((Int.ofNat (nat_lit 43477517102943360078334808349609375)), (nat_lit 92)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3002288829748859335041046142578124)), (nat_lit 95)), ((Int.negSucc (nat_lit 734811915401824940401554107666015624)), (nat_lit 86)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1255311313152408651411382735681874309778367898175456417099609374)), (nat_lit 2)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 103)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 107)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 107)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 99)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 103)), ((Int.ofNat (nat_lit 566562545817392227649688720703125)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 5217302052353203209400177001953125)), (nat_lit 94)), ((Int.ofNat (nat_lit 1739100684117734403133392333984375)), (nat_lit 98)), ((Int.ofNat (nat_lit 8695503420588672015666961669921875)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 104)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3325475812406432640552520751953124)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2668591586343302394031014052456056153802498450139178662080078124)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 100)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 101)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 98)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 101)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 104)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1847486562448018133640289306640624)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 700141713930263304712969212632211707499421011126294262119140624)), (nat_lit 3)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 101)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 105)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 101)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 105)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 98)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 102)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4064470437385639894008636474609374)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2912045132473222256070953141558775907901871546598608418388671874)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 100)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 104)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 101)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 104)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 98)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 101)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 103)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 103)), ((Int.negSucc (nat_lit 2438682262431383936405181884765624)), (nat_lit 98)), ((Int.ofNat (nat_lit 2438682262431383936405181884765625)), (nat_lit 98)), ((Int.ofNat (nat_lit 14903058270414012944698333740234375)), (nat_lit 93)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 102)), ((Int.negSucc (nat_lit 45182131371228731476306915283203124)), (nat_lit 93)), ((Int.negSucc (nat_lit 392460338803124193450450897216796874)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 855079490788556656026014497994774310712302089275777229208984374)), (nat_lit 2)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 101)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 101)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 104)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1354823479128546631336212158203125)), (nat_lit 96)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 99)), ((Int.ofNat (nat_lit 1896752870779965283870697021484375)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 99)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 102)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 105)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 105)), ((Int.negSucc (nat_lit 7552525067287498130321502685546874)), (nat_lit 97)), ((Int.ofNat (nat_lit 7552525067287498130321502685546875)), (nat_lit 97)), ((Int.ofNat (nat_lit 26283575495093804647922515869140625)), (nat_lit 93)), ((Int.ofNat (nat_lit 501531018819221989345550537109375)), (nat_lit 102)), ((Int.negSucc (nat_lit 3351094292739045158672332763671874)), (nat_lit 97)), ((Int.negSucc (nat_lit 999425855641490732689762115478515624)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2197308997878146703752785919940392819872988456965656013330078124)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 102)), ((Int.negSucc (nat_lit 1729247422451344973087310791015624)), (nat_lit 100)), ((Int.negSucc (nat_lit 458176667487108497142791748046874)), (nat_lit 102)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 102)), ((Int.ofNat (nat_lit 1729247422451344973087310791015625)), (nat_lit 100)), ((Int.ofNat (nat_lit 458176667487108497142791748046875)), (nat_lit 102)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 2389415954099436786174774169921875)), (nat_lit 95)), ((Int.ofNat (nat_lit 13365949450457261857509613037109375)), (nat_lit 95)), ((Int.ofNat (nat_lit 12016052602161909941196441650390625)), (nat_lit 95)), ((Int.ofNat (nat_lit 2438682262431383936405181884765625)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 98)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 103)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 103)), ((Int.ofNat (nat_lit 665095162481286528110504150390625)), (nat_lit 103)), ((Int.negSucc (nat_lit 1344970217462157201290130615234374)), (nat_lit 100)), ((Int.ofNat (nat_lit 1344970217462157201290130615234375)), (nat_lit 100)), ((Int.ofNat (nat_lit 40915669069682108266353607177734375)), (nat_lit 93)), ((Int.ofNat (nat_lit 582327764483615315723419189453125)), (nat_lit 101)), ((Int.negSucc (nat_lit 40966906030347333302593231201171874)), (nat_lit 93)), ((Int.negSucc (nat_lit 99997796673686408708667755126953124)), (nat_lit 90)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 329402388473062630955260797749408813504286491115720588837890624)), (nat_lit 4)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 100)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.negSucc (nat_lit 458176667487108497142791748046874)), (nat_lit 101)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 103)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 100)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 103)), ((Int.ofNat (nat_lit 458176667487108497142791748046875)), (nat_lit 101)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3719606279062009842395782470703125)), (nat_lit 95)), ((Int.ofNat (nat_lit 2231763767437205905437469482421875)), (nat_lit 98)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 99)), ((Int.ofNat (nat_lit 1354823479128546631336212158203125)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 98)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 101)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 104)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 104)), ((Int.negSucc (nat_lit 14499074542092046312808990478515624)), (nat_lit 97)), ((Int.ofNat (nat_lit 14499074542092046312808990478515625)), (nat_lit 97)), ((Int.ofNat (nat_lit 58799338994178923799991607666015625)), (nat_lit 93)), ((Int.ofNat (nat_lit 95576638163977471446990966796875)), (nat_lit 100)), ((Int.negSucc (nat_lit 6102124949994974027538299560546874)), (nat_lit 95)), ((Int.negSucc (nat_lit 545786286709699021768856048583984374)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3019661125114695399135062367332680441160177363349819758349609374)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 101)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 101)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 100)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 104)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 101)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 104)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 101)), ((Int.ofNat (nat_lit 487736452486276787281036376953125)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 5345394454016265799999237060546875)), (nat_lit 95)), ((Int.ofNat (nat_lit 3207236672409759479999542236328125)), (nat_lit 98)), ((Int.ofNat (nat_lit 7483552235622772119998931884765625)), (nat_lit 95)), ((Int.ofNat (nat_lit 2980611654082802588939666748046875)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 98)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3148117102411422899723052978515624)), (nat_lit 101)), ((Int.ofNat (nat_lit 1019812582471306009769439697265625)), (nat_lit 102)), ((Int.negSucc (nat_lit 28658211556693657289028167724609374)), (nat_lit 96)), ((Int.ofNat (nat_lit 10942047080525462066173553466796875)), (nat_lit 97)), ((Int.ofNat (nat_lit 95650537626475392172336578369140625)), (nat_lit 92)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 25262777586455859695148468017578124)), (nat_lit 92)), ((Int.negSucc (nat_lit 386213370906633294801235198974609374)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3614832994133643829815546979107742136069244558415328191962890624)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 103)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 106)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 106)), ((Int.negSucc (nat_lit 753774517478791398525238037109374)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 566562545817392227649688720703125)), (nat_lit 99)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 102)), ((Int.ofNat (nat_lit 793187564144349118709564208984375)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 8695503420588672015666961669921875)), (nat_lit 94)), ((Int.ofNat (nat_lit 5217302052353203209400177001953125)), (nat_lit 97)), ((Int.ofNat (nat_lit 12173704788824140821933746337890625)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 104)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1197171292466315750598907470703124)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 7316046787294151809215545654296874)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 958224704006480925268898674313492084569914036770961700341796874)), (nat_lit 3)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 100)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 103)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 753774517478791398525238037109374)), (nat_lit 100)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 103)), ((Int.negSucc (nat_lit 842453872476296268939971923828124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 98)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 101)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4064470437385639894008636474609374)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4011974101927102172754563740870919253414202146618964248544921874)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 101)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 104)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 842453872476296268939971923828124)), (nat_lit 100)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 104)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 98)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 102)), ((Int.ofNat (nat_lit 517296237485445077419281005859375)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1463209357458830361843109130859374)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 8941834962248407766819000244140624)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2080151949444953981515426511961788885556125503872615585498046874)), (nat_lit 2)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 100)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 103)), ((Int.negSucc (nat_lit 1138051722467979170322418212890624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 100)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 103)), ((Int.negSucc (nat_lit 1019812582471306009769439697265624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 517296237485445077419281005859375)), (nat_lit 98)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 101))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 107)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 107)), ((Int.negSucc (nat_lit 1433649572459662071704864501953124)), (nat_lit 100)), ((Int.ofNat (nat_lit 1433649572459662071704864501953125)), (nat_lit 100)), ((Int.ofNat (nat_lit 46354669509529073651790618896484375)), (nat_lit 93)), ((Int.ofNat (nat_lit 156666860495591937732696533203125)), (nat_lit 103)), ((Int.negSucc (nat_lit 2657424671425229283428192138671874)), (nat_lit 97)), ((Int.negSucc (nat_lit 98874524843718013683414459228515624)), (nat_lit 90)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 352401003386690387461588863093564579641084112643762124794921874)), (nat_lit 4)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 103)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 108)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 103)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 108)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 3345182335739211500644683837890625)), (nat_lit 96)), ((Int.ofNat (nat_lit 477883190819887357234954833984375)), (nat_lit 101)), ((Int.ofNat (nat_lit 4300948717378986215114593505859375)), (nat_lit 96)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 99)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 104)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 105)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 105)), ((Int.negSucc (nat_lit 16095302932047133980274200439453124)), (nat_lit 97)), ((Int.ofNat (nat_lit 16095302932047133980274200439453125)), (nat_lit 97)), ((Int.ofNat (nat_lit 72160361813802990942478179931640625)), (nat_lit 93)), ((Int.ofNat (nat_lit 6897283166472601032257080078125)), (nat_lit 104)), ((Int.negSucc (nat_lit 1484886533124887107944488525390624)), (nat_lit 97)), ((Int.negSucc (nat_lit 448909018005758145555782318115234374)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3375453847782660765217360607028685107334916270062547506669921874)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 100)), ((Int.negSucc (nat_lit 724214732479623108386993408203124)), (nat_lit 102)), ((Int.negSucc (nat_lit 3029877962414749739170074462890624)), (nat_lit 100)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 517296237485445077419281005859375)), (nat_lit 100)), ((Int.ofNat (nat_lit 724214732479623108386993408203125)), (nat_lit 102)), ((Int.ofNat (nat_lit 3029877962414749739170074462890625)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 5207448790686813779354095458984375)), (nat_lit 95)), ((Int.ofNat (nat_lit 28106428903375849206447601318359375)), (nat_lit 95)), ((Int.ofNat (nat_lit 25810618935107112005710601806640625)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 98)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 101)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 104))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 106)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 106)), ((Int.negSucc (nat_lit 10715422062198505175113677978515624)), (nat_lit 98)), ((Int.ofNat (nat_lit 10715422062198505175113677978515625)), (nat_lit 98)), ((Int.ofNat (nat_lit 103700652407915556519985198974609375)), (nat_lit 93)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2645600757425561967372894287109374)), (nat_lit 96)), ((Int.negSucc (nat_lit 238010462182469877478122711181640624)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1930204439185125887106788836842781618746967794463463241005859374)), (nat_lit 2)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 106)), ((Int.negSucc (nat_lit 724214732479623108386993408203124)), (nat_lit 101)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 106)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 101)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 106)), ((Int.ofNat (nat_lit 724214732479623108386993408203125)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 7483552235622772119998931884765625)), (nat_lit 95)), ((Int.ofNat (nat_lit 1069078890803253159999847412109375)), (nat_lit 100)), ((Int.ofNat (nat_lit 3719606279062009842395782470703125)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 98)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 103))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1049372367470474299907684326171874)), (nat_lit 103)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 104)), ((Int.negSucc (nat_lit 10951900342191851496219635009765624)), (nat_lit 98)), ((Int.ofNat (nat_lit 31860521598270222054004669189453125)), (nat_lit 96)), ((Int.ofNat (nat_lit 168692766359420237103939056396484375)), (nat_lit 92)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2718514893756843749713897705078124)), (nat_lit 95)), ((Int.negSucc (nat_lit 664394595576806239634227752685546874)), (nat_lit 86)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1149675679672545023949680498783243817338758998736387220947265624)), (nat_lit 3)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 103)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 108)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 103)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 108)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 793187564144349118709564208984375)), (nat_lit 99)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 104)), ((Int.ofNat (nat_lit 1019812582471306009769439697265625)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 12173704788824140821933746337890625)), (nat_lit 94)), ((Int.ofNat (nat_lit 1739100684117734403133392333984375)), (nat_lit 99)), ((Int.ofNat (nat_lit 15651906157059609628200531005859375)), (nat_lit 94)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 104)), ((Int.ofNat (nat_lit 586269069150171087741851806640625)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 104)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 12902846152136958645343780517578124)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4861822822027218464484368038868275091626756852802545941474609374)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 100)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 105)), ((Int.negSucc (nat_lit 1197171292466315750598907470703124)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 102)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 105)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 586269069150171087741851806640625)), (nat_lit 98)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 101)), ((Int.ofNat (nat_lit 655241900814897098064422607421875)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 103))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1108491937468810880184173583984374)), (nat_lit 103)), ((Int.ofNat (nat_lit 1108491937468810880184173583984375)), (nat_lit 103)), ((Int.negSucc (nat_lit 11158818837186029527187347412109374)), (nat_lit 98)), ((Int.ofNat (nat_lit 11158818837186029527187347412109375)), (nat_lit 98)), ((Int.ofNat (nat_lit 112332109627672697240352630615234375)), (nat_lit 93)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 19878955411940675117969512939453124)), (nat_lit 93)), ((Int.negSucc (nat_lit 200114817813536129520893096923828124)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2016811038561511034886770364451077761411869633554671103369140624)), (nat_lit 2)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 101)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 104)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 665095162481286528110504150390625)), (nat_lit 101)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 104)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 6695291302311617716312408447265625)), (nat_lit 96)), ((Int.ofNat (nat_lit 3719606279062009842395782470703125)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 99)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 102)), ((Int.ofNat (nat_lit 487736452486276787281036376953125)), (nat_lit 99)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 104)), ((Int.ofNat (nat_lit 665095162481286528110504150390625)), (nat_lit 104)), ((Int.negSucc (nat_lit 29426765966672032832622528076171874)), (nat_lit 97)), ((Int.ofNat (nat_lit 29426765966672032832622528076171875)), (nat_lit 97)), ((Int.ofNat (nat_lit 161430912511291227159976959228515625)), (nat_lit 93)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4330508502378154505252838134765624)), (nat_lit 95)), ((Int.negSucc (nat_lit 396194724974685787437915802001953124)), (nat_lit 87)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4602676818836450053669180056246513013253532201596047490595703124)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 101)), ((Int.negSucc (nat_lit 4360068287377322795391082763671874)), (nat_lit 100)), ((Int.negSucc (nat_lit 2261323552436374195575714111328124)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 101)), ((Int.ofNat (nat_lit 4360068287377322795391082763671875)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 9621710017229278439998626708984375)), (nat_lit 95)), ((Int.ofNat (nat_lit 50946289446066548053264617919921875)), (nat_lit 95)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 487736452486276787281036376953125)), (nat_lit 98)), ((Int.ofNat (nat_lit 133019032496257305622100830078125)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 102))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 5246861837352371499538421630859374)), (nat_lit 101)), ((Int.ofNat (nat_lit 1699687637452176682949066162109375)), (nat_lit 102)), ((Int.negSucc (nat_lit 61794730540761310534000396728515624)), (nat_lit 96)), ((Int.ofNat (nat_lit 674948424147675958156585693359375)), (nat_lit 102)), ((Int.ofNat (nat_lit 262604203301777894873142242431640625)), (nat_lit 92)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 15513960493730157607555389404296874)), (nat_lit 92)), ((Int.negSucc (nat_lit 118330775330170582252407073974609374)), (nat_lit 88)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 5451266026194238900951346446102297708541945280931788622177734374)), (nat_lit 1)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 103)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 106)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 103)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 106)), ((Int.negSucc (nat_lit 1256290862464652330875396728515624)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1019812582471306009769439697265625)), (nat_lit 99)), ((Int.ofNat (nat_lit 566562545817392227649688720703125)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 15651906157059609628200531005859375)), (nat_lit 94)), ((Int.ofNat (nat_lit 8695503420588672015666961669921875)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 104)), ((Int.ofNat (nat_lit 753774517478791398525238037109375)), (nat_lit 98)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1995285487443859584331512451171874)), (nat_lit 102)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 20085873906934853148937225341796874)), (nat_lit 97)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2871513554422238042229385997397341157056307569579633254482421874)), (nat_lit 2)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1197171292466315750598907470703124)), (nat_lit 100)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 103)), ((Int.negSucc (nat_lit 1463209357458830361843109130859374)), (nat_lit 100)), ((Int.negSucc (nat_lit 1256290862464652330875396728515624)), (nat_lit 100)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 103)), ((Int.negSucc (nat_lit 1404089787460493781566619873046874)), (nat_lit 100)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 753774517478791398525238037109375)), (nat_lit 98)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 101)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 101))]]
-
-end Distinct67.WPF.MT
-end Src_Distinct67_WPF_MomTData
-
-section Src_Distinct67_WPF_MomTDataR
-
-namespace Distinct67.WPF.MT
-
-noncomputable def rD : List (List (Int × Nat)) := [[((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 118)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 115)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 115)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14555808135446741809249745654296874)), (nat_lit 107)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 109)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 110)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 111)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 110)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 112)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 110)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 111)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 113)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 110)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 111)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 110)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 112)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 110)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 111)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 110)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 166)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 167)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 166)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 167)), ((Int.negSucc (nat_lit 16772228509746015960544103955521106719970703124)), (nat_lit 167)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 165)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 2680529857717114365513092559047460124275197777138671875)), (nat_lit 144)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 160)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 161)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 162)), ((Int.ofNat (nat_lit 3169951188341997016542835647593489170074462890625)), (nat_lit 161)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 163)), ((Int.ofNat (nat_lit 5283251980569995027571392745989148616790771484375)), (nat_lit 161)), ((Int.ofNat (nat_lit 3169951188341997016542835647593489170074462890625)), (nat_lit 162)), ((Int.ofNat (nat_lit 855383653997046813987749301731576442718505859375)), (nat_lit 163)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 161)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 162)), ((Int.negSucc (nat_lit 1660450622464855580093866291596589565277099609374)), (nat_lit 161)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 163)), ((Int.negSucc (nat_lit 1962350735640283867383660162795969486236572265624)), (nat_lit 161)), ((Int.negSucc (nat_lit 1056650396113999005514278549197829723358154296874)), (nat_lit 162)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 161)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 161)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 162)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 163)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 162)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 164)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 162)), ((Int.negSucc (nat_lit 16772228509746015960544103955521106719970703124)), (nat_lit 161)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 162)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 163)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 162)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 164)), ((Int.negSucc (nat_lit 251583427646190239408161559332816600799560546874)), (nat_lit 162)), ((Int.negSucc (nat_lit 16772228509746015960544103955521106719970703124)), (nat_lit 155)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 156)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 157)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 156)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 158)), ((Int.negSucc (nat_lit 251583427646190239408161559332816600799560546874)), (nat_lit 156)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 157)), ((Int.negSucc (nat_lit 1190828224191967133198631380841998577117919921874)), (nat_lit 154)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 155)), ((Int.negSucc (nat_lit 251583427646190239408161559332816600799560546874)), (nat_lit 156)), ((Int.negSucc (nat_lit 553483540821618526697955430532196521759033203124)), (nat_lit 155)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 157)), ((Int.negSucc (nat_lit 654116911880094622461220054265323162078857421874)), (nat_lit 155)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 157)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 158)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 157)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 159)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 157)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 158)), ((Int.negSucc (nat_lit 3572484672575901399595894142525995731353759765624)), (nat_lit 155)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 156)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 157)), ((Int.negSucc (nat_lit 1660450622464855580093866291596589565277099609374)), (nat_lit 156)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 158)), ((Int.negSucc (nat_lit 1962350735640283867383660162795969486236572265624)), (nat_lit 156)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 159)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 158)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 160)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 158)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 159)), ((Int.negSucc (nat_lit 3572484672575901399595894142525995731353759765624)), (nat_lit 156)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 157)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 158)), ((Int.negSucc (nat_lit 1660450622464855580093866291596589565277099609374)), (nat_lit 157)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 157)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 159)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 157)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 158)), ((Int.negSucc (nat_lit 10717454017727704198787682427577987194061279296874)), (nat_lit 155)), ((Int.negSucc (nat_lit 4075651527868281878412217261191628932952880859374)), (nat_lit 156)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 157)), ((Int.negSucc (nat_lit 4981351867394566740281598874789768695831298828124)), (nat_lit 156)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 161)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 159)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 160)), ((Int.negSucc (nat_lit 3572484672575901399595894142525995731353759765624)), (nat_lit 157)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 158)), ((Int.negSucc (nat_lit 3773751414692853591122423389992249011993408203124)), (nat_lit 157)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 158)), ((Int.negSucc (nat_lit 17862423362879506997979470712629978656768798828124)), (nat_lit 155)), ((Int.negSucc (nat_lit 6792752546447136464020362101986048221588134765624)), (nat_lit 156))],
-  [((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 220)), ((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 217)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 219)), ((Int.negSucc (nat_lit 171298190614002691011466467823248834396686248836994171142578124)), (nat_lit 217)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 219)), ((Int.ofNat (nat_lit 171298190614002691011466467823248834396686248836994171142578125)), (nat_lit 219)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 217)), ((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 216)), ((Int.negSucc (nat_lit 171298190614002691011466467823248834396686248836994171142578124)), (nat_lit 216)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 168701064408740608080294978814279279183447375739471558515576171874)), (nat_lit 209)), ((Int.negSucc (nat_lit 171298190614002691011466467823248834396686248836994171142578124)), (nat_lit 211)), ((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 212)), ((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 213)), ((Int.negSucc (nat_lit 1541683715526024219103198210409239509570176239532947540283203124)), (nat_lit 212)), ((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 214)), ((Int.negSucc (nat_lit 2569472859210040365171997017348732515950293732554912567138671874)), (nat_lit 212)), ((Int.negSucc (nat_lit 1541683715526024219103198210409239509570176239532947540283203124)), (nat_lit 213)), ((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 215)), ((Int.negSucc (nat_lit 4625051146578072657309594631227718528710528718598842620849609374)), (nat_lit 212)), ((Int.negSucc (nat_lit 2569472859210040365171997017348732515950293732554912567138671874)), (nat_lit 213)), ((Int.negSucc (nat_lit 5652840290262088803378393438167211535090646211620807647705078124)), (nat_lit 212)), ((Int.negSucc (nat_lit 1541683715526024219103198210409239509570176239532947540283203124)), (nat_lit 214)), ((Int.negSucc (nat_lit 6680629433946104949447192245106704541470763704642772674560546874)), (nat_lit 212)), ((Int.negSucc (nat_lit 3597262002894056511240795824288225522330411225576877593994140624)), (nat_lit 213)), ((Int.negSucc (nat_lit 7708418577630121095515991052046197547850881197664737701416015624)), (nat_lit 212)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 213)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 214)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 215)), ((Int.ofNat (nat_lit 4625051146578072657309594631227718528710528718598842620849609375)), (nat_lit 214)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 216)), ((Int.ofNat (nat_lit 7708418577630121095515991052046197547850881197664737701416015625)), (nat_lit 214)), ((Int.ofNat (nat_lit 171298190614002691011466467823248834396686248836994171142578125)), (nat_lit 213)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 214)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 215)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 214)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 216)), ((Int.ofNat (nat_lit 2569472859210040365171997017348732515950293732554912567138671875)), (nat_lit 214)), ((Int.ofNat (nat_lit 171298190614002691011466467823248834396686248836994171142578125)), (nat_lit 207)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 208)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 209)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 208)), ((Int.ofNat (nat_lit 513894571842008073034399403469746503190058746510982513427734375)), (nat_lit 210)), ((Int.ofNat (nat_lit 2569472859210040365171997017348732515950293732554912567138671875)), (nat_lit 208)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 209)), ((Int.ofNat (nat_lit 6452231846460768028098570288009039428941848706193447113037109375)), (nat_lit 206)), ((Int.negSucc (nat_lit 1541683715526024219103198210409239509570176239532947540283203124)), (nat_lit 207)), ((Int.negSucc (nat_lit 856490953070013455057332339116244171983431244184970855712890624)), (nat_lit 208)), ((Int.negSucc (nat_lit 1884280096754029601126131146055737178363548737206935882568359374)), (nat_lit 207)), ((Int.negSucc (nat_lit 513894571842008073034399403469746503190058746510982513427734374)), (nat_lit 209)), ((Int.negSucc (nat_lit 2226876477982034983149064081702234847156921234880924224853515624)), (nat_lit 207)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 209)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 210)), ((Int.ofNat (nat_lit 4625051146578072657309594631227718528710528718598842620849609375)), (nat_lit 209)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 211)), ((Int.ofNat (nat_lit 7708418577630121095515991052046197547850881197664737701416015625)), (nat_lit 209)), ((Int.ofNat (nat_lit 4625051146578072657309594631227718528710528718598842620849609375)), (nat_lit 210)), ((Int.ofNat (nat_lit 19356695539382304084295710864027118286825546118580341339111328125)), (nat_lit 207)), ((Int.negSucc (nat_lit 4625051146578072657309594631227718528710528718598842620849609374)), (nat_lit 208)), ((Int.negSucc (nat_lit 2569472859210040365171997017348732515950293732554912567138671874)), (nat_lit 209)), ((Int.negSucc (nat_lit 5652840290262088803378393438167211535090646211620807647705078124)), (nat_lit 208)), ((Int.negSucc (nat_lit 1541683715526024219103198210409239509570176239532947540283203124)), (nat_lit 210)), ((Int.negSucc (nat_lit 6680629433946104949447192245106704541470763704642772674560546874)), (nat_lit 208)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 211)), ((Int.ofNat (nat_lit 4625051146578072657309594631227718528710528718598842620849609375)), (nat_lit 210)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 212)), ((Int.ofNat (nat_lit 7708418577630121095515991052046197547850881197664737701416015625)), (nat_lit 210)), ((Int.ofNat (nat_lit 4625051146578072657309594631227718528710528718598842620849609375)), (nat_lit 211)), ((Int.ofNat (nat_lit 19356695539382304084295710864027118286825546118580341339111328125)), (nat_lit 208)), ((Int.negSucc (nat_lit 4625051146578072657309594631227718528710528718598842620849609374)), (nat_lit 209)), ((Int.negSucc (nat_lit 2569472859210040365171997017348732515950293732554912567138671874)), (nat_lit 210)), ((Int.negSucc (nat_lit 5652840290262088803378393438167211535090646211620807647705078124)), (nat_lit 209)), ((Int.ofNat (nat_lit 13875153439734217971928783893683155586131586155796527862548828125)), (nat_lit 209)), ((Int.ofNat (nat_lit 4625051146578072657309594631227718528710528718598842620849609375)), (nat_lit 211)), ((Int.ofNat (nat_lit 23125255732890363286547973156138592643552643592994213104248046875)), (nat_lit 209)), ((Int.ofNat (nat_lit 13875153439734217971928783893683155586131586155796527862548828125)), (nat_lit 210)), ((Int.ofNat (nat_lit 58070086618146912252887132592081354860476638355741024017333984375)), (nat_lit 207)), ((Int.negSucc (nat_lit 13875153439734217971928783893683155586131586155796527862548828124)), (nat_lit 208)), ((Int.negSucc (nat_lit 7708418577630121095515991052046197547850881197664737701416015624)), (nat_lit 209)), ((Int.negSucc (nat_lit 16958520870786266410135180314501634605271938634862422943115234374)), (nat_lit 208)), ((Int.ofNat (nat_lit 1541683715526024219103198210409239509570176239532947540283203125)), (nat_lit 213)), ((Int.ofNat (nat_lit 7708418577630121095515991052046197547850881197664737701416015625)), (nat_lit 211)), ((Int.ofNat (nat_lit 4625051146578072657309594631227718528710528718598842620849609375)), (nat_lit 212)), ((Int.ofNat (nat_lit 19356695539382304084295710864027118286825546118580341339111328125)), (nat_lit 209)), ((Int.negSucc (nat_lit 4625051146578072657309594631227718528710528718598842620849609374)), (nat_lit 210)), ((Int.ofNat (nat_lit 38542092888150605477579955260230987739254405988323688507080078125)), (nat_lit 209)), ((Int.ofNat (nat_lit 23125255732890363286547973156138592643552643592994213104248046875)), (nat_lit 210)), ((Int.ofNat (nat_lit 96783477696911520421478554320135591434127730592901706695556640625)), (nat_lit 207)), ((Int.negSucc (nat_lit 23125255732890363286547973156138592643552643592994213104248046874)), (nat_lit 208))],
-  [((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 120)), ((Int.ofNat (nat_lit 524181407035412395483552688257305622100830078125)), (nat_lit 117)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 167)), ((Int.ofNat (nat_lit 74942958393626230668601553255596067244346752435207366943359375)), (nat_lit 117)), ((Int.negSucc (nat_lit 4160169897106461307388691584145069122314453124)), (nat_lit 168)), ((Int.negSucc (nat_lit 5546893196141933629959089194715023040771484374)), (nat_lit 167)), ((Int.ofNat (nat_lit 53250174682962376620961761509036350250244140625)), (nat_lit 165)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 20749760353045213587798513093382629046344817491225429643037109374)), (nat_lit 109)), ((Int.negSucc (nat_lit 543336448353788730848491913718983907751621247564792633056640624)), (nat_lit 111)), ((Int.negSucc (nat_lit 1405180469880488024721078116802559005074511742694377899169921874)), (nat_lit 112)), ((Int.negSucc (nat_lit 1096040766506780543962531383315269017576527742694377899169921874)), (nat_lit 113)), ((Int.negSucc (nat_lit 2304495970603999647655854543395338910690543228083133697509765624)), (nat_lit 112)), ((Int.negSucc (nat_lit 435605945662950925978363361774240407921743742694377899169921874)), (nat_lit 114)), ((Int.negSucc (nat_lit 505864969156973256697859477735406198142350713471889495849609374)), (nat_lit 112)), ((Int.ofNat (nat_lit 702590234940245846995463682344663694971664771916866302490234375)), (nat_lit 113)), ((Int.ofNat (nat_lit 378227743142831713248250339233431171193776257305622100830078125)), (nat_lit 115)), ((Int.negSucc (nat_lit 673947523331243140283090637684249401092529296874)), (nat_lit 112)), ((Int.negSucc (nat_lit 374415290739579522379494798713471889495849609374)), (nat_lit 113)), ((Int.negSucc (nat_lit 823713639627074949234888557169638156890869140624)), (nat_lit 112)), ((Int.negSucc (nat_lit 224649174443747713427696879228083133697509765624)), (nat_lit 114)), ((Int.negSucc (nat_lit 973479755922906758186686476655026912689208984374)), (nat_lit 112)), ((Int.negSucc (nat_lit 524181407035411331331292718198860645294189453124)), (nat_lit 113)), ((Int.negSucc (nat_lit 1123245872218738567138484396140415668487548828124)), (nat_lit 112)), ((Int.ofNat (nat_lit 241289854032173292619186653050052165985107421875)), (nat_lit 159)), ((Int.ofNat (nat_lit 624025484565965338556361346159897327423095703125)), (nat_lit 160)), ((Int.ofNat (nat_lit 973479755922905694034426506596581935882568359375)), (nat_lit 160)), ((Int.ofNat (nat_lit 1023401794688182431608895828062489032745361328125)), (nat_lit 160)), ((Int.ofNat (nat_lit 773791600861795551279769310557618618011474609375)), (nat_lit 160)), ((Int.ofNat (nat_lit 224649174443745053047046954081970691680908203125)), (nat_lit 160)), ((Int.ofNat (nat_lit 69336164951773926506262371795544147491455078125)), (nat_lit 159)), ((Int.ofNat (nat_lit 174727135678470266418387577723212718963623046875)), (nat_lit 160)), ((Int.ofNat (nat_lit 257930533620598871810676426872021198272705078125)), (nat_lit 160)), ((Int.ofNat (nat_lit 241289854032172937901766663030570507049560546875)), (nat_lit 160)), ((Int.ofNat (nat_lit 124805096913192464691658286198860645294189453125)), (nat_lit 160)), ((Int.negSucc (nat_lit 91523737736342547819648703623108386993408203124)), (nat_lit 160)), ((Int.ofNat (nat_lit 80429951344057793766180550184974193572998046875)), (nat_lit 154)), ((Int.ofNat (nat_lit 224649174443747624748341881723212718963623046875)), (nat_lit 155)), ((Int.ofNat (nat_lit 807072960038648837967268798318446636199951171875)), (nat_lit 154)), ((Int.ofNat (nat_lit 266250873414811971784163805050052165985107421875)), (nat_lit 156)), ((Int.ofNat (nat_lit 1223089949749292397004843029091711521148681640625)), (nat_lit 154)), ((Int.ofNat (nat_lit 640666164154391183785916112496477603912353515625)), (nat_lit 155)), ((Int.ofNat (nat_lit 1239730629337717798837622807903939723968505859375)), (nat_lit 154)), ((Int.ofNat (nat_lit 2964814413337853526615857205901040554046630859375)), (nat_lit 153)), ((Int.ofNat (nat_lit 2171608686289560431686874854994303226470947265625)), (nat_lit 154)), ((Int.ofNat (nat_lit 1206449270160866906492708252774612903594970703125)), (nat_lit 155)), ((Int.ofNat (nat_lit 2654188394353907194283958156104148387908935546875)), (nat_lit 154)), ((Int.ofNat (nat_lit 723869562096520143895624951664767742156982421875)), (nat_lit 156)), ((Int.ofNat (nat_lit 3136768102418253956881041457213993549346923828125)), (nat_lit 154)), ((Int.ofNat (nat_lit 624025484565965604594426338674508571624755859375)), (nat_lit 156)), ((Int.ofNat (nat_lit 2221530725054837435299409168974821567535400390625)), (nat_lit 155)), ((Int.ofNat (nat_lit 361934781048260005438296227703731060028076171875)), (nat_lit 158)), ((Int.ofNat (nat_lit 3269893539125659033809734635314097881317138671875)), (nat_lit 155)), ((Int.ofNat (nat_lit 1672388298636787203104751805013784885406494140625)), (nat_lit 156)), ((Int.ofNat (nat_lit 3120127422829826160705676745770264148712158203125)), (nat_lit 155)), ((Int.ofNat (nat_lit 7296937999524687951028393809858974933624267578125)), (nat_lit 154)), ((Int.ofNat (nat_lit 5616229361093690441349837048070577144622802734375)), (nat_lit 155)), ((Int.ofNat (nat_lit 3120127422829828022972131693372542858123779296875)), (nat_lit 156)), ((Int.ofNat (nat_lit 6864280330225621650538689725419594287872314453125)), (nat_lit 155)), ((Int.ofNat (nat_lit 1872076453697896813783279016023525714874267578125)), (nat_lit 157)), ((Int.ofNat (nat_lit 8112331299357552859727542402768611431121826171875)), (nat_lit 155)), ((Int.ofNat (nat_lit 973479755922906226110556491625804424285888671875)), (nat_lit 157)), ((Int.ofNat (nat_lit 4967242857145085137777851086090058803558349609375)), (nat_lit 155)), ((Int.ofNat (nat_lit 2720751112707609067653142263867672443389892578125)), (nat_lit 156)), ((Int.ofNat (nat_lit 5316697128502023897027526291439075946807861328125)), (nat_lit 155)), ((Int.ofNat (nat_lit 574103445800687802867697047150156497955322265625)), (nat_lit 158)), ((Int.ofNat (nat_lit 5100368293852488086402024324073273181915283203125)), (nat_lit 155)), ((Int.ofNat (nat_lit 8761317803306156034995008424632239818572998046875)), (nat_lit 155)), ((Int.ofNat (nat_lit 4867398779614531130552782458129022121429443359375)), (nat_lit 156)), ((Int.ofNat (nat_lit 10708277315151968487216121407883848667144775390625)), (nat_lit 155)), ((Int.ofNat (nat_lit 3070205384064549689169272416818968296051025390625)), (nat_lit 156)), ((Int.ofNat (nat_lit 6414981981338122765188451064273481845855712890625)), (nat_lit 155)), ((Int.ofNat (nat_lit 1447739124193038824581892444499173641204833984375)), (nat_lit 157)), ((Int.ofNat (nat_lit 4268334314431196977755900974807574748992919921875)), (nat_lit 155)), ((Int.ofNat (nat_lit 8312019454418646508122170062901677608489990234375)), (nat_lit 154)), ((Int.ofNat (nat_lit 9210616152193649067507817250456904888153076171875)), (nat_lit 155)), ((Int.ofNat (nat_lit 5117008973440916148615454028031613826751708984375)), (nat_lit 156)), ((Int.ofNat (nat_lit 11257419741570015526953998861669550418853759765625)), (nat_lit 155)), ((Int.ofNat (nat_lit 773791600861796615432029280616063594818115234375)), (nat_lit 158)), ((Int.ofNat (nat_lit 4767554702083968610109634069700425624847412109375)), (nat_lit 155)), ((Int.ofNat (nat_lit 1073323833453454912574325269294616222381591796875)), (nat_lit 156)), ((Int.ofNat (nat_lit 407696649916424739245689513531092166900634765625)), (nat_lit 156)), ((Int.ofNat (nat_lit 6964124407756169538888263525544572353363037109375)), (nat_lit 155)), ((Int.ofNat (nat_lit 1123245872218731916186859583275134563446044921875)), (nat_lit 156)), ((Int.negSucc (nat_lit 1772232376167359034880174931453774929046630859374)), (nat_lit 155)), ((Int.negSucc (nat_lit 9842961976553866480614187378185380458831787109374)), (nat_lit 154)), ((Int.ofNat (nat_lit 2021842569993717449136347249895242214202880859375)), (nat_lit 155))],
-  [((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 220)), ((Int.negSucc (nat_lit 254931981974997433301427341616041466229695593489170074462890624)), (nat_lit 168)), ((Int.ofNat (nat_lit 1529591891849966032951603760856580475055094799069881439208984375)), (nat_lit 169)), ((Int.negSucc (nat_lit 84977327324999144433809113872013822076565197829723358154296874)), (nat_lit 168)), ((Int.ofNat (nat_lit 111621959072109244519861097569182927411586121200013495975599689960479736328125)), (nat_lit 169)), ((Int.ofNat (nat_lit 74414639381405993058586081716562734762861763402178435639866563320159912109375)), (nat_lit 169)), ((Int.negSucc (nat_lit 714380538061495391933777794526556121478207729448247905010000310039520263671874)), (nat_lit 167)), ((Int.ofNat (nat_lit 362569929919990744305484262068724960353802908919620513916015625)), (nat_lit 216)), ((Int.ofNat (nat_lit 101972792789997373249971106876493950584360880682086944580078125)), (nat_lit 216)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1371159743500554417404605736383392664890377131107433217119731416015624)), (nat_lit 146)), ((Int.negSucc (nat_lit 84977327324999144433809113872013822076565197829723358154296874)), (nat_lit 162)), ((Int.negSucc (nat_lit 254931981974997433301427341616041466229695593489170074462890624)), (nat_lit 163)), ((Int.negSucc (nat_lit 254931981974997433301427341616041466229695593489170074462890624)), (nat_lit 164)), ((Int.negSucc (nat_lit 764795945924992299904282024848124398689086780467510223388671874)), (nat_lit 163)), ((Int.negSucc (nat_lit 254931981974997433301427341616041466229695593489170074462890624)), (nat_lit 165)), ((Int.negSucc (nat_lit 1274659909874987166507136708080207331148477967445850372314453124)), (nat_lit 163)), ((Int.negSucc (nat_lit 764795945924992299904282024848124398689086780467510223388671874)), (nat_lit 164)), ((Int.negSucc (nat_lit 509863963949991092851439990378491810036001194729328155517578124)), (nat_lit 165)), ((Int.negSucc (nat_lit 2294387837774944294500623128289345898329170808371067047119140624)), (nat_lit 163)), ((Int.negSucc (nat_lit 1274659909874969052500346182382969943516206004650592803955078124)), (nat_lit 164)), ((Int.negSucc (nat_lit 2804251801724931915500761601242533875735653210231304168701171874)), (nat_lit 163)), ((Int.negSucc (nat_lit 764795945924981431500207709429781966109723602790355682373046874)), (nat_lit 165)), ((Int.negSucc (nat_lit 3314115765674919536500900074195721853142135612091541290283203124)), (nat_lit 163)), ((Int.negSucc (nat_lit 1784523873824956673500484655336157920922688406510829925537109374)), (nat_lit 164)), ((Int.negSucc (nat_lit 3823979729624907157501038547148909830548618013951778411865234374)), (nat_lit 163)), ((Int.negSucc (nat_lit 809259203272787816391290369969985606823657023103791444312400310039520263671874)), (nat_lit 163)), ((Int.negSucc (nat_lit 2092911732602037245206179667168440989839973562291808900105200930118560791015624)), (nat_lit 164)), ((Int.negSucc (nat_lit 1632471151429588714750603933398856722722351990139906429961200930118560791015624)), (nat_lit 165)), ((Int.negSucc (nat_lit 3432375241467339001893161738202438409156441877209120521243602790355682373046874)), (nat_lit 164)), ((Int.negSucc (nat_lit 648802637106630490595510320345653970243796813269932971017200930118560791015624)), (nat_lit 166)), ((Int.negSucc (nat_lit 753448223736726310967846496338245860900940107891646948398004650592803955078124)), (nat_lit 164)), ((Int.negSucc (nat_lit 232545748066893027245131074129826776648885951365756544456133436679840087890624)), (nat_lit 163)), ((Int.negSucc (nat_lit 586015285128570347079496074808975053069658685090747822424400310039520263671874)), (nat_lit 164)), ((Int.negSucc (nat_lit 432535091404420836927637496885780297363784827706780332376400310039520263671874)), (nat_lit 165)), ((Int.negSucc (nat_lit 809259203272786796663362469992630305754483118716808074249200930118560791015624)), (nat_lit 164)), ((Int.negSucc (nat_lit 104645586630101428875939625868046046537599768750122512728400310039520263671874)), (nat_lit 166)), ((Int.ofNat (nat_lit 306960387448301569623536905789777764084682475735393405253998449802398681640625)), (nat_lit 164)), ((Int.negSucc (nat_lit 539506135515192047548848229976216288060633666133691524552133436679840087890624)), (nat_lit 157)), ((Int.negSucc (nat_lit 1506896447473467407990647542348143587304901829394552762712400310039520263671874)), (nat_lit 158)), ((Int.negSucc (nat_lit 1353416253749317897838788964424948831599027972010585272664400310039520263671874)), (nat_lit 159)), ((Int.negSucc (nat_lit 3571902690307477979396816872610135908460212551628222895113200930118560791015624)), (nat_lit 158)), ((Int.negSucc (nat_lit 1025526748974998489787091093407214580772842913053927453016400310039520263671874)), (nat_lit 160)), ((Int.negSucc (nat_lit 4297445424276183734932220431906064907091533245783631296186001550197601318359374)), (nat_lit 158)), ((Int.negSucc (nat_lit 2078958987718023653374192523720877830230348666165993673737200930118560791015624)), (nat_lit 159)), ((Int.negSucc (nat_lit 4472851359960922179943124835330728331166900366212078746241474004268646240234374)), (nat_lit 156)), ((Int.ofNat (nat_lit 2080952236987168452207333544215198253710776221050563183588397209644317626953125)), (nat_lit 157)), ((Int.ofNat (nat_lit 1156084576103982473448518635675110140950431233916979546437998449802398681640625)), (nat_lit 158)), ((Int.ofNat (nat_lit 2543386067428761441586740998485242310090948714617355002163596589565277099609375)), (nat_lit 157)), ((Int.ofNat (nat_lit 693650745662389484069111181405066084570258740350187727862799069881439208984375)), (nat_lit 159)), ((Int.ofNat (nat_lit 3005819897870354430966148452755286366471121208184146820738795969486236572265625)), (nat_lit 157)), ((Int.negSucc (nat_lit 4185823465204076020004251184302914931283707981164092855305200930118560791015624)), (nat_lit 159)), ((Int.negSucc (nat_lit 3725382884031627489548675450533330664166086409012190385161200930118560791015624)), (nat_lit 160)), ((Int.negSucc (nat_lit 9711110439273455326287376289605860233487645133825972386843602790355682373046874)), (nat_lit 159)), ((Int.negSucc (nat_lit 2741714369708669265393581837480127911687531232142216926217200930118560791015624)), (nat_lit 161)), ((Int.negSucc (nat_lit 11218006886746920184958204082010615568119612202253066724398004650592803955078124)), (nat_lit 159)), ((Int.negSucc (nat_lit 5232279331505092348219503242938085998798053477439284722715602790355682373046874)), (nat_lit 160)), ((Int.negSucc (nat_lit 9081243670223684278914513914292551377708733388668531584900422012805938720703124)), (nat_lit 157)), ((Int.ofNat (nat_lit 5381773026690952260705079779881696910938335073672807009197191628932952880859375)), (nat_lit 158)), ((Int.ofNat (nat_lit 2989873903717195700391710988823164950521297263151559449553995349407196044921875)), (nat_lit 159)), ((Int.ofNat (nat_lit 6577722588177830540861764175410962891146853978933430789018789768695831298828125)), (nat_lit 158)), ((Int.ofNat (nat_lit 1793924342230317420235026593293898970312778357890935669732397209644317626953125)), (nat_lit 160)), ((Int.ofNat (nat_lit 7773672149664708821018448570940228871355372884194054568840387908458709716796875)), (nat_lit 158)), ((Int.negSucc (nat_lit 3264942302859178959093099716763746397048464836860287915017200930118560791015624)), (nat_lit 161)), ((Int.negSucc (nat_lit 8329788695756109734920649088297107432134780417370264976411602790355682373046874)), (nat_lit 160)), ((Int.negSucc (nat_lit 2281273788536220734938006103710543644569909659990314456073200930118560791015624)), (nat_lit 162)), ((Int.negSucc (nat_lit 8915803980884677532680325413162694232531504341493554373678004650592803955078124)), (nat_lit 160)), ((Int.negSucc (nat_lit 3850957587987746756852776041629333197445188760983577312283602790355682373046874)), (nat_lit 161)), ((Int.negSucc (nat_lit 3117441856942446170156580600705555155994777787462937685892422012805938720703124)), (nat_lit 158)), ((Int.ofNat (nat_lit 4197782960818941753819313607331337366921593888139343514541191628932952880859375)), (nat_lit 159)), ((Int.ofNat (nat_lit 2332101644899412085455174226295187426067552160077413063633995349407196044921875)), (nat_lit 160)), ((Int.ofNat (nat_lit 5130623618778706588001383297849412337348614752170308739994789768695831298828125)), (nat_lit 159)), ((Int.negSucc (nat_lit 20594251448804047777685997078908927019372498972478998623314808371067047119140624)), (nat_lit 159)), ((Int.negSucc (nat_lit 5378783152787235062455368249137499174699114886760344599579602790355682373046874)), (nat_lit 161)), ((Int.negSucc (nat_lit 19422220878546896886247725929517423902541442558427669277834013951778411865234374)), (nat_lit 159)), ((Int.negSucc (nat_lit 7157758125498958843482377938905604315303724003318935630930808371067047119140624)), (nat_lit 160)), ((Int.ofNat (nat_lit 9623407471431146381032773286569231601105525368719894802802733961582183837890625)), (nat_lit 157)), ((Int.ofNat (nat_lit 8826107763773155466821412091151959006166059710447919424263574886798858642578125)), (nat_lit 158)), ((Int.ofNat (nat_lit 4903393202096197481567451161751088336758922061359955235701986048221588134765625)), (nat_lit 159)), ((Int.ofNat (nat_lit 10787465044611634459448392555852394340869628534991901518544369306087493896484375)), (nat_lit 158)), ((Int.negSucc (nat_lit 1297605274213262510782912490657340892091354483120340997129200930118560791015624)), (nat_lit 163)), ((Int.negSucc (nat_lit 3997461409269886411904857347896680470138728457143687078958004650592803955078124)), (nat_lit 161)), ((Int.negSucc (nat_lit 899952045018872084387495202469724940009523230373656935451602790355682373046874)), (nat_lit 162)), ((Int.ofNat (nat_lit 9623407471431107971280822387412118590394127360567194734715577987194061279296875)), (nat_lit 159)), ((Int.ofNat (nat_lit 1668349638274192034563358602337387431976737719045126048685191628932952880859375)), (nat_lit 160)), ((Int.negSucc (nat_lit 7534482237367301349475761212533282399103422493428345861350023252964019775390624)), (nat_lit 159)), ((Int.ofNat (nat_lit 2971934660294918004091639303821447270906515723505769042805986048221588134765625)), (nat_lit 160)), ((Int.ofNat (nat_lit 80375783528994964171958387587826617969423396645720777036393889935970306396484375)), (nat_lit 157)), ((Int.ofNat (nat_lit 1937438289608721521934694169255446899065861273476441340513958144664764404296875)), (nat_lit 158))],
-  [((Int.negSucc (nat_lit 126466242289244194050398107447059331673327228083133697509765624)), (nat_lit 122)), ((Int.negSucc (nat_lit 126466242289247339138840319921432232989456771916866302490234374)), (nat_lit 119)), ((Int.ofNat (nat_lit 673947523331244736511480592771916866302490234375)), (nat_lit 170)), ((Int.negSucc (nat_lit 491813164458172115361742022015929514023856257305622100830078124)), (nat_lit 119)), ((Int.ofNat (nat_lit 49181316445817224016683893520963571665210752435207366943359375)), (nat_lit 171)), ((Int.ofNat (nat_lit 14063044978982411053622118494877341804548440137676309267584145069122314453125)), (nat_lit 170)), ((Int.ofNat (nat_lit 270010463596460403666993155723342880593142571430186004571472890949249267578125)), (nat_lit 168)), ((Int.negSucc (nat_lit 119908733429800837503550472257339803232178988371944427490234374)), (nat_lit 216)), ((Int.ofNat (nat_lit 179719339554998037723125007125160884857177734375)), (nat_lit 216)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 82982284548932765998203725952721261916506385671982142369111328125)), (nat_lit 111)), ((Int.ofNat (nat_lit 3217863276026317653740818779831550335951951742694377899169921875)), (nat_lit 113)), ((Int.ofNat (nat_lit 8304616576993683954276070593368294698773743228083133697509765625)), (nat_lit 114)), ((Int.ofNat (nat_lit 6449778356751439069724790192444554773785839228083133697509765625)), (nat_lit 115)), ((Int.ofNat (nat_lit 13447577096756265303783932938030855469123277684249401092529296875)), (nat_lit 114)), ((Int.ofNat (nat_lit 2487169431688461361819782063198383115857135228083133697509765625)), (nat_lit 116)), ((Int.ofNat (nat_lit 2402858603495618569935166329177140530487468140415668487548828125)), (nat_lit 114)), ((Int.negSucc (nat_lit 4594940136509207664123976416409160164849970315750598907470703124)), (nat_lit 115)), ((Int.negSucc (nat_lit 2395832701146234473539900142847646358835984771916866302490234374)), (nat_lit 117)), ((Int.negSucc (nat_lit 1138196180603193702768442979564692286516118947251796722412109374)), (nat_lit 114)), ((Int.negSucc (nat_lit 632331211446218723760246099758162381397843859584331512451171874)), (nat_lit 115)), ((Int.negSucc (nat_lit 1391128665181681192272541419467957239075256491085529327392578124)), (nat_lit 114)), ((Int.negSucc (nat_lit 379398726867731234256147659854897428838706315750598907470703124)), (nat_lit 116)), ((Int.negSucc (nat_lit 1644061149760168681776639859371222191634394034919261932373046874)), (nat_lit 114)), ((Int.negSucc (nat_lit 885263696024706213264344539661427333956981403418064117431640624)), (nat_lit 115)), ((Int.negSucc (nat_lit 1896993634338656171280738299274487144193531578752994537353515624)), (nat_lit 114)), ((Int.negSucc (nat_lit 2852516353857391579544909180523785530295703150156497955322265624)), (nat_lit 162)), ((Int.negSucc (nat_lit 7377197466872564058024407422047176916844422479691982269287109374)), (nat_lit 163)), ((Int.negSucc (nat_lit 11508428048321198744370434515402859730071455789745807647705078124)), (nat_lit 163)), ((Int.negSucc (nat_lit 12098603845671001388885501250186003521170428187467098236083984374)), (nat_lit 163)), ((Int.negSucc (nat_lit 9147724858921971991569607626396608290141339672855854034423828124)), (nat_lit 163)), ((Int.negSucc (nat_lit 2655791088074110552422753644034674036984190245912075042724609374)), (nat_lit 163)), ((Int.negSucc (nat_lit 407828304390488838566079628372514545286247302794036334123386632442474365234374)), (nat_lit 162)), ((Int.negSucc (nat_lit 1054728373423677976505305029716807667675308794438566612845169638156890869140624)), (nat_lit 163)), ((Int.negSucc (nat_lit 1645376262540937470230041957081591422846176525532391654496616063594818115234374)), (nat_lit 163)), ((Int.negSucc (nat_lit 1729754532414831346375977318244167273466744914795589527573091711521148681640624)), (nat_lit 163)), ((Int.negSucc (nat_lit 1307863183045359604943111113204535219537013962228160232074596581935882568359374)), (nat_lit 163)), ((Int.negSucc (nat_lit 379702214432522245931443341962695261056983667830103768001130674839019775390624)), (nat_lit 163)), ((Int.ofNat (nat_lit 1478377603415518117592052098936943352412523252423277554605445077419281005859375)), (nat_lit 157)), ((Int.ofNat (nat_lit 3823390353660822521185213782947848011762789064971543310482830361843109130859375)), (nat_lit 158)), ((Int.ofNat (nat_lit 11928977903421765010990671305544990796939862452245581798597044660091400146484375)), (nat_lit 157)), ((Int.ofNat (nat_lit 3135180090001873497516314990504098324376365655189585214056849843502044677734375)), (nat_lit 159)), ((Int.ofNat (nat_lit 9482008077078831979594193535309903525222378635481363793856724865436553955078125)), (nat_lit 157)), ((Int.ofNat (nat_lit 1376420527317889489788736012712760740045305248207325305742510567188262939453125)), (nat_lit 158)), ((Int.negSucc (nat_lit 7646780707321665009984904567636752837889841796441798690887711819171905517578124)), (nat_lit 157)), ((Int.negSucc (nat_lit 32932135579531915407418316025119263742010229700097674004641703121662139892578124)), (nat_lit 156)), ((Int.ofNat (nat_lit 3667521026388067249914380716111061245926219017090320587158203125)), (nat_lit 157)), ((Int.ofNat (nat_lit 2037511681326704027730211508950589581070121676161289215087890625)), (nat_lit 158)), ((Int.ofNat (nat_lit 4482525698918748861006465319691297078354267687554836273193359375)), (nat_lit 157)), ((Int.ofNat (nat_lit 1222507008796022416638126905370353748642073005696773529052734375)), (nat_lit 159)), ((Int.ofNat (nat_lit 5297530371449430472098549923271532910782316358019351959228515625)), (nat_lit 157)), ((Int.ofNat (nat_lit 9888078500846954287396417240550361545979115026845238434391976474285125732421875)), (nat_lit 159)), ((Int.ofNat (nat_lit 30850804922642494130709936366588942492715573182999300503757075535297393798828125)), (nat_lit 158)), ((Int.ofNat (nat_lit 4054112185347250003708961700289758369702175412986471894548888806819915771484375)), (nat_lit 161)), ((Int.ofNat (nat_lit 24522434682100426271678106188288096486663720416367900826686057706356048583984375)), (nat_lit 158)), ((Int.ofNat (nat_lit 3559708260304886428364587062249515539927262260213838757320958645343780517578125)), (nat_lit 159)), ((Int.negSucc (nat_lit 19776157001693960215175102589049129262810184383928894779741310792446136474609374)), (nat_lit 158)), ((Int.negSucc (nat_lit 85169316153961845809374207099740016344427654341282658043381576924800872802734374)), (nat_lit 157)), ((Int.ofNat (nat_lit 9484968171693276812718551508913594022423831788268566131591796875)), (nat_lit 158)), ((Int.ofNat (nat_lit 5269426762051820451510306393840885568013239882371425628662109375)), (nat_lit 159)), ((Int.ofNat (nat_lit 11592738876514004993322674066449948249629127741217136383056640625)), (nat_lit 158)), ((Int.ofNat (nat_lit 3161656057231092270906183836304531340807943929422855377197265625)), (nat_lit 160)), ((Int.ofNat (nat_lit 13700509581334733173926796623986302476834423694165706634521484375)), (nat_lit 158)), ((Int.ofNat (nat_lit 12031813919830571445049789867637825691411276847055156888605122586727142333984375)), (nat_lit 160)), ((Int.ofNat (nat_lit 50595320073133674722902149924375573344262599072229619928981729823589324951171875)), (nat_lit 158)), ((Int.ofNat (nat_lit 19127499052038330479409453864030877114284024117513138813720396982669830322265625)), (nat_lit 159)), ((Int.ofNat (nat_lit 11106289772151244487949432881609845418561454876610600649797682772159576416015625)), (nat_lit 158)), ((Int.negSucc (nat_lit 3856350615330321836213284326872519135719647625377176375493450469493865966796874)), (nat_lit 161)), ((Int.negSucc (nat_lit 66432066600090232741663188258265575882223481547643407583884219819545745849609374)), (nat_lit 158)), ((Int.ofNat (nat_lit 14796550347841510048619478759423316327621894103280544281005859375)), (nat_lit 158)), ((Int.ofNat (nat_lit 8220305748800838915899710421901842404234385612933635711669921875)), (nat_lit 159)), ((Int.ofNat (nat_lit 18084672647361845614979362928184053289315648348453998565673828125)), (nat_lit 158)), ((Int.ofNat (nat_lit 26594975935877951797280173697619870463105420582708861232349543095111846923828125)), (nat_lit 159)), ((Int.ofNat (nat_lit 40216792878644686644646286014910569703462129583456082763543179554462432861328125)), (nat_lit 158)), ((Int.ofNat (nat_lit 2918960773450005968289991445847014919004116081586175206378502479076385498046875)), (nat_lit 160)), ((Int.negSucc (nat_lit 32432897482778084719898613299327789156126154605916423349388422724246978759765624)), (nat_lit 158)), ((Int.negSucc (nat_lit 139677678492497383918636323006468962539657167572259880380524705032825469970703124)), (nat_lit 157)), ((Int.ofNat (nat_lit 15555347801576968473446634091674269486755480629285335540771484375)), (nat_lit 158)), ((Int.ofNat (nat_lit 8641859889764982485248130050930149714864155905158519744873046875)), (nat_lit 159)), ((Int.ofNat (nat_lit 19012091757482961467545886112046329372701142991348743438720703125)), (nat_lit 158)), ((Int.ofNat (nat_lit 3800977375725562916145030131104317863918245557707164529374151809215545654296875)), (nat_lit 161)), ((Int.ofNat (nat_lit 8828076485556111012360772829833673852219552869629978041790898723125457763671875)), (nat_lit 158)), ((Int.negSucc (nat_lit 12261217341050245152876059321046018736958552596312965908031883848667144775390624)), (nat_lit 159)), ((Int.negSucc (nat_lit 26402488007728150278826011642388362167514566943050463420412593276500701904296874)), (nat_lit 159)), ((Int.ofNat (nat_lit 11761360532899652087200017505666453499824591366282939910888671875)), (nat_lit 158)), ((Int.ofNat (nat_lit 1281494973709752952775927010473343973585360253233216149314174596309661865234375)), (nat_lit 159)), ((Int.negSucc (nat_lit 7119416520609791447266790643272898039130032763145936403973638675212860107421874)), (nat_lit 158)), ((Int.negSucc (nat_lit 30660953815426117073329547205784610155650263695112735071145443858623504638671874)), (nat_lit 157)), ((Int.ofNat (nat_lit 3414588541809560889879629001399868366829226314273357391357421875)), (nat_lit 158))],
-  [((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 166)), ((Int.negSucc (nat_lit 3059437747413918029308319091796874)), (nat_lit 163)), ((Int.ofNat (nat_lit 86850494165603318109651666497590541839599609375)), (nat_lit 167)), ((Int.ofNat (nat_lit 138930989496090963649749755859375)), (nat_lit 163)), ((Int.ofNat (nat_lit 236233344130441018360969366400845241546630859375)), (nat_lit 163)), ((Int.ofNat (nat_lit 12352070281330240818770515040281391143798828125)), (nat_lit 164)), ((Int.ofNat (nat_lit 218631643979545362108713563410118389129638671875)), (nat_lit 165)), ((Int.negSucc (nat_lit 54715811324330057154322425829155635833740234374)), (nat_lit 165)), ((Int.negSucc (nat_lit 15922590597027265309458906987320423126220703124)), (nat_lit 165)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 334159584250425927460335651725871455592182662822265624)), (nat_lit 142)), ((Int.negSucc (nat_lit 55855724060254188805671595217308902740478515624)), (nat_lit 161)), ((Int.negSucc (nat_lit 433166839650952482274982988466969013214111328124)), (nat_lit 160)), ((Int.negSucc (nat_lit 674828339666757377632464022325018405914306640624)), (nat_lit 159)), ((Int.ofNat (nat_lit 10829170991272256842686305970009326934814453125)), (nat_lit 163)), ((Int.ofNat (nat_lit 1130793434036134925253144518310008525848388671875)), (nat_lit 159)), ((Int.ofNat (nat_lit 825296820808639249067401293876501560211181640625)), (nat_lit 160)), ((Int.ofNat (nat_lit 1185509245360486256584730845557576656341552734375)), (nat_lit 159)), ((Int.negSucc (nat_lit 8571854272497750840243764880161935901641845703124)), (nat_lit 157)), ((Int.negSucc (nat_lit 2501294231969371171929895618639522075653076171874)), (nat_lit 158)), ((Int.negSucc (nat_lit 1389607906649650651072164232577512264251708984374)), (nat_lit 159)), ((Int.negSucc (nat_lit 3057137394629231432358761311670526981353759765624)), (nat_lit 158)), ((Int.negSucc (nat_lit 833764743989790390643298539546507358551025390624)), (nat_lit 160)), ((Int.negSucc (nat_lit 3612980557289091692787627004701531887054443359374)), (nat_lit 158)), ((Int.negSucc (nat_lit 1945451069309510911501029925608517169952392578124)), (nat_lit 159)), ((Int.negSucc (nat_lit 4168823719948951953216492697732536792755126953124)), (nat_lit 158)), ((Int.ofNat (nat_lit 12009686333219624855579646832122924900054931640625)), (nat_lit 155)), ((Int.ofNat (nat_lit 29511797917472003798686511379844998836517333984375)), (nat_lit 156)), ((Int.ofNat (nat_lit 43070897066605995042784450019099216938018798828125)), (nat_lit 156)), ((Int.ofNat (nat_lit 43206383837504340384009213001647538661956787109375)), (nat_lit 156)), ((Int.ofNat (nat_lit 34295523136113444394706594393822414875030517578125)), (nat_lit 156)), ((Int.ofNat (nat_lit 20715579868379711647222388261956296443939208984375)), (nat_lit 156)), ((Int.ofNat (nat_lit 1884414472020909417438656550276190280914306640625)), (nat_lit 156)), ((Int.ofNat (nat_lit 4181996044897408648036073653350920391082763671875)), (nat_lit 157)), ((Int.ofNat (nat_lit 5138798988955139241617269701075636577606201171875)), (nat_lit 157)), ((Int.ofNat (nat_lit 4040719241054695708567344558779888820648193359375)), (nat_lit 157)), ((Int.ofNat (nat_lit 2164459065430446049153821495810641956329345703125)), (nat_lit 157)), ((Int.ofNat (nat_lit 421948650821224549282074275987156581878662109375)), (nat_lit 157)), ((Int.ofNat (nat_lit 2156980272877295128417690658380921840667724609375)), (nat_lit 150)), ((Int.ofNat (nat_lit 6535789187608868867009338895387336254119873046875)), (nat_lit 151)), ((Int.ofNat (nat_lit 26499822779808884617696823642894484043121337890625)), (nat_lit 150)), ((Int.ofNat (nat_lit 629955584347842693623633922132526874542236328125)), (nat_lit 156)), ((Int.ofNat (nat_lit 54523582230576881056665919911536380290985107421875)), (nat_lit 150)), ((Int.ofNat (nat_lit 34559548638376865305978435164029232501983642578125)), (nat_lit 151)), ((Int.ofNat (nat_lit 84103702536792481057785422266047974109649658203125)), (nat_lit 150)), ((Int.ofNat (nat_lit 14434938132519619204703641121251965236663818359375)), (nat_lit 149)), ((Int.negSucc (nat_lit 11797771127455504690255057285034324169158935546874)), (nat_lit 150)), ((Int.negSucc (nat_lit 6554317293030835939030587380574624538421630859374)), (nat_lit 151)), ((Int.negSucc (nat_lit 14419498044667839065867292237264173984527587890624)), (nat_lit 150)), ((Int.negSucc (nat_lit 3932590375818501563418352428344774723052978515624)), (nat_lit 152)), ((Int.negSucc (nat_lit 17041224961880173441479527189494023799896240234374)), (nat_lit 150)), ((Int.ofNat (nat_lit 19801912669757557046296817446895720958709716796875)), (nat_lit 152)), ((Int.ofNat (nat_lit 80277648767150455634165673971618300914764404296875)), (nat_lit 151)), ((Int.ofNat (nat_lit 30529685709092874961837629403461858272552490234375)), (nat_lit 153)), ((Int.ofNat (nat_lit 165127107547178246732148165820478838443756103515625)), (nat_lit 151)), ((Int.ofNat (nat_lit 104651371449785348144279309295756258487701416015625)), (nat_lit 152)), ((Int.ofNat (nat_lit 234153564296821976740859343705303217220306396484375)), (nat_lit 151)), ((Int.negSucc (nat_lit 43332606555691488842460446411107086467742919921874)), (nat_lit 150)), ((Int.negSucc (nat_lit 31891501457609406055926758161896152973175048828124)), (nat_lit 151)), ((Int.negSucc (nat_lit 17717500809783003364403754534386751651763916015624)), (nat_lit 152)), ((Int.negSucc (nat_lit 38978501781522607401688259975650853633880615234374)), (nat_lit 151)), ((Int.negSucc (nat_lit 10630500485869802018642252720632050991058349609374)), (nat_lit 153)), ((Int.negSucc (nat_lit 46065502105435808747449761789405554294586181640624)), (nat_lit 151)), ((Int.ofNat (nat_lit 40673823427635341541572039077826858997344970703125)), (nat_lit 153)), ((Int.ofNat (nat_lit 247447479937103682041636247779801117420196533203125)), (nat_lit 151)), ((Int.ofNat (nat_lit 167267103723418701630104974188549672603607177734375)), (nat_lit 152)), ((Int.ofNat (nat_lit 395681587365777605473227536430299177455902099609375)), (nat_lit 151)), ((Int.ofNat (nat_lit 23998528547839509335971486973223689746856689453125)), (nat_lit 154)), ((Int.negSucc (nat_lit 46185934790678813024453357467335029125213623046874)), (nat_lit 151)), ((Int.negSucc (nat_lit 54153020122136765071047878667473552227020263671874)), (nat_lit 151)), ((Int.negSucc (nat_lit 30085011178964869483915488148596417903900146484374)), (nat_lit 152)), ((Int.negSucc (nat_lit 66187024593722712864614073926912119388580322265624)), (nat_lit 151)), ((Int.ofNat (nat_lit 188139014481296486125380195819480810642242431640625)), (nat_lit 152)), ((Int.ofNat (nat_lit 476445598900255419839411632792797157573699951171875)), (nat_lit 151)), ((Int.ofNat (nat_lit 31335658294949677064591116775407993984222412109375)), (nat_lit 154)), ((Int.negSucc (nat_lit 31493147191036483603671109467746650600433349609374)), (nat_lit 151)), ((Int.negSucc (nat_lit 111321489401703376735727965899285379886627197265624)), (nat_lit 150)), ((Int.negSucc (nat_lit 65909103012392800041653758093430492877960205078124)), (nat_lit 151)), ((Int.negSucc (nat_lit 36616168340218222245363198940794718265533447265624)), (nat_lit 152)), ((Int.negSucc (nat_lit 80555570348480088939799037669748380184173583984374)), (nat_lit 151)), ((Int.ofNat (nat_lit 33781368210653066307464326709469428730010986328125)), (nat_lit 154)), ((Int.negSucc (nat_lit 33994441423005842197912487940278718852996826171874)), (nat_lit 151)), ((Int.negSucc (nat_lit 30863191606688717141777009900717561244964599609374)), (nat_lit 152)), ((Int.negSucc (nat_lit 27898694739169471169186085958366082668304443359374)), (nat_lit 152)), ((Int.negSucc (nat_lit 67159750128377510967744396439766974925994873046874)), (nat_lit 151)), ((Int.negSucc (nat_lit 32169423038939387694066552059157221317291259765624)), (nat_lit 152)), ((Int.negSucc (nat_lit 59794828223134465614202056856310089588165283203124)), (nat_lit 151)), ((Int.negSucc (nat_lit 93191738246281149871955848737206910610198974609374)), (nat_lit 150)), ((Int.negSucc (nat_lit 57904961470090897849319793706482998371124267578124)), (nat_lit 151))],
-  [((Int.negSucc (nat_lit 118269574778369576117230273764372169416966216626644134521484374)), (nat_lit 220)), ((Int.negSucc (nat_lit 7569252785815660469322252435865048969164929715166568756103515624)), (nat_lit 214)), ((Int.negSucc (nat_lit 946156598226967024491746742390888853224286111620426177978515624)), (nat_lit 215)), ((Int.negSucc (nat_lit 1640004770260059312987150654833093947879979045888042449951171874)), (nat_lit 214)), ((Int.negSucc (nat_lit 520386129024829459171503836223600925276055337440586090087890624)), (nat_lit 214)), ((Int.negSucc (nat_lit 34166766047084519612375820348884106811326661150074005126953124)), (nat_lit 216)), ((Int.negSucc (nat_lit 933541176917279310766909735785246256289027919937419891357421874)), (nat_lit 213)), ((Int.ofNat (nat_lit 137168067248163494824855926052092019852982251944065093994140625)), (nat_lit 219)), ((Int.ofNat (nat_lit 2521507334274844560868409177141681143798417633581447601318359375)), (nat_lit 213)), ((Int.negSucc (nat_lit 10841377688017227616803870976571219635704954744243621826171874)), (nat_lit 219)), ((Int.negSucc (nat_lit 28171667642613520832101451947736878003449220883305090287670932978515624)), (nat_lit 192)), ((Int.negSucc (nat_lit 5983947693890599119970291871211538363146908648622608184814453124)), (nat_lit 209)), ((Int.negSucc (nat_lit 15012844148429308927791862590713217184561437305201053619384765624)), (nat_lit 210)), ((Int.negSucc (nat_lit 5695419210420867577907102848133916221316368257823467254638671874)), (nat_lit 212)), ((Int.negSucc (nat_lit 24341356859073219514931834089594595885520307403865337371826171874)), (nat_lit 210)), ((Int.negSucc (nat_lit 1347164375209867511991379282082441574716293801810741424560546874)), (nat_lit 214)), ((Int.negSucc (nat_lit 16284242077296775996579052495138127825221413712669849395751953124)), (nat_lit 210)), ((Int.negSucc (nat_lit 2598234720912307645810680966620209696234301615253925323486328124)), (nat_lit 212)), ((Int.negSucc (nat_lit 15904301068321233944776352649886610307106778239051151275634765624)), (nat_lit 208)), ((Int.negSucc (nat_lit 8515409384042612650391768053031812740857215190607547760009765624)), (nat_lit 209)), ((Int.negSucc (nat_lit 4730782991134784805773204473906562633809563994781970977783203124)), (nat_lit 210)), ((Int.negSucc (nat_lit 10407722580496526572701049842594437794381040788520336151123046874)), (nat_lit 209)), ((Int.negSucc (nat_lit 2838469794680870883463922684343937580285738396869182586669921874)), (nat_lit 211)), ((Int.negSucc (nat_lit 12300035776950440495010331632157062847904866386433124542236328124)), (nat_lit 209)), ((Int.negSucc (nat_lit 6623096187588698728082486263469187687333389592694759368896484374)), (nat_lit 210)), ((Int.negSucc (nat_lit 14192348973404354417319613421719687901428691984345912933349609374)), (nat_lit 209)), ((Int.negSucc (nat_lit 17894186663967468096689744247451620670809124322774219512939453124)), (nat_lit 206)), ((Int.negSucc (nat_lit 39442903188586644268684402540002847553011409309321880340576171874)), (nat_lit 207)), ((Int.negSucc (nat_lit 46432635057988513633536298216682253379114056018194675445556640624)), (nat_lit 207)), ((Int.negSucc (nat_lit 31566149508347527860825006998311031940478128297896862030029296874)), (nat_lit 207)), ((Int.negSucc (nat_lit 9745412961738276183830031536321623318181709396879673004150390624)), (nat_lit 207)), ((Int.ofNat (nat_lit 4127608159764652164169125517853532406697117436405658721923828125)), (nat_lit 207)), ((Int.negSucc (nat_lit 5817548972709402400465922759767884698882860902738475799560546874)), (nat_lit 206)), ((Int.negSucc (nat_lit 12706094650356287194269491545186315943509928155215167999267578124)), (nat_lit 207)), ((Int.negSucc (nat_lit 14594465527650982753928147469264817978050268776947307586669921874)), (nat_lit 207)), ((Int.negSucc (nat_lit 9197430598598059934399074428326444257677751255622577667236328124)), (nat_lit 207)), ((Int.negSucc (nat_lit 1482312003889048480108773306182008142751736674058055877685546874)), (nat_lit 207)), ((Int.ofNat (nat_lit 3583568115784521864516255013357677006368413884929180145263671875)), (nat_lit 207)), ((Int.negSucc (nat_lit 5544214844332726243566916196976811844392247613537883758544921874)), (nat_lit 201)), ((Int.negSucc (nat_lit 14259368399112218727136610223871766456607415564113521575927734374)), (nat_lit 202)), ((Int.negSucc (nat_lit 46219749823387283273935605274379251917460074722971057891845703124)), (nat_lit 201)), ((Int.negSucc (nat_lit 110615931723051778739082541281246279622641523778629302978515624)), (nat_lit 210)), ((Int.negSucc (nat_lit 64732880595361649520123688916410876021571348566105556488037109374)), (nat_lit 201)), ((Int.negSucc (nat_lit 37739821311778114717751194749714203921078050490065097808837890624)), (nat_lit 202)), ((Int.negSucc (nat_lit 93842965267477780204972863768861503988906078499549198150634765624)), (nat_lit 201)), ((Int.negSucc (nat_lit 201402572996472715662322048973393812005962974399048519134521484374)), (nat_lit 200)), ((Int.negSucc (nat_lit 51518226773457706658765255459779324436128712368313312530517578124)), (nat_lit 201)), ((Int.negSucc (nat_lit 28621237096365392588202919699877402464515951315729618072509765624)), (nat_lit 202)), ((Int.negSucc (nat_lit 62966721612003863694046423339730285421935092894605159759521484374)), (nat_lit 201)), ((Int.negSucc (nat_lit 17172742257819235552921751819926441478709570789437770843505859374)), (nat_lit 203)), ((Int.negSucc (nat_lit 74415216450550020729327591219681246407741473420897006988525390624)), (nat_lit 201)), ((Int.negSucc (nat_lit 35658276795678776170717415570439292140114264862840175628662109374)), (nat_lit 203)), ((Int.negSucc (nat_lit 110179935863530329779037155418433726833548296850911617279052734374)), (nat_lit 202)), ((Int.negSucc (nat_lit 31796775179165063019769073200234560530532372386743068695068359374)), (nat_lit 204)), ((Int.negSucc (nat_lit 137240014572821908474831745939824570227050191062313556671142578124)), (nat_lit 202)), ((Int.negSucc (nat_lit 77620321927044944099791508743262575614694242322693347930908203124)), (nat_lit 203)), ((Int.negSucc (nat_lit 196090954982538780486609610092472425210222453544642925262451171874)), (nat_lit 202)), ((Int.negSucc (nat_lit 483998523184682858923530932058078886139011361970599842071533203124)), (nat_lit 201)), ((Int.negSucc (nat_lit 142633107182713501844852128403741899163162550076797008514404296874)), (nat_lit 202)), ((Int.negSucc (nat_lit 79240615101507501024917849113189943979534750042665004730224609374)), (nat_lit 203)), ((Int.negSucc (nat_lit 174329353223316502254819268049017876754976450093863010406494140624)), (nat_lit 202)), ((Int.negSucc (nat_lit 47544369060904500614950709467913966387720850025599002838134765624)), (nat_lit 204)), ((Int.negSucc (nat_lit 206025599263919502664786407694293854346790350110929012298583984374)), (nat_lit 202)), ((Int.negSucc (nat_lit 38863382272172777437602324277555142553319767125231266021728515624)), (nat_lit 204)), ((Int.negSucc (nat_lit 157014687475766179446655065011906159063532691292597293853759765624)), (nat_lit 202)), ((Int.negSucc (nat_lit 72333671934452358667166732213177686773232665861415386199951171874)), (nat_lit 203)), ((Int.negSucc (nat_lit 148215431112255901880003500656433093824233156288527965545654296874)), (nat_lit 202)), ((Int.negSucc (nat_lit 24682860256246113943778022375625525007374041435823917388916015624)), (nat_lit 205)), ((Int.negSucc (nat_lit 344416771031250504263714653696408839195414408887677860260009765624)), (nat_lit 202)), ((Int.negSucc (nat_lit 252481888236863053828234252374594594426960235826200962066650390624)), (nat_lit 202)), ((Int.negSucc (nat_lit 140267715687146141015685695763663663570533464347889423370361328124)), (nat_lit 203)), ((Int.negSucc (nat_lit 308588974511721510234508530680060059855173621565356731414794921874)), (nat_lit 202)), ((Int.negSucc (nat_lit 60636810988871770700772138268861097105360084875355243682861328124)), (nat_lit 203)), ((Int.negSucc (nat_lit 64669803488816105643582435332683667806926174666665554046630859374)), (nat_lit 202)), ((Int.negSucc (nat_lit 3988641409400954984076006168885987511923119473227024078369140624)), (nat_lit 205)), ((Int.negSucc (nat_lit 67697504603141911788459626547232211319330762853516101837158203124)), (nat_lit 202)), ((Int.negSucc (nat_lit 692988746456380551711555366599957011209585016767184352874755859374)), (nat_lit 201)), ((Int.negSucc (nat_lit 326565949878033751417285462418659067255087160491176128387451171874)), (nat_lit 202)), ((Int.negSucc (nat_lit 181425527710018750787380812454810592919492866939542293548583984374)), (nat_lit 203)), ((Int.negSucc (nat_lit 399136160962041251732237787400583304422884307266993045806884765624)), (nat_lit 202)), ((Int.ofNat (nat_lit 5393092609893196208037916341932598333406868389047145843505859375)), (nat_lit 205)), ((Int.ofNat (nat_lit 119168423546681951656205823172348229551765700620492458343505859375)), (nat_lit 202)), ((Int.ofNat (nat_lit 51896689412747341699503515686124450261146876431937694549560546875)), (nat_lit 203)), ((Int.negSucc (nat_lit 152678136400556668149429657501786397970886315962719631195068359374)), (nat_lit 203)), ((Int.negSucc (nat_lit 364885292106225594612005758535935317647543324071722507476806640624)), (nat_lit 202)), ((Int.ofNat (nat_lit 115253700621519963270020301828356547355914198344070911407470703125)), (nat_lit 203)), ((Int.ofNat (nat_lit 227597969703493338612498778844844494979412716174875736236572265625)), (nat_lit 202)), ((Int.negSucc (nat_lit 556253348735944555307728617942032127700974863931231021881103515624)), (nat_lit 201)), ((Int.negSucc (nat_lit 367439914921438583412395140726423345604328726567840099334716796874)), (nat_lit 202))],
-  [((Int.negSucc (nat_lit 469367823793384449985187443194940576006299267046451568603515624)), (nat_lit 168)), ((Int.negSucc (nat_lit 3754942590347079368995426323988417184418174245912075042724609374)), (nat_lit 165)), ((Int.negSucc (nat_lit 58670977974173962666007452985106497521783492771625518798828124)), (nat_lit 169)), ((Int.negSucc (nat_lit 638703991656739506855029916155321704722523472890949249267578124)), (nat_lit 165)), ((Int.negSucc (nat_lit 904535319231388537778375868094384256212214402535724639892578124)), (nat_lit 165)), ((Int.negSucc (nat_lit 4546128569796462127292406461802626668281120844173431396484374)), (nat_lit 166)), ((Int.negSucc (nat_lit 14092298375569787063788188849843522224657266612381176389430355167388916015624)), (nat_lit 167)), ((Int.negSucc (nat_lit 218430624821343517306352545936862130456883702936801330808912533092498779296874)), (nat_lit 167)), ((Int.ofNat (nat_lit 5871790989821209317937165691345454834161995970558844714561961269378662109375)), (nat_lit 167)), ((Int.ofNat (nat_lit 10430396084297419988499548772716416194131895089435577392578125)), (nat_lit 219)), ((Int.negSucc (nat_lit 7384302246341734773760970927829618765033476126693147511825771533203124)), (nat_lit 144)), ((Int.negSucc (nat_lit 450299943270544270265060922413790334355044748073291778564453124)), (nat_lit 163)), ((Int.negSucc (nat_lit 4543462240728585025060233652082390466677530599092960357666015624)), (nat_lit 162)), ((Int.negSucc (nat_lit 13858925587457587329899301060513584837409341024944782257080078124)), (nat_lit 161)), ((Int.negSucc (nat_lit 922737455417552678677688997925163169521189910027980804443359374)), (nat_lit 165)), ((Int.negSucc (nat_lit 12725613482220162035442974345345275161268050930025577545166015624)), (nat_lit 161)), ((Int.negSucc (nat_lit 4334218038584385129095245259227497393660137629504680633544921874)), (nat_lit 162)), ((Int.negSucc (nat_lit 3516334974619892925576910808445186193619608672729969024658203124)), (nat_lit 161)), ((Int.ofNat (nat_lit 6230722647588820693970830089826459066278422885807704925537109375)), (nat_lit 159)), ((Int.negSucc (nat_lit 4224310414140454118528212186874943388247992081433773040771484374)), (nat_lit 160)), ((Int.negSucc (nat_lit 2346839118966918954737895659374968549026662267463207244873046874)), (nat_lit 161)), ((Int.negSucc (nat_lit 5163046061727221700423370450624930807858656988419055938720703124)), (nat_lit 160)), ((Int.negSucc (nat_lit 1408103471380151372842737395624981129415997360477924346923828124)), (nat_lit 162)), ((Int.negSucc (nat_lit 6101781709313989282318528714374918227469321895404338836669921874)), (nat_lit 160)), ((Int.negSucc (nat_lit 3285574766553686536633053923124955968637327174448490142822265624)), (nat_lit 161)), ((Int.negSucc (nat_lit 7040517356900756864213686978124905647079986802389621734619140624)), (nat_lit 160)), ((Int.ofNat (nat_lit 9868188500713222780947472272861673564853270031225299835205078125)), (nat_lit 157)), ((Int.ofNat (nat_lit 28911955056489858358110506681842690107862212465003490447998046875)), (nat_lit 158)), ((Int.ofNat (nat_lit 52592586936307116005024196472023325997416022702349185943603515625)), (nat_lit 158)), ((Int.ofNat (nat_lit 63845826964530782465613956692268296467219235057384014129638671875)), (nat_lit 158)), ((Int.ofNat (nat_lit 55279131916415028288359645085642834617516274532755374908447265625)), (nat_lit 158)), ((Int.ofNat (nat_lit 19499958567214024021741119395212173548551566131110668182373046875)), (nat_lit 158)), ((Int.negSucc (nat_lit 377629558032873608799263057739064497836387322352334422540428570842742919921874)), (nat_lit 158)), ((Int.negSucc (nat_lit 732138939043329769512892281091624978001365614834508343430452761173248291015624)), (nat_lit 159)), ((Int.negSucc (nat_lit 570297699886393962667907228193670512972128529018725703298426909732818603515624)), (nat_lit 159)), ((Int.ofNat (nat_lit 146427787808639987929935685308178546207574522638192079398860333538055419921875)), (nat_lit 159)), ((Int.ofNat (nat_lit 955633983593361348779327305291710396953390624158496770853368074131011962890625)), (nat_lit 159)), ((Int.ofNat (nat_lit 1394917347019359386378958477635807552907453460707526585773638530254364013671875)), (nat_lit 159)), ((Int.ofNat (nat_lit 5475628591476637482616184145144633678119518421654889590066457234477996826171875)), (nat_lit 152)), ((Int.ofNat (nat_lit 12388561521180448054637296542658017073661249463095136786693037991237640380859375)), (nat_lit 153)), ((Int.ofNat (nat_lit 30360645793275608943711080368039451415637614035448487008034516547870635986328125)), (nat_lit 152)), ((Int.ofNat (nat_lit 329703357746816325744768638301841912522740270165305240364802419376373291015625)), (nat_lit 158)), ((Int.ofNat (nat_lit 3703081686424739127412045218872982448837562232362009300540590859127044677734375)), (nat_lit 152)), ((Int.negSucc (nat_lit 7564151249168486455386623922786796549077028799212750319584887697505950927734374)), (nat_lit 153)), ((Int.negSucc (nat_lit 28688286321986955960615571658300188895457708661004403834567743922328948974609374)), (nat_lit 152)), ((Int.negSucc (nat_lit 8467611923238994393677168982317519523463715207120647055152555895709991455078124)), (nat_lit 151)), ((Int.ofNat (nat_lit 15325374483432957480292491800393992363898004315197822203023102972507476806640625)), (nat_lit 152)), ((Int.ofNat (nat_lit 8514096935240531933495828777996662424387780175109901223901723873615264892578125)), (nat_lit 153)), ((Int.ofNat (nat_lit 18731013257529170253690823311592657333653116385241782692583792521953582763671875)), (nat_lit 152)), ((Int.ofNat (nat_lit 5108458161144319160097497266797997454632668105065940734341034324169158935546875)), (nat_lit 154)), ((Int.ofNat (nat_lit 22136652031625383027089154822791322303408228455285743182144482071399688720703125)), (nat_lit 152)), ((Int.ofNat (nat_lit 27455210214124689204906041861778685778027456006574937141899312837123870849609375)), (nat_lit 154)), ((Int.ofNat (nat_lit 64216291679774061554754325975562181188137143683577927954469145097255706787109375)), (nat_lit 153)), ((Int.ofNat (nat_lit 9883875677085075855041620262893547994621349079469171646573614425182342529296875)), (nat_lit 155)), ((Int.negSucc (nat_lit 1791813719236547083590737176135600490040490612429889627701436515331268310546874)), (nat_lit 153)), ((Int.negSucc (nat_lit 21212762418070570523078307417648100317290338817908920247247268775463104248046874)), (nat_lit 154)), ((Int.negSucc (nat_lit 65025497875558129557170438053575136618485144665436038224395909651660919189453124)), (nat_lit 153)), ((Int.ofNat (nat_lit 17586014014511029118355792523895116589118275738435988641274921259403228759765625)), (nat_lit 152)), ((Int.ofNat (nat_lit 39634589181292126753241504570169749412895293571355155460405688458919525146484375)), (nat_lit 153)), ((Int.ofNat (nat_lit 22019216211828959307356391427872083007164051984086197478003160254955291748046875)), (nat_lit 154)), ((Int.ofNat (nat_lit 48442275666023710476184061141318582615760914364989634451606952560901641845703125)), (nat_lit 153)), ((Int.ofNat (nat_lit 13211529727097375584413834856723249804298431190451718486801896152973175048828125)), (nat_lit 155)), ((Int.ofNat (nat_lit 57249962150755294199126617712467415818626535158624113442808216662883758544921875)), (nat_lit 153)), ((Int.ofNat (nat_lit 16681207721676848017704074496564373514543672326196771818254519423007965087890625)), (nat_lit 155)), ((Int.ofNat (nat_lit 26507282956207144224162697264901289153989587747335261222228596647739410400390625)), (nat_lit 153)), ((Int.negSucc (nat_lit 14692872497747370468881390717961430547171777605231055870533649017810821533203124)), (nat_lit 154)), ((Int.negSucc (nat_lit 73903645852166322367516443363546562590128239017243247995018897532367706298828124)), (nat_lit 153)), ((Int.negSucc (nat_lit 9999476562196957377206824220583692341169529156589244716791671069240570068359374)), (nat_lit 156)), ((Int.ofNat (nat_lit 59893093816780453020362350088502090496631968613155717297464405087375640869140625)), (nat_lit 153)), ((Int.ofNat (nat_lit 61829959122815702865484089355055872709094108863554955261986420656681060791015625)), (nat_lit 153)), ((Int.ofNat (nat_lit 34349977290453168258602271863919929282830060479752752923325789253711700439453125)), (nat_lit 154)), ((Int.ofNat (nat_lit 75569950038996970168924998100623844422226133055456056431316736358165740966796875)), (nat_lit 153)), ((Int.negSucc (nat_lit 9005308950231640658771239947105023123555163699525924094402442431926727294921874)), (nat_lit 154)), ((Int.negSucc (nat_lit 65580382124093811045816265329449081922463668636707225808842391472721099853515624)), (nat_lit 153)), ((Int.negSucc (nat_lit 10970523997138410350190734242963723146573253313510850829750223981952667236328124)), (nat_lit 156)), ((Int.negSucc (nat_lit 56124229721926534425538520641586447532569506042859958571500760048198699951171874)), (nat_lit 153)), ((Int.ofNat (nat_lit 246403470109909352245649413395369980339438683610219028920213056139659881591796875)), (nat_lit 152)), ((Int.ofNat (nat_lit 65000726257319041914818761646905312968896766033039821617576291478633880615234375)), (nat_lit 153)), ((Int.ofNat (nat_lit 36111514587399467730454867581614062760498203351688789787542384154796600341796875)), (nat_lit 154)), ((Int.ofNat (nat_lit 79445332092278829007000708679550938073096047373715337532593245140552520751953125)), (nat_lit 153)), ((Int.negSucc (nat_lit 11109245059272843145290400494073679985644924944817878190752408286190032958984374)), (nat_lit 156)), ((Int.negSucc (nat_lit 77764715414910531041855612402931108834181688209420326266867163843441009521484374)), (nat_lit 153)), ((Int.negSucc (nat_lit 5375441157713078219492752889217394613294450673148392249657847316265106201171874)), (nat_lit 154)), ((Int.ofNat (nat_lit 80689922415284544144781395036468066352632739704353339500550298248004913330078125)), (nat_lit 154)), ((Int.ofNat (nat_lit 49146890584802143901245521445718070192303265079809754527175300924777984619140625)), (nat_lit 153)), ((Int.negSucc (nat_lit 18831384184761287891088182284481377380383720161507116751118528336048126220703124)), (nat_lit 154)), ((Int.ofNat (nat_lit 38784096955110074283841163732283452573371300382889543340488930268764495849609375)), (nat_lit 153)), ((Int.ofNat (nat_lit 274176674504829187887148848395356547050609359343827547792381220731830596923828125)), (nat_lit 152)), ((Int.ofNat (nat_lit 14268452105265008824764368751494144379313606003864753990783448995113372802734375)), (nat_lit 153))],
-  [((Int.negSucc (nat_lit 1742015497769513267714656716632013197794422871408939361572265624)), (nat_lit 214)), ((Int.negSucc (nat_lit 26130232466542736071930694740168089036535769794705867767333984374)), (nat_lit 211)), ((Int.negSucc (nat_lit 871007748884758747219353054658608005376648099236011505126953124)), (nat_lit 216)), ((Int.negSucc (nat_lit 5458315226344482316748093176914382413831175593804645538330078124)), (nat_lit 211)), ((Int.negSucc (nat_lit 3019493529467163499538194502529535666786771057889270782470703124)), (nat_lit 212)), ((Int.negSucc (nat_lit 327111799025609376556156502373133463185365932730388641357421874)), (nat_lit 213)), ((Int.negSucc (nat_lit 1180505835655143126451203783203054168697977738771152496337890624)), (nat_lit 214)), ((Int.negSucc (nat_lit 277053048124433756005658492165024851871253300598239898681640624)), (nat_lit 214)), ((Int.negSucc (nat_lit 34658850007706460431178022806262189476453151742076873779296874)), (nat_lit 215)), ((Int.ofNat (nat_lit 32203470090602556029525357920593176883103875956439971923828125)), (nat_lit 219)), ((Int.negSucc (nat_lit 23591750786443231893524008433799424574934954891158217979054895126953124)), (nat_lit 191)), ((Int.negSucc (nat_lit 43488691062025230797633207302157099392857478069890117645263671874)), (nat_lit 205)), ((Int.negSucc (nat_lit 108821530626289452728256705481437078705605150831976413726806640624)), (nat_lit 206)), ((Int.negSucc (nat_lit 82146918316693735349563325520298204788967213974559307098388671874)), (nat_lit 207)), ((Int.negSucc (nat_lit 174038235824035689783920656980637299818779227829520702362060546874)), (nat_lit 206)), ((Int.negSucc (nat_lit 18971637530396131614602412703407845266679709246321201324462890624)), (nat_lit 209)), ((Int.negSucc (nat_lit 111216801935722503032003163306175809227207889869652271270751953124)), (nat_lit 206)), ((Int.negSucc (nat_lit 33043856473315491531826410171539726902693999512077808380126953124)), (nat_lit 207)), ((Int.negSucc (nat_lit 15346067775663328086079295926042920124758399754823398590087890624)), (nat_lit 206)), ((Int.negSucc (nat_lit 15678139479925631082138326306753587786329359493783473968505859374)), (nat_lit 206)), ((Int.negSucc (nat_lit 8710077488847572823410181281529770992405199718768596649169921874)), (nat_lit 207)), ((Int.negSucc (nat_lit 19162170475464660211502398819365496183291439381290912628173828124)), (nat_lit 206)), ((Int.negSucc (nat_lit 5226046493308543694046108768917862595443119831261157989501953124)), (nat_lit 208)), ((Int.negSucc (nat_lit 22646201471003689340866471331977404580253519268798351287841796874)), (nat_lit 206)), ((Int.negSucc (nat_lit 12194108484386601952774253794141679389367279606276035308837890624)), (nat_lit 207)), ((Int.negSucc (nat_lit 26130232466542718470230543844589312977215599156305789947509765624)), (nat_lit 206)), ((Int.negSucc (nat_lit 88138725789230188134250522316131525199156587032140636444091796874)), (nat_lit 204)), ((Int.negSucc (nat_lit 221127092248118083192863033765949139608611456322430133819580078124)), (nat_lit 205)), ((Int.negSucc (nat_lit 335555735257853282507038819285856439756463346365884304046630859374)), (nat_lit 205)), ((Int.negSucc (nat_lit 358528564634688849809123905720552661520053834508034229278564453124)), (nat_lit 205)), ((Int.negSucc (nat_lit 317482324468494650540243221971555826029606858192216396331787109374)), (nat_lit 205)), ((Int.negSucc (nat_lit 239853758849140550141521696940383954415346354861767292022705078124)), (nat_lit 205)), ((Int.negSucc (nat_lit 9548361960499938811238106496526683417610143809126377105712890624)), (nat_lit 205)), ((Int.negSucc (nat_lit 23955434993546128882273053485538368314162803036161327362060546874)), (nat_lit 206)), ((Int.negSucc (nat_lit 36351871319600773644171431827768852117847338142944049835205078124)), (nat_lit 206)), ((Int.negSucc (nat_lit 38840594502091287993516437029937217198872359855124187469482421874)), (nat_lit 206)), ((Int.negSucc (nat_lit 34393918484086910198318791921537554537778271178489589691162109374)), (nat_lit 206)), ((Int.negSucc (nat_lit 25984157208656879377724062154975955293454321350137996673583984374)), (nat_lit 206)), ((Int.negSucc (nat_lit 65175725492894202577358360546221605631522257763004207611083984374)), (nat_lit 199)), ((Int.negSucc (nat_lit 166083485367424126473590861964598268863549194115125560760498046874)), (nat_lit 200)), ((Int.negSucc (nat_lit 64619032836307753869860351957024633419958084338112354278564453124)), (nat_lit 202)), ((Int.negSucc (nat_lit 285184449840109172688345524010774719410274317713762760162353515624)), (nat_lit 200)), ((Int.negSucc (nat_lit 32798085986047209760618814648129742989646139636102008819580078124)), (nat_lit 203)), ((Int.negSucc (nat_lit 206253092526355611653903694023299325062810717367359828948974609374)), (nat_lit 200)), ((Int.negSucc (nat_lit 33241477697590513344963090299492495177373275109786128997802734374)), (nat_lit 202)), ((Int.negSucc (nat_lit 98809296552858838522579949075389741437834774950799465179443359374)), (nat_lit 198)), ((Int.negSucc (nat_lit 73948557880315709383938152131917099346027248630147457122802734374)), (nat_lit 199)), ((Int.negSucc (nat_lit 41082532155730949657743417851065055192237360350081920623779296874)), (nat_lit 200)), ((Int.negSucc (nat_lit 90381570742608089247035519272343121422922192770180225372314453124)), (nat_lit 199)), ((Int.negSucc (nat_lit 24649519293438569794646050710639033115342416210049152374267578124)), (nat_lit 201)), ((Int.negSucc (nat_lit 106814583604900469110132886412769143499817136910212993621826171874)), (nat_lit 199)), ((Int.negSucc (nat_lit 421656212184719029775580429336087872689381257079532146453857421874)), (nat_lit 201)), ((Int.negSucc (nat_lit 326177771749059929833632857839804477347481283490310192108154296874)), (nat_lit 202)), ((Int.negSucc (nat_lit 714490378309382676837900315811294098469090292692352771759033203124)), (nat_lit 201)), ((Int.negSucc (nat_lit 325894013755868753577501323244601960388862714110285282135009765624)), (nat_lit 202)), ((Int.negSucc (nat_lit 507975801998414376486091124471399038386828967571115016937255859374)), (nat_lit 201)), ((Int.negSucc (nat_lit 163390506331321667303058098015311903202658081667977046966552734374)), (nat_lit 202)), ((Int.negSucc (nat_lit 297144293532034103835665598509660701874062590383463764190673828124)), (nat_lit 199)), ((Int.negSucc (nat_lit 199896278369051317507859424273976417361512998963888645172119140624)), (nat_lit 200)), ((Int.negSucc (nat_lit 111053487982806287504366346818875787423062777202160358428955078124)), (nat_lit 201)), ((Int.negSucc (nat_lit 244317673562173832509605963001526732330738109844752788543701171874)), (nat_lit 200)), ((Int.negSucc (nat_lit 66632092789683772502619808091325472453837666321296215057373046874)), (nat_lit 202)), ((Int.negSucc (nat_lit 288739068755296347511352501729077047299963220725616931915283203124)), (nat_lit 200)), ((Int.negSucc (nat_lit 999673557929858051562938024695357925215930626922026157379150390624)), (nat_lit 201)), ((Int.negSucc (nat_lit 270430996229842745335438972417950411721860117736368656158447265624)), (nat_lit 203)), ((Int.negSucc (nat_lit 972757513159868862001091510162336326983881469988270282745361328124)), (nat_lit 201)), ((Int.negSucc (nat_lit 373512415672280969762260386006384956512492473353908252716064453124)), (nat_lit 202)), ((Int.negSucc (nat_lit 478776628166660705627705737852748270688442451254363346099853515624)), (nat_lit 201)), ((Int.negSucc (nat_lit 574600817850135342565461790758713817469727382113249301910400390624)), (nat_lit 199)), ((Int.negSucc (nat_lit 339431719740389155744842510213071912862461943879754543304443359374)), (nat_lit 200)), ((Int.negSucc (nat_lit 188573177633549530969356950118373284923589968822085857391357421874)), (nat_lit 201)), ((Int.negSucc (nat_lit 414860990793808968132585290260421226831897931408588886260986328124)), (nat_lit 200)), ((Int.negSucc (nat_lit 1152286364080937023179340356468918038268669517881742000579833984374)), (nat_lit 201)), ((Int.negSucc (nat_lit 63534205727505599859012418965945787570585507791673564910888671874)), (nat_lit 205)), ((Int.negSucc (nat_lit 764876543442837809713363692110868595460801061896853733062744140624)), (nat_lit 201)), ((Int.negSucc (nat_lit 121910973833797525631666437151339952340915695894318294525146484374)), (nat_lit 203)), ((Int.negSucc (nat_lit 786826483094570966475378381859288075321430174969683170318603515624)), (nat_lit 199)), ((Int.negSucc (nat_lit 413118975296039562049960499786842766333704648015959262847900390624)), (nat_lit 200)), ((Int.negSucc (nat_lit 229510541831133090027755833214912647963169248897755146026611328124)), (nat_lit 201)), ((Int.negSucc (nat_lit 504923192028492798061062833072807825518972347575061321258544921874)), (nat_lit 200)), ((Int.negSucc (nat_lit 875241935304025748908984721421499178495515909205283451080322265624)), (nat_lit 201)), ((Int.negSucc (nat_lit 320463008251651342121760947707644510760945588697511577606201171874)), (nat_lit 202)), ((Int.negSucc (nat_lit 405684107589545627235536048346707062209857192883675098419189453124)), (nat_lit 201)), ((Int.negSucc (nat_lit 885692667341028357230376967526795460556407677944925022125244140624)), (nat_lit 199)), ((Int.negSucc (nat_lit 420958045036002536423213392995288977775241111372502803802490234374)), (nat_lit 200)), ((Int.negSucc (nat_lit 454568328736017024257834316354697077573789135975844860076904296874)), (nat_lit 201)), ((Int.negSucc (nat_lit 142599279175521003304486082667658066643462627903822422027587890624)), (nat_lit 202)), ((Int.negSucc (nat_lit 823070748665194869864355616928645819388226033504816150665283203124)), (nat_lit 199)), ((Int.negSucc (nat_lit 362948928960278078864601189838410547187071333949385166168212890624)), (nat_lit 200))],
-  [((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 220)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 220)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 218)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 216)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 213)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 214)), ((Int.negSucc (nat_lit 363585355489769968700408935546874)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1070336565003567524374019853822437833334249102607421875)), (nat_lit 144)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 216)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 217)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 216)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 182285340828204455852508544921874)), (nat_lit 211)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 212)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 215)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 212)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 214)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 212)), ((Int.negSucc (nat_lit 950839750806579999446868896484374)), (nat_lit 207)), ((Int.negSucc (nat_lit 1591301759121892952442169189453124)), (nat_lit 208)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 209)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 208)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 210)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 208)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 208)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 209)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 207)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 208)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 210)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 208)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 209)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 211)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 208)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 209)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 208)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 210)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 208)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 210)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 208)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 209)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 211)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 209)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 210)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 212)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 209)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 210)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 209)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 211)), ((Int.negSucc (nat_lit 960693012472969429492950439453124)), (nat_lit 209)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 210)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 208)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 210)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 208)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 209)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 211)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 208)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 209)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 208)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 271)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 271)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 269)), ((Int.negSucc (nat_lit 16772228509746015960544103955521106719970703124)), (nat_lit 271)), ((Int.ofNat (nat_lit 2230706391796220122752365826084307193756103515625)), (nat_lit 264)), ((Int.ofNat (nat_lit 117405599568222111723808727688647747039794921875)), (nat_lit 265)), ((Int.ofNat (nat_lit 8664533248134791845217084103422203731536865234375)), (nat_lit 263)), ((Int.negSucc (nat_lit 1371968292097224105572507703561626529693603515624)), (nat_lit 264)), ((Int.negSucc (nat_lit 841965871189250001219314018567159557342529296874)), (nat_lit 263)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1164139840158759086215397375859225899873826725712890624)), (nat_lit 246)), ((Int.negSucc (nat_lit 16772228509746015960544103955521106719970703124)), (nat_lit 265)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 266)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 267)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 266)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 268)), ((Int.negSucc (nat_lit 251583427646190239408161559332816600799560546874)), (nat_lit 266)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 267)), ((Int.negSucc (nat_lit 385761255724158367092514390976985454559326171874)), (nat_lit 265)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4344007184024218133780922924479966640472412109375)), (nat_lit 262)), ((Int.ofNat (nat_lit 7396552772797993038599949844384808063507080078125)), (nat_lit 263)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 266)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 263)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 265)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 263)), ((Int.ofNat (nat_lit 22659280716666867562695084443909015178680419921875)), (nat_lit 258)), ((Int.ofNat (nat_lit 37922008660535742086790219043433222293853759765625)), (nat_lit 259)), ((Int.ofNat (nat_lit 5987685577979327697914245112121035099029541015625)), (nat_lit 260)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 259)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 261)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 259)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 259)), ((Int.ofNat (nat_lit 821839196977554782066661093820534229278564453125)), (nat_lit 260)), ((Int.ofNat (nat_lit 4578818383160662357228540379857262134552001953125)), (nat_lit 258)), ((Int.ofNat (nat_lit 3169951188341997016542835647593489170074462890625)), (nat_lit 259)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 261)), ((Int.ofNat (nat_lit 5283251980569995027571392745989148616790771484375)), (nat_lit 259)), ((Int.ofNat (nat_lit 3169951188341997016542835647593489170074462890625)), (nat_lit 260)), ((Int.ofNat (nat_lit 855383653997046813987749301731576442718505859375)), (nat_lit 261)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 259)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 260)), ((Int.negSucc (nat_lit 1660450622464855580093866291596589565277099609374)), (nat_lit 259)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 261)), ((Int.negSucc (nat_lit 1962350735640283867383660162795969486236572265624)), (nat_lit 259)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 261)), ((Int.ofNat (nat_lit 8100986370207325708942802210516694545745849609375)), (nat_lit 259)), ((Int.ofNat (nat_lit 5283251980569995027571392745989148616790771484375)), (nat_lit 260)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 262)), ((Int.ofNat (nat_lit 8805419967616658379285654576648581027984619140625)), (nat_lit 260)), ((Int.ofNat (nat_lit 5283251980569995027571392745989148616790771484375)), (nat_lit 261)), ((Int.ofNat (nat_lit 1425639423328411356646248836219294071197509765625)), (nat_lit 262)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 260)), ((Int.negSucc (nat_lit 1257917138230951197040807796664083003997802734374)), (nat_lit 261)), ((Int.negSucc (nat_lit 2767417704108092633489777152660982608795166015624)), (nat_lit 260)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 262)), ((Int.negSucc (nat_lit 3270584559400473112306100271326615810394287109374)), (nat_lit 260)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 261)), ((Int.ofNat (nat_lit 3169951188341997016542835647593489170074462890625)), (nat_lit 259)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 261)), ((Int.ofNat (nat_lit 5283251980569995027571392745989148616790771484375)), (nat_lit 259)), ((Int.ofNat (nat_lit 3169951188341997016542835647593489170074462890625)), (nat_lit 260)), ((Int.ofNat (nat_lit 855383653997046813987749301731576442718505859375)), (nat_lit 261)), ((Int.negSucc (nat_lit 1358550509289427292804072420397209644317626953124)), (nat_lit 259)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 260)), ((Int.negSucc (nat_lit 1660450622464855580093866291596589565277099609374)), (nat_lit 259)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 24961019382638634825299653247564792633056640624)), (nat_lit 222)), ((Int.negSucc (nat_lit 24961019382638723504654650752435207366943359374)), (nat_lit 222)), ((Int.ofNat (nat_lit 174727135678470798494517562752435207366943359375)), (nat_lit 220)), ((Int.negSucc (nat_lit 49961972262417503753080623929531601373498752435207366943359374)), (nat_lit 218)), ((Int.ofNat (nat_lit 399695778099340071626343962500644186487412098756313323974609375)), (nat_lit 215)), ((Int.ofNat (nat_lit 24980986131208743556200517751865355748115584145069122314453125)), (nat_lit 216)), ((Int.negSucc (nat_lit 1738676634732120199554470604625660722129345090093898773193359374)), (nat_lit 214)), ((Int.ofNat (nat_lit 335032349046970689548815546495358562469482421875)), (nat_lit 264)), ((Int.ofNat (nat_lit 9984407753054711979516382174943447113037109375)), (nat_lit 263)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 255177012548953169182264078431346596270689813653883920940179708386582166612177734375)), (nat_lit 146)), ((Int.ofNat (nat_lit 5659754670351965686327838865287283909711742694377899169921875)), (nat_lit 218)), ((Int.ofNat (nat_lit 14637296561255082810812708009014286291418237823963165283203125)), (nat_lit 219)), ((Int.ofNat (nat_lit 45668365271115852878311384808173836870735742694377899169921875)), (nat_lit 218)), ((Int.ofNat (nat_lit 341133931562727743241030268535440921783447265625)), (nat_lit 265)), ((Int.ofNat (nat_lit 257930533620598871810676426872021198272705078125)), (nat_lit 265)), ((Int.ofNat (nat_lit 74883058147915461079123972218342304229736328125)), (nat_lit 265)), ((Int.negSucc (nat_lit 208008494855322488953627095425595760345458984374)), (nat_lit 265)), ((Int.negSucc (nat_lit 895823251176920574160809202977720737457275390624)), (nat_lit 264)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 181112149451260813557202496256746035039787386632442474365234374)), (nat_lit 213)), ((Int.negSucc (nat_lit 468393489960159180364312469518216444673582198860645294189453124)), (nat_lit 214)), ((Int.negSucc (nat_lit 91336730542231580951525856423173547243205247564792633056640624)), (nat_lit 217)), ((Int.negSucc (nat_lit 768165323534666549218618181131779636896847742694377899169921874)), (nat_lit 214)), ((Int.negSucc (nat_lit 145201981887650308659454453924746802640581247564792633056640624)), (nat_lit 216)), ((Int.negSucc (nat_lit 168621656385657752232619825911802066047450237823963165283203124)), (nat_lit 214)), ((Int.ofNat (nat_lit 4615237187740815852507668770451820334387651739998340606689453125)), (nat_lit 209)), ((Int.ofNat (nat_lit 7525522072026635263077139641662727504372149678857326507568359375)), (nat_lit 210)), ((Int.ofNat (nat_lit 833740412129092842710114390984447403384038791398525238037109375)), (nat_lit 211)), ((Int.negSucc (nat_lit 768165323534666549218618181131779636896847742694377899169921874)), (nat_lit 210)), ((Int.negSucc (nat_lit 145201981887650308659454453924746802640581247564792633056640624)), (nat_lit 212)), ((Int.negSucc (nat_lit 168621656385657752232619825911802066047450237823963165283203124)), (nat_lit 210)), ((Int.negSucc (nat_lit 543336448353788730848491913718983907751621247564792633056640624)), (nat_lit 210)), ((Int.negSucc (nat_lit 1155370608568401288067615653167099425663606910984516143798828124)), (nat_lit 211)), ((Int.negSucc (nat_lit 4927499514380910906698617446980059978057732218342304229736328124)), (nat_lit 209)), ((Int.negSucc (nat_lit 2304495970603999647655854543395338910690543228083133697509765624)), (nat_lit 210)), ((Int.negSucc (nat_lit 435605945662950925978363361774240407921743742694377899169921874)), (nat_lit 212)), ((Int.negSucc (nat_lit 505864969156973256697859477735406198142350713471889495849609374)), (nat_lit 210)), ((Int.ofNat (nat_lit 702590234940245846995463682344663694971664771916866302490234375)), (nat_lit 211)), ((Int.ofNat (nat_lit 378227743142831713248250339233431171193776257305622100830078125)), (nat_lit 213)), ((Int.negSucc (nat_lit 673947523331243140283090637684249401092529296874)), (nat_lit 210)), ((Int.negSucc (nat_lit 374415290739579522379494798713471889495849609374)), (nat_lit 211)), ((Int.negSucc (nat_lit 823713639627074949234888557169638156890869140624)), (nat_lit 210)), ((Int.negSucc (nat_lit 224649174443747713427696879228083133697509765624)), (nat_lit 212)), ((Int.negSucc (nat_lit 973479755922906758186686476655026912689208984374)), (nat_lit 210)), ((Int.negSucc (nat_lit 2341967449800813374535130194670931675124186237823963165283203124)), (nat_lit 212)), ((Int.negSucc (nat_lit 8712118913259024984471287338904352455584696693990230560302734374)), (nat_lit 210)), ((Int.negSucc (nat_lit 3840826617673332746093090905658898184484238713471889495849609374)), (nat_lit 211)), ((Int.negSucc (nat_lit 726009909438251543297272269623734013202906237823963165283203124)), (nat_lit 213)), ((Int.negSucc (nat_lit 843108281928288761163099129559010330237251189119815826416015624)), (nat_lit 211)), ((Int.ofNat (nat_lit 1170983724900409744992439470574439491619441286528110504150390625)), (nat_lit 212)), ((Int.ofNat (nat_lit 630379571904719522080417232055718618656293762176036834716796875)), (nat_lit 214)), ((Int.negSucc (nat_lit 1123245872218738567138484396140415668487548828124)), (nat_lit 211)), ((Int.negSucc (nat_lit 624025484565965870632491331189119815826416015624)), (nat_lit 212)), ((Int.negSucc (nat_lit 1372856066045124915391480928616063594818115234374)), (nat_lit 211)), ((Int.negSucc (nat_lit 374415290739579522379494798713471889495849609374)), (nat_lit 213)), ((Int.negSucc (nat_lit 1622466259871511263644477461091711521148681640624)), (nat_lit 211)), ((Int.negSucc (nat_lit 1096040766506780543962531383315269017576527742694377899169921874)), (nat_lit 212)), ((Int.negSucc (nat_lit 2304495970603999647655854543395338910690543228083133697509765624)), (nat_lit 210)), ((Int.negSucc (nat_lit 435605945662950925978363361774240407921743742694377899169921874)), (nat_lit 212)), ((Int.negSucc (nat_lit 505864969156973256697859477735406198142350713471889495849609374)), (nat_lit 210)), ((Int.ofNat (nat_lit 702590234940245846995463682344663694971664771916866302490234375)), (nat_lit 211)), ((Int.ofNat (nat_lit 378227743142831713248250339233431171193776257305622100830078125)), (nat_lit 213)), ((Int.negSucc (nat_lit 673947523331243140283090637684249401092529296874)), (nat_lit 210)), ((Int.negSucc (nat_lit 374415290739579522379494798713471889495849609374)), (nat_lit 211)), ((Int.negSucc (nat_lit 823713639627074949234888557169638156890869140624)), (nat_lit 210)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 323)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 323)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 319)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 319)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 315)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 322)), ((Int.negSucc (nat_lit 200021211827705429935455322265624)), (nat_lit 315)), ((Int.negSucc (nat_lit 541600949595872338199615478515624)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 356778855001189174791339951274145944444749700869140624)), (nat_lit 247)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 319)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 320)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 319)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 319)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 320)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 319)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 315)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 316)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 315)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 316)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 317)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 219)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 219)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 217)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 215)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 212)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 213)), ((Int.negSucc (nat_lit 724214732479623108386993408203124)), (nat_lit 211)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 2969232535723606950030364325387841603529156977392578125)), (nat_lit 143)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 214)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 215)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 217)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 215)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 210)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 211)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 212)), ((Int.negSucc (nat_lit 635535377482118237972259521484374)), (nat_lit 211)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 211)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 211)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 206)), ((Int.negSucc (nat_lit 1207024554132705180644989013671874)), (nat_lit 207)), ((Int.negSucc (nat_lit 1679981114119397822856903076171874)), (nat_lit 208)), ((Int.negSucc (nat_lit 2990464915749192018985748291015624)), (nat_lit 207)), ((Int.negSucc (nat_lit 241404910826541036128997802734374)), (nat_lit 209)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 207)), ((Int.negSucc (nat_lit 4926630833194715023040771484374)), (nat_lit 206)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 207)), ((Int.negSucc (nat_lit 64046200831531295299530029296874)), (nat_lit 207)), ((Int.negSucc (nat_lit 64046200831531295299530029296874)), (nat_lit 207)), ((Int.negSucc (nat_lit 152725555829036165714263916015624)), (nat_lit 205)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 206)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 207)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 209)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 206)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 207)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 206)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 208)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 206)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 208)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 208)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 208)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 206)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 207)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 208)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 210)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 207)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 208)), ((Int.negSucc (nat_lit 1138051722467979170322418212890624)), (nat_lit 207)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 209)), ((Int.negSucc (nat_lit 1344970217462157201290130615234374)), (nat_lit 207)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 211)), ((Int.negSucc (nat_lit 694654947480454818248748779296874)), (nat_lit 208)), ((Int.negSucc (nat_lit 1285850647463820621013641357421874)), (nat_lit 207)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 209)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 210)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 212)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 209)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 210)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 209)), ((Int.negSucc (nat_lit 753774517478791398525238037109374)), (nat_lit 208)), ((Int.negSucc (nat_lit 2320443122434710775852203369140624)), (nat_lit 206)), ((Int.negSucc (nat_lit 1256290862464652330875396728515624)), (nat_lit 207)), ((Int.negSucc (nat_lit 753774517478791398525238037109374)), (nat_lit 208)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 210)), ((Int.negSucc (nat_lit 2261323552436374195575714111328124)), (nat_lit 207)), ((Int.negSucc (nat_lit 1256290862464652330875396728515624)), (nat_lit 208)), ((Int.negSucc (nat_lit 2763839897422235127925872802734374)), (nat_lit 207)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 209)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 206)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 207)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 209)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 206)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 270)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 270)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 268)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 270)), ((Int.ofNat (nat_lit 8100986370207325708942802210516694545745849609375)), (nat_lit 263)), ((Int.ofNat (nat_lit 821839196977554782066661093820534229278564453125)), (nat_lit 264)), ((Int.ofNat (nat_lit 17258623136528650423399882970231218814849853515625)), (nat_lit 262)), ((Int.negSucc (nat_lit 2868051075166568729253041776394109249114990234374)), (nat_lit 263)), ((Int.negSucc (nat_lit 1761083993523331675857130915329716205596923828124)), (nat_lit 262)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3492419520476277258646192127577677699621480177138671874)), (nat_lit 245)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 264)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 265)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 266)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 265)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 267)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 265)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 266)), ((Int.negSucc (nat_lit 1157283767172475101277543172930956363677978515624)), (nat_lit 264)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 261)), ((Int.ofNat (nat_lit 5987685577979327697914245112121035099029541015625)), (nat_lit 262)), ((Int.ofNat (nat_lit 8100986370207325708942802210516694545745849609375)), (nat_lit 263)), ((Int.ofNat (nat_lit 15145322344300652412371325871835559368133544921875)), (nat_lit 262)), ((Int.ofNat (nat_lit 6692119175388660368257097478252921581268310546875)), (nat_lit 262)), ((Int.ofNat (nat_lit 5283251980569995027571392745989148616790771484375)), (nat_lit 262)), ((Int.ofNat (nat_lit 4578818383160662357228540379857262134552001953125)), (nat_lit 257)), ((Int.ofNat (nat_lit 28764371894214417372333138283718698024749755859375)), (nat_lit 258)), ((Int.ofNat (nat_lit 40035309452763740097818776141828881740570068359375)), (nat_lit 259)), ((Int.ofNat (nat_lit 71265198937910821816351897707009182453155517578125)), (nat_lit 258)), ((Int.ofNat (nat_lit 5752874378842883474466627656743739604949951171875)), (nat_lit 260)), ((Int.ofNat (nat_lit 12327587954663321730999916407308013439178466796875)), (nat_lit 258)), ((Int.ofNat (nat_lit 117405599568222111723808727688647747039794921875)), (nat_lit 257)), ((Int.ofNat (nat_lit 587027997841110558619043638443238735198974609375)), (nat_lit 258)), ((Int.ofNat (nat_lit 1526272794386887452409513459952420711517333984375)), (nat_lit 258)), ((Int.ofNat (nat_lit 1526272794386887452409513459952420711517333984375)), (nat_lit 258)), ((Int.ofNat (nat_lit 3639573586614885463438070558348080158233642578125)), (nat_lit 256)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 257)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 258)), ((Int.ofNat (nat_lit 285127884665682271329249767243858814239501953125)), (nat_lit 259)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 257)), ((Int.negSucc (nat_lit 251583427646190239408161559332816600799560546874)), (nat_lit 258)), ((Int.negSucc (nat_lit 553483540821618526697955430532196521759033203124)), (nat_lit 257)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 259)), ((Int.negSucc (nat_lit 654116911880094622461220054265323162078857421874)), (nat_lit 257)), ((Int.ofNat (nat_lit 2465517590932664346199983281461602687835693359375)), (nat_lit 259)), ((Int.ofNat (nat_lit 5987685577979327697914245112121035099029541015625)), (nat_lit 259)), ((Int.ofNat (nat_lit 6692119175388660368257097478252921581268310546875)), (nat_lit 259)), ((Int.ofNat (nat_lit 22189658318393979115799849533154424190521240234375)), (nat_lit 257)), ((Int.ofNat (nat_lit 12327587954663321730999916407308013439178466796875)), (nat_lit 258)), ((Int.ofNat (nat_lit 7396552772797993038599949844384808063507080078125)), (nat_lit 259)), ((Int.ofNat (nat_lit 1995895192659775899304748370707011699676513671875)), (nat_lit 260)), ((Int.negSucc (nat_lit 3169951188341997016542835647593489170074462890624)), (nat_lit 258)), ((Int.negSucc (nat_lit 1761083993523331675857130915329716205596923828124)), (nat_lit 259)), ((Int.negSucc (nat_lit 3874384785751329686885688013725375652313232421874)), (nat_lit 258)), ((Int.negSucc (nat_lit 1056650396113999005514278549197829723358154296874)), (nat_lit 260)), ((Int.negSucc (nat_lit 4578818383160662357228540379857262134552001953124)), (nat_lit 258)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 262)), ((Int.ofNat (nat_lit 16554189539119317753057030604099332332611083984375)), (nat_lit 259)), ((Int.ofNat (nat_lit 30642861487305971159914077926737061977386474609375)), (nat_lit 258)), ((Int.ofNat (nat_lit 8805419967616658379285654576648581027984619140625)), (nat_lit 260)), ((Int.ofNat (nat_lit 5283251980569995027571392745989148616790771484375)), (nat_lit 261)), ((Int.ofNat (nat_lit 1425639423328411356646248836219294071197509765625)), (nat_lit 262)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 260)), ((Int.negSucc (nat_lit 1257917138230951197040807796664083003997802734374)), (nat_lit 261)), ((Int.negSucc (nat_lit 2767417704108092633489777152660982608795166015624)), (nat_lit 260)), ((Int.ofNat (nat_lit 17963056733937983093742735336363105297088623046875)), (nat_lit 259)), ((Int.ofNat (nat_lit 55298037396632614621913910741353088855743408203125)), (nat_lit 257)), ((Int.ofNat (nat_lit 29938427889896638489571225560605175495147705078125)), (nat_lit 258)), ((Int.ofNat (nat_lit 17963056733937983093742735336363105297088623046875)), (nat_lit 259)), ((Int.ofNat (nat_lit 4847174039316598612597246043145599842071533203125)), (nat_lit 260)), ((Int.negSucc (nat_lit 7698452885973421325889743715584187984466552734374)), (nat_lit 258)), ((Int.negSucc (nat_lit 4276918269985234069938746508657882213592529296874)), (nat_lit 259)), ((Int.negSucc (nat_lit 9409220193967514953865242319047340869903564453124)), (nat_lit 258)), ((Int.ofNat (nat_lit 2465517590932664346199983281461602687835693359375)), (nat_lit 260)), ((Int.ofNat (nat_lit 12327587954663321730999916407308013439178466796875)), (nat_lit 257)), ((Int.ofNat (nat_lit 7396552772797993038599949844384808063507080078125)), (nat_lit 258)), ((Int.ofNat (nat_lit 1995895192659775899304748370707011699676513671875)), (nat_lit 259)), ((Int.negSucc (nat_lit 3169951188341997016542835647593489170074462890624)), (nat_lit 257)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 74883058147915904475898959742694377899169921874)), (nat_lit 221)), ((Int.negSucc (nat_lit 74883058147916170513963952257305622100830078124)), (nat_lit 221)), ((Int.ofNat (nat_lit 524181407035412395483552688257305622100830078125)), (nat_lit 219)), ((Int.negSucc (nat_lit 149885916787252511259241871788772162830491267046451568603515624)), (nat_lit 217)), ((Int.ofNat (nat_lit 1199087334298020913787574601385126537532487306009769439697265625)), (nat_lit 214)), ((Int.ofNat (nat_lit 174866902918461204893403624263057490236809089015483856201171875)), (nat_lit 215)), ((Int.negSucc (nat_lit 7854022039652002101035975432377659390406388330674839019775390624)), (nat_lit 213)), ((Int.ofNat (nat_lit 1297973007897206483553964539984562397003173828125)), (nat_lit 263)), ((Int.ofNat (nat_lit 433767047938296502186494851211338138580322265625)), (nat_lit 262)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 765531037646859507546792235294765120289930727830926848528777540849167270827822265625)), (nat_lit 145)), ((Int.ofNat (nat_lit 33958528022111794117967033192477477975749247564792633056640625)), (nat_lit 216)), ((Int.ofNat (nat_lit 87823779367530496864876248055105530330980732953548431396484375)), (nat_lit 217)), ((Int.ofNat (nat_lit 34251273953336889658733538606008443539930237823963165283203125)), (nat_lit 219)), ((Int.ofNat (nat_lit 144030998162749963937917506227222818169625208601474761962890625)), (nat_lit 217)), ((Int.ofNat (nat_lit 217802972831475425547652606928857588268900732953548431396484375)), (nat_lit 216)), ((Int.ofNat (nat_lit 224649174443746383237371916655026912689208984375)), (nat_lit 264)), ((Int.negSucc (nat_lit 624025484565967466860881286276787281036376953124)), (nat_lit 264)), ((Int.negSucc (nat_lit 2687469753530761722482427608933162212371826171874)), (nat_lit 263)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 543336448353788381394220556777386918716495742694377899169921874)), (nat_lit 212)), ((Int.negSucc (nat_lit 1405180469880485578541178618211380081828633208601474761962890624)), (nat_lit 213)), ((Int.negSucc (nat_lit 1096040766506777049419817813899299127225272693990230560302734374)), (nat_lit 214)), ((Int.negSucc (nat_lit 2304495970603993706933241475388190097093409645286083221435546874)), (nat_lit 213)), ((Int.negSucc (nat_lit 1742423782651802480823503697801372170064035703731060028076171874)), (nat_lit 213)), ((Int.negSucc (nat_lit 505864969156973256697859477735406198142350713471889495849609374)), (nat_lit 213)), ((Int.negSucc (nat_lit 468393489960160578181397897284604400814084218342304229736328124)), (nat_lit 208)), ((Int.ofNat (nat_lit 2316986463669619832239733703878535342404030115541934967041015625)), (nat_lit 209)), ((Int.ofNat (nat_lit 5436487106804310002071592452861286131718422193468570709228515625)), (nat_lit 210)), ((Int.ofNat (nat_lit 8212499190634890650042754389092296068696943576056957244873046875)), (nat_lit 209)), ((Int.negSucc (nat_lit 316946261539707341042566680420997657536832376891613006591796874)), (nat_lit 211)), ((Int.negSucc (nat_lit 1180351594699604265628338781382614462332151664767742156982421874)), (nat_lit 209)), ((Int.negSucc (nat_lit 181112149451262910282830637906327969250540415854930877685546874)), (nat_lit 208)), ((Int.negSucc (nat_lit 868089268059501523443420252139241059889310079274654388427734374)), (nat_lit 209)), ((Int.negSucc (nat_lit 2176468416681555950815816840168369365030913406114101409912109374)), (nat_lit 209)), ((Int.negSucc (nat_lit 1923535932103068012013369512769677557078017406114101409912109374)), (nat_lit 209)), ((Int.negSucc (nat_lit 2429400901260042841255450096742270205878432891502857208251953124)), (nat_lit 207)), ((Int.negSucc (nat_lit 168621656385657752232619825911802066047450237823963165283203124)), (nat_lit 208)), ((Int.ofNat (nat_lit 234196744980081948998487894114887898323888257305622100830078125)), (nat_lit 209)), ((Int.ofNat (nat_lit 126075914380943904416083446411143723731258752435207366943359375)), (nat_lit 211)), ((Int.negSucc (nat_lit 224649174443747713427696879228083133697509765624)), (nat_lit 208)), ((Int.negSucc (nat_lit 124805096913193174126498266237823963165283203124)), (nat_lit 209)), ((Int.negSucc (nat_lit 274571213209024983078296185723212718963623046874)), (nat_lit 208)), ((Int.negSucc (nat_lit 74883058147915904475898959742694377899169921874)), (nat_lit 210)), ((Int.negSucc (nat_lit 324493251974302252728895492218342304229736328124)), (nat_lit 208)), ((Int.negSucc (nat_lit 3278754429721138724349182272539304345173860732953548431396484374)), (nat_lit 210)), ((Int.negSucc (nat_lit 7241363354784114684982833617077491057926937208601474761962890624)), (nat_lit 210)), ((Int.negSucc (nat_lit 6669923297032715658974884964901812576850083703731060028076171874)), (nat_lit 210)), ((Int.negSucc (nat_lit 11410065415429556009278631692325125293046410596581935882568359374)), (nat_lit 208)), ((Int.negSucc (nat_lit 1180351594699604265628338781382614462332151664767742156982421874)), (nat_lit 209)), ((Int.ofNat (nat_lit 1639377214860573642989415258804215288267217801139354705810546875)), (nat_lit 210)), ((Int.ofNat (nat_lit 882531400666607330912584124878006066118811267046451568603515625)), (nat_lit 212)), ((Int.negSucc (nat_lit 1572544221106233993993878154596581935882568359374)), (nat_lit 209)), ((Int.negSucc (nat_lit 873635678392352218885487863664767742156982421874)), (nat_lit 210)), ((Int.negSucc (nat_lit 1921998492463174881548073300062489032745361328124)), (nat_lit 209)), ((Int.negSucc (nat_lit 524181407035411331331292718198860645294189453124)), (nat_lit 211)), ((Int.negSucc (nat_lit 2271452763820115769102268445528396129608154296874)), (nat_lit 209)), ((Int.negSucc (nat_lit 1826734610844634239937552305525448362627546237823963165283203124)), (nat_lit 213)), ((Int.negSucc (nat_lit 13892550912218421907973859650104320801902134635545253753662109374)), (nat_lit 210)), ((Int.negSucc (nat_lit 14173587006194512628668929541715371918925064538136959075927734374)), (nat_lit 209)), ((Int.negSucc (nat_lit 843108281928288761163099129559010330237251189119815826416015624)), (nat_lit 211)), ((Int.ofNat (nat_lit 1170983724900409744992439470574439491619441286528110504150390625)), (nat_lit 212)), ((Int.ofNat (nat_lit 630379571904719522080417232055718618656293762176036834716796875)), (nat_lit 214)), ((Int.negSucc (nat_lit 1123245872218738567138484396140415668487548828124)), (nat_lit 211)), ((Int.negSucc (nat_lit 624025484565965870632491331189119815826416015624)), (nat_lit 212)), ((Int.negSucc (nat_lit 1372856066045124915391480928616063594818115234374)), (nat_lit 211)), ((Int.negSucc (nat_lit 13058810500089331336716509079240253827246411625804424285888671874)), (nat_lit 210)), ((Int.negSucc (nat_lit 25124626801463107822216133001688022617396983867672443389892578124)), (nat_lit 208)), ((Int.negSucc (nat_lit 2866568158556181787954537040500635122806654043007373809814453124)), (nat_lit 209)), ((Int.ofNat (nat_lit 3981344664661393132974294199953094271506100374195575714111328125)), (nat_lit 210)), ((Int.ofNat (nat_lit 2143290544476046375073418588989443303431398791398525238037109375)), (nat_lit 212)), ((Int.negSucc (nat_lit 3819035965543711128270846946877413272857666015624)), (nat_lit 209)), ((Int.negSucc (nat_lit 2121686647524283960150470526043007373809814453124)), (nat_lit 210)), ((Int.negSucc (nat_lit 4667710624553424712331035157294616222381591796874)), (nat_lit 209)), ((Int.negSucc (nat_lit 1016413873213552160616181177473227618484068732953548431396484374)), (nat_lit 211)), ((Int.negSucc (nat_lit 1180351594699604265628338781382614462332151664767742156982421874)), (nat_lit 208)), ((Int.ofNat (nat_lit 1639377214860573642989415258804215288267217801139354705810546875)), (nat_lit 209)), ((Int.ofNat (nat_lit 882531400666607330912584124878006066118811267046451568603515625)), (nat_lit 211)), ((Int.negSucc (nat_lit 1572544221106233993993878154596581935882568359374)), (nat_lit 208)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 322)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 322)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 318)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 318)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 314)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 321)), ((Int.negSucc (nat_lit 538973413151501823520660400390624)), (nat_lit 314)), ((Int.negSucc (nat_lit 1806102863449182527446746826171874)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1030040371789051587192070647809192517255317380869140624)), (nat_lit 246)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 316)), ((Int.negSucc (nat_lit 182285340828204455852508544921874)), (nat_lit 317)), ((Int.negSucc (nat_lit 142872294162646735668182373046874)), (nat_lit 317)), ((Int.negSucc (nat_lit 83752724164310155391693115234374)), (nat_lit 317)), ((Int.negSucc (nat_lit 34486415832363005161285400390624)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 316)), ((Int.ofNat (nat_lit 182285340828204455852508544921875)), (nat_lit 317)), ((Int.ofNat (nat_lit 142872294162646735668182373046875)), (nat_lit 317)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 317)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 211845125827372745990753173828125)), (nat_lit 312)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 313)), ((Int.ofNat (nat_lit 201991864160983315944671630859375)), (nat_lit 313)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 313)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 313)), ((Int.ofNat (nat_lit 64046200831531295299530029296875)), (nat_lit 314)), ((Int.ofNat (nat_lit 605975592482949947834014892578125)), (nat_lit 312)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 313)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 315)), ((Int.ofNat (nat_lit 1088785414136032020092010498046875)), (nat_lit 313)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 314)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 316)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 313)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 321)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 321)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 317)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 317)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 313)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 320)), ((Int.negSucc (nat_lit 1433649572459662071704864501953124)), (nat_lit 313)), ((Int.negSucc (nat_lit 5473486855679328390598297119140624)), (nat_lit 309)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2969232535723606950030364325387841603529156977392578124)), (nat_lit 245)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 316)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 317)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 319)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 317)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 316)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 317)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 319)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 317)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 312)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 313)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 315)), ((Int.ofNat (nat_lit 586269069150171087741851806640625)), (nat_lit 313)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 311)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 312)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 314)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 312)), ((Int.ofNat (nat_lit 34486415832363005161285400390625)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 313)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 315)), ((Int.ofNat (nat_lit 586269069150171087741851806640625)), (nat_lit 313)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 317)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 315)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 314)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1423796310793272641658782958984375)), (nat_lit 313)), ((Int.ofNat (nat_lit 586269069150171087741851806640625)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 241404910826541036128997802734375)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 220)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 220)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 218)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 215)), ((Int.negSucc (nat_lit 842453872476296268939971923828124)), (nat_lit 212)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 213)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 212)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 5190039841142303747097166745894661105431527576435546875)), (nat_lit 143)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 214)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 215)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 218)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 215)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 211)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 212)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 211)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 214)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 214)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 214)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 206)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 207)), ((Int.negSucc (nat_lit 566562545817392227649688720703124)), (nat_lit 208)), ((Int.negSucc (nat_lit 4103883484051197614192962646484374)), (nat_lit 207)), ((Int.negSucc (nat_lit 1946019179111912434101104736328124)), (nat_lit 209)), ((Int.negSucc (nat_lit 6419399975652713675022125244140624)), (nat_lit 207)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 205)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 206)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 209)), ((Int.negSucc (nat_lit 142872294162646735668182373046874)), (nat_lit 206)), ((Int.negSucc (nat_lit 54192939165141865253448486328124)), (nat_lit 205)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 206)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 207)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 210)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 207)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 206)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 208)), ((Int.negSucc (nat_lit 1344970217462157201290130615234374)), (nat_lit 206)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 208)), ((Int.negSucc (nat_lit 2083964842441364454746246337890624)), (nat_lit 206)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 208)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 209)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 206)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 207)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 206)), ((Int.negSucc (nat_lit 842453872476296268939971923828124)), (nat_lit 208)), ((Int.negSucc (nat_lit 724214732479623108386993408203124)), (nat_lit 209)), ((Int.negSucc (nat_lit 1344970217462157201290130615234374)), (nat_lit 208)), ((Int.negSucc (nat_lit 3857551942391461863040924072265624)), (nat_lit 206)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 210)), ((Int.negSucc (nat_lit 2527361617428888806819915771484374)), (nat_lit 207)), ((Int.negSucc (nat_lit 1404089787460493781566619873046874)), (nat_lit 208)), ((Int.negSucc (nat_lit 3088997532413086319446563720703124)), (nat_lit 207)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 213)), ((Int.negSucc (nat_lit 1167611507467147460460662841796874)), (nat_lit 209)), ((Int.negSucc (nat_lit 1936165917445523004055023193359374)), (nat_lit 208)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 213)), ((Int.negSucc (nat_lit 665095162481286528110504150390624)), (nat_lit 210)), ((Int.negSucc (nat_lit 2143084412439701035022735595703124)), (nat_lit 208)), ((Int.negSucc (nat_lit 5956296677332410462856292724609374)), (nat_lit 206)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 210)), ((Int.negSucc (nat_lit 3857551942391461863040924072265624)), (nat_lit 207))],
-  [((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 271)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 271)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 269)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 271)), ((Int.ofNat (nat_lit 20076357526165981104771292434758764743804931640625)), (nat_lit 263)), ((Int.ofNat (nat_lit 2935139989205552793095218192216193675994873046875)), (nat_lit 264)), ((Int.ofNat (nat_lit 8100986370207325708942802210516694545745849609375)), (nat_lit 263)), ((Int.negSucc (nat_lit 1559817251406379484330601667863462924957275390624)), (nat_lit 264)), ((Int.negSucc (nat_lit 1962350735640283867383660162795969486236572265624)), (nat_lit 262)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3492419520476277258646192127577677699621480177138671874)), (nat_lit 246)), ((Int.negSucc (nat_lit 50316685529238047881632311866563320159912109374)), (nat_lit 265)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 266)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 267)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 266)), ((Int.negSucc (nat_lit 150950056587714143644896935599689960479736328124)), (nat_lit 268)), ((Int.negSucc (nat_lit 754750282938570718224484677998449802398681640624)), (nat_lit 266)), ((Int.negSucc (nat_lit 452850169763142430934690806799069881439208984374)), (nat_lit 267)), ((Int.negSucc (nat_lit 1157283767172475101277543172930956363677978515624)), (nat_lit 265)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 352216798704666335171426183065943241119384765625)), (nat_lit 262)), ((Int.ofNat (nat_lit 1056650396113999005514278549197829723358154296875)), (nat_lit 263)), ((Int.ofNat (nat_lit 5987685577979327697914245112121035099029541015625)), (nat_lit 262)), ((Int.ofNat (nat_lit 2465517590932664346199983281461602687835693359375)), (nat_lit 265)), ((Int.ofNat (nat_lit 4578818383160662357228540379857262134552001953125)), (nat_lit 265)), ((Int.ofNat (nat_lit 3874384785751329686885688013725375652313232421875)), (nat_lit 265)), ((Int.ofNat (nat_lit 2935139989205552793095218192216193675994873046875)), (nat_lit 257)), ((Int.ofNat (nat_lit 8805419967616658379285654576648581027984619140625)), (nat_lit 258)), ((Int.ofNat (nat_lit 13501643950345542848238003684194490909576416015625)), (nat_lit 259)), ((Int.ofNat (nat_lit 97798864440329019065932670164643573284149169921875)), (nat_lit 258)), ((Int.ofNat (nat_lit 46375211829447734130904447437015860080718994140625)), (nat_lit 260)), ((Int.ofNat (nat_lit 152979496237393411576122772178308014392852783203125)), (nat_lit 258)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 587027997841110558619043638443238735198974609375)), (nat_lit 256)), ((Int.ofNat (nat_lit 2230706391796220122752365826084307193756103515625)), (nat_lit 257)), ((Int.ofNat (nat_lit 587027997841110558619043638443238735198974609375)), (nat_lit 260)), ((Int.ofNat (nat_lit 3404762387478441239990453102970784664154052734375)), (nat_lit 257)), ((Int.ofNat (nat_lit 1291461595250443228961896004575125217437744140625)), (nat_lit 256)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 257)), ((Int.ofNat (nat_lit 6692119175388660368257097478252921581268310546875)), (nat_lit 258)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 261)), ((Int.ofNat (nat_lit 10214287162435323719971359308912353992462158203125)), (nat_lit 258)), ((Int.ofNat (nat_lit 3874384785751329686885688013725375652313232421875)), (nat_lit 257)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 259)), ((Int.ofNat (nat_lit 32051728682124636500599782659000834941864013671875)), (nat_lit 257)), ((Int.ofNat (nat_lit 15849755941709985082714178237967445850372314453125)), (nat_lit 259)), ((Int.ofNat (nat_lit 49662568617357953259171091812297996997833251953125)), (nat_lit 257)), ((Int.ofNat (nat_lit 4578818383160662357228540379857262134552001953125)), (nat_lit 259)), ((Int.ofNat (nat_lit 1425639423328411356646248836219294071197509765625)), (nat_lit 259)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 257)), ((Int.negSucc (nat_lit 1257917138230951197040807796664083003997802734374)), (nat_lit 258)), ((Int.negSucc (nat_lit 2767417704108092633489777152660982608795166015624)), (nat_lit 257)), ((Int.ofNat (nat_lit 20076357526165981104771292434758764743804931640625)), (nat_lit 259)), ((Int.ofNat (nat_lit 17258623136528650423399882970231218814849853515625)), (nat_lit 260)), ((Int.ofNat (nat_lit 32051728682124636500599782659000834941864013671875)), (nat_lit 259)), ((Int.ofNat (nat_lit 91928584461917913479742233780211185932159423828125)), (nat_lit 257)), ((Int.ofNat (nat_lit 5417429808647963155255745577633317470550537109375)), (nat_lit 260)), ((Int.negSucc (nat_lit 8604153225499706187759125329182327747344970703124)), (nat_lit 258)), ((Int.negSucc (nat_lit 4780085125277614548755069627323515415191650390624)), (nat_lit 259)), ((Int.negSucc (nat_lit 10516187275610752007261153180111733913421630859374)), (nat_lit 258)), ((Int.ofNat (nat_lit 1761083993523331675857130915329716205596923828125)), (nat_lit 264)), ((Int.ofNat (nat_lit 27825127097668640478542668462209516048431396484375)), (nat_lit 260)), ((Int.ofNat (nat_lit 46140400630311289907456829981638564586639404296875)), (nat_lit 259)), ((Int.ofNat (nat_lit 1425639423328411356646248836219294071197509765625)), (nat_lit 263)), ((Int.negSucc (nat_lit 2264250848815712154673454033995349407196044921874)), (nat_lit 261)), ((Int.ofNat (nat_lit 51071435812176618599856796544561769962310791015625)), (nat_lit 259)), ((Int.ofNat (nat_lit 141943369877980533074084751775575126171112060546875)), (nat_lit 257)), ((Int.ofNat (nat_lit 8268708655304785868548243250071905612945556640625)), (nat_lit 260)), ((Int.negSucc (nat_lit 13132654923131130497106033397173026561737060546874)), (nat_lit 258))],
-  [((Int.negSucc (nat_lit 74883058147915904475898959742694377899169921874)), (nat_lit 222)), ((Int.negSucc (nat_lit 74883058147916170513963952257305622100830078124)), (nat_lit 222)), ((Int.ofNat (nat_lit 524181407035412395483552688257305622100830078125)), (nat_lit 220)), ((Int.negSucc (nat_lit 299771833574505022518483743578032062113468810880184173583984374)), (nat_lit 217)), ((Int.ofNat (nat_lit 2398174668596043749573641665949036514758164888806819915771484375)), (nat_lit 214)), ((Int.ofNat (nat_lit 624524653280218588905012943796633893702889603626728057861328125)), (nat_lit 215)), ((Int.negSucc (nat_lit 6624957521996539326501462726147740055143762293990230560302734374)), (nat_lit 214)), ((Int.ofNat (nat_lit 1161519435272116432673941403127856922149658203125)), (nat_lit 264)), ((Int.ofNat (nat_lit 1169285085746714764346614638563173198699951171875)), (nat_lit 262)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1531062075293719015093584470591775516270776186120744382772198148003214900790693359375)), (nat_lit 145)), ((Int.ofNat (nat_lit 241289854032173381298541650554922580718994140625)), (nat_lit 264)), ((Int.ofNat (nat_lit 624025484565965604594426338674508571624755859375)), (nat_lit 265)), ((Int.ofNat (nat_lit 548020383253390234539736617699460572451290237823963165283203125)), (nat_lit 216)), ((Int.ofNat (nat_lit 288061996325499927875835012455110731501731703731060028076171875)), (nat_lit 217)), ((Int.ofNat (nat_lit 27225371603934428193456575865924297363930237823963165283203125)), (nat_lit 220)), ((Int.ofNat (nat_lit 63233121144621610285321092268199626683480179378986358642578125)), (nat_lit 217)), ((Int.negSucc (nat_lit 351295117470123035822319063046676297786758276787281036376953124)), (nat_lit 216)), ((Int.negSucc (nat_lit 2687469753530761722482427608933162212371826171874)), (nat_lit 264)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 543336448353788730848491913718983907751621247564792633056640624)), (nat_lit 213)), ((Int.negSucc (nat_lit 1405180469880488024721078116802559005074511742694377899169921874)), (nat_lit 214)), ((Int.negSucc (nat_lit 4384163066027121302214447140907083597718297208601474761962890624)), (nat_lit 213)), ((Int.negSucc (nat_lit 576123992650999081960069163112541878714212732953548431396484374)), (nat_lit 216)), ((Int.negSucc (nat_lit 435605945662949178707006577066255462746116218342304229736328124)), (nat_lit 216)), ((Int.negSucc (nat_lit 126466242289242047402731200520562464283257723212718963623046874)), (nat_lit 216)), ((Int.negSucc (nat_lit 4527803736281572757070765947658199231263510396373271942138671874)), (nat_lit 208)), ((Int.negSucc (nat_lit 11709837249004066872675650973354658375620931189119815826416015624)), (nat_lit 209)), ((Int.negSucc (nat_lit 8134433608974821457439740817552627583213107823317050933837890624)), (nat_lit 210)), ((Int.negSucc (nat_lit 4015693520591747648295539735160354627566918407157421112060546874)), (nat_lit 209)), ((Int.ofNat (nat_lit 4363866014795540221497804332478243773382455737302303314208984375)), (nat_lit 211)), ((Int.ofNat (nat_lit 18966813720120270214338584825935998483065006141025066375732421875)), (nat_lit 209)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 905560747256314551414153189531639846252702079274654388427734374)), (nat_lit 207)), ((Int.negSucc (nat_lit 3441130839573995295373782120220231415760267901243686676025390624)), (nat_lit 208)), ((Int.negSucc (nat_lit 905560747256314551414153189531639846252702079274654388427734374)), (nat_lit 211)), ((Int.negSucc (nat_lit 5252252334086624398202088499283511108265672059792995452880859374)), (nat_lit 208)), ((Int.negSucc (nat_lit 1992233643963892013111137016969607661755944574404239654541015624)), (nat_lit 207)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 2341967449800813374535130194670931675124186237823963165283203124)), (nat_lit 208)), ((Int.negSucc (nat_lit 8899476309243090823233494739749540365471907703731060028076171874)), (nat_lit 209)), ((Int.negSucc (nat_lit 2341967449800813374535130194670931675124186237823963165283203124)), (nat_lit 212)), ((Int.negSucc (nat_lit 13583411208844717572303755129091403715720280179378986358642578124)), (nat_lit 209)), ((Int.negSucc (nat_lit 5152328389561789423977286428276049685273209723212718963623046874)), (nat_lit 208)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1826734610844634239937552305525448362627546237823963165283203124)), (nat_lit 210)), ((Int.negSucc (nat_lit 31607192702511773193143885949645713296422941528396129608154296874)), (nat_lit 208)), ((Int.negSucc (nat_lit 15339886796195325462797690713827320914223276140415668487548828124)), (nat_lit 210)), ((Int.negSucc (nat_lit 43223351253523803127714312617749412343196323906635761260986328124)), (nat_lit 208)), ((Int.negSucc (nat_lit 1423916209478892791435087800790773453080580218342304229736328124)), (nat_lit 210)), ((Int.ofNat (nat_lit 630379571904719522080417232055718618656293762176036834716796875)), (nat_lit 211)), ((Int.negSucc (nat_lit 1123245872218738567138484396140415668487548828124)), (nat_lit 208)), ((Int.negSucc (nat_lit 624025484565965870632491331189119815826416015624)), (nat_lit 209)), ((Int.negSucc (nat_lit 1372856066045124915391480928616063594818115234374)), (nat_lit 208)), ((Int.negSucc (nat_lit 14595141147158664435153745441503813101040107111193180084228515624)), (nat_lit 210)), ((Int.negSucc (nat_lit 10440490891212021356715816435887985619139521130674839019775390624)), (nat_lit 211)), ((Int.negSucc (nat_lit 12740302926916413609879851972572924362455069528396129608154296874)), (nat_lit 210)), ((Int.ofNat (nat_lit 9349134059604896082480279960281904266750182385589122772216796875)), (nat_lit 208)), ((Int.ofNat (nat_lit 2395442373237934183905585481811730750893916296268939971923828125)), (nat_lit 212)), ((Int.negSucc (nat_lit 4268334314431206555126240705333579540252685546874)), (nat_lit 209)), ((Int.negSucc (nat_lit 2371296841350670308403467058518655300140380859374)), (nat_lit 210)), ((Int.negSucc (nat_lit 5216853050971474678487627528741041660308837890624)), (nat_lit 209)), ((Int.negSucc (nat_lit 726009909438251543297272269623734013202906237823963165283203124)), (nat_lit 215)), ((Int.negSucc (nat_lit 5897074038598436473450377422935677937051358557618618011474609374)), (nat_lit 211)), ((Int.ofNat (nat_lit 7770647998439124564685516771423301103909136569012165069580078125)), (nat_lit 210)), ((Int.ofNat (nat_lit 630379571904719522080417232055718618656293762176036834716796875)), (nat_lit 215)), ((Int.negSucc (nat_lit 1123245872218738567138484396140415668487548828124)), (nat_lit 212)), ((Int.negSucc (nat_lit 4890028035184074814745974951442259915376056896894931793212890624)), (nat_lit 210)), ((Int.ofNat (nat_lit 25311984197447270809265777632297173479049085231388568878173828125)), (nat_lit 208)), ((Int.ofNat (nat_lit 3656201517047373228066419945923167988206503820621013641357421875)), (nat_lit 212)), ((Int.negSucc (nat_lit 6514826058868683689403209497614410877227783203124)), (nat_lit 209))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 323)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 323)), ((Int.negSucc (nat_lit 152725555829036165714263916015624)), (nat_lit 317)), ((Int.ofNat (nat_lit 152725555829036165714263916015625)), (nat_lit 317)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 314)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 322)), ((Int.negSucc (nat_lit 237463606159985264110565185546874)), (nat_lit 316)), ((Int.negSucc (nat_lit 8301372953933094813823699951171874)), (nat_lit 309)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3870686410387902964447095289609762701812340730693359374)), (nat_lit 245)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 318)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 319)), ((Int.negSucc (nat_lit 201991864160983315944671630859374)), (nat_lit 316)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 317)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 320)), ((Int.negSucc (nat_lit 142872294162646735668182373046874)), (nat_lit 317)), ((Int.negSucc (nat_lit 54192939165141865253448486328124)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 318)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 319)), ((Int.ofNat (nat_lit 201991864160983315944671630859375)), (nat_lit 316)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 317)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 320)), ((Int.ofNat (nat_lit 142872294162646735668182373046875)), (nat_lit 317)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 313)), ((Int.ofNat (nat_lit 615828854149339377880096435546875)), (nat_lit 314)), ((Int.ofNat (nat_lit 763627779145180828571319580078125)), (nat_lit 312)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 313)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 316)), ((Int.ofNat (nat_lit 142872294162646735668182373046875)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 312)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 313)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 316)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 313)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 313)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 314)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 317)), ((Int.ofNat (nat_lit 714361470813233678340911865234375)), (nat_lit 314)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 313)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 313)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 316)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 313)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 322)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 322)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 316)), ((Int.ofNat (nat_lit 576415807483781657695770263671875)), (nat_lit 316)), ((Int.ofNat (nat_lit 862160395809075129032135009765625)), (nat_lit 313)), ((Int.ofNat (nat_lit 324172308824212248516082763671875)), (nat_lit 318)), ((Int.negSucc (nat_lit 590210373816726859760284423828124)), (nat_lit 315)), ((Int.negSucc (nat_lit 21452849742118613410663604736328124)), (nat_lit 308)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 11128504912589517647157895396670344312489841531220703124)), (nat_lit 244)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 316)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 317)), ((Int.negSucc (nat_lit 1256290862464652330875396728515624)), (nat_lit 315)), ((Int.negSucc (nat_lit 783334302477959688663482666015624)), (nat_lit 316)), ((Int.negSucc (nat_lit 694654947480454818248748779296874)), (nat_lit 316)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 316)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 14779892499584145069122314453125)), (nat_lit 316)), ((Int.ofNat (nat_lit 103459247497089015483856201171875)), (nat_lit 317)), ((Int.ofNat (nat_lit 1256290862464652330875396728515625)), (nat_lit 315)), ((Int.ofNat (nat_lit 783334302477959688663482666015625)), (nat_lit 316)), ((Int.ofNat (nat_lit 694654947480454818248748779296875)), (nat_lit 316)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 316)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 311)), ((Int.ofNat (nat_lit 862160395809075129032135009765625)), (nat_lit 312)), ((Int.ofNat (nat_lit 5099062912356530048847198486328125)), (nat_lit 311)), ((Int.ofNat (nat_lit 1374530002461325491428375244140625)), (nat_lit 313)), ((Int.ofNat (nat_lit 3621073662398115541934967041015625)), (nat_lit 311)), ((Int.ofNat (nat_lit 1000106059138527149677276611328125)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 310)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 311)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 314)), ((Int.ofNat (nat_lit 142872294162646735668182373046875)), (nat_lit 311)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 311)), ((Int.ofNat (nat_lit 655241900814897098064422607421875)), (nat_lit 312)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 315)), ((Int.ofNat (nat_lit 1000106059138527149677276611328125)), (nat_lit 312)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 314)), ((Int.ofNat (nat_lit 4163003054049534194469451904296875)), (nat_lit 311)), ((Int.ofNat (nat_lit 15937650745384903099536895751953125)), (nat_lit 310)), ((Int.ofNat (nat_lit 714361470813233678340911865234375)), (nat_lit 314)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1591301759121892952442169189453125)), (nat_lit 313)), ((Int.ofNat (nat_lit 7355459833959709529399871826171875)), (nat_lit 311)), ((Int.ofNat (nat_lit 2428829000764994506359100341796875)), (nat_lit 312)), ((Int.ofNat (nat_lit 921279965807411709308624267578125)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 315)), ((Int.ofNat (nat_lit 1000106059138527149677276611328125)), (nat_lit 311)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 323)), ((Int.ofNat (nat_lit 44339677498752435207366943359375)), (nat_lit 323)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 318)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 318)), ((Int.ofNat (nat_lit 3079144270746696889400482177734375)), (nat_lit 313)), ((Int.ofNat (nat_lit 67987505498087067317962646484375)), (nat_lit 320)), ((Int.negSucc (nat_lit 611887549482783605861663818359374)), (nat_lit 315)), ((Int.negSucc (nat_lit 5733612963672009343814849853515624)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 5190039841142303747097166745894661105431527576435546874)), (nat_lit 246)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 317)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 318)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 321)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 318)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 317)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 317)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 318)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 321)), ((Int.ofNat (nat_lit 428616882487940207004547119140625)), (nat_lit 318)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 615828854149339377880096435546875)), (nat_lit 312)), ((Int.ofNat (nat_lit 2340149645767489635944366455078125)), (nat_lit 313)), ((Int.ofNat (nat_lit 615828854149339377880096435546875)), (nat_lit 316)), ((Int.ofNat (nat_lit 3571807354066168391704559326171875)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 311)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 312)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 315)), ((Int.ofNat (nat_lit 714361470813233678340911865234375)), (nat_lit 312)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1778513730783292123317718505859375)), (nat_lit 313)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 316)), ((Int.ofNat (nat_lit 2714573589090287977695465087890625)), (nat_lit 313)), ((Int.ofNat (nat_lit 1029665844137695439815521240234375)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 319)), ((Int.ofNat (nat_lit 714361470813233678340911865234375)), (nat_lit 316)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4143296530716755334377288818359375)), (nat_lit 313)), ((Int.ofNat (nat_lit 1571595235789114092350006103515625)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 220)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 217)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 215)), ((Int.ofNat (nat_lit 1197171292466315750598907470703125)), (nat_lit 213)), ((Int.negSucc (nat_lit 2064258319108585594654083251953124)), (nat_lit 210)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 211)), ((Int.negSucc (nat_lit 50251634498586093235015869140624)), (nat_lit 209)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 6566408695344964850327454292091145104806008674794921875)), (nat_lit 142)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 192138602494593885898590087890625)), (nat_lit 213)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 218)), ((Int.ofNat (nat_lit 783334302477959688663482666015625)), (nat_lit 214)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 54192939165141865253448486328124)), (nat_lit 208)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 209)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 210)), ((Int.negSucc (nat_lit 487736452486276787281036376953124)), (nat_lit 209)), ((Int.negSucc (nat_lit 162578817495425595760345458984374)), (nat_lit 211)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 209)), ((Int.negSucc (nat_lit 399057097488771916866302490234374)), (nat_lit 204)), ((Int.negSucc (nat_lit 1197171292466315750598907470703124)), (nat_lit 205)), ((Int.negSucc (nat_lit 1197171292466315750598907470703124)), (nat_lit 206)), ((Int.negSucc (nat_lit 3591513877398947251796722412109374)), (nat_lit 205)), ((Int.negSucc (nat_lit 1197171292466315750598907470703124)), (nat_lit 207)), ((Int.negSucc (nat_lit 5985856462331578752994537353515624)), (nat_lit 205)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 64046200831531295299530029296874)), (nat_lit 204)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 209)), ((Int.negSucc (nat_lit 261111434159319896221160888671874)), (nat_lit 205)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 204)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 205)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 210)), ((Int.negSucc (nat_lit 783334302477959688663482666015624)), (nat_lit 206)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 205)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 206)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 211)), ((Int.negSucc (nat_lit 783334302477959688663482666015624)), (nat_lit 207)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 206)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 576415807483781657695770263671874)), (nat_lit 205)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 210)), ((Int.negSucc (nat_lit 2350002907433879065990447998046874)), (nat_lit 206)), ((Int.negSucc (nat_lit 842453872476296268939971923828124)), (nat_lit 205)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 207)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 212)), ((Int.negSucc (nat_lit 783334302477959688663482666015624)), (nat_lit 208)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 960693012472969429492950439453124)), (nat_lit 205)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 210)), ((Int.negSucc (nat_lit 3916671512389798443317413330078124)), (nat_lit 206))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 172432079161815025806427001953124)), (nat_lit 319)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 320)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 315)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 317)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 312)), ((Int.ofNat (nat_lit 30545111165807233142852783203125)), (nat_lit 318)), ((Int.negSucc (nat_lit 919309313474133823299407958984374)), (nat_lit 312)), ((Int.negSucc (nat_lit 3110017823968050436878204345703124)), (nat_lit 309)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 6470149158462591714271897512653466368272332635361328124)), (nat_lit 244)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 318)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 319)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 318)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 64046200831531295299530029296874)), (nat_lit 315)), ((Int.negSucc (nat_lit 24633154165973575115203857421874)), (nat_lit 320)), ((Int.negSucc (nat_lit 261111434159319896221160888671874)), (nat_lit 316)), ((Int.negSucc (nat_lit 93605985830699585437774658203124)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 315)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 316)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1197171292466315750598907470703125)), (nat_lit 311)), ((Int.ofNat (nat_lit 1995285487443859584331512451171875)), (nat_lit 312)), ((Int.ofNat (nat_lit 1197171292466315750598907470703125)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 192138602494593885898590087890625)), (nat_lit 311)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 316)), ((Int.ofNat (nat_lit 783334302477959688663482666015625)), (nat_lit 312)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 320231004157656476497650146484375)), (nat_lit 312)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 317)), ((Int.ofNat (nat_lit 1305557170796599481105804443359375)), (nat_lit 313)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 192138602494593885898590087890625)), (nat_lit 311)), ((Int.ofNat (nat_lit 73899462497920725345611572265625)), (nat_lit 316)), ((Int.ofNat (nat_lit 783334302477959688663482666015625)), (nat_lit 312)), ((Int.ofNat (nat_lit 280817957492098756313323974609375)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 318)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 319)), ((Int.negSucc (nat_lit 2024845272443027874469757080078124)), (nat_lit 314)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 320)), ((Int.ofNat (nat_lit 2793399682421403418064117431640625)), (nat_lit 311)), ((Int.ofNat (nat_lit 4926630833194715023040771484375)), (nat_lit 318)), ((Int.negSucc (nat_lit 1431678920126384185695648193359374)), (nat_lit 311)), ((Int.negSucc (nat_lit 5127965813244605710315704345703124)), (nat_lit 308)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 18443338838239392650448911593642511518922636584365234374)), (nat_lit 243)), ((Int.negSucc (nat_lit 14779892499584145069122314453124)), (nat_lit 316)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 317)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 319)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 317)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 192138602494593885898590087890624)), (nat_lit 314)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 319)), ((Int.negSucc (nat_lit 783334302477959688663482666015624)), (nat_lit 315)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 314)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 54192939165141865253448486328125)), (nat_lit 313)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 314)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 316)), ((Int.ofNat (nat_lit 921279965807411709308624267578125)), (nat_lit 314)), ((Int.ofNat (nat_lit 379350574155993056774139404296875)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 309)), ((Int.ofNat (nat_lit 2793399682421403418064117431640625)), (nat_lit 310)), ((Int.ofNat (nat_lit 1995285487443859584331512451171875)), (nat_lit 312)), ((Int.ofNat (nat_lit 6783970657309122586727142333984375)), (nat_lit 310)), ((Int.ofNat (nat_lit 2793399682421403418064117431640625)), (nat_lit 309)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 64046200831531295299530029296875)), (nat_lit 309)), ((Int.ofNat (nat_lit 24633154165973575115203857421875)), (nat_lit 314)), ((Int.ofNat (nat_lit 261111434159319896221160888671875)), (nat_lit 310)), ((Int.ofNat (nat_lit 93605985830699585437774658203125)), (nat_lit 309)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 448323405820719067096710205078125)), (nat_lit 310)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 315)), ((Int.ofNat (nat_lit 1827780039115239273548126220703125)), (nat_lit 311)), ((Int.ofNat (nat_lit 655241900814897098064422607421875)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 320231004157656476497650146484375)), (nat_lit 312)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 317)), ((Int.ofNat (nat_lit 1305557170796599481105804443359375)), (nat_lit 313)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1088785414136032020092010498046875)), (nat_lit 310)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 315)), ((Int.ofNat (nat_lit 4438894380708438235759735107421875)), (nat_lit 311)), ((Int.ofNat (nat_lit 1591301759121892952442169189453125)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 448323405820719067096710205078125)), (nat_lit 309)), ((Int.ofNat (nat_lit 172432079161815025806427001953125)), (nat_lit 314)), ((Int.ofNat (nat_lit 1827780039115239273548126220703125)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 319)), ((Int.ofNat (nat_lit 162578817495425595760345458984375)), (nat_lit 320)), ((Int.negSucc (nat_lit 2675160542424730257511138916015624)), (nat_lit 315)), ((Int.ofNat (nat_lit 3749166064061178132534027099609375)), (nat_lit 314)), ((Int.ofNat (nat_lit 9976427437219297921657562255859375)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 324172308824212248516082763671874)), (nat_lit 313)), ((Int.negSucc (nat_lit 18775390105305058952808380126953124)), (nat_lit 306)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 16946488377629572344521787783880467315669063827666015624)), (nat_lit 244)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 316)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 317)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 320)), ((Int.negSucc (nat_lit 428616882487940207004547119140624)), (nat_lit 317)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 315)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 320)), ((Int.negSucc (nat_lit 783334302477959688663482666015624)), (nat_lit 316)), ((Int.negSucc (nat_lit 280817957492098756313323974609374)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 313)), ((Int.ofNat (nat_lit 1029665844137695439815521240234375)), (nat_lit 314)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 317)), ((Int.ofNat (nat_lit 1571595235789114092350006103515625)), (nat_lit 314)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1995285487443859584331512451171875)), (nat_lit 309)), ((Int.ofNat (nat_lit 7582084852286666420459747314453125)), (nat_lit 310)), ((Int.ofNat (nat_lit 1995285487443859584331512451171875)), (nat_lit 313)), ((Int.ofNat (nat_lit 11572655827174385589122772216796875)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 320231004157656476497650146484375)), (nat_lit 309)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 314)), ((Int.ofNat (nat_lit 1305557170796599481105804443359375)), (nat_lit 310)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 309)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1216877815799094610691070556640625)), (nat_lit 310)), ((Int.ofNat (nat_lit 468029929153497927188873291015625)), (nat_lit 315)), ((Int.ofNat (nat_lit 4961117249027078028202056884765625)), (nat_lit 311)), ((Int.ofNat (nat_lit 1778513730783292123317718505859375)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 320231004157656476497650146484375)), (nat_lit 313)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 318)), ((Int.ofNat (nat_lit 1305557170796599481105804443359375)), (nat_lit 314)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1857339824114407563686370849609375)), (nat_lit 310)), ((Int.ofNat (nat_lit 714361470813233678340911865234375)), (nat_lit 315)), ((Int.ofNat (nat_lit 7572231590620276990413665771484375)), (nat_lit 311))],
-  [((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 218)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 5732093058016499623576032489938529589179841500673828125)), (nat_lit 142)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 213)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 214)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 216)), ((Int.ofNat (nat_lit 960693012472969429492950439453125)), (nat_lit 214)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 83752724164310155391693115234374)), (nat_lit 204)), ((Int.negSucc (nat_lit 270964695825709326267242431640624)), (nat_lit 205)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 207)), ((Int.negSucc (nat_lit 320231004157656476497650146484374)), (nat_lit 205)), ((Int.negSucc (nat_lit 113312509163478445529937744140624)), (nat_lit 204)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 205)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 206)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 208)), ((Int.negSucc (nat_lit 960693012472969429492950439453124)), (nat_lit 206)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 205)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 206)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 207)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 209)), ((Int.negSucc (nat_lit 960693012472969429492950439453124)), (nat_lit 207)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 753774517478791398525238037109374)), (nat_lit 205)), ((Int.negSucc (nat_lit 2438682262431383936405181884765624)), (nat_lit 206)), ((Int.negSucc (nat_lit 1108491937468810880184173583984374)), (nat_lit 208)), ((Int.negSucc (nat_lit 2882079037418908288478851318359374)), (nat_lit 206)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 207)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 208)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 1256290862464652330875396728515624)), (nat_lit 205)), ((Int.negSucc (nat_lit 4064470437385639894008636474609374)), (nat_lit 206))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 320)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 3631190255511668748197721716212516181532263006630859374)), (nat_lit 245)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 316)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 317)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 316)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 83752724164310155391693115234374)), (nat_lit 315)), ((Int.negSucc (nat_lit 270964695825709326267242431640624)), (nat_lit 316)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 318)), ((Int.negSucc (nat_lit 320231004157656476497650146484374)), (nat_lit 316)), ((Int.negSucc (nat_lit 113312509163478445529937744140624)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 311)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 312)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 314)), ((Int.ofNat (nat_lit 960693012472969429492950439453125)), (nat_lit 312)), ((Int.ofNat (nat_lit 339937527490435336589813232421875)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 312)), ((Int.ofNat (nat_lit 1354823479128546631336212158203125)), (nat_lit 313)), ((Int.ofNat (nat_lit 615828854149339377880096435546875)), (nat_lit 315)), ((Int.ofNat (nat_lit 1601155020788282382488250732421875)), (nat_lit 313)), ((Int.ofNat (nat_lit 566562545817392227649688720703125)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 251258172492930466175079345703125)), (nat_lit 311)), ((Int.ofNat (nat_lit 812894087477127978801727294921875)), (nat_lit 312)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 314)), ((Int.ofNat (nat_lit 960693012472969429492950439453125)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 319)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 10289127868317267186863927058438868803412813193818359374)), (nat_lit 244)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 314)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 315)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 317)), ((Int.negSucc (nat_lit 1256290862464652330875396728515624)), (nat_lit 315)), ((Int.negSucc (nat_lit 517296237485445077419281005859374)), (nat_lit 314)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 251258172492930466175079345703124)), (nat_lit 314)), ((Int.negSucc (nat_lit 812894087477127978801727294921874)), (nat_lit 315)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 317)), ((Int.negSucc (nat_lit 960693012472969429492950439453124)), (nat_lit 315)), ((Int.negSucc (nat_lit 339937527490435336589813232421874)), (nat_lit 314)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 83752724164310155391693115234375)), (nat_lit 309)), ((Int.ofNat (nat_lit 270964695825709326267242431640625)), (nat_lit 310)), ((Int.ofNat (nat_lit 123165770829867875576019287109375)), (nat_lit 312)), ((Int.ofNat (nat_lit 320231004157656476497650146484375)), (nat_lit 310)), ((Int.ofNat (nat_lit 113312509163478445529937744140625)), (nat_lit 309)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 586269069150171087741851806640625)), (nat_lit 310)), ((Int.ofNat (nat_lit 1896752870779965283870697021484375)), (nat_lit 311)), ((Int.ofNat (nat_lit 862160395809075129032135009765625)), (nat_lit 313)), ((Int.ofNat (nat_lit 2241617029103595335483551025390625)), (nat_lit 311)), ((Int.ofNat (nat_lit 793187564144349118709564208984375)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 418763620821550776958465576171875)), (nat_lit 312)), ((Int.ofNat (nat_lit 1354823479128546631336212158203125)), (nat_lit 313)), ((Int.ofNat (nat_lit 615828854149339377880096435546875)), (nat_lit 315)), ((Int.ofNat (nat_lit 1601155020788282382488250732421875)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 1423796310793272641658782958984375)), (nat_lit 310)), ((Int.ofNat (nat_lit 4606399829037058546543121337890625)), (nat_lit 311)), ((Int.ofNat (nat_lit 2093818104107753884792327880859375)), (nat_lit 313)), ((Int.ofNat (nat_lit 5443927070680160100460052490234375)), (nat_lit 311)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 586269069150171087741851806640625)), (nat_lit 309)), ((Int.ofNat (nat_lit 1896752870779965283870697021484375)), (nat_lit 310)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 219)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 4246973789450917104154929168115428467973708168310546875)), (nat_lit 142)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 213)), ((Int.ofNat (nat_lit 990252797472137719631195068359375)), (nat_lit 214)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 217)), ((Int.ofNat (nat_lit 1138051722467979170322418212890625)), (nat_lit 214)), ((Int.ofNat (nat_lit 399057097488771916866302490234375)), (nat_lit 213)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 204)), ((Int.negSucc (nat_lit 330084265824045906543731689453124)), (nat_lit 205)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 208)), ((Int.negSucc (nat_lit 379350574155993056774139404296874)), (nat_lit 205)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 205)), ((Int.negSucc (nat_lit 990252797472137719631195068359374)), (nat_lit 206)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 209)), ((Int.negSucc (nat_lit 1138051722467979170322418212890624)), (nat_lit 206)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 206)), ((Int.negSucc (nat_lit 990252797472137719631195068359374)), (nat_lit 207)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 931133227473801139354705810546874)), (nat_lit 205)), ((Int.negSucc (nat_lit 2970758392416413158893585205078124)), (nat_lit 206)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 321)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 44339677498752435207366943359374)), (nat_lit 317)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 7837677319838377514295762178973103155996730671748046874)), (nat_lit 244)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 317)), ((Int.negSucc (nat_lit 221698387493762176036834716796874)), (nat_lit 318)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 317)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 103459247497089015483856201171874)), (nat_lit 315)), ((Int.negSucc (nat_lit 330084265824045906543731689453124)), (nat_lit 316)), ((Int.negSucc (nat_lit 73899462497920725345611572265624)), (nat_lit 319)), ((Int.negSucc (nat_lit 379350574155993056774139404296874)), (nat_lit 316)), ((Int.negSucc (nat_lit 133019032496257305622100830078124)), (nat_lit 315)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 311)), ((Int.ofNat (nat_lit 990252797472137719631195068359375)), (nat_lit 312)), ((Int.ofNat (nat_lit 221698387493762176036834716796875)), (nat_lit 315)), ((Int.ofNat (nat_lit 1138051722467979170322418212890625)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 517296237485445077419281005859375)), (nat_lit 312)), ((Int.ofNat (nat_lit 1650421329120229532718658447265625)), (nat_lit 313)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 316)), ((Int.ofNat (nat_lit 1896752870779965283870697021484375)), (nat_lit 313)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 310377742491267046451568603515625)), (nat_lit 311)), ((Int.ofNat (nat_lit 990252797472137719631195068359375)), (nat_lit 312)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.negSucc (nat_lit 310377742491267046451568603515624)), (nat_lit 218)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 2294109220644190168163423015908047493981360402705078125)), (nat_lit 142)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 369497312489603626728057861328125)), (nat_lit 213)), ((Int.ofNat (nat_lit 1167611507467147460460662841796875)), (nat_lit 214)), ((Int.ofNat (nat_lit 517296237485445077419281005859375)), (nat_lit 216)), ((Int.ofNat (nat_lit 1315410432462988911151885986328125)), (nat_lit 214)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 123165770829867875576019287109374)), (nat_lit 204)), ((Int.negSucc (nat_lit 389203835822382486820220947265624)), (nat_lit 205)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.negSucc (nat_lit 369497312489603626728057861328124)), (nat_lit 205)), ((Int.negSucc (nat_lit 1167611507467147460460662841796874)), (nat_lit 206)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0)), ((Int.ofNat (nat_lit 0)), (nat_lit 0))],
-  [((Int.ofNat (nat_lit 87438343959954425244191045033793273698557480487040480542436885434832065699100913806405728597363948822021484375)), (nat_lit 242)), ((Int.negSucc (nat_lit 45712653706161513926335625216973379522327592614881688970980772422000001740131533420294240597363948822021484374)), (nat_lit 239)), ((Int.negSucc (nat_lit 152204501298309934580176398587240287160583111297941165678979682416812435554453441143035888671874)), (nat_lit 286)), ((Int.negSucc (nat_lit 5710425005953684094874436107657389599188339552848274336619292341292867669070683793717962865787982940673828124)), (nat_lit 239)), ((Int.negSucc (nat_lit 1894353332111008905567505691090803611833440918955542309425460824001587391050541015148162841796874)), (nat_lit 281)), ((Int.negSucc (nat_lit 360879636955486370277427039017263373745118085128609225917460693792228487882772142887115478515624)), (nat_lit 282)), ((Int.ofNat (nat_lit 177727195812123253769293068413610264946656453061468462246548353289862564275261344432830810546875)), (nat_lit 280)), ((Int.negSucc (nat_lit 617777271201757364761749962345339383448485927821000309791672298381565078161656856536865234374)), (nat_lit 288)), ((Int.negSucc (nat_lit 213726839366708179993874484443178398336601976133374734361716033920561266131699085235595703124)), (nat_lit 288)), ((Int.ofNat (nat_lit 14984489790150421986276678751948523346345837346290893848054111003875732421875)), (nat_lit 340)), ((Int.ofNat (nat_lit 407920913976259986785141319837547122439801059198900716255230847972278687498159196041036836623416648884753870359652716650048828125)), (nat_lit 212)), ((Int.negSucc (nat_lit 164075659067484253048691835010681125182249909851095553649374336337736615357733622735563096660737456842865787982940673828124)), (nat_lit 233)), ((Int.ofNat (nat_lit 164075659067572185039616234059458927865621185187517546044601452645506814085998490634033323410610130847402636051177978515625)), (nat_lit 234)), ((Int.negSucc (nat_lit 729721885148222197515632358564568706302528547153928086252605685854460406063719837921707022284553252960597363948822021484374)), (nat_lit 235)), ((Int.ofNat (nat_lit 2754811881526455658700722872614591294902871039579798866192004748763661460223932083369525984143672159966207908153533935546875)), (nat_lit 234)), ((Int.negSucc (nat_lit 750664385299198783687016317275478052106164603599455359978880921963099543983988198373904773164285096032597363948822021484374)), (nat_lit 236)), ((Int.ofNat (nat_lit 3250503200861650972066683635510300193150708377052971993538075235368546286051856744577202666917020782109013180255889892578125)), (nat_lit 234)), ((Int.negSucc (nat_lit 1574160554719407875887400883813635382025327975558479172255559665881314369416584820724941204956727922977792091846466064453124)), (nat_lit 235)), ((Int.ofNat (nat_lit 137581641574739282028354355025660611309609286487707558559649198326340807965785899813387134455968632735402636051177978515625)), (nat_lit 237)), ((Int.negSucc (nat_lit 5247445283206905328623016608343584010731762757461974421666563989823203110588409392623515795116693418853376275539398193359374)), (nat_lit 234)), ((Int.ofNat (nat_lit 3283586495538906771195763507886290504711475666330065567008830778230974339589782548272945162228877970973013180255889892578125)), (nat_lit 235)), ((Int.negSucc (nat_lit 7886900698954142774211926327346141056636006042757513594059783941489636640599558846484525786218909291558571003437042236328124)), (nat_lit 234)), ((Int.ofNat (nat_lit 2127754768978154314514878463350467514280632378579662349108729211459641915010284085196868232149514661598207908153533935546875)), (nat_lit 236)), ((Int.negSucc (nat_lit 9135137452876676388212562568520830161925514740554272372040689498272315632745248020816839371929065632999765731334686279296874)), (nat_lit 234)), ((Int.ofNat (nat_lit 5650126100790518128759842844285387792646524428120100116785914140172716631477449173113025199244213054811818452358245849609375)), (nat_lit 235)), ((Int.negSucc (nat_lit 13465366950296031777202564493646310044327661672742016183661400607674911814850437481118405761715332847016960459232330322265624)), (nat_lit 234)), ((Int.ofNat (nat_lit 582128643550348520372361873829487805312637494744576132929298098268814843599085804076735495797634124755859375)), (nat_lit 278)), ((Int.negSucc (nat_lit 582128643551778063024665053897549464592840688442450863666106233216965751658671685780925584527492523193359374)), (nat_lit 279)), ((Int.ofNat (nat_lit 5181143461953478647668196018880469791549523054957358246328113433126983345737933038206002024155139923095703125)), (nat_lit 279)), ((Int.negSucc (nat_lit 9780158280373835997794249313705188944855580734123035366756497319481048524731152089782586077826976776123046874)), (nat_lit 279)), ((Int.ofNat (nat_lit 10659053632291681207258818329907060403580619460103491803725797887495859397470588028309262541624546051025390625)), (nat_lit 279)), ((Int.negSucc (nat_lit 11537948984193844072708567592454759350292967541427812627288455099093380983112573839327020674008846282958984374)), (nat_lit 279)), ((Int.ofNat (nat_lit 1542694281026063754040698284506161536441283365683844061539997706586190849311155865519004193761348724365234375)), (nat_lit 275)), ((Int.negSucc (nat_lit 1542694281030777103188472611099244182821867723788571285574859143935862319732199626207399293349742889404296874)), (nat_lit 276)), ((Int.ofNat (nat_lit 6895756293678030074426763469234247413678212242457695579643115936250487844587819987575117206310749053955078125)), (nat_lit 277)), ((Int.negSucc (nat_lit 26040330893732538090164311985357059711334288602125724180365490202746860789326553011956005154814243316650390624)), (nat_lit 276)), ((Int.ofNat (nat_lit 7099216364701986106369808801093960948145758454726939963338585143013607655518317347758898588758945465087890625)), (nat_lit 278)), ((Int.negSucc (nat_lit 30753400023846439232341013866077089656365346858487520519902224185888556104111185083893647920178890228271484374)), (nat_lit 276)), ((Int.ofNat (nat_lit 187336539260144171090824248197926257056016134411399211049910844447386233276533615948073365647792816162109375)), (nat_lit 273)), ((Int.ofNat (nat_lit 200296459973169283346533159190977211655942190854677286132155939463898807853412691841046078330516815185546875)), (nat_lit 274)), ((Int.ofNat (nat_lit 2989879772393907213544857677432304008985201199374642689954219800038702082295102473665278068066120147705078125)), (nat_lit 273)), ((Int.negSucc (nat_lit 202791615034436684981248030398982016064861204291190545950078415716464439979030392097608916545391082763671874)), (nat_lit 276)), ((Int.ofNat (nat_lit 5538639267113418256668031832933336466659790411587393277846240971273385776258336743293543788556575775146484375)), (nat_lit 273)), ((Int.negSucc (nat_lit 326097361177005198558585341054974704596511832750275629355477488743575142062378569224875199431896209716796874)), (nat_lit 274)), ((Int.ofNat (nat_lit 8054892594971689599936079748788023027913422752510245617126074502529576257840943687044423405571460723876953125)), (nat_lit 273)), ((Int.ofNat (nat_lit 5522903185548480917234657454411991287541805763151109557896664480636423051244941661264093236817836761474609375)), (nat_lit 272)), ((Int.ofNat (nat_lit 11862026015219500411229489215158563168973876448365732254199069788357568359650733164232845951714038848876953125)), (nat_lit 273)), ((Int.negSucc (nat_lit 162681564480291491646990153966876802304015756150125000449112068109553228531651155325304249047756195068359374)), (nat_lit 274)), ((Int.ofNat (nat_lit 14551345575477259376106376579747013579486080414995683970268522517022165787408483574462865052094936370849609375)), (nat_lit 273)), ((Int.negSucc (nat_lit 1730578157088943180701898133980094168163527413473421101294893844988680840478810471344763349428653717041015624)), (nat_lit 275)), ((Int.ofNat (nat_lit 19145088602969352701629173688918351447209031115081096017493347108565056350406532692505236152475833892822265625)), (nat_lit 273)), ((Int.negSucc (nat_lit 587929459206179776282613707051412381264563085312936290099763549508691060327366392486383820847034454345703124)), (nat_lit 275)), ((Int.ofNat (nat_lit 3945764000761855798723783983130503423721689718649716894231376323689579554762729548957745980844020843505859375)), (nat_lit 274)), ((Int.negSucc (nat_lit 2868422156888340045334128843122897708236435887666463025971531714060452530783349054599936583030223846435546874)), (nat_lit 276)), ((Int.ofNat (nat_lit 8610760417112458534871070147024694847321314503445165155751707667346852037990334485804454918961048126220703125)), (nat_lit 274)), ((Int.negSucc (nat_lit 7275291549136690933121042220575399359464899641416821091197754233738181375284038047722235877488613128662109374)), (nat_lit 275)), ((Int.ofNat (nat_lit 6857891259731003916209040088747479008542543098955734185843181018639818324279093208497880706868648529052734375)), (nat_lit 274)), ((Int.negSucc (nat_lit 16194517902700847446478958034178141809173811720040979361004967205166521487241154912443599400966167449951171874)), (nat_lit 273)), ((Int.ofNat (nat_lit 13432378590711115227254688182444338419140348595449302589551175462602477840642519068527140850047588348388671875)), (nat_lit 274)), ((Int.negSucc (nat_lit 14893469289164739015118873994128639677320919717542787063106005194443517935773398146071133305529117584228515624)), (nat_lit 275)), ((Int.ofNat (nat_lit 20378853233168068895003561105717000847249549540593974552353465873870928145971752427179109927835941314697265625)), (nat_lit 274)), ((Int.negSucc (nat_lit 9305085426710225296509776392256930920819286011548332312960649995585835663814858222091422383317470550537109374)), (nat_lit 276)), ((Int.ofNat (nat_lit 34210021258751788397461624567306940955548439687176229067854511658009992362903481909268135005624294281005859375)), (nat_lit 274)), ((Int.ofNat (nat_lit 5037289079619032318340021960854615349033355636346383029478613360166180068095862333930513622538089752197265625)), (nat_lit 276)), ((Int.negSucc (nat_lit 3298120828515531871173343771293257838784992393898026732047535838215007545435807080089648871545314788818359374)), (nat_lit 274)), ((Int.ofNat (nat_lit 22098581706552816734358477007105124802815648644495443805413118648327790597379524723611017447425365447998046875)), (nat_lit 275)), ((Int.ofNat (nat_lit 398851203038128609225898346979280678367136460403435016392111507716998166959324900072999424670696258544921875)), (nat_lit 274)), ((Int.ofNat (nat_lit 1646507964002290678807033240785371631387087703236925455858147462147172552645611627964712972930431365966796875)), (nat_lit 279)), ((Int.ofNat (nat_lit 35361138859107385254404299323113683261615235323409672871810309412054653066840411780467087510986804962158203125)), (nat_lit 274)), ((Int.ofNat (nat_lit 81902634566198013651937908120937722397240208246111009193552272020426595317832394207183813078184604644775390625)), (nat_lit 274)), ((Int.negSucc (nat_lit 1996976093233079335392863781048394858947341517923761229241211670990534136779420697625860289897441864013671874)), (nat_lit 275)), ((Int.ofNat (nat_lit 118120453466770704615854839517224741873874697477814672056022641130064979576187251162294313762225627899169921875)), (nat_lit 274)), ((Int.negSucc (nat_lit 29531980894766047064082261730071330563988296989515028938452834695425855172514691122821784608739376068115234374)), (nat_lit 275)), ((Int.negSucc (nat_lit 9928630047596956505399142042451177111963117726684017876371240025853774772354993633583541531183719635009765624)), (nat_lit 274)), ((Int.negSucc (nat_lit 2602066925792615374791888930882924350598432798366784114249026732533975835485378109863361336431980133056640624)), (nat_lit 279)), ((Int.negSucc (nat_lit 22463821768381125192853397667716900642345698527695492740752968864326497504242342888691078883759975433349609374)), (nat_lit 274)), ((Int.negSucc (nat_lit 186027441478622902857825741260124185970718548412898244414842319266774978407169813327980582321230411529541015624)), (nat_lit 273)), ((Int.negSucc (nat_lit 33938107720387385623899753563439511279266147157248113673839010646899899739488023565751568113205432891845703124)), (nat_lit 274)), ((Int.negSucc (nat_lit 81087752914988038936273678651489985396763088979477217883245093043794349573217383755620616951780796051025390624)), (nat_lit 275)), ((Int.negSucc (nat_lit 18602607368309939310811078882865111335797634634820076901965302089613075438719216758547693917751312255859374)), (nat_lit 274)), ((Int.ofNat (nat_lit 10544324424107229205135378287386118433370892894499915643878772710767362556018284466626621939104557037353515625)), (nat_lit 277)), ((Int.ofNat (nat_lit 10661070092940353387152242792584436696453254401741990196090003846227769099964471632956912039637088775634765625)), (nat_lit 274)), ((Int.ofNat (nat_lit 53411486822337072251937634908059676832715024179010519242091789135026079186595524540724212184303760528564453125)), (nat_lit 275)), ((Int.ofNat (nat_lit 30745502875592799575974490490846698495981417867627438462220688096692035192383753332022939340078830718994140625)), (nat_lit 275)), ((Int.ofNat (nat_lit 174497586183918967676920968981641102687256135758932635386594108454689857089154266905368292771826267242431640625)), (nat_lit 274)), ((Int.negSucc (nat_lit 57375948356343344084870817577611259990356171371178611019364636934847190261172290692563154260179996490478515624)), (nat_lit 275)), ((Int.negSucc (nat_lit 14886025621512804606255337350624832184537954687196508195013646822701611962557553864389711961311817169189453124)), (nat_lit 274)), ((Int.negSucc (nat_lit 214905648431906966018316868217901142158948621926545930376777105421705160333407860583085949758462429046630859374)), (nat_lit 273)), ((Int.ofNat (nat_lit 15808303902284285001922693004684836666162967061561762035761510838764147353940485807410002331676006317138671875)), (nat_lit 274))]]
-
-end Distinct67.WPF.MT
-end Src_Distinct67_WPF_MomTDataR
-
-section Src_Distinct67_WPF_MomTCheck
-
-namespace Distinct67.WPF.MT
-
-open Raw
-
-theorem chk_lens : oLow.length = 89 ∧ oTab.length = 89 ∧ rawW.length = 89 ∧ cvD.length = 36 ∧
-    rD.length = 36 ∧ lTab.length = 4 ∧ D.LN.length = 4 ∧ nTab.length = 0 ∧
-    (∀ v ∈ cvD, v.1.length = 89) ∧ (∀ r ∈ lTab, r.length = 89) := by
-  decide +kernel
-
-theorem chk_pos : 0 < D.QO ∧ 0 < oDen ∧ 0 < D.QL ∧ 0 < lDen ∧ 0 < nDen ∧
-    (∀ nm ∈ D.norms, 0 < nm.qn) ∧ 0 < D.sigD.1 ∧ D.sigD.2 ≤ GQ ∧
-    (∀ x ∈ D.coords.zip D.cqD, x.2.2 + EF * (fsOf x.1.code).length ≤ GQ) := by
-  decide +kernel
-
-theorem chk_nodup : nodupW rawW = true := by decide +kernel
-
-theorem chk_low : lowOK oTab oLow 0 = true := by decide +kernel
-
-theorem chk_A : chkA D.coords D.cqD GQ D.sigD rawW D.coords cvD = true := by decide +kernel
-
-theorem chk_R : allR oLow oTab cvD rD = true := by decide +kernel
-
-theorem chk_O0 : allO D.QO oDen (((D.coords.map (·.orow)).drop 0).take 9) (rD.drop 0) (cvD.drop 0) = true := by
-  decide +kernel
-
-theorem chk_O1 : allO D.QO oDen (((D.coords.map (·.orow)).drop 9).take 9) (rD.drop 9) (cvD.drop 9) =
-    true := by
-  decide +kernel
-
-theorem chk_O2 : allO D.QO oDen (((D.coords.map (·.orow)).drop 18).take 9) (rD.drop 18) (cvD.drop 18) =
-    true := by
-  decide +kernel
-
-theorem chk_O3 : allO D.QO oDen (((D.coords.map (·.orow)).drop 27).take 9) (rD.drop 27) (cvD.drop 27) =
-    true := by
-  decide +kernel
-
-theorem chk_L : allL D.QL lDen cvD D.LN lTab = true := by decide +kernel
-
-theorem chk_N : chkN nTab 0 nDen D.norms nHint = true := by decide +kernel
-
-end Distinct67.WPF.MT
-end Src_Distinct67_WPF_MomTCheck
-
-section Src_Distinct67_WPF_MomTAlg
-
-open MvPolynomial
-
-noncomputable section
-
-namespace Distinct67.WPF.MT
-
-open Raw B16
-
-theorem lprod_range {M : Type*} [CommMonoid M] (f : ℕ → M) :
-    ∀ n, ((List.range n).map f).prod = ∏ k ∈ Finset.range n, f k
-  | 0 => by simp
-  | n + 1 => by rw [List.range_succ, List.map_append, List.prod_append, lprod_range f n, Finset.prod_range_succ]; simp
-
-theorem lsum_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) :
-    ∀ n, ((List.range n).map f).sum = ∑ k ∈ Finset.range n, f k
-  | 0 => by simp
-  | n + 1 => by rw [List.range_succ, List.map_append, List.sum_append, lsum_range f n, Finset.sum_range_succ]; simp
-
-theorem lprod_flatMap {α β M : Type*} [CommMonoid M] (l : List α) (g : α → List β) (f : β → M) :
-    ((l.flatMap g).map f).prod = (l.map fun a => ((g a).map f).prod).prod := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp [List.flatMap_cons, List.map_append, List.prod_append, ih]
-
-theorem wkern_append (a b : List ℕ) : wkern (a ++ b) = wkern a * wkern b := by
-  simp [wkern, List.map_append, List.prod_append]
-
-theorem wkern_perm {a b : List ℕ} (h : a.Perm b) : wkern a = wkern b := (h.map _).prod_eq
-
-theorem wkern_single (i : ℕ) : wkern [i] = (letterOf i).kern := by simp [wkern]
-
-def tsem (l : List (ℤ × List ℕ)) : Kern := (l.map fun t => ((t.1 : ℝ)) • wkern t.2).sum
-
-theorem tsem_nil : tsem [] = 0 := rfl
-
-theorem tsem_cons (t : ℤ × List ℕ) (l : List (ℤ × List ℕ)) : tsem (t :: l) = (t.1 : ℝ) • wkern t.2 + tsem l := by
-  simp [tsem]
-
-theorem tsem_append (l1 l2 : List (ℤ × List ℕ)) : tsem (l1 ++ l2) = tsem l1 + tsem l2 := by
-  simp [tsem]
-
-theorem tsem_flatMap {α : Type*} (l : List α) (f : α → List (ℤ × List ℕ)) :
-    tsem (l.flatMap f) = (l.map fun a => tsem (f a)).sum := by
-  induction l with
-  | nil => simp [tsem]
-  | cons a l ih => simp [List.flatMap_cons, tsem_append, ih]
-
-theorem tsem_regular : ∀ l : List (ℤ × List ℕ), (tsem l).Regular
-  | [] => Kern.regular_zero
-  | t :: l => by
-    rw [tsem_cons]
-    exact (Kern.Regular.smul _ (wkern_regular _)).add (tsem_regular l)
-
-theorem tsem_map_mul (a : ℤ × List ℕ) : ∀ l2 : List (ℤ × List ℕ),
-    tsem (l2.map fun b => (Int.mul a.1 b.1, a.2 ++ b.2)) = ((a.1 : ℝ) • wkern a.2) * tsem l2
-  | [] => by simp [tsem]
-  | b :: l2 => by
-    rw [List.map_cons, tsem_cons, tsem_cons, tsem_map_mul a l2, mul_add, smul_mul_smul_comm, wkern_append]
-    congr 2
-    show (((a.1 * b.1 : ℤ)) : ℝ) = _
-    push_cast; ring
-
-theorem tsem_mulT (l1 l2 : List (ℤ × List ℕ)) : tsem (mulT l1 l2) = tsem l1 * tsem l2 := by
-  induction l1 with
-  | nil => simp [mulT, tsem]
-  | cons a l1 ih =>
-    have : mulT (a :: l1) l2 = (l2.map fun b => (Int.mul a.1 b.1, a.2 ++ b.2)) ++ mulT l1 l2 := by
-      simp [mulT, List.flatMap_cons]
-    rw [this, tsem_append, tsem_map_mul, ih, tsem_cons, add_mul]
-
-theorem tsem_scT (k : ℤ) : ∀ l : List (ℤ × List ℕ), tsem (scT k l) = (k : ℝ) • tsem l
-  | [] => by simp [scT, tsem]
-  | t :: l => by
-    have : scT k (t :: l) = (Int.mul k t.1, t.2) :: scT k l := rfl
-    rw [this, tsem_cons, tsem_cons, tsem_scT k l, smul_add, smul_smul]
-    congr 2
-    show (((k * t.1 : ℤ)) : ℝ) = _
-    push_cast; ring
-
-theorem tsem_srtT : ∀ l : List (ℤ × List ℕ), tsem (srtT l) = tsem l
-  | [] => rfl
-  | t :: l => by
-    have : srtT (t :: l) = (t.1, t.2.insertionSort (· ≤ ·)) :: srtT l := rfl
-    rw [this, tsem_cons, tsem_cons, tsem_srtT l, wkern_perm (List.perm_insertionSort _ _)]
-
-theorem tsem_filter : ∀ l : List (ℤ × List ℕ), tsem (l.filter fun t => !isZ t.1) = tsem l
-  | [] => rfl
-  | t :: l => by
-    rw [List.filter_cons]
-    cases h : isZ t.1
-    · simp only [Bool.not_false, if_true]
-      rw [tsem_cons, tsem_cons, tsem_filter l]
-    · simp only [Bool.not_true, Bool.false_eq_true, if_false]
-      rw [tsem_cons, tsem_filter l, (isZ_iff _).mp h]
-      simp
-
-def Psi (p : MvPolynomial (Fin 24) ℚ) : Kern := lpKern L16 (p.map (algebraMap ℚ ℝ))
-
-def PsiH : MvPolynomial (Fin 24) ℚ →+* Kern :=
-  ((MvPolynomial.aeval fun i => (L16 i).kern : MvPolynomial (Fin 24) ℝ →ₐ[ℝ] Kern) : _ →+* Kern).comp
-    (MvPolynomial.map (algebraMap ℚ ℝ))
-
-theorem Psi_eq (p : MvPolynomial (Fin 24) ℚ) : Psi p = PsiH p := rfl
-
-theorem Psi_C (c : ℚ) : Psi (C c) = ((c : ℝ)) • (1 : Kern) := by
-  rw [Psi, MvPolynomial.map_C, lpKern, MvPolynomial.aeval_C, Algebra.algebraMap_eq_smul_one]
-  rfl
-
-theorem Psi_X (i : Fin 24) : Psi (X i) = (L16 i).kern := by
-  rw [Psi, MvPolynomial.map_X, lpKern, MvPolynomial.aeval_X]
-
-theorem Psi_add (p q : MvPolynomial (Fin 24) ℚ) : Psi (p + q) = Psi p + Psi q := by
-  simp only [Psi_eq, map_add]
-
-theorem Psi_sub (p q : MvPolynomial (Fin 24) ℚ) : Psi (p - q) = Psi p - Psi q := by
-  simp only [Psi_eq, map_sub]
-
-theorem Psi_mul (p q : MvPolynomial (Fin 24) ℚ) : Psi (p * q) = Psi p * Psi q := by
-  simp only [Psi_eq, map_mul]
-
-theorem Psi_Cmul (c : ℚ) (p : MvPolynomial (Fin 24) ℚ) : Psi (C c * p) = ((c : ℝ)) • Psi p := by
-  rw [Psi_mul, Psi_C, smul_one_mul]
-
-theorem lget_mem {α : Type} (d : α) : ∀ (l : List α) (k : ℕ), lget d l k ∈ l ∨ lget d l k = d
-  | [], _ => Or.inr rfl
-  | a :: _, 0 => Or.inl (List.mem_cons_self ..)
-  | _ :: l, k + 1 => by
-    rcases lget_mem d l k with h | h
-    · exact Or.inl (List.mem_cons_of_mem _ h)
-    · exact Or.inr h
-
-theorem FCd_exp : ∀ r ∈ FCd, ∀ x ∈ r, x.2 ≤ EF := by decide +kernel
-
-theorem scE_cast (x : ℤ × ℕ) (hx : x.2 ≤ EF) : ((scE x : ℤ) : ℝ) = 2 ^ EF * (((dyN x : ℚ)) : ℝ) := by
-  have h : scE x = x.1 * 2 ^ (EF - x.2) := by
-    show x.1 * ((2 ^ (EF - x.2) : ℕ) : ℤ) = _
-    push_cast; rfl
-  rw [h, dyN]
-  push_cast
-  rw [show (2 : ℝ) ^ EF = 2 ^ (EF - x.2) * 2 ^ x.2 by rw [← pow_add, Nat.sub_add_cancel hx]]
-  field_simp
-
-theorem numF_cast (g k : ℕ) : ((numF g k : ℤ) : ℝ) = 2 ^ EF * ((fcl g k : ℚ) : ℝ) := by
-  unfold numF fcl
-  split_ifs with h1
-  · refine scE_cast _ ?_
-    rcases lget_mem (0, 0) (lget [] FCd g) k with h | h
-    · rcases lget_mem [] FCd g with h' | h'
-      · exact FCd_exp _ h' _ h
-      · rw [h'] at h; simp at h
-    · rw [h]; simp
-  · simp
-
-def facN (g : ℕ) : MvPolynomial (Fin 24) ℚ := fac0 ⟨g % 24, Nat.mod_lt _ (by norm_num)⟩
-
-theorem letterOf_fin (i : Fin 24) : letterOf (i : ℕ) = L16 i := by
-  unfold letterOf
-  congr 1
-  exact Fin.ext (Nat.mod_eq_of_lt i.2)
-
-theorem Psi_linPoly (f : ℕ → ℚ) :
-    Psi (linPoly f) = ((f 0 : ℚ) : ℝ) • (1 : Kern) + ∑ i : Fin 24, ((f (i + 1) : ℚ) : ℝ) • (L16 i).kern := by
-  unfold linPoly
-  rw [Psi_add, Psi_C, Psi_eq, map_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Psi_eq, Psi_Cmul, Psi_X]
-
-theorem tsem_facT (g : ℕ) (hg : g < 24) : tsem (facT g) = ((2 : ℝ) ^ EF) • Psi (facN g) := by
-  by_cases h23 : g = 23
-  · subst h23
-    have h1 : facT 23 = [(Int.ofNat (Nat.pow 2 EF), [23])] := rfl
-    have h2 : facN 23 = X 23 := rfl
-    rw [h1, h2, tsem_cons, tsem_nil, add_zero, Psi_X, wkern_single]
-    have h3 : letterOf 23 = L16 23 := rfl
-    rw [h3]
-    congr 1
-    show (((2 ^ EF : ℕ) : ℤ) : ℝ) = _
-    push_cast; rfl
-  · have h1 : facT g = ((List.range 25).map fun k => (numF g k, slotW k)).filter fun t => !isZ t.1 := by
-      simp [facT, h23]
-    have h2 : facN g = linPoly (fcl g) := by
-      have hm : g % 24 = g := Nat.mod_eq_of_lt hg
-      simp only [facN, fac0, hm, h23, if_false]
-    have hR : ∑ i : Fin 24, ((fcl g (i + 1) : ℚ) : ℝ) • (L16 i).kern =
-        ∑ i ∈ Finset.range 24, ((fcl g (i + 1) : ℚ) : ℝ) • (letterOf i).kern := by
-      rw [← Fin.sum_univ_eq_sum_range (fun i => ((fcl g (i + 1) : ℚ) : ℝ) • (letterOf i).kern) 24]
-      exact Finset.sum_congr rfl fun i _ => by rw [letterOf_fin]
-    rw [h1, tsem_filter, h2, Psi_linPoly, hR]
-    unfold tsem
-    rw [List.map_map, lsum_range (M := Kern) _ 25, Finset.sum_range_succ', smul_add, Finset.smul_sum,
-      add_comm (_ • (_ • (1 : Kern)))]
-    congr 1
-    · refine Finset.sum_congr rfl fun k _ => ?_
-      simp only [Function.comp_apply]
-      rw [numF_cast, smul_smul]
-      simp [slotW, wkern]
-    · simp only [Function.comp_apply]
-      rw [numF_cast, smul_smul]
-      simp [slotW, wkern]
-
-theorem fsOf_lt (code : ℕ) : ∀ g ∈ fsOf code, g < 24 := by
-  intro g hg
-  simp only [fsOf, List.mem_flatMap, List.mem_range, List.mem_replicate] at hg
-  obtain ⟨i, hi, -, rfl⟩ := hg
-  exact hi
-
-theorem tsem_expK : ∀ fs : List ℕ, (∀ g ∈ fs, g < 24) →
-    tsem (expK fs) = (((2 : ℝ) ^ EF) ^ fs.length) • (fs.map fun g => Psi (facN g)).prod
-  | [], _ => by simp [expK, tsem, wkern]
-  | g :: fs, h => by
-    rw [expK, tsem_mulT, tsem_facT g (h g (List.mem_cons_self ..)),
-      tsem_expK fs fun g' hg' => h g' (List.mem_cons_of_mem _ hg'), smul_mul_smul_comm, List.map_cons,
-      List.prod_cons, List.length_cons, pow_succ]
-    ring_nf
-
-theorem Psi_keyPolyQ (code : ℕ) : Psi (keyPolyQ (kd code)) = ((fsOf code).map fun g => Psi (facN g)).prod := by
-  rw [Psi_eq, keyPolyQ, map_finsuppProd, Finsupp.prod_fintype _ _ (fun i => by simp)]
-  rw [fsOf, lprod_flatMap, lprod_range _ 24, ← Fin.prod_univ_eq_prod_range]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [List.map_replicate, List.prod_replicate, map_pow, kd_apply, ← Psi_eq]
-  congr 2
-  exact congrArg fac0 (Fin.ext (Nat.mod_eq_of_lt i.2)).symm
-
-theorem tsem_expK_code (code : ℕ) :
-    tsem (expK (fsOf code)) = (((2 : ℝ) ^ EF) ^ (fsOf code).length) • Psi (keyPolyQ (kd code)) := by
-  rw [tsem_expK _ (fsOf_lt code), Psi_keyPolyQ]
-
-end Distinct67.WPF.MT
-end
-end Src_Distinct67_WPF_MomTAlg
-
-section Src_Distinct67_WPF_MomTSem
-
-open MvPolynomial
-
-noncomputable section
-
-namespace Distinct67.WPF.MT
-
-open Raw B16
-
-abbrev PP : Programme := toProgramme base16 D.cert
-
-theorem keyKern_def (G : K24) : PP.keyKern G = G.prod fun i k => Psi (factor16 D.cert i) ^ k := rfl
-
-theorem keyKern_noq (code : ℕ) (h : dg 257 code 23 = 0) : PP.keyKern (kd code) = Psi (keyPolyQ (kd code)) := by
-  rw [keyKern_def, Psi_eq, keyPolyQ, map_finsuppProd]
-  refine Finsupp.prod_congr fun i hi => ?_
-  have hi23 : (i : ℕ) ≠ 23 := by
-    intro h23
-    have : i = 23 := Fin.ext h23
-    subst this
-    exact (Finsupp.mem_support_iff.mp hi) (by rw [kd_apply]; exact h)
-  rw [map_pow, ← Psi_eq, factor16, if_neg hi23]
-
-theorem keyKern_q : PP.keyKern (kd QC) = Psi (qtil D.cert) := by
-  rw [keyKern_def, QC, kd_bq, Finsupp.prod_single_index (by simp), pow_one, factor16,
-    if_pos (show ((23 : Fin 24) : ℕ) = 23 from rfl)]
-
-theorem Psi_qtil (ce : Cert) : Psi (qtil ce) = ((1 / dy ce.sig : ℚ) : ℝ) •
-    ((L16 23).kern + ((aQ : ℚ) : ℝ) • (1 : Kern) -
-      ((ce.coords.zip ce.cq).map fun x => ((dy x.2 : ℚ) : ℝ) • Psi (keyPolyQ (kd x.1.code))).sum) := by
-  unfold qtil
-  rw [Psi_Cmul, Psi_sub, Psi_add, Psi_X, Psi_C, Psi_eq, map_list_sum, List.map_map]
-  congr 3
-  refine List.map_congr_left fun x _ => ?_
-  simp only [Function.comp_apply]
-  rw [← Psi_eq, Psi_Cmul]
-
-theorem lsum_neg_smul {α : Type*} (K : ℝ) (f g : α → Kern) :
-    ∀ l : List α, (∀ x ∈ l, g x = -(K • f x)) → (l.map g).sum = -(K • (l.map f).sum)
-  | [], _ => by simp
-  | a :: l, h => by
-    rw [List.map_cons, List.sum_cons, h a (List.mem_cons_self ..),
-      lsum_neg_smul K f g l (fun x hx => h x (List.mem_cons_of_mem _ hx)), List.map_cons, List.sum_cons, smul_add,
-      neg_add]
-
-theorem tsem_lq (cs : List Coord) (qs : List (ℤ × ℕ)) (G : ℕ)
-    (hG : ∀ x ∈ cs.zip qs, x.2.2 + EF * (fsOf x.1.code).length ≤ G) :
-    tsem (lq cs qs G) = ((aDq : ℝ) * 2 ^ G) • ((L16 23).kern + ((aQ : ℚ) : ℝ) • (1 : Kern) -
-      ((cs.zip qs).map fun x => ((dy x.2 : ℚ) : ℝ) • Psi (keyPolyQ (kd x.1.code))).sum) := by
-  have hq : ∀ x ∈ cs.zip qs, tsem (scT (qw G x.1.code x.2) (expK (fsOf x.1.code))) =
-      -(((aDq : ℝ) * 2 ^ G) • (((dy x.2 : ℚ) : ℝ) • Psi (keyPolyQ (kd x.1.code)))) := by
-    intro x hx
-    rw [tsem_scT, tsem_expK_code, smul_smul, smul_smul, ← neg_smul]
-    congr 1
-    have hc := hG x hx
-    have hqw : ((qw G x.1.code x.2 : ℤ) : ℝ) =
-        -((aDq : ℝ) * (x.2.1 * 2 ^ (G - x.2.2 - EF * (fsOf x.1.code).length))) := by
-      show (((-((aDq : ℤ) * (x.2.1 * ((2 ^ (G - x.2.2 - EF * (fsOf x.1.code).length) : ℕ) : ℤ)))) : ℤ) : ℝ) = _
-      push_cast; ring
-    rw [hqw, dy]
-    push_cast
-    have h2 : (2 : ℝ) ^ G = 2 ^ (G - x.2.2 - EF * (fsOf x.1.code).length) *
-        ((2 : ℝ) ^ EF) ^ (fsOf x.1.code).length * 2 ^ x.2.2 := by
-      rw [← pow_mul, ← pow_add, ← pow_add]; congr 1; omega
-    rw [h2]
-    field_simp
-  have e1 : ((Int.ofNat (Nat.mul aDq (Nat.pow 2 G)) : ℤ) : ℝ) = (aDq : ℝ) * 2 ^ G := by
-    show (((aDq * 2 ^ G : ℕ) : ℤ) : ℝ) = _
-    push_cast; ring
-  have e2 : ((Int.ofNat (Nat.mul aNq (Nat.pow 2 G)) : ℤ) : ℝ) = (aDq : ℝ) * 2 ^ G * ((aQ : ℚ) : ℝ) := by
-    show (((aNq * 2 ^ G : ℕ) : ℤ) : ℝ) = _
-    unfold aQ aNq aDq
-    push_cast
-    ring
-  unfold lq
-  rw [tsem_cons, tsem_cons, tsem_flatMap, lsum_neg_smul _ _ _ _ hq]
-  simp only []
-  rw [e1, e2, wkern_single, wkern_nil, smul_sub, smul_add, smul_smul, sub_eq_add_neg, add_assoc]
-  rfl
-
-def Wy (y : ℕ) : Kern := wkern (word y)
-
-theorem Wy_regular (y : ℕ) : (Wy y).Regular := wkern_regular _
-
-def dsem (d : List (ℤ × ℕ)) : Kern := ∑ y ∈ Finset.range 89, ((eI (d.getD y (0, 0)) : ℤ) : ℝ) • Wy y
-
-theorem dsem_regular (d : List (ℤ × ℕ)) : (dsem d).Regular :=
-  Kern.Regular.sum _ _ fun y _ => Kern.Regular.smul _ (Wy_regular y)
-
-theorem sum_word_eq (w : List ℕ) (hw : w ∈ rawW) (hnd : rawW.Nodup) (hlen : rawW.length = 89) (c : ℤ) :
-    ∑ y ∈ Finset.range 89, (((if w = word y then c else 0 : ℤ)) : ℝ) • Wy y = (c : ℝ) • wkern w := by
-  obtain ⟨k, hk, hkw⟩ := List.mem_iff_getElem.mp hw
-  have hk' : k < 89 := hlen ▸ hk
-  rw [Finset.sum_eq_single k]
-  · have : word k = w := by rw [word, List.getD_eq_getElem _ _ hk, hkw]
-    rw [if_pos this.symm, Wy, this]
-  · intro y hy hyk
-    have hy' : y < rawW.length := by rw [hlen]; exact Finset.mem_range.mp hy
-    have : w ≠ word y := by
-      intro h
-      rw [word, List.getD_eq_getElem _ _ hy', ← hkw] at h
-      exact hyk ((hnd.getElem_inj_iff).mp h).symm
-    rw [if_neg this]; simp
-  · intro h; exact absurd (Finset.mem_range.mpr hk') h
-
-theorem tsem_eq_wsum (hnd : rawW.Nodup) (hlen : rawW.length = 89) : ∀ l : List (ℤ × List ℕ),
-    (∀ t ∈ l, t.2 ∈ rawW) → ∑ y ∈ Finset.range 89, ((wsum (word y) l : ℤ) : ℝ) • Wy y = tsem l
-  | [], _ => by simp [wsum, tsem]
-  | t :: l, h => by
-    have ih := tsem_eq_wsum hnd hlen l (fun s hs => h s (List.mem_cons_of_mem _ hs))
-    rw [tsem_cons, ← ih, ← sum_word_eq t.2 (h t (List.mem_cons_self ..)) hnd hlen t.1, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun y _ => ?_
-    rw [← add_smul, wsum_eq, wsum_eq, List.map_cons, List.sum_cons]
-    push_cast
-    rfl
-
-theorem tsem_eq_dsem (l : List (ℤ × List ℕ)) (d : List (ℤ × ℕ)) (hmem : ∀ t ∈ l, t.2 ∈ rawW)
-    (hnd : rawW.Nodup) (hlen : rawW.length = 89) (hd : denseOK l rawW d = true) : tsem l = dsem d := by
-  obtain ⟨-, h2⟩ := denseOK_sound l rawW d hd
-  rw [← tsem_eq_wsum hnd hlen l hmem, dsem]
-  refine Finset.sum_congr rfl fun y hy => ?_
-  rw [h2 y (by rw [hlen]; exact Finset.mem_range.mp hy)]
-  rfl
-
-theorem pairing_dsem (d d' : List (ℤ × ℕ)) : pairing (dsem d) (dsem d') =
-    ∑ y ∈ Finset.range 89, ∑ z ∈ Finset.range 89,
-      ((eI (d.getD y (0, 0)) : ℤ) : ℝ) * ((eI (d'.getD z (0, 0)) : ℤ) : ℝ) * pairing (Wy y) (Wy z) := by
-  have h1 := pairing_sum_left (Finset.range 89) (fun y => ((eI (d.getD y (0, 0)) : ℤ) : ℝ) • Wy y)
-    (fun y _ => Kern.Regular.smul _ (Wy_regular y)) (dsem_regular d')
-  rw [dsem, h1]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  rw [pairing_smul_left, dsem, pairing_sum_right _ _ (Wy_regular y) (fun z _ => Kern.Regular.smul _ (Wy_regular z)),
+theorem expand (ly A B G c : ℝ) (hly : ly ≠ 0) (i j : ℕ) :
+    c * (A - G) ^ i * (B - G) ^ j
+      = ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ly ^ (i + j) * (((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * (c * (B / ly) ^ r₁ * (A / ly) ^ r₂ * (G / ly) ^ (i - r₂ + (j - r₁)))) := by
+  rw [sub_eq_add_neg A G, sub_eq_add_neg B G, add_pow, add_pow, mul_assoc c, Finset.sum_mul_sum,
     Finset.mul_sum]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  rw [pairing_smul_right]; ring
-
-theorem Delta_dsem (t : ℕ) (d : List (ℤ × ℕ)) : Delta (tap t) (1 / 2) 1 (dsem d) =
-    ∑ y ∈ Finset.range 89, ((eI (d.getD y (0, 0)) : ℤ) : ℝ) * Delta (tap t) (1 / 2) 1 (Wy y) := by
-  have h0 : (tap t).eval 0 = 0 := by simp [tap]
-  rw [dsem, Delta_sum h0 (by norm_num) (by norm_num) _ _ (fun y _ => Kern.Regular.smul _ (Wy_regular y))]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  rw [Delta_smul]
-
-def Ofull (y z : ℕ) : ℤ := eI ((oLow.getD y [] ++ oTab.getD y []).getD z (0, 0))
-
-theorem ev_eq (x : ℤ × ℕ) (D : ℕ) : ev x D = ((eI x : ℤ) : ℝ) / D := by
-  rw [ev, eI_eq]; push_cast; ring
-
-theorem pairing_Wy (h : RawOK)
-    (hlow : ∀ k < 89, (oLow.getD k []).length = k ∧
-      ∀ j < k, (oLow.getD k []).getD j (0, 0) = (oTab.getD j []).getD (k - j) (0, 0))
-    (y z : ℕ) (hy : y < 89) (hz : z < 89) : pairing (Wy y) (Wy z) = ((Ofull y z : ℤ) : ℝ) / oDen := by
-  obtain ⟨hl, hj⟩ := hlow y hy
-  unfold Ofull
-  by_cases hzy : z < y
-  · rw [List.getD_append _ _ _ _ (by rw [hl]; exact hzy), hj z hzy, ← ev_eq]
-    have := h.pair z y hzy.le hy trivial
-    rw [oVal] at this
-    rw [this, pairing_comm]
-    rfl
-  · rw [List.getD_append_right _ _ _ _ (by rw [hl]; omega), hl, ← ev_eq]
-    have := h.pair y z (by omega) hz trivial
-    rw [oVal] at this
-    rw [this]
-    rfl
-
-end Distinct67.WPF.MT
-end
-end Src_Distinct67_WPF_MomTSem
-
-section Src_Distinct67_WPF_MomTMain
-
-open MvPolynomial
-
-noncomputable section
-
-namespace Distinct67.WPF.MT
-
-open Raw B16
-
-theorem chk_lens' : oLow.length = 89 ∧ oTab.length = 89 ∧ rawW.length = 89 ∧ cvD.length = 36 ∧
-    rD.length = 36 ∧ lTab.length = 4 ∧ D.cert.LN.length = 4 ∧ nTab.length = 0 ∧
-    (∀ v ∈ cvD, v.1.length = 89) ∧ (∀ r ∈ lTab, r.length = 89) := chk_lens
-
-theorem chk_pos' : 0 < D.cert.QO ∧ 0 < oDen ∧ 0 < D.cert.QL ∧ 0 < lDen ∧ 0 < nDen ∧
-    (∀ nm ∈ D.cert.norms, 0 < nm.qn) ∧ 0 < D.cert.sig.1 ∧ D.cert.sig.2 ≤ GQ ∧
-    (∀ x ∈ D.cert.coords.zip D.cert.cq, x.2.2 + EF * (fsOf x.1.code).length ≤ GQ) := chk_pos
-
-theorem chk_A' : chkA D.cert.coords D.cert.cq GQ D.cert.sig rawW D.cert.coords cvD = true := chk_A
-
-theorem chk_O0' : allO D.cert.QO oDen (((D.cert.coords.map (·.orow)).drop 0).take 9) (rD.drop 0) (cvD.drop 0) =
-    true := chk_O0
-theorem chk_O1' : allO D.cert.QO oDen (((D.cert.coords.map (·.orow)).drop 9).take 9) (rD.drop 9) (cvD.drop 9) =
-    true := chk_O1
-theorem chk_O2' : allO D.cert.QO oDen (((D.cert.coords.map (·.orow)).drop 18).take 9) (rD.drop 18) (cvD.drop 18) =
-    true := chk_O2
-theorem chk_O3' : allO D.cert.QO oDen (((D.cert.coords.map (·.orow)).drop 27).take 9) (rD.drop 27) (cvD.drop 27) =
-    true := chk_O3
-
-theorem chk_L' : allL D.cert.QL lDen cvD D.cert.LN lTab = true := chk_L
-
-theorem chk_N' : chkN nTab 0 nDen D.cert.norms nHint = true := chk_N
-
-theorem lget_eq_getD {α : Type} (d : α) : ∀ (l : List α) (k : ℕ), lget d l k = l.getD k d
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, k + 1 => by simp [lget, lget_eq_getD d l k]
-
-theorem facts_low : ∀ k < 89, (oLow.getD k []).length = k ∧
-    ∀ j < k, (oLow.getD k []).getD j (0, 0) = (oTab.getD j []).getD (k - j) (0, 0) := by
-  intro k hk
-  have := lowOK_sound oTab oLow 0 chk_low k (by rw [chk_lens'.1]; exact hk)
-  simpa using this
-
-theorem cv_len (a : ℕ) (ha : a < 36) : (cvD.getD a cv0).1.length = 89 := by
-  have hl : a < cvD.length := by rw [chk_lens'.2.2.2.1]; exact ha
-  rw [List.getD_eq_getElem _ _ hl]
-  exact chk_lens'.2.2.2.2.2.2.2.2.1 _ (List.getElem_mem _)
-
-theorem coords_len : D.cert.coords.length = 36 := by
-  have := (chkA_sound _ _ _ _ _ _ _ chk_A').1
-  rw [← this, chk_lens'.2.2.2.1]
-
-def cd (a : ℕ) : ℕ := (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code
-
-theorem dd_pos (a : ℕ) (ha : a < 36) : 0 < ddN (cvD.getD a cv0).2 := by
-  obtain ⟨-, -, -, hD⟩ := (chkA_sound _ _ _ _ _ _ _ chk_A').2 a (by rw [coords_len]; exact ha)
-  rw [← hD, ddN_eq]
-  refine Nat.mul_pos ?_ (by positivity)
-  unfold coordD
-  cases Nat.beq (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code QC
-  · exact Nat.one_pos
-  · have h1 := chk_pos'.2.2.2.2.2.2.1
-    exact Nat.mul_pos (by omega) (by norm_num [aDq])
-
-theorem keyKern_cd (a : ℕ) (ha : a < 36) :
-    PP.keyKern (kd (cd a)) = ((1 : ℝ) / (ddN (cvD.getD a cv0).2 : ℝ)) • dsem (cvD.getD a cv0).1 := by
-  obtain ⟨hq, hmem, hdense, hD⟩ := (chkA_sound _ _ _ _ _ _ _ chk_A').2 a (by rw [coords_len]; exact ha)
-  have hts := tsem_eq_dsem _ _ hmem (nodupW_sound _ chk_nodup) chk_lens'.2.2.1 hdense
-  rw [← hts, ← hD]
-  unfold coordT coordD
-  unfold cd
-  by_cases hc : (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code = QC
-  · have hb : Nat.beq (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code QC = true := (beq_iff _ _).mpr hc
-    rw [hb, cond_true, cond_true, tsem_srtT, tsem_lq _ _ _ chk_pos'.2.2.2.2.2.2.2.2, hc, keyKern_q, Psi_qtil,
-      smul_smul]
-    congr 1
-    have hs := chk_pos'.2.2.2.2.2.2.1
-    have hse := chk_pos'.2.2.2.2.2.2.2.1
-    have hcast : ((D.cert.sig.1.toNat : ℕ) : ℝ) = (D.cert.sig.1 : ℝ) := by
-      exact_mod_cast Int.toNat_of_nonneg hs.le
-    rw [ddN_eq]
-    simp only [Nat.mul_eq, Nat.sub_eq]
-    push_cast
-    rw [hcast, dy]
-    push_cast
-    have h2 : (2 : ℝ) ^ GQ = 2 ^ (GQ - D.cert.sig.2) * 2 ^ D.cert.sig.2 := by
-      rw [← pow_add, Nat.sub_add_cancel hse]
-    rw [h2]
-    have : (D.cert.sig.1 : ℝ) ≠ 0 := by exact_mod_cast hs.ne'
-    have hA : (aDq : ℝ) ≠ 0 := by norm_num [aDq]
-    field_simp
-  · have hb : Nat.beq (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code QC = false := by
-      cases h : Nat.beq (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code QC
-      · rfl
-      · exact absurd ((beq_iff _ _).mp h) hc
-    have h23 : dg 257 (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code 23 = 0 := hq.resolve_left hc
-    rw [hb, cond_false, cond_false, tsem_srtT, tsem_expK_code, keyKern_noq _ h23, smul_smul, ddN_eq]
-    simp only [Nat.mul_eq]
-    have hc1 : (1 : ℝ) / ((1 * 2 ^ (EF * (fsOf (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code).length) : ℕ) : ℝ) *
-        ((2 : ℝ) ^ EF) ^ (fsOf (D.cert.coords.getD a ⟨0, 1, 0, []⟩).code).length = 1 := by
-      push_cast
-      rw [← pow_mul]
-      field_simp
-    rw [hc1, one_smul]
-
-theorem oval_entry (h : RawOK) (a b : ℕ) (hab : a ≤ b) (hb : b < 36) :
-    pairing (PP.keyKern (kd (cd a))) (PP.keyKern (kd (cd b))) =
-      ((eI ((D.cert.coords.getD a ⟨0, 1, 0, []⟩).orow.getD (b - a) (0, 0)) : ℤ) : ℝ) / D.cert.QO := by
-  have ha : a < 36 := lt_of_le_of_lt hab hb
-
-  have hal : a < (D.cert.coords.map (·.orow)).length := by rw [List.length_map, coords_len]; exact ha
-  have hrow : rowOK D.cert.QO oDen (ddN (cvD.getD a cv0).2) (rD.getD a []) ((D.cert.coords.map (·.orow)).getD a [])
-      (cvD.drop a) = true := by
-    by_cases h1 : a < 9
-    · exact allO_slice _ _ 0 9 _ _ _ chk_O0' a (by omega) (by omega) hal
-    by_cases h2 : a < 18
-    · exact allO_slice _ _ 9 9 _ _ _ chk_O1' a (by omega) (by omega) hal
-    by_cases h3 : a < 27
-    · exact allO_slice _ _ 18 9 _ _ _ chk_O2' a (by omega) (by omega) hal
-    · exact allO_slice _ _ 27 9 _ _ _ chk_O3' a (by omega) (by omega) hal
-  have hent := rowOK_sound _ _ _ _ _ _ hrow (b - a) (by rw [List.length_drop, chk_lens'.2.2.2.1]; omega)
-  rw [getD_drop, show a + (b - a) = b by omega] at hent
-  have horow : (D.cert.coords.map (·.orow)).getD a [] = (D.cert.coords.getD a ⟨0, 1, 0, []⟩).orow := by
-    rw [show ([] : List (ℤ × ℕ)) = (fun c : Coord => c.orow) ⟨0, 1, 0, []⟩ from rfl, List.getD_map]
-  rw [horow] at hent
-
-  have hr := vecOK_sound _ _ (allR_sound _ _ _ _ chk_R a (by rw [chk_lens'.2.2.2.1]; exact ha))
-  have hS : pnv (dotPN (cvD.getD b cv0).1 (rD.getD a [])) =
-      ∑ y ∈ Finset.range 89, ∑ z ∈ Finset.range 89,
-        eI ((cvD.getD a cv0).1.getD y (0, 0)) * eI ((cvD.getD b cv0).1.getD z (0, 0)) * Ofull y z := by
-    rw [dotPN_eq, cv_len b hb, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    rw [hr z, rvecPN_getD _ _ _ (by rw [cv_len a ha, chk_lens'.1]) (by rw [cv_len a ha, chk_lens'.2.1]) z,
-      cv_len a ha, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun y _ => ?_
-    unfold Ofull; ring
-  rw [hS] at hent
-
-  rw [keyKern_cd a ha, keyKern_cd b hb, pairing_smul_left, pairing_smul_right, pairing_dsem]
-  set S : ℤ := ∑ y ∈ Finset.range 89, ∑ z ∈ Finset.range 89,
-    eI ((cvD.getD a cv0).1.getD y (0, 0)) * eI ((cvD.getD b cv0).1.getD z (0, 0)) * Ofull y z with hSdef
-  have key : (∑ y ∈ Finset.range 89, ∑ z ∈ Finset.range 89,
-      ((eI ((cvD.getD a cv0).1.getD y (0, 0)) : ℤ) : ℝ) * ((eI ((cvD.getD b cv0).1.getD z (0, 0)) : ℤ) : ℝ) *
-        pairing (Wy y) (Wy z)) = (S : ℝ) / oDen := by
-    rw [hSdef, Int.cast_sum, Finset.sum_div]
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Int.cast_sum, Finset.sum_div]
-    refine Finset.sum_congr rfl fun z hz => ?_
-    rw [pairing_Wy h facts_low y z (Finset.mem_range.mp hy) (Finset.mem_range.mp hz)]
-    push_cast; ring
-  rw [key]
-  have hent' : (S : ℝ) * D.cert.QO = ((eI ((D.cert.coords.getD a ⟨0, 1, 0, []⟩).orow.getD (b - a) (0, 0)) : ℤ) : ℝ) *
-      ((ddN (cvD.getD a cv0).2 : ℝ) * (ddN (cvD.getD b cv0).2 : ℝ) * (oDen : ℝ)) := by
-    exact_mod_cast hent
-  have hQ : (0 : ℝ) < D.cert.QO := by exact_mod_cast chk_pos'.1
-  have hO : (0 : ℝ) < oDen := by exact_mod_cast chk_pos'.2.1
-  have hda : (0 : ℝ) < ddN (cvD.getD a cv0).2 := by exact_mod_cast dd_pos a ha
-  have hdb : (0 : ℝ) < ddN (cvD.getD b cv0).2 := by exact_mod_cast dd_pos b hb
-  field_simp
-  linear_combination hent'
-
-theorem lmat_entry (h : RawOK) (i : ℕ) (hi : i < 4) (a : ℕ) (ha : a < 36) :
-    Delta (tap i) (1 / 2) 1 (PP.keyKern (kd (cd a))) = (((D.cert.LN.getD i []).getD a 0 : ℤ) : ℝ) / D.cert.QL := by
-  have hrow := allL_sound _ _ _ _ _ chk_L' i (by rw [chk_lens'.2.2.2.2.2.2.1]; exact hi)
-  have hent := lrowOK_sound _ _ _ _ _ hrow a (by rw [chk_lens'.2.2.2.1]; exact ha)
-  rw [dotPN_eq, cv_len a ha] at hent
-  rw [keyKern_cd a ha, Delta_smul, Delta_dsem]
-  set S : ℤ := ∑ y ∈ Finset.range 89,
-    eI ((cvD.getD a cv0).1.getD y (0, 0)) * eI ((lTab.getD i []).getD y (0, 0)) with hSdef
-  have key : ∑ y ∈ Finset.range 89, ((eI ((cvD.getD a cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
-      Delta (tap i) (1 / 2) 1 (Wy y) = (S : ℝ) / lDen := by
-    rw [hSdef, Int.cast_sum, Finset.sum_div]
-    refine Finset.sum_congr rfl fun y hy => ?_
-    have hd := h.det i hi y (Finset.mem_range.mp hy) trivial
-    rw [Wy, ← hd, lVal, ev_eq]
-    push_cast; ring
-  rw [key]
-  have hent' : (S : ℝ) * D.cert.QL = (((D.cert.LN.getD i []).getD a 0 : ℤ) : ℝ) *
-      ((ddN (cvD.getD a cv0).2 : ℝ) * (lDen : ℝ)) := by
-    exact_mod_cast hent
-  have hQ : (0 : ℝ) < D.cert.QL := by exact_mod_cast chk_pos'.2.2.1
-  have hL : (0 : ℝ) < lDen := by exact_mod_cast chk_pos'.2.2.2.1
-  have hda : (0 : ℝ) < ddN (cvD.getD a cv0).2 := by exact_mod_cast dd_pos a ha
-  field_simp
-  linear_combination hent'
-
-theorem pairing_tsem_left (l : List (ℤ × List ℕ)) (C : Kern) (hC : C.Regular) :
-    pairing (tsem l) C = (l.map fun s => (s.1 : ℝ) * pairing (wkern s.2) C).sum := by
-  induction l with
-  | nil => simp [tsem_nil, pairing_zero_left]
-  | cons s l ih =>
-    rw [tsem_cons, pairing_add_left (Kern.Regular.smul _ (wkern_regular _)) (tsem_regular l) hC,
-      pairing_smul_left, ih, List.map_cons, List.sum_cons]
-
-theorem pairing_tsem (l l' : List (ℤ × List ℕ)) : pairing (tsem l) (tsem l') =
-    (l.map fun s => (l'.map fun t => (s.1 : ℝ) * t.1 * pairing (wkern s.2) (wkern t.2)).sum).sum := by
-  rw [pairing_tsem_left _ _ (tsem_regular l')]
-  congr 1
-  refine List.map_congr_left fun s _ => ?_
-  rw [pairing_comm, pairing_tsem_left _ _ (wkern_regular _), ← List.sum_map_mul_left]
-  congr 1
-  refine List.map_congr_left fun t _ => ?_
-  rw [pairing_comm]; ring
-
-theorem lsum2_mul (c : ℝ) (l l' : List (ℤ × List ℕ)) (f : (ℤ × List ℕ) → (ℤ × List ℕ) → ℝ) :
-    (l.map fun s => (l'.map fun t => (s.1 : ℝ) * t.1 * (c * f s t)).sum).sum =
-      c * (l.map fun s => (l'.map fun t => (s.1 : ℝ) * t.1 * f s t).sum).sum := by
-  rw [← List.sum_map_mul_left]
-  congr 1
-  refine List.map_congr_left fun s _ => ?_
-  rw [← List.sum_map_mul_left]
-  congr 1
-  refine List.map_congr_left fun t _ => ?_
+  refine Finset.sum_congr rfl fun r₂ hr₂ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun r₁ hr₁ => ?_
+  exact mono_id ly A B G c hly (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr₂))
+    (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr₁))
+theorem sum_comm4 {α β γ : Type*} (s : Finset α) (t : Finset β) (u v : Finset γ)
+    (f : α → β → γ → γ → ℝ) :
+    ∑ a ∈ s, ∑ b ∈ t, ∑ c ∈ u, ∑ d ∈ v, f a b c d
+      = ∑ c ∈ u, ∑ d ∈ v, ∑ a ∈ s, ∑ b ∈ t, f a b c d := by
+  calc ∑ a ∈ s, ∑ b ∈ t, ∑ c ∈ u, ∑ d ∈ v, f a b c d
+      = ∑ a ∈ s, ∑ c ∈ u, ∑ b ∈ t, ∑ d ∈ v, f a b c d :=
+        Finset.sum_congr rfl fun a _ => Finset.sum_comm
+    _ = ∑ c ∈ u, ∑ a ∈ s, ∑ b ∈ t, ∑ d ∈ v, f a b c d := Finset.sum_comm
+    _ = ∑ c ∈ u, ∑ a ∈ s, ∑ d ∈ v, ∑ b ∈ t, f a b c d :=
+        Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => Finset.sum_comm
+    _ = ∑ c ∈ u, ∑ d ∈ v, ∑ a ∈ s, ∑ b ∈ t, f a b c d :=
+        Finset.sum_congr rfl fun c _ => Finset.sum_comm
+end DL
+theorem log_qOf {k₁ k₂ : ℕ} (h1 : 1 ≤ k₁) (h2 : 1 ≤ k₂) :
+    Real.log (qOf k₁ k₂) = Real.log k₂ - Real.log (Nat.gcd k₁ k₂) ∧
+    Real.log (aOf k₁ k₂) = Real.log k₁ - Real.log (Nat.gcd k₁ k₂) := by
+  have hg : 0 < Nat.gcd k₁ k₂ := Nat.gcd_pos_of_pos_left _ h1
+  have hg' : ((Nat.gcd k₁ k₂ : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hg.ne'
+  have hk1 : (k₁ : ℝ) ≠ 0 := by exact_mod_cast (by omega : k₁ ≠ 0)
+  have hk2 : (k₂ : ℝ) ≠ 0 := by exact_mod_cast (by omega : k₂ ≠ 0)
+  constructor
+  · unfold qOf
+    rw [Nat.cast_div (Nat.gcd_dvd_right k₁ k₂) hg', Real.log_div hk2 hg']
+  · unfold aOf
+    rw [Nat.cast_div (Nat.gcd_dvd_left k₁ k₂) hg', Real.log_div hk1 hg']
+theorem Dsum_eq_Smono {θ T : ℝ} (hθ : 0 < θ) (hT : 1 < T) (i j : ℕ) :
+    Dsum θ T i j = Real.log (ymol θ T) ^ (i + j)
+      * ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * Smono θ T r₁ r₂ (i - r₂ + (j - r₁)) := by
+  have hly : Real.log (ymol θ T) ≠ 0 := (DL.ly_pos hθ hT).ne'
+  have hL : Dsum θ T i j = ∑ k₁ ∈ Krange θ T, ∑ k₂ ∈ Krange θ T,
+      ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        Real.log (ymol θ T) ^ (i + j)
+          * (((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+            * (bcoef θ T k₁ * bcoef θ T k₂ * ((Nat.gcd k₁ k₂ : ℝ) / ((k₁ : ℝ) * k₂))
+              * (Real.log k₁ / Real.log (ymol θ T)) ^ r₁
+              * (Real.log k₂ / Real.log (ymol θ T)) ^ r₂
+              * (Real.log (Nat.gcd k₁ k₂) / Real.log (ymol θ T)) ^ (i - r₂ + (j - r₁)))) := by
+    unfold Dsum
+    refine Finset.sum_congr rfl fun k₁ hk₁ => Finset.sum_congr rfl fun k₂ hk₂ => ?_
+    obtain ⟨eq, ea⟩ := log_qOf (Finset.mem_Icc.mp hk₁).1 (Finset.mem_Icc.mp hk₂).1
+    rw [eq, ea]
+    exact DL.expand _ _ _ _ _ hly i j
+  have hR : Real.log (ymol θ T) ^ (i + j)
+      * ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * Smono θ T r₁ r₂ (i - r₂ + (j - r₁))
+      = ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ∑ k₁ ∈ Krange θ T, ∑ k₂ ∈ Krange θ T,
+          Real.log (ymol θ T) ^ (i + j)
+            * (((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+              * (bcoef θ T k₁ * bcoef θ T k₂ * ((Nat.gcd k₁ k₂ : ℝ) / ((k₁ : ℝ) * k₂))
+                * (Real.log k₁ / Real.log (ymol θ T)) ^ r₁
+                * (Real.log k₂ / Real.log (ymol θ T)) ^ r₂
+                * (Real.log (Nat.gcd k₁ k₂) / Real.log (ymol θ T)) ^ (i - r₂ + (j - r₁)))) := by
+    unfold Smono
+    simp only [Finset.mul_sum]
+  rw [hL, hR]
+  exact DL.sum_comm4 _ _ _ _ _
+theorem sum_choose_dF (j : ℕ) (hj : j ≤ 3) (u : ℝ) :
+    ∑ r ∈ Finset.range (j + 1), (j.choose r : ℝ) * (-u) ^ (j - r) * dF r u
+      = if j = 0 then -dPpoly (1 - u) else if j = 1 then Ppoly (1 - u) else 0 := by
+  interval_cases j
+  · simp [dF]
+  · simp [Finset.sum_range_succ, dF]
+    ring
+  · simp [Finset.sum_range_succ, dF, Nat.choose]
+    ring
+  · simp [Finset.sum_range_succ, dF, Nat.choose]
+    ring
+namespace DL
+theorem integral_poly4 (c0 c1 c2 c3 c4 : ℝ) :
+    ∫ u in (0 : ℝ)..1, (c0 + c1 * u + c2 * u ^ 2 + c3 * u ^ 3 + c4 * u ^ 4)
+      = c0 + c1 / 2 + c2 / 3 + c3 / 4 + c4 / 5 := by
+  have hd : ∀ u ∈ Set.uIcc (0 : ℝ) 1,
+      HasDerivAt (fun u : ℝ => c0 * u + c1 * u ^ 2 / 2 + c2 * u ^ 3 / 3 + c3 * u ^ 4 / 4
+        + c4 * u ^ 5 / 5) (c0 + c1 * u + c2 * u ^ 2 + c3 * u ^ 3 + c4 * u ^ 4) u := by
+    intro u _
+    have h1 := (hasDerivAt_id u).const_mul c0
+    have h2 := ((hasDerivAt_pow 2 u).const_mul c1).div_const 2
+    have h3 := ((hasDerivAt_pow 3 u).const_mul c2).div_const 3
+    have h4 := ((hasDerivAt_pow 4 u).const_mul c3).div_const 4
+    have h5 := ((hasDerivAt_pow 5 u).const_mul c4).div_const 5
+    have h := (((h1.add h2).add h3).add h4).add h5
+    refine h.congr_deriv ?_
+    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  norm_num
+theorem continuous_dF (r : ℕ) : Continuous (dF r) := by
+  unfold dF dPpoly Ppoly
+  fun_prop
+theorem integral_dP_sq :
+    ∫ u in (0 : ℝ)..1, -dPpoly (1 - u) * -dPpoly (1 - u) = 13 / 12 := by
+  have e : ∀ u : ℝ, -dPpoly (1 - u) * -dPpoly (1 - u)
+      = 1 / 4 + 1 * u + 1 * u ^ 2 + 0 * u ^ 3 + 0 * u ^ 4 := by
+    intro u
+    unfold dPpoly
+    ring
+  simp only [e]
+  rw [integral_poly4]
+  norm_num
+theorem integral_dP_P :
+    ∫ u in (0 : ℝ)..1, -dPpoly (1 - u) * Ppoly (1 - u) = -1 / 2 := by
+  have e : ∀ u : ℝ, -dPpoly (1 - u) * Ppoly (1 - u)
+      = -1 / 2 + (-3 / 4) * u + (3 / 4) * u ^ 2 + (1 / 2) * u ^ 3 + 0 * u ^ 4 := by
+    intro u
+    unfold dPpoly Ppoly
+    ring
+  simp only [e]
+  rw [integral_poly4]
+  norm_num
+theorem integral_P_sq :
+    ∫ u in (0 : ℝ)..1, Ppoly (1 - u) * Ppoly (1 - u) = 17 / 40 := by
+  have e : ∀ u : ℝ, Ppoly (1 - u) * Ppoly (1 - u)
+      = 1 + (-1) * u + (-3 / 4) * u ^ 2 + (1 / 2) * u ^ 3 + (1 / 4) * u ^ 4 := by
+    intro u
+    unfold Ppoly
+    ring
+  simp only [e]
+  rw [integral_poly4]
+  norm_num
+theorem sum_integral_eq (i j : ℕ) :
+    ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * ∫ u in (0 : ℝ)..1, dF r₁ u * dF r₂ u * u ^ (i - r₂ + (j - r₁))
+      = ∫ u in (0 : ℝ)..1,
+          (∑ r₂ ∈ Finset.range (i + 1), (i.choose r₂ : ℝ) * (-u) ^ (i - r₂) * dF r₂ u)
+            * ∑ r₁ ∈ Finset.range (j + 1), (j.choose r₁ : ℝ) * (-u) ^ (j - r₁) * dF r₁ u := by
+  have hc : ∀ r : ℕ, Continuous (dF r) := continuous_dF
+  simp only [Finset.sum_mul_sum]
+  rw [intervalIntegral.integral_finsetSum]
+  · refine Finset.sum_congr rfl fun r₂ _ => ?_
+    rw [intervalIntegral.integral_finsetSum]
+    · refine Finset.sum_congr rfl fun r₁ _ => ?_
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun u _ => ?_
+      simp only [neg_pow u, pow_add]
+      ring
+    · intro r₁ _
+      exact Continuous.intervalIntegrable (by have := hc r₁; have := hc r₂; fun_prop) _ _
+  · intro r₂ _
+    refine Continuous.intervalIntegrable ?_ _ _
+    refine continuous_finsetSum _ fun r₁ _ => ?_
+    have := hc r₁
+    have := hc r₂
+    fun_prop
+end DL
+theorem sum_integral_dF (i j : ℕ) (hij : i + j ≤ 3) :
+    ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * ∫ u in (0 : ℝ)..1, dF r₁ u * dF r₂ u * u ^ (i - r₂ + (j - r₁))
+      = kap i j := by
+  have hi : i ≤ 3 := by omega
+  have hj : j ≤ 3 := by omega
+  rw [DL.sum_integral_eq]
+  simp only [sum_choose_dF i hi, sum_choose_dF j hj]
+  interval_cases i <;> interval_cases j <;> first
+    | omega
+    | (simp (config := {decide := true}) only [kap, ↓reduceIte, mul_zero, zero_mul,
+        intervalIntegral.integral_zero]; done)
+    | (simp (config := {decide := true}) only [kap, ↓reduceIte]; first
+        | exact DL.integral_dP_sq
+        | exact DL.integral_dP_P
+        | exact DL.integral_P_sq
+        | (simp only [mul_comm (Ppoly _)]; exact DL.integral_dP_P))
+theorem Dsum_asymp {C₀ : ℝ} (hM : MobiusHyp C₀) {θ : ℝ} (hθ : 0 < θ) : ∃ C T₀ : ℝ,
+    ∀ T : ℝ, T₀ ≤ T → ∀ i j : ℕ, i + j ≤ 3 →
+      |Dsum θ T i j - kap i j * Real.log (ymol θ T) ^ (i + j) / Real.log (ymol θ T)|
+        ≤ C * Real.log (ymol θ T) ^ (i + j) / Real.log (ymol θ T) ^ 2 := by
+  obtain ⟨C, T₀, h⟩ := Smono_asymp hM hθ
+  refine ⟨8 * C, max T₀ 2, fun T hT i j hij => ?_⟩
+  have hT0 : T₀ ≤ T := le_trans (le_max_left _ _) hT
+  have hT1 : 1 < T := lt_of_lt_of_le (by norm_num) (le_trans (le_max_right _ _) hT)
+  have hly : 0 < Real.log (ymol θ T) := DL.ly_pos hθ hT1
+  have hCly : 0 ≤ C / Real.log (ymol θ T) ^ 2 :=
+    (abs_nonneg _).trans (h T hT0 0 0 0 (by norm_num) (by norm_num) (by norm_num))
+  rw [Dsum_eq_Smono hθ hT1, ← sum_integral_dF i j hij]
+  have hS := h T hT0
+  generalize Real.log (ymol θ T) = ly at hly hCly hS ⊢
+  have e : ly ^ (i + j) * ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * Smono θ T r₁ r₂ (i - r₂ + (j - r₁))
+      - (∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * ∫ u in (0 : ℝ)..1, dF r₁ u * dF r₂ u * u ^ (i - r₂ + (j - r₁))) * ly ^ (i + j) / ly
+      = ly ^ (i + j) * ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * (Smono θ T r₁ r₂ (i - r₂ + (j - r₁))
+            - 1 / ly * ∫ u in (0 : ℝ)..1, dF r₁ u * dF r₂ u * u ^ (i - r₂ + (j - r₁))) := by
+    have e1 : ∀ c S I : ℝ, c * (S - 1 / ly * I) = c * S - c * I / ly := by
+      intro c S I
+      ring
+    simp only [e1, Finset.sum_sub_distrib, ← Finset.sum_div]
+    ring
+  rw [e, abs_mul, abs_of_nonneg (pow_nonneg hly.le _)]
+  have hsum : |∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * (Smono θ T r₁ r₂ (i - r₂ + (j - r₁))
+            - 1 / ly * ∫ u in (0 : ℝ)..1, dF r₁ u * dF r₂ u * u ^ (i - r₂ + (j - r₁)))|
+      ≤ ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        (i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (C / ly ^ 2) := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun r₂ hr₂ => ?_)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun r₁ hr₁ => ?_)
+    have h₂ : r₂ ≤ i := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr₂)
+    have h₁ : r₁ ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr₁)
+    rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, mul_one, abs_mul, Nat.abs_cast,
+      Nat.abs_cast]
+    exact mul_le_mul_of_nonneg_left
+      (hS r₁ r₂ (i - r₂ + (j - r₁)) (by omega) (by omega) (by omega)) (by positivity)
+  have hcount : ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        (i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (C / ly ^ 2) ≤ 8 * (C / ly ^ 2) := by
+    have e2 : ∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        (i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (C / ly ^ 2)
+        = (2 : ℝ) ^ (i + j) * (C / ly ^ 2) := by
+      have s1 : ∑ r₂ ∈ Finset.range (i + 1), (i.choose r₂ : ℝ) = 2 ^ i := by
+        exact_mod_cast Nat.sum_range_choose i
+      have s2 : ∑ r₁ ∈ Finset.range (j + 1), (j.choose r₁ : ℝ) = 2 ^ j := by
+        exact_mod_cast Nat.sum_range_choose j
+      simp only [← Finset.sum_mul, ← Finset.mul_sum]
+      rw [s1, s2, pow_add]
+    rw [e2]
+    refine mul_le_mul_of_nonneg_right ?_ hCly
+    calc (2 : ℝ) ^ (i + j) ≤ 2 ^ 3 := pow_le_pow_right₀ (by norm_num) hij
+      _ = 8 := by norm_num
+  calc ly ^ (i + j) * |∑ r₂ ∈ Finset.range (i + 1), ∑ r₁ ∈ Finset.range (j + 1),
+        ((i.choose r₂ : ℝ) * (j.choose r₁ : ℝ) * (-1) ^ (i - r₂ + (j - r₁)))
+          * (Smono θ T r₁ r₂ (i - r₂ + (j - r₁))
+            - 1 / ly * ∫ u in (0 : ℝ)..1, dF r₁ u * dF r₂ u * u ^ (i - r₂ + (j - r₁)))|
+      ≤ ly ^ (i + j) * (8 * (C / ly ^ 2)) :=
+        mul_le_mul_of_nonneg_left (hsum.trans hcount) (pow_nonneg hly.le _)
+    _ = 8 * C * ly ^ (i + j) / ly ^ 2 := by ring
+theorem BrSum_eq (θ T l : ℝ) :
+    BrSum θ T l
+      = (l ^ 3 / 3 + stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2) * Dsum θ T 0 0
+        - (l ^ 2 / 2 + stj 0 * l - 2 * stj 1) * (Dsum θ T 1 0 + Dsum θ T 0 1)
+        + (l + 2 * stj 0) * Dsum θ T 1 1
+        + (Dsum θ T 3 0 + Dsum θ T 0 3) / 6 - (Dsum θ T 2 1 + Dsum θ T 1 2) / 2 := by
+  unfold BrSum Dsum
+  simp only [Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun k₁ _ => Finset.sum_congr rfl fun k₂ _ => ?_
+  rw [Br_expand]
   ring
-
-theorem msq_entry (h : RawOK) (nm : NormE) (hnm : nm ∈ D.cert.norms) (hk : nm.kind = 2) :
-    PP.msq (kd nm.code) = (nm.pn : ℝ) / nm.qn := by
-  obtain ⟨hs, h1⟩ := chkN_sound _ _ _ _ _ chk_N' nm hnm
-  unfold chkN1 at h1
-  rw [(beq_iff _ _).mpr hk, cond_true] at h1
-  simp only [Bool.and_eq_true, beq_iff, ieq_iff] at h1
-  obtain ⟨h23, hB, hE⟩ := h1
-  have hK : PP.keyKern (kd nm.code) =
-      (1 / ((2 : ℝ) ^ EF) ^ (fsOf nm.code).length) • tsem (srtT (expK (fsOf nm.code))) := by
-    rw [keyKern_noq _ h23, tsem_srtT, tsem_expK_code, smul_smul, one_div,
-      inv_mul_cancel₀ (by positivity), one_smul]
-  have hnD : (0 : ℝ) < nDen := by exact_mod_cast chk_pos'.2.2.2.2.1
-  have hV : ∀ x ∈ nTab, ((eI x.2.2 : ℤ) : ℝ) = (nDen : ℝ) * pairing (wkern x.1) (wkern x.2.1) := by
-    intro x hx
-    rw [← h.norm x hx, ev_eq]
+namespace DL
+theorem prod_bound {S ly A δ c₁ c₂ : ℝ} {p q : ℕ} (hly : 1 ≤ ly) (hS : ly ≤ S) (hpq : p + q ≤ 3)
+    (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (hA : |A| ≤ c₁ * S ^ p) (hδ : |δ| ≤ c₂ * ly ^ q / ly ^ 2) :
+    |A * δ| ≤ c₁ * c₂ * (S ^ 3 / ly ^ 2) := by
+  have hS1 : 1 ≤ S := hly.trans hS
+  have hly0 : 0 < ly := by linarith
+  have hS0 : 0 ≤ S := by linarith
+  have h1 : ly ^ q ≤ S ^ q := pow_le_pow_left₀ hly0.le hS q
+  have h2 : S ^ p * S ^ q ≤ S ^ 3 := by
+    rw [← pow_add]
+    exact pow_le_pow_right₀ hS1 hpq
+  have h3 : S ^ p * ly ^ q ≤ S ^ 3 := (mul_le_mul_of_nonneg_left h1 (pow_nonneg hS0 p)).trans h2
+  have hly2 : 0 < ly ^ 2 := by positivity
+  rw [abs_mul]
+  calc |A| * |δ| ≤ (c₁ * S ^ p) * (c₂ * ly ^ q / ly ^ 2) :=
+        mul_le_mul hA hδ (abs_nonneg _) (mul_nonneg hc₁ (pow_nonneg hS0 p))
+    _ = c₁ * c₂ * (S ^ p * ly ^ q / ly ^ 2) := by ring
+    _ ≤ c₁ * c₂ * (S ^ 3 / ly ^ 2) :=
+        mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h3 hly2.le) (mul_nonneg hc₁ hc₂)
+theorem abs_lin_le {l S : ℝ} (hl : |l| ≤ S) (hS : 1 ≤ S) (c d : ℝ) :
+    |c * l + d| ≤ (|c| + |d|) * S ^ 1 := by
+  rw [pow_one]
+  calc |c * l + d| ≤ |c * l| + |d| := abs_add_le _ _
+    _ = |c| * |l| + |d| := by rw [abs_mul]
+    _ ≤ |c| * S + |d| * S :=
+        add_le_add (mul_le_mul_of_nonneg_left hl (abs_nonneg _))
+          (le_mul_of_one_le_right (abs_nonneg _) hS)
+    _ = (|c| + |d|) * S := by ring
+theorem abs_quad_le {l S : ℝ} (hl : |l| ≤ S) (hS : 1 ≤ S) (b c d : ℝ) :
+    |b * l ^ 2 + c * l + d| ≤ (|b| + |c| + |d|) * S ^ 2 := by
+  have h2 : |l| ^ 2 ≤ S ^ 2 := pow_le_pow_left₀ (abs_nonneg l) hl 2
+  have hS2 : S ≤ S ^ 2 := by nlinarith
+  calc |b * l ^ 2 + c * l + d| ≤ |b * l ^ 2| + |c * l| + |d| := abs_add_three _ _ _
+    _ = |b| * |l| ^ 2 + |c| * |l| + |d| := by rw [abs_mul, abs_mul, abs_pow]
+    _ ≤ |b| * S ^ 2 + |c| * S ^ 2 + |d| * S ^ 2 :=
+        add_le_add (add_le_add (mul_le_mul_of_nonneg_left h2 (abs_nonneg _))
+          (mul_le_mul_of_nonneg_left (hl.trans hS2) (abs_nonneg _)))
+          (le_mul_of_one_le_right (abs_nonneg _) (hS.trans hS2))
+    _ = (|b| + |c| + |d|) * S ^ 2 := by ring
+theorem abs_cub_le {l S : ℝ} (hl : |l| ≤ S) (hS : 1 ≤ S) (a b c d : ℝ) :
+    |a * l ^ 3 + b * l ^ 2 + c * l + d| ≤ (|a| + |b| + |c| + |d|) * S ^ 3 := by
+  have h3 : |l| ^ 3 ≤ S ^ 3 := pow_le_pow_left₀ (abs_nonneg l) hl 3
+  have h2 : |l| ^ 2 ≤ S ^ 2 := pow_le_pow_left₀ (abs_nonneg l) hl 2
+  have hS2 : S ≤ S ^ 2 := by nlinarith
+  have hS3 : S ^ 2 ≤ S ^ 3 := pow_le_pow_right₀ hS (by norm_num)
+  calc |a * l ^ 3 + b * l ^ 2 + c * l + d| ≤ |a * l ^ 3 + b * l ^ 2 + c * l| + |d| :=
+        abs_add_le _ _
+    _ ≤ |a * l ^ 3| + |b * l ^ 2| + |c * l| + |d| := add_le_add (abs_add_three _ _ _) le_rfl
+    _ = |a| * |l| ^ 3 + |b| * |l| ^ 2 + |c| * |l| + |d| := by
+        rw [abs_mul, abs_mul, abs_mul, abs_pow, abs_pow]
+    _ ≤ |a| * S ^ 3 + |b| * S ^ 3 + |c| * S ^ 3 + |d| * S ^ 3 :=
+        add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left h3 (abs_nonneg _))
+          (mul_le_mul_of_nonneg_left (h2.trans hS3) (abs_nonneg _)))
+          (mul_le_mul_of_nonneg_left ((hl.trans hS2).trans hS3) (abs_nonneg _)))
+          (le_mul_of_one_le_right (abs_nonneg _) ((hS.trans hS2).trans hS3))
+    _ = (|a| + |b| + |c| + |d|) * S ^ 3 := by ring
+theorem abs_sum11_le {t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 E c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 : ℝ}
+    (h1 : |t1| ≤ c1 * E) (h2 : |t2| ≤ c2 * E) (h3 : |t3| ≤ c3 * E) (h4 : |t4| ≤ c4 * E)
+    (h5 : |t5| ≤ c5 * E) (h6 : |t6| ≤ c6 * E) (h7 : |t7| ≤ c7 * E) (h8 : |t8| ≤ c8 * E)
+    (h9 : |t9| ≤ c9 * E) (h10 : |t10| ≤ c10 * E) (h11 : |t11| ≤ c11 * E) :
+    |t1 - t2 - t3 + t4 + t5 + t6 - t7 - t8 + t9 + t10 + t11|
+      ≤ (c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8 + c9 + c10 + c11) * E := by
+  have q1 := abs_le.mp h1
+  have q2 := abs_le.mp h2
+  have q3 := abs_le.mp h3
+  have q4 := abs_le.mp h4
+  have q5 := abs_le.mp h5
+  have q6 := abs_le.mp h6
+  have q7 := abs_le.mp h7
+  have q8 := abs_le.mp h8
+  have q9 := abs_le.mp h9
+  have q10 := abs_le.mp h10
+  have q11 := abs_le.mp h11
+  rw [abs_le]
+  constructor <;> linarith [q1.1, q1.2, q2.1, q2.2, q3.1, q3.2, q4.1, q4.2, q5.1, q5.2, q6.1, q6.2,
+    q7.1, q7.2, q8.1, q8.2, q9.1, q9.2, q10.1, q10.2, q11.1, q11.2]
+theorem kap_00 : kap 0 0 = 13 / 12 := by simp [kap]
+theorem kap_10 : kap 1 0 = -1 / 2 := by simp [kap]
+theorem kap_01 : kap 0 1 = -1 / 2 := by simp [kap]
+theorem kap_11 : kap 1 1 = 17 / 40 := by simp [kap]
+theorem kap_30 : kap 3 0 = 0 := by simp [kap]
+theorem kap_03 : kap 0 3 = 0 := by simp [kap]
+theorem kap_21 : kap 2 1 = 0 := by simp [kap]
+theorem kap_12 : kap 1 2 = 0 := by simp [kap]
+end DL
+theorem BrSum_asymp {C₀ : ℝ} (hM : MobiusHyp C₀) {θ : ℝ} (hθ : 0 < θ) : ∃ C T₀ : ℝ,
+    ∀ T : ℝ, T₀ ≤ T → ∀ l : ℝ,
+      |BrSum θ T l - (l ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T)) + l ^ 2 / 2
+          + l * Real.log (ymol θ T) * (17 / 40))|
+        ≤ C * (1 + |l| + Real.log (ymol θ T)) ^ 3 / Real.log (ymol θ T) ^ 2 := by
+  obtain ⟨C, T₀, h⟩ := Dsum_asymp hM hθ
+  refine ⟨(|(1 / 3 : ℝ)| + |stj 0| + |-(2 * stj 1)| + |2 * stj 2|) * |C|
+      + (|(1 / 2 : ℝ)| + |stj 0| + |-(2 * stj 1)|) * |C|
+      + (|(1 / 2 : ℝ)| + |stj 0| + |-(2 * stj 1)|) * |C|
+      + (|(1 : ℝ)| + |2 * stj 0|) * |C|
+      + 1 / 6 * |C| + 1 / 6 * |C| + 1 / 2 * |C| + 1 / 2 * |C|
+      + (|stj 0| + |-(2 * stj 1)| + |2 * stj 2|) * (13 / 12)
+      + (|stj 0| + |-(2 * stj 1)|) * 1
+      + |2 * stj 0 * (17 / 40)| * 1, max T₀ (Real.exp (1 / θ)), fun T hT l => ?_⟩
+  have hT0 : T₀ ≤ T := le_trans (le_max_left _ _) hT
+  have hTe : Real.exp (1 / θ) ≤ T := le_trans (le_max_right _ _) hT
+  have hTpos : 0 < T := lt_of_lt_of_le (Real.exp_pos _) hTe
+  have hly1 : 1 ≤ Real.log (ymol θ T) := by
+    rw [BHB.MT.log_ymol hTpos θ]
+    have h1 : 1 / θ ≤ Real.log T := (Real.le_log_iff_exp_le hTpos).mpr hTe
+    calc (1 : ℝ) = θ * (1 / θ) := by field_simp
+      _ ≤ θ * Real.log T := mul_le_mul_of_nonneg_left h1 hθ.le
+  have hD := h T hT0
+  rw [BrSum_eq]
+  generalize Real.log (ymol θ T) = ly at hly1 hD ⊢
+  have hly0 : 0 < ly := by linarith
+  have hlyne : ly ≠ 0 := hly0.ne'
+  have hlS : |l| ≤ 1 + |l| + ly := by linarith
+  have hlyS : ly ≤ 1 + |l| + ly := by
+    have := abs_nonneg l
+    linarith
+  have hS1 : 1 ≤ 1 + |l| + ly := hly1.trans hlyS
+  generalize 1 + |l| + ly = S at hlS hlyS hS1 ⊢
+  have hCabs : ∀ i j : ℕ, i + j ≤ 3 →
+      |Dsum θ T i j - kap i j * ly ^ (i + j) / ly| ≤ |C| * ly ^ (i + j) / ly ^ 2 := by
+    intro i j hij
+    refine (hD i j hij).trans ?_
+    have h1 : 0 ≤ ly ^ (i + j) / ly ^ 2 := by positivity
+    rw [mul_div_assoc, mul_div_assoc]
+    exact mul_le_mul_of_nonneg_right (le_abs_self C) h1
+  have d00 := hCabs 0 0 (by norm_num)
+  have d10 := hCabs 1 0 (by norm_num)
+  have d01 := hCabs 0 1 (by norm_num)
+  have d11 := hCabs 1 1 (by norm_num)
+  have d30 := hCabs 3 0 (by norm_num)
+  have d03 := hCabs 0 3 (by norm_num)
+  have d21 := hCabs 2 1 (by norm_num)
+  have d12 := hCabs 1 2 (by norm_num)
+  rw [DL.kap_00] at d00
+  rw [DL.kap_10] at d10
+  rw [DL.kap_01] at d01
+  rw [DL.kap_11] at d11
+  rw [DL.kap_30] at d30
+  rw [DL.kap_03] at d03
+  rw [DL.kap_21] at d21
+  rw [DL.kap_12] at d12
+  have hC0 : 0 ≤ |C| := abs_nonneg C
+  have a3 : |l ^ 3 / 3 + stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2|
+      ≤ (|(1 / 3 : ℝ)| + |stj 0| + |-(2 * stj 1)| + |2 * stj 2|) * S ^ 3 := by
+    have e : l ^ 3 / 3 + stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2
+        = 1 / 3 * l ^ 3 + stj 0 * l ^ 2 + -(2 * stj 1) * l + 2 * stj 2 := by ring
+    rw [e]
+    exact DL.abs_cub_le hlS hS1 _ _ _ _
+  have a2 : |l ^ 2 / 2 + stj 0 * l - 2 * stj 1|
+      ≤ (|(1 / 2 : ℝ)| + |stj 0| + |-(2 * stj 1)|) * S ^ 2 := by
+    have e : l ^ 2 / 2 + stj 0 * l - 2 * stj 1 = 1 / 2 * l ^ 2 + stj 0 * l + -(2 * stj 1) := by
+      ring
+    rw [e]
+    exact DL.abs_quad_le hlS hS1 _ _ _
+  have a1 : |l + 2 * stj 0| ≤ (|(1 : ℝ)| + |2 * stj 0|) * S ^ 1 := by
+    have e : l + 2 * stj 0 = 1 * l + 2 * stj 0 := by ring
+    rw [e]
+    exact DL.abs_lin_le hlS hS1 _ _
+  have r2 : |stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2|
+      ≤ (|stj 0| + |-(2 * stj 1)| + |2 * stj 2|) * S ^ 2 := by
+    have e : stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2
+        = stj 0 * l ^ 2 + -(2 * stj 1) * l + 2 * stj 2 := by ring
+    rw [e]
+    exact DL.abs_quad_le hlS hS1 _ _ _
+  have r1 : |stj 0 * l - 2 * stj 1| ≤ (|stj 0| + |-(2 * stj 1)|) * S ^ 1 := by
+    have e : stj 0 * l - 2 * stj 1 = stj 0 * l + -(2 * stj 1) := by ring
+    rw [e]
+    exact DL.abs_lin_le hlS hS1 _ _
+  have r0 : |2 * stj 0 * (17 / 40)| ≤ |2 * stj 0 * (17 / 40)| * S ^ 0 := by
+    rw [pow_zero, mul_one]
+  have c6 : |(1 / 6 : ℝ)| ≤ 1 / 6 * S ^ 0 := by
+    rw [pow_zero, mul_one, abs_of_nonneg (by norm_num)]
+  have c2 : |(1 / 2 : ℝ)| ≤ 1 / 2 * S ^ 0 := by
+    rw [pow_zero, mul_one, abs_of_nonneg (by norm_num)]
+  have e1 : |13 / 12 * ly ^ 1 / ly ^ 2| ≤ 13 / 12 * ly ^ 1 / ly ^ 2 :=
+    le_of_eq (abs_of_nonneg (by positivity))
+  have e2 : |1 * ly ^ 2 / ly ^ 2| ≤ 1 * ly ^ 2 / ly ^ 2 :=
+    le_of_eq (abs_of_nonneg (by positivity))
+  have e3 : |1 * ly ^ 3 / ly ^ 2| ≤ 1 * ly ^ 3 / ly ^ 2 :=
+    le_of_eq (abs_of_nonneg (by positivity))
+  have b1 := DL.prod_bound hly1 hlyS (by norm_num) (by positivity) hC0 a3 d00
+  have b2 := DL.prod_bound hly1 hlyS (by norm_num) (by positivity) hC0 a2 d10
+  have b3 := DL.prod_bound hly1 hlyS (by norm_num) (by positivity) hC0 a2 d01
+  have b4 := DL.prod_bound hly1 hlyS (by norm_num) (by positivity) hC0 a1 d11
+  have b5 := DL.prod_bound hly1 hlyS (by norm_num) (by norm_num) hC0 c6 d30
+  have b6 := DL.prod_bound hly1 hlyS (by norm_num) (by norm_num) hC0 c6 d03
+  have b7 := DL.prod_bound hly1 hlyS (by norm_num) (by norm_num) hC0 c2 d21
+  have b8 := DL.prod_bound hly1 hlyS (by norm_num) (by norm_num) hC0 c2 d12
+  have b9 := DL.prod_bound hly1 hlyS (by norm_num) (by positivity) (by norm_num) r2 e1
+  have b10 := DL.prod_bound hly1 hlyS (by norm_num) (by positivity) (by norm_num) r1 e2
+  have b11 := DL.prod_bound hly1 hlyS (by norm_num) (by positivity) (by norm_num) r0 e3
+  have hid : (l ^ 3 / 3 + stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2) * Dsum θ T 0 0
+        - (l ^ 2 / 2 + stj 0 * l - 2 * stj 1) * (Dsum θ T 1 0 + Dsum θ T 0 1)
+        + (l + 2 * stj 0) * Dsum θ T 1 1
+        + (Dsum θ T 3 0 + Dsum θ T 0 3) / 6 - (Dsum θ T 2 1 + Dsum θ T 1 2) / 2
+        - (l ^ 3 * (13 / 12) / (3 * ly) + l ^ 2 / 2 + l * ly * (17 / 40))
+      = (l ^ 3 / 3 + stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2)
+            * (Dsum θ T 0 0 - 13 / 12 * ly ^ (0 + 0) / ly)
+        - (l ^ 2 / 2 + stj 0 * l - 2 * stj 1) * (Dsum θ T 1 0 - -1 / 2 * ly ^ (1 + 0) / ly)
+        - (l ^ 2 / 2 + stj 0 * l - 2 * stj 1) * (Dsum θ T 0 1 - -1 / 2 * ly ^ (0 + 1) / ly)
+        + (l + 2 * stj 0) * (Dsum θ T 1 1 - 17 / 40 * ly ^ (1 + 1) / ly)
+        + 1 / 6 * (Dsum θ T 3 0 - 0 * ly ^ (3 + 0) / ly)
+        + 1 / 6 * (Dsum θ T 0 3 - 0 * ly ^ (0 + 3) / ly)
+        - 1 / 2 * (Dsum θ T 2 1 - 0 * ly ^ (2 + 1) / ly)
+        - 1 / 2 * (Dsum θ T 1 2 - 0 * ly ^ (1 + 2) / ly)
+        + (stj 0 * l ^ 2 - 2 * stj 1 * l + 2 * stj 2) * (13 / 12 * ly ^ 1 / ly ^ 2)
+        + (stj 0 * l - 2 * stj 1) * (1 * ly ^ 2 / ly ^ 2)
+        + 2 * stj 0 * (17 / 40) * (1 * ly ^ 3 / ly ^ 2) := by
     field_simp
-  have hS := nOutS_sound nTab 0 (by rw [chk_lens'.2.2.2.2.2.2.2.1])
-    (fun A C => (nDen : ℝ) * pairing (wkern A) (wkern C)) hV _ _ hs hB
-  rw [lsum2_mul] at hS
-  show pairing (PP.keyKern (kd nm.code)) (PP.keyKern (kd nm.code)) = _
-  rw [hK, pairing_smul_left, pairing_smul_right, pairing_tsem]
-  have hE' : (nOutS nTab (srtT (expK (fsOf nm.code))) (srtT (expK (fsOf nm.code))) hs : ℤ) * (nm.qn : ℤ) =
-      nm.pn * ((2 ^ (2 * (EF * (fsOf nm.code).length)) * nDen : ℕ) : ℤ) := hE
-  have hE'' := congrArg (fun x : ℤ => (x : ℝ)) hE'
-  simp only [Int.cast_mul, Int.cast_natCast] at hE''
-  rw [hS] at hE''
-  have hq : (0 : ℝ) < nm.qn := by exact_mod_cast chk_pos'.2.2.2.2.2.1 nm hnm
-  push_cast at hE''
-  rw [show (2 : ℝ) ^ (2 * (EF * (fsOf nm.code).length)) = 2 ^ (EF * (fsOf nm.code).length * 2) by
-    ring_nf] at hE''
-  set T := (List.map (fun s => (List.map (fun t => (s.1 : ℝ) * t.1 * pairing (wkern s.2) (wkern t.2))
-    (srtT (expK (fsOf nm.code)))).sum) (srtT (expK (fsOf nm.code)))).sum with hT
-  have hfin : T * nm.qn = nm.pn * 2 ^ (EF * (fsOf nm.code).length * 2) := by
-    apply mul_left_cancel₀ hnD.ne'
-    linear_combination hE''
-  field_simp
-  rw [← pow_mul, ← pow_mul]
-  linear_combination hfin
-
-theorem integral_pow_succ01 (k : ℕ) : ∫ x in (0 : ℝ)..1, x ^ (k + 1) = 1 / ((k : ℝ) + 2) := by
-  rw [integral_pow]; push_cast; ring
-
-theorem Dgram_X (i l : ℕ) : Dgram (Polynomial.X ^ (i + 1)) (Polynomial.X ^ (l + 1)) (1 / 2) =
-    (1 / 2 + 1 / 2 * (1 / ((i : ℝ) + 2))) * (1 / 2 + 1 / 2 * (1 / ((l : ℝ) + 2))) +
-      (1 + 2 * (((i : ℝ) + 1) * ((l : ℝ) + 1) / ((i : ℝ) + (l : ℝ) + 1))) / 12 := by
-  unfold Dgram mP
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, one_pow, Polynomial.derivative_X_pow, Polynomial.eval_mul,
-    Polynomial.eval_C, Nat.add_sub_cancel]
-  have h2 : ∫ x in (0 : ℝ)..1, ((i + 1 : ℕ) : ℝ) * x ^ i * (((l + 1 : ℕ) : ℝ) * x ^ l) =
-      ((i : ℝ) + 1) * ((l : ℝ) + 1) / ((i : ℝ) + l + 1) := by
-    have : (fun x : ℝ => ((i + 1 : ℕ) : ℝ) * x ^ i * (((l + 1 : ℕ) : ℝ) * x ^ l)) =
-        fun x => (((i : ℝ) + 1) * ((l : ℝ) + 1)) * x ^ (i + l) := by
-      funext x; push_cast; ring
-    rw [this, intervalIntegral.integral_const_mul, integral_pow]
-    push_cast; ring
-  rw [integral_pow_succ01 i, integral_pow_succ01 l, h2]
+    ring
+  rw [hid]
+  refine (DL.abs_sum11_le b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11).trans (le_of_eq ?_)
   ring
-
-theorem chk_DD : D.cert.DDN = [[27300, 25200, 24150, 23520], [25200, 25200, 25200, 25200],
-    [24150, 25200, 26005, 26600], [23520, 25200, 26600, 27696]] ∧ D.cert.QDD = 33600 := by
-  decide +kernel
-
-theorem dmat_entry (i l : Fin 4) :
-    Dgram (Polynomial.X ^ ((i : ℕ) + 1)) (Polynomial.X ^ ((l : ℕ) + 1)) (1 / 2) =
-      ((lget 0 (lget [] D.cert.DDN i) l : ℤ) : ℝ) / D.cert.QDD := by
-  rw [Dgram_X, chk_DD.1, chk_DD.2]
-  fin_cases i <;> fin_cases l <;> simp [lget] <;> norm_num
-
-end Distinct67.WPF.MT
+end BHB.M2
 end
-end Src_Distinct67_WPF_MomTMain
-
-section Src_Distinct67_WPF_MomTransform
-
-namespace Distinct67.WPF.Raw
-
-theorem taperR_eq (i : Fin 4) : (toProgramme B16.base16 D.cert).taperR i = tap i := by
-  show (Polynomial.X ^ ((i : ℕ) + 1) : Polynomial ℚ).map (algebraMap ℚ ℝ) = Polynomial.X ^ ((i : ℕ) + 1)
-  rw [Polynomial.map_pow, Polynomial.map_X]
-
-theorem get_eq_getD (a : Fin D.cert.coords.length) :
-    D.cert.coords.get a = D.cert.coords.getD a ⟨0, 1, 0, []⟩ := by
-  rw [List.getD_eq_getElem _ _ a.2]; rfl
-
-theorem momentHyp_of_raw (h : RawOK) : MomentHyp B16.base16 D.cert where
-  oval a b hab := by
-    have hb : (b : ℕ) < 36 := MT.coords_len ▸ b.2
-    show pairing (MT.PP.keyKern (kd (D.cert.coords.get a).code)) (MT.PP.keyKern (kd (D.cert.coords.get b).code)) = _
-    rw [get_eq_getD a, get_eq_getD b, MT.lget_eq_getD]
-    have := MT.oval_entry h a b hab hb
-    rw [MT.eI_eq] at this
-    push_cast at this
-    exact this
-  lmat i a := by
-    have ha : (a : ℕ) < 36 := MT.coords_len ▸ a.2
-    show Delta ((toProgramme B16.base16 D.cert).taperR i) (1 / 2) 1
-      (MT.PP.keyKern (kd (D.cert.coords.get a).code)) = _
-    rw [taperR_eq, get_eq_getD a, MT.lget_eq_getD, MT.lget_eq_getD]
-    exact MT.lmat_entry h i i.2 a ha
-  dmat i l := by
-    show Dgram ((toProgramme B16.base16 D.cert).taperR i) ((toProgramme B16.base16 D.cert).taperR l) (1 / 2) = _
-    rw [taperR_eq, taperR_eq]
-    exact MT.dmat_entry i l
-  msq nm hnm hk := MT.msq_entry h nm hnm hk
-
-end Distinct67.WPF.Raw
-end Src_Distinct67_WPF_MomTransform
-
-section Src_Distinct67_WPF_Moment16
-
-namespace Distinct67.WPF
-
-theorem moment16 : MomentHyp B16.base16 D.cert :=
-  Raw.momentHyp_of_raw (Raw.RawOK.of_slices Raw.jj_slice Raw.aj_slice Raw.aa_slice Raw.detJ_slice Raw.detA_slice
-    Raw.norm_ok)
-
-end Distinct67.WPF
-end Src_Distinct67_WPF_Moment16
-
-section Src_Distinct67_WPF_RunOK
-
-namespace Distinct67.WPF
-
-theorem cert_finalOK : finalOK D.cert = true := cert_finalOK'
-
-end Distinct67.WPF
-end Src_Distinct67_WPF_RunOK
-
-section Src_Distinct67_WPF_ProgCert
-
-namespace Distinct67.WPF
-
-set_option maxRecDepth 100000
-
-local instance : DecidableEq Int := Int.decEq
-local instance : DecidableEq (Fin 24) := instDecidableEqFin 24
-local instance : DecidableEq (Fin 4) := instDecidableEqFin 4
-
-theorem structOK16 : StructOK D.cert where
-  z0 := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> first | rfl | decide +kernel
-  mom := by decide +kernel
-  loc := by decide +kernel
-  codes := by decide +kernel
-  first := by decide +kernel
-  orow := by decide +kernel
-  win := by decide +kernel
-  lam := by decide +kernel
-  dims := by decide +kernel
-  even := by decide +kernel
-  lnb := by decide +kernel
-  locK := by decide +kernel
-  mu := by decide +kernel
-  bq := by decide +kernel
-  tot := by decide +kernel
-
-theorem distinct16_verified_of_check (bd : Base) (hc : check D.cert = true) (hf : finalOK D.cert = true)
-    (hm : MomentHyp bd D.cert) :
-    (toProgramme bd D.cert).Verified (85669 / 100000) :=
-  verified_of_check D.cert bd hc structOK16 hm hf
-
-end Distinct67.WPF
-end Src_Distinct67_WPF_ProgCert
-
-section Src_Distinct67_Certificate
-
-open MeasureTheory Filter Complex
-open scoped BigOperators Real ComplexOrder Matrix
-
+end Src_BHB_MainT2_DiagLead
+section Src_BHB_MainT2_Lead
+open MeasureTheory
+open scoped BigOperators Real
 noncomputable section
-
-namespace Distinct67
-
-def polyOfList (l : List ℚ) : Polynomial ℚ :=
-  ∑ i : Fin l.length, Polynomial.C (l.get i) * Polynomial.X ^ (i : ℕ)
-
-def expToMono {nL : ℕ} (e : Fin nL → ℕ) : Fin nL →₀ ℕ := Finsupp.equivFunOnFinite.symm e
-
-structure MomentEvaluator {nL : ℕ} (L : Fin nL → Letter) where
-  pair : (Fin nL → ℕ) → (Fin nL → ℕ) → ℚ
-  delta : List ℚ → (Fin nL → ℕ) → ℚ
-  gram : List ℚ → List ℚ → ℚ
-  pair_sound : ∀ A C, monoLen L (expToMono A) ≤ 1 → monoLen L (expToMono C) ≤ 1 →
-    (pair A C : ℝ) = pairing (monoWord L (expToMono A)).kern (monoWord L (expToMono C)).kern
-  delta_sound : ∀ P A, monoLen L (expToMono A) ≤ 1 →
-    (delta P A : ℝ) = Delta ((polyOfList P).map (algebraMap ℚ ℝ)) (1 / 2) 1 (monoWord L (expToMono A)).kern
-  gram_sound : ∀ P R, (gram P R : ℝ) =
-    Dgram ((polyOfList P).map (algebraMap ℚ ℝ)) ((polyOfList R).map (algebraMap ℚ ℝ)) (1 / 2)
-
-structure Checker where
-  Code : Type
-  check : Code → ℚ → Bool
-  toProgramme : Code → Programme
-  sound : ∀ c κ, check c κ = true → (toProgramme c).Verified κ
-
-def distinct16 : Programme := WPF.toProgramme WPF.B16.base16 WPF.D.cert
-
-theorem distinct16_wellFormed : distinct16.WellFormed :=
-  WPF.B16.base16_wellFormed
-
-theorem distinct16_verified : distinct16.Verified (85669 / 100000) :=
-  WPF.distinct16_verified_of_check WPF.B16.base16 WPF.cert_check WPF.cert_finalOK WPF.moment16
-
-end Distinct67
-end
-end Src_Distinct67_Certificate
-
-section Src_Distinct67_Main
-
-open Filter
-
-noncomputable section
-
-namespace Distinct67
-
-theorem bound (hRH : RiemannHypothesis) : DistinctBound (85669 / 100000) :=
-  verification_lemma (inputs_of_RH hRH) distinct16 distinct16_wellFormed distinct16_verified
-
-theorem record (hRH : RiemannHypothesis) :
-    ShortProbe.Dyadic (85669 / 100000) ∧ ShortProbe.Cumulative (85669 / 100000) :=
-  record_of_bound hRH (bound hRH)
-
-end Distinct67
-end
-end Src_Distinct67_Main
-
-section Src_SimpleTrack
-
-namespace ThirdMoment
-
-theorem two_Ndist_le (T₁ T₂ : ℝ) :
-    2 * (Zeta23.Ndist T₁ T₂ : ℝ) ≤ (Zeta23.Ncount T₁ T₂ : ℝ) + (Zeta23.Nsimple T₁ T₂ : ℝ) := by
-  rw [Ndist_eq, Ncount_eq, Nsimple_eq]
-  have h : ∀ ρ ∈ zerosFinset T₁ T₂,
-      (2 : ℝ) ≤ (Zeta23.zeroMult ρ : ℝ) + (if Zeta23.zeroMult ρ = 1 then 1 else 0) := by
-    intro ρ hρ
-    have h1 := one_le_mult_of_mem hρ
-    split_ifs with h
-    · rw [h]
-      norm_num
-    · have h2 : 2 ≤ Zeta23.zeroMult ρ := by omega
-      have h2' : (2 : ℝ) ≤ Zeta23.zeroMult ρ := by exact_mod_cast h2
+namespace BHB.M2
+open BHB.MT
+namespace LD
+theorem integrable_term (w : Weight) (θ : ℝ) {T : ℝ} (hT : 0 < T) (k₁ k₂ : ℕ) :
+    Integrable (fun t : ℝ =>
+      bcoef θ T k₁ * bcoef θ T k₂ * ((Nat.gcd k₁ k₂ : ℝ) / ((k₁ : ℝ) * k₂))
+        * (H0 w T t * Br (Real.log (|t| / (2 * π))) (Real.log (qOf k₁ k₂))
+          (Real.log (aOf k₁ k₂)))) :=
+  (integrable_H0_Br w hT _ _).const_mul _
+theorem H0_mul_BrSum (w : Weight) (θ T t : ℝ) :
+    H0 w T t * BrSum θ T (Real.log (|t| / (2 * π)))
+      = ∑ k₁ ∈ Krange θ T, ∑ k₂ ∈ Krange θ T,
+        bcoef θ T k₁ * bcoef θ T k₂ * ((Nat.gcd k₁ k₂ : ℝ) / ((k₁ : ℝ) * k₂))
+          * (H0 w T t * Br (Real.log (|t| / (2 * π))) (Real.log (qOf k₁ k₂))
+            (Real.log (aOf k₁ k₂))) := by
+  unfold BrSum
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k₁ _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k₂ _ => ?_
+  ring
+end LD
+theorem M2pred_eq_integral (w : Weight) (θ : ℝ) {T : ℝ} (hT : 0 < T) :
+    M2pred w θ T = ∫ t : ℝ, H0 w T t * BrSum θ T (Real.log (|t| / (2 * π))) := by
+  simp only [LD.H0_mul_BrSum]
+  rw [integral_finsetSum _ fun k₁ _ =>
+    integrable_finsetSum _ fun k₂ _ => LD.integrable_term w θ hT k₁ k₂]
+  unfold M2pred Jint
+  refine Finset.sum_congr rfl fun k₁ _ => ?_
+  rw [integral_finsetSum _ fun k₂ _ => LD.integrable_term w θ hT k₁ k₂]
+  refine Finset.sum_congr rfl fun k₂ _ => ?_
+  rw [integral_const_mul]
+theorem integrable_H0_BrSum (w : Weight) (θ : ℝ) {T : ℝ} (hT : 0 < T) :
+    Integrable (fun t : ℝ => H0 w T t * BrSum θ T (Real.log (|t| / (2 * π)))) := by
+  simp only [LD.H0_mul_BrSum]
+  exact integrable_finsetSum _ fun k₁ _ =>
+    integrable_finsetSum _ fun k₂ _ => LD.integrable_term w θ hT k₁ k₂
+theorem integral_main_le (w : Weight) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) : ∃ C T₀ : ℝ,
+    ∀ T : ℝ, T₀ ≤ T →
+      |(∫ t : ℝ, H0 w T t * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+            + Real.log (|t| / (2 * π)) ^ 2 / 2
+            + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40)))
+          - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)|
+        ≤ C * T * Real.log T ^ 2 := by
+  obtain ⟨C, T₁, h⟩ := H0_moment w
+  refine ⟨|C| * (13 / (36 * θ) + 1 / 2 + 17 * θ / 40), max T₁ 3, fun T hT => ?_⟩
+  have hT1 : T₁ ≤ T := le_trans (le_max_left _ _) hT
+  have hT3 : (3 : ℝ) ≤ T := le_trans (le_max_right _ _) hT
+  have hT0 : 0 < T := by linarith
+  have hL : 1 ≤ Real.log T := one_le_log hT3
+  have hL0 : 0 < Real.log T := lt_of_lt_of_le zero_lt_one hL
+  have hly : Real.log (ymol θ T) = θ * Real.log T := BHB.MT.log_ymol hT0 θ
+  rw [hly]
+  have m3 := h T hT1 3 (by norm_num)
+  have m2 := h T hT1 2 (by norm_num)
+  have m1 := h T hT1 1 (by norm_num)
+  have i3 := (integrable_H0_log w hT0 3).const_mul ((13 / 12) / (3 * (θ * Real.log T)))
+  have i2 := (integrable_H0_log w hT0 2).const_mul (1 / 2)
+  have i1 := (integrable_H0_log w hT0 1).const_mul (θ * Real.log T * (17 / 40))
+  have e : (∫ t : ℝ, H0 w T t * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * (θ * Real.log T))
+        + Real.log (|t| / (2 * π)) ^ 2 / 2
+        + Real.log (|t| / (2 * π)) * (θ * Real.log T) * (17 / 40)))
+      = (13 / 12) / (3 * (θ * Real.log T)) * (∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+        + 1 / 2 * (∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 2)
+        + θ * Real.log T * (17 / 40) * (∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 1) := by
+    have s2 : (∫ t : ℝ, (13 / 12) / (3 * (θ * Real.log T))
+            * (H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+          + 1 / 2 * (H0 w T t * Real.log (|t| / (2 * π)) ^ 2))
+        = (∫ t : ℝ, (13 / 12) / (3 * (θ * Real.log T))
+            * (H0 w T t * Real.log (|t| / (2 * π)) ^ 3))
+          + ∫ t : ℝ, 1 / 2 * (H0 w T t * Real.log (|t| / (2 * π)) ^ 2) := integral_add i3 i2
+    have s1 : (∫ t : ℝ, ((13 / 12) / (3 * (θ * Real.log T))
+            * (H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+          + 1 / 2 * (H0 w T t * Real.log (|t| / (2 * π)) ^ 2))
+          + θ * Real.log T * (17 / 40) * (H0 w T t * Real.log (|t| / (2 * π)) ^ 1))
+        = (∫ t : ℝ, (13 / 12) / (3 * (θ * Real.log T))
+            * (H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+          + 1 / 2 * (H0 w T t * Real.log (|t| / (2 * π)) ^ 2))
+          + ∫ t : ℝ, θ * Real.log T * (17 / 40) * (H0 w T t * Real.log (|t| / (2 * π)) ^ 1) :=
+      integral_add (i3.add i2) i1
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul, ← s2, ← s1]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+    show H0 w T t * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * (θ * Real.log T))
+        + Real.log (|t| / (2 * π)) ^ 2 / 2
+        + Real.log (|t| / (2 * π)) * (θ * Real.log T) * (17 / 40))
+      = (13 / 12) / (3 * (θ * Real.log T)) * (H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+        + 1 / 2 * (H0 w T t * Real.log (|t| / (2 * π)) ^ 2)
+        + θ * Real.log T * (17 / 40) * (H0 w T t * Real.log (|t| / (2 * π)) ^ 1)
+    ring
+  rw [e]
+  have hθ0 : θ ≠ 0 := hθ.ne'
+  have hLne : Real.log T ≠ 0 := hL0.ne'
+  have hπ : (2 * π : ℝ) ≠ 0 := by positivity
+  have key : (13 / 12) / (3 * (θ * Real.log T)) * (∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+        + 1 / 2 * (∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 2)
+        + θ * Real.log T * (17 / 40) * (∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 1)
+        - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)
+      = (13 / 12) / (3 * (θ * Real.log T))
+          * ((∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+            - w.kap1 / (2 * π) * T * Real.log T ^ (3 + 1))
+        + 1 / 2 * ((∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 2)
+            - w.kap1 / (2 * π) * T * Real.log T ^ (2 + 1))
+        + θ * Real.log T * (17 / 40) * ((∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 1)
+            - w.kap1 / (2 * π) * T * Real.log T ^ (1 + 1)) := by
+    unfold cM
+    field_simp
+    ring
+  rw [key]
+  have c3 : 0 ≤ (13 / 12) / (3 * (θ * Real.log T)) := by positivity
+  have c1 : 0 ≤ θ * Real.log T * (17 / 40) := by positivity
+  have hTL : 0 ≤ T * Real.log T ^ 2 := by positivity
+  have b3 : |(13 / 12) / (3 * (θ * Real.log T))
+        * ((∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+          - w.kap1 / (2 * π) * T * Real.log T ^ (3 + 1))|
+      ≤ |C| * (13 / (36 * θ)) * (T * Real.log T ^ 2) := by
+    rw [abs_mul, abs_of_nonneg c3]
+    calc (13 / 12) / (3 * (θ * Real.log T))
+          * |(∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 3)
+            - w.kap1 / (2 * π) * T * Real.log T ^ (3 + 1)|
+        ≤ (13 / 12) / (3 * (θ * Real.log T)) * (C * T * Real.log T ^ 3) :=
+          mul_le_mul_of_nonneg_left m3 c3
+      _ = C * (13 / (36 * θ) * (T * Real.log T ^ 2)) := by
+          field_simp
+          ring
+      _ ≤ |C| * (13 / (36 * θ) * (T * Real.log T ^ 2)) :=
+          mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
+      _ = |C| * (13 / (36 * θ)) * (T * Real.log T ^ 2) := by ring
+  have b2 : |1 / 2 * ((∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 2)
+          - w.kap1 / (2 * π) * T * Real.log T ^ (2 + 1))|
+      ≤ |C| * (1 / 2) * (T * Real.log T ^ 2) := by
+    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    calc 1 / 2 * |(∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 2)
+            - w.kap1 / (2 * π) * T * Real.log T ^ (2 + 1)|
+        ≤ 1 / 2 * (C * T * Real.log T ^ 2) := mul_le_mul_of_nonneg_left m2 (by norm_num)
+      _ = C * (1 / 2 * (T * Real.log T ^ 2)) := by ring
+      _ ≤ |C| * (1 / 2 * (T * Real.log T ^ 2)) :=
+          mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
+      _ = |C| * (1 / 2) * (T * Real.log T ^ 2) := by ring
+  have b1 : |θ * Real.log T * (17 / 40) * ((∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 1)
+          - w.kap1 / (2 * π) * T * Real.log T ^ (1 + 1))|
+      ≤ |C| * (17 * θ / 40) * (T * Real.log T ^ 2) := by
+    rw [abs_mul, abs_of_nonneg c1]
+    calc θ * Real.log T * (17 / 40) * |(∫ t : ℝ, H0 w T t * Real.log (|t| / (2 * π)) ^ 1)
+            - w.kap1 / (2 * π) * T * Real.log T ^ (1 + 1)|
+        ≤ θ * Real.log T * (17 / 40) * (C * T * Real.log T ^ 1) :=
+          mul_le_mul_of_nonneg_left m1 c1
+      _ = C * (17 * θ / 40 * (T * Real.log T ^ 2)) := by ring
+      _ ≤ |C| * (17 * θ / 40 * (T * Real.log T ^ 2)) :=
+          mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
+      _ = |C| * (17 * θ / 40) * (T * Real.log T ^ 2) := by ring
+  refine (abs_add_le _ _).trans ?_
+  refine (add_le_add (abs_add_le _ _) le_rfl).trans ?_
+  calc _ ≤ |C| * (13 / (36 * θ)) * (T * Real.log T ^ 2) + |C| * (1 / 2) * (T * Real.log T ^ 2)
+          + |C| * (17 * θ / 40) * (T * Real.log T ^ 2) := add_le_add (add_le_add b3 b2) b1
+    _ = |C| * (13 / (36 * θ) + 1 / 2 + 17 * θ / 40) * T * Real.log T ^ 2 := by ring
+theorem integral_err_le (w : Weight) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) : ∃ C T₀ : ℝ,
+    ∀ T : ℝ, T₀ ≤ T →
+      Integrable (fun t : ℝ => |H0 w T t|
+        * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+          / Real.log (ymol θ T) ^ 2)) ∧
+      ∫ t : ℝ, |H0 w T t| * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+          / Real.log (ymol θ T) ^ 2) ≤ C * T * Real.log T ^ 2 := by
+  obtain ⟨C, T₁, h⟩ := H0_abs_moment w
+  refine ⟨C / θ ^ 2, max T₁ 3, fun T hT => ?_⟩
+  have hT1 : T₁ ≤ T := le_trans (le_max_left _ _) hT
+  have hT3 : (3 : ℝ) ≤ T := le_trans (le_max_right _ _) hT
+  have hT0 : 0 < T := by linarith
+  have hL : 1 ≤ Real.log T := one_le_log hT3
+  have hL0 : 0 < Real.log T := lt_of_lt_of_le zero_lt_one hL
+  have hly : Real.log (ymol θ T) = θ * Real.log T := BHB.MT.log_ymol hT0 θ
+  obtain ⟨hint, hle⟩ := h T hT1
+  rw [hly]
+  have hly0 : 0 < θ * Real.log T := mul_pos hθ hL0
+  have hlyL : θ * Real.log T ≤ Real.log T := by
+    calc θ * Real.log T ≤ 1 * Real.log T := mul_le_mul_of_nonneg_right hθ1 hL0.le
+      _ = Real.log T := one_mul _
+  have hdom : ∀ t : ℝ, |H0 w T t| * ((1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3
+        / (θ * Real.log T) ^ 2)
+      ≤ 1 / (θ * Real.log T) ^ 2
+        * (|H0 w T t| * (1 + |Real.log (|t| / (2 * π))| + Real.log T) ^ 3) := by
+    intro t
+    have h1 : (1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3
+        ≤ (1 + |Real.log (|t| / (2 * π))| + Real.log T) ^ 3 := by
+      refine pow_le_pow_left₀ ?_ (by linarith) 3
+      have := abs_nonneg (Real.log (|t| / (2 * π)))
       linarith
-  have hsum := Finset.sum_le_sum h
-  rw [Finset.sum_add_distrib, Finset.sum_boole, Finset.sum_const, nsmul_eq_mul] at hsum
-  linarith
-
-theorem two_N0star_le (T₁ T₂ : ℝ) :
-    2 * (Zeta23.N0star T₁ T₂ : ℝ) ≤ (Zeta23.Ncount T₁ T₂ : ℝ) + (Zeta23.Nsimple T₁ T₂ : ℝ) := by
-  have hsub : Zeta23.N0star T₁ T₂ ≤ Zeta23.Ndist T₁ T₂ := by
-    unfold Zeta23.N0star Zeta23.Ndist
-    exact Set.ncard_le_ncard Set.inter_subset_left (Zeta23.zerosIn_finite T₁ T₂)
-  have hsub' : (Zeta23.N0star T₁ T₂ : ℝ) ≤ Zeta23.Ndist T₁ T₂ := by exact_mod_cast hsub
-  have h := two_Ndist_le T₁ T₂
-  linarith
-
-end ThirdMoment
-
-end Src_SimpleTrack
-
-noncomputable section
-
-theorem candidate_strict_improvement : currentRecordKappa < candidateKappa := by
-  norm_num [currentRecordKappa, candidateKappa]
-
-theorem candidate_critical_line_bound :
-    ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
-      (candidateKappa - ε) * (Zeta23.Ncount T (2 * T) : ℝ) ≤ Zeta23.Nsimple T (2 * T) := by
-  intro ε hε
-  obtain ⟨T₀, h⟩ := (Distinct67.record _root_.riemannHypothesis).1 (ε / 2) (by positivity)
-  refine ⟨T₀, fun T hT => ?_⟩
-  have hd := h T hT
-  have hs := ThirdMoment.two_N0star_le T (2 * T)
-  unfold candidateKappa
-  linarith
-
-theorem candidate_critical_line_bound_cumulative :
-    ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
-      (candidateKappa - ε) * (Zeta23.Ncount 0 T : ℝ) ≤ Zeta23.Nsimple 0 T := by
-  intro ε hε
-  obtain ⟨T₀, h⟩ := (Distinct67.record _root_.riemannHypothesis).2 (ε / 2) (by positivity)
-  refine ⟨T₀, fun T hT => ?_⟩
-  have hd := h T hT
-  have hs := ThirdMoment.two_N0star_le 0 T
-  unfold candidateKappa
-  linarith
-
+    calc |H0 w T t| * ((1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3
+          / (θ * Real.log T) ^ 2)
+        = 1 / (θ * Real.log T) ^ 2
+          * (|H0 w T t| * (1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3) := by ring
+      _ ≤ 1 / (θ * Real.log T) ^ 2
+          * (|H0 w T t| * (1 + |Real.log (|t| / (2 * π))| + Real.log T) ^ 3) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 (abs_nonneg _))
+            (by positivity)
+  have hnn : ∀ t : ℝ, 0 ≤ |H0 w T t| * ((1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3
+        / (θ * Real.log T) ^ 2) := by
+    intro t
+    have := abs_nonneg (Real.log (|t| / (2 * π)))
+    have h1 : 0 ≤ 1 + |Real.log (|t| / (2 * π))| + θ * Real.log T := by linarith
+    exact mul_nonneg (abs_nonneg _) (div_nonneg (pow_nonneg h1 3) (by positivity))
+  have hmeas : AEStronglyMeasurable (fun t : ℝ => |H0 w T t|
+      * ((1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3 / (θ * Real.log T) ^ 2)) := by
+    have hH : Measurable (H0 w T) := (continuous_H0 w T).measurable
+    have hl : Measurable (fun t : ℝ => Real.log (|t| / (2 * π))) :=
+      Real.measurable_log.comp ((continuous_abs.measurable).div_const _)
+    exact ((continuous_abs.measurable.comp hH).mul
+      ((((measurable_const.add (continuous_abs.measurable.comp hl)).add
+        measurable_const).pow_const 3).div_const _)).aestronglyMeasurable
+  have hdomI : Integrable (fun t : ℝ => 1 / (θ * Real.log T) ^ 2
+      * (|H0 w T t| * (1 + |Real.log (|t| / (2 * π))| + Real.log T) ^ 3)) :=
+    hint.const_mul _
+  have hI : Integrable (fun t : ℝ => |H0 w T t|
+      * ((1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3 / (θ * Real.log T) ^ 2)) := by
+    refine hdomI.mono' hmeas (Filter.Eventually.of_forall fun t => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (hnn t)]
+    exact hdom t
+  refine ⟨hI, ?_⟩
+  calc ∫ t : ℝ, |H0 w T t| * ((1 + |Real.log (|t| / (2 * π))| + θ * Real.log T) ^ 3
+          / (θ * Real.log T) ^ 2)
+      ≤ ∫ t : ℝ, 1 / (θ * Real.log T) ^ 2
+          * (|H0 w T t| * (1 + |Real.log (|t| / (2 * π))| + Real.log T) ^ 3) :=
+        integral_mono hI hdomI hdom
+    _ = 1 / (θ * Real.log T) ^ 2
+          * ∫ t : ℝ, |H0 w T t| * (1 + |Real.log (|t| / (2 * π))| + Real.log T) ^ 3 :=
+        integral_const_mul _ _
+    _ ≤ 1 / (θ * Real.log T) ^ 2 * (C * T * Real.log T ^ 4) :=
+        mul_le_mul_of_nonneg_left hle (by positivity)
+    _ = C / θ ^ 2 * T * Real.log T ^ 2 := by
+        have hθ0 : θ ≠ 0 := hθ.ne'
+        have hLne : Real.log T ≠ 0 := hL0.ne'
+        field_simp
+theorem M2pred_asymp (w : Weight) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) {C₀ : ℝ}
+    (hM : MobiusHyp C₀) : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
+      |M2pred w θ T - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)| ≤ C * T * Real.log T ^ 2 := by
+  obtain ⟨C₁, T₁, h₁⟩ := BrSum_asymp hM hθ
+  obtain ⟨C₂, T₂, h₂⟩ := integral_main_le w hθ hθ1
+  obtain ⟨C₃, T₃, h₃⟩ := integral_err_le w hθ hθ1
+  refine ⟨|C₁| * |C₃| + |C₂|, max (max T₁ T₂) (max T₃ 3), fun T hT => ?_⟩
+  have hT1 : T₁ ≤ T := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hT
+  have hT2 : T₂ ≤ T := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hT
+  have hT3 : T₃ ≤ T := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hT
+  have hT4 : (3 : ℝ) ≤ T := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hT
+  have hT0 : 0 < T := by linarith
+  have hL0 : 0 ≤ Real.log T := le_trans zero_le_one (one_le_log hT4)
+  have hly0 : 0 ≤ Real.log (ymol θ T) :=
+    Real.log_nonneg (Real.one_le_rpow (by linarith) hθ.le)
+  have hTL : 0 ≤ T * Real.log T ^ 2 := by positivity
+  have a2 := h₂ T hT2
+  obtain ⟨i3, a3⟩ := h₃ T hT3
+  have hI := integrable_H0_BrSum w θ hT0
+  have hm : Integrable (fun t : ℝ => H0 w T t
+      * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+        + Real.log (|t| / (2 * π)) ^ 2 / 2
+        + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40))) := by
+    have j1 := (integrable_H0_log w hT0 3).const_mul ((13 / 12) / (3 * Real.log (ymol θ T)))
+    have j2 := (integrable_H0_log w hT0 2).const_mul (1 / 2)
+    have j3 := (integrable_H0_log w hT0 1).const_mul (Real.log (ymol θ T) * (17 / 40))
+    refine ((j1.add j2).add j3).congr (Filter.Eventually.of_forall fun t => ?_)
+    simp only [Pi.add_apply]
+    ring
+  rw [M2pred_eq_integral w θ hT0]
+  have e : (∫ t : ℝ, H0 w T t * BrSum θ T (Real.log (|t| / (2 * π))))
+        - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)
+      = ((∫ t : ℝ, H0 w T t * BrSum θ T (Real.log (|t| / (2 * π))))
+          - ∫ t : ℝ, H0 w T t
+            * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+              + Real.log (|t| / (2 * π)) ^ 2 / 2
+              + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40)))
+        + ((∫ t : ℝ, H0 w T t
+            * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+              + Real.log (|t| / (2 * π)) ^ 2 / 2
+              + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40)))
+          - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)) := by ring
+  rw [e]
+  refine (abs_add_le _ _).trans ?_
+  have d1 : |(∫ t : ℝ, H0 w T t * BrSum θ T (Real.log (|t| / (2 * π))))
+        - ∫ t : ℝ, H0 w T t
+          * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+            + Real.log (|t| / (2 * π)) ^ 2 / 2
+            + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40))|
+      ≤ |C₁| * (C₃ * T * Real.log T ^ 2) := by
+    rw [← integral_sub hI hm]
+    have hb : ∀ t : ℝ, ‖H0 w T t * BrSum θ T (Real.log (|t| / (2 * π)))
+          - H0 w T t * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+            + Real.log (|t| / (2 * π)) ^ 2 / 2
+            + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40))‖
+        ≤ |C₁| * (|H0 w T t| * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+          / Real.log (ymol θ T) ^ 2)) := by
+      intro t
+      rw [← mul_sub, Real.norm_eq_abs, abs_mul]
+      have h := h₁ T hT1 (Real.log (|t| / (2 * π)))
+      have hE : 0 ≤ (1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+          / Real.log (ymol θ T) ^ 2 := by positivity
+      have h' : |BrSum θ T (Real.log (|t| / (2 * π)))
+            - (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+              + Real.log (|t| / (2 * π)) ^ 2 / 2
+              + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40))|
+          ≤ |C₁| * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+            / Real.log (ymol θ T) ^ 2) := by
+        refine h.trans ?_
+        rw [mul_div_assoc]
+        exact mul_le_mul_of_nonneg_right (le_abs_self _) hE
+      calc |H0 w T t| * |BrSum θ T (Real.log (|t| / (2 * π)))
+            - (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+              + Real.log (|t| / (2 * π)) ^ 2 / 2
+              + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40))|
+          ≤ |H0 w T t| * (|C₁| * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+            / Real.log (ymol θ T) ^ 2)) := mul_le_mul_of_nonneg_left h' (abs_nonneg _)
+        _ = |C₁| * (|H0 w T t| * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+            / Real.log (ymol θ T) ^ 2)) := by ring
+    calc |∫ t : ℝ, (H0 w T t * BrSum θ T (Real.log (|t| / (2 * π)))
+            - H0 w T t * (Real.log (|t| / (2 * π)) ^ 3 * (13 / 12) / (3 * Real.log (ymol θ T))
+              + Real.log (|t| / (2 * π)) ^ 2 / 2
+              + Real.log (|t| / (2 * π)) * Real.log (ymol θ T) * (17 / 40)))|
+        ≤ ∫ t : ℝ, |C₁| * (|H0 w T t|
+            * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+              / Real.log (ymol θ T) ^ 2)) := by
+          rw [← Real.norm_eq_abs]
+          exact norm_integral_le_of_norm_le (i3.const_mul _) (Filter.Eventually.of_forall hb)
+      _ = |C₁| * ∫ t : ℝ, |H0 w T t|
+            * ((1 + |Real.log (|t| / (2 * π))| + Real.log (ymol θ T)) ^ 3
+              / Real.log (ymol θ T) ^ 2) := integral_const_mul _ _
+      _ ≤ |C₁| * (C₃ * T * Real.log T ^ 2) := mul_le_mul_of_nonneg_left a3 (abs_nonneg _)
+  have d2 : |C₁| * (C₃ * T * Real.log T ^ 2) ≤ |C₁| * |C₃| * (T * Real.log T ^ 2) := by
+    have : C₃ * T * Real.log T ^ 2 ≤ |C₃| * (T * Real.log T ^ 2) := by
+      calc C₃ * T * Real.log T ^ 2 = C₃ * (T * Real.log T ^ 2) := by ring
+        _ ≤ |C₃| * (T * Real.log T ^ 2) := mul_le_mul_of_nonneg_right (le_abs_self _) hTL
+    calc |C₁| * (C₃ * T * Real.log T ^ 2) ≤ |C₁| * (|C₃| * (T * Real.log T ^ 2)) :=
+          mul_le_mul_of_nonneg_left this (abs_nonneg _)
+      _ = |C₁| * |C₃| * (T * Real.log T ^ 2) := by ring
+  have d3 : C₂ * T * Real.log T ^ 2 ≤ |C₂| * (T * Real.log T ^ 2) := by
+    calc C₂ * T * Real.log T ^ 2 = C₂ * (T * Real.log T ^ 2) := by ring
+      _ ≤ |C₂| * (T * Real.log T ^ 2) := mul_le_mul_of_nonneg_right (le_abs_self _) hTL
+  calc _ ≤ |C₁| * |C₃| * (T * Real.log T ^ 2) + |C₂| * (T * Real.log T ^ 2) :=
+        add_le_add (d1.trans d2) (a2.trans d3)
+    _ = (|C₁| * |C₃| + |C₂|) * T * Real.log T ^ 2 := by ring
+end BHB.M2
 end
+end Src_BHB_MainT2_Lead
+section Src_BHB_MainT2_Main
+open MeasureTheory Complex
+open scoped BigOperators Real
+noncomputable section
+namespace BHB.M2
+theorem M2inf_asymp_O (w : Weight) {θ : ℝ} (hθ : 0 < θ) (hθ' : θ < 1 / 2) {C₀ : ℝ}
+    (hM : BHB.MT.MobiusHyp C₀) : ∃ CA CB T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
+      |M2inf w.h θ T - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)|
+        ≤ CA * T ^ (1 / 2 + θ) * Real.log T ^ 5 + CB * T * Real.log T ^ 2 := by
+  obtain ⟨CA, TA, hA⟩ := M2inf_sub_M2pred_le w hθ hθ'
+  obtain ⟨CB, TB, hB⟩ := M2pred_asymp w hθ (by linarith) hM
+  refine ⟨CA, CB, max TA TB, fun T hT => ?_⟩
+  have a := hA T (le_trans (le_max_left _ _) hT)
+  have b := hB T (le_trans (le_max_right _ _) hT)
+  have e : M2inf w.h θ T - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)
+      = (M2inf w.h θ T - M2pred w θ T)
+        + (M2pred w θ T - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)) := by ring
+  rw [e]
+  exact (abs_add_le _ _).trans (add_le_add a b)
+end BHB.M2
+theorem BHB.M2inf_asymp (hRH : RiemannHypothesis) (w : Weight) {θ : ℝ} (hθ : 0 < θ)
+    (hθ' : θ < 1 / 2) :
+    ∀ δ > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
+      |M2inf w.h θ T - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)|
+        ≤ δ * T * Real.log T ^ 3 := by
+  intro δ hδ
+  obtain ⟨C₀, hM⟩ := BHB.MT.mobiusHyp_of_RH hRH
+  obtain ⟨CA, CB, T₁, h₁⟩ := BHB.M2.M2inf_asymp_O w hθ hθ' hM
+  obtain ⟨T₂, h₂⟩ := BHB.Red.eventually_power_le (a := 1 / 2 + θ) (by linarith) 5 CA
+    (δ := δ / 2) (by positivity)
+  refine ⟨max (max T₁ T₂) (max 3 (Real.exp (2 * |CB| / δ))), fun T hT => ?_⟩
+  have hT1 : T₁ ≤ T := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hT
+  have hT2 : T₂ ≤ T := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hT
+  have hT3 : (3 : ℝ) ≤ T := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hT
+  have hT4 : Real.exp (2 * |CB| / δ) ≤ T :=
+    le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hT
+  have hT0 : 0 < T := by linarith
+  have hL : 1 ≤ Real.log T := BHB.M2.one_le_log hT3
+  have hL0 : 0 ≤ Real.log T := le_trans zero_le_one hL
+  have hLB : 2 * |CB| / δ ≤ Real.log T := by
+    rw [Real.le_log_iff_exp_le hT0]
+    exact hT4
+  have hCB : |CB| ≤ δ / 2 * Real.log T := by
+    rw [div_le_iff₀ hδ] at hLB
+    linarith
+  have hL3 : 1 ≤ Real.log T ^ 3 := one_le_pow₀ hL
+  have a := h₁ T hT1
+  have b := h₂ T hT2
+  have c1 : CA * T ^ (1 / 2 + θ) * Real.log T ^ 5 ≤ δ / 2 * T * Real.log T ^ 3 := by
+    calc CA * T ^ (1 / 2 + θ) * Real.log T ^ 5 ≤ δ / 2 * T := b
+      _ = δ / 2 * T * 1 := (mul_one _).symm
+      _ ≤ δ / 2 * T * Real.log T ^ 3 :=
+          mul_le_mul_of_nonneg_left hL3 (by positivity)
+  have c2 : CB * T * Real.log T ^ 2 ≤ δ / 2 * T * Real.log T ^ 3 := by
+    have hTL : 0 ≤ T * Real.log T ^ 2 := by positivity
+    calc CB * T * Real.log T ^ 2 = CB * (T * Real.log T ^ 2) := by ring
+      _ ≤ |CB| * (T * Real.log T ^ 2) := mul_le_mul_of_nonneg_right (le_abs_self _) hTL
+      _ ≤ δ / 2 * Real.log T * (T * Real.log T ^ 2) := mul_le_mul_of_nonneg_right hCB hTL
+      _ = δ / 2 * T * Real.log T ^ 3 := by ring
+  calc |M2inf w.h θ T - cM θ * w.kap1 * T * Real.log T ^ 3 / (2 * π)|
+      ≤ CA * T ^ (1 / 2 + θ) * Real.log T ^ 5 + CB * T * Real.log T ^ 2 := a
+    _ ≤ δ / 2 * T * Real.log T ^ 3 + δ / 2 * T * Real.log T ^ 3 := add_le_add c1 c2
+    _ = δ * T * Real.log T ^ 3 := by ring
+end
+end Src_BHB_MainT2_Main
+section Src_BHB_MainTP_Defs
+open MeasureTheory Complex
+open scoped BigOperators ArithmeticFunction ArithmeticFunction.Moebius Nat Real
+noncomputable section
+namespace BHB.MTP
+open BHB.MT
+def rhoT (T : ℝ) : ℝ := 1 / (50 * Real.log T)
+def cc (ρ : ℝ) (n : ℕ) (f : ℂ → ℂ) : ℂ :=
+  (2 * π * I)⁻¹ * ∮ z in C(0, ρ), f z / z ^ (n + 1)
+def DDc (ρ : ℝ) (F : ℂ → ℂ → ℂ → ℂ → ℂ) : ℂ :=
+  -(2 * cc ρ 2 (fun α => cc ρ 1 (fun β => F α 0 β 0))
+    + cc ρ 1 (fun α => cc ρ 1 (fun ν => cc ρ 1 (fun β => F α ν β 0)))
+    + cc ρ 1 (fun α => cc ρ 1 (fun w => cc ρ 1 (fun β => F α 0 β w))))
+def polyD (ρ : ℝ) : Set (ℂ × ℂ × ℂ × ℂ) :=
+  {x | ‖x.1‖ ≤ ρ ∧ ‖x.2.1‖ ≤ ρ ∧ ‖x.2.2.1‖ ≤ ρ ∧ ‖x.2.2.2‖ ≤ ρ}
+def PolyCont (ρ : ℝ) (F : ℂ → ℂ → ℂ → ℂ → ℂ) : Prop :=
+  ContinuousOn (fun x : ℂ × ℂ × ℂ × ℂ => F x.1 x.2.1 x.2.2.1 x.2.2.2) (polyD ρ)
+def sqBdy (r : ℝ) : Set ℂ := {ε | max |ε.re| |ε.im| = r}
+def sqInt (r : ℝ) (f : ℂ → ℂ) : ℂ :=
+  (∫ x in (-r)..r, f ((x : ℂ) + ((-r : ℝ) : ℂ) * I)) - (∫ x in (-r)..r, f ((x : ℂ) + (r : ℂ) * I))
+    + I * (∫ y in (-r)..r, f ((r : ℂ) + (y : ℂ) * I))
+    - I * (∫ y in (-r)..r, f (((-r : ℝ) : ℂ) + (y : ℂ) * I))
+def csh (ν β : ℂ) (n : ℕ) : ℂ :=
+  ∑ e ∈ n.divisors, (μ (n / e) : ℂ) * ((n / e : ℕ) : ℂ) ^ (-ν) * (e : ℂ) ^ (-ν - β)
+def ash (α ν β : ℂ) (M : ℕ) : ℂ :=
+  ∑ d ∈ M.divisors, ∑ n ∈ d.divisors, ((d / n : ℕ) : ℂ) ^ (-α) * csh ν β n
+def MainPsh (h : ℝ → ℝ) (θ T : ℝ) (α ν β w : ℂ) : ℂ :=
+  -2 * ∑ k₁ ∈ Krange θ T, ∑ k₂ ∈ Krange θ T, ((bcoef θ T k₁ * bcoef θ T k₂ / k₂ : ℝ) : ℂ) *
+    (((k₂ : ℂ) / (k₁ : ℂ)) ^ w *
+      ∑' M : ℕ, ash α ν β M *
+        ((rmean k₂ (M * k₁) * Hsym h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ))
+def Vsh (h : ℝ → ℝ) (q : ℕ) (Y : ℝ) (α ν β : ℂ) : ℂ :=
+  ∑' M : ℕ, ash α ν β M * ((rmean q M * Hsym h ((M : ℝ) / Y) : ℝ) : ℂ)
+def Ht (h : ℝ → ℝ) (s : ℂ) : ℂ := mellin (fun x : ℝ => ((Hsym h x : ℝ) : ℂ)) s
+def Zsh (α ν β s : ℂ) : ℂ :=
+  riemannZeta s * riemannZeta (s + α) * riemannZeta (s + ν + β) / riemannZeta (s + ν)
+def thp (α ν β : ℂ) (p : ℕ) (s : ℂ) : ℂ :=
+  1 - (p : ℂ) / ((p : ℂ) - 1) *
+    ((1 - (p : ℂ) ^ (-s)) * (1 - (p : ℂ) ^ (-s - α)) * (1 - (p : ℂ) ^ (-s - ν - β))
+      / (1 - (p : ℂ) ^ (-s - ν)))
+def Thq (α ν β : ℂ) (q : ℕ) (s : ℂ) : ℂ := ∏ p ∈ q.primeFactors, thp α ν β p s
+def Zl (ε α ν β : ℂ) : ℂ := (ε + ν) / (ε * (ε + α) * (ε + ν + β))
+def Pm (y : ℝ) (k : ℕ) : ℝ := Ppoly (Real.log (y / k) / Real.log y)
+def SS (y : ℝ) (ε α ν β w : ℂ) : ℂ :=
+  ∑ k₁ ∈ Finset.Icc 1 ⌊y⌋₊, ∑ k₂ ∈ Finset.Icc 1 ⌊y⌋₊,
+    (((μ k₁ : ℝ) * Pm y k₁ * ((μ k₂ : ℝ) * Pm y k₂) : ℝ) : ℂ) *
+      ((k₁ : ℂ) ^ (-1 - (ε + w)) * (k₂ : ℂ) ^ (ε + w) * Thq α ν β (k₂ / Nat.gcd k₁ k₂) (1 + ε))
+def taup (ε α ν β w : ℂ) (p : ℕ) : ℂ := (p : ℂ) ^ (1 + (ε + w)) * thp α ν β p (1 + ε)
+def psiN (ε α ν β : ℂ) (n : ℕ) : ℂ := ∏ p ∈ n.primeFactors, (1 - thp α ν β p (1 + ε)) / (p : ℂ)
+def AAn (y : ℝ) (lam : ℂ) (n : ℕ) : ℂ :=
+  ∑ a ∈ (Finset.Icc 1 ⌊y / n⌋₊).filter (fun a => Nat.Coprime a n),
+    (μ a : ℂ) * (a : ℂ) ^ (-1 - lam) * (Pm y (n * a) : ℂ)
+def QQn (y : ℝ) (ε α ν β w : ℂ) (n : ℕ) : ℂ :=
+  ∑ q ∈ (Finset.Icc 1 ⌊y / n⌋₊).filter (fun q => Nat.Coprime q n),
+    (μ q : ℂ) * (∏ p ∈ q.primeFactors, taup ε α ν β w p) / (q : ℂ) * (Pm y (n * q) : ℂ)
+def varpi (n : ℕ) : ℝ := ∑ p ∈ n.primeFactors, Real.log p / ((p : ℝ) - 1)
+def cv (f g : ℝ → ℂ) (v : ℝ) : ℂ := ∫ u in (0 : ℝ)..v, f u * g (v - u)
+def x1 (ε w : ℂ) (v : ℝ) : ℂ := ε * exp ((ε + w) * v)
+def x2 (ν β w : ℂ) (v : ℝ) : ℂ := β * exp ((w - ν) * v)
+def x3 (α w : ℂ) (_v : ℝ) : ℂ := α - w
+def Dker (ε α ν β w : ℂ) (v : ℝ) : ℂ :=
+  x1 ε w v + x2 ν β w v + x3 α w v + cv (x1 ε w) (x2 ν β w) v + cv (x1 ε w) (x3 α w) v
+    + cv (x2 ν β w) (x3 α w) v + cv (x1 ε w) (cv (x2 ν β w) (x3 α w)) v
+def msh (ε α ν β w : ℂ) (t : ℝ) : ℂ :=
+  (exp ((ε + w) * t) - exp (w * t)) + (exp ((w - ν) * t) - exp ((w - ν - β) * t))
+    + (1 - exp ((w - α) * t))
+def AAm (ly : ℝ) (lam : ℂ) (V : ℝ) : ℂ := (dPpoly (V / ly) / ly : ℝ) + lam * (Ppoly (V / ly) : ℝ)
+def QQm (ly : ℝ) (ε α ν β w : ℂ) (V : ℝ) : ℂ :=
+  (1 / ly : ℝ) * ((dPpoly (V / ly) : ℝ)
+    + ∫ v in (0 : ℝ)..V, (dPpoly ((V - v) / ly) : ℝ) * Dker ε α ν β w v)
+def SSlead (ly : ℝ) (ε α ν β w : ℂ) : ℂ :=
+  ∫ V in (0 : ℝ)..ly, AAm ly (ε + w) V * QQm ly ε α ν β w V
+def Xi (ly : ℝ) (ε : ℂ) : ℂ :=
+  (13 / 4 : ℂ) / (ly * ε ^ 5) + 1 / (2 * ε ^ 4) - (19 / 120 : ℂ) * ly / ε ^ 3
+    - (49 / 288 : ℂ) * ly ^ 2 / ε ^ 2
+def leadPoly (L₀ ly : ℝ) : ℝ :=
+  13 * L₀ ^ 4 / (96 * ly) + L₀ ^ 3 / 12 - 19 * ly * L₀ ^ 2 / 240 - 49 * ly ^ 2 * L₀ / 288
+def JJ (h : ℝ → ℝ) (θ T : ℝ) (α ν β w : ℂ) : ℂ :=
+  (2 * π * I)⁻¹ * sqInt (4 * rhoT T) (fun ε =>
+    Ht h (1 + ε) * ((T / (2 * π) : ℝ) : ℂ) ^ ε * Zsh α ν β (1 + ε) * SS (ymol θ T) ε α ν β w)
+def JJlead (κ θ T : ℝ) (α ν β w : ℂ) : ℂ :=
+  (κ : ℂ) * ((2 * π * I)⁻¹ * sqInt (4 * rhoT T) (fun ε =>
+    exp (ε * (L0 T : ℝ)) * (Zl ε α ν β * SSlead (Real.log (ymol θ T)) ε α ν β w)))
+theorem abs_rmean_le (q M : ℕ) : |rmean q M| ≤ 1 := by
+  unfold rmean
+  set n := q / Nat.gcd q M with hn
+  rw [abs_div]
+  have h1 : |(μ n : ℝ)| ≤ 1 := by
+    have h := ArithmeticFunction.abs_moebius_le_one (n := n)
+    have h' : ((|μ n| : ℤ) : ℝ) ≤ 1 := by exact_mod_cast h
+    simpa using h'
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · rw [h0]
+    simp
+  · have h2 : (1 : ℝ) ≤ |(φ n : ℝ)| := by
+      rw [abs_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast Nat.totient_pos.mpr hpos
+    rw [div_le_one (by linarith)]
+    linarith
+theorem rhoT_pos {T : ℝ} (hT : 1 < T) : 0 < rhoT T := by
+  unfold rhoT
+  have := Real.log_pos hT
+  positivity
+theorem rhoT_mul_log_ymol {T : ℝ} (hT : 1 < T) (θ : ℝ) :
+    rhoT T * Real.log (ymol θ T) = θ / 50 := by
+  have hL := Real.log_pos hT
+  rw [log_ymol (by linarith) θ]
+  unfold rhoT
+  field_simp
+theorem leadPoly_diag {θ L : ℝ} (hθ : θ ≠ 0) (hL : L ≠ 0) :
+    leadPoly L (θ * L) = -(cP θ) / 2 * L ^ 3 := by
+  unfold leadPoly cP
+  field_simp
+  ring
+end BHB.MTP
+end
+end Src_BHB_MainTP_Defs
+section Src_BHB_MainTP_Cauchy
+open MeasureTheory Complex
+open scoped BigOperators Nat Real
+noncomputable section
+namespace BHB.MTP
+theorem cc_const_mul (ρ : ℝ) (n : ℕ) (c : ℂ) (f : ℂ → ℂ) :
+    cc ρ n (fun z => c * f z) = c * cc ρ n f := by
+  unfold cc
+  have h : (fun z : ℂ => c * f z / z ^ (n + 1)) = fun z : ℂ => c • (f z / z ^ (n + 1)) := by
+    funext z
+    rw [smul_eq_mul, mul_div_assoc]
+  rw [h, circleIntegral.integral_smul, smul_eq_mul]
+  ring
+theorem cc_congr {ρ : ℝ} (hρ : 0 ≤ ρ) (n : ℕ) {f g : ℂ → ℂ}
+    (h : ∀ z : ℂ, ‖z‖ = ρ → f z = g z) : cc ρ n f = cc ρ n g := by
+  unfold cc
+  congr 1
+  apply circleIntegral.integral_congr hρ
+  intro z hz
+  have hz' : ‖z‖ = ρ := by simpa using hz
+  change f z / z ^ (n + 1) = g z / z ^ (n + 1)
+  rw [h z hz']
+theorem norm_cc_le {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) {f : ℂ → ℂ} {E : ℝ}
+    (hf : ∀ z : ℂ, ‖z‖ = ρ → ‖f z‖ ≤ E) : ‖cc ρ n f‖ ≤ E / ρ ^ n := by
+  unfold cc
+  have h1 : ‖∮ z in C(0, ρ), f z / z ^ (n + 1)‖ ≤ 2 * π * ρ * (E / ρ ^ (n + 1)) := by
+    apply circleIntegral.norm_integral_le_of_norm_le_const hρ.le
+    intro z hz
+    have hz' : ‖z‖ = ρ := by simpa using hz
+    rw [norm_div, norm_pow, hz']
+    exact div_le_div_of_nonneg_right (hf z hz') (by positivity)
+  have h2 : ‖(2 * π * I : ℂ)⁻¹‖ = (2 * π)⁻¹ := by
+    rw [norm_inv, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos Real.pi_pos]
+    norm_num
+  rw [norm_mul, h2]
+  have hπ : (0 : ℝ) < 2 * π := by positivity
+  calc (2 * π)⁻¹ * ‖∮ z in C(0, ρ), f z / z ^ (n + 1)‖
+      ≤ (2 * π)⁻¹ * (2 * π * ρ * (E / ρ ^ (n + 1))) :=
+        mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr hπ.le)
+    _ = E / ρ ^ n := by
+        rw [pow_succ]
+        field_simp
+theorem continuousOn_inv_pow_sphere {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) :
+    ContinuousOn (fun z : ℂ => (z ^ (n + 1))⁻¹) (Metric.sphere (0 : ℂ) ρ) := by
+  apply ContinuousOn.inv₀ (by fun_prop)
+  intro z hz
+  have hz' : ‖z‖ = ρ := by simpa using hz
+  have : z ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at hz'
+    linarith
+  exact pow_ne_zero _ this
+theorem cc_add {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) {f g : ℂ → ℂ}
+    (hf : ContinuousOn f (Metric.sphere (0 : ℂ) ρ)) (hg : ContinuousOn g (Metric.sphere (0 : ℂ) ρ)) :
+    cc ρ n (fun z => f z + g z) = cc ρ n f + cc ρ n g := by
+  unfold cc
+  have hz := continuousOn_inv_pow_sphere hρ n
+  have h1 : CircleIntegrable (fun z => f z / z ^ (n + 1)) 0 ρ :=
+    (hf.mul hz).circleIntegrable hρ.le
+  have h2 : CircleIntegrable (fun z => g z / z ^ (n + 1)) 0 ρ :=
+    (hg.mul hz).circleIntegrable hρ.le
+  have e : (fun z : ℂ => (f z + g z) / z ^ (n + 1))
+      = fun z => f z / z ^ (n + 1) + g z / z ^ (n + 1) := by
+    funext z
+    ring
+  rw [e, circleIntegral.integral_add h1 h2]
+  ring
+theorem cc_sub {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) {f g : ℂ → ℂ}
+    (hf : ContinuousOn f (Metric.sphere (0 : ℂ) ρ)) (hg : ContinuousOn g (Metric.sphere (0 : ℂ) ρ)) :
+    cc ρ n (fun z => f z - g z) = cc ρ n f - cc ρ n g := by
+  unfold cc
+  have hz := continuousOn_inv_pow_sphere hρ n
+  have h1 : CircleIntegrable (fun z => f z / z ^ (n + 1)) 0 ρ :=
+    (hf.mul hz).circleIntegrable hρ.le
+  have h2 : CircleIntegrable (fun z => g z / z ^ (n + 1)) 0 ρ :=
+    (hg.mul hz).circleIntegrable hρ.le
+  have e : (fun z : ℂ => (f z - g z) / z ^ (n + 1))
+      = fun z => f z / z ^ (n + 1) - g z / z ^ (n + 1) := by
+    funext z
+    ring
+  rw [e, circleIntegral.integral_sub h1 h2]
+  ring
+theorem cc_finset_sum {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) {ι : Type*} (s : Finset ι) {f : ι → ℂ → ℂ}
+    (hf : ∀ i ∈ s, ContinuousOn (f i) (Metric.sphere (0 : ℂ) ρ)) :
+    cc ρ n (fun z => ∑ i ∈ s, f i z) = ∑ i ∈ s, cc ρ n (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    have h := cc_const_mul ρ n 0 (fun _ => 0)
+    simpa using h
+  | insert a s ha ih =>
+    have hfa := hf a (Finset.mem_insert_self a s)
+    have hfs : ∀ i ∈ s, ContinuousOn (f i) (Metric.sphere (0 : ℂ) ρ) :=
+      fun i hi => hf i (Finset.mem_insert_of_mem hi)
+    have hsum : ContinuousOn (fun z => ∑ i ∈ s, f i z) (Metric.sphere (0 : ℂ) ρ) :=
+      continuousOn_finsetSum s hfs
+    simp only [Finset.sum_insert ha]
+    rw [cc_add hρ n hfa hsum, ih hfs]
+theorem cc_eq_iteratedDeriv {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) {f : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f (Metric.closedBall (0 : ℂ) ρ)) :
+    cc ρ n f = iteratedDeriv n f 0 / (n ! : ℂ) := by
+  unfold cc
+  have h := DifferentiableOn.circleIntegral_one_div_sub_center_pow_smul hρ n hf
+  have e : (∮ z in C(0, ρ), f z / z ^ (n + 1)) = ∮ z in C(0, ρ), (1 / (z - 0) ^ (n + 1)) • f z := by
+    congr 1
+    funext z
+    rw [sub_zero, smul_eq_mul]
+    ring
+  rw [e, h, smul_eq_mul]
+  have h2 : (2 * π * I : ℂ) ≠ 0 := Complex.two_pi_I_ne_zero
+  field_simp
+theorem cc_zero_eq {ρ : ℝ} (hρ : 0 < ρ) {f : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f (Metric.closedBall (0 : ℂ) ρ)) : cc ρ 0 f = f 0 := by
+  rw [cc_eq_iteratedDeriv hρ 0 hf]
+  simp
+theorem cc_one_eq_deriv {ρ : ℝ} (hρ : 0 < ρ) {f : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f (Metric.closedBall (0 : ℂ) ρ)) : cc ρ 1 f = deriv f 0 := by
+  rw [cc_eq_iteratedDeriv hρ 1 hf]
+  simp
+theorem cc_const {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) (c : ℂ) :
+    cc ρ n (fun _ => c) = if n = 0 then c else 0 := by
+  rw [cc_eq_iteratedDeriv hρ n (differentiableOn_const c), iteratedDeriv_const]
+  split_ifs with h
+  · subst h
+    simp
+  · simp
+theorem cc_exp {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) (a : ℂ) :
+    cc ρ n (fun z => exp (a * z)) = a ^ n / (n ! : ℂ) := by
+  rw [cc_eq_iteratedDeriv hρ n
+    (by fun_prop : Differentiable ℂ fun z => exp (a * z)).differentiableOn]
+  rw [iteratedDeriv_cexp_const_mul]
+  simp
+theorem cc_cpow_neg {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) {x : ℝ} (hx : 0 < x) :
+    cc ρ n (fun z => (x : ℂ) ^ (-z)) = (-(Real.log x : ℂ)) ^ n / (n ! : ℂ) := by
+  have e : (fun z : ℂ => (x : ℂ) ^ (-z)) = fun z => exp (-(Real.log x : ℂ) * z) := by
+    funext z
+    rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast hx.ne'), Complex.ofReal_log hx.le]
+    ring_nf
+  rw [e, cc_exp hρ n]
+theorem cc_succ_mul_id (ρ : ℝ) (n : ℕ) (f : ℂ → ℂ) :
+    cc ρ (n + 1) (fun z => z * f z) = cc ρ n f := by
+  unfold cc
+  have h : (fun z : ℂ => z * f z / z ^ (n + 1 + 1)) = fun z : ℂ => f z / z ^ (n + 1) := by
+    funext z
+    rcases eq_or_ne z 0 with rfl | hz
+    · simp
+    · field_simp
+      ring
+  rw [h]
+theorem cc_inv_add {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) {e : ℂ} (he : ρ < ‖e‖) :
+    cc ρ n (fun z => (e + z)⁻¹) = (-1) ^ n / e ^ (n + 1) := by
+  have he0 : e ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at he
+    linarith
+  have hne : ∀ z : ℂ, ‖z‖ ≤ ρ → e + z ≠ 0 := by
+    intro z hz h
+    have h' : e = -z := eq_neg_of_add_eq_zero_left h
+    rw [h', norm_neg] at he
+    linarith
+  induction n with
+  | zero =>
+    have hd : DifferentiableOn ℂ (fun z : ℂ => (e + z)⁻¹) (Metric.closedBall (0 : ℂ) ρ) := by
+      intro z hz
+      have hz' : ‖z‖ ≤ ρ := by simpa using hz
+      exact (((differentiableAt_const e).add differentiableAt_id).inv
+        (hne z hz')).differentiableWithinAt
+    rw [cc_zero_eq hρ hd]
+    simp
+  | succ n ih =>
+    have h1 : cc ρ (n + 1) (fun z => (e + z)⁻¹)
+        = cc ρ (n + 1) (fun z => e⁻¹ - e⁻¹ * (z * (e + z)⁻¹)) := by
+      apply cc_congr hρ.le
+      intro z hz
+      have h2 := hne z hz.le
+      field_simp
+      ring
+    have hc1 : ContinuousOn (fun _ : ℂ => e⁻¹) (Metric.sphere (0 : ℂ) ρ) := continuousOn_const
+    have hc2 : ContinuousOn (fun z : ℂ => e⁻¹ * (z * (e + z)⁻¹)) (Metric.sphere (0 : ℂ) ρ) := by
+      apply ContinuousOn.mul continuousOn_const
+      apply ContinuousOn.mul continuousOn_id
+      apply ContinuousOn.inv₀ (by fun_prop)
+      intro z hz
+      have hz' : ‖z‖ = ρ := by simpa using hz
+      exact hne z hz'.le
+    rw [h1, cc_sub hρ (n + 1) hc1 hc2, cc_const hρ, cc_const_mul, cc_succ_mul_id, ih,
+      if_neg (Nat.succ_ne_zero n)]
+    field_simp
+    ring
+theorem continuousOn_cc {X : Type*} [TopologicalSpace X] [FirstCountableTopology X] {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ)
+    {f : X → ℂ → ℂ} {s : Set X}
+    (hf : ContinuousOn (fun x : X × ℂ => f x.1 x.2) (s ×ˢ Metric.sphere (0 : ℂ) ρ)) :
+    ContinuousOn (fun x => cc ρ n (f x)) s := by
+  rw [continuousOn_iff_continuous_domRestrict]
+  have hg : Continuous (Function.uncurry (fun (x : s) (θ : ℝ) =>
+      deriv (circleMap 0 ρ) θ • (f x (circleMap 0 ρ θ) / circleMap 0 ρ θ ^ (n + 1)))) := by
+    have h1 : Continuous (fun p : s × ℝ => f p.1 (circleMap 0 ρ p.2)) := by
+      apply hf.comp_continuous (f := fun p : s × ℝ => ((p.1 : X), circleMap 0 ρ p.2))
+      · exact (continuous_subtype_val.comp continuous_fst).prodMk
+          ((continuous_circleMap 0 ρ).comp continuous_snd)
+      · intro p
+        exact ⟨p.1.2, circleMap_mem_sphere 0 hρ.le p.2⟩
+    have h2 : Continuous (fun p : s × ℝ => circleMap 0 ρ p.2) :=
+      (continuous_circleMap 0 ρ).comp continuous_snd
+    have h3 : Continuous (fun p : s × ℝ => deriv (circleMap 0 ρ) p.2) := by
+      simp only [deriv_circleMap]
+      exact h2.mul continuous_const
+    have h4 : ∀ p : s × ℝ, circleMap 0 ρ p.2 ^ (n + 1) ≠ 0 :=
+      fun p => pow_ne_zero _ (circleMap_ne_center hρ.ne')
+    exact h3.smul (h1.div (h2.pow (n + 1)) h4)
+  exact continuous_const.mul
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * π))
+theorem PolyCont.add {ρ : ℝ} {F G : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F) (hG : PolyCont ρ G) :
+    PolyCont ρ (fun α ν β w => F α ν β w + G α ν β w) :=
+  ContinuousOn.add hF hG
+theorem PolyCont.sub {ρ : ℝ} {F G : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F) (hG : PolyCont ρ G) :
+    PolyCont ρ (fun α ν β w => F α ν β w - G α ν β w) :=
+  ContinuousOn.sub hF hG
+theorem PolyCont.const_mul {ρ : ℝ} {F : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F) (c : ℂ) :
+    PolyCont ρ (fun α ν β w => c * F α ν β w) :=
+  ContinuousOn.mul continuousOn_const hF
+theorem DDc_const_mul (ρ : ℝ) (c : ℂ) (F : ℂ → ℂ → ℂ → ℂ → ℂ) :
+    DDc ρ (fun α ν β w => c * F α ν β w) = c * DDc ρ F := by
+  unfold DDc
+  simp only [cc_const_mul]
+  ring
+theorem norm_DDc_le {ρ : ℝ} (hρ : 0 < ρ) {F : ℂ → ℂ → ℂ → ℂ → ℂ} {E : ℝ}
+    (hF : ∀ α ν β w : ℂ, ‖α‖ ≤ ρ → ‖ν‖ ≤ ρ → ‖β‖ ≤ ρ → ‖w‖ ≤ ρ → ‖F α ν β w‖ ≤ E) :
+    ‖DDc ρ F‖ ≤ 4 * E / ρ ^ 3 := by
+  have h0 : ‖(0 : ℂ)‖ ≤ ρ := by simpa using hρ.le
+  have b1 : ‖cc ρ 2 (fun α => cc ρ 1 (fun β => F α 0 β 0))‖ ≤ E / ρ ^ 1 / ρ ^ 2 :=
+    norm_cc_le hρ 2 fun α hα => norm_cc_le hρ 1 fun β hβ => hF α 0 β 0 hα.le h0 hβ.le h0
+  have b2 : ‖cc ρ 1 (fun α => cc ρ 1 (fun ν => cc ρ 1 (fun β => F α ν β 0)))‖
+      ≤ E / ρ ^ 1 / ρ ^ 1 / ρ ^ 1 :=
+    norm_cc_le hρ 1 fun α hα => norm_cc_le hρ 1 fun ν hν => norm_cc_le hρ 1 fun β hβ =>
+      hF α ν β 0 hα.le hν.le hβ.le h0
+  have b3 : ‖cc ρ 1 (fun α => cc ρ 1 (fun w => cc ρ 1 (fun β => F α 0 β w)))‖
+      ≤ E / ρ ^ 1 / ρ ^ 1 / ρ ^ 1 :=
+    norm_cc_le hρ 1 fun α hα => norm_cc_le hρ 1 fun w hw => norm_cc_le hρ 1 fun β hβ =>
+      hF α 0 β w hα.le h0 hβ.le hw.le
+  unfold DDc
+  rw [norm_neg]
+  have e : 4 * E / ρ ^ 3
+      = 2 * (E / ρ ^ 1 / ρ ^ 2) + E / ρ ^ 1 / ρ ^ 1 / ρ ^ 1 + E / ρ ^ 1 / ρ ^ 1 / ρ ^ 1 := by
+    field_simp
+    ring
+  rw [e]
+  refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add ?_ b2)) b3)
+  rw [norm_mul]
+  have h2 : ‖(2 : ℂ)‖ = 2 := by norm_num
+  rw [h2]
+  exact mul_le_mul_of_nonneg_left b1 (by norm_num)
+namespace CA
+theorem PolyCont.comp₄ {ρ : ℝ} {F : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F) {X : Type*}
+    [TopologicalSpace X] {s : Set X} {a b c d : X → ℂ} (ha : ContinuousOn a s)
+    (hb : ContinuousOn b s) (hc : ContinuousOn c s) (hd : ContinuousOn d s)
+    (hm : ∀ x ∈ s, ‖a x‖ ≤ ρ ∧ ‖b x‖ ≤ ρ ∧ ‖c x‖ ≤ ρ ∧ ‖d x‖ ≤ ρ) :
+    ContinuousOn (fun x => F (a x) (b x) (c x) (d x)) s :=
+  ContinuousOn.comp (g := fun x : ℂ × ℂ × ℂ × ℂ => F x.1 x.2.1 x.2.2.1 x.2.2.2) hF
+    (ha.prodMk (hb.prodMk (hc.prodMk hd))) (fun x hx => hm x hx)
+theorem polyCont_slice₁₃ {ρ : ℝ} (hρ : 0 ≤ ρ) {F : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F) :
+    ContinuousOn (fun x : ℂ × ℂ => F x.1 0 x.2 0)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ) := by
+  have h0 : ‖(0 : ℂ)‖ ≤ ρ := by simpa using hρ
+  refine PolyCont.comp₄ hF continuousOn_fst continuousOn_const continuousOn_snd continuousOn_const ?_
+  rintro ⟨x, y⟩ ⟨hx, hy⟩
+  have hx' : ‖x‖ = ρ := by simpa using hx
+  have hy' : ‖y‖ = ρ := by simpa using hy
+  exact ⟨hx'.le, h0, hy'.le, h0⟩
+theorem polyCont_slice₁₂₃ {ρ : ℝ} (hρ : 0 ≤ ρ) {F : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F) :
+    ContinuousOn (fun x : ℂ × ℂ × ℂ => F x.1 x.2.1 x.2.2 0)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ) := by
+  have h0 : ‖(0 : ℂ)‖ ≤ ρ := by simpa using hρ
+  refine PolyCont.comp₄ hF continuousOn_fst (continuousOn_fst.comp continuousOn_snd fun _ _ => Set.mem_univ _)
+    (continuousOn_snd.comp continuousOn_snd fun _ _ => Set.mem_univ _) continuousOn_const ?_
+  rintro ⟨x, y, z⟩ ⟨hx, hy, hz⟩
+  have hx' : ‖x‖ = ρ := by simpa using hx
+  have hy' : ‖y‖ = ρ := by simpa using hy
+  have hz' : ‖z‖ = ρ := by simpa using hz
+  exact ⟨hx'.le, hy'.le, hz'.le, h0⟩
+theorem polyCont_slice₁₄₃ {ρ : ℝ} (hρ : 0 ≤ ρ) {F : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F) :
+    ContinuousOn (fun x : ℂ × ℂ × ℂ => F x.1 0 x.2.2 x.2.1)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ) := by
+  have h0 : ‖(0 : ℂ)‖ ≤ ρ := by simpa using hρ
+  refine PolyCont.comp₄ hF continuousOn_fst continuousOn_const
+    (continuousOn_snd.comp continuousOn_snd fun _ _ => Set.mem_univ _)
+    (continuousOn_fst.comp continuousOn_snd fun _ _ => Set.mem_univ _) ?_
+  rintro ⟨x, y, z⟩ ⟨hx, hy, hz⟩
+  have hx' : ‖x‖ = ρ := by simpa using hx
+  have hy' : ‖y‖ = ρ := by simpa using hy
+  have hz' : ‖z‖ = ρ := by simpa using hz
+  exact ⟨hx'.le, h0, hz'.le, hy'.le⟩
+theorem continuousOn_slice {ρ : ℝ} {K : ℂ → ℂ → ℂ}
+    (hK : ContinuousOn (fun x : ℂ × ℂ => K x.1 x.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ)) {x : ℂ} (hx : ‖x‖ = ρ) :
+    ContinuousOn (K x) (Metric.sphere (0 : ℂ) ρ) :=
+  ContinuousOn.comp (g := fun p : ℂ × ℂ => K p.1 p.2) (f := fun y : ℂ => (x, y)) hK
+    (continuousOn_const.prodMk continuousOn_id) (fun y hy => ⟨by simpa using hx, hy⟩)
+theorem continuousOn_slice₂ {ρ : ℝ} {K : ℂ → ℂ → ℂ → ℂ}
+    (hK : ContinuousOn (fun x : ℂ × ℂ × ℂ => K x.1 x.2.1 x.2.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ)) {x : ℂ}
+    (hx : ‖x‖ = ρ) :
+    ContinuousOn (fun p : ℂ × ℂ => K x p.1 p.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ) :=
+  ContinuousOn.comp (g := fun p : ℂ × ℂ × ℂ => K p.1 p.2.1 p.2.2) (f := fun p : ℂ × ℂ => (x, p)) hK
+    (continuousOn_const.prodMk continuousOn_id) (fun p hp => ⟨by simpa using hx, hp⟩)
+theorem continuousOn_cc2 {ρ : ℝ} (hρ : 0 < ρ) (c : ℕ) {K : ℂ → ℂ → ℂ → ℂ}
+    (hK : ContinuousOn (fun x : ℂ × ℂ × ℂ => K x.1 x.2.1 x.2.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ)) :
+    ContinuousOn (fun p : ℂ × ℂ => cc ρ c (K p.1 p.2))
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ) := by
+  apply continuousOn_cc hρ c (X := ℂ × ℂ) (f := fun p z => K p.1 p.2 z)
+  exact ContinuousOn.comp (g := fun p : ℂ × ℂ × ℂ => K p.1 p.2.1 p.2.2)
+    (f := fun q : (ℂ × ℂ) × ℂ => (q.1.1, q.1.2, q.2)) hK
+    (by fun_prop) (fun q hq => ⟨hq.1.1, hq.1.2, hq.2⟩)
+theorem cc2_add {ρ : ℝ} (hρ : 0 < ρ) (a b : ℕ) {K K' : ℂ → ℂ → ℂ}
+    (hK : ContinuousOn (fun x : ℂ × ℂ => K x.1 x.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ))
+    (hK' : ContinuousOn (fun x : ℂ × ℂ => K' x.1 x.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ)) :
+    cc ρ a (fun x => cc ρ b (fun y => K x y + K' x y))
+      = cc ρ a (fun x => cc ρ b (K x)) + cc ρ a (fun x => cc ρ b (K' x)) := by
+  have e : cc ρ a (fun x => cc ρ b (fun y => K x y + K' x y))
+      = cc ρ a (fun x => cc ρ b (K x) + cc ρ b (K' x)) :=
+    cc_congr hρ.le a fun x hx => cc_add hρ b (continuousOn_slice hK hx) (continuousOn_slice hK' hx)
+  rw [e]
+  exact cc_add hρ a (continuousOn_cc hρ b hK) (continuousOn_cc hρ b hK')
+theorem cc3_add {ρ : ℝ} (hρ : 0 < ρ) (a b c : ℕ) {K K' : ℂ → ℂ → ℂ → ℂ}
+    (hK : ContinuousOn (fun x : ℂ × ℂ × ℂ => K x.1 x.2.1 x.2.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ))
+    (hK' : ContinuousOn (fun x : ℂ × ℂ × ℂ => K' x.1 x.2.1 x.2.2)
+      (Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ ×ˢ Metric.sphere (0 : ℂ) ρ)) :
+    cc ρ a (fun x => cc ρ b (fun y => cc ρ c (fun z => K x y z + K' x y z)))
+      = cc ρ a (fun x => cc ρ b (fun y => cc ρ c (K x y)))
+        + cc ρ a (fun x => cc ρ b (fun y => cc ρ c (K' x y))) := by
+  have e : cc ρ a (fun x => cc ρ b (fun y => cc ρ c (fun z => K x y z + K' x y z)))
+      = cc ρ a (fun x => cc ρ b (fun y => cc ρ c (K x y)) + cc ρ b (fun y => cc ρ c (K' x y))) :=
+    cc_congr hρ.le a fun x hx =>
+      cc2_add hρ b c (K := K x) (K' := K' x) (continuousOn_slice₂ hK hx) (continuousOn_slice₂ hK' hx)
+  rw [e]
+  exact cc_add hρ a
+    (continuousOn_cc hρ b (f := fun x y => cc ρ c (K x y)) (continuousOn_cc2 hρ c hK))
+    (continuousOn_cc hρ b (f := fun x y => cc ρ c (K' x y)) (continuousOn_cc2 hρ c hK'))
+end CA
+theorem DDc_add {ρ : ℝ} (hρ : 0 < ρ) {F G : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F)
+    (hG : PolyCont ρ G) :
+    DDc ρ (fun α ν β w => F α ν β w + G α ν β w) = DDc ρ F + DDc ρ G := by
+  have e1 : cc ρ 2 (fun α => cc ρ 1 (fun β => F α 0 β 0 + G α 0 β 0))
+      = cc ρ 2 (fun α => cc ρ 1 (fun β => F α 0 β 0))
+        + cc ρ 2 (fun α => cc ρ 1 (fun β => G α 0 β 0)) :=
+    CA.cc2_add hρ 2 1 (K := fun α β => F α 0 β 0) (K' := fun α β => G α 0 β 0)
+      (CA.polyCont_slice₁₃ hρ.le hF) (CA.polyCont_slice₁₃ hρ.le hG)
+  have e2 : cc ρ 1 (fun α => cc ρ 1 (fun ν => cc ρ 1 (fun β => F α ν β 0 + G α ν β 0)))
+      = cc ρ 1 (fun α => cc ρ 1 (fun ν => cc ρ 1 (fun β => F α ν β 0)))
+        + cc ρ 1 (fun α => cc ρ 1 (fun ν => cc ρ 1 (fun β => G α ν β 0))) :=
+    CA.cc3_add hρ 1 1 1 (K := fun α ν β => F α ν β 0) (K' := fun α ν β => G α ν β 0)
+      (CA.polyCont_slice₁₂₃ hρ.le hF) (CA.polyCont_slice₁₂₃ hρ.le hG)
+  have e3 : cc ρ 1 (fun α => cc ρ 1 (fun w => cc ρ 1 (fun β => F α 0 β w + G α 0 β w)))
+      = cc ρ 1 (fun α => cc ρ 1 (fun w => cc ρ 1 (fun β => F α 0 β w)))
+        + cc ρ 1 (fun α => cc ρ 1 (fun w => cc ρ 1 (fun β => G α 0 β w))) :=
+    CA.cc3_add hρ 1 1 1 (K := fun α w β => F α 0 β w) (K' := fun α w β => G α 0 β w)
+      (CA.polyCont_slice₁₄₃ hρ.le hF) (CA.polyCont_slice₁₄₃ hρ.le hG)
+  unfold DDc
+  rw [e1, e2, e3]
+  ring
+theorem DDc_sub {ρ : ℝ} (hρ : 0 < ρ) {F G : ℂ → ℂ → ℂ → ℂ → ℂ} (hF : PolyCont ρ F)
+    (hG : PolyCont ρ G) :
+    DDc ρ (fun α ν β w => F α ν β w - G α ν β w) = DDc ρ F - DDc ρ G := by
+  have e : (fun α ν β w => F α ν β w - G α ν β w)
+      = fun α ν β w => F α ν β w + (-1) * G α ν β w := by
+    funext α ν β w
+    ring
+  rw [e, DDc_add hρ hF (hG.const_mul (-1)), DDc_const_mul]
+  ring
+theorem polyCont_finset_sum {ρ : ℝ} {ι : Type*} (s : Finset ι) {F : ι → ℂ → ℂ → ℂ → ℂ → ℂ}
+    (hF : ∀ i ∈ s, PolyCont ρ (F i)) : PolyCont ρ (fun α ν β w => ∑ i ∈ s, F i α ν β w) :=
+  continuousOn_finsetSum s hF
+theorem DDc_finset_sum {ρ : ℝ} (hρ : 0 < ρ) {ι : Type*} (s : Finset ι)
+    {F : ι → ℂ → ℂ → ℂ → ℂ → ℂ} (hF : ∀ i ∈ s, PolyCont ρ (F i)) :
+    DDc ρ (fun α ν β w => ∑ i ∈ s, F i α ν β w) = ∑ i ∈ s, DDc ρ (F i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    have h := DDc_const_mul ρ 0 (fun _ _ _ _ => 0)
+    simpa using h
+  | insert a s ha ih =>
+    have hFa := hF a (Finset.mem_insert_self a s)
+    have hFs : ∀ i ∈ s, PolyCont ρ (F i) := fun i hi => hF i (Finset.mem_insert_of_mem hi)
+    simp only [Finset.sum_insert ha]
+    rw [DDc_add hρ hFa (polyCont_finset_sum s hFs), ih hFs]
+theorem polyCont_tsum {ρ : ℝ} {F : ℕ → ℂ → ℂ → ℂ → ℂ → ℂ} {b : ℕ → ℝ} (hb : Summable b)
+    (hF : ∀ M, PolyCont ρ (F M))
+    (hFb : ∀ M (α ν β w : ℂ), ‖α‖ ≤ ρ → ‖ν‖ ≤ ρ → ‖β‖ ≤ ρ → ‖w‖ ≤ ρ → ‖F M α ν β w‖ ≤ b M) :
+    PolyCont ρ (fun α ν β w => ∑' M, F M α ν β w) :=
+  continuousOn_tsum hF hb fun M x hx => hFb M x.1 x.2.1 x.2.2.1 x.2.2.2 hx.1 hx.2.1 hx.2.2.1 hx.2.2.2
+theorem DDc_tsum {ρ : ℝ} (hρ : 0 < ρ) {F : ℕ → ℂ → ℂ → ℂ → ℂ → ℂ} {b : ℕ → ℝ} (hb : Summable b)
+    (hF : ∀ M, PolyCont ρ (F M))
+    (hFb : ∀ M (α ν β w : ℂ), ‖α‖ ≤ ρ → ‖ν‖ ≤ ρ → ‖β‖ ≤ ρ → ‖w‖ ≤ ρ → ‖F M α ν β w‖ ≤ b M) :
+    Summable (fun M => DDc ρ (F M)) ∧
+    DDc ρ (fun α ν β w => ∑' M, F M α ν β w) = ∑' M, DDc ρ (F M) := by
+  have hbd : ∀ M, ‖DDc ρ (F M)‖ ≤ 4 * b M / ρ ^ 3 := fun M => norm_DDc_le hρ (hFb M)
+  have hsumb : Summable (fun M => 4 * b M / ρ ^ 3) := (hb.mul_left 4).div_const _
+  have hsn : Summable (fun M => ‖DDc ρ (F M)‖) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hbd hsumb
+  have hs : Summable (fun M => DDc ρ (F M)) := hsn.of_norm
+  refine ⟨hs, ?_⟩
+  have hS : PolyCont ρ (fun α ν β w => ∑' M, F M α ν β w) := polyCont_tsum hb hF hFb
+  have key : HasSum (fun M => DDc ρ (F M)) (DDc ρ (fun α ν β w => ∑' M, F M α ν β w)) := by
+    rw [hasSum_iff_tendsto_nat_of_summable_norm hsn]
+    have htail : Filter.Tendsto (fun N => 4 * (∑' M, b (M + N)) / ρ ^ 3) Filter.atTop (nhds 0) := by
+      have h := ((tendsto_sum_nat_add b).const_mul 4).div_const (ρ ^ 3)
+      simpa using h
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    refine squeeze_zero (fun _ => norm_nonneg _) (fun N => ?_) htail
+    have hSN : PolyCont ρ (fun α ν β w => ∑ M ∈ Finset.range N, F M α ν β w) :=
+      polyCont_finset_sum _ fun i _ => hF i
+    rw [← DDc_finset_sum hρ _ fun i _ => hF i, ← norm_neg, neg_sub, ← DDc_sub hρ hS hSN]
+    apply norm_DDc_le hρ
+    intro α ν β w hα hν hβ hw
+    have hsF : Summable (fun M => F M α ν β w) :=
+      Summable.of_norm_bounded hb fun M => hFb M α ν β w hα hν hβ hw
+    have e : ∑' M, F M α ν β w - ∑ M ∈ Finset.range N, F M α ν β w = ∑' M, F (M + N) α ν β w := by
+      rw [← hsF.sum_add_tsum_nat_add N]
+      ring
+    rw [e]
+    exact tsum_of_norm_bounded ((summable_nat_add_iff N).2 hb).hasSum
+      fun M => hFb (M + N) α ν β w hα hν hβ hw
+  exact key.tsum_eq.symm
+end BHB.MTP
+end
+end Src_BHB_MainTP_Cauchy
+section Src_BHB_MainTP_Shift
+open MeasureTheory Complex
+open scoped BigOperators ArithmeticFunction ArithmeticFunction.Moebius Nat Real
+noncomputable section
+namespace BHB.MTP
+open BHB.MT
+theorem ash_zero (α ν β : ℂ) : ash α ν β 0 = 0 := by
+  unfold ash
+  simp
+namespace SH
+theorem natCast_ne_zero_of_pos {m : ℕ} (hm : 1 ≤ m) : (m : ℂ) ≠ 0 := by
+  exact_mod_cast (Nat.pos_iff_ne_zero.mp hm)
+theorem norm_natCast_cpow_neg_le {m : ℕ} (hm : 1 ≤ m) {z : ℂ} {R : ℝ} (hz : ‖z‖ ≤ R) :
+    ‖(m : ℂ) ^ (-z)‖ ≤ (m : ℝ) ^ R := by
+  rw [Complex.norm_natCast_cpow_of_pos hm]
+  apply Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hm)
+  have h1 := Complex.abs_re_le_norm z
+  have h2 := neg_le_abs z.re
+  rw [Complex.neg_re]
+  linarith
+theorem norm_moebius_le_one (k : ℕ) : ‖((μ k : ℤ) : ℂ)‖ ≤ 1 := by
+  have h := ArithmeticFunction.abs_moebius_le_one (n := k)
+  have h' : ((|μ k| : ℤ) : ℝ) ≤ 1 := by exact_mod_cast h
+  rw [Complex.norm_intCast]
+  simpa using h'
+theorem cpow_div_mul {n e : ℕ} (he : e ∈ n.divisors) (ν β : ℂ) :
+    ((n / e : ℕ) : ℂ) ^ (-ν) * (e : ℂ) ^ (-ν - β) = (n : ℂ) ^ (-ν) * (e : ℂ) ^ (-β) := by
+  have hen : e ∣ n := (Nat.mem_divisors.mp he).1
+  have he0 : (e : ℂ) ≠ 0 := natCast_ne_zero_of_pos (Nat.pos_of_mem_divisors he)
+  have h1 : (n : ℂ) = ((n / e : ℕ) : ℂ) * (e : ℂ) := by
+    rw [← Nat.cast_mul, Nat.div_mul_cancel hen]
+  conv_rhs => rw [h1]
+  rw [Complex.natCast_mul_natCast_cpow, sub_eq_add_neg, Complex.cpow_add _ _ he0]
+  ring
+theorem csh_eq (ν β : ℂ) (n : ℕ) :
+    csh ν β n = ∑ e ∈ n.divisors, ((μ (n / e) : ℂ) * (n : ℂ) ^ (-ν)) * (e : ℂ) ^ (-β) := by
+  unfold csh
+  refine Finset.sum_congr rfl fun e he => ?_
+  rw [mul_assoc, cpow_div_mul he, mul_assoc]
+theorem continuous_natCast_cpow_neg {m : ℕ} (hm : 1 ≤ m) :
+    Continuous (fun z : ℂ => (m : ℂ) ^ (-z)) :=
+  Continuous.const_cpow continuous_neg (Or.inl (natCast_ne_zero_of_pos hm))
+theorem cc_mul_const (ρ : ℝ) (n : ℕ) (f : ℂ → ℂ) (c : ℂ) :
+    cc ρ n (fun z => f z * c) = cc ρ n f * c := by
+  have e : (fun z => f z * c) = fun z => c * f z := by
+    funext z
+    ring
+  rw [e, cc_const_mul, mul_comm]
+theorem cc_natCast_cpow_neg {ρ : ℝ} (hρ : 0 < ρ) (j : ℕ) {m : ℕ} (hm : 1 ≤ m) :
+    cc ρ j (fun z => (m : ℂ) ^ (-z)) = (-(Real.log m : ℂ)) ^ j / (j ! : ℂ) := by
+  have h := cc_cpow_neg hρ j (x := (m : ℝ)) (by exact_mod_cast hm)
+  rw [Complex.ofReal_natCast] at h
+  exact h
+theorem cc_sum_sum_cpow {ρ : ℝ} (hρ : 0 < ρ) (j : ℕ) {ι κ : Type*} (s : Finset ι)
+    (t : ι → Finset κ) (a : ι → κ → ℂ) (m : ι → κ → ℕ)
+    (hm : ∀ i ∈ s, ∀ k ∈ t i, 1 ≤ m i k) :
+    cc ρ j (fun z => ∑ i ∈ s, ∑ k ∈ t i, a i k * (m i k : ℂ) ^ (-z))
+      = ∑ i ∈ s, ∑ k ∈ t i, a i k * ((-(Real.log (m i k) : ℂ)) ^ j / (j ! : ℂ)) := by
+  rw [cc_finset_sum hρ j s (f := fun i z => ∑ k ∈ t i, a i k * (m i k : ℂ) ^ (-z))]
+  · refine Finset.sum_congr rfl fun i hi => ?_
+    rw [cc_finset_sum hρ j (t i) (f := fun k z => a i k * (m i k : ℂ) ^ (-z))]
+    · refine Finset.sum_congr rfl fun k hk => ?_
+      rw [cc_const_mul, cc_natCast_cpow_neg hρ j (hm i hi k hk)]
+    · intro k hk
+      exact (continuous_const.mul (continuous_natCast_cpow_neg (hm i hi k hk))).continuousOn
+  · intro i hi
+    exact (continuous_finsetSum _ fun k hk =>
+      continuous_const.mul (continuous_natCast_cpow_neg (hm i hi k hk))).continuousOn
+theorem continuous_csh_beta (ν : ℂ) (n : ℕ) : Continuous (fun β => csh ν β n) := by
+  have e : (fun β => csh ν β n)
+      = fun β => ∑ e ∈ n.divisors, ((μ (n / e) : ℂ) * (n : ℂ) ^ (-ν)) * (e : ℂ) ^ (-β) := by
+    funext β
+    exact csh_eq ν β n
+  rw [e]
+  exact continuous_finsetSum _ fun e he =>
+    continuous_const.mul (continuous_natCast_cpow_neg (Nat.pos_of_mem_divisors he))
+end SH
+theorem norm_ash_le {R : ℝ} (hR : 0 ≤ R) {α ν β : ℂ} (hα : ‖α‖ ≤ R) (hν : ‖ν‖ ≤ R)
+    (hβ : ‖β‖ ≤ R) (M : ℕ) : ‖ash α ν β M‖ ≤ (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R) := by
+  rcases Nat.eq_zero_or_pos M with h0 | hM
+  · subst h0
+    rw [ash_zero]
+    simp
+  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  set B : ℝ := (M : ℝ) ^ R with hB
+  have hB0 : 0 ≤ B := by positivity
+  have hpow : ∀ m : ℕ, 1 ≤ m → m ≤ M → ∀ z : ℂ, ‖z‖ ≤ R → ‖(m : ℂ) ^ (-z)‖ ≤ B := by
+    intro m hm hmM z hz
+    exact (SH.norm_natCast_cpow_neg_le hm hz).trans
+      (Real.rpow_le_rpow (by positivity) (by exact_mod_cast hmM) hR)
+  have e3 : (M : ℝ) ^ (3 * R) = B ^ 3 := by
+    rw [mul_comm, hB]
+    exact_mod_cast Real.rpow_mul_natCast (by positivity : (0 : ℝ) ≤ M) R 3
+  have hc : ∀ n : ℕ, 1 ≤ n → n ≤ M → ‖csh ν β n‖ ≤ M * (B * B) := by
+    intro n hn hnM
+    rw [SH.csh_eq]
+    calc ‖∑ e ∈ n.divisors, ((μ (n / e) : ℂ) * (n : ℂ) ^ (-ν)) * (e : ℂ) ^ (-β)‖
+        ≤ ∑ _e ∈ n.divisors, B * B := by
+          apply norm_sum_le_of_le
+          intro e he
+          have he1 : 1 ≤ e := Nat.pos_of_mem_divisors he
+          have heM : e ≤ M := (Nat.divisor_le he).trans hnM
+          rw [norm_mul, norm_mul]
+          have h1 := SH.norm_moebius_le_one (n / e)
+          have h2 := hpow n hn hnM ν hν
+          have h3 := hpow e he1 heM β hβ
+          calc ‖((μ (n / e) : ℤ) : ℂ)‖ * ‖(n : ℂ) ^ (-ν)‖ * ‖(e : ℂ) ^ (-β)‖
+              ≤ 1 * B * B := by gcongr
+            _ = B * B := by ring
+      _ = (n.divisors.card : ℝ) * (B * B) := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ M * (B * B) := by
+          gcongr
+          exact_mod_cast (Nat.card_divisors_le_self n).trans hnM
+  unfold ash
+  calc ‖∑ d ∈ M.divisors, ∑ n ∈ d.divisors, ((d / n : ℕ) : ℂ) ^ (-α) * csh ν β n‖
+      ≤ ∑ _d ∈ M.divisors, (M : ℝ) * (B * (M * (B * B))) := by
+        apply norm_sum_le_of_le
+        intro d hd
+        have hd1 : 1 ≤ d := Nat.pos_of_mem_divisors hd
+        have hdM : d ≤ M := Nat.divisor_le hd
+        calc ‖∑ n ∈ d.divisors, ((d / n : ℕ) : ℂ) ^ (-α) * csh ν β n‖
+            ≤ ∑ _n ∈ d.divisors, B * (M * (B * B)) := by
+              apply norm_sum_le_of_le
+              intro n hn
+              have hn1 : 1 ≤ n := Nat.pos_of_mem_divisors hn
+              have hnd : n ∣ d := (Nat.mem_divisors.mp hn).1
+              have hnM : n ≤ M := (Nat.divisor_le hn).trans hdM
+              have hq1 : 1 ≤ d / n := Nat.div_pos (Nat.le_of_dvd hd1 hnd) hn1
+              have hqM : d / n ≤ M := (Nat.div_le_self d n).trans hdM
+              rw [norm_mul]
+              exact mul_le_mul (hpow _ hq1 hqM α hα) (hc n hn1 hnM) (norm_nonneg _) hB0
+          _ = (d.divisors.card : ℝ) * (B * (M * (B * B))) := by
+              rw [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ M * (B * (M * (B * B))) := by
+              gcongr
+              exact_mod_cast (Nat.card_divisors_le_self d).trans hdM
+    _ = (M.divisors.card : ℝ) * (M * (B * (M * (B * B)))) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ M * (M * (B * (M * (B * B)))) := by
+        gcongr
+        exact_mod_cast Nat.card_divisors_le_self M
+    _ = (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R) := by
+        rw [e3]
+        ring
+theorem SH.continuous_ash4 (M : ℕ) :
+    Continuous (fun x : ℂ × ℂ × ℂ × ℂ => ash x.1 x.2.1 x.2.2.1 M) := by
+  unfold ash csh
+  refine continuous_finsetSum _ fun d hd => continuous_finsetSum _ fun n hn => ?_
+  have hd1 : 1 ≤ d := Nat.pos_of_mem_divisors hd
+  have hn1 : 1 ≤ n := Nat.pos_of_mem_divisors hn
+  have hnd : n ∣ d := (Nat.mem_divisors.mp hn).1
+  have hq1 : 1 ≤ d / n := Nat.div_pos (Nat.le_of_dvd hd1 hnd) hn1
+  refine Continuous.mul ?_ (continuous_finsetSum _ fun e he => ?_)
+  · exact Continuous.const_cpow (by fun_prop) (Or.inl (SH.natCast_ne_zero_of_pos hq1))
+  · have he1 : 1 ≤ e := Nat.pos_of_mem_divisors he
+    have hen : e ∣ n := (Nat.mem_divisors.mp he).1
+    have hq2 : 1 ≤ n / e := Nat.div_pos (Nat.le_of_dvd hn1 hen) he1
+    refine Continuous.mul (Continuous.mul continuous_const ?_) ?_
+    · exact Continuous.const_cpow (by fun_prop) (Or.inl (SH.natCast_ne_zero_of_pos hq2))
+    · exact Continuous.const_cpow (by fun_prop) (Or.inl (SH.natCast_ne_zero_of_pos he1))
+theorem sum_divisors_moebius_log (n : ℕ) :
+    ∑ e ∈ n.divisors, (μ (n / e) : ℝ) * Real.log e = Λ n := by
+  have h := congrArg (fun f : ArithmeticFunction ℝ => f n)
+    ArithmeticFunction.moebius_mul_log_eq_vonMangoldt
+  simp only [ArithmeticFunction.mul_apply] at h
+  rw [← h, Nat.sum_divisorsAntidiagonal'
+    (f := fun a b => ((μ : ArithmeticFunction ℤ) : ArithmeticFunction ℝ) a
+      * ArithmeticFunction.log b)]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  simp [ArithmeticFunction.log_apply]
+theorem cc_beta_csh {ρ : ℝ} (hρ : 0 < ρ) (ν : ℂ) (n : ℕ) :
+    cc ρ 1 (fun β => csh ν β n) = -((n : ℂ) ^ (-ν) * (Λ n : ℂ)) := by
+  have e : (fun β => csh ν β n)
+      = fun β => ∑ e ∈ n.divisors, ∑ _k ∈ ({0} : Finset ℕ),
+          ((μ (n / e) : ℂ) * (n : ℂ) ^ (-ν)) * (e : ℂ) ^ (-β) := by
+    funext β
+    rw [SH.csh_eq]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [Finset.sum_singleton]
+  rw [e, SH.cc_sum_sum_cpow hρ 1 n.divisors (fun _ => ({0} : Finset ℕ))
+    (fun e _ => (μ (n / e) : ℂ) * (n : ℂ) ^ (-ν)) (fun e _ => e)
+    (fun e he _ _ => Nat.pos_of_mem_divisors he)]
+  have h : ∀ e ∈ n.divisors, ∑ _k ∈ ({0} : Finset ℕ), ((μ (n / e) : ℂ) * (n : ℂ) ^ (-ν))
+      * ((-(Real.log e : ℂ)) ^ 1 / ((1 ! : ℕ) : ℂ))
+      = -((n : ℂ) ^ (-ν) * (((μ (n / e) : ℝ) * Real.log e : ℝ) : ℂ)) := by
+    intro e _
+    rw [Finset.sum_singleton, pow_one, Nat.factorial_one, Nat.cast_one, div_one]
+    push_cast
+    ring
+  rw [Finset.sum_congr rfl h, Finset.sum_neg_distrib, ← Finset.mul_sum, ← Complex.ofReal_sum,
+    sum_divisors_moebius_log]
+theorem cc_beta_ash {ρ : ℝ} (hρ : 0 < ρ) (α ν : ℂ) (M : ℕ) :
+    cc ρ 1 (fun β => ash α ν β M)
+      = -∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+          ((d / n : ℕ) : ℂ) ^ (-α) * ((n : ℂ) ^ (-ν) * (Λ n : ℂ)) := by
+  unfold ash
+  have hcont : ∀ n : ℕ, ContinuousOn (fun β => csh ν β n) (Metric.sphere (0 : ℂ) ρ) :=
+    fun n => (SH.continuous_csh_beta ν n).continuousOn
+  rw [cc_finset_sum hρ 1 M.divisors
+    (f := fun d β => ∑ n ∈ d.divisors, ((d / n : ℕ) : ℂ) ^ (-α) * csh ν β n)]
+  · rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    rw [cc_finset_sum hρ 1 d.divisors (f := fun n β => ((d / n : ℕ) : ℂ) ^ (-α) * csh ν β n)]
+    · rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [cc_const_mul, cc_beta_csh hρ]
+      ring
+    · intro n _
+      exact continuousOn_const.mul (hcont n)
+  · intro d _
+    exact continuousOn_finsetSum _ fun n _ => continuousOn_const.mul (hcont n)
+namespace SH
+theorem cc_ratio_cpow {ρ : ℝ} (hρ : 0 < ρ) {k₁ k₂ : ℕ} (h1 : 1 ≤ k₁) (h2 : 1 ≤ k₂) :
+    cc ρ 1 (fun w => ((k₂ : ℂ) / (k₁ : ℂ)) ^ w) = (Real.log ((k₂ : ℝ) / k₁) : ℂ) := by
+  have hx : (0 : ℝ) < (k₂ : ℝ) / k₁ := div_pos (by exact_mod_cast h2) (by exact_mod_cast h1)
+  have e : (fun w : ℂ => ((k₂ : ℂ) / (k₁ : ℂ)) ^ w)
+      = fun w => exp ((Real.log ((k₂ : ℝ) / k₁) : ℂ) * w) := by
+    funext w
+    have e1 : ((k₂ : ℂ) / (k₁ : ℂ)) = (((k₂ : ℝ) / k₁ : ℝ) : ℂ) := by
+      push_cast
+      rfl
+    rw [e1, Complex.cpow_def_of_ne_zero (by exact_mod_cast hx.ne'), Complex.ofReal_log hx.le]
+  rw [e, cc_exp hρ 1]
+  simp
+theorem norm_ratio_cpow_le {k₁ k₂ : ℕ} (h1 : 1 ≤ k₁) (h2 : 1 ≤ k₂) {z : ℂ} {R : ℝ}
+    (hz : ‖z‖ ≤ R) :
+    ‖((k₂ : ℂ) / (k₁ : ℂ)) ^ z‖ ≤ Real.exp (|Real.log ((k₂ : ℝ) / k₁)| * R) := by
+  have hx : (0 : ℝ) < (k₂ : ℝ) / k₁ := div_pos (by exact_mod_cast h2) (by exact_mod_cast h1)
+  have e1 : ((k₂ : ℂ) / (k₁ : ℂ)) = (((k₂ : ℝ) / k₁ : ℝ) : ℂ) := by
+    push_cast
+    rfl
+  rw [e1, Complex.norm_cpow_eq_rpow_re_of_pos hx, Real.rpow_def_of_pos hx]
+  apply Real.exp_le_exp.mpr
+  have h3 : |z.re| ≤ R := (Complex.abs_re_le_norm z).trans hz
+  calc Real.log ((k₂ : ℝ) / k₁) * z.re ≤ |Real.log ((k₂ : ℝ) / k₁) * z.re| := le_abs_self _
+    _ = |Real.log ((k₂ : ℝ) / k₁)| * |z.re| := abs_mul _ _
+    _ ≤ |Real.log ((k₂ : ℝ) / k₁)| * R := mul_le_mul_of_nonneg_left h3 (abs_nonneg _)
+theorem wmean_eq' (h : ℝ → ℝ) (T x r : ℝ) :
+    wmean h T x r = ((r * Hsym h (2 * π * x / T) : ℝ) : ℂ) := by
+  unfold wmean Hsym
+  push_cast
+  ring
+theorem norm_term_le (w : Weight) (T : ℝ) (k₁ k₂ : ℕ) {R : ℝ} (hR : 0 ≤ R) {α ν β : ℂ}
+    (hα : ‖α‖ ≤ R) (hν : ‖ν‖ ≤ R) (hβ : ‖β‖ ≤ R) (M : ℕ) :
+    ‖ash α ν β M *
+        ((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)‖
+      ≤ (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R) * |Hsym w.h ((M : ℝ) * (2 * π * k₁ / (k₂ * T)))| := by
+  have e : 2 * π * ((M : ℝ) * k₁ / k₂) / T = (M : ℝ) * (2 * π * k₁ / (k₂ * T)) := by ring
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul, e]
+  have h1 := norm_ash_le hR hα hν hβ M
+  have h2 := abs_rmean_le k₂ (M * k₁)
+  have h3 : 0 ≤ (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R) := by positivity
+  calc ‖ash α ν β M‖ * (|rmean k₂ (M * k₁)| * |Hsym w.h ((M : ℝ) * (2 * π * k₁ / (k₂ * T)))|)
+      ≤ (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R)
+          * (1 * |Hsym w.h ((M : ℝ) * (2 * π * k₁ / (k₂ * T)))|) := by gcongr
+    _ = (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R) * |Hsym w.h ((M : ℝ) * (2 * π * k₁ / (k₂ * T)))| := by
+        ring
+end SH
+theorem DDc_shift_term {k₁ k₂ : ℕ} (h1 : 1 ≤ k₁) (h2 : 1 ≤ k₂) (M : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
+    DDc ρ (fun α ν β w => ((k₂ : ℂ) / (k₁ : ℂ)) ^ w * ash α ν β M) = (Acoef k₁ k₂ M : ℂ) := by
+  have hβ : ∀ α ν w : ℂ, cc ρ 1 (fun β => ((k₂ : ℂ) / (k₁ : ℂ)) ^ w * ash α ν β M)
+      = ((k₂ : ℂ) / (k₁ : ℂ)) ^ w * -∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+          ((d / n : ℕ) : ℂ) ^ (-α) * ((n : ℂ) ^ (-ν) * (Λ n : ℂ)) := by
+    intro α ν w
+    rw [cc_const_mul, cc_beta_ash hρ]
+  have hq : ∀ d ∈ M.divisors, ∀ n ∈ d.divisors, 1 ≤ d / n := by
+    intro d hd n hn
+    exact Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_mem_divisors hd) (Nat.mem_divisors.mp hn).1)
+      (Nat.pos_of_mem_divisors hn)
+  have hn1 : ∀ d ∈ M.divisors, ∀ n ∈ d.divisors, 1 ≤ n :=
+    fun d _ n hn => Nat.pos_of_mem_divisors hn
+  have t1 : cc ρ 2 (fun α => cc ρ 1 (fun β => ((k₂ : ℂ) / (k₁ : ℂ)) ^ (0 : ℂ) * ash α 0 β M))
+      = ∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+          (-(Λ n : ℂ)) * ((-(Real.log ((d / n : ℕ) : ℝ) : ℂ)) ^ 2 / ((2 ! : ℕ) : ℂ)) := by
+    have e : (fun α => cc ρ 1 (fun β => ((k₂ : ℂ) / (k₁ : ℂ)) ^ (0 : ℂ) * ash α 0 β M))
+        = fun α => ∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+            (-(Λ n : ℂ)) * ((d / n : ℕ) : ℂ) ^ (-α) := by
+      funext α
+      rw [hβ, Complex.cpow_zero, one_mul, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun d _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [neg_zero, Complex.cpow_zero]
+      ring
+    rw [e, SH.cc_sum_sum_cpow hρ 2 M.divisors (fun d => d.divisors) (fun _ n => -(Λ n : ℂ))
+      (fun d n => d / n) hq]
+  have t2 : cc ρ 1 (fun α => cc ρ 1 (fun ν => cc ρ 1 (fun β =>
+        ((k₂ : ℂ) / (k₁ : ℂ)) ^ (0 : ℂ) * ash α ν β M)))
+      = ∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+          (-((Λ n : ℂ) * ((-(Real.log n : ℂ)) ^ 1 / ((1 ! : ℕ) : ℂ))))
+            * ((-(Real.log ((d / n : ℕ) : ℝ) : ℂ)) ^ 1 / ((1 ! : ℕ) : ℂ)) := by
+    have e : (fun α => cc ρ 1 (fun ν => cc ρ 1 (fun β =>
+          ((k₂ : ℂ) / (k₁ : ℂ)) ^ (0 : ℂ) * ash α ν β M)))
+        = fun α => ∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+            (-((Λ n : ℂ) * ((-(Real.log n : ℂ)) ^ 1 / ((1 ! : ℕ) : ℂ))))
+              * ((d / n : ℕ) : ℂ) ^ (-α) := by
+      funext α
+      have e' : (fun ν => cc ρ 1 (fun β => ((k₂ : ℂ) / (k₁ : ℂ)) ^ (0 : ℂ) * ash α ν β M))
+          = fun ν => ∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+              (-(((d / n : ℕ) : ℂ) ^ (-α) * (Λ n : ℂ))) * (n : ℂ) ^ (-ν) := by
+        funext ν
+        rw [hβ, Complex.cpow_zero, one_mul, ← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun d _ => ?_
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun n _ => ?_
+        ring
+      rw [e', SH.cc_sum_sum_cpow hρ 1 M.divisors (fun d => d.divisors)
+        (fun d n => -(((d / n : ℕ) : ℂ) ^ (-α) * (Λ n : ℂ))) (fun _ n => n) hn1]
+      refine Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun n _ => ?_
+      ring
+    rw [e, SH.cc_sum_sum_cpow hρ 1 M.divisors (fun d => d.divisors)
+      (fun _ n => -((Λ n : ℂ) * ((-(Real.log n : ℂ)) ^ 1 / ((1 ! : ℕ) : ℂ))))
+      (fun d n => d / n) hq]
+  have t3 : cc ρ 1 (fun α => cc ρ 1 (fun w => cc ρ 1 (fun β =>
+        ((k₂ : ℂ) / (k₁ : ℂ)) ^ w * ash α 0 β M)))
+      = (Real.log ((k₂ : ℝ) / k₁) : ℂ) * ∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+          (-(Λ n : ℂ)) * ((-(Real.log ((d / n : ℕ) : ℝ) : ℂ)) ^ 1 / ((1 ! : ℕ) : ℂ)) := by
+    have e : (fun α => cc ρ 1 (fun w => cc ρ 1 (fun β =>
+          ((k₂ : ℂ) / (k₁ : ℂ)) ^ w * ash α 0 β M)))
+        = fun α => (Real.log ((k₂ : ℝ) / k₁) : ℂ) * ∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+            (-(Λ n : ℂ)) * ((d / n : ℕ) : ℂ) ^ (-α) := by
+      funext α
+      have e' : (fun w : ℂ => cc ρ 1 (fun β => ((k₂ : ℂ) / (k₁ : ℂ)) ^ w * ash α 0 β M))
+          = fun w : ℂ => ((k₂ : ℂ) / (k₁ : ℂ)) ^ w * -∑ d ∈ M.divisors, ∑ n ∈ d.divisors,
+              ((d / n : ℕ) : ℂ) ^ (-α) * ((n : ℂ) ^ (-(0 : ℂ)) * (Λ n : ℂ)) := by
+        funext w
+        rw [hβ]
+      rw [e', SH.cc_mul_const, SH.cc_ratio_cpow hρ h1 h2]
+      congr 1
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun d _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [neg_zero, Complex.cpow_zero]
+      ring
+    rw [e, cc_const_mul, SH.cc_sum_sum_cpow hρ 1 M.divisors (fun d => d.divisors)
+      (fun _ n => -(Λ n : ℂ)) (fun d n => d / n) hq]
+  unfold DDc
+  rw [t1, t2, t3]
+  unfold Acoef
+  have f1 : ((1 ! : ℕ) : ℂ) = 1 := by simp
+  have f2 : ((2 ! : ℕ) : ℂ) = 2 := by norm_num [Nat.factorial]
+  rw [Complex.ofReal_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
+    ← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun d hd => ?_
+  rw [Complex.ofReal_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
+    ← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun n hn => ?_
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_mem_divisors hd
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_mem_divisors hn
+  have hk1 : (0 : ℝ) < k₁ := by exact_mod_cast h1
+  have hk2 : (0 : ℝ) < k₂ := by exact_mod_cast h2
+  have hL : Real.log ((d : ℝ) / n) = Real.log ((d / n : ℕ) : ℝ) := by
+    rw [Nat.cast_div (Nat.mem_divisors.mp hn).1 hn0.ne']
+  have h3 : Real.log ((d : ℝ) * k₁ / k₂)
+      = Real.log ((d / n : ℕ) : ℝ) + Real.log n - Real.log ((k₂ : ℝ) / k₁) := by
+    rw [← hL, Real.log_div (mul_pos hd0 hk1).ne' hk2.ne', Real.log_mul hd0.ne' hk1.ne',
+      Real.log_div hd0.ne' hn0.ne', Real.log_div hk2.ne' hk1.ne']
+    ring
+  rw [hL, h3, f1, f2]
+  generalize Real.log ((d / n : ℕ) : ℝ) = L
+  generalize Real.log (n : ℝ) = ln
+  generalize Real.log ((k₂ : ℝ) / k₁) = lc
+  generalize Λ n = Λn
+  push_cast
+  ring
+theorem summable_pow_mul_Hsym (w : Weight) (R : ℝ) {u : ℝ} (hu : 0 < u) :
+    Summable (fun M : ℕ => (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R) * |Hsym w.h ((M : ℝ) * u)|) := by
+  set N : ℕ := ⌈3 * R⌉₊ with hN
+  obtain ⟨C, hC0, hC⟩ := w.h_decay' (N + 5)
+  have hs : Summable (fun M : ℕ => 2 * C / u ^ (N + 5) * (1 / (M : ℝ) ^ 2)) :=
+    (Real.summable_one_div_nat_pow.mpr (by norm_num)).mul_left _
+  refine Summable.of_nonneg_of_le (fun M => by positivity) (fun M => ?_) hs
+  rcases Nat.eq_zero_or_pos M with h0 | hM
+  · subst h0
+    simp
+  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  have hM0 : (0 : ℝ) < M := by linarith
+  have hx : 0 < (M : ℝ) * u := by positivity
+  have h1 : (M : ℝ) ^ (3 * R) ≤ (M : ℝ) ^ N := by
+    rw [← Real.rpow_natCast]
+    exact Real.rpow_le_rpow_of_exponent_le hM1 (Nat.le_ceil _)
+  have h2 : |Hsym w.h ((M : ℝ) * u)| ≤ 2 * C / ((M : ℝ) * u) ^ (N + 5) := by
+    have a := hC ((M : ℝ) * u)
+    have b := hC (-((M : ℝ) * u))
+    rw [abs_neg] at b
+    rw [abs_of_pos hx] at a b
+    have hle : C / (1 + (M : ℝ) * u) ^ (N + 5) ≤ C / ((M : ℝ) * u) ^ (N + 5) := by
+      apply div_le_div_of_nonneg_left hC0 (by positivity)
+      exact pow_le_pow_left₀ hx.le (by linarith) _
+    have t : |Hsym w.h ((M : ℝ) * u)| ≤ |w.h ((M : ℝ) * u)| + |w.h (-((M : ℝ) * u))| :=
+      abs_add_le _ _
+    have e : 2 * C / ((M : ℝ) * u) ^ (N + 5)
+        = C / ((M : ℝ) * u) ^ (N + 5) + C / ((M : ℝ) * u) ^ (N + 5) := by ring
+    rw [e]
+    linarith
+  calc (M : ℝ) ^ 3 * (M : ℝ) ^ (3 * R) * |Hsym w.h ((M : ℝ) * u)|
+      ≤ (M : ℝ) ^ 3 * (M : ℝ) ^ N * (2 * C / ((M : ℝ) * u) ^ (N + 5)) := by gcongr
+    _ = 2 * C / u ^ (N + 5) * (1 / (M : ℝ) ^ 2) := by
+        rw [mul_pow]
+        field_simp
+        ring
+def innerSh (h : ℝ → ℝ) (T : ℝ) (k₁ k₂ : ℕ) (α ν β w : ℂ) : ℂ :=
+  ((k₂ : ℂ) / (k₁ : ℂ)) ^ w *
+    ∑' M : ℕ, ash α ν β M *
+      ((rmean k₂ (M * k₁) * Hsym h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)
+theorem MainPsh_eq (h : ℝ → ℝ) (θ T : ℝ) (α ν β w : ℂ) :
+    MainPsh h θ T α ν β w
+      = -2 * ∑ k₁ ∈ Krange θ T, ∑ k₂ ∈ Krange θ T,
+          ((bcoef θ T k₁ * bcoef θ T k₂ / k₂ : ℝ) : ℂ) * innerSh h T k₁ k₂ α ν β w := rfl
+theorem polyCont_innerSh (w : Weight) {T : ℝ} (hT : 0 < T) {k₁ k₂ : ℕ} (h1 : 1 ≤ k₁) (h2 : 1 ≤ k₂)
+    (ρ : ℝ) : PolyCont ρ (innerSh w.h T k₁ k₂) := by
+  have hk1 : (0 : ℝ) < k₁ := by exact_mod_cast h1
+  have hk2 : (0 : ℝ) < k₂ := by exact_mod_cast h2
+  have hu : 0 < 2 * π * (k₁ : ℝ) / (k₂ * T) := by positivity
+  have hb := summable_pow_mul_Hsym w |ρ| hu
+  have hG : PolyCont ρ (fun α ν β _ww => ∑' M : ℕ, ash α ν β M *
+      ((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)) := by
+    refine polyCont_tsum (F := fun M α ν β _ww => ash α ν β M *
+      ((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)) hb
+      (fun M => ?_) (fun M α ν β ww hα hν hβ _ => ?_)
+    · unfold PolyCont
+      exact ((SH.continuous_ash4 M).mul continuous_const).continuousOn
+    · exact SH.norm_term_le w T k₁ k₂ (abs_nonneg ρ) (hα.trans (le_abs_self ρ))
+        (hν.trans (le_abs_self ρ)) (hβ.trans (le_abs_self ρ)) M
+  have hc0 : ((k₂ : ℂ) / (k₁ : ℂ)) ≠ 0 :=
+    div_ne_zero (SH.natCast_ne_zero_of_pos h2) (SH.natCast_ne_zero_of_pos h1)
+  have hp : Continuous (fun x : ℂ × ℂ × ℂ × ℂ => ((k₂ : ℂ) / (k₁ : ℂ)) ^ x.2.2.2) :=
+    Continuous.const_cpow (by fun_prop) (Or.inl hc0)
+  unfold PolyCont at hG ⊢
+  unfold innerSh
+  exact hp.continuousOn.mul hG
+theorem DDc_innerSh (w : Weight) {T : ℝ} (hT : 0 < T) {k₁ k₂ : ℕ} (h1 : 1 ≤ k₁) (h2 : 1 ≤ k₂)
+    {ρ : ℝ} (hρ : 0 < ρ) :
+    DDc ρ (innerSh w.h T k₁ k₂)
+      = ∑' M : ℕ, (Acoef k₁ k₂ M : ℂ) * wmean w.h T ((M : ℝ) * k₁ / k₂) (rmean k₂ (M * k₁)) := by
+  have hk1 : (0 : ℝ) < k₁ := by exact_mod_cast h1
+  have hk2 : (0 : ℝ) < k₂ := by exact_mod_cast h2
+  have hu : 0 < 2 * π * (k₁ : ℝ) / (k₂ * T) := by positivity
+  have hb : Summable (fun M : ℕ => Real.exp (|Real.log ((k₂ : ℝ) / k₁)| * ρ)
+      * ((M : ℝ) ^ 3 * (M : ℝ) ^ (3 * ρ) * |Hsym w.h ((M : ℝ) * (2 * π * k₁ / (k₂ * T)))|)) :=
+    (summable_pow_mul_Hsym w ρ hu).mul_left _
+  have hc0 : ((k₂ : ℂ) / (k₁ : ℂ)) ≠ 0 :=
+    div_ne_zero (SH.natCast_ne_zero_of_pos h2) (SH.natCast_ne_zero_of_pos h1)
+  have hF : ∀ M : ℕ, PolyCont ρ (fun α ν β ww =>
+      ((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)
+        * (((k₂ : ℂ) / (k₁ : ℂ)) ^ ww * ash α ν β M)) := by
+    intro M
+    unfold PolyCont
+    have hc := SH.continuous_ash4 M
+    have hp : Continuous (fun x : ℂ × ℂ × ℂ × ℂ => ((k₂ : ℂ) / (k₁ : ℂ)) ^ x.2.2.2) :=
+      Continuous.const_cpow (by fun_prop) (Or.inl hc0)
+    exact (continuous_const.mul (hp.mul hc)).continuousOn
+  have hFb : ∀ M (α ν β ww : ℂ), ‖α‖ ≤ ρ → ‖ν‖ ≤ ρ → ‖β‖ ≤ ρ → ‖ww‖ ≤ ρ →
+      ‖((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)
+        * (((k₂ : ℂ) / (k₁ : ℂ)) ^ ww * ash α ν β M)‖
+      ≤ Real.exp (|Real.log ((k₂ : ℝ) / k₁)| * ρ)
+        * ((M : ℝ) ^ 3 * (M : ℝ) ^ (3 * ρ)
+          * |Hsym w.h ((M : ℝ) * (2 * π * k₁ / (k₂ * T)))|) := by
+    intro M α ν β ww hα hν hβ hw
+    have h3 := SH.norm_term_le w T k₁ k₂ hρ.le hα hν hβ M
+    have h4 := SH.norm_ratio_cpow_le h1 h2 hw
+    have e : ((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)
+          * (((k₂ : ℂ) / (k₁ : ℂ)) ^ ww * ash α ν β M)
+        = ((k₂ : ℂ) / (k₁ : ℂ)) ^ ww * (ash α ν β M
+          * ((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)) := by
+      ring
+    rw [e, norm_mul]
+    exact mul_le_mul h4 h3 (norm_nonneg _) (Real.exp_pos _).le
+  obtain ⟨-, hd⟩ := DDc_tsum hρ hb hF hFb
+  have e : innerSh w.h T k₁ k₂ = fun α ν β ww => ∑' M : ℕ,
+      ((rmean k₂ (M * k₁) * Hsym w.h (2 * π * ((M : ℝ) * k₁ / k₂) / T) : ℝ) : ℂ)
+        * (((k₂ : ℂ) / (k₁ : ℂ)) ^ ww * ash α ν β M) := by
+    funext α ν β ww
+    unfold innerSh
+    rw [← tsum_mul_left]
+    refine tsum_congr fun M => ?_
+    ring
+  rw [e, hd]
+  refine tsum_congr fun M => ?_
+  rw [DDc_const_mul, DDc_shift_term h1 h2 M hρ, SH.wmean_eq', mul_comm]
+theorem polyCont_MainPsh (w : Weight) (θ : ℝ) {T : ℝ} (hT : 0 < T) (ρ : ℝ) :
+    PolyCont ρ (MainPsh w.h θ T) := by
+  have h1 : ∀ k₁ ∈ Krange θ T, PolyCont ρ (fun α ν β ww => ∑ k₂ ∈ Krange θ T,
+      ((bcoef θ T k₁ * bcoef θ T k₂ / k₂ : ℝ) : ℂ) * innerSh w.h T k₁ k₂ α ν β ww) := by
+    intro k₁ hk₁
+    apply polyCont_finset_sum
+    intro k₂ hk₂
+    exact (polyCont_innerSh w hT (mem_Krange.mp hk₁).1 (mem_Krange.mp hk₂).1 ρ).const_mul _
+  exact (polyCont_finset_sum (Krange θ T) h1).const_mul (-2)
+theorem MainP_eq_DDc (w : Weight) (θ : ℝ) {T : ℝ} (hT : 0 < T) {ρ : ℝ} (hρ : 0 < ρ) :
+    MainP w.h θ T = DDc ρ (MainPsh w.h θ T) := by
+  have hc : ∀ k₁ ∈ Krange θ T, ∀ k₂ ∈ Krange θ T, PolyCont ρ (fun α ν β ww =>
+      ((bcoef θ T k₁ * bcoef θ T k₂ / k₂ : ℝ) : ℂ) * innerSh w.h T k₁ k₂ α ν β ww) :=
+    fun k₁ hk₁ k₂ hk₂ =>
+      (polyCont_innerSh w hT (mem_Krange.mp hk₁).1 (mem_Krange.mp hk₂).1 ρ).const_mul _
+  have h1 : ∀ k₁ ∈ Krange θ T, PolyCont ρ (fun α ν β ww => ∑ k₂ ∈ Krange θ T,
+      ((bcoef θ T k₁ * bcoef θ T k₂ / k₂ : ℝ) : ℂ) * innerSh w.h T k₁ k₂ α ν β ww) :=
+    fun k₁ hk₁ => polyCont_finset_sum _ (hc k₁ hk₁)
+  have e : MainPsh w.h θ T = fun α ν β ww => -2 * ∑ k₁ ∈ Krange θ T, ∑ k₂ ∈ Krange θ T,
+      ((bcoef θ T k₁ * bcoef θ T k₂ / k₂ : ℝ) : ℂ) * innerSh w.h T k₁ k₂ α ν β ww := by
+    funext α ν β ww
+    exact MainPsh_eq w.h θ T α ν β ww
+  rw [e, DDc_const_mul, DDc_finset_sum hρ _ h1]
+  unfold MainP
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k₁ hk₁
+  rw [DDc_finset_sum hρ _ (hc k₁ hk₁)]
+  apply Finset.sum_congr rfl
+  intro k₂ hk₂
+  rw [DDc_const_mul, DDc_innerSh w hT (mem_Krange.mp hk₁).1 (mem_Krange.mp hk₂).1 hρ]
+end BHB.MTP
+end
+end Src_BHB_MainTP_Shift
+section Src_BHB_MainTP_MellinHAux1
+open MeasureTheory Complex Filter Topology
+open scoped BigOperators Real SchwartzMap
+noncomputable section
+namespace BHB.MTP.HT
+open BHB.MT
+structure Tower (D : ℕ → ℝ → ℝ) : Prop where
+  hasDeriv : ∀ (j : ℕ) (x : ℝ), HasDerivAt (D j) (D (j + 1) x) x
+  decay : ∀ j n : ℕ, ∃ C : ℝ, ∀ x : ℝ, 0 ≤ x → |D j x| ≤ C / (1 + x) ^ n
+variable {D : ℕ → ℝ → ℝ}
+theorem Tower.continuous (hD : Tower D) (j : ℕ) : Continuous (D j) :=
+  continuous_iff_continuousAt.mpr fun x => (hD.hasDeriv j x).continuousAt
+theorem Tower.decay' (hD : Tower D) (j n : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 0 ≤ x → |D j x| ≤ C / (1 + x) ^ n := by
+  obtain ⟨C, hC⟩ := hD.decay j n
+  refine ⟨|C|, abs_nonneg _, fun x hx => (hC x hx).trans ?_⟩
+  exact div_le_div_of_nonneg_right (le_abs_self C) (by positivity)
+theorem Tower.iteratedDeriv_eq (hD : Tower D) (j : ℕ) : iteratedDeriv j (D 0) = D j := by
+  induction j with
+  | zero => exact iteratedDeriv_zero
+  | succ j ih =>
+    rw [iteratedDeriv_succ, ih]
+    exact funext fun x => (hD.hasDeriv j x).deriv
+theorem Tower.continuous_ofReal (hD : Tower D) (j : ℕ) :
+    Continuous (fun x : ℝ => ((D j x : ℝ) : ℂ)) :=
+  Complex.continuous_ofReal.comp (hD.continuous j)
+theorem Tower.locallyIntegrableOn (hD : Tower D) (j : ℕ) :
+    LocallyIntegrableOn (fun x : ℝ => ((D j x : ℝ) : ℂ)) (Set.Ioi 0) :=
+  (hD.continuous_ofReal j).locallyIntegrable.locallyIntegrableOn _
+theorem Tower.isBigO_atTop (hD : Tower D) (j n : ℕ) :
+    (fun x : ℝ => ((D j x : ℝ) : ℂ)) =O[atTop] (fun x : ℝ => x ^ (-(n : ℝ))) := by
+  obtain ⟨C, hC0, hC⟩ := hD.decay' j n
+  refine Asymptotics.IsBigO.of_bound C ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+  rw [Complex.norm_real, Real.norm_eq_abs, Real.rpow_neg hx.le, Real.rpow_natCast,
+    Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (pow_pos hx n)), ← div_eq_mul_inv]
+  refine (hC x hx.le).trans ?_
+  exact div_le_div_of_nonneg_left hC0 (pow_pos hx n) (pow_le_pow_left₀ hx.le (by linarith) n)
+theorem Tower.isBigO_zero (hD : Tower D) (j : ℕ) :
+    (fun x : ℝ => ((D j x : ℝ) : ℂ)) =O[𝓝[>] 0] (fun x : ℝ => x ^ (-(0 : ℝ))) := by
+  obtain ⟨C, hC0, hC⟩ := hD.decay' j 0
+  refine Asymptotics.IsBigO.of_bound C ?_
+  filter_upwards [eventually_mem_nhdsWithin] with x hx
+  have hx0 : (0 : ℝ) < x := hx
+  rw [Complex.norm_real, Real.norm_eq_abs, neg_zero, Real.rpow_zero, norm_one, mul_one]
+  have h := hC x hx0.le
+  rwa [pow_zero, div_one] at h
+theorem mellinConvergent_tower (hD : Tower D) (j : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    MellinConvergent (fun x : ℝ => ((D j x : ℝ) : ℂ)) s := by
+  obtain ⟨n, hn⟩ := exists_nat_gt s.re
+  exact mellinConvergent_of_isBigO_rpow (hD.locallyIntegrableOn j) (hD.isBigO_atTop j n) hn
+    (hD.isBigO_zero j) hs
+theorem mellin_tower_differentiableAt (hD : Tower D) (j : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    DifferentiableAt ℂ (mellin (fun x : ℝ => ((D j x : ℝ) : ℂ))) s := by
+  obtain ⟨n, hn⟩ := exists_nat_gt s.re
+  exact mellin_differentiableAt_of_isBigO_rpow (hD.locallyIntegrableOn j) (hD.isBigO_atTop j n) hn
+    (hD.isBigO_zero j) hs
+theorem mellin_tower_succ (hD : Tower D) (j : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    mellin (fun x : ℝ => ((D j x : ℝ) : ℂ)) s
+      = -(1 / s) * mellin (fun x : ℝ => ((D (j + 1) x : ℝ) : ℂ)) (s + 1) := by
+  have hs0 : s ≠ 0 := by
+    intro h
+    rw [h] at hs
+    simp at hs
+  have hns : 0 < ‖s‖ := norm_pos_iff.mpr hs0
+  set u : ℝ → ℂ := fun x => ((D j x : ℝ) : ℂ) with hu
+  set u' : ℝ → ℂ := fun x => ((D (j + 1) x : ℝ) : ℂ) with hu'
+  set v : ℝ → ℂ := fun x => (x : ℂ) ^ s / s with hv
+  set v' : ℝ → ℂ := fun x => (x : ℂ) ^ (s - 1) with hv'
+  have hud : ∀ x ∈ Set.Ioi (0 : ℝ), HasDerivAt u (u' x) x :=
+    fun x _ => (hD.hasDeriv j x).ofReal_comp
+  have hvd : ∀ x ∈ Set.Ioi (0 : ℝ), HasDerivAt v (v' x) x := by
+    intro x hx
+    have h := (hasDerivAt_ofReal_cpow_const (ne_of_gt hx) hs0).div_const s
+    rw [mul_div_cancel_left₀ _ hs0] at h
+    exact h
+  have h1 : IntegrableOn (u * v') (Set.Ioi 0) := by
+    have h := mellinConvergent_tower hD j hs
+    unfold MellinConvergent at h
+    refine h.congr_fun (fun x _ => ?_) measurableSet_Ioi
+    simp only [Pi.mul_apply, hu, hv', smul_eq_mul]
+    ring
+  have h2 : IntegrableOn (u' * v) (Set.Ioi 0) := by
+    have h := (mellinConvergent_tower hD (j + 1) (s := s + 1)
+      (by rw [Complex.add_re, Complex.one_re]; linarith)).div_const s
+    unfold MellinConvergent at h
+    refine h.congr_fun (fun x _ => ?_) measurableSet_Ioi
+    simp only [Pi.mul_apply, hu', hv, smul_eq_mul, add_sub_cancel_right]
+    ring
+  obtain ⟨C0, hC00, hC0⟩ := hD.decay' j 0
+  obtain ⟨n, hn⟩ := exists_nat_gt s.re
+  obtain ⟨Cn, hCn0, hCn⟩ := hD.decay' j n
+  have hnorm : ∀ x : ℝ, 0 < x → ‖(u * v) x‖ = |D j x| * x ^ s.re / ‖s‖ := by
+    intro x hx
+    simp only [Pi.mul_apply, hu, hv, norm_mul, norm_div, Complex.norm_real, Real.norm_eq_abs,
+      Complex.norm_cpow_eq_rpow_re_of_pos hx]
+    ring
+  have h3 : Tendsto (u * v) (𝓝[>] 0) (𝓝 0) := by
+    have ht : Tendsto (fun x : ℝ => C0 * x ^ s.re / ‖s‖) (𝓝[>] 0) (𝓝 0) := by
+      have h := (Real.continuousAt_rpow_const 0 s.re (Or.inr hs.le)).tendsto
+      rw [Real.zero_rpow hs.ne'] at h
+      have h' := ((h.const_mul C0).div_const ‖s‖).mono_left
+        (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+      simpa using h'
+    refine squeeze_zero_norm' ?_ ht
+    filter_upwards [eventually_mem_nhdsWithin] with x hx
+    have hx0 : (0 : ℝ) < x := hx
+    rw [hnorm x hx0]
+    have h := hC0 x hx0.le
+    rw [pow_zero, div_one] at h
+    have hp : 0 ≤ x ^ s.re := Real.rpow_nonneg hx0.le _
+    gcongr
+  have h4 : Tendsto (u * v) atTop (𝓝 0) := by
+    have ht : Tendsto (fun x : ℝ => Cn * x ^ (-((n : ℝ) - s.re)) / ‖s‖) atTop (𝓝 0) := by
+      have h := tendsto_rpow_neg_atTop (show 0 < (n : ℝ) - s.re by linarith)
+      simpa using (h.const_mul Cn).div_const ‖s‖
+    refine squeeze_zero_norm' ?_ ht
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    rw [hnorm x hx]
+    have hp : 0 < x ^ s.re := Real.rpow_pos_of_pos hx _
+    have e : x ^ (-((n : ℝ) - s.re)) = x ^ s.re / x ^ n := by
+      rw [neg_sub, Real.rpow_sub hx, Real.rpow_natCast]
+    rw [e]
+    have h := (hCn x hx.le).trans
+      (div_le_div_of_nonneg_left hCn0 (pow_pos hx n) (pow_le_pow_left₀ hx.le (by linarith) n))
+    calc |D j x| * x ^ s.re / ‖s‖ ≤ Cn / x ^ n * x ^ s.re / ‖s‖ := by gcongr
+      _ = Cn * (x ^ s.re / x ^ n) / ‖s‖ := by ring
+  have key := integral_Ioi_mul_deriv_eq_deriv_mul hud hvd h1 h2 h3 h4
+  have e1 : mellin (fun x : ℝ => ((D j x : ℝ) : ℂ)) s = ∫ x in Set.Ioi (0 : ℝ), u x * v' x := by
+    unfold mellin
+    refine setIntegral_congr_fun measurableSet_Ioi (fun x _ => ?_)
+    simp only [hu, hv', smul_eq_mul]
+    ring
+  have e2 : (∫ x in Set.Ioi (0 : ℝ), u' x * v x)
+      = (1 / s) * mellin (fun x : ℝ => ((D (j + 1) x : ℝ) : ℂ)) (s + 1) := by
+    unfold mellin
+    rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioi (fun x _ => ?_)
+    simp only [hu', hv, smul_eq_mul, add_sub_cancel_right]
+    ring
+  rw [e1, key, e2]
+  ring
+theorem mellin_tower_iter (hD : Tower D) (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    mellin (fun x : ℝ => ((D 0 x : ℝ) : ℂ)) s
+      = (-1) ^ k / (∏ j ∈ Finset.range k, (s + (j : ℂ)))
+          * mellin (fun x : ℝ => ((D k x : ℝ) : ℂ)) (s + (k : ℂ)) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hk : 0 < (s + (k : ℂ)).re := by
+      rw [Complex.add_re, Complex.natCast_re]
+      have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+      linarith
+    have e : s + (k : ℂ) + 1 = s + ((k + 1 : ℕ) : ℂ) := by
+      push_cast
+      ring
+    rw [ih, mellin_tower_succ hD k hk, Finset.prod_range_succ, e, pow_succ]
+    generalize s + (k : ℂ) = z
+    generalize ∏ j ∈ Finset.range k, (s + (j : ℂ)) = P
+    ring
+theorem norm_mellin_tower_le (hD : Tower D) (j : ℕ) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ s : ℂ, a ≤ s.re → s.re ≤ b →
+      ‖mellin (fun x : ℝ => ((D j x : ℝ) : ℂ)) s‖ ≤ B := by
+  set g : ℝ → ℝ := fun x => (x ^ (a - 1) + x ^ (b - 1)) * |D j x| with hg
+  have hmeas : AEStronglyMeasurable (fun x : ℝ => ((D j x : ℝ) : ℂ))
+      (volume.restrict (Set.Ioi 0)) := (hD.continuous_ofReal j).aestronglyMeasurable
+  have hgi : IntegrableOn g (Set.Ioi 0) := by
+    have h1 := (mellin_convergent_iff_norm (f := fun x : ℝ => ((D j x : ℝ) : ℂ))
+      (Set.Subset.refl _) measurableSet_Ioi hmeas).mp
+      (mellinConvergent_tower hD j (s := (a : ℂ)) (by simpa using ha))
+    have h2 := (mellin_convergent_iff_norm (f := fun x : ℝ => ((D j x : ℝ) : ℂ))
+      (Set.Subset.refl _) measurableSet_Ioi hmeas).mp
+      (mellinConvergent_tower hD j (s := (b : ℂ)) (by simpa using lt_of_lt_of_le ha hab))
+    refine (h1.add h2).congr_fun (fun x _ => ?_) measurableSet_Ioi
+    simp only [Pi.add_apply, hg, Complex.ofReal_re, Complex.norm_real, Real.norm_eq_abs]
+    ring
+  refine ⟨∫ x in Set.Ioi (0 : ℝ), g x,
+    setIntegral_nonneg measurableSet_Ioi (fun x hx => ?_), fun s h1 h2 => ?_⟩
+  · have hx0 : (0 : ℝ) < x := hx
+    have := Real.rpow_nonneg hx0.le (a - 1)
+    have := Real.rpow_nonneg hx0.le (b - 1)
+    simp only [hg]
+    positivity
+  · unfold mellin
+    refine norm_integral_le_of_norm_le hgi ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+    have hx0 : (0 : ℝ) < x := hx
+    rw [norm_smul, Complex.norm_cpow_eq_rpow_re_of_pos hx0, Complex.norm_real, Real.norm_eq_abs,
+      Complex.sub_re, Complex.one_re]
+    simp only [hg]
+    refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+    have ha' := Real.rpow_nonneg hx0.le (a - 1)
+    have hb' := Real.rpow_nonneg hx0.le (b - 1)
+    rcases le_total x 1 with hx1 | hx1
+    · have := Real.rpow_le_rpow_of_exponent_ge hx0 hx1 (show a - 1 ≤ s.re - 1 by linarith)
+      linarith
+    · have := Real.rpow_le_rpow_of_exponent_le hx1 (show s.re - 1 ≤ b - 1 by linarith)
+      linarith
+theorem abs_im_pow_le_norm_prod (s : ℂ) (k : ℕ) :
+    |s.im| ^ k ≤ ‖∏ j ∈ Finset.range k, (s + (j : ℂ))‖ := by
+  rw [norm_prod]
+  calc |s.im| ^ k = ∏ _j ∈ Finset.range k, |s.im| := by simp
+    _ ≤ ∏ j ∈ Finset.range k, ‖s + (j : ℂ)‖ :=
+        Finset.prod_le_prod (fun _ _ => abs_nonneg _) (fun j _ => by
+          have h := Complex.abs_im_le_norm (s + (j : ℂ))
+          simpa using h)
+theorem mellin_tower_decay (hD : Tower D) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (k : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, a ≤ s.re → s.re ≤ b →
+      ‖mellin (fun x : ℝ => ((D 0 x : ℝ) : ℂ)) s‖ ≤ C * (1 + |s.im|) ^ (-(k : ℝ)) := by
+  obtain ⟨B0, hB0, hB0'⟩ := norm_mellin_tower_le hD 0 ha hab
+  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  obtain ⟨Bk, hBk, hBk'⟩ := norm_mellin_tower_le hD k (a := a + k) (b := b + k)
+    (by linarith) (by linarith)
+  refine ⟨2 ^ k * (B0 + Bk), by positivity, fun s h1 h2 => ?_⟩
+  have hpos : 0 < 1 + |s.im| := by positivity
+  rw [Real.rpow_neg hpos.le, Real.rpow_natCast, ← div_eq_mul_inv, le_div_iff₀ (pow_pos hpos k)]
+  rcases le_total |s.im| 1 with ht | ht
+  · have hM := hB0' s h1 h2
+    have hp : (1 + |s.im|) ^ k ≤ 2 ^ k := pow_le_pow_left₀ hpos.le (by linarith) k
+    calc ‖mellin (fun x : ℝ => ((D 0 x : ℝ) : ℂ)) s‖ * (1 + |s.im|) ^ k
+        ≤ B0 * 2 ^ k := mul_le_mul hM hp (by positivity) hB0
+      _ ≤ 2 ^ k * (B0 + Bk) := by nlinarith [pow_pos (two_pos : (0 : ℝ) < 2) k]
+  · have hs : 0 < s.re := by linarith
+    rw [mellin_tower_iter hD k hs, norm_mul, norm_div, norm_pow, norm_neg, norm_one, one_pow]
+    have hP := abs_im_pow_le_norm_prod s k
+    have hPpos : 0 < ‖∏ j ∈ Finset.range k, (s + (j : ℂ))‖ :=
+      lt_of_lt_of_le (pow_pos (by linarith) k) hP
+    have hM := hBk' (s + (k : ℂ))
+      (by rw [Complex.add_re, Complex.natCast_re]; linarith)
+      (by rw [Complex.add_re, Complex.natCast_re]; linarith)
+    have h3 : (1 + |s.im|) ^ k ≤ 2 ^ k * ‖∏ j ∈ Finset.range k, (s + (j : ℂ))‖ := by
+      calc (1 + |s.im|) ^ k ≤ (2 * |s.im|) ^ k := pow_le_pow_left₀ hpos.le (by linarith) k
+        _ = 2 ^ k * |s.im| ^ k := mul_pow _ _ _
+        _ ≤ 2 ^ k * ‖∏ j ∈ Finset.range k, (s + (j : ℂ))‖ := by gcongr
+    calc 1 / ‖∏ j ∈ Finset.range k, (s + (j : ℂ))‖
+          * ‖mellin (fun x : ℝ => ((D k x : ℝ) : ℂ)) (s + (k : ℂ))‖ * (1 + |s.im|) ^ k
+        ≤ 1 / ‖∏ j ∈ Finset.range k, (s + (j : ℂ))‖ * Bk
+            * (2 ^ k * ‖∏ j ∈ Finset.range k, (s + (j : ℂ))‖) := by gcongr
+      _ = 2 ^ k * Bk := by field_simp
+      _ ≤ 2 ^ k * (B0 + Bk) := by nlinarith [pow_pos (two_pos : (0 : ℝ) < 2) k]
+def schD (F : 𝓢(ℝ, ℂ)) : ℕ → 𝓢(ℝ, ℂ)
+  | 0 => F
+  | j + 1 => SchwartzMap.derivCLM ℝ ℂ (schD F j)
+def symD (F : 𝓢(ℝ, ℂ)) (j : ℕ) (x : ℝ) : ℝ :=
+  (schD F j x).re + (-1) ^ j * (schD F j (-x)).re
+theorem tower_symD (F : 𝓢(ℝ, ℂ)) : Tower (symD F) where
+  hasDeriv := fun j x => by
+    have h1 : HasDerivAt (fun x : ℝ => (schD F j x).re) ((schD F (j + 1) x).re) x :=
+      WT.schwartz_re_hasDerivAt (schD F j) x
+    have h2 : HasDerivAt (fun x : ℝ => (schD F j (-x)).re) ((schD F (j + 1) (-x)).re * (-1)) x :=
+      (WT.schwartz_re_hasDerivAt (schD F j) (-x)).comp x (hasDerivAt_neg x)
+    have h3 := h1.add (h2.const_mul ((-1 : ℝ) ^ j))
+    have e : symD F (j + 1) x
+        = (schD F (j + 1) x).re + (-1 : ℝ) ^ j * ((schD F (j + 1) (-x)).re * (-1)) := by
+      unfold symD
+      rw [pow_succ]
+      ring
+    rw [e]
+    exact h3
+  decay := fun j n => by
+    obtain ⟨C, hC0, hC⟩ := WT.schwartz_decay (schD F j) n
+    refine ⟨2 * C, fun x hx => ?_⟩
+    have a1 := (Complex.abs_re_le_norm _).trans (hC x)
+    have a2 := (Complex.abs_re_le_norm _).trans (hC (-x))
+    rw [abs_neg] at a2
+    rw [abs_of_nonneg hx] at a1 a2
+    unfold symD
+    have t : |(schD F j x).re + (-1) ^ j * (schD F j (-x)).re|
+        ≤ |(schD F j x).re| + |(schD F j (-x)).re| := by
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+    have e : 2 * C / (1 + x) ^ n = C / (1 + x) ^ n + C / (1 + x) ^ n := by ring
+    rw [e]
+    linarith
+theorem symD_zero (F : 𝓢(ℝ, ℂ)) : symD F 0 = Hsym (fun x : ℝ => (F x).re) := by
+  funext x
+  simp [symD, schD, Hsym]
+end BHB.MTP.HT
+end
+end Src_BHB_MainTP_MellinHAux1
+section Src_BHB_MainTP_MellinH
+open MeasureTheory Complex
+open scoped BigOperators Real
+noncomputable section
+namespace BHB.MTP
+open BHB.MT
+namespace HT
+theorem exists_tower (w : Weight) : ∃ D : ℕ → ℝ → ℝ, Tower D ∧ D 0 = Hsym w.h := by
+  obtain ⟨F, hF⟩ := WT.weight_eq_re w
+  refine ⟨symD F, tower_symD F, ?_⟩
+  rw [symD_zero, hF]
+end HT
+theorem contDiff_Hsym (w : Weight) (n : ℕ) : ContDiff ℝ n (Hsym w.h) := by
+  have hc : ContDiff ℝ n w.h := weight_contDiff w n
+  have hc' : ContDiff ℝ n (fun x : ℝ => w.h x + w.h (-x)) := hc.add (hc.comp contDiff_neg)
+  exact hc'
+theorem mellinConvergent_Hsym (w : Weight) {s : ℂ} (hs : 0 < s.re) :
+    MellinConvergent (fun x : ℝ => ((Hsym w.h x : ℝ) : ℂ)) s := by
+  obtain ⟨D, hD, h0⟩ := HT.exists_tower w
+  rw [← h0]
+  exact HT.mellinConvergent_tower hD 0 hs
+theorem Ht_differentiableAt (w : Weight) {s : ℂ} (hs : 0 < s.re) :
+    DifferentiableAt ℂ (Ht w.h) s := by
+  obtain ⟨D, hD, h0⟩ := HT.exists_tower w
+  have h := HT.mellin_tower_differentiableAt hD 0 hs
+  rw [h0] at h
+  exact h
+namespace HT
+theorem Ht_decay_strip (w : Weight) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (k : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, a ≤ s.re → s.re ≤ b →
+      ‖Ht w.h s‖ ≤ C * (1 + |s.im|) ^ (-(k : ℝ)) := by
+  obtain ⟨D, hD, h0⟩ := exists_tower w
+  have h := mellin_tower_decay hD ha hab k
+  rw [h0] at h
+  exact h
+theorem continuous_Ht_line (w : Weight) {c : ℝ} (hc : 0 < c) :
+    Continuous (fun t : ℝ => Ht w.h ((c : ℂ) + t * I)) := by
+  refine continuous_iff_continuousAt.mpr fun t => ?_
+  have h1 : ContinuousAt (Ht w.h) ((c : ℂ) + t * I) :=
+    (Ht_differentiableAt w (by simpa using hc)).continuousAt
+  have h2 : ContinuousAt (fun t : ℝ => (c : ℂ) + t * I) t := by fun_prop
+  exact ContinuousAt.comp (g := Ht w.h) h1 h2
+theorem integrable_Ht_line (w : Weight) {c : ℝ} (hc : 0 < c) :
+    Integrable (fun t : ℝ => Ht w.h ((c : ℂ) + t * I)) := by
+  obtain ⟨C, hC0, hC⟩ := Ht_decay_strip w hc le_rfl 2
+  refine Integrable.mono' (integrable_inv_one_add_sq.const_mul C)
+    (continuous_Ht_line w hc).aestronglyMeasurable (Filter.Eventually.of_forall fun t => ?_)
+  have h := hC ((c : ℂ) + t * I) (by simp) (by simp)
+  have him : ((c : ℂ) + t * I).im = t := by simp
+  rw [him] at h
+  refine h.trans ?_
+  have hpos : (0 : ℝ) < 1 + |t| := by positivity
+  rw [Real.rpow_neg hpos.le, Real.rpow_natCast]
+  refine mul_le_mul_of_nonneg_left ?_ hC0
+  refine inv_anti₀ (by positivity) ?_
+  nlinarith [abs_nonneg t, sq_abs t]
+theorem mellin_inversion_Hsym (w : Weight) {c : ℝ} (hc : 0 < c) {x : ℝ} (hx : 0 < x) :
+    (∫ t : ℝ, ((x : ℝ) : ℂ) ^ (-((c : ℂ) + t * I)) • Ht w.h ((c : ℂ) + t * I))
+      = (2 * π : ℂ) * ((Hsym w.h x : ℝ) : ℂ) := by
+  have hconv : MellinConvergent (fun x : ℝ => ((Hsym w.h x : ℝ) : ℂ)) (c : ℂ) :=
+    mellinConvergent_Hsym w (by simpa using hc)
+  have hvert : VerticalIntegrable (mellin (fun x : ℝ => ((Hsym w.h x : ℝ) : ℂ))) c :=
+    integrable_Ht_line w hc
+  have hcont : ContinuousAt (fun x : ℝ => ((Hsym w.h x : ℝ) : ℂ)) x :=
+    (Complex.continuous_ofReal.comp (contDiff_Hsym w 0).continuous).continuousAt
+  have hk := mellinInv_mellin_eq c (fun x : ℝ => ((Hsym w.h x : ℝ) : ℂ)) hx hconv hvert hcont
+  unfold mellinInv at hk
+  rw [Complex.real_smul] at hk
+  have hpi : (2 * π : ℂ) ≠ 0 := by
+    exact_mod_cast (by positivity : (2 * π : ℝ) ≠ 0)
+  have e : (2 * π : ℂ) * ((1 / (2 * π) : ℝ) : ℂ) = 1 := by
+    push_cast
+    field_simp
+  rw [← hk, ← mul_assoc, e, one_mul]
+  rfl
+end HT
+theorem Ht_decay (w : Weight) (k : ℕ) : ∃ C : ℝ, ∀ s : ℂ, 1 / 4 ≤ s.re → s.re ≤ 2 →
+    ‖Ht w.h s‖ ≤ C * (1 + |s.im|) ^ (-(k : ℝ)) := by
+  obtain ⟨C, -, hC⟩ := HT.Ht_decay_strip w (a := 1 / 4) (b := 2) (by norm_num) (by norm_num) k
+  exact ⟨C, hC⟩
+theorem Ht_one (w : Weight) : Ht w.h 1 = (w.kap1 : ℂ) := by
+  have h := kapF_Hsym w
+  unfold kapF at h
+  unfold Ht mellin
+  simp only [sub_self, cpow_zero, one_smul]
+  rw [integral_complex_ofReal, h]
+theorem Ht_near (w : Weight) : ∃ C : ℝ, ∀ ε : ℂ, ‖ε‖ ≤ 1 / 2 →
+    ‖Ht w.h (1 + ε) - (w.kap1 : ℂ)‖ ≤ C * ‖ε‖ := by
+  set U : Set ℂ := {s | 0 < s.re} with hU
+  have hUo : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
+  have hdiff : DifferentiableOn ℂ (Ht w.h) U :=
+    fun s hs => (Ht_differentiableAt w hs).differentiableWithinAt
+  have hd' : ContinuousOn (deriv (Ht w.h)) U := (hdiff.deriv hUo).continuousOn
+  have hsub : Metric.closedBall (1 : ℂ) (1 / 2) ⊆ U := by
+    intro s hs
+    rw [Metric.mem_closedBall, dist_eq_norm] at hs
+    have h1 := Complex.abs_re_le_norm (s - 1)
+    rw [Complex.sub_re, Complex.one_re] at h1
+    have h2 := abs_le.mp (h1.trans hs)
+    show 0 < s.re
+    linarith [h2.1]
+  obtain ⟨C, hC⟩ :=
+    (isCompact_closedBall (1 : ℂ) (1 / 2)).exists_bound_of_continuousOn (hd'.mono hsub)
+  refine ⟨C, fun ε hε => ?_⟩
+  have h1 : (1 : ℂ) ∈ Metric.closedBall (1 : ℂ) (1 / 2) :=
+    Metric.mem_closedBall_self (by norm_num)
+  have h2 : (1 : ℂ) + ε ∈ Metric.closedBall (1 : ℂ) (1 / 2) := by
+    rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left]
+    exact hε
+  have h := Convex.norm_image_sub_le_of_norm_deriv_le (f := Ht w.h)
+    (fun s hs => Ht_differentiableAt w (hsub hs)) hC (convex_closedBall _ _) h1 h2
+  rw [Ht_one, add_sub_cancel_left] at h
+  exact h
+theorem tsum_eq_mellin_line (w : Weight) {a : ℕ → ℂ} {c : ℝ} (hc : 0 < c)
+    (ha : LSeriesSummable a (c : ℂ)) {Y : ℝ} (hY : 0 < Y) :
+    ∑' M : ℕ, a M * ((Hsym w.h ((M : ℝ) / Y) : ℝ) : ℂ)
+      = (1 / (2 * π) : ℂ) * ∫ t : ℝ,
+          Ht w.h ((c : ℂ) + t * I) * (Y : ℂ) ^ ((c : ℂ) + t * I) * LSeries a ((c : ℂ) + t * I) := by
+  set P : ℝ → ℂ := fun t => Ht w.h ((c : ℂ) + t * I) * (Y : ℂ) ^ ((c : ℂ) + t * I) with hP
+  have hY0 : (Y : ℂ) ≠ 0 := by exact_mod_cast hY.ne'
+  have hYn : ∀ t : ℝ, ‖(Y : ℂ) ^ ((c : ℂ) + t * I)‖ = Y ^ c := fun t => by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hY]
+    simp
+  have hYc : Continuous (fun t : ℝ => (Y : ℂ) ^ ((c : ℂ) + t * I)) :=
+    Continuous.const_cpow (by fun_prop) (Or.inl hY0)
+  have hPint : Integrable P :=
+    (HT.integrable_Ht_line w hc).mul_bdd (c := Y ^ c) hYc.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun t => (hYn t).le)
+  set F : ℕ → ℝ → ℂ := fun n t => LSeries.term a ((c : ℂ) + t * I) n * P t with hF
+  have hF0 : F 0 = fun _ => 0 := by
+    funext t
+    simp [hF]
+  have hFeq : ∀ n : ℕ, n ≠ 0 → ∀ t : ℝ, F n t = a n *
+      ((((n : ℝ) / Y : ℝ) : ℂ) ^ (-((c : ℂ) + t * I)) • Ht w.h ((c : ℂ) + t * I)) := by
+    intro n hn t
+    have hn0 : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+    have hx : (0 : ℝ) ≤ (n : ℝ) / Y := (div_pos hn0 hY).le
+    have hFt : F n t = a n / (n : ℂ) ^ ((c : ℂ) + t * I)
+        * (Ht w.h ((c : ℂ) + t * I) * (Y : ℂ) ^ ((c : ℂ) + t * I)) := by
+      simp only [hF, hP, LSeries.term_of_ne_zero hn]
+    rw [hFt, smul_eq_mul]
+    generalize (c : ℂ) + t * I = s
+    have e1 : ((n : ℝ) : ℂ) ^ (-s) = (((n : ℝ) / Y : ℝ) : ℂ) ^ (-s) * (Y : ℂ) ^ (-s) := by
+      rw [← Complex.mul_cpow_ofReal_nonneg hx hY.le]
+      congr 1
+      rw [← Complex.ofReal_mul]
+      congr 1
+      field_simp
+    have hYs : (Y : ℂ) ^ s ≠ 0 := by
+      rw [Ne, Complex.cpow_eq_zero_iff]
+      exact fun h => hY0 h.1
+    have hns : ((n : ℝ) : ℂ) ^ s ≠ 0 := by
+      rw [Ne, Complex.cpow_eq_zero_iff]
+      intro h
+      exact absurd h.1 (by exact_mod_cast hn0.ne')
+    rw [Complex.cpow_neg ((n : ℝ) : ℂ), Complex.cpow_neg (Y : ℂ)] at e1
+    have e2 : (((n : ℝ) / Y : ℝ) : ℂ) ^ (-s) = (Y : ℂ) ^ s / ((n : ℝ) : ℂ) ^ s := by
+      calc (((n : ℝ) / Y : ℝ) : ℂ) ^ (-s)
+          = (((n : ℝ) / Y : ℝ) : ℂ) ^ (-s) * ((Y : ℂ) ^ s)⁻¹ * (Y : ℂ) ^ s := by
+            rw [mul_assoc, inv_mul_cancel₀ hYs, mul_one]
+        _ = (((n : ℝ) : ℂ) ^ s)⁻¹ * (Y : ℂ) ^ s := by rw [← e1]
+        _ = (Y : ℂ) ^ s / ((n : ℝ) : ℂ) ^ s := by rw [div_eq_mul_inv, mul_comm]
+    rw [e2]
+    have hcast : ((n : ℝ) : ℂ) = (n : ℂ) := by simp
+    rw [hcast] at hns ⊢
+    field_simp
+  have hFint : ∀ n : ℕ, Integrable (F n) := by
+    intro n
+    rcases eq_or_ne n 0 with rfl | hn
+    · rw [hF0]
+      exact integrable_zero _ _ _
+    · have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn
+      have hcont : Continuous (fun t : ℝ => LSeries.term a ((c : ℂ) + t * I) n) := by
+        have e : (fun t : ℝ => LSeries.term a ((c : ℂ) + t * I) n)
+            = fun t : ℝ => a n / (n : ℂ) ^ ((c : ℂ) + t * I) := by
+          funext t
+          rw [LSeries.term_of_ne_zero hn]
+        rw [e]
+        refine Continuous.div continuous_const
+          (Continuous.const_cpow (by fun_prop) (Or.inl hn0)) (fun t => ?_)
+        rw [Ne, Complex.cpow_eq_zero_iff]
+        exact fun h => hn0 h.1
+      refine hPint.bdd_mul (c := ‖LSeries.term a c n‖) hcont.aestronglyMeasurable
+        (Filter.Eventually.of_forall fun t => ?_)
+      rw [LSeries.norm_term_eq, LSeries.norm_term_eq]
+      simp
+  have hnorm : ∀ (n : ℕ) (t : ℝ), ‖F n t‖ = ‖LSeries.term a c n‖ * ‖P t‖ := by
+    intro n t
+    simp only [hF, norm_mul, LSeries.norm_term_eq]
+    simp
+  have hsum : Summable fun n : ℕ => ∫ t : ℝ, ‖F n t‖ := by
+    have h1 : (fun n : ℕ => ∫ t : ℝ, ‖F n t‖)
+        = fun n : ℕ => ‖LSeries.term a c n‖ * ∫ t : ℝ, ‖P t‖ := by
+      funext n
+      simp only [hnorm]
+      rw [integral_const_mul]
+    rw [h1]
+    exact (ha.norm).mul_right _
+  have hHS := integral_tsum_of_summable_integral_norm hFint hsum
+  have hR : (∫ t : ℝ, ∑' n : ℕ, F n t)
+      = ∫ t : ℝ, Ht w.h ((c : ℂ) + t * I) * (Y : ℂ) ^ ((c : ℂ) + t * I)
+          * LSeries a ((c : ℂ) + t * I) := by
+    congr 1
+    funext t
+    simp only [hF]
+    rw [tsum_mul_right, hP, LSeries]
+    ring
+  have hL : ∀ n : ℕ, (∫ t : ℝ, F n t)
+      = (2 * π : ℂ) * (a n * ((Hsym w.h ((n : ℝ) / Y) : ℝ) : ℂ)) := by
+    intro n
+    rcases eq_or_ne n 0 with rfl | hn
+    · rw [hF0]
+      simp [Hsym_zero w]
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+      have hx : (0 : ℝ) < (n : ℝ) / Y := div_pos hn0 hY
+      have e : (fun t : ℝ => F n t) = fun t : ℝ => a n *
+          ((((n : ℝ) / Y : ℝ) : ℂ) ^ (-((c : ℂ) + t * I)) • Ht w.h ((c : ℂ) + t * I)) :=
+        funext (hFeq n hn)
+      rw [e, integral_const_mul, HT.mellin_inversion_Hsym w hc hx]
+      ring
+  have hpi : (2 * π : ℂ) ≠ 0 := by
+    exact_mod_cast (by positivity : (2 * π : ℝ) ≠ 0)
+  rw [← hR, ← hHS]
+  simp_rw [hL]
+  rw [tsum_mul_left, ← mul_assoc, one_div_mul_cancel hpi, one_mul]
+end BHB.MTP
+end
+end Src_BHB_MainTP_MellinH
+section Src_BHB_MainTP_Dirichlet
+open MeasureTheory Complex
+open scoped BigOperators ArithmeticFunction ArithmeticFunction.Moebius Nat Real
+noncomputable section
+namespace BHB.MTP
+open BHB.MT
+def locp (α ν β : ℂ) (p : ℕ) (s : ℂ) : ℂ :=
+  (1 - (p : ℂ) ^ (-s)) * (1 - (p : ℂ) ^ (-s - α)) * (1 - (p : ℂ) ^ (-s - ν - β))
+    / (1 - (p : ℂ) ^ (-s - ν))
+theorem thp_eq (α ν β : ℂ) (p : ℕ) (s : ℂ) :
+    thp α ν β p s = 1 - (p : ℂ) / ((p : ℂ) - 1) * locp α ν β p s := rfl
+namespace TD
+theorem convolution_apply (f g : ℕ → ℂ) (n : ℕ) :
+    LSeries.convolution f g n = ∑ d ∈ n.divisors, f (n / d) * g d := by
+  rw [LSeries.convolution_def]
+  exact Nat.sum_divisorsAntidiagonal' (fun a b => f a * g b)
+end TD
+theorem ash_eq_convolution (α ν β : ℂ) :
+    (fun M => ash α ν β M)
+      = LSeries.convolution (fun _ => (1 : ℂ)) (LSeries.convolution (fun m => (m : ℂ) ^ (-α))
+          (LSeries.convolution (fun d => (μ d : ℂ) * (d : ℂ) ^ (-ν))
+            (fun e => (e : ℂ) ^ (-ν - β)))) := by
+  funext M
+  rw [TD.convolution_apply]
+  unfold ash
+  refine Finset.sum_congr rfl fun d _ => ?_
+  rw [one_mul, TD.convolution_apply]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [TD.convolution_apply]
+  rfl
+namespace TD
+theorem term_mul_cpow (f : ℕ → ℂ) (z s : ℂ) (n : ℕ) :
+    LSeries.term (fun n => f n * (n : ℂ) ^ (-z)) s n = LSeries.term f (s + z) n := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · rw [LSeries.term_zero, LSeries.term_zero]
+  · rw [LSeries.term_of_ne_zero hn, LSeries.term_of_ne_zero hn,
+      Complex.cpow_add _ _ (Nat.cast_ne_zero.mpr hn), Complex.cpow_neg, div_eq_mul_inv,
+      div_eq_mul_inv, mul_inv]
+    ring
+theorem LSeries_mul_cpow (f : ℕ → ℂ) (z s : ℂ) :
+    LSeries (fun n => f n * (n : ℂ) ^ (-z)) s = LSeries f (s + z) :=
+  tsum_congr (term_mul_cpow f z s)
+theorem LSeriesSummable_mul_cpow {f : ℕ → ℂ} {z s : ℂ} (h : LSeriesSummable f (s + z)) :
+    LSeriesSummable (fun n => f n * (n : ℂ) ^ (-z)) s :=
+  Summable.congr h (fun n => (term_mul_cpow f z s n).symm)
+theorem LSeriesSummable_mul_real {f : ℕ → ℂ} {s : ℂ} (h : LSeriesSummable f s) {r : ℕ → ℝ}
+    (hr : ∀ n, |r n| ≤ 1) : LSeriesSummable (fun n => f n * ((r n : ℝ) : ℂ)) s := by
+  have hterm : ∀ n, LSeries.term (fun n => f n * ((r n : ℝ) : ℂ)) s n
+      = LSeries.term f s n * ((r n : ℝ) : ℂ) := by
+    intro n
+    rcases eq_or_ne n 0 with rfl | hn
+    · rw [LSeries.term_zero, LSeries.term_zero, zero_mul]
+    · rw [LSeries.term_of_ne_zero hn, LSeries.term_of_ne_zero hn]
+      ring
+  refine Summable.of_norm_bounded h.norm fun n => ?_
+  rw [hterm n, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_of_le_one_right (norm_nonneg _) (hr n)
+abbrev X (e : ℕ) : ℕ → ℂ := fun n => (1 : DirichletCharacter ℂ e) (n : ZMod e)
+theorem X_apply (e n : ℕ) : X e n = if Nat.Coprime n e then 1 else 0 := by
+  by_cases h : Nat.Coprime n e
+  · rw [if_pos h]
+    exact MulChar.one_apply ((ZMod.isUnit_iff_coprime n e).mpr h)
+  · rw [if_neg h]
+    exact MulChar.map_nonunit _ (fun hu => h ((ZMod.isUnit_iff_coprime n e).mp hu))
+theorem summable_X (e : ℕ) {u : ℂ} (hu : 1 < u.re) : LSeriesSummable (X e) u :=
+  DirichletCharacter.LSeriesSummable_of_one_lt_re 1 hu
+theorem summable_X_mu (e : ℕ) {u : ℂ} (hu : 1 < u.re) :
+    LSeriesSummable (fun n => X e n * (μ n : ℂ)) u :=
+  DirichletCharacter.LSeriesSummable_mul 1 (ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hu)
+theorem LSeries_X {e : ℕ} (he : 1 ≤ e) {u : ℂ} (hu : 1 < u.re) :
+    LSeries (X e) u = (∏ p ∈ e.primeFactors, (1 - (p : ℂ) ^ (-u))) * riemannZeta u := by
+  have : NeZero e := ⟨by omega⟩
+  have hu1 : u ≠ 1 := by
+    intro h
+    rw [h, Complex.one_re] at hu
+    exact lt_irrefl _ hu
+  rw [← DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta hu1]
+  exact (DirichletCharacter.LFunction_eq_LSeries 1 hu).symm
+theorem LSeries_X_mu (e : ℕ) {u : ℂ} (hu : 1 < u.re) :
+    LSeries (fun n => X e n * (μ n : ℂ)) u = (LSeries (X e) u)⁻¹ :=
+  eq_inv_of_mul_eq_one_right (DirichletCharacter.LSeries.mul_mu_eq_one 1 hu)
+theorem coprime_ash_eq (e : ℕ) (α ν β : ℂ) :
+    (fun M => if Nat.Coprime M e then ash α ν β M else 0)
+      = LSeries.convolution (X e) (LSeries.convolution (fun n => X e n * (n : ℂ) ^ (-α))
+          (LSeries.convolution (fun n => X e n * (μ n : ℂ) * (n : ℂ) ^ (-ν))
+            (fun n => X e n * (n : ℂ) ^ (-(ν + β))))) := by
+  have h3 := DirichletCharacter.mul_convolution_distrib (1 : DirichletCharacter ℂ e)
+    (fun d : ℕ => (μ d : ℂ) * (d : ℂ) ^ (-ν)) (fun n : ℕ => (n : ℂ) ^ (-ν - β))
+  have h2 := DirichletCharacter.mul_convolution_distrib (1 : DirichletCharacter ℂ e)
+    (fun m : ℕ => (m : ℂ) ^ (-α))
+    (LSeries.convolution (fun d : ℕ => (μ d : ℂ) * (d : ℂ) ^ (-ν))
+      (fun n : ℕ => (n : ℂ) ^ (-ν - β)))
+  have h1 := DirichletCharacter.mul_convolution_distrib (1 : DirichletCharacter ℂ e)
+    (fun _ : ℕ => (1 : ℂ))
+    (LSeries.convolution (fun m : ℕ => (m : ℂ) ^ (-α))
+      (LSeries.convolution (fun d : ℕ => (μ d : ℂ) * (d : ℂ) ^ (-ν))
+        (fun n : ℕ => (n : ℂ) ^ (-ν - β))))
+  have h0 : (fun M => if Nat.Coprime M e then ash α ν β M else 0)
+      = X e * LSeries.convolution (fun _ : ℕ => (1 : ℂ))
+          (LSeries.convolution (fun m : ℕ => (m : ℂ) ^ (-α))
+            (LSeries.convolution (fun d : ℕ => (μ d : ℂ) * (d : ℂ) ^ (-ν))
+              (fun n : ℕ => (n : ℂ) ^ (-ν - β)))) := by
+    rw [← ash_eq_convolution]
+    funext M
+    rw [Pi.mul_apply, X_apply]
+    by_cases h : Nat.Coprime M e
+    · rw [if_pos h, if_pos h, one_mul]
+    · rw [if_neg h, if_neg h, zero_mul]
+  rw [h0, ← h1, ← h2, ← h3]
+  refine LSeries.convolution_congr (fun {n} _ => ?_) (fun {n} _ => congrFun
+    (LSeries.convolution_congr (fun {n} _ => ?_) (fun {n} _ => congrFun
+      (LSeries.convolution_congr (fun {n} _ => ?_) (fun {n} _ => ?_)) n)) n)
+  · rw [Pi.mul_apply, mul_one]
+  · rw [Pi.mul_apply]
+  · rw [Pi.mul_apply, mul_assoc]
+  · rw [Pi.mul_apply, neg_add']
+theorem re_bounds {α ν β : ℂ} (hα : ‖α‖ ≤ 1 / 16) (hν : ‖ν‖ ≤ 1 / 16) (hβ : ‖β‖ ≤ 1 / 16)
+    {s : ℂ} (hs : 3 / 2 ≤ s.re) :
+    1 < s.re ∧ 1 < (s + α).re ∧ 1 < (s + ν).re ∧ 1 < (s + (ν + β)).re := by
+  have h1 := abs_le.mp ((Complex.abs_re_le_norm α).trans hα)
+  have h2 := abs_le.mp ((Complex.abs_re_le_norm ν).trans hν)
+  have h3 := abs_le.mp ((Complex.abs_re_le_norm β).trans hβ)
+  simp only [Complex.add_re]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [h1.1, h2.1, h3.1]
+theorem summable_coprime_ash (e : ℕ) {α ν β : ℂ} (hα : ‖α‖ ≤ 1 / 16) (hν : ‖ν‖ ≤ 1 / 16)
+    (hβ : ‖β‖ ≤ 1 / 16) {s : ℂ} (hs : 3 / 2 ≤ s.re) :
+    LSeriesSummable (fun M => if Nat.Coprime M e then ash α ν β M else 0) s := by
+  obtain ⟨h1, h2, h3, h4⟩ := re_bounds hα hν hβ hs
+  rw [coprime_ash_eq]
+  exact (summable_X e h1).convolution ((LSeriesSummable_mul_cpow (summable_X e h2)).convolution
+    ((LSeriesSummable_mul_cpow (summable_X_mu e h3)).convolution
+      (LSeriesSummable_mul_cpow (summable_X e h4))))
+def locF (α ν β s : ℂ) : ArithmeticFunction ℂ :=
+  ⟨fun e => (e : ℂ) / (φ e : ℂ) * ∏ p ∈ e.primeFactors, locp α ν β p s, by simp⟩
+theorem locF_apply (α ν β s : ℂ) (e : ℕ) :
+    locF α ν β s e = (e : ℂ) / (φ e : ℂ) * ∏ p ∈ e.primeFactors, locp α ν β p s := rfl
+theorem isMultiplicative_locF (α ν β s : ℂ) : (locF α ν β s).IsMultiplicative := by
+  refine ⟨by simp [locF_apply], ?_⟩
+  intro m n h
+  simp only [locF_apply, Nat.totient_mul h, Nat.cast_mul, h.primeFactors_mul,
+    Finset.prod_union h.disjoint_primeFactors]
+  rw [mul_div_mul_comm]
+  ring
+end TD
+theorem LSeriesSummable_ash {α ν β : ℂ} (hα : ‖α‖ ≤ 1 / 16) (hν : ‖ν‖ ≤ 1 / 16)
+    (hβ : ‖β‖ ≤ 1 / 16) {s : ℂ} (hs : 3 / 2 ≤ s.re) :
+    LSeriesSummable (fun M => ash α ν β M) s := by
+  have h := TD.summable_coprime_ash 1 hα hν hβ hs
+  simpa only [Nat.coprime_one_right_eq_true, if_true] using h
+theorem LSeriesSummable_ash_rmean (q : ℕ) {α ν β : ℂ} (hα : ‖α‖ ≤ 1 / 16) (hν : ‖ν‖ ≤ 1 / 16)
+    (hβ : ‖β‖ ≤ 1 / 16) {s : ℂ} (hs : 3 / 2 ≤ s.re) :
+    LSeriesSummable (fun M => ash α ν β M * ((rmean q M : ℝ) : ℂ)) s :=
+  TD.LSeriesSummable_mul_real (LSeriesSummable_ash hα hν hβ hs) (fun M => abs_rmean_le q M)
+theorem LSeries_ash_coprime {e : ℕ} (he : 1 ≤ e) {α ν β : ℂ} (hα : ‖α‖ ≤ 1 / 16)
+    (hν : ‖ν‖ ≤ 1 / 16) (hβ : ‖β‖ ≤ 1 / 16) {s : ℂ} (hs : 3 / 2 ≤ s.re) :
+    LSeries (fun M => if Nat.Coprime M e then ash α ν β M else 0) s
+      = Zsh α ν β s * ∏ p ∈ e.primeFactors, locp α ν β p s := by
+  obtain ⟨h1, h2, h3, h4⟩ := TD.re_bounds hα hν hβ hs
+  have s4 := TD.LSeriesSummable_mul_cpow (TD.summable_X e h4)
+  have s3 := TD.LSeriesSummable_mul_cpow (TD.summable_X_mu e h3)
+  have s2 := TD.LSeriesSummable_mul_cpow (TD.summable_X e h2)
+  rw [TD.coprime_ash_eq, LSeries_convolution' (TD.summable_X e h1) (s2.convolution (s3.convolution s4)),
+    LSeries_convolution' s2 (s3.convolution s4), LSeries_convolution' s3 s4,
+    TD.LSeries_mul_cpow, TD.LSeries_mul_cpow, TD.LSeries_mul_cpow, TD.LSeries_X_mu e h3,
+    TD.LSeries_X he h1, TD.LSeries_X he h2, TD.LSeries_X he h3, TD.LSeries_X he h4]
+  unfold Zsh locp
+  rw [Finset.prod_div_distrib, Finset.prod_mul_distrib, Finset.prod_mul_distrib]
+  simp only [← add_assoc, neg_add']
+  ring
+theorem sum_divisors_locp {q : ℕ} (hq : Squarefree q) (α ν β s : ℂ) :
+    ∑ e ∈ q.divisors, ((μ e : ℝ) * ((e : ℝ) / φ e) : ℝ) * ∏ p ∈ e.primeFactors, locp α ν β p s
+      = Thq α ν β q s := by
+  have h := ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_sub_of_squarefree
+    (TD.locF α ν β s) (TD.isMultiplicative_locF α ν β s) hq
+  unfold Thq
+  have hL : ∏ p ∈ q.primeFactors, thp α ν β p s
+      = ∏ p ∈ q.primeFactors, (1 - TD.locF α ν β s p) := by
+    refine Finset.prod_congr rfl fun p hp => ?_
+    have hp' : p.Prime := Nat.prime_of_mem_primeFactors hp
+    rw [thp_eq, TD.locF_apply, Nat.totient_prime hp', hp'.primeFactors, Finset.prod_singleton,
+      Nat.cast_sub hp'.one_le, Nat.cast_one]
+  rw [hL, h]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [TD.locF_apply]
+  push_cast
+  ring
+theorem LSeries_ash_rmean {q : ℕ} (hq : Squarefree q) {α ν β : ℂ} (hα : ‖α‖ ≤ 1 / 16)
+    (hν : ‖ν‖ ≤ 1 / 16) (hβ : ‖β‖ ≤ 1 / 16) {s : ℂ} (hs : 3 / 2 ≤ s.re) :
+    LSeries (fun M => ash α ν β M * ((rmean q M : ℝ) : ℂ)) s = Zsh α ν β s * Thq α ν β q s := by
+  have hterm : ∀ M : ℕ, LSeries.term (fun M => ash α ν β M * ((rmean q M : ℝ) : ℂ)) s M
+      = ∑ e ∈ q.divisors, (((μ e : ℝ) * ((e : ℝ) / φ e) : ℝ) : ℂ)
+          * LSeries.term (fun M => if Nat.Coprime M e then ash α ν β M else 0) s M := by
+    intro M
+    rcases eq_or_ne M 0 with rfl | hM
+    · simp only [LSeries.term_zero, mul_zero, Finset.sum_const_zero]
+    · rw [LSeries.term_of_ne_zero hM, rmean_eq_sum_divisors hq M, Complex.ofReal_sum,
+        Finset.mul_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun e _ => ?_
+      rw [LSeries.term_of_ne_zero hM]
+      by_cases h : Nat.Coprime M e
+      · rw [if_pos h, if_pos h]
+        ring
+      · rw [if_neg h, if_neg h, Complex.ofReal_zero, mul_zero, zero_div, mul_zero]
+  have hsum : ∀ e ∈ q.divisors, Summable (fun M : ℕ => (((μ e : ℝ) * ((e : ℝ) / φ e) : ℝ) : ℂ)
+      * LSeries.term (fun M => if Nat.Coprime M e then ash α ν β M else 0) s M) :=
+    fun e _ => (TD.summable_coprime_ash e hα hν hβ hs).mul_left _
+  rw [LSeries, tsum_congr hterm, Summable.tsum_finsetSum hsum, ← sum_divisors_locp hq,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun e he => ?_
+  have he1 : 1 ≤ e := Nat.pos_of_mem_divisors he
+  have hL := LSeries_ash_coprime he1 hα hν hβ hs
+  rw [LSeries] at hL
+  rw [tsum_mul_left, hL]
+  ring
+end BHB.MTP
+end
+end Src_BHB_MainTP_Dirichlet
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
