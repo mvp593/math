@@ -496,7 +496,7 @@ theorem tr16_eq_tr6_add (hc : check D.cert = true) (hs : StructOK D.cert)
 
 theorem hgain_thm (hc : check D.cert = true) (hs : StructOK D.cert)
     (hm : MomentHyp B16.base16 D.cert) :
-    (515 : ℝ) / 10 ^ 10 ≤
+    ((5152241739 : ℝ)) / 10 ^ 17 ≤
       (∑ a, ∑ b, Z0W D.cert a b * (toProgramme16 B16.base16 D.cert).Mtap a b) -
       (∑ a, ∑ b, Z0W D.cert a b * (toProgramme B16.base16 D.cert).Mtap a b) := by
   have hsplit := tr16_eq_tr6_add hc hs hm
@@ -642,8 +642,7 @@ theorem hgain_thm (hc : check D.cert = true) (hs : StructOK D.cert)
     have hfr := congrArg (fun z : ℤ => (z : ℝ)) floors_range
     push_cast at hfr
     exact hfr
-  have hnum : (515 : ℝ) / 10 ^ 10 ≤ ((5152241739 : ℝ)) / 10 ^ 17 := by norm_num
-  exact hnum.trans (hfloor_sum ▸ hsum_le)
+  exact hfloor_sum ▸ hsum_le
 
 end Distinct67.WPF
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -158,13 +158,13 @@ theorem betaW16_eq (bd : Base) (ce : Cert) :
 
 /-- **Verified transfer (explicit witnesses).** Mirrors `verified_of_check` for the
 extended programme: same witnesses, `β` replaced by `betaW16`, κ improved by the
-assumed gain lower bound `hgain : 515/10^10 ≤ G`. -/
+assumed gain lower bound `hgain : 5152241739/10^17 ≤ G`. -/
 theorem verified16_of_check (bd : Base) (ce : Cert) (hc : check ce = true) (hs : StructOK ce)
     (hm : MomentHyp bd ce) (hf : finalOK ce = true)
-    (hgain : (515 : ℝ) / 10 ^ 10 ≤
+    (hgain : ((5152241739 : ℝ)) / 10 ^ 17 ≤
       (∑ a, ∑ b, Z0W ce a b * (toProgramme16 bd ce).Mtap a b)
         - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b)) :
-    (toProgramme16 bd ce).Verified ((857507304417251 : ℝ) / 1000000000000000) := by
+    (toProgramme16 bd ce).Verified ((857507304439668 : ℝ) / 1000000000000000) := by
   have hfin := final_ineq ce bd hc hs hm hf
   refine ⟨Z0W ce, ZuW ce, HW ce, betaW16 bd ce, sW ce, kapW ce, BW ce, Z0W_psd ce, ZuW_psd ce,
     HW_psd ce hs, fun ι => ?_, ?_, ?_⟩
@@ -179,13 +179,17 @@ theorem verified16_of_check (bd : Base) (ce : Cert) (hc : check ce = true) (hs :
   · intro c t ht
     exact boundOK16_of bd ce t (BW ce c t) (bounds_ok ce bd hc hs hm c t ht)
   · rw [betaW16_eq bd ce]
-    have hnum : ((857507304417251 : ℝ) / 1000000000000000) =
-        (857507252917251 / 1000000000000000 : ℝ) + 515 / 10 ^ 10 := by norm_num
+    have hgain15 : (51522417 : ℝ) / 10 ^ 15 ≤
+        (∑ a, ∑ b, Z0W ce a b * (toProgramme16 bd ce).Mtap a b)
+          - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b) :=
+      le_trans (by norm_num) hgain
+    have hnum : ((857507304439668 : ℝ) / 1000000000000000) =
+        (857507252917251 / 1000000000000000 : ℝ) + 51522417 / 10 ^ 15 := by norm_num
     rw [hnum]
-    calc (857507252917251 / 1000000000000000 : ℝ) + 515 / 10 ^ 10
+    calc (857507252917251 / 1000000000000000 : ℝ) + 51522417 / 10 ^ 15
         ≤ (betaW ce bd - ∑ c, (kapW ce c).sum fun t k => |k| * BW ce c t) +
           ((∑ a, ∑ b, Z0W ce a b * (toProgramme16 bd ce).Mtap a b)
-            - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b)) := add_le_add hfin hgain
+            - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b)) := add_le_add hfin hgain15
       _ = betaW ce bd +
           ((∑ a, ∑ b, Z0W ce a b * (toProgramme16 bd ce).Mtap a b)
             - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b))
