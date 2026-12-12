@@ -3,14 +3,11 @@ import Submission.PublicKnausgard
 import Submission.CriticalLineZerosStatement
 
 /-!
-# Wiring the public `0.71338` certificate to the challenge definitions
+# Wiring the extended Titan20 certificate to the challenge definitions
 
-`Submission.PublicKnausgard` proves (under the Riemann hypothesis, which is
-discharged unconditionally by `Submission.GRH.Main.riemannHypothesis`) that
-eventually at least `71338/100000` of the nontrivial zeros of `ζ` are simple,
-counted against all zeros with multiplicity.  Since `71338/100000 = 35669/50000`,
-this is stated directly (in reduced form `35669/50000`) as `Race.bound`,
-with no weakening.
+`Submission.PublicKnausgard` converts the extended distinct-zero result into
+the simple-zero proportion `143002679/200000000`. The imported GRH proof
+supplies `riemannHypothesis`.
 
 The first three lemmas are the standard comparison between the challenge
 counting functions in `Submission.CriticalLineZerosStatement` and the identically-defined ones in the
@@ -46,11 +43,11 @@ private theorem Zeta23.Nsimple_eq_N0simple_of_RH
   rw [hsets]
 
 /-- Unconditional cumulative improved bound: eventually at least
-`71338/100000 - ε` (i.e. `35669/50000 - ε`) of all nontrivial zeros of `ζ`
+`143002679/200000000 - ε` of all nontrivial zeros of `ζ`
 (with multiplicity) are simple and on the critical line. -/
 theorem simple_zeta_zeros_improved_cumulative :
     ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
-      ((71338 : ℝ) / 100000 - ε) * (Ncount 0 T : ℝ) ≤ (N0simple 0 T : ℝ) := by
+      ((143002679 : ℝ) / 200000000 - ε) * (Ncount 0 T : ℝ) ≤ (N0simple 0 T : ℝ) := by
   intro ε hε
   obtain ⟨T₀, hT₀⟩ := candidate_critical_line_bound_cumulative ε hε
   refine ⟨T₀, fun T hT => ?_⟩
@@ -58,8 +55,7 @@ theorem simple_zeta_zeros_improved_cumulative :
   have hN : Zeta23.Nsimple 0 T = Zeta23.N0simple 0 T :=
     Zeta23.Nsimple_eq_N0simple_of_RH _root_.riemannHypothesis 0 T
   rw [challenge_Ncount_eq_Zeta23, challenge_N0simple_eq_Zeta23, ← hN]
-  unfold candidateKappa at hb
-  convert hb using 1 <;> ring
+  exact hb
 
 #print axioms simple_zeta_zeros_improved_cumulative
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
