@@ -5,7 +5,7 @@ namespace Distinct67.WPF
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 200000
 
-theorem ei_blk15d_P : bsum 0 Nat.add (eiPureFast ((bpEvs.drop 31500).take 500)) = 9508701095025275628351550994930491040361520 := by decide +kernel
+theorem ei_blk15d_P : bsum 0 Nat.add (eiPureFast ((bpEvs.drop 31500).take 500)) = 4546945314754313633324179495479949253806656 := by decide +kernel
 
 end Distinct67.WPF
 end Src_Distinct67_WPF_RunYPart15h2blk15dqP

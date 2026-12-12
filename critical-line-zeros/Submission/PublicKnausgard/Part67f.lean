@@ -92,7 +92,7 @@ theorem structOK16 : StructOK D.cert where
   tot := by decide +kernel
 theorem distinct16_verified_of_check (bd : Base) (hc : check D.cert = true) (hf : finalOK D.cert = true)
     (hm : MomentHyp bd D.cert) :
-    (toProgramme bd D.cert).Verified (857506646000000 / 1000000000000000) :=
+    (toProgramme bd D.cert).Verified (857507252917251 / 1000000000000000) :=
   verified_of_check D.cert bd hc structOK16 hm hf
 end Distinct67.WPF
 end Src_Distinct67_WPF_ProgCert
@@ -122,7 +122,7 @@ structure Checker where
 def distinct16 : Programme := WPF.toProgramme WPF.B16.base16 WPF.D.cert
 theorem distinct16_wellFormed : distinct16.WellFormed :=
   WPF.B16.base16_wellFormed
-theorem distinct16_verified : distinct16.Verified (857506646000000 / 1000000000000000) :=
+theorem distinct16_verified : distinct16.Verified (857507252917251 / 1000000000000000) :=
   WPF.distinct16_verified_of_check WPF.B16.base16 WPF.cert_check WPF.cert_finalOK WPF.moment16
 end Distinct67
 end
@@ -131,10 +131,10 @@ section Src_Distinct67_Main
 open Filter
 noncomputable section
 namespace Distinct67
-theorem bound (hRH : RiemannHypothesis) : DistinctBound (857506646000000 / 1000000000000000) :=
+theorem bound (hRH : RiemannHypothesis) : DistinctBound (857507252917251 / 1000000000000000) :=
   verification_lemma (inputs_of_RH hRH) distinct16 distinct16_wellFormed distinct16_verified
 theorem record (hRH : RiemannHypothesis) :
-    ShortProbe.Dyadic (857506646000000 / 1000000000000000) ∧ ShortProbe.Cumulative (857506646000000 / 1000000000000000) :=
+    ShortProbe.Dyadic (857507252917251 / 1000000000000000) ∧ ShortProbe.Cumulative (857507252917251 / 1000000000000000) :=
   record_of_bound hRH (bound hRH)
 end Distinct67
 end

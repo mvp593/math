@@ -659,7 +659,7 @@ noncomputable def classList (c : Nat) (l : Bool) (bs : List Block) (outs : List 
       (fun o os => cond (Nat.beq b.cls c && (Kind.rec (motive := fun _ => Bool) (!l) l b.kind))
         (merge o (ih os)) (ih os))) bs) outs
 abbrev finalIneq (D1 T QO : Nat) (tr BP : Int) (EI : Nat) : Bool :=
-  decide (Int.mul 857506646000000 (Int.ofNat (Nat.mul (Nat.mul D1 T) (Nat.shiftLeft QO EB))) ≤
+  decide (Int.mul 857507252917251 (Int.ofNat (Nat.mul (Nat.mul D1 T) (Nat.shiftLeft QO EB))) ≤
     Int.mul 1000000000000000 (Int.sub (Int.add (Int.mul tr (Int.ofNat (Nat.mul T (Nat.shiftLeft QO EB))))
         (Int.mul BP (Int.ofNat (Nat.shiftLeft D1 EB))))
       (Int.ofNat (Nat.mul EI (Nat.mul D1 QO)))))

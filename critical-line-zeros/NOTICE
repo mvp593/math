@@ -110,9 +110,13 @@ Knausgård (`knausgard-rh-titan20-simple`, https://github.com/josusanmartin/riem
 The distinct-to-simple transfer follows his earlier Apache-2.0 submission
 [`knausgard-rh-localised-simple-71338`](https://github.com/josusanmartin/riemann/tree/9761d1217224bb97841ad74b9dc44481e448d98b/submissions/knausgard-rh-localised-simple-71338).
 The port unpacks the original proof and adapts imports and proof scripts.
-The degree 7–16 detector extension in Part69 improves the Titan20 distinct
-proportion from `0.857506646` to `343002679/400000000`. The resulting
-simple-zero target is `143002679/200000000` after the GRH discharge.
+The integer QR Gram factors were re-rounded (exact-gradient coordinate
+descent on the same 2^-31 grid) by Rafał Wiktorowicz (NovaraX, submission
+`novarax-titan20-rerounded-factors`, Apache-2.0), improving the certified
+distinct proportion from `0.857506646` to `0.857507252917251`. The degree
+7–16 detector extension in Part69 further improves it to
+`857507304417251/1000000000000000`. The resulting simple-zero target is
+`357507304417251/500000000000000` after the GRH discharge.
 
 ## 6. Lean 4 and Mathlib
 

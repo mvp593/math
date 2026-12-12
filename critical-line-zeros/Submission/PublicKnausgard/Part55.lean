@@ -1223,7 +1223,7 @@ variable (ce : Cert) (bd : Base)
 def D1C : ℕ := Nat.mul (Nat.mul ce.QD (Nat.mul ce.QL ce.QL)) (Nat.shiftLeft 1 64)
 noncomputable def trC : ℤ := trN2 ce.coords.length ce.y1m ce.LN ce.DN
 theorem check_final (hc : check ce = true) :
-    Int.mul 857506646000000 (Int.ofNat (Nat.mul (Nat.mul (D1C ce) (Tsc ce)) (Nat.shiftLeft ce.QO EB))) ≤
+    Int.mul 857507252917251 (Int.ofNat (Nat.mul (Nat.mul (D1C ce) (Tsc ce)) (Nat.shiftLeft ce.QO EB))) ≤
       Int.mul 1000000000000000 (Int.sub (Int.add (Int.mul (trC ce) (Int.ofNat (Nat.mul (Tsc ce) (Nat.shiftLeft ce.QO EB))))
         (Int.mul (BPC ce) (Int.ofNat (Nat.shiftLeft (D1C ce) EB))))
         (Int.ofNat (Nat.mul (EIC ce) (Nat.mul (D1C ce) ce.QO)))) := by
@@ -1255,8 +1255,8 @@ theorem EI_ge (hc : check ce = true) (hs : StructOK ce) (hf : finalOK ce = true)
     ∑ c, ((kapW ce c).sum fun t k => |k| * BW ce c t) ≤ (EIC ce : ℝ) / ((Tsc ce : ℝ) * 2 ^ EB) :=
   EI_ge_of ce hc hs (finalOK_facts ce hf).1
 theorem frac_ineq {tr BP EI D1 T QO E : ℝ} (hD1 : 0 < D1) (hT : 0 < T) (hQO : 0 < QO) (hE : 0 < E)
-    (h : 857506646000000 * (D1 * T * (QO * E)) ≤ 1000000000000000 * (tr * (T * (QO * E)) + BP * (D1 * E) - EI * (D1 * QO))) :
-    (857506646000000 / 1000000000000000 : ℝ) ≤ tr / D1 + BP / (T * QO) - EI / (T * E) := by
+    (h : 857507252917251 * (D1 * T * (QO * E)) ≤ 1000000000000000 * (tr * (T * (QO * E)) + BP * (D1 * E) - EI * (D1 * QO))) :
+    (857507252917251 / 1000000000000000 : ℝ) ≤ tr / D1 + BP / (T * QO) - EI / (T * E) := by
   have e : tr / D1 + BP / (T * QO) - EI / (T * E) =
       (tr * (T * (QO * E)) + BP * (D1 * E) - EI * (D1 * QO)) / (D1 * T * (QO * E)) := by
     field_simp
@@ -1266,7 +1266,7 @@ theorem isub (a b : ℤ) : Int.sub a b = a - b := rfl
 theorem imul (a b : ℤ) : Int.mul a b = a * b := rfl
 theorem iadd (a b : ℤ) : Int.add a b = a + b := rfl
 theorem final_ineq (hc : check ce = true) (hs : StructOK ce) (hm : MomentHyp bd ce) (hf : finalOK ce = true) :
-    (857506646000000 / 1000000000000000 : ℝ) ≤ betaW ce bd - ∑ c, (kapW ce c).sum fun t k => |k| * BW ce c t := by
+    (857507252917251 / 1000000000000000 : ℝ) ≤ betaW ce bd - ∑ c, (kapW ce c).sum fun t k => |k| * BW ce c t := by
   have h := check_final ce hc
   have hT : (0 : ℝ) < Tsc ce := by exact_mod_cast Tsc_pos ce hc
   have hQO : (0 : ℝ) < ce.QO := by exact_mod_cast hs.dims.2.2.2.2.2.2.1
@@ -1278,7 +1278,7 @@ theorem final_ineq (hc : check ce = true) (hs : StructOK ce) (hm : MomentHyp bd 
     positivity
   have hD1 : (0 : ℝ) < D1C ce := by exact_mod_cast hD1n
   have hE : (0 : ℝ) < 2 ^ EB := by positivity
-  have hR : (857506646000000 : ℝ) * ((D1C ce : ℝ) * Tsc ce * (ce.QO * 2 ^ EB)) ≤
+  have hR : (857507252917251 : ℝ) * ((D1C ce : ℝ) * Tsc ce * (ce.QO * 2 ^ EB)) ≤
       1000000000000000 * ((trC ce : ℝ) * (Tsc ce * (ce.QO * 2 ^ EB)) + (BPC ce : ℝ) * ((D1C ce : ℝ) * 2 ^ EB) -
         (EIC ce : ℝ) * ((D1C ce : ℝ) * ce.QO)) := by
     have h' := (Int.cast_le (R := ℝ)).mpr h

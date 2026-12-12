@@ -12,17 +12,17 @@ noncomputable def prog16 : Programme := toProgramme16 B16.base16 D.cert
 
 theorem prog16_wellFormed : prog16.WellFormed := base16_wellFormed16
 
-theorem prog16_verified : prog16.Verified ((343002679 : ℝ) / 400000000) :=
+theorem prog16_verified : prog16.Verified ((857507304417251 : ℝ) / 1000000000000000) :=
   verified16_of_check B16.base16 D.cert cert_check structOK16 moment16 cert_finalOK
     (hgain_thm cert_check structOK16 moment16)
 
 theorem bound16 (hRH : RiemannHypothesis) :
-    DistinctBound ((343002679 : ℝ) / 400000000) :=
+    DistinctBound ((857507304417251 : ℝ) / 1000000000000000) :=
   verification_lemma (inputs_of_RH hRH) prog16 prog16_wellFormed prog16_verified
 
 theorem record16 (hRH : RiemannHypothesis) :
-    ShortProbe.Dyadic ((343002679 : ℝ) / 400000000) ∧
-    ShortProbe.Cumulative ((343002679 : ℝ) / 400000000) :=
+    ShortProbe.Dyadic ((857507304417251 : ℝ) / 1000000000000000) ∧
+    ShortProbe.Cumulative ((857507304417251 : ℝ) / 1000000000000000) :=
   record_of_bound hRH (bound16 hRH)
 
 end Distinct67
