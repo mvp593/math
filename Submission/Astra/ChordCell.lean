@@ -39,14 +39,14 @@ theorem tilt_on_cell (ι : Mode) {P : Parameters} [Shape58 P] {d : ℝ → ℝ} 
       barrierInner (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) (dv ι) +
       barrierTrialNormSq (da ι) + barrierTrialNormSq (dv ι) / 2 ≤ offset ι τ)
     {W : Set ℝ} (hW0 : ∀ α ∈ W, 0 ≤ α) (hW1 : ∀ α ∈ W, α ≤ 51 / 500) (hWγ : ∀ α ∈ W, α ≤ γ)
-    (hV : ∀ α ∈ W, sigV (J + adj ι τ α + 22894/100000000) r c α ≤ l.σ * α)
+    (hV : ∀ α ∈ W, sigV (J + adj ι τ α + 22946/100000000) r c α ≤ l.σ * α)
     {δ : ℝ → ℝ} (hdδ : ∀ u, d u = δ (realCoordinateInv u) / 58)
     (hG : ∀ y, G y → (0 < y → y ∈ CapSource.ordDom Sign.pos) ∧
       (y < 0 → -y ∈ CapSource.ordDom Sign.neg))
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
     (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ threshold ι * p)
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ W) :
-    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22894/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
+    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22946/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
   obtain ⟨K0, hK0, hb0⟩ := anchor_moment_bound (ref_cell capSource_admissible 0) (colCell_capSource 0)
   have hA0 : ∀ k, k ≠ 0 → |aT capSource 0 k| ≤ K0 / k := fun k hk => (hb0 k hk).1
   have hV0 : ∀ k, k ≠ 0 → |aV capSource 0 k| ≤ K0 / k := fun k hk => (hb0 k hk).2
@@ -114,9 +114,9 @@ theorem tilt_on_cell (ι : Mode) {P : Parameters} [Shape58 P] {d : ℝ → ℝ} 
         (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + B.gasICap ≤ J := by
       rw [hanch] at hI1
       linarith [hI, hI1, hgasB, hJ]
-    have := hbud_of_sigV B (aB_zero) (hW0 α hα) (hW1 α hα) hM (J := J + adj ι τ α + 22894/100000000)
+    have := hbud_of_sigV B (aB_zero) (hW0 α hα) (hW1 α hα) hM (J := J + adj ι τ α + 22946/100000000)
       (I := anchorIntercept (aB capSource 0) (fun k => aT capSource 0 k + (da0 k + τ * da1 k))
-        (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + adj ι τ α + 22894/100000000)
+        (fun k => aV capSource 0 k + (dv0 k + τ * dv1 k)) + adj ι τ α + 22946/100000000)
       (by linarith only [hJ']) (hV α hα)
     have e : 58 * ((c2Q : ℝ) + l.σ) * α / 58 = ((c2Q : ℝ) + l.σ) * α := by ring
     rw [e]
@@ -154,11 +154,11 @@ theorem tilt_sig1 (ι : Mode) {lo hi : ℝ} (hlo : 0 ≤ lo) (hlh : lo ≤ hi) (
     (hc : 2 * barrierInner (fun k => aT capSource 0 k + (da0 k + hi / aeQ * da1 k)) (da ι) +
       barrierInner (fun k => aV capSource 0 k + (dv0 k + hi / aeQ * dv1 k)) (dv ι) +
       barrierTrialNormSq (da ι) + barrierTrialNormSq (dv ι) / 2 ≤ offset ι (hi / aeQ))
-    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ1 l hi + adj ι (hi / aeQ) α + 22894/100000000) (sigR1 l hi) (sigC1 l hi) α ≤ l.σ * α)
+    (hV : ∀ α ∈ Icc lo hi, sigV (sigJ1 l hi + adj ι (hi / aeQ) α + 22946/100000000) (sigR1 l hi) (sigC1 l hi) α ≤ l.σ * α)
     {Q : ∀ (N p m : ℕ), (Fin p → ℝ) → (Fin m → ℝ) → (Fin p → ℝ) → Prop}
     (hF : ∀ N p m x y s, Q N p m x y s → (∑ i, F (s i)) ≤ threshold ι * p)
     (hQ : ∀ N p m x y s, Q N p m x y s → ((m : ℝ) / (P.n N : ℝ)) ∈ Icc lo hi) :
-    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22894/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
+    SelectedComparisonOnPick P ζ δ ((tQ : ℝ) + 22946/100000000) (58 * ((c2Q : ℝ) + l.σ)) G Q := by
   have hae : (0 : ℝ) < aeQ := by norm_num [aeQ]
   have hτ0 : 0 ≤ hi / aeQ := div_nonneg (hlo.trans hlh) hae.le
   have hτ1 : hi / aeQ ≤ 1 := by rw [div_le_one hae]; exact hhi

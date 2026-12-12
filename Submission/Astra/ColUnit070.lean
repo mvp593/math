@@ -12,19 +12,19 @@ theorem pass211 : pass V211 3 = true := by decide +kernel
 
 theorem pass212 : pass V212 1 = true := by decide +kernel
 
-theorem pass213 : finMv V213 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass213 : pass V213 16 = true := by decide +kernel
 
 theorem pass214 : pass V214 2 = true := by decide +kernel
 
-theorem pass215 : finMv V215 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass215 : pass V215 16 = true := by decide +kernel
 
-theorem pass216 : finMv V216 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass216 : pass V216 16 = true := by decide +kernel
 
-theorem pass217 : finMv V217 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass217 : pass V217 16 = true := by decide +kernel
 
-theorem pass218 : finMv V218 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass218 : pass V218 16 = true := by decide +kernel
 
-theorem pass219 : finMv V219 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass219 : pass V219 16 = true := by decide +kernel
 
 theorem pass220 : pass V220 1 = true := by decide +kernel
 

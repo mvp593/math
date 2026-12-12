@@ -10,25 +10,25 @@ open CatalanMeasure.GenD.Signed.RouteI FreeColCert FreeColCap0 ColCert ColCert.M
 
 theorem pass12 : pass V12 1 = true := by decide +kernel
 
-theorem pass13 : finMv V13 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass13 : pass V13 16 = true := by decide +kernel
 
-theorem pass14 : finMv V14 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass14 : pass V14 16 = true := by decide +kernel
 
 theorem pass15 : pass V15 2 = true := by decide +kernel
 
-theorem pass16 : finMv V16 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass16 : pass V16 16 = true := by decide +kernel
 
-theorem pass17 : finMv V17 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass17 : pass V17 16 = true := by decide +kernel
 
-theorem pass18 : finMv V18 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass18 : pass V18 16 = true := by decide +kernel
 
-theorem pass19 : finMv V19 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass19 : pass V19 16 = true := by decide +kernel
 
-theorem pass20 : finMv V20 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass20 : pass V20 16 = true := by decide +kernel
 
-theorem pass21 : finMv V21 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass21 : pass V21 16 = true := by decide +kernel
 
-theorem pass22 : finMv V22 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass22 : pass V22 16 = true := by decide +kernel
 
 
 end Astra.Column

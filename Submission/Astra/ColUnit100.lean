@@ -8,25 +8,25 @@ set_option maxRecDepth 100000
 namespace Astra.Column
 open CatalanMeasure.GenD.Signed.RouteI FreeColCert FreeColCap0 ColCert ColCert.Moved
 
-theorem pass301 : pass V301 8 = true := by decide +kernel
+theorem pass301 : pass V301 32 = true := by decide +kernel
 
-theorem pass302 : finMv V302 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass302 : pass V302 16 = true := by decide +kernel
 
-theorem pass303 : pass V303 8 = true := by decide +kernel
+theorem pass303 : pass V303 16 = true := by decide +kernel
 
-theorem pass304 : pass V304 12 = true := by decide +kernel
+theorem pass304 : pass V304 48 = true := by decide +kernel
 
-theorem pass305 : pass V305 8 = true := by decide +kernel
+theorem pass305 : pass V305 32 = true := by decide +kernel
 
-theorem pass306 : finMv V306 move0 move1 cut0 cut1 cut2 = true := by decide +kernel
+theorem pass306 : pass V306 16 = true := by decide +kernel
 
-theorem pass307 : pass V307 12 = true := by decide +kernel
+theorem pass307 : pass V307 16 = true := by decide +kernel
 
 theorem pass308 : pass V308 16 = true := by decide +kernel
 
-theorem pass309 : pass V309 6 = true := by decide +kernel
+theorem pass309 : pass V309 16 = true := by decide +kernel
 
-theorem pass310 : pass V310 8 = true := by decide +kernel
+theorem pass310 : pass V310 16 = true := by decide +kernel
 
 theorem pass311 : pass V311 12 = true := by decide +kernel
 

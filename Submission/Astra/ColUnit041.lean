@@ -14,21 +14,21 @@ theorem pass133 : pass V133 4 = true := by decide +kernel
 
 theorem pass134 : pass V134 1 = true := by decide +kernel
 
-theorem pass135 : pass V135 1 = true := by decide +kernel
+theorem pass135 : pass V135 16 = true := by decide +kernel
 
-theorem pass136 : pass V136 6 = true := by decide +kernel
+theorem pass136 : pass V136 32 = true := by decide +kernel
 
-theorem pass137 : pass V137 16 = true := by decide +kernel
+theorem pass137 : pass V137 64 = true := by decide +kernel
 
-theorem pass138 : pass V138 12 = true := by decide +kernel
+theorem pass138 : pass V138 48 = true := by decide +kernel
 
-theorem pass139 : pass V139 6 = true := by decide +kernel
+theorem pass139 : pass V139 24 = true := by decide +kernel
 
-theorem pass140 : pass V140 3 = true := by decide +kernel
+theorem pass140 : pass V140 12 = true := by decide +kernel
 
-theorem pass141 : pass V141 1 = true := by decide +kernel
+theorem pass141 : pass V141 16 = true := by decide +kernel
 
-theorem pass142 : pass V142 4 = true := by decide +kernel
+theorem pass142 : pass V142 16 = true := by decide +kernel
 
 
 end Astra.Column
