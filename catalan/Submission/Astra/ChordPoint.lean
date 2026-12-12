@@ -120,7 +120,7 @@ theorem point (ev : Column.Evidence) : Point P nodes Gd (T296+22704/100000000) r
     change (m:ℝ) ≤ 51/500*((58*N:ℕ):ℝ) ↔ _
     push_cast; constructor <;> intro h <;> linarith
   have hpq : p+m=58*N := hpm
-  have hlarge (h : (5916/1000:ℝ)*N ≤ m) (u : ℝ) (hu : PairBasis.fee*m+2942/1000*N ≤ u*m) : J0 ≤ Z u := by
+  have hlarge (h : (5916/1000:ℝ)*N ≤ m) (u : ℝ) (hu : PairBasis.fee*m+2974/1000*N ≤ u*m) : J0 ≤ Z u := by
     have h2 : 2*N < m := by exact_mod_cast (by linarith [show (0:ℝ)<N by positivity] : 2*(N:ℝ)<m)
     exact hpair p m hpm h2 x y s a hx hx0 hy hy0 hs hcoord u hu
   by_cases ht : (m:ℝ) ≤ 11/50 * P.n N

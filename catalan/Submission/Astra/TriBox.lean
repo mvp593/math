@@ -5,7 +5,7 @@ open Set Finset Real
 open CatalanMeasure.GenD.Signed.RouteI IntervalNodesData HCirc ShiftedContour
 noncomputable section
 
-def leftR (i : ℕ) : ℚ := i/1024-1
+def leftR (i : ℕ) : ℚ := i/2048-1
 def distR (t x : ℚ) := (51/64)^2+t^2-51/32*t*x
 def bx (i : ℕ) (t : ℚ) := max (distR t (leftR i)) (distR t (leftR (i+1)))
 def vq (ι : Mode) (d : ℚ) := max (893/1000) (1 - (A ι:ℚ)/10000 * (max 0
@@ -58,7 +58,7 @@ private theorem ratio {d P x y M : ℤ} {k : ℕ} (hy : 0 < y)
   field_simp
   linarith only [hh]
 
-theorem sound (ι : Mode) (i : ℕ) (hi : i < 2048) :
+theorem sound (ι : Mode) (i : ℕ) (hi : i < 4096) :
     (bx i 1)^12*(∏ n ∈ range 106, pairBound (bx i) n)*
     max ((16/49*bx i 1)^116) ((vq ι (bx i 1))^232) ≤ (M ι:ℚ)^4*(51/64)^192 := by
   let d := boxN i (2^40)
@@ -74,7 +74,7 @@ theorem sound (ι : Mode) (i : ℕ) (hi : i < 2048) :
   simp only [check,decide_eq_true_eq] at hh
   have h1 : d^12*P*64^192*(16*d)^116 ≤ (M ι)^4*R*(49*Z)^116 := by
     refine hh.1.trans ?_
-    have hm : (14684:ℤ) ≤ M ι := by cases ι <;> norm_num [M]
+    have hm : (14512:ℤ) ≤ M ι := by cases ι <;> norm_num [M]
     have hR : 0 ≤ R := by unfold R Z; positivity
     have hZ : 0 ≤ Z := by norm_num [Z]
     gcongr
