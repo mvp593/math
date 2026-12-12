@@ -74,8 +74,8 @@ private theorem conditional_rankPayoff {n : ℕ} (hn : Nonempty (Fin n))
     exact hmx e i (candidate_singleton_indep M hE d₀ w e (w e) (mem_filter.mp he).2) hw
   have hgroup (i : ℤ) (_hi : i ∈ chenLargeLevels L (fun j => (U j).card)) :
       (boost : ℝ) / (K : ℝ) * ((gamma : ℝ) * ((Y i).card : ℝ) -
-        ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 2) * ((U i).card : ℝ) -
-        ((K : ℝ) * (1 - (rho : ℝ)) * tau / 2 + (K : ℝ) * rho / kappa) *
+        ((epsilon : ℝ) + (K : ℝ) * (1 - (rho : ℝ)) * tau / 4) * ((U i).card : ℝ) -
+        ((K : ℝ) / (boost : ℝ) * ((1 - (rho : ℝ)) * (tau : ℝ) + (rho : ℝ) / (kappa : ℝ))) *
           (∑ j ∈ L with i < j, ((U j).card : ℝ)) - (a0 : ℝ)) ≤
         chenMainAverage H (fun d => (trueLambda M hE d w i : ℝ)) := by
     have hp := chen_group_final_mean hn M hE rawH w i (Y i) (by simpa only [hr] using hY i) (hI i)
@@ -119,7 +119,7 @@ theorem unscaled_main_mean {n : ℕ} (hn : Nonempty (Fin n)) (M : Matroid (Fin n
         (fun H => ∑ e ∈ Candidates.candidates M (Priority.time w) univ H, y e) :=
       bitsExpectation_congr _ _ (fun H _ => sum_candidateLabels M w H _)
     rw [he]
-    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (173 / 256 : ℝ)) / (173 / 256) = 83 / 173 by norm_num]
+    simpa only [h, Rat.cast_div, Rat.cast_ofNat, show (1 - (169 / 256 : ℝ)) / (169 / 256) = 87 / 169 by norm_num]
       using candidate_mass_h_le_optimum M _ (Priority.time_injective w) univ
         (fun e _ => by simp [hE]) y
   · intro H _

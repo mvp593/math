@@ -58,9 +58,9 @@ private theorem soft_ind (x : ℝ) (b : Fin k → ChenDCSeed) :
   · exact sum_nonneg (fun l _ => term_nn Q x l b)
 
 private theorem ratio_le : (ghostRate : ℝ)⁻¹ * Real.exp (-(4 * (d : ℝ))) ≤ 49/50 := by
-  have hp := pow_le_pow_left₀ (show (0:ℝ) ≤ 4 * (d : ℝ) / 64 + 1 by norm_num [d])
-    (Real.add_one_le_exp _) 64
-  rw [← Real.exp_nat_mul, show (↑(64 : ℕ) : ℝ) * (4 * (d : ℝ) / 64) = 4 * (d : ℝ) by norm_num; ring] at hp
+  have hp := pow_le_pow_left₀ (show (0:ℝ) ≤ 4 * (d : ℝ) / 256 + 1 by norm_num [d])
+    (Real.add_one_le_exp _) 256
+  rw [← Real.exp_nat_mul, show (↑(256 : ℕ) : ℝ) * (4 * (d : ℝ) / 256) = 4 * (d : ℝ) by norm_num; ring] at hp
   rw [Real.exp_neg, inv_mul_le_iff₀ ghost_pos, inv_le_iff_one_le_mul₀ (Real.exp_pos _)]
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hp (by have := ghost_pos; positivity))
   norm_num [ghostRate, tau, t, d]

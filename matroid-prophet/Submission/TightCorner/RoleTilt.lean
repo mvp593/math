@@ -1002,27 +1002,27 @@ theorem certified_six_role_fin_affine_intersection_tail_bound_filter_excess
 
 /-- The real-valued residual exponent is nonnegative whenever the corresponding integer
 rank/cardinality accounting establishes the exact weighted budget used by the source tilt.
-The coefficients are the shipped rationals: `8(μ-1/4)=245`, `8μ=247`, and `8ν=259`.
+The coefficients are the shipped rationals: `8(μ-1/4)=226`, `8μ=228`, and `8ν=216`.
 This isolates the purely arithmetic conversion from the still-open matroid resource estimate. -/
 theorem recordSixRole_classes_slack_of_integer_bound
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (R : Finset ι) (f : ι → Fin 6)
-    (hbound : 245 * (recordSixRoleAssignmentClass f 1).card +
-      247 * (recordSixRoleAssignmentClass f 2).card +
-      247 * (recordSixRoleAssignmentClass f 3).card +
-      247 * (recordSixRoleAssignmentClass f 4).card +
-      259 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * R.card) :
+    (hbound : 226 * (recordSixRoleAssignmentClass f 1).card +
+      228 * (recordSixRoleAssignmentClass f 2).card +
+      228 * (recordSixRoleAssignmentClass f 3).card +
+      228 * (recordSixRoleAssignmentClass f 4).card +
+      216 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * R.card) :
     0 ≤ (R.card : ℝ) - ((mu : ℝ) - 1 / 4) *
       (recordSixRoleAssignmentClass f 1).card -
       (mu : ℝ) * (recordSixRoleAssignmentClass f 2).card -
       (mu : ℝ) * (recordSixRoleAssignmentClass f 3).card -
       (mu : ℝ) * (recordSixRoleAssignmentClass f 4).card -
       (nu : ℝ) * (recordSixRoleAssignmentClass f 5).card := by
-  have hcast : (245 : ℝ) * (recordSixRoleAssignmentClass f 1).card +
-      247 * (recordSixRoleAssignmentClass f 2).card +
-      247 * (recordSixRoleAssignmentClass f 3).card +
-      247 * (recordSixRoleAssignmentClass f 4).card +
-      259 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * (R.card : ℝ) := by
+  have hcast : (226 : ℝ) * (recordSixRoleAssignmentClass f 1).card +
+      228 * (recordSixRoleAssignmentClass f 2).card +
+      228 * (recordSixRoleAssignmentClass f 3).card +
+      228 * (recordSixRoleAssignmentClass f 4).card +
+      216 * (recordSixRoleAssignmentClass f 5).card ≤ 8 * (R.card : ℝ) := by
     exact_mod_cast hbound
   norm_num [mu, nu] at hcast ⊢
   linarith
