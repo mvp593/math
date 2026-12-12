@@ -164,7 +164,7 @@ catalan,2026-12-12,9697f9e0254b7ec5b4dabe7e3e200c6991bba3fc,25884577081/10000000
 critical-line-zeros,2026-12-06,867bd3dc1ae3cf25abf7c6eaf95fc6951d679043,19/27,,Initial unconditional Lean proof (19/27 ≈ 70.37%),
 critical-line-zeros,2026-12-10,ff48e2ec04c9500013c463571564081feccb3f7a,276640/392159,First stated fraction,Import Kristian Muri Knausgård’s 71.338% certificate (split into 33 parts),Knausgård
 critical-line-zeros,2026-12-11,a1719c4cf822170c6e67d5d8237be3c16cd6eb3a,35669/50000,Full certificate,Expose full Knausgård 35669/50000 bound in Race.bound,Knausgård
-critical-line-zeros,2026-12-12,722f1ab0f56c6fd5df578bf0de72a1441e0eb1f0,143002679/200000000,,Degree-16 detector extension of Titan20 certificate,
+critical-line-zeros,2026-12-12,722f1ab0f56c6fd5df578bf0de72a1441e0eb1f0,143002679/200000000,,Import Knausgård’s Titan20 certificate + degree-16 detector extension,Knausgård (Titan20)
 critical-line-zeros,2026-12-12,6cc3881cf5d50c9d3723eb888ab6759f507ffa4a,357507304417251/500000000000000,,Import Rafał Wiktorowicz’s (NovaraX) re-rounded Titan20 factors + degree-16 extension,NovaraX
 critical-line-zeros,2026-12-12,282d8dd021bf3ed809b88e25b01a67217326374f,89376826109917/125000000000000,,Tighten degree-16 orthogonal projection gain,
 critical-line-zeros,2026-12-12,bef09e87de1ff784a9b05866d72e5b3e095d8749,5586051644223/7812500000000,,Degree-24 detector extension of NovaraX Titan20,
@@ -188,7 +188,7 @@ block-sensitivity,2026-12-10,22c8db080a019d7e35b79fba8295eb3a9947ed5e,2.1303,Fou
 block-sensitivity,2026-12-10,6b7846bd951b260ad9ce53104e66804770222517,2.144,Ten stages,10-stage rank-profile periodic construction (α > 2.144),
 block-sensitivity,2026-12-10,bc1c3e16349e01e46605ff8b102b70f16022bfa4,3201/1493,Stronger power inequality,Stronger power inequality at all-false input (3201/1493),
 unit-distance-grid,2026-12-03,7a011af03883417716d51a5882adefb121af8da6,32,8 × 4,Initial 8 × 4 grid obstruction (32 edges),
-unit-distance-grid,2026-12-05,e55b94258e9d021313df532870590800d633bce3,30,6 × 5,6 × 5 grid via spanning-tree kernel and square independence (30 edges),
+unit-distance-grid,2026-12-05,e55b94258e9d021313df532870590800d633bce3,30,6 × 5,6 × 5 grid via Rohan Arun’s PR #3 spanning-tree kernel and square independence (30 edges),Rohan Arun
 contingency-tables,2026-12-09,548da6fd04ca584eee2eacc907e2b6877e032c26,30000,17,"Initial ideal auxiliary-chain bound (30,000 d¹⁷)",
 contingency-tables,2026-12-10,db99be751332ec6990b5b06547cb932b5b3c894d,20400,17,Sharper refined-constant envelope (51/200),
 contingency-tables,2026-12-10,2e1c986705f8d288a63ac1b21bb1382d14e27f7d,1792,5,Constant cutoff U = 2 (cuts exponent from 17 to 5),

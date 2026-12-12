@@ -289,8 +289,8 @@ def graph(k, series):
 
 def table(k, series):
     lines = [
-        f"| # | Date | {METRICS[k][2]} | Δ | What changed | Commit |",
-        "|---:|---|---:|---:|---|---|",
+        f"| # | Date | {METRICS[k][2]} | Δ | What changed |",
+        "|---:|---|---:|---:|---|",
     ]
     prev = None
     for r in series:
@@ -306,8 +306,7 @@ def table(k, series):
         desc = r.description.replace("|", "\\|")
         if r.external:
             desc = "○ " + desc
-        source = f"[{r.commit[:8]}]({GITHUB}{r.commit})"
-        lines.append(f"| {len(lines)-1} | {r.date} | {result} | {change(prev, r)} | {desc} | {source} |")
+        lines.append(f"| {len(lines)-1} | {r.date} | {result} | {change(prev, r)} | {desc} |")
         prev = r
     body = "\n".join(lines)
     if len(series) > COLLAPSE_THRESHOLD:

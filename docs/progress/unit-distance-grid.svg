@@ -10,6 +10,8 @@ text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:
 .point,.last{fill:#84b9ff}.ext-point{fill:#0d1117;stroke:#fbbf24}}
 </style>
 <text x="83.00" y="23.00" text-anchor="start" class="label">Edges in the final grid</text>
+<circle class="ext-point" cx="684.00" cy="18.5" r="4"/>
+<text x="693.00" y="23.00" text-anchor="start" class="legend">builds on external record</text>
 <text x="70.00" y="218.50" text-anchor="end" class="">30</text>
 <path class="axis" d="M78 213.00h5"/>
 <text x="70.00" y="137.50" text-anchor="end" class="">31</text>
@@ -24,8 +26,8 @@ text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:
 <path class="axis" d="M752.00 213v5"/>
 <text x="752.00" y="238.00" text-anchor="middle" class="">2</text>
 <text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
-<path class="line" fill="none" stroke-width="2.4" d="M83.00 51.00L752.00 213.00"/>
+<path class="ext-line" fill="none" stroke-width="2.4" d="M83.00 51.00L752.00 213.00"/>
 <circle class="point" cx="83.00" cy="51.00" r="4.5"/>
-<circle class="point" cx="752.00" cy="213.00" r="5"/>
+<circle class="ext-point" cx="752.00" cy="213.00" r="5"/>
 <text x="765.00" y="218.00" text-anchor="start" class="last">30</text>
 </svg>

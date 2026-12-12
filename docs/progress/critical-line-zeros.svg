@@ -50,14 +50,14 @@ text{font:16px "DejaVu Sans",Arial,sans-serif;fill:#475569;font-variant-numeric:
 <text x="417.50" y="266.00" text-anchor="middle" class="">Result number</text>
 <path class="ext-line" fill="none" stroke-width="2.4" d="M83.00 200.00L194.50 181.38"/>
 <path class="ext-line" fill="none" stroke-width="2.4" d="M194.50 181.38L306.00 95.50"/>
-<path class="line" fill="none" stroke-width="2.4" d="M306.00 95.50L417.50 77.86"/>
+<path class="ext-line" fill="none" stroke-width="2.4" d="M306.00 95.50L417.50 77.86"/>
 <path class="ext-line" fill="none" stroke-width="2.4" d="M417.50 77.86L529.00 77.84"/>
 <path class="line" fill="none" stroke-width="2.4" d="M529.00 77.84L640.50 77.84"/>
 <path class="line" fill="none" stroke-width="2.4" d="M640.50 77.84L752.00 77.84"/>
 <circle class="point" cx="83.00" cy="200.00" r="4.5"/>
 <circle class="ext-point" cx="194.50" cy="181.38" r="4.5"/>
 <circle class="ext-point" cx="306.00" cy="95.50" r="4.5"/>
-<circle class="point" cx="417.50" cy="77.86" r="4.5"/>
+<circle class="ext-point" cx="417.50" cy="77.86" r="4.5"/>
 <circle class="ext-point" cx="529.00" cy="77.84" r="4.5"/>
 <circle class="point" cx="640.50" cy="77.84" r="4.5"/>
 <circle class="point" cx="752.00" cy="77.84" r="5"/>
