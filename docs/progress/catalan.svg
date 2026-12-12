@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="158" viewBox="0 0 960 158" role="img"><title>Irrationality measure upper bound · 270  →  258.87</title>
+<rect width="100%" height="100%" rx="14" fill="#101e33"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Irrationality measure upper bound</text>
+<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">270  →  258.87</text>
+<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
+<path d="M36 91.5H924" stroke="#324763" stroke-dasharray="4 5"/>
+<path d="M36 123.0H924" stroke="#324763" stroke-dasharray="4 5"/>
+<text x="36.0" y="147" text-anchor="start" font-size="15" fill="#c0cee2">First result</text>
+<text x="924.0" y="147" text-anchor="end" font-size="15" fill="#c0cee2">Result 32</text>
+<text x="265.2" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">9</text>
+<text x="494.3" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">17</text>
+<text x="723.5" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">25</text>
+<polygon points="36,123 36.00,60.00 64.65,61.23 93.29,61.24 121.94,61.24 150.58,72.30 179.23,73.13 207.87,73.36 236.52,73.64 265.16,73.70 293.81,73.81 322.45,74.32 351.10,74.38 379.74,74.43 408.39,74.49 437.03,74.55 465.68,74.60 494.32,74.66 522.97,96.79 551.61,99.68 580.26,101.43 608.90,102.85 637.55,108.23 666.19,116.77 694.84,117.42 723.48,120.91 752.13,122.38 780.77,122.70 809.42,122.72 838.06,122.83 866.71,122.89 895.35,122.94 924.00,123.00 924,123" fill="#50e3c2" opacity=".10"/>
+<polyline points="36.00,60.00 64.65,61.23 93.29,61.24 121.94,61.24 150.58,72.30 179.23,73.13 207.87,73.36 236.52,73.64 265.16,73.70 293.81,73.81 322.45,74.32 351.10,74.38 379.74,74.43 408.39,74.49 437.03,74.55 465.68,74.60 494.32,74.66 522.97,96.79 551.61,99.68 580.26,101.43 608.90,102.85 637.55,108.23 666.19,116.77 694.84,117.42 723.48,120.91 752.13,122.38 780.77,122.70 809.42,122.72 838.06,122.83 866.71,122.89 895.35,122.94 924.00,123.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="36.00" cy="60.00" r="5" fill="#f1f5fc"/>
+<circle cx="64.65" cy="61.23" r="3" fill="#50e3c2"/>
+<circle cx="93.29" cy="61.24" r="3" fill="#50e3c2"/>
+<circle cx="121.94" cy="61.24" r="3" fill="#50e3c2"/>
+<circle cx="150.58" cy="72.30" r="3" fill="#50e3c2"/>
+<circle cx="179.23" cy="73.13" r="3" fill="#50e3c2"/>
+<circle cx="207.87" cy="73.36" r="3" fill="#50e3c2"/>
+<circle cx="236.52" cy="73.64" r="3" fill="#50e3c2"/>
+<circle cx="265.16" cy="73.70" r="3" fill="#50e3c2"/>
+<circle cx="293.81" cy="73.81" r="3" fill="#50e3c2"/>
+<circle cx="322.45" cy="74.32" r="3" fill="#50e3c2"/>
+<circle cx="351.10" cy="74.38" r="3" fill="#50e3c2"/>
+<circle cx="379.74" cy="74.43" r="3" fill="#50e3c2"/>
+<circle cx="408.39" cy="74.49" r="3" fill="#50e3c2"/>
+<circle cx="437.03" cy="74.55" r="3" fill="#50e3c2"/>
+<circle cx="465.68" cy="74.60" r="3" fill="#50e3c2"/>
+<circle cx="494.32" cy="74.66" r="3" fill="#50e3c2"/>
+<circle cx="522.97" cy="96.79" r="3" fill="#50e3c2"/>
+<circle cx="551.61" cy="99.68" r="3" fill="#50e3c2"/>
+<circle cx="580.26" cy="101.43" r="3" fill="#50e3c2"/>
+<circle cx="608.90" cy="102.85" r="3" fill="#50e3c2"/>
+<circle cx="637.55" cy="108.23" r="3" fill="#50e3c2"/>
+<circle cx="666.19" cy="116.77" r="3" fill="#50e3c2"/>
+<circle cx="694.84" cy="117.42" r="3" fill="#50e3c2"/>
+<circle cx="723.48" cy="120.91" r="3" fill="#50e3c2"/>
+<circle cx="752.13" cy="122.38" r="3" fill="#50e3c2"/>
+<circle cx="780.77" cy="122.70" r="3" fill="#50e3c2"/>
+<circle cx="809.42" cy="122.72" r="3" fill="#50e3c2"/>
+<circle cx="838.06" cy="122.83" r="3" fill="#50e3c2"/>
+<circle cx="866.71" cy="122.89" r="3" fill="#50e3c2"/>
+<circle cx="895.35" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="924.00" cy="123.00" r="5" fill="#f1f5fc"/>
+</g></svg>

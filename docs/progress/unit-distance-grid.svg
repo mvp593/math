@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="158" viewBox="0 0 960 158" role="img"><title>Edges in the final obstruction · 32  →  30</title>
+<rect width="100%" height="100%" rx="14" fill="#101e33"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Edges in the final obstruction</text>
+<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">32  →  30</text>
+<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
+<path d="M36 91.5H924" stroke="#324763" stroke-dasharray="4 5"/>
+<path d="M36 123.0H924" stroke="#324763" stroke-dasharray="4 5"/>
+<text x="36.0" y="147" text-anchor="start" font-size="15" fill="#c0cee2">First result</text>
+<text x="924.0" y="147" text-anchor="end" font-size="15" fill="#c0cee2">Result 2</text>
+<polygon points="36,123 36.00,60.00 924.00,123.00 924,123" fill="#50e3c2" opacity=".10"/>
+<polyline points="36.00,60.00 924.00,123.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="36.00" cy="60.00" r="5" fill="#f1f5fc"/>
+<circle cx="924.00" cy="123.00" r="5" fill="#f1f5fc"/>
+</g></svg>

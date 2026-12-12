@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="158" viewBox="0 0 960 158" role="img"><title>Fraction of expected optimum  ·  log scale · 5.114936e-10  →  2e-5</title>
+<rect width="100%" height="100%" rx="14" fill="#101e33"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="36.0" y="33" text-anchor="start" font-size="19" fill="#f1f5fc">Fraction of expected optimum  ·  log scale</text>
+<text x="924.0" y="33" text-anchor="end" font-size="17" fill="#50e3c2">5.114936e-10  →  2e-5</text>
+<path d="M36 60.0H924" stroke="#324763" stroke-dasharray="4 5"/>
+<path d="M36 91.5H924" stroke="#324763" stroke-dasharray="4 5"/>
+<path d="M36 123.0H924" stroke="#324763" stroke-dasharray="4 5"/>
+<text x="36.0" y="147" text-anchor="start" font-size="15" fill="#c0cee2">First result</text>
+<text x="924.0" y="147" text-anchor="end" font-size="15" fill="#c0cee2">Result 36</text>
+<text x="264.3" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">10</text>
+<text x="492.7" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">19</text>
+<text x="721.0" y="147" text-anchor="middle" font-size="15" fill="#c0cee2">28</text>
+<polygon points="36,123 36.00,123.00 61.37,123.00 86.74,123.00 112.11,123.00 137.49,122.97 162.86,122.96 188.23,122.95 213.60,122.95 238.97,122.95 264.34,122.94 289.71,122.94 315.09,122.94 340.46,122.94 365.83,122.94 391.20,122.94 416.57,122.94 441.94,122.94 467.31,122.94 492.69,122.94 518.06,122.94 543.43,122.94 568.80,122.94 594.17,122.94 619.54,122.94 644.91,120.54 670.29,118.81 695.66,118.81 721.03,118.81 746.40,118.81 771.77,115.72 797.14,87.44 822.51,77.85 847.89,75.43 873.26,73.72 898.63,69.97 924.00,60.00 924,123" fill="#50e3c2" opacity=".10"/>
+<polyline points="36.00,123.00 61.37,123.00 86.74,123.00 112.11,123.00 137.49,122.97 162.86,122.96 188.23,122.95 213.60,122.95 238.97,122.95 264.34,122.94 289.71,122.94 315.09,122.94 340.46,122.94 365.83,122.94 391.20,122.94 416.57,122.94 441.94,122.94 467.31,122.94 492.69,122.94 518.06,122.94 543.43,122.94 568.80,122.94 594.17,122.94 619.54,122.94 644.91,120.54 670.29,118.81 695.66,118.81 721.03,118.81 746.40,118.81 771.77,115.72 797.14,87.44 822.51,77.85 847.89,75.43 873.26,73.72 898.63,69.97 924.00,60.00" fill="none" stroke="#50e3c2" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="36.00" cy="123.00" r="5" fill="#f1f5fc"/>
+<circle cx="61.37" cy="123.00" r="3" fill="#50e3c2"/>
+<circle cx="86.74" cy="123.00" r="3" fill="#50e3c2"/>
+<circle cx="112.11" cy="123.00" r="3" fill="#50e3c2"/>
+<circle cx="137.49" cy="122.97" r="3" fill="#50e3c2"/>
+<circle cx="162.86" cy="122.96" r="3" fill="#50e3c2"/>
+<circle cx="188.23" cy="122.95" r="3" fill="#50e3c2"/>
+<circle cx="213.60" cy="122.95" r="3" fill="#50e3c2"/>
+<circle cx="238.97" cy="122.95" r="3" fill="#50e3c2"/>
+<circle cx="264.34" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="289.71" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="315.09" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="340.46" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="365.83" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="391.20" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="416.57" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="441.94" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="467.31" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="492.69" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="518.06" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="543.43" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="568.80" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="594.17" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="619.54" cy="122.94" r="3" fill="#50e3c2"/>
+<circle cx="644.91" cy="120.54" r="3" fill="#50e3c2"/>
+<circle cx="670.29" cy="118.81" r="3" fill="#50e3c2"/>
+<circle cx="695.66" cy="118.81" r="3" fill="#50e3c2"/>
+<circle cx="721.03" cy="118.81" r="3" fill="#50e3c2"/>
+<circle cx="746.40" cy="118.81" r="3" fill="#50e3c2"/>
+<circle cx="771.77" cy="115.72" r="3" fill="#50e3c2"/>
+<circle cx="797.14" cy="87.44" r="3" fill="#50e3c2"/>
+<circle cx="822.51" cy="77.85" r="3" fill="#50e3c2"/>
+<circle cx="847.89" cy="75.43" r="3" fill="#50e3c2"/>
+<circle cx="873.26" cy="73.72" r="3" fill="#50e3c2"/>
+<circle cx="898.63" cy="69.97" r="3" fill="#50e3c2"/>
+<circle cx="924.00" cy="60.00" r="5" fill="#f1f5fc"/>
+</g></svg>
