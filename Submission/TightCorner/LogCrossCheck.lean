@@ -51,8 +51,8 @@ theorem generator_log_check :
 
 theorem witness_log_check :
     Real.log ((((1 - p) / (w * v)) : ℚ) : ℝ) < (nu : ℝ) * (-Real.log (p : ℝ)) := by
-  calc Real.log ((((1 - p) / (w * v)) : ℚ) : ℝ) ≤ (lnUpper ((1 - p) / (w * v)) 15 : ℝ) :=
-      log_le_upper _ 15 (by decide +kernel)
+  calc Real.log ((((1 - p) / (w * v)) : ℚ) : ℝ) ≤ (lnUpper ((1 - p) / (w * v)) 16 : ℝ) :=
+      log_le_upper _ 16 (by decide +kernel)
     _ < (nu * logPartial zeta 24 : ℚ) := Rat.cast_lt.mpr (by decide +kernel)
     _ ≤ _ := by
       rw [Rat.cast_mul]

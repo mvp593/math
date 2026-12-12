@@ -15,6 +15,7 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     (U Y : Finset (Fin n)) (hYU : Y ⊆ U) (hY : ∀ y ∈ Y, y ∉ M.closure ∅)
     (hDU : D h ⊆ U) (I : Set (Fin n)) (hI : I ⊆ D h) (ε : Fin 2)
     (O : Set (Fin n)) (hO : D h ⊆ O)
+    (credit : Finset (Fin n)) (hcredit : Refund M hE κ D C T h Y O ε credit)
     {G : Type*} [Fintype G] (g : G → Fin n) (hg : Function.Injective g) (hG : range g ⊆ D h)
     (hbudget : κ * Fintype.card G ≤ (D h).ncard)
     (τ : G → ℕ) (hgap : ∀ i, τ i ≠ 1)
@@ -41,7 +42,7 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
       κ * J.card ≤ (D h).ncard ∧
       (recordSixRoleAssignmentClass r 1).card = natRank M (nominalPath M hE κ D C h a) ∧
       W.card = nominalRankStatistic M hE κ D C T h (Y : Set (Fin n)) O ε ∧
-      safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε ≤ κ * W.card + R.card ∧
+      safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε + credit.card ≤ κ * W.card + R.card ∧
       (label '' ↑(chenRoleGenerators r) : Set (Fin n)) = Set.range g := by
   classical
   intro a F K label Yloc
@@ -49,7 +50,7 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
   have htest (i : Fin U.card) : test i ↔ label i ∈ Y := by simp [test, Yloc]
   let X := nominalPath M hE κ D C h
   obtain ⟨B, W, Z, β, hZY, hZO, hZcard, hZW, hW, hres, hsafe⟩ :=
-    chen_phase_witnesses M hE κ D C T h Y O I hI ε
+    chen_phase_witnesses M hE κ D C T h Y O I hI ε credit hcredit
   obtain ⟨hkeepZ, hactivation, p₁, p₂, hp₁, hp₂, hmarks⟩ :=
     chen_phase_instance M hE κ D C T h Y hY O ε g τ hgap hA hν hX B W Z β hZW hW
   let lift (e : Fin n) (he : e ∈ U) : Fin U.card := U.equivFin ⟨e, he⟩
@@ -231,50 +232,9 @@ theorem chen_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
     hJD, hVY, hRY, hdis, ?_, hact, hzc.trans hZcard, ?_, himg⟩
   · change κ * J.card ≤ (D h).ncard
     rwa [hgc]
-  · change safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε ≤ κ * V.card + R.card
+  · change safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε + credit.card ≤ κ * V.card + R.card
     rw [hzc, hRc]
     exact hsafe
-
-/-- The certificate instantiated with the generators of the actual nominal path. -/
-theorem chen_actual_focal_certificate {n : ℕ} (M : Matroid (Fin n)) (hE : M.E = univ)
-    (κ : ℕ) (hκ : 0 < κ) (D C T : ℕ → Set (Fin n)) (h : ℕ)
-    (U Y : Finset (Fin n)) (hYU : Y ⊆ U) (hY : ∀ y ∈ Y, y ∉ M.closure ∅)
-    (hDU : D h ⊆ U) (I : Set (Fin n)) (hI : I ⊆ D h) (ε : Fin 2) :
-    let a := activation h
-    let F := guardedPath M hE κ D C h
-    let K := fun b : ParityWindow a ε => lowerCompetition M hE κ D C T b.val.val h
-    let label := groupLabel U
-    let Yloc := Finset.univ.filter (fun i => label i ∈ Y)
-    let O := D h ∪ C h
-    ∃ (G : Set (Fin n)) (r : Fin U.card → Fin 6) (R : Finset (Fin U.card)),
-      let J := chenRoleGenerators r
-      let W := recordSixRoleAssignmentClass r 5
-      R ∈ chenFixedRoleFamily M F K label Yloc r ∧
-      (∀ i ∈ J, label i ∈ D h) ∧ (∀ i ∈ W, label i ∈ Y ∧ label i ∉ O) ∧
-      (∀ i ∈ R, label i ∈ Y ∧ label i ∈ O) ∧
-      Disjoint (recordSixRoleAssignmentClass r 1 ∪ recordSixRoleAssignmentClass r 3 ∪ W) R ∧
-      κ * J.card ≤ (D h).ncard ∧
-      (recordSixRoleAssignmentClass r 1).card = natRank M (nominalPath M hE κ D C h a) ∧
-      W.card = nominalRankStatistic M hE κ D C T h (Y : Set (Fin n)) O ε ∧
-      safeLayerStatistic M hE κ D C T h (Y : Set (Fin n)) I ε ≤ κ * W.card + R.card ∧
-      (label '' ↑(chenRoleGenerators r) : Set (Fin n)) = G := by
-  classical
-  obtain ⟨G, τ, hG, hb, hn, hgap, hX, hA, hkeep⟩ := chen_nominal_first_stream M hE κ hκ D C h
-  letI : Fintype G := Fintype.ofFinite G
-  obtain ⟨r, R, h1, h2, h3, h4, h5, h6, h7, h8, h9, himg⟩ :=
-    chen_focal_certificate M hE κ D C T h U Y hYU hY hDU I hI ε (D h ∪ C h) subset_union_left
-      Subtype.val Subtype.val_injective
-      (by rintro _ ⟨i, rfl⟩; exact hG i.property)
-      (by rwa [Set.fintypeCard_eq_ncard]) (fun i => τ i.val) hgap hA hn hX hkeep
-  have hGR : Set.range (Subtype.val : G → Fin n) = G := by
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact i.property
-    · intro hx
-      exact ⟨⟨x, hx⟩, rfl⟩
-  refine ⟨G, r, R, h1, h2, h3, h4, h5, h6, h7, h8, h9, ?_⟩
-  exact himg.trans hGR
 
 end TightCorner
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/

@@ -296,16 +296,16 @@ theorem recordSixRoleChoiceWeight_product_overlap_card_formula {ι : Type*}
 resource slack used by the record-seed tilt, specialized to an actual six-role assignment. -/
 theorem recordSixRole_weighted_count_to_resource_slack {ι : Type*} [Fintype ι]
     (f : ι → Fin 6) (R : Finset ι)
-    (h : (226 : ℝ) * (recordSixRoleAssignmentClass f 1).card +
-      (228 : ℝ) * (recordSixRoleAssignmentClass f 2).card +
-      (228 : ℝ) * (recordSixRoleAssignmentClass f 3).card +
-      (228 : ℝ) * (recordSixRoleAssignmentClass f 4).card +
-      (216 : ℝ) * (recordSixRoleAssignmentClass f 5).card ≤ (8 : ℝ) * R.card) :
-    0 ≤ (R.card : ℝ) - (226 / 8 : ℝ) * (recordSixRoleAssignmentClass f 1).card -
-      (228 / 8 : ℝ) * (recordSixRoleAssignmentClass f 2).card -
-      (228 / 8 : ℝ) * (recordSixRoleAssignmentClass f 3).card -
-      (228 / 8 : ℝ) * (recordSixRoleAssignmentClass f 4).card -
-      (216 / 8 : ℝ) * (recordSixRoleAssignmentClass f 5).card := by
+    (h : (159 : ℝ) * (recordSixRoleAssignmentClass f 1).card +
+      (161 : ℝ) * (recordSixRoleAssignmentClass f 2).card +
+      (161 : ℝ) * (recordSixRoleAssignmentClass f 3).card +
+      (161 : ℝ) * (recordSixRoleAssignmentClass f 4).card +
+      (160 : ℝ) * (recordSixRoleAssignmentClass f 5).card ≤ (8 : ℝ) * R.card) :
+    0 ≤ (R.card : ℝ) - (159 / 8 : ℝ) * (recordSixRoleAssignmentClass f 1).card -
+      (161 / 8 : ℝ) * (recordSixRoleAssignmentClass f 2).card -
+      (161 / 8 : ℝ) * (recordSixRoleAssignmentClass f 3).card -
+      (161 / 8 : ℝ) * (recordSixRoleAssignmentClass f 4).card -
+      (160 / 8 : ℝ) * (recordSixRoleAssignmentClass f 5).card := by
   nlinarith
 
 /-- The number of active-generator and witness variables in a six-role assignment. -/
