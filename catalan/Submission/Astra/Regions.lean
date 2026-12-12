@@ -1,6 +1,7 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.Astra.Sheets
-import Submission.Astra.Far
+import Submission.Astra.MomentOuter
+import Submission.Astra.MomentSheet
 namespace Astra
 open Polynomial OAI.InternalCatalan Set Finset MeasureTheory Matrix Filter CatalanMeasure.Parametric
 open CatalanMeasure CatalanMeasure.GenD.Analytic
@@ -14,6 +15,7 @@ theorem of_three_regions {target ρ c₁ c₂ c₃ α₁ : ℝ} (P : Parameters)
     (hNd : ∀ N m (y : Fin m → ℝ) (a : Fin m → Fin ((P.n0 - P.g0) * N)), Function.Injective a →
       (∀ j, realCoordinateInv (y j) = τ N (a j)) → Nd N m y)
     (hfirst : FreeFirstBoundZ P G (3/4) δ target c₁) (hnear : FreeNearBoundZ P G Nd (3/4) δ target c₂ α₁)
+    (hcheap : Mom.Cheap P G (3/4) δ target (c₂-32/100) α₁)
     (hlarge : FreeLargeBoundZ P G (3/4) δ target c₃ α₁)
     {c₄ : ℝ} (hfirst_far : Far.First P G (3/4) δ target c₄)
     (hlarge_far : FreeLargeBoundZ P G (3/4) δ target c₄ (3/10))
@@ -24,7 +26,7 @@ theorem of_three_regions {target ρ c₁ c₂ c₃ α₁ : ℝ} (P : Parameters)
       (∀ i, s i ∈ Ioo (0 : ℝ) 1) → Function.Injective x → Function.Injective s →
       (∀ j, realCoordinateInv (y j) = τ N (a j)) →
       ∃ (w : ℝ) (t : Fin p → ℝ), (∀ i, t i ∈ Ioo (0 : ℝ) 1) ∧ Function.Injective t ∧
-        ((m:ℝ) ≤ 3/10 * P.n N → c₁ ≤ ρ-w) ∧ ((m:ℝ) ≤ α₁ * P.n N → c₂ ≤ ρ-w) ∧ (¬(m:ℝ) ≤ α₁ * P.n N → (m:ℝ) ≤ 3/10 * P.n N → c₃ ≤ ρ-w) ∧
+        ((m:ℝ) ≤ 3/10 * P.n N → c₁ ≤ ρ-w) ∧ ((m:ℝ) ≤ α₁ * P.n N → c₂ ≤ ρ-w ∨ (Mom.Good N m t ∧ c₂-32/100 ≤ ρ-w)) ∧ (¬(m:ℝ) ≤ α₁ * P.n N → (m:ℝ) ≤ 3/10 * P.n N → c₃ ≤ ρ-w) ∧
         c₄ ≤ ρ-w ∧
         |joint hpm (paramPinRowFun P N) (originalPolyAtoms P N y) (allG P N) paramPinKernel
           (nodesW P τ N a) (realCoordinateInv ∘ x) s| ≤
@@ -32,8 +34,8 @@ theorem of_three_regions {target ρ c₁ c₂ c₃ α₁ : ℝ} (P : Parameters)
           ∏ j, (N:ℝ) * Real.exp ((w + δ (realCoordinateInv (y j))) * N))) :
     Point P τ G target ρ := by
   intro ε hε
-  filter_upwards [hfirst ε hε, hnear ε hε, hlarge ε hε, hfirst_far ε hε,hlarge_far ε hε,hweights, eventually_gt_atTop (0 : ℕ)]
-    with N hfirst_N hnear_N hlarge_N hf_N hl_N hw hN p m hpm x y s a hai hx hx0 hy hy0 hGy hs hzi hsi hcoord
+  filter_upwards [hfirst ε hε, hnear ε hε, hcheap ε hε, hlarge ε hε, hfirst_far ε hε,hlarge_far ε hε,hweights, eventually_gt_atTop (0 : ℕ)]
+    with N hfirst_N hnear_N hcheap_N hlarge_N hf_N hl_N hw hN p m hpm x y s a hai hx hx0 hy hy0 hGy hs hzi hsi hcoord
   have hxi : Function.Injective x := by
     intro i j hij
     exact Fin.castAdd_injective _ _ (hzi (by simpa using hij))
@@ -72,14 +74,21 @@ theorem of_three_regions {target ρ c₁ c₂ c₃ α₁ : ℝ} (P : Parameters)
         · positivity
       · have hcase' := le_of_not_gt hcase
         by_cases hmm : (m : ℝ) ≤ α₁ * (P.n N : ℝ)
-        · have hh := hnear_N p m hpm x y t hmm hx hx0 hy hy0 hGy hNdy ht hzi hti hcase'
-          apply hh.trans
-          apply mul_le_mul
-          · exact mul_le_mul_of_nonneg_left hI (pow_nonneg (by norm_num) _)
-          · apply Real.exp_le_exp.mpr
-            dsimp only [r]; nlinarith only [mul_le_mul_of_nonneg_right (hc₂ hmm) hNm]
-          · exact (Real.exp_pos _).le
-          · positivity
+        · rcases hc₂ hmm with hprice | ⟨hg,hprice⟩
+          · apply (hnear_N p m hpm x y t hmm hx hx0 hy hy0 hGy hNdy ht hzi hti hcase').trans
+            apply mul_le_mul
+            · exact mul_le_mul_of_nonneg_left hI (pow_nonneg (by norm_num) _)
+            · apply Real.exp_le_exp.mpr
+              dsimp only [r]; nlinarith only [mul_le_mul_of_nonneg_right hprice hNm]
+            · exact (Real.exp_pos _).le
+            · positivity
+          · apply (hcheap_N p m hpm x y t hmm hx hx0 hy hy0 hGy hg ht hzi hti hcase').trans
+            apply mul_le_mul
+            · exact mul_le_mul_of_nonneg_left hI (pow_nonneg (by norm_num) _)
+            · apply Real.exp_le_exp.mpr
+              dsimp only [r]; nlinarith only [mul_le_mul_of_nonneg_right hprice hNm]
+            · exact (Real.exp_pos _).le
+            · positivity
         · have hh := hlarge_N p m hpm x y t (le_of_not_ge hmm) hx hx0 hy hy0 hGy ht hzi hti hcase'
           apply hh.trans
           apply mul_le_mul
