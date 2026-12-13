@@ -1,0 +1,94 @@
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.Astra.TriCertDefs
+namespace Astra.Tri
+open CatalanMeasure.GenD.Signed.RouteI.ShiftedContour
+set_option maxRecDepth 12000
+set_option maxHeartbeats 0
+
+theorem c428 : (List.range' 54784 128).all check = true := by decide +kernel
+theorem c429 : (List.range' 54912 128).all check = true := by decide +kernel
+theorem c430 : (List.range' 55040 128).all check = true := by decide +kernel
+theorem c431 : (List.range' 55168 128).all check = true := by decide +kernel
+theorem c432 : (List.range' 55296 128).all check = true := by decide +kernel
+theorem c433 : (List.range' 55424 128).all check = true := by decide +kernel
+theorem c434 : (List.range' 55552 128).all check = true := by decide +kernel
+theorem c435 : (List.range' 55680 128).all check = true := by decide +kernel
+theorem c436 : (List.range' 55808 128).all check = true := by decide +kernel
+theorem c437 : (List.range' 55936 128).all check = true := by decide +kernel
+theorem c438 : (List.range' 56064 128).all check = true := by decide +kernel
+theorem c439 : (List.range' 56192 128).all check = true := by decide +kernel
+theorem c440 : (List.range' 56320 128).all check = true := by decide +kernel
+theorem c441 : (List.range' 56448 128).all check = true := by decide +kernel
+theorem c442 : (List.range' 56576 128).all check = true := by decide +kernel
+theorem c443 : (List.range' 56704 128).all check = true := by decide +kernel
+theorem c444 : (List.range' 56832 128).all check = true := by decide +kernel
+theorem c445 : (List.range' 56960 128).all check = true := by decide +kernel
+theorem c446 : (List.range' 57088 128).all check = true := by decide +kernel
+theorem c447 : (List.range' 57216 128).all check = true := by decide +kernel
+theorem c448 : (List.range' 57344 128).all check = true := by decide +kernel
+theorem c449 : (List.range' 57472 128).all check = true := by decide +kernel
+theorem c450 : (List.range' 57600 128).all check = true := by decide +kernel
+theorem c451 : (List.range' 57728 128).all check = true := by decide +kernel
+theorem c452 : (List.range' 57856 128).all check = true := by decide +kernel
+theorem c453 : (List.range' 57984 128).all check = true := by decide +kernel
+theorem c454 : (List.range' 58112 128).all check = true := by decide +kernel
+theorem c455 : (List.range' 58240 128).all check = true := by decide +kernel
+theorem c456 : (List.range' 58368 128).all check = true := by decide +kernel
+theorem c457 : (List.range' 58496 128).all check = true := by decide +kernel
+theorem c458 : (List.range' 58624 128).all check = true := by decide +kernel
+theorem c459 : (List.range' 58752 128).all check = true := by decide +kernel
+theorem c460 : (List.range' 58880 128).all check = true := by decide +kernel
+theorem c461 : (List.range' 59008 128).all check = true := by decide +kernel
+theorem c462 : (List.range' 59136 128).all check = true := by decide +kernel
+theorem c463 : (List.range' 59264 128).all check = true := by decide +kernel
+theorem c464 : (List.range' 59392 128).all check = true := by decide +kernel
+theorem c465 : (List.range' 59520 128).all check = true := by decide +kernel
+theorem c466 : (List.range' 59648 128).all check = true := by decide +kernel
+theorem c467 : (List.range' 59776 128).all check = true := by decide +kernel
+theorem c468 : (List.range' 59904 128).all check = true := by decide +kernel
+theorem c469 : (List.range' 60032 128).all check = true := by decide +kernel
+theorem c470 : (List.range' 60160 128).all check = true := by decide +kernel
+theorem c471 : (List.range' 60288 128).all check = true := by decide +kernel
+theorem c472 : (List.range' 60416 128).all check = true := by decide +kernel
+theorem c473 : (List.range' 60544 128).all check = true := by decide +kernel
+theorem c474 : (List.range' 60672 128).all check = true := by decide +kernel
+theorem c475 : (List.range' 60800 128).all check = true := by decide +kernel
+theorem c476 : (List.range' 60928 128).all check = true := by decide +kernel
+theorem c477 : (List.range' 61056 128).all check = true := by decide +kernel
+theorem c478 : (List.range' 61184 128).all check = true := by decide +kernel
+theorem c479 : (List.range' 61312 128).all check = true := by decide +kernel
+theorem c480 : (List.range' 61440 128).all check = true := by decide +kernel
+theorem c481 : (List.range' 61568 128).all check = true := by decide +kernel
+theorem c482 : (List.range' 61696 128).all check = true := by decide +kernel
+theorem c483 : (List.range' 61824 128).all check = true := by decide +kernel
+theorem c484 : (List.range' 61952 128).all check = true := by decide +kernel
+theorem c485 : (List.range' 62080 128).all check = true := by decide +kernel
+theorem c486 : (List.range' 62208 128).all check = true := by decide +kernel
+theorem c487 : (List.range' 62336 128).all check = true := by decide +kernel
+theorem c488 : (List.range' 62464 128).all check = true := by decide +kernel
+theorem c489 : (List.range' 62592 128).all check = true := by decide +kernel
+theorem c490 : (List.range' 62720 128).all check = true := by decide +kernel
+theorem c491 : (List.range' 62848 128).all check = true := by decide +kernel
+theorem c492 : (List.range' 62976 128).all check = true := by decide +kernel
+theorem c493 : (List.range' 63104 128).all check = true := by decide +kernel
+theorem c494 : (List.range' 63232 128).all check = true := by decide +kernel
+theorem c495 : (List.range' 63360 128).all check = true := by decide +kernel
+theorem c496 : (List.range' 63488 128).all check = true := by decide +kernel
+theorem c497 : (List.range' 63616 128).all check = true := by decide +kernel
+theorem c498 : (List.range' 63744 128).all check = true := by decide +kernel
+theorem c499 : (List.range' 63872 128).all check = true := by decide +kernel
+theorem c500 : (List.range' 64000 128).all check = true := by decide +kernel
+theorem c501 : (List.range' 64128 128).all check = true := by decide +kernel
+theorem c502 : (List.range' 64256 128).all check = true := by decide +kernel
+theorem c503 : (List.range' 64384 128).all check = true := by decide +kernel
+theorem c504 : (List.range' 64512 128).all check = true := by decide +kernel
+theorem c505 : (List.range' 64640 128).all check = true := by decide +kernel
+theorem c506 : (List.range' 64768 128).all check = true := by decide +kernel
+theorem c507 : (List.range' 64896 128).all check = true := by decide +kernel
+theorem c508 : (List.range' 65024 128).all check = true := by decide +kernel
+theorem c509 : (List.range' 65152 128).all check = true := by decide +kernel
+theorem c510 : (List.range' 65280 128).all check = true := by decide +kernel
+theorem c511 : (List.range' 65408 128).all check = true := by decide +kernel
+
+end Astra.Tri
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
