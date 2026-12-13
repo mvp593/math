@@ -1,12 +1,12 @@
-# Simple critical-line zeros at proportion 5586051644223/7812500000000
+# Simple critical-line zeros at proportion 357507306445001/500000000000000
 
 This package exports the verifier target
-`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((5586051644223 : ℚ) / 7812500000000)`.
+`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((357507306445001 : ℚ) / 500000000000000)`.
 It proves unconditionally that for every `ε > 0`,
 all sufficiently large `T` satisfy
 
 ```text
-((5586051644223 / 7812500000000) - ε) * Ncount(0,T) ≤ N0simple(0,T).
+((357507306445001 / 500000000000000) - ε) * Ncount(0,T) ≤ N0simple(0,T).
 ```
 
 The trusted counting definitions and parameterized target are in
@@ -17,13 +17,13 @@ Kristian Muri Knausgård's Titan20 certificate, with its integer QR Gram
 factors re-rounded by Rafał Wiktorowicz (NovaraX, submission
 `novarax-titan20-rerounded-factors`), gives a distinct-zero proportion
 of `0.857507252917251` under RH. The `Part69` modules extend the detector
-space from degree 6 to degree 24 while retaining the dual witnesses and the
+space from degree 6 to degree 32 while retaining the dual witnesses and the
 20-denominator hat grid. Ten orthogonal projections add at least
-`5231302138/100000000000000000`, giving `κ = 857507305230272/1000000000000000` in
-`Distinct67.record24`.
+`5352775096/100000000000000000`, giving `κ = 857507306445001/1000000000000000` in
+`Distinct67.record32`.
 
 `Part68` uses the fact that every nonsimple zero contributes at least twice
-to the total count. This gives the simple-zero proportion `2κ − 1 = 0.715014610460544`.
+to the total count. This gives the simple-zero proportion `2κ − 1 = 0.715014612890002`.
 `Submission/Improved/PublicWire.lean` identifies the counting functions and
 uses the formal GRH proof in `Submission/GRH/` to discharge RH.
 

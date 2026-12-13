@@ -6,7 +6,7 @@ import Submission.CriticalLineZerosStatement
 # Wiring the extended Titan20 certificate to the challenge definitions
 
 `Submission.PublicKnausgard` converts the extended distinct-zero result into
-the simple-zero proportion `5586051644223/7812500000000`. The imported GRH proof
+the simple-zero proportion `357507306445001/500000000000000`. The imported GRH proof
 supplies `riemannHypothesis`.
 
 The first three lemmas are the standard comparison between the challenge
@@ -43,11 +43,11 @@ private theorem Zeta23.Nsimple_eq_N0simple_of_RH
   rw [hsets]
 
 /-- Unconditional cumulative improved bound: eventually at least
-`5586051644223/7812500000000 - ε` of all nontrivial zeros of `ζ`
+`357507306445001/500000000000000 - ε` of all nontrivial zeros of `ζ`
 (with multiplicity) are simple and on the critical line. -/
 theorem simple_zeta_zeros_improved_cumulative :
     ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀,
-      ((5586051644223 : ℝ) / 7812500000000 - ε) * (Ncount 0 T : ℝ) ≤ (N0simple 0 T : ℝ) := by
+      ((357507306445001 : ℝ) / 500000000000000 - ε) * (Ncount 0 T : ℝ) ≤ (N0simple 0 T : ℝ) := by
   intro ε hε
   obtain ⟨T₀, hT₀⟩ := candidate_critical_line_bound_cumulative ε hε
   refine ⟨T₀, fun T hT => ?_⟩
