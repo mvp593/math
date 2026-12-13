@@ -41,8 +41,8 @@ def upper (ι : Option Mode) (α β : ℝ) := ((lit ι).σ : ℝ) * α - sigV (s
 
 theorem tiny_pos (ι : Mode) (α : ℝ) (h : α ∈ Icc (0:ℝ) (14/1000)) : 0 < tiny ι α α := by
   cases ι <;> norm_num [tiny,sigJ1,sigV,sigR1,sigC1,adj,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q]
-  · linarith only [sq_nonneg (α - 16309963/2500000000), h.1, h.2]
-  · linarith only [sq_nonneg (α - 41082/10000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 65203/10000000), h.1, h.2]
+  · linarith only [sq_nonneg (α - 40821/10000000), h.1, h.2]
 
 theorem small_pos (ι : Option Mode) (α : ℝ) (h : α ∈ Icc (14/1000:ℝ) aeQ) : 0 < small ι α α := by
   rcases ι with _|(_|_) <;> norm_num [small,sigJ1,sigV,sigR1,sigC1,lit,gain,saving,lC,aeQ,MQ,hiQ,tQ,c2Q] <;>

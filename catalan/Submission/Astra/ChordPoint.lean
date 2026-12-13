@@ -112,7 +112,7 @@ theorem point (ev : Column.Evidence) : Point P nodes Gd (T296+22964/100000000) r
     exact hmoment ι p m hpm hm s hs hav a j i
   have hfar : 58*Tri.tunedCost-265/100 ≤ rho-farCharge := by norm_num [rho,Tri.tunedCost,farCharge,Tri.price,Tri.rate] <;> linarith
   have hnear : 58*Tri.tunedCost-58/100 ≤ rho-price near := by norm_num [rho,price,rate,Tri.price,Tri.rate]; linarith
-  have hmed : 58*Tri.tunedCost-23/200 ≤ rho-Tri.price .low := by norm_num [rho,Tri.price,Tri.rate]; linarith
+  have hmed : 58*Tri.tunedCost-11/100 ≤ rho-Tri.price .low := by norm_num [rho,Tri.price,Tri.rate]; linarith
   have hmid : 58*Tri.tunedCost-157/100 ≤ rho-middleCharge := by norm_num [rho,Tri.tunedCost,middleCharge,Tri.price,Tri.rate] <;> linarith
   have hbridge : 58*Tri.tunedCost-157/100 ≤ rho-price bridge := by norm_num [rho,Tri.tunedCost,price,rate,Tri.price,Tri.rate] <;> linarith
   have hn' : 58*Tri.tunedCost ≤ rho-Tri.price .med := by unfold rho; linarith
