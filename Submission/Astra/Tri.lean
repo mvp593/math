@@ -20,17 +20,17 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
 
-def F (s : ℝ) := s - s^2 + 11 / 32 * s^3
-def threshold : Mode → ℝ | .low => 2535/10000 | .med => 2591/10000
+def F (s : ℝ) := s - s^2 + 43 / 125 * s^3
+def threshold : Mode → ℝ | .low => 2535/10000 | .med => 2592/10000
 def saving : Mode → ℚ | .low => 58/100 | .med => 11/100
-def D : Mode → ℕ | .low => 204800 | .med => 409600
+def D : Mode → ℕ | .low => 800000 | .med => 1600000
 def scale : Mode → ℝ | .low => 1/100 | .med => 1/200
 
 def Good (b : Mode) {p : ℕ} (N m : ℕ) (s : Fin p → ℝ) :=
   14 / 1000 * (58 * N : ℝ) ≤ m ∨ (∑ i, F (s i)) ≤ threshold b * p
 
-abbrev da (b : Mode) := trialSeqOf [-677,256,-33] (D b)
-abbrev dv (b : Mode) := trialSeqOf [1288,-1024,264] (D b)
+abbrev da (b : Mode) := trialSeqOf [-2645,1000,-129] (D b)
+abbrev dv (b : Mode) := trialSeqOf [5032,-4000,1032] (D b)
 
 private theorem const_phys (L : List YCell) (t : ℝ) :
     physL L (fun _ => t) = massL L * t := by
@@ -42,22 +42,22 @@ private theorem const_phys (L : List YCell) (t : ℝ) :
     have h := sub_ne_zero.mpr c.lo_lt.ne'
     field_simp
 
-private theorem checkC : (46848 / 10 : ℚ) ≤ colSum [3072,6144,-6144,2112] 12 (sumP col0) col0 := by
+private theorem checkC : (183034 / 10 : ℚ) ≤ colSum [12000,24000,-24000,8256] 12 (sumP col0) col0 := by
   decide +kernel
 
 theorem lin_ref (b : Mode) : 2 * barrierInner (aT capSource 0) (da b) + barrierInner (aV capSource 0) (dv b) ≤
-    -(8875 / 10000) * scale b := by
+    -(106517 / 120000) * scale b := by
   change 2 * barrierInner (rowT (refRowF 0)) (da b) + barrierInner (anchorV (refRowF 0) (refColF 0)) (dv b) ≤ _
-  rw [inner_eq (la := [-677,256,-33]) (lv := [1288,-1024,264]) (D := D b) (Lc := 6)
+  rw [inner_eq (la := [-2645,1000,-129]) (lv := [5032,-4000,1032]) (D := D b) (Lc := 6)
     refRow_cells (by cases b <;> decide) (by decide) rfl (by intro i hi; change i < 3 at hi; interval_cases i <;> decide)]
-  have hR : evalZ (zRof 6 [-677,256,-33] [1288,-1024,264]) = fun _ => (-1536 : ℝ) := by
-    rw [show zRof 6 [-677,256,-33] [1288,-1024,264] = [-1536,0,0,0] by decide +kernel]
+  have hR : evalZ (zRof 6 [-2645,1000,-129] [5032,-4000,1032]) = fun _ => (-6000 : ℝ) := by
+    rw [show zRof 6 [-2645,1000,-129] [5032,-4000,1032] = [-6000,0,0,0] by decide +kernel]
     funext x
     norm_num [evalZ]
   have hM : massL (refRowF 0) = 1 := aB_zero
-  rw [hR, const_phys, hM, show zCof 6 [1288,-1024,264] = [3072,6144,-6144,2112] by decide +kernel]
-  have hC : (46848 / 10 : ℝ) ≤ ((refColF 0).map fun c => c.avg (evalZ [3072,6144,-6144,2112])).sum := by
-    refine le_trans (b := (colSum [3072,6144,-6144,2112] 12 (sumP col0) col0 : ℝ)) (by
+  rw [hR, const_phys, hM, show zCof 6 [5032,-4000,1032] = [12000,24000,-24000,8256] by decide +kernel]
+  have hC : (183034 / 10 : ℝ) ≤ ((refColF 0).map fun c => c.avg (evalZ [12000,24000,-24000,8256])).sum := by
+    refine le_trans (b := (colSum [12000,24000,-24000,8256] 12 (sumP col0) col0 : ℝ)) (by
       have h := (Rat.cast_le (K := ℝ)).mpr checkC
       push_cast at h
       exact h) ?_
