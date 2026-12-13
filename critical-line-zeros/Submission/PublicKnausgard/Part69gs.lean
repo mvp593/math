@@ -7,9 +7,9 @@ namespace Distinct67.WPF
 open Finset
 
 /-- Gram-Schmidt: `E32 = Tᵀ diag(1/g) T` over ℚ. -/
-theorem gs32 : ∀ i < 32, ∀ l < 32,
+theorem gs32 : ∀ i < 40, ∀ l < 40,
     ((E32num.getD i []).getD l 0 : ℚ) / DE32 =
-      (Finset.range 32).sum (fun j => (((rnumTab32.getD j []).getD i 0 : ℚ) / ((rdenTab32.getD j []).getD i 0 : ℚ)) *
+      (Finset.range 40).sum (fun j => (((rnumTab32.getD j []).getD i 0 : ℚ) / ((rdenTab32.getD j []).getD i 0 : ℚ)) *
         (((rnumTab32.getD j []).getD l 0 : ℚ) / ((rdenTab32.getD j []).getD l 0 : ℚ)) *
         (((gdenTab32.getD j 0 : ℚ)) / ((gnumTab32.getD j 0 : ℚ)))) := by decide +kernel
 
@@ -25,11 +25,11 @@ theorem lnscale : ∀ i < 6, ∀ a < 249,
     ((LN32tab.getD i []).getD a 0) * (D.cert.QL : ℤ) =
       ((D.cert.LN.getD i []).getD a 0) * (QL32 : ℤ) := by decide +kernel
 
-theorem gs_row_scale : ∀ jj < 26, ∀ i < 32,
+theorem gs_row_scale : ∀ jj < 34, ∀ i < 40,
     ((rnumTab32.getD (6 + jj) []).getD i 0 : ℤ) * (MjTab32.getD jj 0 : ℤ) =
       ((ccoef32.getD jj []).getD i 0) * ((rdenTab32.getD (6 + jj) []).getD i 0) := by decide +kernel
 
-theorem invg_int : ∀ jj < 26,
+theorem invg_int : ∀ jj < 34,
     ((gdenTab32.getD (6 + jj) 0 : ℤ)) = (NjTab32.getD jj 0 : ℤ) * (gnumTab32.getD (6 + jj) 0 : ℤ) := by decide +kernel
 
 end Distinct67.WPF

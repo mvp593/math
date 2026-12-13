@@ -1,12 +1,12 @@
-# Simple critical-line zeros at proportion 357507306445001/500000000000000
+# Simple critical-line zeros at proportion 178753653264253/250000000000000
 
 This package exports the verifier target
-`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((357507306445001 : ℚ) / 500000000000000)`.
+`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((178753653264253 : ℚ) / 250000000000000)`.
 It proves unconditionally that for every `ε > 0`,
 all sufficiently large `T` satisfy
 
 ```text
-((357507306445001 / 500000000000000) - ε) * Ncount(0,T) ≤ N0simple(0,T).
+((178753653264253 / 250000000000000) - ε) * Ncount(0,T) ≤ N0simple(0,T).
 ```
 
 The trusted counting definitions and parameterized target are in
@@ -19,11 +19,11 @@ factors re-rounded by Rafał Wiktorowicz (NovaraX, submission
 of `0.857507252917251` under RH. The `Part69` modules extend the detector
 space from degree 6 to degree 32 while retaining the dual witnesses and the
 20-denominator hat grid. Ten orthogonal projections add at least
-`5352775096/100000000000000000`, giving `κ = 857507306445001/1000000000000000` in
+`5361125520/100000000000000000`, giving `κ = 857507306528506/1000000000000000` in
 `Distinct67.record32`.
 
 `Part68` uses the fact that every nonsimple zero contributes at least twice
-to the total count. This gives the simple-zero proportion `2κ − 1 = 0.715014612890002`.
+to the total count. This gives the simple-zero proportion `2κ − 1 = 0.715014613057012`.
 `Submission/Improved/PublicWire.lean` identifies the counting functions and
 uses the formal GRH proof in `Submission/GRH/` to discharge RH.
 

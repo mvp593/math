@@ -31,6 +31,14 @@ import Submission.PublicKnausgard.Part69m28
 import Submission.PublicKnausgard.Part69m29
 import Submission.PublicKnausgard.Part69m30
 import Submission.PublicKnausgard.Part69m31
+import Submission.PublicKnausgard.Part69m32
+import Submission.PublicKnausgard.Part69m33
+import Submission.PublicKnausgard.Part69m34
+import Submission.PublicKnausgard.Part69m35
+import Submission.PublicKnausgard.Part69m36
+import Submission.PublicKnausgard.Part69m37
+import Submission.PublicKnausgard.Part69m38
+import Submission.PublicKnausgard.Part69m39
 import Submission.PublicKnausgard.Part69det
 import Submission.PublicKnausgard.Part69core
 set_option maxHeartbeats 8000000
@@ -40,7 +48,7 @@ open Finset
 
 /-- 32-row analogue of `MT.lmat_entry`: Delta of the `t`-th monomial taper on the kernel
 of coordinate `a`, for `t < 32`. -/
-theorem lmat32_entry (t : ℕ) (ht : t < 32) (a : ℕ) (ha : a < 249) :
+theorem lmat32_entry (t : ℕ) (ht : t < 40) (a : ℕ) (ha : a < 249) :
     Delta (Raw.tap t) (1 / 2) 1 (MT.PP.keyKern (kd (MT.cd a))) =
       (((LN32tab.getD t []).getD a 0 : ℤ) : ℝ) / QL32 := by
   rw [MT.keyKern_cd a ha, Delta_smul, MT.Delta_dsem]
@@ -1187,6 +1195,294 @@ theorem lmat32_entry (t : ℕ) (ht : t < 32) (a : ℕ) (ha : a < 249) :
         · have h := chkDir31 y hy45
           rw [h]; push_cast; ring
         · have h := chkFast31 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 32
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE32)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_32 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE32).getD y (0, 0)) = NUM32r32.getD y 0 := by
+      intro y hy; simp [numRowE32, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r32.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 32 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 32) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r32.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 32 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (32 + 1) : ℚ) : ℝ) =
+          ((NUM32r32.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir32 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast32 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 33
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE33)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_33 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE33).getD y (0, 0)) = NUM32r33.getD y 0 := by
+      intro y hy; simp [numRowE33, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r33.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 33 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 33) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r33.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 33 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (33 + 1) : ℚ) : ℝ) =
+          ((NUM32r33.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir33 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast33 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 34
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE34)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_34 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE34).getD y (0, 0)) = NUM32r34.getD y 0 := by
+      intro y hy; simp [numRowE34, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r34.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 34 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 34) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r34.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 34 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (34 + 1) : ℚ) : ℝ) =
+          ((NUM32r34.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir34 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast34 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 35
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE35)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_35 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE35).getD y (0, 0)) = NUM32r35.getD y 0 := by
+      intro y hy; simp [numRowE35, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r35.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 35 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 35) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r35.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 35 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (35 + 1) : ℚ) : ℝ) =
+          ((NUM32r35.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir35 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast35 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 36
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE36)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_36 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE36).getD y (0, 0)) = NUM32r36.getD y 0 := by
+      intro y hy; simp [numRowE36, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r36.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 36 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 36) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r36.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 36 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (36 + 1) : ℚ) : ℝ) =
+          ((NUM32r36.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir36 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast36 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 37
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE37)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_37 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE37).getD y (0, 0)) = NUM32r37.getD y 0 := by
+      intro y hy; simp [numRowE37, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r37.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 37 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 37) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r37.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 37 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (37 + 1) : ℚ) : ℝ) =
+          ((NUM32r37.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir37 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast37 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 38
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE38)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_38 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE38).getD y (0, 0)) = NUM32r38.getD y 0 := by
+      intro y hy; simp [numRowE38, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r38.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 38 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 38) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r38.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 38 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (38 + 1) : ℚ) : ℝ) =
+          ((NUM32r38.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir38 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast38 y hy' (by omega)
+          rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
+      rw [MT.Wy, hdet, hnumy]
+      push_cast; ring
+    have hQ : (0 : ℝ) < QL32 := by exact_mod_cast (show 0 < QL32 by decide)
+    have hDL : (0 : ℝ) < DL32 := by exact_mod_cast (show 0 < DL32 by decide)
+    have hda : (0 : ℝ) < MT.ddN (MT.cvD.getD a MT.cv0).2 := by exact_mod_cast MT.dd_pos a ha
+    rw [key]
+    field_simp
+    linear_combination hent'
+
+  · -- t = 39
+    have hent := MT.dotPN_eq (MT.cvD.getD a MT.cv0).1 (numRowE39)
+    rw [MT.cv_len a ha] at hent
+    have hl := lrow32_39 a ha
+    rw [hent] at hl
+    have hnum : ∀ y < 259, MT.eI ((numRowE39).getD y (0, 0)) = NUM32r39.getD y 0 := by
+      intro y hy; simp [numRowE39, MT.eI_eq]
+    rw [Finset.sum_congr rfl (fun y hy => by rw [hnum y (Finset.mem_range.mp hy)])] at hl
+    have hent' : ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+        NUM32r39.getD y 0 : ℤ) : ℝ) * QL32 =
+      (((LN32tab.getD 39 []).getD a 0 : ℤ) : ℝ) *
+        (((MT.ddN (MT.cvD.getD a MT.cv0).2 : ℝ)) * DL32) := by exact_mod_cast hl
+    have key : (∑ y ∈ Finset.range 259, ((MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) : ℤ) : ℝ) *
+        Delta (Raw.tap 39) (1 / 2) 1 (MT.Wy y)) =
+        ((∑ y ∈ Finset.range 259, MT.eI ((MT.cvD.getD a MT.cv0).1.getD y (0, 0)) *
+          NUM32r39.getD y 0 : ℤ) : ℝ) / DL32 := by
+      rw [Int.cast_sum, Finset.sum_div]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hy' : y < 259 := Finset.mem_range.mp hy
+      have hdet := Raw.detW_gen 39 y hy'
+      have hnumy : ((MD.detW MD.kq (Raw.word y) (39 + 1) : ℚ) : ℝ) =
+          ((NUM32r39.getD y 0 : ℤ) : ℝ) / DL32 := by
+        by_cases hy45 : y < 45
+        · have h := chkDir39 y hy45
+          rw [h]; push_cast; ring
+        · have h := chkFast39 y hy' (by omega)
           rw [MD.FastJ.detW_eq_detWFast, h]; push_cast; ring
       rw [MT.Wy, hdet, hnumy]
       push_cast; ring
