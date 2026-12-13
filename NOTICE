@@ -1,0 +1,23 @@
+Integer multiplication with an explicit overhead above the square-root logarithm
+Copyright 2026 Max Petersen (@mvp593)
+https://github.com/mvp593/math
+
+Original contributions in intmult/ and Submission.lean are licensed under
+Apache-2.0. Third-party work remains under its respective upstream terms.
+
+The machine model, uniform comparison theorem and supporting results in
+upstream/OAI are from OpenAI, The logarithmic exponent of integer multiplication
+on tapes, and its supporting Lean development.
+https://github.com/openai/math/tree/92b516ef8e2abf66c3db7aa31438d3010bc7956f
+In FixedCandidateCRTBudgetNative, FixedCandidateCRTKernelCases,
+PhysicalWalshNodeEnvelope and PhysicalWalshRouterClock the identifier
+“admit” was renamed to “admission” for package validation.
+
+Other dependencies include
+https://github.com/hanwenzhu/LeanArchitect (unused sorry_using tactic omitted)
+https://github.com/AlexKontorovich/PrimeNumberTheoremAnd
+https://github.com/math-inc/strongpnt
+https://github.com/BennyAvelin/AbsorptionCutoff (Copyright 2026 Benny Avelin)
+https://github.com/leanprover-community/mathlib4
+The Erdos970 support includes local compatibility adaptations for StrongPNT
+and the Mertens estimate used in the primitive-roots development.
