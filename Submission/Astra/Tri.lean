@@ -21,7 +21,7 @@ set_option maxHeartbeats 0
 
 
 def F (s : ℝ) := s - s^2 + 43 / 125 * s^3
-def threshold : Mode → ℝ | .low => 2535/10000 | .med => 2592/10000
+def threshold : Mode → ℝ | .low => 2535/10000 | .med => 2593/10000
 def saving : Mode → ℚ | .low => 58/100 | .med => 11/100
 def D : Mode → ℕ | .low => 800000 | .med => 1600000
 def scale : Mode → ℝ | .low => 1/100 | .med => 1/200
