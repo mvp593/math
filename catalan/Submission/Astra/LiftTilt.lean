@@ -26,9 +26,9 @@ def adj (ι : Mode) (τ α : ℝ) : ℝ := match ι with
 def offset (ι : Mode) (τ : ℝ) := adj ι τ 0 - scale ι * (threshold ι + 5/8)
 
 theorem da_cut (ι : Mode) : ∀ k, 4 ≤ k → da ι k = 0 :=
-  fun k => trialSeqOf_support [-677,256,-33] (D ι) (k := k)
+  fun k => trialSeqOf_support [-2645,1000,-129] (D ι) (k := k)
 theorem dv_cut (ι : Mode) : ∀ k, 4 ≤ k → dv ι k = 0 :=
-  fun k => trialSeqOf_support [1288,-1024,264] (D ι) (k := k)
+  fun k => trialSeqOf_support [5032,-4000,1032] (D ι) (k := k)
 
 private theorem inner3 (u : ℕ → ℝ) (a b c : ℤ) (d : ℕ) :
     barrierInner u (trialSeqOf [a,b,c] d) =
