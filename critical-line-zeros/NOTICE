@@ -115,8 +115,8 @@ descent on the same 2^-31 grid) by Rafał Wiktorowicz (NovaraX, submission
 `novarax-titan20-rerounded-factors`, Apache-2.0), improving the certified
 distinct proportion from `0.857506646` to `0.857507252917251`. The degree
 7–16 detector extension in Part69 further improves it to
-`857507305230272/1000000000000000`. The resulting simple-zero target is
-`5586051644223/7812500000000` after the GRH discharge.
+`857507306445001/1000000000000000`. The resulting simple-zero target is
+`357507306445001/500000000000000` after the GRH discharge.
 
 ## 6. Lean 4 and Mathlib
 

@@ -7,42 +7,42 @@ namespace Distinct67.WPF
 open Finset
 
 /-- `Lmat` entries for the extended programme. -/
-theorem lmat24 (i : Fin 24) (a : Fin D.cert.coords.length) :
-    (toProgramme24 B16.base16 D.cert).Lmat i a =
-      (((LN24tab.getD i []).getD a 0 : ℤ) : ℝ) / QL24 := by
+theorem lmat32 (i : Fin 32) (a : Fin D.cert.coords.length) :
+    (toProgramme32 B16.base16 D.cert).Lmat i a =
+      (((LN32tab.getD i []).getD a 0 : ℤ) : ℝ) / QL32 := by
   have ha : (a : ℕ) < 249 := MT.coords_len ▸ a.2
-  show Delta ((toProgramme24 B16.base16 D.cert).taperR i) (1 / 2) 1
-    ((toProgramme24 B16.base16 D.cert).keyKern ((toProgramme24 B16.base16 D.cert).key a)) = _
-  rw [taperR24_eq]
-  have hkk : (toProgramme24 B16.base16 D.cert).keyKern ((toProgramme24 B16.base16 D.cert).key a) =
+  show Delta ((toProgramme32 B16.base16 D.cert).taperR i) (1 / 2) 1
+    ((toProgramme32 B16.base16 D.cert).keyKern ((toProgramme32 B16.base16 D.cert).key a)) = _
+  rw [taperR32_eq]
+  have hkk : (toProgramme32 B16.base16 D.cert).keyKern ((toProgramme32 B16.base16 D.cert).key a) =
       MT.PP.keyKern (kd (MT.cd a)) := by
     show (toProgramme B16.base16 D.cert).keyKern (kd (D.cert.coords.get a).code) =
       MT.PP.keyKern (kd (MT.cd a))
     rw [Raw.get_eq_getD a]
     rfl
   rw [hkk]
-  exact lmat24_entry i i.2 a ha
+  exact lmat32_entry i i.2 a ha
 
 /-- `Mtap` entries, 16 version. -/
-theorem mtap24_entry (a b : Fin D.cert.coords.length) :
-    (toProgramme24 B16.base16 D.cert).Mtap a b =
-      ∑ l : Fin 24, (∑ i : Fin 24,
-        (((LN24tab.getD i []).getD a 0 : ℤ) : ℝ) / QL24 *
-          ((((E24num.getD i []).getD l 0 : ℤ) : ℝ) / DE24)) *
-        ((((LN24tab.getD l []).getD b 0 : ℤ) : ℝ) / QL24) := by
-  rw [Programme.Mtap, dinv24_eq B16.base16 D.cert rfl]
-  have hL24 : (toProgramme24 B16.base16 D.cert).Lmat =
-      Matrix.of fun (i : Fin 24) (a : Fin D.cert.coords.length) =>
-        (((LN24tab.getD i []).getD a 0 : ℤ) : ℝ) / QL24 := by
+theorem mtap32_entry (a b : Fin D.cert.coords.length) :
+    (toProgramme32 B16.base16 D.cert).Mtap a b =
+      ∑ l : Fin 32, (∑ i : Fin 32,
+        (((LN32tab.getD i []).getD a 0 : ℤ) : ℝ) / QL32 *
+          ((((E32num.getD i []).getD l 0 : ℤ) : ℝ) / DE32)) *
+        ((((LN32tab.getD l []).getD b 0 : ℤ) : ℝ) / QL32) := by
+  rw [Programme.Mtap, dinv32_eq B16.base16 D.cert rfl]
+  have hL32 : (toProgramme32 B16.base16 D.cert).Lmat =
+      Matrix.of fun (i : Fin 32) (a : Fin D.cert.coords.length) =>
+        (((LN32tab.getD i []).getD a 0 : ℤ) : ℝ) / QL32 := by
     ext i a
-    show (toProgramme24 B16.base16 D.cert).Lmat i a =
-      (((LN24tab.getD i []).getD a 0 : ℤ) : ℝ) / QL24
-    exact lmat24 i a
-  rw [hL24]
-  show (∑ l : Fin 24, (∑ i : Fin 24,
-      (((LN24tab.getD i []).getD a 0 : ℤ) : ℝ) / QL24 *
-        ((((E24num.getD i []).getD l 0 : ℤ) : ℝ) / DE24)) *
-      ((((LN24tab.getD l []).getD b 0 : ℤ) : ℝ) / QL24)) = _
+    show (toProgramme32 B16.base16 D.cert).Lmat i a =
+      (((LN32tab.getD i []).getD a 0 : ℤ) : ℝ) / QL32
+    exact lmat32 i a
+  rw [hL32]
+  show (∑ l : Fin 32, (∑ i : Fin 32,
+      (((LN32tab.getD i []).getD a 0 : ℤ) : ℝ) / QL32 *
+        ((((E32num.getD i []).getD l 0 : ℤ) : ℝ) / DE32)) *
+      ((((LN32tab.getD l []).getD b 0 : ℤ) : ℝ) / QL32)) = _
   rfl
 
 /-- `Mtap` entries, old 6 version (mirror of `tr_eq_of`'s `hMt'`). -/
@@ -75,11 +75,11 @@ noncomputable def Bv (tab : List (List ℤ)) (Q : ℕ) (i d : ℕ) : ℝ :=
       ((fint (D.cert.y1m.getD a 0) d : ℝ) / 2 ^ 32)
 
 /-- Trace expansion, 16 version. -/
-theorem tr24_expand :
-    (∑ a, ∑ b, Z0W D.cert a b * (toProgramme24 B16.base16 D.cert).Mtap a b) =
-      ∑ i : Fin 24, ∑ l : Fin 24, ((((E24num.getD i []).getD l 0 : ℤ) : ℝ) / DE24) *
-        ∑ d : Fin D.cert.coords.length, Bv LN24tab QL24 i d * Bv LN24tab QL24 l d := by
-  simp only [mtap24_entry, Z0W, Matrix.of_apply, lget_eq]
+theorem tr32_expand :
+    (∑ a, ∑ b, Z0W D.cert a b * (toProgramme32 B16.base16 D.cert).Mtap a b) =
+      ∑ i : Fin 32, ∑ l : Fin 32, ((((E32num.getD i []).getD l 0 : ℤ) : ℝ) / DE32) *
+        ∑ d : Fin D.cert.coords.length, Bv LN32tab QL32 i d * Bv LN32tab QL32 l d := by
+  simp only [mtap32_entry, Z0W, Matrix.of_apply, lget_eq]
   rw [trace_alg]
   simp only [Bv]
 
