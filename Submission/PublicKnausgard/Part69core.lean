@@ -6,7 +6,7 @@ set_option maxRecDepth 200000
 namespace Distinct67.WPF
 open Finset
 
-/-- Extended programme: identical to `toProgramme` except `K := 32` and tapers `X^(i+1)`, `i < 32`. -/
+/-- Extended programme: identical to `toProgramme` except `K := 40` and tapers `X^(i+1)`, `i < 40`. -/
 noncomputable def toProgramme32 (bd : Base) (ce : Cert) : Programme where
   nL := bd.nL
   L := bd.L
@@ -19,7 +19,7 @@ noncomputable def toProgramme32 (bd : Base) (ce : Cert) : Programme where
   Qexp := qexpC ce
   N := ce.coords.length
   key a := kd (ce.coords.get a).code
-  K := 32
+  K := 40
   taper i := Polynomial.X ^ ((i : ℕ) + 1)
   nu c := (uRows ce c).length
   u c i := uP ((uRows ce c).get i).r.1
@@ -27,15 +27,15 @@ noncomputable def toProgramme32 (bd : Base) (ce : Cert) : Programme where
   nl c := nlC ce c
   locRow c := locRowC ce c
 
-theorem taperR32_eq (bd : Base) (ce : Cert) (i : Fin 32) :
+theorem taperR32_eq (bd : Base) (ce : Cert) (i : Fin 40) :
     (toProgramme32 bd ce).taperR i = Raw.tap (i : ℕ) := by
   show (Polynomial.X ^ ((i : ℕ) + 1) : Polynomial ℚ).map (algebraMap ℚ ℝ) = _
   rw [Polynomial.map_pow, Polynomial.map_X]
   rfl
 
-theorem taperInd32 : LinearIndependent ℝ fun i : Fin 32 =>
+theorem taperInd32 : LinearIndependent ℝ fun i : Fin 40 =>
     (Polynomial.X ^ ((i : ℕ) + 1) : Polynomial ℚ).map (algebraMap ℚ ℝ) := by
-  have h := (Polynomial.basisMonomials ℝ).linearIndependent.comp (fun i : Fin 32 => (i : ℕ) + 1)
+  have h := (Polynomial.basisMonomials ℝ).linearIndependent.comp (fun i : Fin 40 => (i : ℕ) + 1)
     (fun i j hij => Fin.ext (by simpa using hij))
   convert h using 1
   funext i
@@ -43,7 +43,7 @@ theorem taperInd32 : LinearIndependent ℝ fun i : Fin 32 =>
     Polynomial.X_pow_eq_monomial]
 
 /-- Well-formedness of the extended programme: reuse the six-row proof (`B16.wellFormed_of`
-fields are about the shared data), with `taperInd` generalized to `Fin 32`. -/
+fields are about the shared data), with `taperInd` generalized to `Fin 40`. -/
 theorem wellFormed32_of (ce : Cert) (bd : Base) (hb : bd = B16.baseOf ce) (hf : B16.Facts ce) :
     (toProgramme32 bd ce).WellFormed := by
   have h6 := B16.wellFormed_of (ce := ce) hf
@@ -158,13 +158,13 @@ theorem betaW32_eq (bd : Base) (ce : Cert) :
 
 /-- **Verified transfer (explicit witnesses).** Mirrors `verified_of_check` for the
 extended programme: same witnesses, `β` replaced by `betaW32`, κ improved by the
-assumed gain lower bound `hgain : 5352775096/10^17 ≤ G`. -/
+assumed gain lower bound `hgain : 5361125520/10^17 ≤ G`. -/
 theorem verified32_of_check (bd : Base) (ce : Cert) (hc : check ce = true) (hs : StructOK ce)
     (hm : MomentHyp bd ce) (hf : finalOK ce = true)
-    (hgain : ((5352775096 : ℝ)) / 10 ^ 17 ≤
+    (hgain : ((5361125520 : ℝ)) / 10 ^ 17 ≤
       (∑ a, ∑ b, Z0W ce a b * (toProgramme32 bd ce).Mtap a b)
         - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b)) :
-    (toProgramme32 bd ce).Verified ((857507306445001 : ℝ) / 1000000000000000) := by
+    (toProgramme32 bd ce).Verified ((857507306528506 : ℝ) / 1000000000000000) := by
   have hfin := final_ineq ce bd hc hs hm hf
   refine ⟨Z0W ce, ZuW ce, HW ce, betaW32 bd ce, sW ce, kapW ce, BW ce, Z0W_psd ce, ZuW_psd ce,
     HW_psd ce hs, fun ι => ?_, ?_, ?_⟩
@@ -179,14 +179,14 @@ theorem verified32_of_check (bd : Base) (ce : Cert) (hc : check ce = true) (hs :
   · intro c t ht
     exact boundOK24_of bd ce t (BW ce c t) (bounds_ok ce bd hc hs hm c t ht)
   · rw [betaW32_eq bd ce]
-    have hgain15 : (53527750 : ℝ) / 10 ^ 15 ≤
+    have hgain15 : (53611255 : ℝ) / 10 ^ 15 ≤
         (∑ a, ∑ b, Z0W ce a b * (toProgramme32 bd ce).Mtap a b)
           - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b) :=
       le_trans (by norm_num) hgain
-    have hnum : ((857507306445001 : ℝ) / 1000000000000000) =
-        (857507252917251 / 1000000000000000 : ℝ) + 53527750 / 10 ^ 15 := by norm_num
+    have hnum : ((857507306528506 : ℝ) / 1000000000000000) =
+        (857507252917251 / 1000000000000000 : ℝ) + 53611255 / 10 ^ 15 := by norm_num
     rw [hnum]
-    calc (857507252917251 / 1000000000000000 : ℝ) + 53527750 / 10 ^ 15
+    calc (857507252917251 / 1000000000000000 : ℝ) + 53611255 / 10 ^ 15
         ≤ (betaW ce bd - ∑ c, (kapW ce c).sum fun t k => |k| * BW ce c t) +
           ((∑ a, ∑ b, Z0W ce a b * (toProgramme32 bd ce).Mtap a b)
             - (∑ a, ∑ b, Z0W ce a b * (toProgramme bd ce).Mtap a b)) := add_le_add hfin hgain15
