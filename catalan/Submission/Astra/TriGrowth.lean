@@ -17,9 +17,9 @@ theorem pay_tiny (b : Band) (hN : 1000 ≤ N) (hp : 57*N ≤ p) (hm : p+m=58*N) 
       mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg (α:=ℝ) p),congrArg (fun u => u*(N:ℝ)) hpn,
       sq_nonneg (N:ℝ)]
 
-def middleCharge : ℝ := 8263/250 + 11130/1000
-def pairCharge (N m : ℕ) : ℝ := 8263/250 + (if m ≤ 11*N then 12470/1000 else 12250/1000)
-def farCharge : ℝ := 8263/250 + 12210/1000
+def middleCharge : ℝ := 8263/250 + 11128/1000
+def pairCharge (N m : ℕ) : ℝ := 8263/250 + (if m ≤ 11*N then 12468/1000 else 12248/1000)
+def farCharge : ℝ := 8263/250 + 12208/1000
 
 theorem pay_pair (hN : 1000 ≤ N) (hp : 45*N ≤ p) (hm : m ≤ 13*N) :
     (pairCharge N m - middleCharge) * (N:ℝ)*m ≤ (p*(q bridge*p)-(p:ℝ))/10 := by
