@@ -9,7 +9,7 @@ def leftR (i : ℕ) : ℚ := i/32768-1
 def distR (t x : ℚ) := (51/64)^2+t^2-51/32*t*x
 def bx (i : ℕ) (t : ℚ) := max (distR t (leftR i)) (distR t (leftR (i+1)))
 def vq (ι : Mode) (d : ℚ) := max (893/1000) (1 - (A ι:ℚ)/10000 * (max 0
-  (min (5250*(49/16-d)-150) (min (4950*(49/16-d)+23) (4870*(49/16-d)+90)) / 10000)))
+  (min (5253*(49/16-d)-150) (min (4950*(49/16-d)+23) (4870*(49/16-d)+90)) / 10000)))
 
 theorem bx_eq (a : ℤ) (i : ℕ) : bx i ((a:ℚ)/2^40) = (boxN i a:ℚ)/Z := by
   have h (j : ℕ) : distR ((a:ℚ)/2^40) (leftR j) = (distN a j:ℚ)/Z := by
@@ -24,7 +24,7 @@ theorem pair_eq (i n : ℕ) : pairBound (bx i) n = (pairN i n:ℚ)/(2*Z) := by
   rw [← hA, ← hB, bx_eq,bx_eq,pairN,Int.cast_add]; ring
 
 theorem vq_eq (ι : Mode) (d : ℤ) : vq ι (d/Z) = (mixN ι d:ℚ)/den := by
-  have h : max 0 (min (5250*(49/16-d/(Z:ℚ))-150) (min (4950*(49/16-d/(Z:ℚ))+23)
+  have h : max 0 (min (5253*(49/16-d/(Z:ℚ))-150) (min (4950*(49/16-d/(Z:ℚ))+23)
       (4870*(49/16-d/(Z:ℚ))+90)) / 10000) = (L d:ℚ)/(Z*10000) := by
     simp only [L,Int.cast_max,Int.cast_min]
     rw [← max_div_div_right (by norm_num [Z] : (0:ℚ) ≤ Z*10000)]
@@ -74,7 +74,7 @@ theorem sound (ι : Mode) (i : ℕ) (hi : i < 65536) :
   simp only [check,decide_eq_true_eq] at hh
   have h1 : d^12*P*64^192*(16*d)^116 ≤ (M ι)^4*R*(49*Z)^116 := by
     refine hh.1.trans ?_
-    have hm : (14155:ℤ) ≤ M ι := by cases ι <;> norm_num [M]
+    have hm : (14117:ℤ) ≤ M ι := by cases ι <;> norm_num [M]
     have hR : 0 ≤ R := by unfold R Z; positivity
     have hZ : 0 ≤ Z := by norm_num [Z]
     gcongr
