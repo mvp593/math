@@ -6,7 +6,7 @@ import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.NumberTheory.MulChar.Lemmas
 import Mathlib.Topology.EMetricSpace.BoundedVariation
 import PrimeNumberTheoremAnd.Erdos970.Mathlib.Analysis.Asymptotics.Asymptotics
-import PrimeNumberTheoremAnd.Fourier
+import PrimeNumberTheoremAnd.Erdos970.Fourier
 import PrimeNumberTheoremAnd.Erdos970.SmoothExistence
 import Mathlib.Analysis.Convolution
 
@@ -1557,8 +1557,8 @@ lemma limiting_cor_W21 (ψ : W21) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (n
   have S2_sub : S2 x (ψ - Ψ R) = S2 x ψ - S2 x (Ψ R) := by
     simp only [S1_sub_1, S2] ; rw [integral_sub]
     · ring
-    · exact W21.integrable_fourier ψ (by positivity) |>.restrict
-    · exact W21.integrable_fourier (Ψ R : W21) (by positivity) |>.restrict
+    · exact ψ.integrable_fourier (by positivity) |>.restrict
+    · exact (Ψ R : W21).integrable_fourier (by positivity) |>.restrict
 
   have S_sub : S x (ψ - Ψ R) = S x ψ - S x (Ψ R) := by simp [S, S1_sub, S2_sub] ; ring
   simpa [S_sub, Ψ] using norm_add_le _ _ |>.trans_lt (_root_.add_lt_add key3 key)

@@ -5085,39 +5085,38 @@ roots = [
 name = "PrimeNumberTheoremAnd"
 srcDir = "upstream"
 roots = [
-    "PrimeNumberTheoremAnd.Auxiliary",
+    "PrimeNumberTheoremAnd.Erdos970.Auxiliary",
     "PrimeNumberTheoremAnd.Erdos970.Consequences",
     "PrimeNumberTheoremAnd.Erdos970.Defs",
+    "PrimeNumberTheoremAnd.Erdos970.EulerMaclaurin",
+    "PrimeNumberTheoremAnd.Erdos970.Fourier",
     "PrimeNumberTheoremAnd.Erdos970.HadamardSupport",
     "PrimeNumberTheoremAnd.Erdos970.Mathlib.Algebra.Notation.Support",
     "PrimeNumberTheoremAnd.Erdos970.Mathlib.Analysis.Asymptotics.Asymptotics",
+    "PrimeNumberTheoremAnd.Erdos970.Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "PrimeNumberTheoremAnd.Erdos970.MellinCalculus",
     "PrimeNumberTheoremAnd.Erdos970.MertensClassical",
+    "PrimeNumberTheoremAnd.Erdos970.Rectangle",
+    "PrimeNumberTheoremAnd.Erdos970.ResidueCalcOnRectangles",
     "PrimeNumberTheoremAnd.Erdos970.SmoothExistence",
+    "PrimeNumberTheoremAnd.Erdos970.Sobolev",
+    "PrimeNumberTheoremAnd.Erdos970.Tactic.AdditiveCombination",
     "PrimeNumberTheoremAnd.Erdos970.Wiener",
-    "PrimeNumberTheoremAnd.EulerMaclaurin",
-    "PrimeNumberTheoremAnd.Fourier",
-    "PrimeNumberTheoremAnd.IEANTN.Mertens",
-    "PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.Basic",
-    "PrimeNumberTheoremAnd.MellinCalculus",
-    "PrimeNumberTheoremAnd.Rectangle",
-    "PrimeNumberTheoremAnd.ResidueCalcOnRectangles",
-    "PrimeNumberTheoremAnd.Sobolev",
-    "PrimeNumberTheoremAnd.Tactic.AdditiveCombination",
-    "PrimeNumberTheoremAnd.ZetaBounds",
-    "PrimeNumberTheoremAnd.ZetaConj"
+    "PrimeNumberTheoremAnd.Erdos970.ZetaBounds",
+    "PrimeNumberTheoremAnd.Erdos970.ZetaConj"
   ]
 
 [[lean_lib]]
 name = "StrongPNT"
 srcDir = "upstream"
 roots = [
+    "StrongPNT.Erdos970.PNT1_ComplexAnalysis",
+    "StrongPNT.Erdos970.PNT2_LogDerivative",
+    "StrongPNT.Erdos970.PNT3_RiemannZeta",
+    "StrongPNT.Erdos970.PNT4_ZeroFreeRegion",
     "StrongPNT.Erdos970.PNT5_Strong",
-    "StrongPNT.Erdos970.ZetaZeroFree",
-    "StrongPNT.PNT1_ComplexAnalysis",
-    "StrongPNT.PNT2_LogDerivative",
-    "StrongPNT.PNT3_RiemannZeta",
-    "StrongPNT.PNT4_ZeroFreeRegion",
-    "StrongPNT.Z0"
+    "StrongPNT.Erdos970.Z0",
+    "StrongPNT.Erdos970.ZetaZeroFree"
   ]
 
 [[lean_lib]]
@@ -5131,17 +5130,3 @@ roots = [
     "AbsorptionCutoff.Supercritical.RenewalSinc"
   ]
 
-[[lean_lib]]
-name = "Architect"
-srcDir = "upstream"
-roots = [
-    "Architect",
-    "Architect.Attribute",
-    "Architect.Basic",
-    "Architect.CollectUsed",
-    "Architect.Command",
-    "Architect.Content",
-    "Architect.Load",
-    "Architect.Output",
-    "Architect.Tactic"
-  ]

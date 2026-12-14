@@ -1,5 +1,5 @@
 import Mathlib.NumberTheory.Harmonic.Bounds
-import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.Basic
+import PrimeNumberTheoremAnd.Erdos970.Mathlib.Analysis.SpecialFunctions.Log.Basic
 import PrimeNumberTheoremAnd.Erdos970.Defs
 import PrimeNumberTheoremAnd.Erdos970.Wiener
 

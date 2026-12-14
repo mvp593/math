@@ -1,4 +1,4 @@
-import PrimeNumberTheoremAnd.Fourier
+import PrimeNumberTheoremAnd.Erdos970.Fourier
 import Mathlib.NumberTheory.Chebyshev
 
 namespace Erdos970

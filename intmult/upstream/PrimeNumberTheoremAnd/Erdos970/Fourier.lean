@@ -3,7 +3,9 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Order.Filter.ZeroAndBoundedAtFilter
 import Mathlib.Analysis.Fourier.FourierTransformDeriv
-import PrimeNumberTheoremAnd.Sobolev
+import PrimeNumberTheoremAnd.Erdos970.Sobolev
+
+namespace Erdos970
 
 open FourierTransform Real Complex MeasureTheory Filter Topology BoundedContinuousFunction
   SchwartzMap VectorFourier BigOperators
@@ -13,8 +15,7 @@ local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
 section lemmas
 
 @[simp]
-theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 :=
-  NNReal.coe_eq_one.mp (by simp)
+theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 := NNReal.coe_eq_one.mp (by simp)
 
 @[simp]
 theorem nnnorm_circle_smul (z : Circle) (s : ℂ) : ‖z • s‖₊ = ‖s‖₊ := by
@@ -23,7 +24,7 @@ theorem nnnorm_circle_smul (z : Circle) (s : ℂ) : ‖z • s‖₊ = ‖s‖�
 noncomputable def e (u : ℝ) : ℝ →ᵇ ℂ where
   toFun v := 𝐞 (-v * u)
   map_bounded' :=
-    ⟨2, fun x y => (dist_le_norm_add_norm _ _).trans (by simp [Circle.norm_coe, one_add_one_eq_two])⟩
+    ⟨2, fun x y => (dist_le_norm_add_norm _ _).trans (by simp [one_add_one_eq_two])⟩
 
 @[simp] lemma e_apply (u : ℝ) (v : ℝ) : e u v = 𝐞 (-v * u) := rfl
 
@@ -31,7 +32,7 @@ theorem hasDerivAt_e {u x : ℝ} : HasDerivAt (e u) (-2 * π * u * I * e u x) x 
   have l2 : HasDerivAt (fun v => -v * u) (-u) x := by
     simpa only [neg_mul_comm] using hasDerivAt_mul_const (-u)
   convert! (hasDerivAt_fourierChar (-x * u)).scomp x l2 using 1
-  change _ = ((-u : ℝ) : ℂ) * _ -- `scomp` introduces ℝ-smul on ℂ, which we undo
+  change _ = ((-u : ℝ) : ℂ) * _                                                 
   simp ; ring
 
 lemma fourierIntegral_deriv_aux2 (e : ℝ →ᵇ ℂ) {f : ℝ → ℂ} (hf : Integrable f) :
@@ -70,8 +71,6 @@ theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
 @[simp] lemma deriv_ofReal : deriv ofReal = fun _ => 1 := by
   ext x ; exact ((hasDerivAt_id x).ofReal_comp).deriv
 
-/-- If, eventually in `T`, the integrand `f T` is bounded on `uIoc lo hi` by `B T`
-and `B T * |hi - lo| → 0`, then the interval integral `∫ x in lo..hi, f T x → 0`. -/
 lemma tendsto_intervalIntegral_zero_of_uniform_norm_bound
     {f : ℝ → ℝ → ℂ} {lo hi : ℝ} {B : ℝ → ℝ}
     (hB : Filter.Tendsto (fun T : ℝ => B T * |hi - lo|) Filter.atTop (nhds 0))
@@ -82,7 +81,6 @@ lemma tendsto_intervalIntegral_zero_of_uniform_norm_bound
   filter_upwards [hf] with T hT
   exact intervalIntegral.norm_integral_le_of_norm_le_const (fun x hx => hT x hx)
 
-/-- The decay `K * (log (T + 2) / (T + 2)) → 0` as `T → ∞`, for any constant `K`. -/
 lemma tendsto_const_mul_log_add_two_div_add_two_atTop (K : ℝ) :
     Filter.Tendsto (fun T : ℝ => K * (Real.log (T + 2) / (T + 2)))
       Filter.atTop (nhds 0) := by
@@ -94,8 +92,6 @@ lemma tendsto_const_mul_log_add_two_div_add_two_atTop (K : ℝ) :
     simpa [Function.comp_def] using this
   simpa using hshift.const_mul K
 
-/-- Fourier-transform decay from an integrable derivative: for integrable,
-differentiable `g` with integrable derivative, `‖𝓕 g w‖ ≤ (∫ ‖deriv g x‖) / (2π·|w|)`. -/
 lemma norm_fourier_le_integral_deriv_div
     (g : ℝ → ℂ) (hg : Integrable g) (hdiff : Differentiable ℝ g)
     (hg' : Integrable (deriv g)) {w : ℝ} (hw : w ≠ 0) :
@@ -123,8 +119,6 @@ lemma norm_fourier_le_integral_deriv_div
     positivity
   exact (le_div_iff₀ hpos).mpr (by simpa [mul_comm, mul_left_comm, mul_assoc] using hmain)
 
-/-- The oscillatory-integral form of the decay bound: for `0 < T`,
-`‖∫ g y · exp(T·i·y)‖ ≤ (∫ ‖deriv g x‖) / T`. -/
 lemma norm_oscillatory_integral_le_integral_deriv_div
     (g : ℝ → ℂ) (hg : Integrable g) (hdiff : Differentiable ℝ g)
     (hg' : Integrable (deriv g)) {T : ℝ} (hT : 0 < T) :
@@ -155,8 +149,6 @@ lemma norm_oscillatory_integral_le_integral_deriv_div
     field_simp [Real.pi_ne_zero]
   rw [hden]
 
-/-- The `|T|` variant of the oscillatory-integral decay bound: for `T ≠ 0`,
-`‖∫ g y · exp(T·i·y)‖ ≤ (∫ ‖deriv g x‖) / |T|`. -/
 lemma norm_oscillatory_integral_le_integral_deriv_div_abs
     (g : ℝ → ℂ) (hg : Integrable g) (hdiff : Differentiable ℝ g)
     (hg' : Integrable (deriv g)) {T : ℝ} (hT : T ≠ 0) :
@@ -185,3 +177,5 @@ lemma norm_oscillatory_integral_le_integral_deriv_div_abs
     rw [abs_div, abs_neg, abs_of_pos htwopi_pos]
     field_simp [Real.pi_ne_zero]
   rw [hden]
+
+end Erdos970

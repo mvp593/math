@@ -1,4 +1,4 @@
-import StrongPNT.PNT4_ZeroFreeRegion
+import StrongPNT.Erdos970.PNT4_ZeroFreeRegion
 import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -7,18 +7,18 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Algebra.Group.Basic
-import PrimeNumberTheoremAnd.ResidueCalcOnRectangles
-import PrimeNumberTheoremAnd.MellinCalculus
+import PrimeNumberTheoremAnd.Erdos970.ResidueCalcOnRectangles
+import PrimeNumberTheoremAnd.Erdos970.MellinCalculus
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.MeasureTheory.Order.Group.Lattice
-import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.Basic
+import PrimeNumberTheoremAnd.Erdos970.Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Bound
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Tactic.FunProp
-import PrimeNumberTheoremAnd.Fourier
-import PrimeNumberTheoremAnd.ZetaBounds
+import PrimeNumberTheoremAnd.Erdos970.Fourier
+import PrimeNumberTheoremAnd.Erdos970.ZetaBounds
 
 namespace Erdos970
 

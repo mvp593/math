@@ -1,17 +1,11 @@
-module
+import Mathlib.NumberTheory.AbelSummation
 
-public import Mathlib.NumberTheory.AbelSummation
-
-/-! We prove the 1st order Euler-Maclaurin formula by specialising Abel summation and manipulating integrals. -/
-
-@[expose] public section
+namespace Erdos970
 
 open Finset Interval MeasureTheory
 
-
 variable {𝕜 : Type*} [RCLike 𝕜] {f : ℝ → 𝕜} {a b : ℝ}
 
-/-- The 1st Bernoulli function. -/
 noncomputable def B1 (x : ℝ) : ℝ := x - ⌊x⌋₊ - 1 / 2
 
 @[fun_prop]
@@ -77,3 +71,5 @@ theorem sum_eq_integral_add_integral_deriv (ha : 0 ≤ a) (hab : a ≤ b)
   unfold B1
   push_cast
   ring
+
+end Erdos970
