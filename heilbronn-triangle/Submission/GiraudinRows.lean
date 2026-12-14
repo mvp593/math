@@ -1,4 +1,8 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
+/- Modified 2026 by André Röhrig for the 218-position construction.
+Further modified 2026 by Max Petersen: row-three top shift set to zero;
+see NOTICE. -/
+/- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import Submission.DigitDesign
 import Submission.GiraudinControlColumn
 
@@ -135,7 +139,7 @@ theorem row_word_signed_height_factorization (p : ℕ) [Fact p.Prime]
     (w₁ : Row1Word) (w₂ : Row2Word) (w₃ : Row3Word) :
     (if D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
         D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-        TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2 then
+        TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38 then
       (D6₁[w₁.i₀].sign * D6₁[w₁.i₁].sign * TopDigit₁[w₁.i₂].sign : ZMod p) *
       (D6₂[w₂.i₀].sign * D6₂[w₂.i₁].sign * TopDigit₂[w₂.i₂].sign : ZMod p) *
       (D6₃[w₃.i₀].sign * D6₃[w₃.i₁].sign * TopDigit₃[w₃.i₂].sign : ZMod p)
@@ -146,20 +150,20 @@ theorem row_word_signed_height_factorization (p : ℕ) [Fact p.Prime]
   classical
   by_cases h₀ : D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5
   by_cases h₁ : D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5
-  by_cases h₂ : TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2
+  by_cases h₂ : TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38
   all_goals simp_all [D6_option_weight, TopDigit_option_weight] <;> ring
 
 def row1Position (w : Row1Word) (μ : Fin 3) : ℕ :=
   μ.val + 5 * D6₁[w.i₀].height + 30 * D6₁[w.i₁].height +
-    180 * TopDigit₁[w.i₂].height
+    TopDigit₁[w.i₂].height
 
 def row2Position (w : Row2Word) (ν : Fin 3) : ℕ :=
   ν.val + 5 * D6₂[w.i₀].height + 30 * D6₂[w.i₁].height +
-    180 * TopDigit₂[w.i₂].height
+    TopDigit₂[w.i₂].height
 
 def row3Position (w : Row3Word) (s : Fin 5) : ℕ :=
   (4 - s.val) + 5 * D6₃[w.i₀].height + 30 * D6₃[w.i₁].height +
-    180 * TopDigit₃[w.i₂].height
+    TopDigit₃[w.i₂].height
 
 theorem row1_power_digit_factorization (p : ℕ) [Fact p.Prime]
     (x : GaloisField p 3) (w : Row1Word) :
@@ -186,29 +190,29 @@ theorem row3_power_digit_factorization (p : ℕ) [Fact p.Prime]
   simp [row3DigitPowerExponent, pow_add, pow_mul, Nat.mul_comm]
 
 theorem row1_position_bound_actual (w : Row1Word) (μ : Fin 3) :
-    row1Position w μ ≤ 142 := by
+    row1Position w μ ≤ 72 := by
   simpa [row1Position] using row1_position_bound μ w.i₀ w.i₁ w.i₂
 
 theorem row2_position_bound_actual (w : Row2Word) (ν : Fin 3) :
-    row2Position w ν ≤ 252 := by
+    row2Position w ν ≤ 180 := by
   simpa [row2Position] using row2_position_bound ν w.i₀ w.i₁ w.i₂
 
 theorem row3_position_bound_actual (w : Row3Word) (s : Fin 5) :
-    row3Position w s ≤ 324 := by
+    row3Position w s ≤ 144 := by
   simpa [row3Position] using row3_position_bound s w.i₀ w.i₁ w.i₂
 
 theorem row1_position_in_window (w : Row1Word) (μ : Fin 3) :
-    row1Position w μ < 540 := by
+    row1Position w μ < 218 := by
   have h := row1_position_bound_actual w μ
   omega
 
 theorem row2_position_in_window (w : Row2Word) (ν : Fin 3) :
-    row2Position w ν < 540 := by
+    row2Position w ν < 218 := by
   have h := row2_position_bound_actual w ν
   omega
 
 theorem row3_position_in_window (w : Row3Word) (s : Fin 5) :
-    row3Position w s < 540 := by
+    row3Position w s < 218 := by
   have h := row3_position_bound_actual w s
   omega
 
@@ -311,7 +315,7 @@ theorem row_word_trace_convolution (p : ℕ) [Fact p.Prime]
 
 theorem row1_position_zero_indices (w : Row1Word) (μ : Fin 3)
     (h : row1Position w μ = 0) :
-    μ.val = 0 ∧ w.i₀.val = 3 ∧ w.i₁.val = 3 ∧ w.i₂.val = 0 := by
+    μ.val = 0 ∧ w.i₀.val = 2 ∧ w.i₁.val = 2 ∧ w.i₂.val = 0 := by
   exact row1_zero_position_labels μ w.i₀ w.i₁ w.i₂ h
 
 theorem row2_position_zero_impossible (w : Row2Word) (ν : Fin 3)
@@ -329,8 +333,8 @@ theorem row1_term_at_zero (p : ℕ) [Fact p.Prime]
     row1Term p x w μ = Algebra.norm (ZMod p) x ^ 2 := by
   obtain ⟨hμ, hi₀, hi₁, hi₂⟩ := row1_position_zero_indices w μ h
   have hμ' : μ = 0 := Fin.ext hμ
-  have hi₀' : w.i₀ = ⟨3, by decide⟩ := Fin.ext hi₀
-  have hi₁' : w.i₁ = ⟨3, by decide⟩ := Fin.ext hi₁
+  have hi₀' : w.i₀ = ⟨2, by decide⟩ := Fin.ext hi₀
+  have hi₁' : w.i₁ = ⟨2, by decide⟩ := Fin.ext hi₁
   have hi₂' : w.i₂ = ⟨0, by decide⟩ := Fin.ext hi₂
   subst μ
   rcases w with ⟨i₀, i₁, i₂⟩
@@ -340,26 +344,6 @@ theorem row1_term_at_zero (p : ℕ) [Fact p.Prime]
   subst i₂
   simpa [row1Term, row1DigitPowerExponent, D6₁, TopDigit₁, Nat.card_zmod] using
     galoisField3_top_digit_coordinate_zero p x
-
-theorem row3_term_at_zero (p : ℕ) [Fact p.Prime]
-    (x : GaloisField p 3) (w : Row3Word) (s : Fin 5)
-    (h : row3Position w s = 0) :
-    row3Term p x w s = -(Algebra.norm (ZMod p) x ^ 2 *
-      Algebra.trace (ZMod p) (GaloisField p 3)
-        ((galoisField3PowerBasis p).gen ^ 4)) := by
-  obtain ⟨hs, hi₀, hi₁, hi₂⟩ := row3_position_zero_indices w s h
-  have hs' : s = 4 := Fin.ext hs
-  have hi₀' : w.i₀ = ⟨3, by decide⟩ := Fin.ext hi₀
-  have hi₁' : w.i₁ = ⟨3, by decide⟩ := Fin.ext hi₁
-  have hi₂' : w.i₂ = ⟨0, by decide⟩ := Fin.ext hi₂
-  subst s
-  rcases w with ⟨i₀, i₁, i₂⟩
-  simp at hi₀' hi₁' hi₂'
-  subst i₀
-  subst i₁
-  subst i₂
-  simpa [row3Term, row3DigitPowerExponent, D6₃, TopDigit₃, Nat.card_zmod] using
-    galoisField3_row3_zero_term p x
 
 noncomputable def row1Residue (p : ℕ) [Fact p.Prime]
     (x : GaloisField p 3) (v : ℕ) : ZMod p :=
@@ -382,18 +366,11 @@ noncomputable def row3Residue (p : ℕ) [Fact p.Prime]
     if row3Position z.1 z.2 = v then row3Term p x z.1 z.2 else 0
 
 def row1ZeroIndex : Row1Word × Fin 3 :=
-  (⟨⟨3, by decide⟩, ⟨3, by decide⟩, ⟨0, by decide⟩⟩, 0)
-
-def row3ZeroIndex : Row3Word × Fin 5 :=
-  (⟨⟨3, by decide⟩, ⟨3, by decide⟩, ⟨0, by decide⟩⟩, 4)
+  (⟨⟨2, by decide⟩, ⟨2, by decide⟩, ⟨0, by decide⟩⟩, 0)
 
 theorem row1_zero_index_position :
     row1Position row1ZeroIndex.1 row1ZeroIndex.2 = 0 := by
   norm_num [row1ZeroIndex, row1Position, D6₁, TopDigit₁]
-
-theorem row3_zero_index_position :
-    row3Position row3ZeroIndex.1 row3ZeroIndex.2 = 0 := by
-  norm_num [row3ZeroIndex, row3Position, D6₃, TopDigit₃]
 
 theorem row1_zero_index_unique (z : Row1Word × Fin 3)
     (h : row1Position z.1 z.2 = 0) : z = row1ZeroIndex := by
@@ -401,25 +378,10 @@ theorem row1_zero_index_unique (z : Row1Word × Fin 3)
   rcases w with ⟨i₀, i₁, i₂⟩
   obtain ⟨hμ, hi₀, hi₁, hi₂⟩ := row1_zero_position_labels μ i₀ i₁ i₂ h
   have hm : μ = 0 := Fin.ext hμ
-  have h₀ : i₀ = ⟨3, by decide⟩ := Fin.ext hi₀
-  have h₁ : i₁ = ⟨3, by decide⟩ := Fin.ext hi₁
+  have h₀ : i₀ = ⟨2, by decide⟩ := Fin.ext hi₀
+  have h₁ : i₁ = ⟨2, by decide⟩ := Fin.ext hi₁
   have h₂ : i₂ = ⟨0, by decide⟩ := Fin.ext hi₂
   subst μ
-  subst i₀
-  subst i₁
-  subst i₂
-  rfl
-
-theorem row3_zero_index_unique (z : Row3Word × Fin 5)
-    (h : row3Position z.1 z.2 = 0) : z = row3ZeroIndex := by
-  rcases z with ⟨w, s⟩
-  rcases w with ⟨i₀, i₁, i₂⟩
-  obtain ⟨hs, hi₀, hi₁, hi₂⟩ := row3_zero_position_labels s i₀ i₁ i₂ h
-  have hm : s = 4 := Fin.ext hs
-  have h₀ : i₀ = ⟨3, by decide⟩ := Fin.ext hi₀
-  have h₁ : i₁ = ⟨3, by decide⟩ := Fin.ext hi₁
-  have h₂ : i₂ = ⟨0, by decide⟩ := Fin.ext hi₂
-  subst s
   subst i₀
   subst i₁
   subst i₂
@@ -460,11 +422,53 @@ theorem row2_zero_residue (p : ℕ) [Fact p.Prime]
   rw [hz]
   simp
 
+theorem row3_term_at_zero (p : ℕ) [Fact p.Prime]
+    (x : GaloisField p 3) (w : Row3Word) (s : Fin 5)
+    (h : row3Position w s = 0) :
+    row3Term p x w s =
+      -Algebra.trace (ZMod p) (GaloisField p 3)
+        ((galoisField3PowerBasis p).gen ^ 4 *
+          x ^ (2 + 2 * Nat.card (ZMod p))) := by
+  obtain ⟨hs, hi₀, hi₁, hi₂⟩ := row3_position_zero_indices w s h
+  have hs' : s = 4 := Fin.ext hs
+  have hi₀' : w.i₀ = ⟨3, by decide⟩ := Fin.ext hi₀
+  have hi₁' : w.i₁ = ⟨3, by decide⟩ := Fin.ext hi₁
+  have hi₂' : w.i₂ = ⟨0, by decide⟩ := Fin.ext hi₂
+  subst s
+  rcases w with ⟨i₀, i₁, i₂⟩
+  simp at hi₀' hi₁' hi₂'
+  subst i₀
+  subst i₁
+  subst i₂
+  simp [row3Term, row3DigitPowerExponent, D6₃, TopDigit₃]
+
+def row3ZeroIndex : Row3Word × Fin 5 :=
+  (⟨⟨3, by decide⟩, ⟨3, by decide⟩, ⟨0, by decide⟩⟩, 4)
+
+theorem row3_zero_index_position :
+    row3Position row3ZeroIndex.1 row3ZeroIndex.2 = 0 := by
+  norm_num [row3ZeroIndex, row3Position, D6₃, TopDigit₃]
+
+theorem row3_zero_index_unique (z : Row3Word × Fin 5)
+    (h : row3Position z.1 z.2 = 0) : z = row3ZeroIndex := by
+  rcases z with ⟨w, s⟩
+  rcases w with ⟨i₀, i₁, i₂⟩
+  obtain ⟨hs, hi₀, hi₁, hi₂⟩ := row3_position_zero_indices ⟨i₀, i₁, i₂⟩ s h
+  have hm : s = 4 := Fin.ext hs
+  have h₀ : i₀ = ⟨3, by decide⟩ := Fin.ext hi₀
+  have h₁ : i₁ = ⟨3, by decide⟩ := Fin.ext hi₁
+  have h₂ : i₂ = ⟨0, by decide⟩ := Fin.ext hi₂
+  subst s
+  subst i₀
+  subst i₁
+  subst i₂
+  rfl
+
 theorem row3_zero_residue (p : ℕ) [Fact p.Prime]
     (x : GaloisField p 3) : row3Residue p x 0 =
-      -(Algebra.norm (ZMod p) x ^ 2 *
-        Algebra.trace (ZMod p) (GaloisField p 3)
-          ((galoisField3PowerBasis p).gen ^ 4)) := by
+      -Algebra.trace (ZMod p) (GaloisField p 3)
+        ((galoisField3PowerBasis p).gen ^ 4 *
+          x ^ (2 + 2 * Nat.card (ZMod p))) := by
   rw [row3Residue]
   rw [sum_if_unique (fun z => row3Position z.1 z.2 = 0) row3ZeroIndex
     row3_zero_index_position (fun z hz => row3_zero_index_unique z hz)
@@ -485,20 +489,14 @@ theorem source_zero_position_matrix_eq (p : ℕ) [Fact p.Prime]
   all_goals simp [sourceZeroPositionMatrix, galoisField3ZeroPositionMatrix,
     galoisField3ZeroPositionEntry, row1_zero_residue, row2_zero_residue,
     row3_zero_residue, galoisField3Phi]
-  all_goals ring
-
-theorem source_zero_position_det (p : ℕ) [Fact p.Prime]
-    (x : Fin 3 → GaloisField p 3) : (sourceZeroPositionMatrix p x).det = 0 := by
-  rw [source_zero_position_matrix_eq]
-  exact galoisField3_zero_position_det p x
 
 theorem row_triple_target_select (w₁ : Row1Word) (μ : Fin 3)
     (w₂ : Row2Word) (ν : Fin 3) (w₃ : Row3Word) (s : Fin 5)
-    (hpos : row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539) :
+    (hpos : row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217) :
     μ.val + ν.val = s.val ∧
       D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
       D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2 := by
+      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38 := by
   let h₀ := D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height
   let h₁ := D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height
   let h₂ := TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height
@@ -511,21 +509,21 @@ theorem row_triple_target_select (w₁ : Row1Word) (μ : Fin 3)
   have hμ : μ.val ≤ 2 := by omega
   have hν : ν.val ≤ 2 := by omega
   have hs : s.val ≤ 4 := by omega
-  have hpos' : μ.val + ν.val + (4 - s.val) + 5*h₀ + 30*h₁ + 180*h₂ = 539 := by
+  have hpos' : μ.val + ν.val + (4 - s.val) + 5*h₀ + 30*h₁ + h₂ = 217 := by
     dsimp [row1Position, row2Position, row3Position] at hpos
     dsimp [h₀, h₁, h₂]
     omega
   have hsel := select_design_positions μ.val ν.val s.val h₀ h₁ h₂
-    hμ hν hs hh₀ hh₁ hpos'
+    hμ hν hs hh₀ hh₁ (top_total w₁.i₂ w₂.i₂ w₃.i₂) hpos'
   simpa [h₀, h₁, h₂] using hsel
 
 theorem row_triple_target_select_iff (w₁ : Row1Word) (μ : Fin 3)
     (w₂ : Row2Word) (ν : Fin 3) (w₃ : Row3Word) (s : Fin 5) :
-    row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 ↔
+    row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 ↔
       μ.val + ν.val = s.val ∧
       D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
       D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2 := by
+      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38 := by
   constructor
   · exact row_triple_target_select w₁ μ w₂ ν w₃ s
   · rintro ⟨htrace, h₀, h₁, h₂⟩
@@ -535,12 +533,12 @@ theorem row_triple_target_select_iff (w₁ : Row1Word) (μ : Fin 3)
 theorem row_word_selected_trace_convolution (p : ℕ) [Fact p.Prime]
     (x y z : GaloisField p 3) (w₁ : Row1Word) (w₂ : Row2Word) (w₃ : Row3Word) :
     (∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
         row1Term p x w₁ μ * row2Term p y w₂ ν * row3Term p z w₃ s
       else 0) =
       if D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
           D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2 then
+          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38 then
         (D6₁[w₁.i₀].sign * D6₁[w₁.i₁].sign * TopDigit₁[w₁.i₂].sign : ZMod p) *
         (D6₂[w₂.i₀].sign * D6₂[w₂.i₁].sign * TopDigit₂[w₂.i₂].sign : ZMod p) *
         (D6₃[w₃.i₀].sign * D6₃[w₃.i₁].sign * TopDigit₃[w₃.i₂].sign : ZMod p) *
@@ -554,7 +552,7 @@ theorem row_word_selected_trace_convolution (p : ℕ) [Fact p.Prime]
   by_cases h :
       D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
       D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2
+      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38
   · simp_rw [h, and_true]
     rw [row_word_trace_convolution]
     simp
@@ -562,20 +560,20 @@ theorem row_word_selected_trace_convolution (p : ℕ) [Fact p.Prime]
         ¬ (μ.val + ν.val = s.val ∧
           D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
           D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2) := by
+          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38) := by
       intro hh
       exact h hh.2
     have hz (s : Fin 5) (ν μ : Fin 3) :
         (if μ.val + ν.val = s.val ∧
             D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
             D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-            TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2 then
+            TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38 then
           row1Term p x w₁ μ * row2Term p y w₂ ν * row3Term p z w₃ s
          else 0) = 0 := by
       by_cases hc : μ.val + ν.val = s.val ∧
           D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
           D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2
+          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38
       · exact (hcond s ν μ hc).elim
       · rw [ite_eq_right hc]
     simp_rw [hz]
@@ -586,13 +584,13 @@ theorem all_words_selected_trace_convolution (p : ℕ) [Fact p.Prime]
     (x y z : GaloisField p 3) :
     (∑ w₃ : Row3Word, ∑ w₂ : Row2Word, ∑ w₁ : Row1Word,
       ∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
           row1Term p x w₁ μ * row2Term p y w₂ ν * row3Term p z w₃ s
         else 0) =
     ∑ w₃ : Row3Word, ∑ w₂ : Row2Word, ∑ w₁ : Row1Word,
       if D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
           D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2 then
+          TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38 then
         (D6₁[w₁.i₀].sign * D6₁[w₁.i₁].sign * TopDigit₁[w₁.i₂].sign : ZMod p) *
         (D6₂[w₂.i₀].sign * D6₂[w₂.i₁].sign * TopDigit₂[w₂.i₂].sign : ZMod p) *
         (D6₃[w₃.i₀].sign * D6₃[w₃.i₁].sign * TopDigit₃[w₃.i₂].sign : ZMod p) *
@@ -608,13 +606,13 @@ theorem row_word_selected_det_as_signed_convolution (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) (w₁ : Row1Word) (w₂ : Row2Word)
     (w₃ : Row3Word) :
     (∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
         (Matrix.of (fun i j : Fin 3 =>
           if i = 0 then row1Term p (x j) w₁ μ else
           if i = 1 then row2Term p (x j) w₂ ν else row3Term p (x j) w₃ s)).det
       else 0) =
     ∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
         row1Term p (x 0) w₁ μ * row2Term p (x 1) w₂ ν * row3Term p (x 2) w₃ s +
         row1Term p (x 1) w₁ μ * row2Term p (x 2) w₂ ν * row3Term p (x 0) w₃ s +
         row1Term p (x 2) w₁ μ * row2Term p (x 0) w₂ ν * row3Term p (x 1) w₃ s -
@@ -629,7 +627,7 @@ theorem row_word_selected_det_as_signed_convolution (p : ℕ) [Fact p.Prime]
   intro ν hν
   apply Finset.sum_congr rfl
   intro μ hμ
-  by_cases h : row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539
+  by_cases h : row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217
   · simp [h, Matrix.det_fin_three, Matrix.of_apply]
     ring
   · simp [h]
@@ -638,7 +636,7 @@ noncomputable def rowWordSelectedProductConvolution (p : ℕ) [Fact p.Prime]
     (a b c : GaloisField p 3) (w₁ : Row1Word) (w₂ : Row2Word)
     (w₃ : Row3Word) : ZMod p :=
   ∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-    if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+    if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
       row1Term p a w₁ μ * row2Term p b w₂ ν * row3Term p c w₃ s
     else 0
 
@@ -646,7 +644,7 @@ theorem row_word_selected_det_trace_alternation (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) (w₁ : Row1Word) (w₂ : Row2Word)
     (w₃ : Row3Word) :
     (∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
         (Matrix.of (fun i j : Fin 3 =>
           if i = 0 then row1Term p (x j) w₁ μ else
           if i = 1 then row2Term p (x j) w₂ ν else row3Term p (x j) w₃ s)).det
@@ -663,7 +661,7 @@ theorem row_word_selected_det_trace_alternation (p : ℕ) [Fact p.Prime]
   simp_rw [← Fintype.sum_prod_type']
   exact sum_ite_signed_six
     (P := fun t : Fin 5 × Fin 3 × Fin 3 =>
-      row1Position w₁ t.2.2 + row2Position w₂ t.2.1 + row3Position w₃ t.1 = 539)
+      row1Position w₁ t.2.2 + row2Position w₂ t.2.1 + row3Position w₃ t.1 = 217)
     (fun t => row1Term p (x 0) w₁ t.2.2 * row2Term p (x 1) w₂ t.2.1 * row3Term p (x 2) w₃ t.1)
     (fun t => row1Term p (x 1) w₁ t.2.2 * row2Term p (x 2) w₂ t.2.1 * row3Term p (x 0) w₃ t.1)
     (fun t => row1Term p (x 2) w₁ t.2.2 * row2Term p (x 0) w₂ t.2.1 * row3Term p (x 1) w₃ t.1)
@@ -676,7 +674,7 @@ noncomputable def rowWordSelectedTrace (p : ℕ) [Fact p.Prime]
     (w₃ : Row3Word) : ZMod p :=
   if D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
       D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2 then
+      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38 then
     (D6₁[w₁.i₀].sign * D6₁[w₁.i₁].sign * TopDigit₁[w₁.i₂].sign : ZMod p) *
     (D6₂[w₂.i₀].sign * D6₂[w₂.i₁].sign * TopDigit₂[w₂.i₂].sign : ZMod p) *
     (D6₃[w₃.i₀].sign * D6₃[w₃.i₁].sign * TopDigit₃[w₃.i₂].sign : ZMod p) *
@@ -828,7 +826,7 @@ theorem row_word_selected_trace_as_weighted_trace (p : ℕ) [Fact p.Prime]
   rw [← row_word_signed_height_factorization]
   by_cases h : D6₁[w₁.i₀].height + D6₂[w₂.i₀].height + D6₃[w₃.i₀].height = 5 ∧
       D6₁[w₁.i₁].height + D6₂[w₂.i₁].height + D6₃[w₃.i₁].height = 5 ∧
-      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 2
+      TopDigit₁[w₁.i₂].height + TopDigit₂[w₂.i₂].height + TopDigit₃[w₃.i₂].height = 38
   · simp
   · simp
 
@@ -947,7 +945,7 @@ theorem row_word_selected_det_trace_convolution (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) (w₁ : Row1Word) (w₂ : Row2Word)
     (w₃ : Row3Word) :
     (∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+      if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
         (Matrix.of (fun i j : Fin 3 =>
           if i = 0 then row1Term p (x j) w₁ μ else
           if i = 1 then row2Term p (x j) w₂ ν else row3Term p (x j) w₃ s)).det
@@ -967,7 +965,7 @@ theorem all_words_selected_det_trace_convolution (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) :
     (∑ w₃ : Row3Word, ∑ w₂ : Row2Word, ∑ w₁ : Row1Word,
       ∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
           (Matrix.of (fun i j : Fin 3 =>
             if i = 0 then row1Term p (x j) w₁ μ else
             if i = 1 then row2Term p (x j) w₂ ν else row3Term p (x j) w₃ s)).det
@@ -993,7 +991,7 @@ theorem all_words_selected_det_coeff_eq_18_norm (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) :
     (∑ w₃ : Row3Word, ∑ w₂ : Row2Word, ∑ w₁ : Row1Word,
       ∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
           (Matrix.of (fun i j : Fin 3 =>
             if i = 0 then row1Term p (x j) w₁ μ else
             if i = 1 then row2Term p (x j) w₂ ν else row3Term p (x j) w₃ s)).det
@@ -1017,14 +1015,14 @@ theorem all_words_selected_det_coeff_eq_18_norm (p : ℕ) [Fact p.Prime]
   rw [halt, ← hn, show (6 : GaloisField p 3) = algebraMap (ZMod p) (GaloisField p 3) 6 by
     norm_num [map_ofNat], ← map_mul, Heilbronn.Encoding.trace_base_scalar,
     (Heilbronn.Encoding.galoisField3_parameters p).1]
-  norm_num <;> ring
+  norm_num; ring
 
 theorem all_words_selected_det_coeff_ne_zero (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) (h18 : (18 : ZMod p) ≠ 0)
     (h01 : x 0 ≠ x 1) (h02 : x 0 ≠ x 2) (h12 : x 1 ≠ x 2) :
     (∑ w₃ : Row3Word, ∑ w₂ : Row2Word, ∑ w₁ : Row1Word,
       ∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
           (Matrix.of (fun i j : Fin 3 =>
             if i = 0 then row1Term p (x j) w₁ μ else
             if i = 1 then row2Term p (x j) w₂ ν else row3Term p (x j) w₃ s)).det
@@ -1035,14 +1033,10 @@ theorem all_words_selected_det_coeff_ne_zero (p : ℕ) [Fact p.Prime]
 
 theorem row1_row3_control_target_impossible (w₁ : Row1Word) (μ : Fin 3)
     (w₃ : Row3Word) (s : Fin 5) :
-    row1Position w₁ μ + row3Position w₃ s ≠ 539 := by
-  have hnot := control_not_selected μ.val (4 - s.val) (by omega) (by omega)
-    w₁.i₀ w₁.i₁ w₃.i₀ w₃.i₁ w₁.i₂ w₃.i₂
-  intro h
-  apply hnot
-  dsimp [row1Position, row3Position] at h ⊢
+    row1Position w₁ μ + row3Position w₃ s ≠ 217 := by
+  have h₁ := row1_position_bound_actual w₁ μ
+  have h₃ := row3_position_bound_actual w₃ s
   omega
-
 
 noncomputable def row1ResiduePolynomial (p : ℕ) [Fact p.Prime]
     (x : GaloisField p 3) : Polynomial (ZMod p) :=
@@ -1086,18 +1080,18 @@ noncomputable def sourcePositionPolynomialMatrix (p : ℕ) [Fact p.Prime]
       Polynomial.monomial (row3Position c.1 c.2) (row3Term p (x j) c.1 c.2))
 
 set_option maxRecDepth 10000 in
-/-- Every entry in the source matrix has degree below the 540-position window;
+/-- Every entry in the source matrix has degree below the 218-position window;
 this is the degree side condition needed to lift its coefficients to integer
 digit polynomials. -/
 theorem sourcePositionPolynomialMatrix_natDegree_lt (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) :
-    ∀ i j, (sourcePositionPolynomialMatrix p x i j).natDegree < 540 := by
+    ∀ i j, (sourcePositionPolynomialMatrix p x i j).natDegree < 218 := by
   classical
   intro i j
   fin_cases i
   · simp only [sourcePositionPolynomialMatrix, Matrix.of_apply]
     apply lt_of_le_of_lt
-      (Polynomial.natDegree_sum_le_of_forall_le (s := Finset.univ) (n := 539)
+      (Polynomial.natDegree_sum_le_of_forall_le (s := Finset.univ) (n := 217)
         (fun a : Row1TermIndex =>
           Polynomial.monomial (row1Position a.1 a.2) (row1Term p (x j) a.1 a.2)) ?_)
       (by omega)
@@ -1108,7 +1102,7 @@ theorem sourcePositionPolynomialMatrix_natDegree_lt (p : ℕ) [Fact p.Prime]
         omega)
   · simp only [sourcePositionPolynomialMatrix, Matrix.of_apply]
     apply lt_of_le_of_lt
-      (Polynomial.natDegree_sum_le_of_forall_le (s := Finset.univ) (n := 539)
+      (Polynomial.natDegree_sum_le_of_forall_le (s := Finset.univ) (n := 217)
         (fun b : Row2TermIndex =>
           Polynomial.monomial (row2OptionPosition b) (row2OptionTerm p x b j)) ?_)
       (by omega)
@@ -1125,7 +1119,7 @@ theorem sourcePositionPolynomialMatrix_natDegree_lt (p : ℕ) [Fact p.Prime]
         simp [row2OptionPosition]
   · simp only [sourcePositionPolynomialMatrix, Matrix.of_apply]
     apply lt_of_le_of_lt
-      (Polynomial.natDegree_sum_le_of_forall_le (s := Finset.univ) (n := 539)
+      (Polynomial.natDegree_sum_le_of_forall_le (s := Finset.univ) (n := 217)
         (fun c : Row3TermIndex =>
           Polynomial.monomial (row3Position c.1 c.2) (row3Term p (x j) c.1 c.2)) ?_)
       (by omega)
@@ -1139,7 +1133,7 @@ theorem sourcePositionPolynomialMatrix_natDegree_lt (p : ℕ) [Fact p.Prime]
 set_option maxRecDepth 10000 in
 theorem row2_control_option_not_selected (a : Row1TermIndex) (c : Row3TermIndex) :
     row1Position a.1 a.2 + row2OptionPosition (.inr ()) +
-      row3Position c.1 c.2 ≠ 539 := by
+      row3Position c.1 c.2 ≠ 217 := by
   rcases a with ⟨w₁, μ⟩
   rcases c with ⟨w₃, s⟩
   simpa [row2OptionPosition] using
@@ -1150,20 +1144,20 @@ set_option maxRecDepth 10000 in
 theorem source_position_selected_sum_excludes_control (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) :
     (∑ c : Row3TermIndex, ∑ b : Row2TermIndex, ∑ a : Row1TermIndex,
-      if row1Position a.1 a.2 + row2OptionPosition b + row3Position c.1 c.2 = 539 then
+      if row1Position a.1 a.2 + row2OptionPosition b + row3Position c.1 c.2 = 217 then
         (Matrix.of (fun i j : Fin 3 =>
           if i = 0 then row1Term p (x j) a.1 a.2 else
           if i = 1 then row2OptionTerm p x b j else row3Term p (x j) c.1 c.2)).det
       else 0) =
     (∑ c : Row3TermIndex, ∑ b : Row2Word × Fin 3, ∑ a : Row1TermIndex,
-      if row1Position a.1 a.2 + row2Position b.1 b.2 + row3Position c.1 c.2 = 539 then
+      if row1Position a.1 a.2 + row2Position b.1 b.2 + row3Position c.1 c.2 = 217 then
         (Matrix.of (fun i j : Fin 3 =>
           if i = 0 then row1Term p (x j) a.1 a.2 else
           if i = 1 then row2Term p (x j) b.1 b.2 else row3Term p (x j) c.1 c.2)).det
       else 0) := by
   classical
   have hc : ∀ a : Row1TermIndex, ∀ c : Row3TermIndex,
-      row1Position a.1 a.2 + row3Position c.1 c.2 ≠ 539 := by
+      row1Position a.1 a.2 + row3Position c.1 c.2 ≠ 217 := by
     intro a c
     simpa [row2OptionPosition] using row2_control_option_not_selected a c
   simp [Fintype.sum_sum_type, row2OptionPosition, row2OptionTerm, hc]
@@ -1194,7 +1188,7 @@ set_option maxRecDepth 10000 in
 set_option maxHeartbeats 1000000 in
 theorem source_position_det_coeff_eq_18_norm (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) :
-    (sourcePositionPolynomialMatrix p x).det.coeff 539 =
+    (sourcePositionPolynomialMatrix p x).det.coeff 217 =
       (18 : ZMod p) * Algebra.norm (ZMod p)
         ((x 1 - x 0) * (x 2 - x 0) * (x 2 - x 1)) := by
   rw [source_position_polynomial_det_coeff, source_position_selected_sum_excludes_control]
@@ -1214,7 +1208,7 @@ theorem source_position_det_coeff_eq_18_norm (p : ℕ) [Fact p.Prime]
       rfl }
   let fs : α → ZMod p := fun i =>
     if row1Position i.2.2.1 i.2.2.2 + row2Position i.2.1.1 i.2.1.2 +
-        row3Position i.1.1 i.1.2 = 539 then
+        row3Position i.1.1 i.1.2 = 217 then
       (Matrix.of (fun j k : Fin 3 =>
         if j = 0 then row1Term p (x k) i.2.2.1 i.2.2.2 else
         if j = 1 then row2Term p (x k) i.2.1.1 i.2.1.2 else
@@ -1223,7 +1217,7 @@ theorem source_position_det_coeff_eq_18_norm (p : ℕ) [Fact p.Prime]
   let ft : β → ZMod p := fun i =>
     if row1Position i.2.2.1 i.2.2.2.2.2 +
         row2Position i.2.1 i.2.2.2.2.1 +
-        row3Position i.1 i.2.2.2.1 = 539 then
+        row3Position i.1 i.2.2.2.1 = 217 then
       (Matrix.of (fun j k : Fin 3 =>
         if j = 0 then row1Term p (x k) i.2.2.1 i.2.2.2.2.2 else
         if j = 1 then row2Term p (x k) i.2.1 i.2.2.2.2.1 else
@@ -1236,7 +1230,7 @@ theorem source_position_det_coeff_eq_18_norm (p : ℕ) [Fact p.Prime]
     rfl
   have hsource : (∑ c : Row3TermIndex, ∑ b : Row2Word × Fin 3,
       ∑ a : Row1TermIndex,
-        if row1Position a.1 a.2 + row2Position b.1 b.2 + row3Position c.1 c.2 = 539 then
+        if row1Position a.1 a.2 + row2Position b.1 b.2 + row3Position c.1 c.2 = 217 then
           (Matrix.of (fun j k : Fin 3 =>
             if j = 0 then row1Term p (x k) a.1 a.2 else
             if j = 1 then row2Term p (x k) b.1 b.2 else row3Term p (x k) c.1 c.2)).det
@@ -1245,7 +1239,7 @@ theorem source_position_det_coeff_eq_18_norm (p : ℕ) [Fact p.Prime]
     rfl
   have htarget : (∑ w₃ : Row3Word, ∑ w₂ : Row2Word, ∑ w₁ : Row1Word,
       ∑ s : Fin 5, ∑ ν : Fin 3, ∑ μ : Fin 3,
-        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 539 then
+        if row1Position w₁ μ + row2Position w₂ ν + row3Position w₃ s = 217 then
           (Matrix.of (fun j k : Fin 3 =>
             if j = 0 then row1Term p (x k) w₁ μ else
             if j = 1 then row2Term p (x k) w₂ ν else row3Term p (x k) w₃ s)).det
@@ -1274,7 +1268,7 @@ theorem zmod_eighteen_ne_zero_of_five_le (p : ℕ) [Fact p.Prime]
 theorem source_position_det_coeff_ne_zero (p : ℕ) [Fact p.Prime]
     (x : Fin 3 → GaloisField p 3) (h18 : (18 : ZMod p) ≠ 0)
     (h01 : x 0 ≠ x 1) (h02 : x 0 ≠ x 2) (h12 : x 1 ≠ x 2) :
-    (sourcePositionPolynomialMatrix p x).det.coeff 539 ≠ 0 := by
+    (sourcePositionPolynomialMatrix p x).det.coeff 217 ≠ 0 := by
   rw [source_position_det_coeff_eq_18_norm]
   exact mul_ne_zero h18 (Heilbronn.Encoding.norm_vandermonde_nonzero
     (x 0) (x 1) (x 2) h01 h02 h12)
@@ -1282,7 +1276,7 @@ theorem source_position_det_coeff_ne_zero (p : ℕ) [Fact p.Prime]
 theorem source_position_det_coeff_ne_zero_of_five_le (p : ℕ) [Fact p.Prime]
     (hp : 5 ≤ p) (x : Fin 3 → GaloisField p 3)
     (h01 : x 0 ≠ x 1) (h02 : x 0 ≠ x 2) (h12 : x 1 ≠ x 2) :
-    (sourcePositionPolynomialMatrix p x).det.coeff 539 ≠ 0 :=
+    (sourcePositionPolynomialMatrix p x).det.coeff 217 ≠ 0 :=
   source_position_det_coeff_ne_zero p x (zmod_eighteen_ne_zero_of_five_le p hp)
     h01 h02 h12
 
@@ -1352,12 +1346,10 @@ end Heilbronn.Giraudin
 #print axioms Heilbronn.Giraudin.row3_position_in_window
 #print axioms Heilbronn.Giraudin.row1_term_at_zero
 #print axioms Heilbronn.Giraudin.row2_position_zero_impossible
-#print axioms Heilbronn.Giraudin.row3_term_at_zero
 #print axioms Heilbronn.Giraudin.row1_zero_residue
 #print axioms Heilbronn.Giraudin.row2_zero_residue
 #print axioms Heilbronn.Giraudin.row3_zero_residue
 #print axioms Heilbronn.Giraudin.source_zero_position_matrix_eq
-#print axioms Heilbronn.Giraudin.source_zero_position_det
 #print axioms Heilbronn.Giraudin.row1Term_powerBasis_digits
 #print axioms Heilbronn.Giraudin.row2Term_powerBasis_digits
 #print axioms Heilbronn.Giraudin.row3Term_powerBasis_digits
