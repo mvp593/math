@@ -44,14 +44,15 @@ end
 end Astra.Rad
 open BigOSpeedrun.Catalan
 
-theorem Race.bound : BigOSpeedrun.Catalan.Bound ((25883048080 : ℚ) / 100000000) := by
+theorem Race.bound : BigOSpeedrun.Catalan.Bound ((323538101 : ℚ) / 1250000) := by
   refine ⟨by norm_num, ?_⟩
   have h : Endpoint BigOSpeedrun.Catalan.constant (25883048080 / 100000000 : ℝ) := by
     simpa [Endpoint, BigOSpeedrun.Catalan.constant,Astra.Rad.exponent] using Astra.Rad.measure
+  have hr : ((323538101 : ℚ) / 1250000 : ℝ) = (25883048080 / 100000000 : ℝ) := by norm_num
   intro s hs
   filter_upwards [h, Filter.eventually_ge_atTop 1] with b hb hb1 a
   have h1 : (1 : ℝ) ≤ b := by exact_mod_cast hb1
-  have hs' : (25883048080 / 100000000 : ℝ) ≤ s := by push_cast at hs; linarith
+  have hs' : (25883048080 / 100000000 : ℝ) ≤ s := by rw [← hr]; push_cast at hs; linarith
   exact lt_of_le_of_lt (Real.rpow_le_rpow_of_exponent_le h1 (by linarith)) (hb a)
 
 #print axioms Astra.Rad.measure
