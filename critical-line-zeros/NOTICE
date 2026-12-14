@@ -15,8 +15,7 @@ Licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)).
 Applies to:
 
 - `Submission.lean`
-- `Submission/BHBLeaderboard.lean`
-- `Submission/Improved/PublicWire.lean` (wiring of the Knausgård 71338/100000 certificate below to the challenge counting functions)
+- the marked certificate corrections and counting-function comparison
 - the Lean `v4.33.0-rc2` / Mathlib
   `51e6992efd06126df61a496bebf8f49482a4e129` compatibility port edits made
   to the vendored sources in this package
@@ -45,7 +44,7 @@ This includes `Submission/Zeta23/FromPNTPlus/`, which is derived from:
 - `mathlib4`, <https://github.com/leanprover-community/mathlib4>, licensed
   under the Apache License, Version 2.0.
 
-## 3. Kristian Muri Knausgård — `Submission/BHBFull.lean`
+## 3. Kristian Muri Knausgård — Bui–Heath-Brown development
 
 Copyright (c) Kristian Muri Knausgård (@kristianmk).
 
@@ -103,20 +102,14 @@ Ported to Lean `v4.33.0-rc2` and Mathlib
 Those port edits are licensed under the Apache License, Version 2.0 (see
 [`LICENSE`](LICENSE)).
 
-## 5. Kristian Muri Knausgård (@kristianmk) — `Submission/PublicKnausgard.lean`
+## 5. Kristian Muri Knausgård (@kristianmk) — localized and marked detectors
 
-The localized method and Titan20 certificate data are by Kristian Muri
-Knausgård (`knausgard-rh-titan20-simple`, https://github.com/josusanmartin/riemann).
-The distinct-to-simple transfer follows his earlier Apache-2.0 submission
-[`knausgard-rh-localised-simple-71338`](https://github.com/josusanmartin/riemann/tree/9761d1217224bb97841ad74b9dc44481e448d98b/submissions/knausgard-rh-localised-simple-71338).
-The port unpacks the original proof and adapts imports and proof scripts.
-The integer QR Gram factors were re-rounded (exact-gradient coordinate
-descent on the same 2^-31 grid) by Rafał Wiktorowicz (NovaraX, submission
-`novarax-titan20-rerounded-factors`, Apache-2.0), improving the certified
-distinct proportion from `0.857506646` to `0.857507252917251`. The degree
-7–16 detector extension in Part69 further improves it to
-`857507306528506/1000000000000000`. The resulting simple-zero target is
-`178753653264253/250000000000000` after the GRH discharge.
+`Submission/PublicKnausgard/` and `Submission/Marked/` adapt Knausgård's
+Apache-2.0 proofs from `knausgard-rh-titan20-simple` and
+[knausgard-rh-marked9m-simple](https://github.com/josusanmartin/riemann/tree/612a5e865d20c07b2252214725dc626e586b93ad/submissions/knausgard-rh-marked9m-simple).
+The distinct-to-simple transfer follows his earlier `knausgard-rh-localised-simple-71338`.
+Max Petersen unpacked the proofs, ported the scripts and changed two constant
+coordinates of the marked certificate and the associated exact checks.
 
 ## 6. Lean 4 and Mathlib
 

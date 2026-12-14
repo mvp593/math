@@ -1,53 +1,25 @@
-# Simple critical-line zeros at proportion 178753653264253/250000000000000
+# Simple zeros on the critical line
 
-This package exports the verifier target
-`Race.bound : BigOSpeedrun.CriticalLineZeros.Bound ((178753653264253 : ℚ) / 250000000000000)`.
-It proves unconditionally that for every `ε > 0`,
-all sufficiently large `T` satisfy
+`Race.bound` in `Submission.lean` proves the cumulative lower bound
+`715120912444453 / 1000000000000000` (71.5120912444453%). For every positive ε and all sufficiently large T, the number of simple zeros on the critical line with imaginary part in (0,T] is at least this fraction minus ε times the total count of nontrivial zeros with multiplicity in that interval.
 
-```text
-((178753653264253 / 250000000000000) - ε) * Ncount(0,T) ≤ N0simple(0,T).
-```
+## Certificate
 
-The trusted counting definitions and parameterized target are in
-`Submission/CriticalLineZerosStatement.lean` (byte-identical to the published
-19/27 package's copy; see `NOTICE` for provenance).
+The proof adapts Kristian Muri Knausgård’s [marked9m submission](https://github.com/josusanmartin/riemann/tree/612a5e865d20c07b2252214725dc626e586b93ad/submissions/knausgard-rh-marked9m-simple). It uses six standard tapers and nine marked detectors. Two positive residuals in the constant coordinate can be absorbed by adding columns to Gram factors. Each new column is supported only on that coordinate, so its contribution is a nonnegative diagonal term and all mixed entries are unchanged.
 
-Kristian Muri Knausgård's Titan20 certificate, with its integer QR Gram
-factors re-rounded by Rafał Wiktorowicz (NovaraX, submission
-`novarax-titan20-rerounded-factors`), gives a distinct-zero proportion
-of `0.857507252917251` under RH. The `Part69` modules extend the detector
-space from degree 6 to degree 32 while retaining the dual witnesses and the
-20-denominator hat grid. Ten orthogonal projections add at least
-`5361125520/100000000000000000`, giving `κ = 857507306528506/1000000000000000` in
-`Distinct67.record32`.
+On the 2⁻³² grid the added numerators are `(115405,195,6,3,1,1)` for Y1M and `(93324,265,7,2,1,1,1)` for the class-1 Z2 factor. The sums of squares reduce the residual penalty. `Submission/Marked` contains the resulting integer data, the exact arithmetic checks and their soundness proofs.
 
-`Part68` uses the fact that every nonsimple zero contributes at least twice
-to the total count. This gives the simple-zero proportion `2κ − 1 = 0.715014613057012`.
-`Submission/Improved/PublicWire.lean` identifies the counting functions and
-uses the formal GRH proof in `Submission/GRH/` to discharge RH.
+The certified distinct proportion is `1715120912444453 / 2000000000000000`. Twice the distinct count is at most the total count plus the simple count. Applying this with error ε/2 yields the stated simple proportion. The vendored proof of RH places these zeros on the critical line.
 
-## Build
+## Reproduction
 
-The package pins Lean `v4.33.0-rc2` and Mathlib
-`51e6992efd06126df61a496bebf8f49482a4e129`:
+With Lean installed through elan, run from the package root
 
 ```sh
-lake exe cache get
-lake build Submission
+lake exe cache get && lake build
+lake env lean Submission.lean
 ```
 
-The verifier profile sets `autoImplicit = true` and
-`maxSynthPendingDepth = 3` for the complete `Submission` library. Files in the
-GRH development that need extra heartbeat budget set it locally.
+The entry point prints the axioms of `Race.bound`. Large exact arithmetic checks can require substantial memory and time.
 
-## Sources and attribution
-
-`Submission/Zeta23/` and the definitions in the trusted statement come from a
-published `zeta23` formalization. `Submission/PublicKnausgard.lean`
-exports the extension of Knausgård's Titan20 proof. `Submission/GRH/` is a
-Lean compatibility port of the compact GRH proof by Levent Alpöge. Max Petersen
-(@mvp593) authored the leaderboard adapter, final target wiring, and port
-changes. `NOTICE` records the copyright holders, source links, and license
-details for each part; `LICENSE` contains the Apache-2.0 text for the
-contributor-written material.
+Max Petersen (@mvp593) adapted the Lean sources and corrected the certificate. The proof uses Knausgård’s localized method and marked detectors, Anthropic’s Zeta23 development and the compact edition of Levent Alpöge’s GRH development. See `NOTICE` and `LICENSE` for attribution and licensing.
