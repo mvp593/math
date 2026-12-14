@@ -111,7 +111,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "Math115",
+  "name": "submission",
   "lakeDir": ".lake",
   "fixedToolchain": true
 }
