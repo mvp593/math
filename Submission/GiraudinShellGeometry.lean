@@ -373,7 +373,7 @@ theorem modularDot_pair_surjective (q : ℕ) [Fact q.Prime]
           simp [dotProduct_smul, hv'x]) (by simp [dotProduct_smul, hv'₁])
         simp [dotProduct_smul, hne] at h1
       have h1 : dotProduct d₂ v' = dotProduct d₂ v - dotProduct d₁ v * m := by
-        simp [hv', dotProduct_sub, dotProduct_smul, hm, mul_comm]
+        simp [hv', dotProduct_sub, dotProduct_smul, hm]
       rw [hv'₂] at h1
       have h2 : dotProduct d₂ v - m * dotProduct d₁ v = 0 := by
         linear_combination h1.symm
@@ -760,7 +760,7 @@ plane, under the non-degeneracy hypotheses that neither pair difference, nor
 any combination `d₂ - λ • d₁`, is a multiple of the reduced normal. -/
 theorem doubleEqualCoordinate_index (q : ℕ) [Fact q.Prime] (Λ : Submodule ℤ Vector)
     (x z : Vector) (hz : dotProduct x z = 1) (E : ℤ) (hE : IsUnit (E : ZMod q))
-    (hΛ : ∀ w : Vector, E • w ∈ Λ) (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k)
+    (hΛ : ∀ w : Vector, E • w ∈ Λ) (i j k : Fin 3) (hij : i ≠ j) (_hik : i ≠ k)
     (hspan₁ : ¬ ∃ a : ZMod q,
       reducedNormal q x = a • PlaneFunctional.coordinateDifference i j)
     (hspan₂ : ∀ lam : ZMod q, ¬ ∃ a : ZMod q,
@@ -1178,7 +1178,7 @@ residue classes mod `q` (cardinality `≤ C₀ * R^3 / q`), the total improves b
 the corresponding factor.  Here the bound is stated with an abstract constant
 `c₀` absorbing the class count. -/
 theorem sum_shell_bound_thin (S : Finset (Fin 3 → ℤ)) (R X I h q W c₀ : ℝ)
-    (hR : 1 ≤ R) (hI : 0 < I) (hq : 0 < q) (hW : 0 ≤ W) (hc₀ : 0 ≤ c₀)
+    (hR : 1 ≤ R) (hI : 0 < I) (hq : 0 < q) (hW : 0 ≤ W) (_hc₀ : 0 ≤ c₀)
     (g F : (Fin 3 → ℤ) → ℝ)
     (hshell : ∀ x ∈ S, R ≤ ‖LatticeBox.realVector x‖ ∧
       ‖LatticeBox.realVector x‖ ≤ 2 * R)
