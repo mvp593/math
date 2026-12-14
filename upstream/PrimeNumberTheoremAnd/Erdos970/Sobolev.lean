@@ -2,6 +2,8 @@ import Mathlib.Analysis.Calculus.Deriv.Support
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.Order.Filter.ZeroAndBoundedAtFilter
 
+namespace Erdos970
+
 open Real Complex MeasureTheory Filter Topology BoundedContinuousFunction SchwartzMap  BigOperators
 open scoped ContDiff
 
@@ -227,7 +229,6 @@ end W21
 theorem W21_approximation (f : W21) (g : trunc) :
     Tendsto (fun R => ‖f - (g.scale R * f : W21)‖) atTop (𝓝 0) := by
 
-  -- Definitions
   let f' := f.deriv
   let f'' := f'.deriv
   let g' := (g : CS 2 ℝ).deriv
@@ -236,7 +237,6 @@ theorem W21_approximation (f : W21) (g : trunc) :
   let h' R := - (g.scale R).deriv
   let h'' R := - (g.scale R).deriv.deriv
 
-  -- Properties of h
   have ch {R} : Continuous (fun v => (h R v : ℂ)) :=
     continuous_ofReal.comp <| continuous_const.sub (CS.continuous _)
   have ch' {R} : Continuous (fun v => (h' R v : ℂ)) := continuous_ofReal.comp (CS.continuous _)
@@ -254,7 +254,6 @@ theorem W21_approximation (f : W21) (g : trunc) :
   have vR v : Tendsto (fun R : ℝ => v * R⁻¹) atTop (𝓝 0) := by
     simpa using tendsto_inv_atTop_zero.const_mul v
 
-  -- Proof
   convert_to Tendsto (fun R => W21.norm (fun v => h R v * f v)) atTop (𝓝 0)
   · ext R ; change W21.norm _ = _ ; congr ; ext v ; simp [h, sub_mul] ; rfl
   rw [show (0 : ℝ) = 0 + ((4 * π ^ 2)⁻¹ : ℝ) * 0 by simp]
@@ -357,3 +356,5 @@ theorem W21_approximation (f : W21) (g : trunc) :
         filter_upwards [eh' v] with R hR ; simp [hR]
       · simpa [h] using! ((g.tendsto_scale v).const_sub 1).ofReal.mul tendsto_const_nhds
     simpa [F] using tendsto_integral_filter_of_dominated_convergence bound e1 e2 e3 e4
+
+end Erdos970

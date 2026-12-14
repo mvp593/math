@@ -3,6 +3,7 @@ import AdaptiveInterchangeCompiler
 import OAI.Computability.NearSquareRoot.FixedCandidateCRTBatchEffective
 import OAI.Computability.NearSquareRoot.CRTControlledEffectiveMaskRows
 import OAI.Computability.NearSquareRoot.SynchronizedPermutationSweepEffectiveMask
+import OAI.Computability.NearSquareRoot.InterchangeROMBinaryWidth
 
 /-! Control-mask rows evaluated with the adaptive interchange clock. -/
 

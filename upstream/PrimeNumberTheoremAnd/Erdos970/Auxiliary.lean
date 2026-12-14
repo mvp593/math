@@ -1,17 +1,11 @@
-/-
-Copyright (c) 2024 Michael Stoll. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Michael Stoll
--/
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.InnerProductSpace.Basic
 
-/-!
-### Auxiliary lemmas
--/
+namespace Erdos970
 
 namespace Complex
--- see https://leanprover.zulipchat.com/#narrow/stream/217875-Is-there-code-for-X.3F/topic/Differentiability.20of.20the.20natural.20map.20.E2.84.9D.20.E2.86.92.20.E2.84.82/near/418095234
+
+open _root_.Complex
 
 lemma hasDerivAt_ofReal (x : ℝ) : HasDerivAt ofReal 1 x :=
   HasDerivAt.ofReal_comp <| hasDerivAt_id x
@@ -34,7 +28,7 @@ lemma deriv.comp_ofReal {e : ℂ → ℂ} {z : ℝ} (hf : DifferentiableAt ℂ e
 
 lemma Differentiable.comp_ofReal {e : ℂ → ℂ} (h : Differentiable ℂ e) :
     Differentiable ℝ (fun x : ℝ ↦ e x) :=
-  fun _ ↦ h.differentiableAt.comp_ofReal
+  fun _ ↦ DifferentiableAt.comp_ofReal h.differentiableAt
 
 lemma DifferentiableAt.ofReal_comp {z : ℝ} {f : ℝ → ℝ} (hf : DifferentiableAt ℝ f z) :
     DifferentiableAt ℝ (fun (y : ℝ) ↦ (f y : ℂ)) z :=
@@ -42,9 +36,9 @@ lemma DifferentiableAt.ofReal_comp {z : ℝ} {f : ℝ → ℝ} (hf : Differentia
 
 lemma Differentiable.ofReal_comp {f : ℝ → ℝ} (hf : Differentiable ℝ f) :
     Differentiable ℝ (fun (y : ℝ) ↦ (f y : ℂ)) :=
-  fun _ ↦ hf.differentiableAt.ofReal_comp
+  fun _ ↦ DifferentiableAt.ofReal_comp hf.differentiableAt
 
-open Complex ContinuousLinearMap in
+open _root_.Complex ContinuousLinearMap in
 lemma HasDerivAt.of_hasDerivAt_ofReal_comp {z : ℝ} {f : ℝ → ℝ} {u : ℂ}
     (hf : HasDerivAt (fun y ↦ (f y : ℂ)) u z) :
     ∃ u' : ℝ, u = u' ∧ HasDerivAt f u' z := by
@@ -59,7 +53,7 @@ lemma HasDerivAt.of_hasDerivAt_ofReal_comp {z : ℝ} {f : ℝ → ℝ} {u : ℂ}
 lemma DifferentiableAt.ofReal_comp_iff {z : ℝ} {f : ℝ → ℝ} :
     DifferentiableAt ℝ (fun (y : ℝ) ↦ (f y : ℂ)) z ↔ DifferentiableAt ℝ f z := by
   refine ⟨fun H ↦ ?_, ofReal_comp⟩
-  obtain ⟨u, _, hu₂⟩ := H.hasDerivAt.of_hasDerivAt_ofReal_comp
+  obtain ⟨u, _, hu₂⟩ := HasDerivAt.of_hasDerivAt_ofReal_comp H.hasDerivAt
   exact HasDerivAt.differentiableAt hu₂
 
 lemma Differentiable.ofReal_comp_iff {f : ℝ → ℝ} :
@@ -73,3 +67,5 @@ lemma deriv.ofReal_comp {z : ℝ} {f : ℝ → ℝ} :
   · have hf' := mt DifferentiableAt.ofReal_comp_iff.mp hf
     rw [deriv_zero_of_not_differentiableAt hf, deriv_zero_of_not_differentiableAt hf',
       Complex.ofReal_zero]
+
+end Erdos970

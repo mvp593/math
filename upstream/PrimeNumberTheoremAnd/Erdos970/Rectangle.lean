@@ -1,18 +1,15 @@
-import Architect
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Order.Lattice
 import Mathlib.Order.Interval.Set.Monotone
+
+namespace Erdos970
 
 open Complex Set Topology
 
 open scoped Interval
 
 variable {z w : ℂ} {c : ℝ}
-
-blueprint_comment /--
-This files gathers definitions and basic properties about rectangles.
--/
 
 namespace Rectangle
 
@@ -24,14 +21,6 @@ lemma symm_re : Rectangle (w.re + z.im * I) (z.re + w.im * I) = Rectangle z w :=
 
 end Rectangle
 
-blueprint_comment /--
-The border of a rectangle is the union of its four sides.
--/
-/-- A `RectangleBorder` has corners `z` and `w`. -/
-@[blueprint
-  (title := "RectangleBorder")
-  (statement := /-- A Rectangle's border, given corners $z$ and $w$ is the union of the four
-    sides. -/)]
 def RectangleBorder (z w : ℂ) : Set ℂ :=
   [[z.re, w.re]] ×ℂ {z.im} ∪ {z.re} ×ℂ [[z.im, w.im]] ∪
     [[z.re, w.re]] ×ℂ {w.im} ∪ {w.re} ×ℂ [[z.im, w.im]]
@@ -42,7 +31,6 @@ lemma Square_apply (p : ℂ) (cpos : c > 0) :
     Square p c = Icc (-c + p.re) (c + p.re) ×ℂ Icc (-c + p.im) (c + p.im) := by
   rw [Square, Rectangle, uIcc_of_le (by simp; linarith), uIcc_of_le (by simp; linarith)]
   simp
-
 
 @[simp]
 theorem preimage_equivRealProdCLM_reProdIm (s t : Set ℝ) :
@@ -58,16 +46,12 @@ theorem ContinuousLinearEquiv.coe_toLinearEquiv_symm {R : Type*} {S : Type*} [Se
     ⇑e.toLinearEquiv.symm = e.symm :=
   rfl
 
-/-- The axis-parallel complex rectangle with opposite corners `z` and `w` is complex product of
-  two intervals, which is also the convex hull of the four corners. Golfed from mathlib4\#9598. -/
 lemma segment_reProdIm_segment_eq_convexHull (z w : ℂ) :
     [[z.re, w.re]] ×ℂ [[z.im, w.im]] =
       convexHull ℝ {z, z.re + w.im * I, w.re + z.im * I, w} := by
   simp_rw [← segment_eq_uIcc, ← convexHull_pair, ← convexHull_reProdIm, reProdIm]
   exact congrArg _ <| Set.ext <| by simpa [Complex.ext_iff] using by tauto
 
-/-- If the four corners of a rectangle are contained in a convex set `U`, then the whole
-  rectangle is. Golfed from mathlib4\#9598. -/
 lemma rectangle_in_convex {U : Set ℂ} (U_convex : Convex ℝ U) {z w : ℂ} (hz : z ∈ U)
     (hw : w ∈ U) (hzw : (z.re + w.im * I) ∈ U) (hwz : (w.re + z.im * I) ∈ U) :
     Rectangle z w ⊆ U := by
@@ -82,7 +66,6 @@ lemma mem_Rect {z w : ℂ} (zRe_lt_wRe : z.re ≤ w.re) (zIm_lt_wIm : z.im ≤ w
 
 lemma square_neg (p : ℂ) (c : ℝ) : Square p (-c) = Square p c := by
   simpa [Square] using! Rectangle.symm
-
 
 theorem Set.left_not_mem_uIoo {a b : ℝ} : a ∉ Set.uIoo a b :=
   fun ⟨h1, h2⟩ ↦ (left_lt_sup.mp h2) (le_of_not_ge (inf_lt_left.mp h1))
@@ -114,7 +97,6 @@ lemma rect_subset_iff {z w z' w' : ℂ} :
   · exact (le_sup_iff.mp hxim_le).casesOn (fun h ↦ h.trans hz'im_le)
       (fun h ↦ h.trans hw'im_le)
 
-set_option linter.style.multiGoal false in
 lemma RectSubRect {x₀ x₁ x₂ x₃ y₀ y₁ y₂ y₃ : ℝ} (x₀_le_x₁ : x₀ ≤ x₁)
     (x₁_le_x₂ : x₁ ≤ x₂) (x₂_le_x₃ : x₂ ≤ x₃) (y₀_le_y₁ : y₀ ≤ y₁)
     (y₁_le_y₂ : y₁ ≤ y₂) (y₂_le_y₃ : y₂ ≤ y₃) :
@@ -140,7 +122,6 @@ lemma rectangleBorder_subset_rectangle (z w : ℂ) : RectangleBorder z w ⊆ Rec
   · exact ⟨h.1, h.2 ▸ right_mem_uIcc⟩
   · exact ⟨h.1 ▸ right_mem_uIcc, h.2⟩
 
-/-- Note: try using `by simp` for `h`. -/
 lemma rectangle_disjoint_singleton {z w p : ℂ}
     (h : (p.re < z.re ∧ p.re < w.re) ∨ (p.im < z.im ∧ p.im < w.im) ∨
       (z.re < p.re ∧ w.re < p.re) ∨ (z.im < p.im ∧ w.im < p.im)) :
@@ -268,7 +249,7 @@ lemma square_mem_nhds (p : ℂ) {c : ℝ} (hc : c ≠ 0) :
   wlog hc_pos : 0 < c generalizing c with h
   · rw [← square_neg]
     exact h (neg_ne_zero.mpr hc) <| neg_pos.mpr <| hc.lt_of_le <| not_lt.mp hc_pos
-  exact (nhds_hasBasis_square p).mem_of_mem hc_pos
+  exact (Complex.nhds_hasBasis_square p).mem_of_mem hc_pos
 
 lemma square_subset_square {p : ℂ} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc : c₁ ≤ c₂) :
     Square p c₁ ⊆ Square p c₂ := by
@@ -279,3 +260,5 @@ lemma SmallSquareInRectangle {z w p : ℂ} (pInRectInterior : Rectangle z w ∈ 
   obtain ⟨ε, hε0, hε⟩ := ((Complex.nhds_hasBasis_square p).1 _).mp pInRectInterior
   filter_upwards [Ioo_mem_nhdsGT (hε0)] with _ ⟨hε'0, hε'⟩
   exact subset_trans (square_subset_square hε'0 hε'.le) hε
+
+end Erdos970

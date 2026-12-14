@@ -1,6 +1,7 @@
 /- Copyright (c) 2026 Max Petersen (@mvp593). Apache-2.0; see LICENSE and NOTICE. -/
 import AdaptiveWalshAstraPredictHeaders
 import AdaptiveWalshRectangleSchedule
+import AdaptiveWalshEmittedRates
 
 /-! The whole predictor control packet, including the choice-ordered free
 incidence lists, fits a polynomial in the compact scale. This does not by

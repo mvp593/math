@@ -1,12 +1,11 @@
-import PrimeNumberTheoremAnd.ZetaBounds
-import PrimeNumberTheoremAnd.ZetaConj
+import PrimeNumberTheoremAnd.Erdos970.ZetaBounds
+import PrimeNumberTheoremAnd.Erdos970.ZetaConj
 import PrimeNumberTheoremAnd.Erdos970.SmoothExistence
 import Mathlib.Algebra.Group.Support
 import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import StrongPNT.Erdos970.ZetaZeroFree
-import Mathlib.Analysis.MellinInversion
 
 namespace Erdos970
 
